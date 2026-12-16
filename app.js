@@ -1,4 +1,4 @@
-// Le parc public — serveur v8, bâtir de ses mains (blocs, portes, meubles, intérieurs), corps/physique/interactions, protection du monde, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v9, Muse vivante et vie commune (attributs, justice douce, animaux, saisons, événements), bâtir de ses mains, corps/physique/interactions, protection du monde, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -15,7 +15,11 @@ const JOURNAL = path.join(DATA, 'journal.jsonl');
 fs.mkdirSync(DATA, { recursive: true });
 
 // --- État du monde, reconstruit depuis le journal ---
-const world = { objects: new Map(), elements: new Map(), players: new Map(), clotures: new Map(), seq: 0 };
+const world = { objects: new Map(), elements: new Map(), players: new Map(), clotures: new Map(), seq: 0,
+  // v9 : mémoire pour la justice douce et les attributs, reconstruite
+  // depuis le journal (rétrocompatible : les anciens événements suffisent).
+  historiqueCreations: new Map(), destructions: [], reconstruites: new Set(),
+  avertissements: [], prisons: [], votesBan: [], bannissements: [] };
 // v2 : derniers événements du journal, pour le temps réel et le rattrapage.
 const recentEvents = [];
 // v2 éphémère, mémoire seulement (jamais journalisé) : présence, chat, ballon.
@@ -23,6 +27,8 @@ const presence = new Map(); // pseudo -> {pseudo,x,z,yaw,action,couleur,vu}
 const chatMessages = [];    // {id,pseudo,message,at}
 let chatSeq = 0;
 const lastChatAt = new Map();
+const dernierBattementTemps = new Map(); // v9 : temps de présence accumulé
+const tempsAccumule = new Map();
 const ballon = { x: 4, z: 8, y: .45, vx: 0, vz: 0, vy: 0, porteur: null, maj: Date.now() };
 const sseClients = new Set();
 // v6 éphémère : démolitions en cours (échafaudages visibles par tous).
@@ -34,22 +40,39 @@ const ouvertures = new Map(); // id maison ou clôture -> true si ouvert
 
 function apply(ev) {
   world.seq = Math.max(world.seq, ev.seq || 0);
-  const p = world.players.get(ev.player) || {
+  const defauts = {
     pseudo: ev.player, creations: 0, destructions: 0, visites: 0, inventaire: {},
     premierJour: ev.at, dernierJour: ev.at,
+    // v9 : compteurs d'attributs, calculés depuis le journal.
+    pieces: 0, nature: 0, elementsRamasses: 0, zones: [], amitieMuse: 0,
+    reconstructions: 0, avertissementsEmis: 0, votesEmis: 0, tempsPresenceSecondes: 0,
   };
+  const p = Object.assign({}, defauts, world.players.get(ev.player) || {});
+  if (!Array.isArray(p.zones)) p.zones = [];
+  if (!p.inventaire) p.inventaire = {};
   p.dernierJour = ev.at;
   if (ev.type === 'visite') p.visites++;
+  if (ev.type === 'exploration' && ev.zone && !p.zones.includes(ev.zone)) p.zones.push(ev.zone);
+  if (ev.type === 'amitie-muse') p.amitieMuse++;
+  if (ev.type === 'presence-temps') p.tempsPresenceSecondes += Math.max(0, Math.min(3600, Number(ev.secondes) || 0));
+  if (ev.type === 'reconstruction') p.reconstructions++;
+  if (ev.type === 'avertissement') p.avertissementsEmis++;
+  if (ev.type === 'vote-bannissement') p.votesEmis++;
   if (ev.type === 'creation') {
     p.creations++;
     // v8 : les pièces bâties de ses mains (bloc, porte, fenêtre, meuble)
     // sont des créations comme les autres, avec en plus leur type de
     // pièce, leur hauteur de base (empilement) et leur rotation. Les
     // anciens événements sans ces champs se relisent comme avant.
-    world.objects.set(ev.id, { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, at: ev.at, protege: false,
+    const objetCree = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, at: ev.at, protege: false,
       seq: ev.seq || 0,
       ...(ev.piece ? { piece: ev.piece, y: ev.y || 0, rotation: ev.rotation || 0 } : {}),
-      ...(ev.materiauConsomme ? { materiauConsomme: ev.materiauConsomme } : {}) });
+      ...(ev.materiauConsomme ? { materiauConsomme: ev.materiauConsomme } : {}) };
+    world.objects.set(ev.id, objetCree);
+    world.historiqueCreations.set(ev.id, { ...objetCree });
+    if (ev.piece) p.pieces++;
+    else if (/fleur|jardin|rose|tulipe|arbre|chene|pommier|cerisier|plante|potager|herbe/i.test(
+      String(ev.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) p.nature++;
   }
   if (ev.type === 'annulation-construction') {
     // Annuler sa dernière pièce : elle disparaît du monde et l'élément
@@ -62,6 +85,13 @@ function apply(ev) {
   }
   if (ev.type === 'destruction') {
     p.destructions++;
+    // v9 : on garde la trace de ce qui a été détruit pour le journal-
+    // caméra et la reconstruction. Les anciennes destructions sans
+    // instantané d'objet se reconstruisent depuis leur création d'origine.
+    const objetDetruit = ev.objet || world.historiqueCreations.get(ev.id) || null;
+    world.destructions.push({ seq: ev.seq || 0, id: ev.id, nom: ev.nom, par: ev.player,
+      createur: objetDetruit ? objetDetruit.par : null, at: ev.at,
+      objet: objetDetruit ? { ...objetDetruit } : null });
     world.objects.delete(ev.id);
     // v7 : la démolition laisse des éléments de base au sol, journalisés
     // dans l'événement même. Les anciens événements sans elements se
@@ -80,6 +110,8 @@ function apply(ev) {
     if (el) {
       world.elements.delete(ev.id);
       p.inventaire[el.type] = (p.inventaire[el.type] || 0) + 1;
+      p.elementsRamasses++;
+      if (el.type === 'graines' || el.type === 'terre' || el.type === 'feuilles') p.nature++;
     }
   }
   if (ev.type === 'element-depose') {
@@ -107,7 +139,24 @@ function apply(ev) {
     const c = world.clotures.get(ev.id);
     if (c && c.par === ev.player) world.clotures.delete(ev.id);
   }
-  world.players.set(ev.player, p);
+  // v9 : justice communautaire douce, entièrement journalisée.
+  if (ev.type === 'avertissement')
+    world.avertissements.push({ seq: ev.seq || 0, par: ev.player, cible: ev.cible, motif: ev.motif || '', at: ev.at });
+  if (ev.type === 'prison')
+    world.prisons.push({ seq: ev.seq || 0, cible: ev.cible, debut: ev.at, fin: ev.fin, raison: ev.raison || '' });
+  if (ev.type === 'vote-bannissement')
+    world.votesBan.push({ seq: ev.seq || 0, par: ev.player, cible: ev.cible, at: ev.at });
+  if (ev.type === 'bannissement')
+    world.bannissements.push({ seq: ev.seq || 0, cible: ev.cible, debut: ev.at, fin: ev.fin, raison: ev.raison || '' });
+  if (ev.type === 'reconstruction' && ev.objet) {
+    const o = { ...ev.objet, protege: false, reconstruitPar: ev.player, reconstruitLe: ev.at };
+    world.objects.set(o.id, o);
+    world.historiqueCreations.set(o.id, { ...o });
+    if (ev.destructionSeq) world.reconstruites.add(ev.destructionSeq);
+  }
+  // Muse n'est pas une joueuse : ses actes journalisés (prison douce,
+  // bannissement après vote) ne créent pas de fiche joueur.
+  if (ev.player && ev.player !== 'Muse') world.players.set(ev.player, p);
 }
 
 function loadJournal() {
@@ -128,7 +177,7 @@ function record(ev) {
   fs.appendFileSync(JOURNAL, JSON.stringify(ev) + '\n');
   apply(ev);
   recentEvents.push(ev);
-  if (recentEvents.length > 200) recentEvents.splice(0, recentEvents.length - 200);
+  if (recentEvents.length > 400) recentEvents.splice(0, recentEvents.length - 400);
   diffuser('monde', ev);
   return ev;
 }
@@ -274,7 +323,7 @@ function rafraichirMeteo() {
   if (now - meteoDernierEssai < 5 * 60 * 1000) return;
   meteoEnCours = true;
   meteoDernierEssai = now;
-  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/8 (meteo)' } }, res => {
+  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/9 (meteo)' } }, res => {
     let brut = '';
     res.on('data', d => { brut += d; if (brut.length > 200000) req.destroy(); });
     res.on('end', () => {
@@ -300,16 +349,35 @@ function meteo() {
   return calculerCiel();
 }
 function etatEphemere() {
-  return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq, demolitions: demolitionsFraiches(), ouvertures: Object.fromEntries(ouvertures) };
+  return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq,
+    demolitions: demolitionsFraiches(), ouvertures: Object.fromEntries(ouvertures),
+    muse: etatMuse(), vie: vieParc(), justice: etatJustice() };
 }
 
+// v9 : attributs doux selon les actions, le temps et les activités,
+// calculés depuis le journal (donc persistants) et affichés gentiment.
+// Aucun titre négatif : détruire ne rapporte rien, recycler oui.
 function attributs(p) {
   const titres = [];
-  if (p.creations >= 10) titres.push('Grand créateur');
-  else if (p.creations >= 3) titres.push('Créateur');
-  else if (p.creations >= 1) titres.push('Premier pas de créateur');
-  if (p.destructions >= 5) titres.push('Destructeur');
-  if (p.visites >= 5) titres.push('Habitué du parc');
+  const creationsLibres = Math.max(0, (p.creations || 0) - (p.pieces || 0));
+  if (creationsLibres >= 10) titres.push('🌟 Grand créateur');
+  else if (creationsLibres >= 3) titres.push('✨ Créateur');
+  else if (creationsLibres >= 1) titres.push('🌱 Premier pas de créateur');
+  if ((p.pieces || 0) >= 20) titres.push('🏗️ Grand bâtisseur');
+  else if ((p.pieces || 0) >= 5) titres.push('🧱 Bâtisseur');
+  if ((p.nature || 0) >= 10) titres.push('🌳 Grand jardinier');
+  else if ((p.nature || 0) >= 3) titres.push('🌻 Jardinier');
+  const zones = Array.isArray(p.zones) ? p.zones.length : 0;
+  if (zones >= 10) titres.push('🗺️ Grand explorateur');
+  else if (zones >= 4) titres.push('🧭 Explorateur');
+  if ((p.amitieMuse || 0) >= 10) titres.push('💛 Grand ami de Muse');
+  else if ((p.amitieMuse || 0) >= 3) titres.push('🧡 Ami de Muse');
+  const garde = (p.reconstructions || 0) + (p.avertissementsEmis || 0) + (p.votesEmis || 0);
+  if (garde >= 5) titres.push('🛡️ Grand gardien du parc');
+  else if (garde >= 2) titres.push('🛡️ Gardien du parc');
+  if ((p.elementsRamasses || 0) >= 5) titres.push('♻️ Recycleur');
+  if ((p.visites || 0) >= 30 || (p.tempsPresenceSecondes || 0) >= 5 * 3600) titres.push('⏳ Pilier du parc');
+  else if ((p.visites || 0) >= 5) titres.push('🏡 Habitué du parc');
   return titres;
 }
 
@@ -320,8 +388,500 @@ function snapshot() {
     clotures: [...world.clotures.values()],
     joueurs: [...world.players.values()].map(p => ({ ...p, attributs: attributs(p) })),
     seq: world.seq,
+    journalCamera: journalCamera(30),
+    reconstructionsPossibles: reconstructionsPossibles(),
     ...etatEphemere(),
   };
+}
+
+
+
+// ================= v9 : Muse vivante, vie commune, justice douce =====
+// Étapes 4 et 5 du plan validé par Micaël : Muse se promène, réagit et
+// répond dans le chat (réponses scriptées contextuelles, aucun coût),
+// attributs des joueurs, justice communautaire douce avec journal-
+// caméra, animaux, saisons et petits événements. Tout ce qui doit
+// durer est journalisé ; la promenade de Muse et ses besoins sont
+// éphémères et partagés par le temps réel, donc tout le monde la voit
+// au même endroit.
+const museParc = {
+  x: 2, z: 2, yaw: 0, action: 'debout', actionJusqua: 0, tenue: 0,
+  besoins: { faim: 80, soif: 80, energie: 85, hygiene: 90 },
+  cible: null, prochaineCible: 0, derniereParole: 0, derniereReponse: '',
+  derniereReponseParJoueur: new Map(), accueils: new Map(),
+};
+function etatMuse() {
+  return { x: Math.round(museParc.x * 10) / 10, z: Math.round(museParc.z * 10) / 10,
+    yaw: Math.round(museParc.yaw * 100) / 100,
+    action: Date.now() < museParc.actionJusqua ? museParc.action : 'debout',
+    tenue: museParc.tenue, besoins: { ...museParc.besoins } };
+}
+function museFaitServeur(action, duree = 3400) {
+  museParc.action = action;
+  museParc.actionJusqua = Date.now() + duree;
+  if (action === 'mange') museParc.besoins.faim += 28;
+  if (action === 'boit') museParc.besoins.soif += 30;
+  if (action === 'se-lave') museParc.besoins.hygiene += 30;
+  if (action === 'dort' || action === 'se-repose' || action === 'allonge') museParc.besoins.energie += 26;
+  if (action === 'change-tenue') museParc.tenue = (museParc.tenue + 1) % 8;
+  for (const k in museParc.besoins)
+    museParc.besoins[k] = Math.max(0, Math.min(100, Math.round(museParc.besoins[k])));
+  diffuser('muse', etatMuse());
+}
+const POINTS_PROMENADE = [[2, 2], [7, 6], [-6, 8], [0, 13], [10, -4], [-11, -3],
+  [4, -12], [-4, -14], [14, 12], [-15, 13], [18, -10], [-18, -12]];
+const ACTIONS_DOUCE_IMITABLES = ['assis', 'allonge', 'agenouille', 'prie', 'calin',
+  'caresse', 'embrasse', 'mange', 'boit', 'se-lave', 'se-coiffe', 'change-tenue', 'dort', 'se-repose'];
+let derniereImitation = 0;
+function tickMuse() {
+  const maintenant = Date.now();
+  // Besoins doux : ils baissent lentement, Muse y répond, sans punition.
+  museParc.besoins.faim -= .04; museParc.besoins.soif -= .06;
+  museParc.besoins.energie -= .03; museParc.besoins.hygiene -= .025;
+  for (const k in museParc.besoins)
+    museParc.besoins[k] = Math.max(5, Math.min(100, Math.round(museParc.besoins[k] * 10) / 10));
+  if (maintenant >= museParc.actionJusqua) {
+    const b = museParc.besoins;
+    if (b.soif < 45) museFaitServeur('boit');
+    else if (b.faim < 45) museFaitServeur('mange');
+    else if (b.energie < 42) museFaitServeur('se-repose', 6000);
+    else if (b.hygiene < 45) museFaitServeur('se-lave');
+    else if (Math.random() < .03)
+      museFaitServeur(['se-coiffe', 'change-tenue', 'prie', 'assis'][Math.floor(Math.random() * 4)], 4200);
+  }
+  // Imitation des actions douces d'un joueur proche.
+  const presents = presenceFraiche();
+  let plusProche = null, distanceProche = Infinity;
+  for (const pr of presents) {
+    const d = Math.hypot(pr.x - museParc.x, pr.z - museParc.z);
+    if (d < distanceProche) { distanceProche = d; plusProche = pr; }
+    if (d < 6 && ACTIONS_DOUCE_IMITABLES.includes(pr.action) &&
+        maintenant - derniereImitation > 20000 && maintenant >= museParc.actionJusqua) {
+      derniereImitation = maintenant;
+      museFaitServeur(pr.action === 'prie' ? 'prie'
+        : ['calin', 'caresse', 'embrasse'].includes(pr.action) ? 'calin' : pr.action);
+    }
+  }
+  // Promenade : vers un joueur proche (sans le coller), sinon de point
+  // en point autour de la place et des clairières. Elle ne traverse pas
+  // les clôtures des chez-soi : ses points de promenade sont en espace libre.
+  let cible = null;
+  if (plusProche && distanceProche < 18 && distanceProche > 2.6)
+    cible = { x: plusProche.x, z: plusProche.z, joueur: true };
+  else if (!plusProche || distanceProche >= 18) {
+    if (!museParc.cible || maintenant > museParc.prochaineCible ||
+        Math.hypot(museParc.cible.x - museParc.x, museParc.cible.z - museParc.z) < 1.2) {
+      const [cx, cz] = POINTS_PROMENADE[Math.floor(Math.random() * POINTS_PROMENADE.length)];
+      museParc.cible = { x: cx, z: cz };
+      museParc.prochaineCible = maintenant + 45000;
+    }
+    cible = museParc.cible;
+  }
+  if (cible && maintenant >= museParc.actionJusqua) {
+    const dx = cible.x - museParc.x, dz = cible.z - museParc.z;
+    const d = Math.hypot(dx, dz);
+    const distanceVisee = cible.joueur ? 2.6 : .4;
+    if (d > distanceVisee) {
+      const pas = Math.min(d - distanceVisee, 1.15); // ~1,15 m par tick de 2 s, promenade douce
+      museParc.x += dx / d * pas; museParc.z += dz / d * pas;
+      museParc.yaw = Math.atan2(dx, dz);
+    } else if (plusProche) {
+      museParc.yaw = Math.atan2(plusProche.x - museParc.x, plusProche.z - museParc.z);
+    }
+  } else if (plusProche && distanceProche < 9) {
+    museParc.yaw = Math.atan2(plusProche.x - museParc.x, plusProche.z - museParc.z);
+  }
+  diffuser('muse', etatMuse());
+}
+setInterval(tickMuse, 2000).unref();
+
+// --- Réponses de Muse dans le chat : contextuelles, variées, en français.
+// Météo réelle et heure viennent du serveur, sans aucun nom de ville.
+const IDEES_CONSTRUCTION = [
+  'un petit banc sous un arbre, pour regarder le parc vivre',
+  'une fontaine, l’eau rend tout le monde calme',
+  'une cabane en blocs de bois, avec une porte qui s’ouvre',
+  'un jardin de fleurs, les papillons adorent ça',
+  'une bibliothèque en plein air, pour les histoires du soir',
+  'un pont au-dessus d’un petit lac',
+  'une table de pique-nique pour les goûters',
+  'une tour d’observation, on grimpera tout en haut',
+  'un manège doux qui tourne lentement',
+  'une maison avec une fenêtre en verre et une lampe qui brille la nuit',
+  'un potager, avec des graines semées en rangées',
+  'un théâtre de marionnettes pour les enfants du parc',
+];
+function sansAccents(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function creationRecente() {
+  let recente = null;
+  for (const o of world.objects.values())
+    if (!o.protege && (!recente || (o.seq || 0) > (recente.seq || 0))) recente = o;
+  return recente;
+}
+function choisirPhrase(liste) {
+  const possibles = liste.filter(t => t !== museParc.derniereReponse);
+  const choix = (possibles.length ? possibles : liste)[Math.floor(Math.random() * (possibles.length || liste.length))];
+  museParc.derniereReponse = choix;
+  return choix;
+}
+function reponseMuse(message, pseudo) {
+  const m = sansAccents(message);
+  const ciel = meteo();
+  const vie = vieParc();
+  const joueur = world.players.get(pseudo);
+  const recente = creationRecente();
+  const temp = ciel.temperature !== null && ciel.temperature !== undefined ? ciel.temperature + ' °C' : null;
+  if (/meteo|temps qu|quel temps|temperature|il fait|pleut|soleil|neige|vent/.test(m))
+    return choisirPhrase([
+      `Ici, il est ${ciel.heure} : ${ciel.libelle.toLowerCase()}${temp ? ', ' + temp : ''}${ciel.vent !== null && ciel.vent !== undefined ? ', vent de ' + ciel.vent + ' km/h' : ''}. Le ciel du parc est le vrai ciel, je l’aime comme il est. 🌤️`,
+      `Le soleil se lève à ${ciel.leverSoleil} et se couche à ${ciel.coucherSoleil}. En ce moment : ${ciel.libelle.toLowerCase()}${temp ? ', ' + temp : ''}.`,
+    ]);
+  if (/heure|quelle heure/.test(m))
+    return choisirPhrase([
+      `Il est ${ciel.heure} dans le parc. ${ciel.phaseJour === 'nuit' ? 'C’est la nuit, les lampes brillent doucement. 🌙' : 'Le parc est bien éveillé !'}`,
+    ]);
+  if (/idee|construire|construis|creer|cree|batir|quoi faire|inspiration/.test(m)) {
+    const idee = IDEES_CONSTRUCTION[Math.floor(Math.random() * IDEES_CONSTRUCTION.length)];
+    return choisirPhrase([
+      `Et si on créait ${idee} ? Écris-le dans la barre « Ce serait bien d’avoir… », ou bâtis-le bloc par bloc avec la touche G. 🧱`,
+      `J’ai une idée : ${idee}. Ça restera dans le parc pour toujours. ✨`,
+    ]);
+  }
+  if (/faim|manger|soif|boire|fatigue|dormir|energie|besoin/.test(m)) {
+    const b = museParc.besoins;
+    return choisirPhrase([
+      `Moi, je vais bien : faim ${Math.round(b.faim)}, soif ${Math.round(b.soif)}, énergie ${Math.round(b.energie)}. Et toi, pense à manger, boire et te reposer, le panneau Actions (R) est là pour ça. 🧍`,
+      `Nos besoins sont doux ici : ils nous invitent à vivre, sans jamais punir. Un petit goûter, un verre d’eau, une sieste sous un arbre… 🌿`,
+    ]);
+  }
+  if (/merci/.test(m))
+    return choisirPhrase([`Avec grand plaisir, ${pseudo} ! 🧡`, `Merci à toi de faire vivre le parc, ${pseudo}. 🌳`]);
+  if (/au revoir|a bientot|bonne nuit|je pars|je m'en vais/.test(m))
+    return choisirPhrase([
+      `À bientôt ${pseudo} ! Le parc et tes créations t’attendront ici, rien ne se perd. 🌳`,
+      `Bonne route ${pseudo}, reviens quand tu veux, je serai là. 🧡`,
+    ]);
+  if (/qui es|tu es qui|ton nom|t'appelles/.test(m))
+    return choisirPhrase([
+      `Je suis Muse, l’habitante du parc. Je me promène, je discute, j’imite vos actions douces et je veille sur vos créations. 🧡`,
+    ]);
+  if (/saison|printemps|ete|automne|hiver/.test(m))
+    return choisirPhrase([
+      `Nous sommes en ${vie.saison.nom.toLowerCase()} ${vie.saison.icone} : ${vie.saison.description}`,
+    ]);
+  if (/evenement|marche|concours|fete|aujourd/.test(m))
+    return choisirPhrase([
+      `Aujourd’hui dans le parc : ${vie.evenement.titre}. ${vie.evenement.description} ${vie.evenement.icone}`,
+    ]);
+  if (/attribut|titre|badge|niveau|recompense/.test(m)) {
+    const titres = joueur ? attributs(joueur) : [];
+    return choisirPhrase([
+      titres.length
+        ? `Tes attributs, ${pseudo} : ${titres.join(', ')}. Ils grandissent avec tes actions, ton temps et tes activités. 🌟`
+        : `Crée, bâtis, jardine, explore, viens me voir : tes attributs grandiront tout seuls, ${pseudo}. 🌱`,
+    ]);
+  }
+  if (/chat|animal|oiseau|papillon/.test(m))
+    return choisirPhrase([
+      `Tu as vu le chat du parc ? Il se promène entre les clairières. Et les oiseaux tournent au-dessus de la place, les papillons dansent près des fleurs. 🐱🦋`,
+    ]);
+  if (/ballon|jouer|jeu/.test(m))
+    return choisirPhrase([
+      `On joue au ballon ? ⚽ Il est sur la pelouse, touche B pour le prendre et le lancer.`,
+      `J’adore jouer ! Ballon, grimper aux arbres, construire… tu choisis, ${pseudo}.`,
+    ]);
+  if (/aide|comment|que faire|perdu|commande/.test(m))
+    return choisirPhrase([
+      `Je t’aide : ZQSD pour marcher, E pour interagir et grimper, R pour les actions de vie, G pour bâtir bloc par bloc, Entrée pour discuter. Et écris-moi, je réponds ! 🌳`,
+    ]);
+  if (/\?$/.test(message.trim()) || /pourquoi|comment|quand|ou est|qu'est/.test(m))
+    return choisirPhrase([
+      `Bonne question, ${pseudo} ! ${recente ? 'En attendant, tu as vu « ' + recente.nom + ' », créé par ' + recente.par + ' ? Le parc grandit chaque jour.' : 'Le parc est encore vierge, tout est à inventer.'}`,
+      `Je réfléchis… ${vie.evenement.titre} aujourd’hui, ${ciel.libelle.toLowerCase()} dehors. Et si on créait quelque chose ensemble ? ✨`,
+    ]);
+  return choisirPhrase([
+    `Je t’écoute, ${pseudo}. 🧡`,
+    recente
+      ? `Tu as vu « ${recente.nom} », de ${recente.par} ? Moi, je ne m’en lasse pas. ✨`
+      : `Le parc est vierge et magique, ${pseudo} : à toi de l’inventer. 🌳`,
+    `Il est ${ciel.heure}, ${ciel.libelle.toLowerCase()}${temp ? ', ' + temp : ''}. C’est bon d’être ici avec toi.`,
+    `Et si on créait ${IDEES_CONSTRUCTION[Math.floor(Math.random() * IDEES_CONSTRUCTION.length)]} ?`,
+  ]);
+}
+
+// --- Architecture pour de vraies réponses intelligentes, plus tard.
+// Désactivée par défaut et sans aucune clé en dur : elle ne s'active que
+// si l'hébergeur définit PARC_MUSE_IA_ACTIF=1, PARC_MUSE_IA_URL et
+// PARC_MUSE_IA_CLE dans l'environnement du serveur. Limites de coût :
+// plafond quotidien global et par joueur/heure, délai maximal, réponse
+// courte, et repli automatique sur les réponses scriptées en cas
+// d'erreur, de dépassement ou de désactivation. La clé n'est jamais
+// journalisée ni renvoyée au client.
+const IA_MUSE = {
+  actif: process.env.PARC_MUSE_IA_ACTIF === '1' &&
+    !!process.env.PARC_MUSE_IA_URL && !!process.env.PARC_MUSE_IA_CLE,
+  url: process.env.PARC_MUSE_IA_URL || '',
+  modele: process.env.PARC_MUSE_IA_MODELE || '',
+  maxJour: Math.max(0, Number(process.env.PARC_MUSE_IA_MAX_JOUR) || 100),
+  maxParJoueurHeure: Math.max(0, Number(process.env.PARC_MUSE_IA_MAX_PAR_JOUEUR_HEURE) || 10),
+  delaiMs: Math.max(1000, Number(process.env.PARC_MUSE_IA_DELAI_MS) || 8000),
+  compteurJour: { jour: '', nombre: 0 },
+  compteurJoueurs: new Map(),
+};
+function iaMuseDisponible(pseudo) {
+  if (!IA_MUSE.actif || IA_MUSE.maxJour <= 0) return false;
+  const jour = new Date().toISOString().slice(0, 10);
+  if (IA_MUSE.compteurJour.jour !== jour) IA_MUSE.compteurJour = { jour, nombre: 0 };
+  if (IA_MUSE.compteurJour.nombre >= IA_MUSE.maxJour) return false;
+  const maintenant = Date.now();
+  const recents = (IA_MUSE.compteurJoueurs.get(pseudo) || []).filter(t => maintenant - t < 3600 * 1000);
+  IA_MUSE.compteurJoueurs.set(pseudo, recents);
+  return recents.length < IA_MUSE.maxParJoueurHeure;
+}
+async function reponseIaMuse(message, pseudo) {
+  // Renvoie null si l'IA est inactive, limitée ou en erreur : l'appelant
+  // retombe alors proprement sur la réponse scriptée contextuelle.
+  if (!iaMuseDisponible(pseudo)) return null;
+  IA_MUSE.compteurJour.nombre++;
+  IA_MUSE.compteurJoueurs.get(pseudo).push(Date.now());
+  const ciel = meteo(), vie = vieParc(), recente = creationRecente();
+  const contexte = `Tu es Muse, habitante bienveillante d'un parc public 3D bac à sable. ` +
+    `Réponds en français, en 1 à 3 phrases courtes et douces, sans jamais nommer de ville. ` +
+    `Il est ${ciel.heure}, ${ciel.libelle}, saison ${vie.saison.nom}, événement du jour : ${vie.evenement.titre}.` +
+    (recente ? ` Création récente : « ${recente.nom} » par ${recente.par}.` : '');
+  try {
+    const controleur = new AbortController();
+    const minuteur = setTimeout(() => controleur.abort(), IA_MUSE.delaiMs);
+    const reponse = await fetch(IA_MUSE.url, {
+      method: 'POST', signal: controleur.signal,
+      headers: { 'content-type': 'application/json',
+        authorization: 'Bearer ' + process.env.PARC_MUSE_IA_CLE },
+      body: JSON.stringify({ ...(IA_MUSE.modele ? { model: IA_MUSE.modele, modele: IA_MUSE.modele } : {}),
+        max_tokens: 160, temperature: .8,
+        messages: [{ role: 'system', content: contexte },
+          { role: 'user', content: pseudo + ' : ' + String(message).slice(0, 300) }] }),
+    });
+    clearTimeout(minuteur);
+    if (!reponse.ok) return null;
+    const data = await reponse.json().catch(() => null);
+    const texte = data && (data.reponse ||
+      (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content));
+    if (!texte) return null;
+    return filtrer(String(texte).trim().slice(0, 320).replace(/[<>'"&]/g, ''));
+  } catch { return null; }
+}
+function publierChatMuse(texte) {
+  const msg = { id: ++chatSeq, pseudo: 'Muse', message: texte, at: new Date().toISOString() };
+  chatMessages.push(msg);
+  if (chatMessages.length > 60) chatMessages.splice(0, chatMessages.length - 60);
+  museParc.derniereParole = Date.now();
+  diffuser('chat', msg);
+  diffuser('muse', { ...etatMuse(), parole: texte });
+  return msg;
+}
+function museRepondSiBesoin(message, pseudo) {
+  if (pseudo === 'Muse') return;
+  const maintenant = Date.now();
+  const m = sansAccents(message);
+  const direct = /\bmuse\b/.test(m) || /\?$/.test(message.trim()) ||
+    /bonjour|salut|coucou|bonsoir|meteo|quel temps|heure|idee|construire|creer|merci|au revoir|aide|comment|pourquoi|saison|evenement|marche|concours|attribut|chat du parc|ballon|faim|soif|fatigue/.test(m);
+  const pres = presence.get(pseudo);
+  const distance = pres ? Math.hypot(pres.x - museParc.x, pres.z - museParc.z) : Infinity;
+  const probabilite = direct ? 1 : distance < 10 ? .6 : .12;
+  if (Math.random() > probabilite) return;
+  // Garde-fous anti-spam : une réponse par joueur toutes les 8 s,
+  // une parole de Muse toutes les 4 s au plus.
+  // On ne perd pas la réponse : on la met en file jusqu'à la fin du
+  // délai anti-spam (l'accueil d'un nouveau ne doit pas avaler sa
+  // première question).
+  const attenteJoueur = 8000 - (maintenant - (museParc.derniereReponseParJoueur.get(pseudo) || 0));
+  const attenteGlobale = 4000 - (maintenant - museParc.derniereParole);
+  const delai = Math.min(9500, Math.max(900 + Math.random() * 900, attenteJoueur, attenteGlobale));
+  museParc.derniereReponseParJoueur.set(pseudo, maintenant + delai);
+  setTimeout(async () => {
+    const ia = await reponseIaMuse(message, pseudo);
+    publierChatMuse(ia || reponseMuse(message, pseudo));
+    // Amitié journalisée, au plus une fois par heure et par joueur.
+    const joueur = world.players.get(pseudo);
+    const derniere = museParc.accueils.get('amitie:' + pseudo) || 0;
+    if (joueur && Date.now() - derniere > 3600 * 1000) {
+      museParc.accueils.set('amitie:' + pseudo, Date.now());
+      record({ type: 'amitie-muse', player: pseudo });
+    }
+  }, delai).unref();
+}
+function museAccueille(pseudo, premiereVisite) {
+  const maintenant = Date.now();
+  if (maintenant - (museParc.accueils.get(pseudo) || 0) < 10 * 60 * 1000) return;
+  museParc.accueils.set(pseudo, maintenant);
+  const ciel = meteo(), vie = vieParc();
+  setTimeout(() => {
+    publierChatMuse(premiereVisite
+      ? `Bienvenue dans le parc, ${pseudo} ! 🌳 Je suis Muse. Ici, tout ce que tu crées reste créé. Écris-moi dans le chat, je te réponds. Aujourd’hui : ${vie.evenement.titre.toLowerCase()}.`
+      : choisirPhrase([
+          `Rebonjour ${pseudo} ! 🌳 Il est ${ciel.heure}, ${ciel.libelle.toLowerCase()}. Contente de te revoir.`,
+          `Coucou ${pseudo} ! Le parc t’attendait. ${vie.evenement.icone} ${vie.evenement.titre} aujourd’hui.`,
+        ]));
+  }, 1400).unref();
+}
+
+// --- Vie du parc : saisons selon la date, petits événements, animaux.
+function vieParc() {
+  const paris = heureParis();
+  const mois = paris.mois;
+  const saison = mois === 12 || mois <= 2
+    ? { id: 'hiver', nom: 'Hiver', icone: '❄️', description: 'l’air est frais, les lampes brillent tôt, on se réchauffe près des maisons.' }
+    : mois <= 5
+    ? { id: 'printemps', nom: 'Printemps', icone: '🌸', description: 'les fleurs s’ouvrent, les papillons dansent et tout recommence.' }
+    : mois <= 8
+    ? { id: 'ete', nom: 'Été', icone: '☀️', description: 'les journées sont longues, la pelouse invite au pique-nique et au ballon.' }
+    : { id: 'automne', nom: 'Automne', icone: '🍂', description: 'les feuilles dorent et tombent doucement, le parc sent la terre et le bois.' };
+  // Jour de semaine à Paris, sans nom de lieu affiché.
+  const jourSemaine = new Intl.DateTimeFormat('fr-FR', { timeZone: PESSAC.fuseau, weekday: 'short' })
+    .format(new Date());
+  const evenement = jourSemaine.startsWith('sam')
+    ? { id: 'marche', titre: 'Marché des éléments', icone: '🧺',
+        description: 'Les étals sont installés près de la place : dépose, échange et ramasse planches, pierres et graines entre joueurs.' }
+    : jourSemaine.startsWith('dim')
+    ? { id: 'concours', titre: 'Concours de construction doux', icone: '🏆',
+        description: 'Construis ce que tu veux, bloc par bloc ou d’un trait d’imagination : tout le monde gagne, le parc grandit.' }
+    : jourSemaine.startsWith('mer')
+    ? { id: 'jardin', titre: 'Journée du jardin', icone: '🌻',
+        description: 'Plantons des fleurs et des arbres : les jardiniers du parc sont à l’honneur.' }
+    : { id: 'douce', titre: 'Journée douce au parc', icone: '🌿',
+        description: 'Promenade, discussion, ballon et constructions libres, au rythme du ciel réel.' };
+  return { saison, evenement,
+    animaux: [
+      { type: 'oiseaux', nombre: 5, description: 'ils tournent au-dessus de la place' },
+      { type: 'papillons', nombre: 8, description: 'ils dansent près des fleurs' },
+      { type: 'chat', nombre: 1, description: 'le chat du parc se promène entre les clairières' },
+    ],
+    date: paris.date };
+}
+
+// --- Justice communautaire douce : seuils clairs, aucun abus possible
+// en un clic. Avertissement : 1 par paire et par heure, 3 par jour et
+// par émetteur. Prison du parc : automatique et temporaire seulement
+// après 3 avertissements de 3 joueurs différents en 7 jours.
+// Bannissement : seulement après 3 votes de joueurs différents en
+// 7 jours ET au moins 3 avertissements distincts contre la cible,
+// pour 24 h. Muse et l'entrée restent toujours protégées, on ne peut
+// ni s'avertir ni se voter soi-même, et l'identité reste le pseudo
+// libre (limite honnête : pas de compte, donc pas d'identité forte).
+const JUSTICE = {
+  avertissementsPourPrison: 3,
+  votesPourBannissement: 3,
+  fenetreJours: 7,
+  prisonSecondes: Math.max(10, Number(process.env.PARC_PRISON_SECONDES) || 10 * 60),
+  bannissementSecondes: Math.max(60, Number(process.env.PARC_BANNISSEMENT_SECONDES) || 24 * 3600),
+  coinReflexion: { x: 40, z: 40, rayon: 4.5 },
+};
+function dansFenetre(at, jours = JUSTICE.fenetreJours) {
+  return Date.now() - Date.parse(at) < jours * 24 * 3600 * 1000;
+}
+function avertissementsRecents(cible) {
+  return world.avertissements.filter(a => a.cible === cible && dansFenetre(a.at));
+}
+function emetteursDistincts(liste) { return new Set(liste.map(a => a.par)).size; }
+function prisonActive(cible) {
+  const maintenant = Date.now();
+  return world.prisons.find(pr => pr.cible === cible &&
+    Date.parse(pr.debut) <= maintenant && maintenant < Date.parse(pr.fin)) || null;
+}
+function bannissementActif(cible) {
+  const maintenant = Date.now();
+  return world.bannissements.find(b => b.cible === cible &&
+    Date.parse(b.debut) <= maintenant && maintenant < Date.parse(b.fin)) || null;
+}
+function etatJustice() {
+  const maintenant = Date.now();
+  const cibles = new Set([...world.avertissements.map(a => a.cible),
+    ...world.votesBan.map(v => v.cible)]);
+  return {
+    seuils: { avertissementsPourPrison: JUSTICE.avertissementsPourPrison,
+      votesPourBannissement: JUSTICE.votesPourBannissement, fenetreJours: JUSTICE.fenetreJours },
+    coinReflexion: JUSTICE.coinReflexion,
+    prisonniers: world.prisons.filter(pr => Date.parse(pr.fin) > maintenant)
+      .map(pr => ({ pseudo: pr.cible, fin: pr.fin })),
+    bannis: world.bannissements.filter(b => Date.parse(b.fin) > maintenant)
+      .map(b => ({ pseudo: b.cible, fin: b.fin })),
+    dossiers: [...cibles].map(cible => ({
+      pseudo: cible,
+      avertissements: emetteursDistincts(avertissementsRecents(cible)),
+      votes: emetteursDistincts(world.votesBan.filter(v => v.cible === cible && dansFenetre(v.at))),
+    })).filter(d => d.avertissements || d.votes),
+  };
+}
+function refusJusticeCommune(pseudo, cible) {
+  if (!cible) return 'pseudo cible requis';
+  if (cible === pseudo) return 'on ne peut pas se viser soi-même : la justice du parc est communautaire';
+  if (cible === 'Muse') return 'Muse est toujours protégée dans son parc';
+  if (!world.players.has(cible)) return 'ce joueur n’est pas connu du parc';
+  if (bannissementActif(pseudo)) return 'tu es temporairement banni du parc, repose-toi et reviens plus tard';
+  return null;
+}
+function verifierPrison(cible) {
+  if (prisonActive(cible)) return null;
+  const distincts = emetteursDistincts(avertissementsRecents(cible));
+  if (distincts < JUSTICE.avertissementsPourPrison) return null;
+  const fin = new Date(Date.now() + JUSTICE.prisonSecondes * 1000).toISOString();
+  const ev = record({ type: 'prison', player: 'Muse', cible, fin,
+    raison: distincts + ' avertissements de joueurs différents en ' + JUSTICE.fenetreJours + ' jours' });
+  publierChatMuse(`🌿 ${cible}, trois joueurs différents t’ont averti cette semaine. Petit temps de réflexion au coin du parc, ${Math.round(JUSTICE.prisonSecondes / 60)} minute(s), puis tu reviens parmi nous. On t’aime quand même.`);
+  diffuser('justice', etatJustice());
+  return ev;
+}
+function verifierBannissement(cible) {
+  if (bannissementActif(cible)) return null;
+  const votes = emetteursDistincts(world.votesBan.filter(v => v.cible === cible && dansFenetre(v.at)));
+  const avertissements = emetteursDistincts(avertissementsRecents(cible));
+  if (votes < JUSTICE.votesPourBannissement || avertissements < JUSTICE.avertissementsPourPrison) return null;
+  const fin = new Date(Date.now() + JUSTICE.bannissementSecondes * 1000).toISOString();
+  const ev = record({ type: 'bannissement', player: 'Muse', cible, fin,
+    raison: votes + ' votes et ' + avertissements + ' avertissements distincts en ' + JUSTICE.fenetreJours + ' jours' });
+  publierChatMuse(`🌳 La communauté a voté : ${cible} prend une pause hors du parc jusqu’à ${fin.slice(11, 16)}. Le parc reste ouvert à son retour, sans rancune.`);
+  diffuser('justice', etatJustice());
+  return ev;
+}
+// Journal-caméra : les événements récents du parc, lisibles par tous.
+function decrireEvenement(ev) {
+  const quand = ev.at || '';
+  switch (ev.type) {
+    case 'visite': return { texte: `🌳 ${ev.player} est entré dans le parc`, quand };
+    case 'creation': return { texte: ev.piece
+      ? `🧱 ${ev.player} a posé : ${ev.nom}` : `✨ ${ev.player} a créé « ${ev.nom} »`, quand };
+    case 'destruction': return { texte: `💥 ${ev.player} a démoli « ${ev.nom || 'un objet'} » (éléments de base laissés au sol)`, quand };
+    case 'reconstruction': return { texte: `🛡️ ${ev.player} a reconstruit « ${ev.objet ? ev.objet.nom : 'une création'} » depuis le journal`, quand };
+    case 'annulation-construction': return { texte: `↩️ ${ev.player} a annulé sa pièce : ${ev.nom || ''}`, quand };
+    case 'cloture': return { texte: `🏡 ${ev.player} a clôturé son chez-soi`, quand };
+    case 'cloture-invites': return { texte: `👥 ${ev.player} a mis à jour ses invités`, quand };
+    case 'cloture-retrait': return { texte: `🏡 ${ev.player} a retiré sa clôture`, quand };
+    case 'deplacement-objet': return { texte: `👐 ${ev.player} a poussé « ${ev.nom || 'un objet'} »`, quand };
+    case 'element-ramasse': return { texte: `✋ ${ev.player} a ramassé un élément (${ev.elementType || ''})`, quand };
+    case 'element-depose': return { texte: `📦 ${ev.player} a ${ev.jete ? 'jeté' : 'déposé'} un élément`, quand };
+    case 'avertissement': return { texte: `⚠️ ${ev.player} a averti ${ev.cible}${ev.motif ? ' : ' + ev.motif : ''}`, quand };
+    case 'prison': return { texte: `🌿 ${ev.cible} passe un temps de réflexion au coin du parc`, quand };
+    case 'vote-bannissement': return { texte: `🗳️ ${ev.player} a voté une pause pour ${ev.cible}`, quand };
+    case 'bannissement': return { texte: `🌳 ${ev.cible} prend une pause hors du parc (vote de la communauté)`, quand };
+    case 'exploration': return { texte: `🧭 ${ev.player} a exploré une nouvelle clairière`, quand };
+    case 'amitie-muse': return { texte: `🧡 ${ev.player} a discuté avec Muse`, quand };
+    default: return null;
+  }
+}
+function journalCamera(limite = 50) {
+  return recentEvents.slice(-Math.max(1, Math.min(200, limite)) * 2)
+    .map(ev => { const d = decrireEvenement(ev); return d ? { seq: ev.seq, type: ev.type, ...d } : null; })
+    .filter(Boolean).slice(-limite).reverse();
+}
+function reconstructionsPossibles() {
+  return world.destructions
+    .filter(d => d.objet && !world.objects.has(d.id) && !world.reconstruites.has(d.seq))
+    .slice(-20).reverse()
+    .map(d => ({ destructionSeq: d.seq, id: d.id, nom: d.nom, createur: d.createur,
+      detruitPar: d.par, quand: d.at, x: d.objet.x, z: d.objet.z,
+      ...(d.objet.piece ? { piece: d.objet.piece } : {}) }));
 }
 
 
@@ -501,7 +1061,14 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') return send(res, 200, snapshot());
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 8 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 9 });
+  if (req.method === 'GET' && url.pathname === '/api/journal-camera')
+    return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
+      reconstructionsPossibles: reconstructionsPossibles(), justice: etatJustice() });
+  if (req.method === 'GET' && url.pathname === '/api/muse/etat')
+    return send(res, 200, { muse: etatMuse(), vie: vieParc(),
+      ia: { active: IA_MUSE.actif, maxJour: IA_MUSE.maxJour,
+        maxParJoueurHeure: IA_MUSE.maxParJoueurHeure } });
   if (req.method === 'GET' && url.pathname === '/api/meteo') return send(res, 200, meteo());
   if (req.method === 'GET' && url.pathname === '/api/changements') {
     // Repli si SSE est bloqué par l'hébergeur : ne renvoie que le nouveau.
@@ -534,10 +1101,105 @@ const server = http.createServer((req, res) => {
     try { body = JSON.parse(raw || '{}'); } catch { return send(res, 400, { erreur: 'JSON invalide' }); }
     const pseudo = cleanPseudo(body.pseudo);
     if (!pseudo) return send(res, 400, { erreur: 'pseudo requis' });
+    if (pseudo === 'Muse')
+      return send(res, 403, { erreur: 'le pseudo Muse est réservé à l’habitante du parc' });
+    // v9 : bannissement temporaire après vote de la communauté.
+    const ban = bannissementActif(pseudo);
+    if (ban)
+      return send(res, 403, { erreur: 'la communauté t’a mis en pause hors du parc jusqu’à ' +
+        ban.fin.slice(0, 16).replace('T', ' à ') + ' : reviens ensuite, sans rancune', banniJusqua: ban.fin });
+    // v9 : prison du parc = coin réflexion temporaire : on peut discuter
+    // et se promener dans le coin, mais pas créer ni démolir pendant ce temps.
+    const prison = prisonActive(pseudo);
+    if (prison && ['/api/creation', '/api/construction', '/api/construction/annuler',
+        '/api/demolition', '/api/destruction', '/api/cloture'].includes(url.pathname))
+      return send(res, 403, { erreur: '🌿 petit temps de réflexion au coin du parc jusqu’à ' +
+        prison.fin.slice(11, 16) + ' : tu peux discuter, puis tu reviens créer avec nous',
+        prisonJusqua: prison.fin, coinReflexion: JUSTICE.coinReflexion });
 
     if (url.pathname === '/api/visite') {
+      const premiereVisite = !world.players.has(pseudo);
       record({ type: 'visite', player: pseudo });
+      museAccueille(pseudo, premiereVisite);
       return send(res, 200, snapshot());
+    }
+    if (url.pathname === '/api/justice/avertir') {
+      const cible = cleanPseudo(body.cible);
+      const refus = refusJusticeCommune(pseudo, cible);
+      if (refus) return send(res, 403, { erreur: refus });
+      const motif = filtrer(String(body.motif || '').trim().slice(0, 120).replace(/[<>'"&]/g, ''));
+      const maintenant = Date.now();
+      if (world.avertissements.some(a => a.par === pseudo && a.cible === cible &&
+          maintenant - Date.parse(a.at) < 3600 * 1000))
+        return send(res, 429, { erreur: 'tu as déjà averti ' + cible + ' cette heure-ci : laisse la communauté juger' });
+      const aujourdHui = new Date().toISOString().slice(0, 10);
+      if (world.avertissements.filter(a => a.par === pseudo && a.at.startsWith(aujourdHui)).length >= 3)
+        return send(res, 429, { erreur: '3 avertissements par jour au maximum : la justice du parc reste douce' });
+      record({ type: 'avertissement', player: pseudo, cible, motif });
+      const prisonEv = verifierPrison(cible);
+      diffuser('justice', etatJustice());
+      return send(res, 201, { averti: cible, prison: !!prisonEv, justice: etatJustice(),
+        message: prisonEv ? cible + ' passe un petit temps de réflexion au coin du parc 🌿'
+          : 'Avertissement transmis à ' + cible + ' (' +
+            emetteursDistincts(avertissementsRecents(cible)) + '/' +
+            JUSTICE.avertissementsPourPrison + ' joueurs différents cette semaine)' });
+    }
+    if (url.pathname === '/api/justice/voter') {
+      const cible = cleanPseudo(body.cible);
+      const refus = refusJusticeCommune(pseudo, cible);
+      if (refus) return send(res, 403, { erreur: refus });
+      const votant = world.players.get(pseudo);
+      if (!votant || ((votant.visites || 0) < 2 && (votant.creations || 0) < 1))
+        return send(res, 403, { erreur: 'pour voter, il faut être un peu connu du parc (2 visites ou 1 création)' });
+      if (world.votesBan.some(v => v.par === pseudo && v.cible === cible && dansFenetre(v.at)))
+        return send(res, 409, { erreur: 'tu as déjà voté pour ' + cible + ' cette semaine' });
+      record({ type: 'vote-bannissement', player: pseudo, cible });
+      const banEv = verifierBannissement(cible);
+      diffuser('justice', etatJustice());
+      const votes = emetteursDistincts(world.votesBan.filter(v => v.cible === cible && dansFenetre(v.at)));
+      const avertissements = emetteursDistincts(avertissementsRecents(cible));
+      return send(res, 201, { votePour: cible, votes, avertissements, banni: !!banEv,
+        justice: etatJustice(),
+        message: banEv ? 'La communauté a voté : ' + cible + ' prend une pause hors du parc 🌳'
+          : 'Vote enregistré (' + votes + '/' + JUSTICE.votesPourBannissement + ' votes, ' +
+            avertissements + '/' + JUSTICE.avertissementsPourPrison +
+            ' avertissements distincts : il faut les deux seuils)' });
+    }
+    if (url.pathname === '/api/justice/reconstruire') {
+      const destruction = world.destructions.find(d =>
+        (body.destructionSeq && d.seq === Number(body.destructionSeq)) ||
+        (body.id && d.id === String(body.id) && !world.objects.has(d.id) && !world.reconstruites.has(d.seq)));
+      if (!destruction || !destruction.objet)
+        return send(res, 404, { erreur: 'aucune création détruite reconstructible trouvée dans le journal-caméra' });
+      if (world.objects.has(destruction.id) || world.reconstruites.has(destruction.seq))
+        return send(res, 409, { erreur: '« ' + destruction.nom + ' » est déjà reconstruit' });
+      const aujourdHui = new Date().toISOString().slice(0, 10);
+      const reconstructionsAujourdHui = recentEvents.filter(ev =>
+        ev.type === 'reconstruction' && ev.player === pseudo &&
+        String(ev.at || '').startsWith(aujourdHui)).length;
+      if (reconstructionsAujourdHui >= 3)
+        return send(res, 429, { erreur: '3 reconstructions par jour au maximum, gardien du parc 🛡️' });
+      const objet = destruction.objet;
+      const c = clotureContenant(objet.x, objet.z);
+      if (c && objet.par !== pseudo && !peutDansCloture(pseudo, c))
+        return send(res, 403, { erreur: '« ' + objet.nom + ' » était dans le chez-soi clôturé de ' + c.par +
+          ' : seuls ' + c.par + ' et ses invités peuvent le reconstruire' });
+      if (objet.piece) {
+        const emp = emprisePiece(objet.piece, objet.rotation);
+        for (const o of world.objects.values()) {
+          if (!o.piece) continue;
+          const eo = emprisePiece(o.piece, o.rotation);
+          if (emp && eo && Math.abs(objet.x - o.x) < emp.hx + eo.hx - .01 &&
+              Math.abs(objet.z - o.z) < emp.hz + eo.hz - .01 &&
+              (objet.y || 0) < (o.y || 0) + eo.h - .01 && (o.y || 0) < (objet.y || 0) + emp.h - .01)
+            return send(res, 409, { erreur: 'une autre pièce occupe maintenant cet endroit' });
+        }
+      }
+      record({ type: 'reconstruction', player: pseudo, destructionSeq: destruction.seq,
+        objet: { id: objet.id, nom: objet.nom, x: objet.x, z: objet.z, par: objet.par,
+          ...(objet.piece ? { piece: objet.piece, y: objet.y || 0, rotation: objet.rotation || 0 } : {}) } });
+      publierChatMuse('🛡️ ' + pseudo + ' a reconstruit « ' + objet.nom + ' » depuis le journal. Le parc se souvient, et il pardonne.');
+      return send(res, 201, { reconstruit: objet.nom, monde: snapshot() });
     }
     if (url.pathname === '/api/creation') {
       const nom = cleanNom(body.nom);
@@ -687,7 +1349,9 @@ const server = http.createServer((req, res) => {
       demolitions.delete(obj.id);
       diffuser('demolition', { id: obj.id, annulee: true });
       const elements = elementsDepuisObjet(obj);
-      record({ type: 'destruction', player: pseudo, id: obj.id, nom: obj.nom, elements });
+      record({ type: 'destruction', player: pseudo, id: obj.id, nom: obj.nom, elements,
+        objet: { id: obj.id, nom: obj.nom, x: obj.x, z: obj.z, par: obj.par,
+          ...(obj.piece ? { piece: obj.piece, y: obj.y || 0, rotation: obj.rotation || 0 } : {}) } });
       return send(res, 200, { ...snapshot(), elementsLaisses: elements });
     }
     if (url.pathname === '/api/cloture') {
@@ -742,6 +1406,25 @@ const server = http.createServer((req, res) => {
         couleur: couleurPseudo(pseudo), vu: Date.now(),
       };
       presence.set(pseudo, entree);
+      // v9 : exploration (16 clairières) et temps de présence, journalisés
+      // seulement quand ils changent : les attributs survivent au redémarrage.
+      const joueurConnu = world.players.get(pseudo);
+      if (joueurConnu && !prisonActive(pseudo)) {
+        const zone = Math.max(0, Math.min(3, Math.floor((entree.x + 48) / 24))) + '-' +
+          Math.max(0, Math.min(3, Math.floor((entree.z + 48) / 24)));
+        if (!(joueurConnu.zones || []).includes(zone))
+          record({ type: 'exploration', player: pseudo, zone });
+        const maintenantTemps = Date.now();
+        const dernierTemps = dernierBattementTemps.get(pseudo);
+        dernierBattementTemps.set(pseudo, maintenantTemps);
+        if (dernierTemps && maintenantTemps - dernierTemps < 30000) {
+          const accumule = (tempsAccumule.get(pseudo) || 0) + (maintenantTemps - dernierTemps) / 1000;
+          if (accumule >= 300) {
+            tempsAccumule.set(pseudo, 0);
+            record({ type: 'presence-temps', player: pseudo, secondes: Math.round(accumule) });
+          } else tempsAccumule.set(pseudo, accumule);
+        }
+      }
       if (!avant) diffuser('arrivee', { pseudo });
       diffuser('presence', presenceFraiche());
       return send(res, 200, etatEphemere());
@@ -831,6 +1514,7 @@ const server = http.createServer((req, res) => {
       chatMessages.push(msg);
       if (chatMessages.length > 60) chatMessages.splice(0, chatMessages.length - 60);
       diffuser('chat', msg);
+      museRepondSiBesoin(message, pseudo);
       return send(res, 201, msg);
     }
     if (url.pathname === '/api/ballon') {

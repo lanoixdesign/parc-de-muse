@@ -73,6 +73,18 @@
   #grilleActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
   #grilleActions button{background:#eef7ef;color:#17301f;box-shadow:0 2px 0 #b9d6bf;padding:10px 8px}
   #actionEnCours{position:absolute;left:50%;top:112px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.94);font-weight:800;display:none;pointer-events:none}
+  #vieBtn{background:#2f9e4f;box-shadow:0 3px 0 #1e7a3c}
+  #panneauVie{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(680px,calc(100vw - 20px));max-height:62vh;overflow:auto;padding:14px 16px;pointer-events:auto;display:none;z-index:26}
+  #panneauVie h2{margin:.1em 0 .4em;font-size:1.08rem}
+  #panneauVie h3{margin:.9em 0 .35em;font-size:.98rem}
+  #panneauVie p{margin:.35em 0;line-height:1.4}
+  #panneauVie .ligneJustice{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:.4em 0}
+  #panneauVie .ligneJustice button{padding:7px 11px;font-size:.86rem}
+  #journalCamera{font-size:.88rem;line-height:1.45}
+  #journalCamera p{margin:.28em 0}
+  .btnAvertir{background:#f2a541;box-shadow:0 2px 0 #c47f1d}
+  .btnVoter{background:#7b3fd4;box-shadow:0 2px 0 #552a96}
+  .btnReconstruire{background:#2e7d4f;box-shadow:0 2px 0 #1e5a38}
   #meteo{position:absolute;right:12px;top:12px;padding:8px 13px;font-size:.88rem;font-weight:700;pointer-events:none}
   #bulleMuse{position:absolute;max-width:260px;padding:9px 13px;border-radius:16px;background:rgba(255,255,255,.95);color:#17301f;font-size:.92rem;line-height:1.35;box-shadow:0 6px 22px rgba(20,60,35,.25);display:none;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
   #evenements{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
@@ -108,7 +120,7 @@
 </div>
 
 <div id="hud">
-  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>✨ Crée ce que tu imagines dans le parc.<br>Vise un objet et <strong>maintiens Détruire</strong> : la démolition est lente et visible, relâcher annule.<br>🔒 Une création dont le créateur est actif est protégée.<br>🏡 Pose ta clôture : chez toi, seuls toi et tes invités construisent.<br>E : interagir / grimper · R : actions de vie · C : s’asseoir<br>🧱 G : bâtir bloc par bloc · V : poser · X : tourner la pièce<br>B : ballon · Entrée : chat · Vise porte, banc, élément…<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
+  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>✨ Crée ce que tu imagines dans le parc.<br>Vise un objet et <strong>maintiens Détruire</strong> : la démolition est lente et visible, relâcher annule.<br>🔒 Une création dont le créateur est actif est protégée.<br>🏡 Pose ta clôture : chez toi, seuls toi et tes invités construisent.<br>E : interagir / grimper · R : actions de vie · C : s’asseoir<br>🧱 G : bâtir bloc par bloc · V : poser · X : tourner la pièce<br>🌳 Vie du parc : journal-caméra, attributs, justice douce<br>💬 Écris à Muse dans le chat, elle te répond<br>B : ballon · Entrée : chat · Vise porte, banc, élément…<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
   <div id="manette" class="panel">🎮 Manette connectée</div>
   <div id="aideManette" class="panel"><strong>🎮 Commandes manette Xbox</strong><br>
   Stick gauche : se déplacer · Stick droit : regarder<br>
@@ -153,6 +165,8 @@
       <button id="tournerBtn">⟳ Tourner (X)</button>
       <button id="annulerPieceBtn">↩️ Annuler ma dernière pièce</button>
     </div></div>
+  <div id="panneauVie" class="panel"><h2>🌳 Vie du parc</h2>
+    <div id="vieContenu"><p class="petit">Chargement de la vie du parc…</p></div></div>
   <div id="joystick"><div id="stick"></div></div>
   <div id="barre" class="panel">
     <input id="nom" maxlength="60" placeholder="Ce serait bien d'avoir…">
@@ -166,6 +180,7 @@
     <button id="batirBtn">🧱 Bâtir</button>
     <button id="assisBtn">S’asseoir</button>
     <button id="ballonBtn">⚽ Ballon</button>
+    <button id="vieBtn">🌳 Vie du parc</button>
     <button id="joueursBtn">Joueurs</button>
   </div>
 </div>
@@ -1115,7 +1130,8 @@ function afficherJoueurs() {
   $('joueurs').innerHTML = '<h2>🌳 Joueurs du parc</h2>' + (monde.joueurs.length
     ? monde.joueurs.map(p =>
         '<p><strong>' + p.pseudo + '</strong> — ' + p.creations + ' création(s), ' +
-        p.destructions + ' destruction(s), ' + p.visites + ' visite(s)<br>' +
+        (p.pieces || 0) + ' pièce(s) bâtie(s), ' + (p.zones || []).length + ' clairière(s) explorée(s), ' +
+        p.visites + ' visite(s)<br>' +
         (p.attributs || []).map(a => '<span class="attribut">' + a + '</span>').join('') + '</p>').join('')
     : '<p>Personne pour le moment.</p>');
 }
@@ -1463,6 +1479,18 @@ function traiterEvenementMonde(ev, silencieux) {
   if (ev.type === 'element-ramasse' || ev.type === 'element-depose' || ev.type === 'destruction') {
     if (ev.type !== 'destruction') rafraichir();
   }
+  if (ev.type === 'reconstruction') {
+    rafraichir();
+    if (!silencieux && ev.player !== pseudo)
+      toast('🛡️ ' + ev.player + ' a reconstruit « ' + (ev.objet ? ev.objet.nom : 'une création') + ' »');
+  }
+  if (['avertissement', 'prison', 'vote-bannissement', 'bannissement'].includes(ev.type)) {
+    rafraichir();
+    if (!silencieux) toast(ev.type === 'avertissement' ? '⚠️ ' + ev.player + ' a averti ' + ev.cible
+      : ev.type === 'prison' ? '🌿 ' + ev.cible + ' passe un temps de réflexion au coin du parc'
+      : ev.type === 'vote-bannissement' ? '🗳️ ' + ev.player + ' a voté une pause pour ' + ev.cible
+      : '🌳 ' + ev.cible + ' prend une pause hors du parc');
+  }
   if (ev.type === 'visite' && !silencieux && ev.player !== pseudo) museReagit('arrivee', ev);
 }
 
@@ -1521,7 +1549,8 @@ function ajouterChat(m) {
   $('chatMessages').appendChild(p);
   while ($('chatMessages').children.length > 40) $('chatMessages').firstChild.remove();
   $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
-  if (m.pseudo !== pseudo && $('chat').style.display !== 'block') toast('💬 ' + m.pseudo + ' : ' + m.message.slice(0, 60));
+  if (m.pseudo === 'Muse') museDit(m.message);
+  else if (m.pseudo !== pseudo && $('chat').style.display !== 'block') toast('💬 ' + m.pseudo + ' : ' + m.message.slice(0, 60));
 }
 async function envoyerChat() {
   const texte = $('chatTexte').value.trim();
@@ -2037,6 +2066,9 @@ function appliquerCiel() {
 function appliquerEtatEphemere(d) {
   if (!d) return;
   majPresence(d.presence); majBallon(d.ballon, true); majMeteo(d.meteo); majDemolitions(d.demolitions); if (d.ouvertures) majOuvertures(d.ouvertures);
+  if (d.muse) majMuseServeur(d.muse);
+  if (d.vie) majVie(d.vie);
+  if (d.justice) majJustice(d.justice);
   if (Array.isArray(d.chat)) d.chat.forEach(ajouterChat);
 }
 async function pollChangements() {
@@ -2074,6 +2106,8 @@ function demarrerTempsReel() {
       majOuvertures({ ...ouverturesActuelles, [d.id]: d.ouvert });
       if (d.par !== pseudo) toast((d.ouvert ? '🚪 ' : '🚪 ') + d.par + (d.ouvert ? ' ouvre' : ' ferme') + ' une porte ou un portail');
     });
+    source.addEventListener('muse', e => majMuseServeur(JSON.parse(e.data)));
+    source.addEventListener('justice', e => majJustice(JSON.parse(e.data)));
     source.addEventListener('arrivee', e => {
       const d = JSON.parse(e.data);
       if (d.pseudo !== pseudo) { toast('🌳 ' + d.pseudo + ' entre dans le parc'); museReagit('arrivee', d); }
@@ -2086,6 +2120,347 @@ function demarrerTempsReel() {
   }
   // Filet de sécurité lent : resynchronisation complète de temps en temps.
   setInterval(rafraichir, 30000);
+}
+
+
+
+// ================= v9 : Muse vivante, vie commune, justice douce =====
+// Muse est pilotée par le serveur (promenade, besoins, réponses dans le
+// chat) : tout le monde la voit au même endroit. Le panneau 🌳 Vie du
+// parc montre la saison, l'événement du jour, le journal-caméra, les
+// reconstructions possibles et la justice douce avec ses seuils.
+let museServeur = null;      // {x,z,yaw,action,tenue,besoins} du serveur
+let vieServeur = null;       // {saison, evenement, animaux}
+let justiceServeur = null;   // {seuils, coinReflexion, prisonniers, bannis, dossiers}
+let prisonTeleportFait = false;
+function majMuseServeur(m) {
+  if (!m) return;
+  museServeur = m;
+  if (m.besoins) { museEtat.besoins = { ...m.besoins }; majBesoins(); }
+  if (m.action && m.action !== 'debout' && Date.now() >= museEtat.jusqua)
+    museFait(m.action, 2600);
+  if (Number.isInteger(m.tenue) && m.tenue !== museEtat.tenue) {
+    museEtat.tenue = m.tenue;
+    torseMuse.material = mat(TENUES[m.tenue % TENUES.length]);
+  }
+  if (m.parole) museDit(m.parole);
+}
+function majVie(v) {
+  if (!v) return;
+  const avant = vieServeur && vieServeur.evenement && vieServeur.evenement.id;
+  vieServeur = v;
+  if (typeof marcheElements !== 'undefined')
+    marcheElements.visible = v.evenement && v.evenement.id === 'marche';
+  if (typeof concoursConstruction !== 'undefined')
+    concoursConstruction.visible = v.evenement && v.evenement.id === 'concours';
+  if (typeof particulesSaison !== 'undefined' && v.saison) {
+    const couleurs = { printemps: 0xffb7d5, ete: 0xffe89a, automne: 0xe08a3c, hiver: 0xffffff };
+    particulesSaison.material.color.set(couleurs[v.saison.id] || 0xffffff);
+    particulesSaison.visible = v.saison.id !== 'ete';
+  }
+  if (avant !== (v.evenement && v.evenement.id) && $('hud').style.display === 'block')
+    toast(v.evenement.icone + ' ' + v.evenement.titre + ' · ' + v.saison.icone + ' ' + v.saison.nom);
+}
+function majJustice(j) {
+  if (!j) return;
+  justiceServeur = j;
+  const prisonnier = (j.prisonniers || []).some(pr => pr.pseudo === pseudo);
+  if (!prisonnier) prisonTeleportFait = false;
+  const banni = (j.bannis || []).find(b => b.pseudo === pseudo);
+  if (banni) message('🌳 La communauté t’a mis en pause hors du parc jusqu’à ' +
+    banni.fin.slice(0, 16).replace('T', ' à ') + '. Reviens ensuite, sans rancune.', 9000);
+}
+function echapperHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+async function ouvrirPanneauVie() {
+  const el = $('panneauVie');
+  const ouvrir = el.style.display !== 'block';
+  el.style.display = ouvrir ? 'block' : 'none';
+  if (!ouvrir) return;
+  $('vieContenu').innerHTML = '<p class="petit">Chargement du journal-caméra…</p>';
+  try {
+    const [camera, mondeFrais] = await Promise.all([
+      api('GET', '/api/journal-camera?limite=40'),
+      api('GET', '/api/monde'),
+    ]);
+    synchroniser(mondeFrais);
+    if (mondeFrais.vie) majVie(mondeFrais.vie);
+    if (mondeFrais.justice) majJustice(mondeFrais.justice);
+    afficherPanneauVie(camera);
+  } catch (e) {
+    $('vieContenu').innerHTML = '<p>Vie du parc indisponible : ' + echapperHtml(e.message) + '</p>';
+  }
+}
+function afficherPanneauVie(camera) {
+  const vie = vieServeur || monde.vie || {};
+  const justice = justiceServeur || monde.justice || {};
+  const seuils = justice.seuils || { avertissementsPourPrison: 3, votesPourBannissement: 3, fenetreJours: 7 };
+  const moi = (monde.joueurs || []).find(j => j.pseudo === pseudo);
+  let html = '';
+  if (vie.saison && vie.evenement) {
+    html += '<p><strong>' + vie.saison.icone + ' ' + echapperHtml(vie.saison.nom) + '</strong> — ' +
+      echapperHtml(vie.saison.description) + '</p>';
+    html += '<p><strong>' + vie.evenement.icone + ' ' + echapperHtml(vie.evenement.titre) +
+      '</strong> — ' + echapperHtml(vie.evenement.description) + '</p>';
+    html += '<p class="petit">🐦 Oiseaux au-dessus de la place · 🦋 papillons près des fleurs · ' +
+      '🐱 le chat du parc se promène entre les clairières.</p>';
+  }
+  if (moi) {
+    html += '<h3>🌟 Tes attributs</h3><p>' +
+      ((moi.attributs || []).length
+        ? moi.attributs.map(a => '<span class="attribut">' + echapperHtml(a) + '</span>').join('')
+        : 'Crée, bâtis, jardine, explore, discute avec Muse : tes attributs grandiront tout seuls. 🌱') +
+      '</p><p class="petit">' + moi.creations + ' création(s) · ' + (moi.pieces || 0) +
+      ' pièce(s) bâtie(s) · ' + (moi.zones || []).length + '/16 clairières explorées · ' +
+      (moi.amitieMuse || 0) + ' discussion(s) avec Muse · ' + moi.visites + ' visite(s)</p>';
+  }
+  const reconstructions = camera.reconstructionsPossibles || [];
+  html += '<h3>🛡️ Reconstruire depuis le journal</h3>';
+  html += reconstructions.length
+    ? reconstructions.map(r =>
+        '<div class="ligneJustice"><span>« ' + echapperHtml(r.nom) + ' » de ' +
+        echapperHtml(r.createur || '?') + ', démoli par ' + echapperHtml(r.detruitPar) + '</span>' +
+        '<button class="btnReconstruire" data-reconstruire="' + r.destructionSeq + '">Reconstruire</button></div>').join('')
+    : '<p class="petit">Aucune création détruite en attente de reconstruction. Le parc va bien. 🌿</p>';
+  html += '<h3>⚖️ Justice douce de la communauté</h3>' +
+    '<p class="petit">Seuils clairs : <strong>' + seuils.avertissementsPourPrison +
+    ' avertissements de joueurs différents en ' + seuils.fenetreJours + ' jours</strong> = petit temps de ' +
+    'réflexion au coin du parc (10 minutes). <strong>' + seuils.votesPourBannissement +
+    ' votes différents + ' + seuils.avertissementsPourPrison + ' avertissements</strong> = pause de 24 h hors du parc. ' +
+    'Muse et l’entrée sont toujours protégées, on ne se vise jamais soi-même.</p>';
+  const dossiers = {};
+  for (const d of justice.dossiers || []) dossiers[d.pseudo] = d;
+  const autres = (monde.joueurs || []).filter(j => j.pseudo !== pseudo);
+  html += autres.length ? autres.map(j => {
+      const d = dossiers[j.pseudo] || { avertissements: 0, votes: 0 };
+      return '<div class="ligneJustice"><strong>' + echapperHtml(j.pseudo) + '</strong>' +
+        '<span class="petit">⚠️ ' + d.avertissements + '/' + seuils.avertissementsPourPrison +
+        ' · 🗳️ ' + d.votes + '/' + seuils.votesPourBannissement + '</span>' +
+        '<button class="btnAvertir" data-avertir="' + echapperHtml(j.pseudo) + '">⚠️ Avertir</button>' +
+        '<button class="btnVoter" data-voter="' + echapperHtml(j.pseudo) + '">🗳️ Voter une pause</button></div>';
+    }).join('')
+    : '<p class="petit">Personne d’autre pour le moment.</p>';
+  const prisonniers = justice.prisonniers || [], bannis = justice.bannis || [];
+  if (prisonniers.length)
+    html += '<p>🌿 Au coin réflexion : ' + prisonniers.map(pr =>
+      echapperHtml(pr.pseudo) + ' (jusqu’à ' + pr.fin.slice(11, 16) + ')').join(', ') + '</p>';
+  if (bannis.length)
+    html += '<p>🌳 En pause hors du parc : ' + bannis.map(b =>
+      echapperHtml(b.pseudo) + ' (jusqu’à ' + b.fin.slice(0, 16).replace('T', ' à ') + ')').join(', ') + '</p>';
+  html += '<h3>📹 Journal-caméra du parc</h3><div id="journalCamera">' +
+    ((camera.evenements || []).length
+      ? camera.evenements.map(ev => '<p>' + echapperHtml(ev.texte) +
+          ' <span class="petit">' + echapperHtml(String(ev.quand || '').slice(0, 16).replace('T', ' à ')) + '</span></p>').join('')
+      : '<p class="petit">Rien à signaler, le parc est calme.</p>') + '</div>';
+  $('vieContenu').innerHTML = html;
+  for (const b of $('vieContenu').querySelectorAll('[data-reconstruire]'))
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        const r = await api('POST', '/api/justice/reconstruire',
+          { pseudo, destructionSeq: Number(b.dataset.reconstruire) });
+        synchroniser(r.monde);
+        message('🛡️ « ' + r.reconstruit + ' » est reconstruit, comme avant. Merci, gardien du parc !');
+        ouvrirPanneauVie(); $('panneauVie').style.display = 'block';
+        const camera2 = await api('GET', '/api/journal-camera?limite=40');
+        afficherPanneauVie(camera2);
+      } catch (e) { message('Reconstruction : ' + e.message, 7000); b.disabled = false; }
+    });
+  for (const b of $('vieContenu').querySelectorAll('[data-avertir]'))
+    b.addEventListener('click', async () => {
+      const cible = b.dataset.avertir;
+      const motif = prompt('Avertir ' + cible + ' — motif doux et clair (visible dans le journal-caméra) :', '');
+      if (motif === null) return;
+      b.disabled = true;
+      try {
+        const r = await api('POST', '/api/justice/avertir', { pseudo, cible, motif });
+        if (r.justice) majJustice(r.justice);
+        message('⚠️ ' + r.message, 7000);
+        afficherPanneauVie(await api('GET', '/api/journal-camera?limite=40'));
+      } catch (e) { message('Avertissement : ' + e.message, 7000); b.disabled = false; }
+    });
+  for (const b of $('vieContenu').querySelectorAll('[data-voter]'))
+    b.addEventListener('click', async () => {
+      const cible = b.dataset.voter;
+      if (!confirm('Voter une pause de 24 h pour ' + cible + ' ? Il faudra aussi ' +
+          seuils.votesPourBannissement + ' votes différents et ' +
+          seuils.avertissementsPourPrison + ' avertissements distincts.')) return;
+      b.disabled = true;
+      try {
+        const r = await api('POST', '/api/justice/voter', { pseudo, cible });
+        if (r.justice) majJustice(r.justice);
+        message('🗳️ ' + r.message, 7000);
+        afficherPanneauVie(await api('GET', '/api/journal-camera?limite=40'));
+      } catch (e) { message('Vote : ' + e.message, 7000); b.disabled = false; }
+    });
+}
+$('vieBtn').addEventListener('click', ouvrirPanneauVie);
+
+// --- Animaux doux, saisons et événements (décor vivant, aucun coût) ---
+const oiseaux = [];
+for (let i = 0; i < 5; i++) {
+  const g = new THREE.Group();
+  const corps = sphere(g, .22, [0x35a7e8, 0xff5d8f, 0xffd23f, 0x9b5de5, 0x2f9e4f][i], 0, 0, 0);
+  corps.scale.set(1, .8, 1.5);
+  sphere(g, .15, 0xffffff, 0, .12, .3);
+  const aileG = boite(g, .62, .05, .3, 0xffffff, -.38, .08, 0);
+  const aileD = boite(g, .62, .05, .3, 0xffffff, .38, .08, 0);
+  cone(g, .08, .25, 0xf27d26, 0, .1, .5).rotation.x = Math.PI / 2;
+  scene.add(g);
+  oiseaux.push({ groupe: g, aileG, aileD, rayon: 13 + i * 3.5, hauteur: 11 + i * 1.6,
+    vitesse: .14 + i * .018, phase: i * 1.7 });
+}
+const papillons = [];
+for (let i = 0; i < 8; i++) {
+  const g = new THREE.Group();
+  const couleur = [0xff5d8f, 0xffd23f, 0x9b5de5, 0x35a7e8][i % 4];
+  const aileG = boite(g, .3, .03, .22, couleur, -.17, 0, 0);
+  const aileD = boite(g, .3, .03, .22, couleur, .17, 0, 0);
+  cylindre(g, .035, .035, .3, 0x333333, 0, 0, 0).rotation.x = Math.PI / 2;
+  const [cx, cz] = massifs[i % massifs.length];
+  scene.add(g);
+  papillons.push({ groupe: g, aileG, aileD, cx, cz, phase: i * 2.3 });
+}
+const chatParc = new THREE.Group();
+{
+  const corps = sphere(chatParc, .34, 0xf2a541, 0, .42, 0); corps.scale.set(.85, .8, 1.35);
+  sphere(chatParc, .26, 0xf7b25e, 0, .68, .48);
+  cone(chatParc, .1, .22, 0xf2a541, -.15, .95, .42);
+  cone(chatParc, .1, .22, 0xf2a541, .15, .95, .42);
+  sphere(chatParc, .045, 0x222222, -.1, .72, .72); sphere(chatParc, .045, 0x222222, .1, .72, .72);
+  for (const [x, z] of [[-.18, .3], [.18, .3], [-.18, -.32], [.18, -.32]])
+    cylindre(chatParc, .07, .07, .42, 0xe08a3c, x, .21, z);
+  const queue = cylindre(chatParc, .06, .045, .75, 0xf2a541, 0, .72, -.62);
+  queue.rotation.x = -.8;
+  chatParc.userData.queue = queue;
+  chatParc.add(etiquette('🐱 Chat du parc', 1.55, .72));
+  chatParc.position.set(-8, 0, 10);
+  scene.add(chatParc);
+}
+const chatEtat = { cible: { x: -8, z: 10 }, prochaineCible: 0, assisJusqua: 0 };
+const particulesSaison = (() => {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(260 * 3);
+  for (let i = 0; i < 260; i++) {
+    pos[i * 3] = (Math.random() - .5) * 90;
+    pos[i * 3 + 1] = Math.random() * 16;
+    pos[i * 3 + 2] = (Math.random() - .5) * 90;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial(
+    { color: 0xe08a3c, size: .22, transparent: true, opacity: .85 }));
+  scene.add(pts);
+  return pts;
+})();
+// Marché des éléments (samedi) : étals près de la place.
+const marcheElements = new THREE.Group();
+for (let i = 0; i < 3; i++) {
+  const etal = new THREE.Group();
+  etal.position.set(-9 + i * 9, 0, 17.5);
+  boite(etal, 3.2, .18, 1.5, 0x9a6535, 0, .95, 0);
+  for (const [x, z] of [[-1.45, -.6], [1.45, -.6], [-1.45, .6], [1.45, .6]])
+    boite(etal, .14, 2.3, .14, 0x7a4a26, x, 1.15, z);
+  const toitEtal = boite(etal, 3.7, .1, 2.1, [0xf27d26, 0x35a7e8, 0x2f9e4f][i], 0, 2.42, 0);
+  toitEtal.rotation.z = .1;
+  for (let j = 0; j < 4; j++)
+    boite(etal, .55, .35, .55, [0xb57e45, 0x9aa3a8, 0xc94f38, 0x7ac74f][j], -1.1 + j * .73, 1.22, 0);
+  marcheElements.add(etal);
+}
+marcheElements.add(etiquette('🧺 Marché des éléments', 3.6));
+marcheElements.children[marcheElements.children.length - 1].position.set(0, 3.6, 17.5);
+marcheElements.visible = false;
+scene.add(marcheElements);
+// Concours de construction doux (dimanche) : podium et bannière.
+const concoursConstruction = new THREE.Group();
+{
+  boite(concoursConstruction, 4.6, .5, 2.2, 0xffd23f, 0, .25, -17);
+  boite(concoursConstruction, 3.2, .5, 2.2, 0xf2a541, 0, .75, -17);
+  boite(concoursConstruction, 1.8, .5, 2.2, 0xf27d26, 0, 1.25, -17);
+  for (const x of [-3.4, 3.4]) cylindre(concoursConstruction, .09, .09, 4.4, 0x7a4a26, x, 2.2, -17);
+  boite(concoursConstruction, 6.8, .9, .08, 0x9b5de5, 0, 3.9, -17);
+  const label = etiquette('🏆 Concours de construction doux', 5.1);
+  label.position.set(0, 5.1, -17);
+  concoursConstruction.add(label);
+  concoursConstruction.visible = false;
+  scene.add(concoursConstruction);
+}
+// Coin réflexion (prison du parc) : petite clôture douce dans un coin,
+// panneau bienveillant, jamais une vraie prison.
+const coinReflexion3D = new THREE.Group();
+{
+  const cx = 40, cz = 40, r = 4.5;
+  for (let i = 0; i < 28; i++) {
+    const a = i / 28 * Math.PI * 2;
+    if (Math.abs(a - Math.PI * 1.25) < .18) continue; // ouverture symbolique
+    boite(coinReflexion3D, .13, 1.05, .13, 0xb57e45,
+      cx + Math.cos(a) * r, .52, cz + Math.sin(a) * r);
+  }
+  boite(coinReflexion3D, 1.9, .16, .55, 0x9a6535, cx, .55, cz);
+  const label = etiquette('🌿 Coin réflexion', 2.3, .85);
+  label.position.set(cx, 2.3, cz);
+  coinReflexion3D.add(label);
+  scene.add(coinReflexion3D);
+}
+function majAnimaux(t, dt) {
+  const nuit = meteoActuelle.phaseJour === 'nuit';
+  for (const o of oiseaux) {
+    const a = t * o.vitesse + o.phase;
+    o.groupe.position.set(Math.cos(a) * o.rayon,
+      o.hauteur + Math.sin(t * .9 + o.phase) * .8, Math.sin(a) * o.rayon);
+    o.groupe.rotation.y = -a;
+    const battement = Math.sin(t * 9 + o.phase) * .65;
+    o.aileG.rotation.z = battement; o.aileD.rotation.z = -battement;
+    o.groupe.visible = !nuit;
+  }
+  for (const p of papillons) {
+    const a = t * .55 + p.phase;
+    p.groupe.position.set(p.cx + Math.cos(a) * 2.4,
+      1.15 + Math.sin(t * 2.1 + p.phase) * .45, p.cz + Math.sin(a * 1.3) * 2.1);
+    p.groupe.rotation.y = -a;
+    const battement = Math.sin(t * 16 + p.phase) * .95;
+    p.aileG.rotation.z = battement; p.aileD.rotation.z = -battement;
+    p.groupe.visible = !nuit && meteoActuelle.temps !== 'pluie' && meteoActuelle.temps !== 'orage';
+  }
+  // Le chat se promène, s'assoit, regarde les joueurs proches.
+  const maintenant = Date.now();
+  const dxChat = joueur.pos.x - chatParc.position.x, dzChat = joueur.pos.z - chatParc.position.z;
+  const distChat = Math.hypot(dxChat, dzChat);
+  if (maintenant > chatEtat.prochaineCible) {
+    const points = [[-8, 10], [9, 11], [12, -7], [-13, -8], [3, 16], [-4, -16], [17, 4], [-18, 3]];
+    const [x, z] = points[Math.floor(Math.random() * points.length)];
+    chatEtat.cible = { x, z };
+    chatEtat.prochaineCible = maintenant + 16000 + Math.random() * 14000;
+    if (Math.random() < .35) chatEtat.assisJusqua = maintenant + 6000;
+  }
+  const assisChat = maintenant < chatEtat.assisJusqua || distChat < 2.2;
+  if (!assisChat) {
+    const dx = chatEtat.cible.x - chatParc.position.x, dz = chatEtat.cible.z - chatParc.position.z;
+    const d = Math.hypot(dx, dz);
+    if (d > .5) {
+      chatParc.position.x += dx / d * Math.min(d, dt * 1.5);
+      chatParc.position.z += dz / d * Math.min(d, dt * 1.5);
+      chatParc.rotation.y = Math.atan2(dx, dz);
+      chatParc.position.y = Math.abs(Math.sin(t * 7)) * .05;
+    }
+  } else {
+    chatParc.position.y = -.12;
+    if (distChat < 7) chatParc.rotation.y = Math.atan2(dxChat, dzChat);
+  }
+  if (chatParc.userData.queue)
+    chatParc.userData.queue.rotation.z = Math.sin(t * 2.4) * .35;
+  // Particules de saison : pétales, feuilles ou flocons légers.
+  if (particulesSaison.visible) {
+    const pos = particulesSaison.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let y = pos.getY(i) - dt * 1.15;
+      if (y < 0) y = 16;
+      pos.setY(i, y);
+      pos.setX(i, pos.getX(i) + Math.sin(t * 1.4 + i) * dt * .55);
+    }
+    pos.needsUpdate = true;
+  }
 }
 
 
@@ -2502,6 +2877,21 @@ function animer() {
       else if (support <= joueur.solY + .25) joueur.solY = support;
     }
   }
+  // Prison du parc : coin réflexion temporaire, on y reste le temps
+  // indiqué par le serveur, puis on repart librement.
+  if (justiceServeur && (justiceServeur.prisonniers || []).some(pr => pr.pseudo === pseudo)) {
+    const coin = justiceServeur.coinReflexion || { x: 40, z: 40, rayon: 4.5 };
+    const dxCoin = joueur.pos.x - coin.x, dzCoin = joueur.pos.z - coin.z;
+    const distCoin = Math.hypot(dxCoin, dzCoin);
+    if (!prisonTeleportFait || distCoin > coin.rayon + 3) {
+      joueur.pos.x = coin.x; joueur.pos.z = coin.z; joueur.solY = 0;
+      prisonTeleportFait = true;
+      message('🌿 Petit temps de réflexion au coin du parc. Discute dans le chat, Muse veille sur toi.', 8000);
+    } else if (distCoin > coin.rayon) {
+      joueur.pos.x = coin.x + dxCoin / distCoin * coin.rayon;
+      joueur.pos.z = coin.z + dzCoin / distCoin * coin.rayon;
+    }
+  }
   const hauteurYeux = { assis: .95, allonge: .45, dort: .45, agenouille: 1.05,
     prie: 1.05, 'se-repose': .8 }[joueur.posture] || 1.7;
   const bob = bouge && joueur.auSol && !joueur.grimpe ? Math.abs(Math.sin(t * (court ? 11 : 8))) * .055 : 0;
@@ -2535,7 +2925,24 @@ function animer() {
   muse.scale.y = actionMuse === 'assis' || actionMuse === 'agenouille' ? .78 : 1;
   const dx = joueur.pos.x - muse.position.x, dz = joueur.pos.z - muse.position.z;
   const distJoueur = Math.hypot(dx, dz);
-  if ($('hud').style.display === 'block' && distJoueur < 9) {
+  // v9 : Muse est pilotée par le serveur (même promenade pour tout le
+  // monde), on interpole en douceur vers sa position partagée. Repli
+  // local seulement avant la première réponse du serveur.
+  if (museServeur) {
+    const mx = museServeur.x - muse.position.x, mz = museServeur.z - muse.position.z;
+    const distCible = Math.hypot(mx, mz);
+    if (distCible > 14) { muse.position.x = museServeur.x; muse.position.z = museServeur.z; }
+    else {
+      const k = Math.min(1, dt * 1.6);
+      muse.position.x += mx * k; muse.position.z += mz * k;
+    }
+    if (distJoueur < 9 && $('hud').style.display === 'block')
+      muse.rotation.y = Math.atan2(dx, dz);
+    else if (distCible > .25) muse.rotation.y = Math.atan2(mx, mz);
+    else if (Number.isFinite(museServeur.yaw)) muse.rotation.y = museServeur.yaw;
+    muse.position.y = (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) +
+      Math.abs(Math.sin(t * (distCible > .4 ? 4.4 : 2))) * .055;
+  } else if ($('hud').style.display === 'block' && distJoueur < 9) {
     muse.rotation.y = Math.atan2(dx, dz);
     muse.position.y = (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 2)) * .05;
   } else {
@@ -2617,6 +3024,7 @@ function animer() {
     ballon3D.rotation.x += dt * 3;
   }
 
+  majAnimaux(t, dt);
   // Ciel synchronisé + précipitations.
   appliquerCiel();
   if (pluie.visible) {

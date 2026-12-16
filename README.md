@@ -1,10 +1,11 @@
-# Le parc de Muse — bac à sable public 3D v8 (16 décembre 2026)
+# Le parc de Muse — bac à sable public 3D v9 (16 décembre 2026)
 
-> **État : v8 préparée en local, NON poussée sur GitHub, NON déployée.**
-> Étape 3 du plan validée par Micaël avec carte blanche : bâtir de ses
-> mains, bloc par bloc, portes et fenêtres, intérieurs meublés. Le push
-> GitHub sera fait ensuite par l'agent principal, puis Micaël déploiera
-> par `git pull`. La production n'a pas été touchée par cette préparation.
+> **État : v9 préparée en local, NON poussée sur GitHub, NON déployée.**
+> Étapes 4 et 5 du plan validées par Micaël avec carte blanche : Muse
+> en vraie présence et la vie commune (attributs, justice douce,
+> animaux, saisons, événements). Le push GitHub sera fait ensuite par
+> l'agent principal, puis Micaël déploiera par `git pull`. La
+> production n'a pas été touchée par cette préparation.
 
 Décision de Micaël, 16 décembre 2026 au soir : retour à l'idée de
 départ, le **bac à sable vierge et magique** où tout le monde vient
@@ -18,15 +19,17 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v8 est rétrocompatible : même journal
-(les pièces bâties et leur annulation s'y ajoutent sans changer les anciens événements), mêmes
-routes d'origine, créations existantes aux mêmes coordonnées.
+journal à chaque démarrage. La v9 est rétrocompatible : même journal
+(les attributs, la justice douce et les reconstructions s'y ajoutent
+sans changer les anciens événements ; une ancienne destruction se
+reconstruit depuis sa création d'origine), mêmes routes d'origine,
+créations existantes aux mêmes coordonnées.
 
 ## Fichiers à téléverser dans le dossier `parc` de la lune
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v8.
+1. `app.js` — le serveur du monde v9.
 2. `parc.html` — le parc 3D première personne, bac à sable vierge.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -35,7 +38,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v8 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v9 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -45,7 +48,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":8}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":9}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -53,7 +56,78 @@ apparaître chez l'autre presque aussitôt, et le chat doit passer.
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
-## Ce qui change en v8 : bâtir de ses mains (étape 3)
+## Ce qui change en v9 : Muse vivante et vie commune (étapes 4 et 5)
+
+- **Muse vivante, pilotée par le serveur** : elle se promène de point
+  en point et vient vers les joueurs proches sans les coller, se
+  tourne vers eux, imite leurs actions douces (prier, câlin, manger,
+  s'asseoir…), vit selon ses besoins doux (faim, soif, énergie,
+  hygiène) et accueille les nouveaux comme les habitués. Sa position
+  est partagée en temps réel (SSE `muse` + repli polling) : tout le
+  monde la voit au même endroit. Le pseudo « Muse » est réservé.
+- **Réponses dans le chat** : Muse répond en français, de façon
+  variée et contextuelle — salutations, météo réelle et heure (sans
+  jamais afficher de nom de ville), idées de construction, besoins,
+  saison, événement du jour, attributs du joueur, créations récentes,
+  chat du parc, ballon, aide. Garde-fous anti-spam : une réponse par
+  joueur toutes les 8 secondes, une parole toutes les 4 secondes,
+  probabilité selon qu'on s'adresse à elle ou qu'on est proche.
+- **Architecture IA préparée, désactivée** : de vraies réponses
+  intelligentes pourront être branchées plus tard via une API, sans
+  aucune clé en dur. Elle ne s'active que si l'hébergeur définit
+  `PARC_MUSE_IA_ACTIF=1`, `PARC_MUSE_IA_URL` et `PARC_MUSE_IA_CLE`
+  (et éventuellement `PARC_MUSE_IA_MODELE`) dans l'environnement du
+  serveur. Limites de coût intégrées : `PARC_MUSE_IA_MAX_JOUR`
+  (100 par défaut), `PARC_MUSE_IA_MAX_PAR_JOUEUR_HEURE` (10),
+  `PARC_MUSE_IA_DELAI_MS` (8000), réponses courtes, et repli
+  automatique et propre sur les réponses scriptées en cas d'erreur,
+  de dépassement ou de désactivation. La clé n'est jamais journalisée
+  ni renvoyée au client ; `/api/muse/etat` ne montre que l'état et
+  les plafonds. **Rien n'est activé en v9.**
+- **Attributs des joueurs** selon leurs actions, leur temps et leurs
+  activités, calculés depuis le journal donc persistants, affichés
+  gentiment (panneau Joueurs et panneau Vie du parc) : 🌱/✨/🌟
+  créateur, 🧱/🏗️ bâtisseur (pièces posées), 🌻/🌳 jardinier
+  (nature, graines, terre), 🧭/🗺️ explorateur (16 clairières du
+  parc, journalisées à la première entrée dans chacune), 🧡/💛 ami
+  de Muse (discussions, au plus une comptée par heure), 🛡️ gardien
+  (reconstructions, avertissements, votes), ♻️ recycleur (éléments
+  ramassés), 🏡 habitué et ⏳ pilier (visites et temps de présence).
+  Aucun titre négatif : détruire ne rapporte rien.
+- **Justice communautaire douce**, panneau **🌳 Vie du parc** :
+  **journal-caméra** consultable des événements récents
+  (`/api/journal-camera`), **reconstruction** d'une création détruite
+  depuis le journal (3 par jour et par joueur, clôtures respectées,
+  créateur d'origine conservé), **avertissement** motivé et visible
+  (1 par paire et par heure, 3 par jour et par émetteur), **prison du
+  parc** automatique et bienveillante — coin réflexion clôturé dans un
+  coin du parc, 10 minutes, on peut discuter mais pas créer ni
+  démolir — seulement après **3 avertissements de 3 joueurs
+  différents en 7 jours**, et **vote de bannissement** : pause de
+  24 h seulement après **3 votes différents ET 3 avertissements
+  distincts en 7 jours**, votants un peu connus du parc (2 visites ou
+  1 création). Muse et l'entrée toujours protégées, jamais de
+  sanction contre soi-même. Durées réglables par l'hébergeur
+  (`PARC_PRISON_SECONDES`, `PARC_BANNISSEMENT_SECONDES`).
+- **Vie du parc** : **animaux doux** — 5 oiseaux qui tournent
+  au-dessus de la place, 8 papillons près des fleurs (absents la nuit
+  et sous la pluie), et le **chat du parc** étiqueté, qui se promène,
+  s'assoit et regarde les joueurs proches ; **saisons selon la date**
+  (pétales au printemps, feuilles dorées en automne, flocons légers
+  en hiver, ciel et météo toujours réels) ; **petits événements** —
+  🧺 marché des éléments le samedi (étals près de la place), 🏆
+  concours de construction doux le dimanche (podium et bannière),
+  🌻 journée du jardin le mercredi, journée douce les autres jours —
+  annoncés par Muse et dans le panneau Vie du parc.
+- Tout le reste est conservé : journal rétrocompatible, fontaine et
+  maison aux coordonnées réelles, temps réel SSE + repli polling,
+  présence, chat, ballon, manette Xbox, actions et besoins, grimper,
+  interactions, bâtir bloc par bloc, météo réelle sans nom de ville
+  affiché, clôtures, protection par présence, démolition lente
+  laissant des éléments de base, entrée et Muse protégées, zéro
+  dépendance npm. Santé : `version: 9`.
+
+## Ce qui changeait en v8 : bâtir de ses mains (étape 3)
 
 - **Construction bloc par bloc et pièce par pièce** : panneau **🧱 Bâtir**
   (touche G, bouton tactile, LT de la manette pour poser). Blocs de bois,
