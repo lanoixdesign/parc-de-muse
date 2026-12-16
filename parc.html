@@ -106,6 +106,18 @@
   #panneauVie .ligneJustice{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:.4em 0}
   #panneauVie .ligneJustice button{padding:7px 11px;font-size:.86rem}
   #journalCamera{font-size:.88rem;line-height:1.45}
+  /* v13 : compteur d'objets, jauge mémoire et votes pour/contre */
+  .jaugeMemoire{height:14px;border-radius:999px;background:#e3efe4;overflow:hidden;margin:.35em 0}
+  .jaugeMemoire>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#2e9e5b,#f2a541);transition:width .5s}
+  .jaugeMemoire.pleine>div{background:linear-gradient(90deg,#f2a541,#d64545)}
+  .ligneVote{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:.45em 0;padding:.45em .6em;border-radius:12px;background:rgba(255,255,255,.65)}
+  .ligneVote button{padding:7px 12px;font-size:.88rem}
+  .btnPour{background:#2e9e5b;box-shadow:0 2px 0 #1e6b3c}
+  .btnContre{background:#d64545;box-shadow:0 2px 0 #9c2b2b}
+  .btnPour.monVote,.btnContre.monVote{outline:3px solid #17301f;outline-offset:1px}
+  .barreVoteMini{display:inline-flex;width:110px;height:10px;border-radius:999px;overflow:hidden;background:#e8e2d8;vertical-align:middle}
+  .barreVoteMini .pour{background:#2e9e5b;height:100%}
+  .barreVoteMini .contre{background:#d64545;height:100%}
   #journalCamera p{margin:.28em 0}
   .btnAvertir{background:#f2a541;box-shadow:0 2px 0 #c47f1d}
   .btnVoter{background:#7b3fd4;box-shadow:0 2px 0 #552a96}
@@ -133,7 +145,7 @@
     <h1>Le parc de Muse</h1>
     <p>Bienvenue dans notre expérience sociale, une simulation de vie simple et complète.<br>
     Un monde public qui ne se remet jamais à zéro :<br>
-    vis, discute, crée ce que tu imagines, ce qui est créé ici reste créé.</p>
+    vis, discute, crée ce que tu imagines : la communauté vote pour garder ce qu'elle aime.</p>
     <label for="pseudo"><strong>Ton pseudo</strong></label>
     <input id="pseudo" maxlength="24" autocomplete="nickname" placeholder="Par exemple : mimi">
     <button id="entrer">Entrer dans le parc</button>
@@ -142,7 +154,9 @@
     E : menu radial de toutes les actions humaines · A : prendre · clic droit : viser, clic gauche : lancer.<br>
     Téléphone : joystick à gauche, glisser à droite pour regarder, ◎ pour les actions.<br>
     🎮 Manette Xbox reconnue toute seule, menu de lettres pour écrire.<br>
-    ✨ Décris ce que tu veux créer : l'échafaudage se pose, et plus c'est grand, plus il faudra revenir plus tard.</p>
+    ✨ Décris ce que tu veux créer : l'échafaudage se pose, et plus c'est grand, plus il faudra revenir plus tard.<br>
+    🗳️ Chaque objet et chaque action créés ont 24 h pour recevoir le vote de la communauté, pour ou contre : ce qu'on aime reste, puis on revote.<br>
+    🎭 Une action humaine à laquelle on n'a pas pensé ? Crée-la dans le menu Actions : elle entre dans le radial pour tout le monde. Physique humaine seulement : on ne vole pas, on ne traverse pas les murs.</p>
   </div>
 </div>
 
@@ -196,6 +210,19 @@
       <div id="panneauActions">
         <p class="petit">Tout ce qu’un humain peut faire, dans la limite de la physique humaine et de la protection des individus. Chacun est responsable de ses actes, et la communauté réagit. Aucune nudité : changer de tenue, c’est changer de couleurs.</p>
         <div id="grilleActions"></div>
+        <h3>🎭 Créer une action humaine</h3>
+        <p class="petit">Une action à laquelle on n’a pas pensé ? Décris-la comme à une invite : elle devient accessible à <strong>tout le monde</strong> dans le menu radial (E), avec son geste sobre. Ensuite la communauté vote <strong>24 heures</strong> pour la garder ou la supprimer : majorité des votes exprimés, non-votes nuls. Gardée, elle vit une semaine de plus, puis nouveau vote.<br>
+        🧍 Physique humaine non négociable : voler, s’élever dans le ciel, traverser les murs, se téléporter, devenir invisible, changer la physique du monde… refusés poliment, c’est une simulation humaine.</p>
+        <input id="descriptionAction" maxlength="140" placeholder="Par exemple : danser la valse, jongler, méditer sous un arbre">
+        <div class="exemplesCreation">
+          <button data-description-action="danser la valse">💃 Danser la valse</button>
+          <button data-description-action="jongler avec trois balles">🤹 Jongler</button>
+          <button data-description-action="méditer sous un arbre">🧘 Méditer</button>
+          <button data-description-action="chanter une chanson douce">🎵 Chanter</button>
+          <button data-description-action="faire des pompes">💪 Pompes</button>
+        </div>
+        <div class="rangeeBoutons"><button id="creerAction">🎭 Créer cette action pour tout le monde</button></div>
+        <div id="listeActionsCreees"></div>
       </div>
       <div class="rangeeBoutons">
         <button id="chatBtn">💬 Parler</button>
@@ -219,6 +246,7 @@
         <button data-description="une grande maison avec un jardin et une terrasse">🏠 Une grande maison</button>
       </div>
       <div class="rangeeBoutons"><button id="creer">🏗️ Lancer le chantier</button></div>
+      <div id="compteurCreation"></div>
       <div id="listeChantiers"></div>
       <h3>🏡 Ton chez-soi</h3>
       <p class="petit">Une clôture protège ton terrain : seuls toi et tes invités pouvez y créer et y détruire.</p>
@@ -253,6 +281,8 @@
       Vise une création et maintiens <strong>Casser</strong> : démolition lente et visible, aucun matériau ne reste.<br>
       🔒 Créateur actif = création protégée · 🏡 clôture = chez toi<br>
       ✨ Créer : décris, l’échafaudage se pose, reviens plus tard selon la grandeur.<br>
+      🗳️ Vote des objets et des actions créées : 24 h pour voter pour ou contre (menu 🌳 Vie du parc, ou E près de l’objet), majorité des votes exprimés, non-votes nuls, prolongation puis nouveau vote. Compteur et mémoire du parc (objets + actions) dans le même menu.<br>
+      🎭 Créer une action : menu 🧍 Actions, décris le geste humain, il devient accessible à tout le monde dans le radial. Physique humaine non négociable : voler, s’élever dans le ciel, traverser les murs, se téléporter, devenir invisible, changer la gravité ou la météo… refusés poliment, c’est une simulation humaine.<br>
       🎮 Manette Xbox : X actions, Y écrire avec le menu de lettres, Menu pour ce menu.</div>
     </section>
   </div>
@@ -436,6 +466,194 @@ function hauteurEtiquetteObjet(o) {
   if (o && o.piece) return Math.min(3, (o.y || 0) + (DIMENSIONS_PIECES[o.piece]?.h || 1) + .32);
   const f = formeCollision(o && o.nom, o);
   return Math.min(3.05, Math.max(1.15, (f ? f.hauteur : 1.9) + .34));
+}
+// === v13 : vie et vote des objets ===
+// Petite barre de vote au-dessus de l'objet, votes pour/contre
+// visibles, sous la même règle discrète que les noms : 1 m au plus
+// du bord, dans le regard, 10 étiquettes maximum. Le vote complet se
+// fait aussi dans le menu 🌳 Vie du parc, avec le compteur d'objets.
+let mesVotesObjets = {};
+try { mesVotesObjets = JSON.parse(localStorage.getItem('parc-votes-objets') || '{}'); } catch {}
+function retenirMonVote(id, cycle, sens) {
+  mesVotesObjets[id + ':' + cycle] = sens;
+  try { localStorage.setItem('parc-votes-objets', JSON.stringify(mesVotesObjets)); } catch {}
+}
+function texteResteVote(fin) {
+  if (!fin) return '';
+  const reste = Math.max(0, Math.round((Date.parse(fin) - Date.now()) / 1000));
+  if (reste < 90) return 'quelques instants';
+  if (reste < 3600) return Math.round(reste / 60) + ' min';
+  if (reste < 24 * 3600) return String(Math.round(reste / 360) / 10).replace('.', ',') + ' h';
+  return Math.round(reste / 86400) + ' jour(s)';
+}
+function dessinerBarreVote(o) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 112;
+  const x = c.getContext('2d');
+  const v = o.vote || {};
+  x.fillStyle = 'rgba(20,38,28,.62)';
+  x.beginPath(); x.roundRect(10, 14, 492, 84, 38); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 2; x.stroke();
+  if (v.phase === 'vote') {
+    const pour = v.pour || 0, contre = v.contre || 0, total = pour + contre;
+    // Barre pour (vert) / contre (rouge), part bien démarquée.
+    const bx = 76, bw = 360, by = 58, bh = 20;
+    x.fillStyle = 'rgba(255,255,255,.25)';
+    x.beginPath(); x.roundRect(bx, by, bw, bh, 10); x.fill();
+    if (total > 0) {
+      const wp = Math.round(bw * pour / total);
+      if (wp > 0) { x.fillStyle = '#35c26e'; x.beginPath(); x.roundRect(bx, by, wp, bh, 10); x.fill(); }
+      if (wp < bw) { x.fillStyle = '#e05252'; x.beginPath(); x.roundRect(bx + wp, by, bw - wp, bh, 10); x.fill(); }
+    }
+    x.fillStyle = 'rgba(255,255,255,.96)';
+    x.font = '600 34px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('🗳️ 👍 ' + pour + ' · 👎 ' + contre + ' · ' + texteResteVote(v.fin), 256, 38);
+  } else {
+    x.fillStyle = 'rgba(255,255,255,.96)';
+    x.font = '600 34px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('🌳 Reste encore ' + texteResteVote(v.fin), 256, 57);
+  }
+  return new THREE.CanvasTexture(c);
+}
+function barreVote(o) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: dessinerBarreVote(o), transparent: true, opacity: 0, depthWrite: false }));
+  s.scale.set(1.15, .25, 1);
+  s.position.y = hauteurEtiquetteObjet(o) + .34;
+  s.visible = false;
+  s.userData.etiquette = { type: 'objet', emprise: empriseEtiquetteObjet(o),
+    priorite: 1, ordre: etiquettesDiscretes.length, opacite: 0 };
+  s.userData.barreVote = true;
+  etiquettesDiscretes.push(s);
+  return s;
+}
+function majBarreVote(groupe, o) {
+  if (!groupe) return;
+  let s = groupe.userData.barreVoteSprite;
+  if (!o.vote || o.horsVote) {
+    if (s) { groupe.remove(s); groupe.userData.barreVoteSprite = null; }
+    return;
+  }
+  if (!s) {
+    s = barreVote(o);
+    groupe.add(s);
+    groupe.userData.barreVoteSprite = s;
+    return;
+  }
+  const cle = [o.vote.phase, o.vote.cycle, o.vote.pour, o.vote.contre,
+    Math.round((Date.parse(o.vote.fin || 0) - Date.now()) / 600000)].join(':');
+  if (s.userData.cleVote !== cle) {
+    s.userData.cleVote = cle;
+    if (s.material.map) s.material.map.dispose();
+    s.material.map = dessinerBarreVote(o);
+    s.material.needsUpdate = true;
+  }
+}
+async function voterObjet(id, sens) {
+  const r = await api('POST', '/api/objet/voter', { pseudo, id, sens });
+  if (r.vote) retenirMonVote(id, r.vote.cycle, sens);
+  message('🗳️ ' + r.message, 7000);
+  await rafraichir();
+  return r;
+}
+
+// === v14 : actions créées par les joueurs ===
+// Créées par invite, accessibles à tout le monde dans le radial,
+// votées 24 h comme les objets. Physique humaine non négociable :
+// le serveur refuse poliment voler, traverser les murs, etc.
+let mesVotesActions = {};
+try { mesVotesActions = JSON.parse(localStorage.getItem('parc-votes-actions') || '{}'); } catch {}
+function retenirMonVoteAction(id, cycle, sens) {
+  mesVotesActions[id + ':' + cycle] = sens;
+  try { localStorage.setItem('parc-votes-actions', JSON.stringify(mesVotesActions)); } catch {}
+}
+async function voterAction(id, sens) {
+  const r = await api('POST', '/api/action/voter', { pseudo, id, sens });
+  if (r.action && r.action.vote) retenirMonVoteAction(id, r.action.vote.cycle, sens);
+  message('🗳️ ' + r.message, 7000);
+  await rafraichir();
+  return r;
+}
+function htmlLigneVoteAction(a) {
+  const v = a.vote || { phase: 'vie', pour: 0, contre: 0 };
+  const pour = v.pour || 0, contre = v.contre || 0, total = pour + contre;
+  const monVote = mesVotesActions[a.id + ':' + v.cycle];
+  let html = '<div class="ligneVote"><span><strong>' + echapperHtml(a.icone || '🎭') +
+    ' « ' + echapperHtml(a.nom) + ' »</strong> de ' + echapperHtml(a.par) + '<br>';
+  if (v.phase === 'vote') {
+    html += '<span class="barreVoteMini">' +
+      (total ? '<span class="pour" style="width:' + Math.round(pour / total * 100) + '%"></span>' +
+        '<span class="contre" style="width:' + Math.round(contre / total * 100) + '%"></span>' : '') +
+      '</span> 👍 ' + pour + ' · 👎 ' + contre + ' · encore ' + texteResteVote(v.fin) + '</span>' +
+      '<button class="btnPour' + (monVote === 'pour' ? ' monVote' : '') +
+      '" data-voter-action="' + a.id + '" data-sens="pour">👍 Pour</button>' +
+      '<button class="btnContre' + (monVote === 'contre' ? ' monVote' : '') +
+      '" data-voter-action="' + a.id + '" data-sens="contre">👎 Contre</button>';
+  } else {
+    html += '<span class="petit">🌳 En vie prolongée encore ' + texteResteVote(v.fin) +
+      ', puis nouveau vote' + (v.dernierResultat
+        ? ' (dernier vote : 👍 ' + v.dernierResultat.pour + ' · 👎 ' + v.dernierResultat.contre + ')' : '') +
+      '</span></span>';
+  }
+  html += '<button data-faire-action-creee="' + a.id + '">▶️ Faire</button></div>';
+  return html;
+}
+function brancherBoutonsActions(zone) {
+  if (!zone) return;
+  for (const b of zone.querySelectorAll('[data-voter-action]'))
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await voterAction(b.dataset.voterAction, b.dataset.sens); majActionsCreees(); }
+      catch (e) { message('Vote : ' + e.message, 7000); b.disabled = false; }
+    });
+  for (const b of zone.querySelectorAll('[data-faire-action-creee]'))
+    b.addEventListener('click', () => { fermerMenuPrincipal(); faireActionCreee(b.dataset.faireActionCreee); });
+}
+function majActionsCreees() {
+  const zone = document.getElementById('listeActionsCreees');
+  const actions = monde.actionsCreees || [];
+  // Boutons dans la grille Actions, à côté des actions de base.
+  document.querySelectorAll('#grilleActions [data-action-creee]').forEach(b => b.remove());
+  const grille = document.getElementById('grilleActions');
+  if (grille) for (const a of actions) {
+    const b = document.createElement('button');
+    b.dataset.actionCreee = a.id;
+    b.textContent = (a.icone || '🎭') + ' ' + a.nom;
+    b.title = 'Action créée par ' + a.par + ' — votée par la communauté';
+    b.addEventListener('click', () => faireActionCreee(a.id));
+    grille.appendChild(b);
+  }
+  if (!zone) return;
+  zone.innerHTML = actions.length
+    ? '<h3>🎭 Actions créées par les joueurs</h3>' + actions.map(htmlLigneVoteAction).join('')
+    : '<p class="petit">Aucune action créée pour le moment : propose la première, la communauté votera. 🎭</p>';
+  brancherBoutonsActions(zone);
+}
+function faireActionCreee(id) {
+  const a = (monde.actionsCreees || []).find(x => x.id === id);
+  if (!a) { message('🎭 Cette action n’est plus dans le parc (vote de la communauté).'); return; }
+  joueur.posture = 'debout'; assis = false;
+  $('assisBtn').textContent = 'S’asseoir';
+  joueur.action = 'action-creee:' + a.id;
+  joueur.actionJusqua = Date.now() + (a.dureeMs || 3400);
+  montrerAction((a.icone || '🎭') + ' ' + a.nom);
+  if (a.geste === 'calme' || a.geste === 'observation') besoins.energie += 6;
+  if (a.geste === 'sport' || a.geste === 'danse') besoins.energie -= 3;
+  if (a.geste === 'cuisine') besoins.faim += 6;
+  for (const k in besoins) besoins[k] = bornerBesoin(besoins[k]);
+  majBesoins();
+  battementPresence();
+}
+async function creerActionJoueur() {
+  const description = $('descriptionAction').value.trim();
+  if (!description) { $('descriptionAction').focus(); return; }
+  $('creerAction').disabled = true;
+  try {
+    const r = await api('POST', '/api/action/creer', { pseudo, description });
+    if (r.monde) synchroniser(r.monde); else await rafraichir();
+    $('descriptionAction').value = '';
+    message(r.message || '🎭 Action créée pour tout le monde !', 9000);
+  } catch (e) { message(e.message, 9000); }
+  $('creerAction').disabled = false;
 }
 const _posEtiquette = new THREE.Vector3();
 const _dirEtiquette = new THREE.Vector3();
@@ -1366,7 +1584,7 @@ function message(texte, ms = 4200) {
 }
 
 const objets3D = new Map(); // id -> groupe 3D
-let monde = { objets: [], elements: [], chantiers: [], joueurs: [], clotures: [], seq: 0 };
+let monde = { objets: [], elements: [], chantiers: [], joueurs: [], clotures: [], actionsCreees: [], seq: 0 };
 function synchroniser(data) {
   monde = data;
   dernierSeq = Math.max(dernierSeq, data.seq || 0);
@@ -1385,6 +1603,7 @@ function synchroniser(data) {
       g.userData.objet = o;
       g.userData.baseY = o.y || 0;
       g.traverse(m => m.userData.objetId = o.id);
+      majBarreVote(g, o);
       scene.add(g);
       objets3D.set(o.id, g);
     }
@@ -1394,7 +1613,7 @@ function synchroniser(data) {
     if (g) { g.position.x = o.x || 0; g.position.z = o.z || 0;
       if (!animations.some(a => a.groupe === g)) g.position.y = o.y || 0;
       g.rotation.y = (o.rotation || 0) * Math.PI / 2;
-      g.userData.baseY = o.y || 0; g.userData.objet = o; }
+      g.userData.baseY = o.y || 0; g.userData.objet = o; majBarreVote(g, o); }
   }
   for (const [id, g] of [...objets3D]) {
     if (!ids.has(id)) { scene.remove(g); objets3D.delete(id); }
@@ -1404,6 +1623,8 @@ function synchroniser(data) {
   if (data.ouvertures) majOuvertures(data.ouvertures);
   majClotures(data.clotures || []);
   majFatigueDepuisMonde();
+  majCompteurCreation();
+  majActionsCreees();
   afficherJoueurs();
   majListeChantiers();
 }
@@ -1454,6 +1675,7 @@ function ouvrirMenuPrincipal(onglet = 'actions') {
   if (onglet === 'joueurs') afficherJoueurs();
   if (onglet === 'vie') ouvrirPanneauVie();
   if (onglet === 'creer') majListeChantiers();
+  if (onglet === 'actions') majActionsCreees();
   if (document.pointerLockElement) document.exitPointerLock();
 }
 function fermerMenuPrincipal() { $('menuPrincipal').style.display = 'none'; }
@@ -1510,6 +1732,35 @@ function texteResteChantier(ch) {
   if (reste < 24 * 3600) return 'environ ' + String(Math.round(reste / 360) / 10).replace('.', ',') + ' heure(s)';
   return 'environ un jour';
 }
+function htmlCompteurObjets(compteur, detaille) {
+  const c = compteur || monde.compteurObjets;
+  if (!c) return '';
+  const ko = v => v >= 1024 ? String(Math.round(v / 102.4) / 10).replace('.', ',') + ' Mo' : v + ' Ko';
+  let html = '<h3>🧺 Compteur du parc : objets et actions</h3>' +
+    '<p><strong>' + c.objetsPresents + '</strong> objet(s) dans le parc · ' +
+    '<strong>' + c.objetsCrees + '</strong> créé(s) depuis le début · ' +
+    'environ <strong>' + c.objetsRestantsEstimes + '</strong> encore possible(s)<br>' +
+    '<strong>' + (c.actionsPresentes || 0) + '</strong> action(s) créée(s) dans le radial · ' +
+    '<strong>' + (c.actionsCreees || 0) + '</strong> créée(s) depuis le début</p>' +
+    '<div class="jaugeMemoire' + (c.pourcentageMemoire >= 80 ? ' pleine' : '') +
+    '"><div style="width:' + c.pourcentageMemoire + '%"></div></div>' +
+    '<p class="petit">Mémoire d’affichage (objets + actions) : <strong>' + ko(c.memoireUtiliseeKo) +
+    ' / ' + ko(c.memoireLimiteKo) + '</strong> (' + c.pourcentageMemoire + ' %) · reste ' +
+    ko(c.memoireRestanteKo) + '</p>';
+  if (detaille)
+    html += '<p class="petit">🗳️ ' + c.objetsEnVote + ' objet(s) en vote · 🌳 ' +
+      c.objetsEnVieProlongee + ' en vie prolongée · 🔒 ' + c.objetsHorsVote +
+      ' hors vote (historiques et anciennes pièces) · 🏗️ ' + c.chantiersEnCours + ' chantier(s)<br>' +
+      '🎭 ' + (c.actionsEnVote || 0) + ' action(s) en vote · 🌳 ' +
+      (c.actionsEnVieProlongee || 0) + ' en vie prolongée · mémoire des actions : ' +
+      ko(c.memoireActionsKo || 0) + '</p>';
+  html += '<p class="petit">' + echapperHtml(c.message || '') + '</p>';
+  return html;
+}
+function majCompteurCreation() {
+  const zone = $('compteurCreation');
+  if (zone) zone.innerHTML = htmlCompteurObjets(monde.compteurObjets, false);
+}
 function majListeChantiers() {
   const zone = $('listeChantiers');
   if (!zone) return;
@@ -1554,7 +1805,10 @@ function majCible() {
     if (distanceBord <= REGLAGES_ETIQUETTES.objet.distanceMax) {
       const protege = cibleActuelle.par !== pseudo && createurActifClient(cibleActuelle.par);
       el.textContent = (protege ? '🔒 ' : '') + cibleActuelle.nom + ' · par ' + cibleActuelle.par +
-        (protege ? ' · protégé (créateur actif)' : '');
+        (protege ? ' · protégé (créateur actif)' : '') +
+        (cibleActuelle.vote && cibleActuelle.vote.phase === 'vote'
+          ? ' · 🗳️ 👍 ' + cibleActuelle.vote.pour + ' 👎 ' + cibleActuelle.vote.contre +
+            ' · encore ' + texteResteVote(cibleActuelle.vote.fin) : '');
       el.style.display = 'block';
     } else el.style.display = 'none';
     $('detruire').disabled = false;
@@ -1871,6 +2125,9 @@ function traiterEvenementMonde(ev, silencieux) {
     }
     if (!objets3D.has(ev.id)) {
       const o = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, protege: false,
+        taille: ev.taille || null, horsVote: !!ev.horsVote,
+        vote: ev.horsVote || ev.piece ? null
+          : { phase: 'vote', cycle: 1, fin: new Date(Date.parse(ev.at || Date.now()) + 24 * 3600 * 1000).toISOString(), pour: 0, contre: 0 },
         ...(ev.piece ? { piece: ev.piece, y: ev.y || 0, rotation: ev.rotation || 0 } : {}) };
       monde.objets.push(o);
       const g = formeObjet(o.nom, o);
@@ -1882,6 +2139,7 @@ function traiterEvenementMonde(ev, silencieux) {
       g.userData.objet = o;
       g.userData.baseY = o.y || 0;
       g.traverse(m => m.userData.objetId = o.id);
+      majBarreVote(g, o);
       g.scale.setScalar(.01);
       scene.add(g); objets3D.set(o.id, g);
       animations.push({ groupe: g, debut: performance.now(), type: 'apparition' });
@@ -1891,7 +2149,7 @@ function traiterEvenementMonde(ev, silencieux) {
       museReagit('creation', ev);
     }
     if (!silencieux && ev.player === pseudo && ev.chantierId)
-      message('✨ Ton chantier est terminé : « ' + ev.nom + ' » est là, pour toujours.', 8000);
+      message('✨ Ton chantier est terminé : « ' + ev.nom + ' » est là. La communauté vote pour ou contre pendant 24 h. 🗳️', 9000);
   }
   if (ev.type === 'destruction') {
     const g = objets3D.get(ev.id);
@@ -1934,6 +2192,44 @@ function traiterEvenementMonde(ev, silencieux) {
       : ev.type === 'prison' ? '🌿 ' + ev.cible + ' passe un temps de réflexion au coin du parc'
       : ev.type === 'vote-bannissement' ? '🗳️ ' + ev.player + ' a voté une pause pour ' + ev.cible
       : '🌳 ' + ev.cible + ' prend une pause hors du parc');
+  }
+  if (ev.type === 'vote-objet') {
+    const o = monde.objets.find(x => x.id === ev.id);
+    if (o && o.vote) {
+      o.vote.pour = ev.pour; o.vote.contre = ev.contre;
+      majBarreVote(objets3D.get(ev.id), o);
+    }
+    if (!silencieux && ev.player !== pseudo && o && o.par === pseudo)
+      toast('🗳️ ' + ev.player + ' a voté ' + ev.sens + ' ton objet « ' + ev.nom + ' »');
+  }
+  if (ev.type === 'vote-objet-debut') {
+    rafraichir();
+    if (!silencieux) toast('🗳️ Vote ouvert pour « ' + ev.nom + ' » : pour ou contre ?');
+  }
+  if (ev.type === 'vote-objet-resultat') {
+    if (ev.decision === 'disparait') {
+      const g = objets3D.get(ev.id);
+      monde.objets = monde.objets.filter(o => o.id !== ev.id);
+      if (g) { objets3D.delete(ev.id); animations.push({ groupe: g, debut: performance.now(), type: 'disparition' }); }
+      if (!silencieux) toast('🌿 « ' + ev.nom + ' » s’en va doucement après le vote (' +
+        ev.pour + ' pour, ' + ev.contre + ' contre)');
+    } else if (!silencieux) {
+      toast('🌳 « ' + ev.nom + ' » reste dans le parc (' + ev.pour + ' pour, ' + ev.contre + ' contre)');
+    }
+    setTimeout(rafraichir, 500);
+  }
+  if (['action-creee', 'vote-action', 'vote-action-debut', 'vote-action-resultat'].includes(ev.type)) {
+    rafraichir();
+    if (!silencieux && ev.type === 'action-creee' && ev.player !== pseudo)
+      toast('🎭 ' + ev.player + ' a créé une action pour tout le monde : « ' + ev.nom + ' » — vote 24 h, pour ou contre');
+    if (!silencieux && ev.type === 'vote-action-resultat')
+      toast(ev.decision === 'reste'
+        ? '🎭 L’action « ' + ev.nom + ' » reste dans le parc (' + ev.pour + ' pour, ' + ev.contre + ' contre)'
+        : '🌿 L’action « ' + ev.nom + ' » est supprimée selon la communauté (' + ev.pour + ' pour, ' + ev.contre + ' contre)');
+    if (!silencieux && ev.type === 'vote-action' && ev.player !== pseudo) {
+      const a = (monde.actionsCreees || []).find(x => x.id === ev.id);
+      if (a && a.par === pseudo) toast('🗳️ ' + ev.player + ' a voté ' + ev.sens + ' ton action « ' + ev.nom + ' »');
+    }
   }
   if (ev.type === 'visite' && !silencieux && ev.player !== pseudo) museReagit('arrivee', ev);
 }
@@ -2214,6 +2510,11 @@ for (const [id, label] of ACTIONS_VIE) {
   b.addEventListener('click', () => { faireAction(id); });
   $('grilleActions').appendChild(b);
 }
+// v14 : créer une action par invite, exemples et validation.
+$('creerAction').addEventListener('click', creerActionJoueur);
+$('descriptionAction').addEventListener('keydown', e => { if (e.key === 'Enter') $('creerAction').click(); });
+document.querySelectorAll('[data-description-action]').forEach(b =>
+  b.addEventListener('click', () => { $('descriptionAction').value = b.dataset.descriptionAction; $('descriptionAction').focus(); }));
 // Actions : onglet du menu principal, et menu radial complet sur E.
 addEventListener('keydown', e => {
   if (clavierManetteOuvert) return; // le clavier de lettres gère ses touches
@@ -2398,6 +2699,13 @@ function detecterInteractions() {
   if (cibleActuelle)
     ajouter(.1, { type: 'casser', objet: cibleActuelle, max: 1,
       label: '💥 Casser « ' + cibleActuelle.nom + ' »' });
+  // v13 : voter pour ou contre l'objet visé, pendant sa fenêtre de vote.
+  if (cibleActuelle && cibleActuelle.vote && cibleActuelle.vote.phase === 'vote') {
+    ajouter(.05, { type: 'voter-pour', id: cibleActuelle.id, objet: cibleActuelle, max: 1,
+      label: '👍 Pour « ' + cibleActuelle.nom + ' » (' + cibleActuelle.vote.pour + ')' });
+    ajouter(.06, { type: 'voter-contre', id: cibleActuelle.id, objet: cibleActuelle, max: 1,
+      label: '👎 Contre « ' + cibleActuelle.nom + ' » (' + cibleActuelle.vote.contre + ')' });
+  }
   candidats.sort((a, b) => a.distance - b.distance);
   const vus = new Set(), uniques = [];
   for (const c of candidats) {
@@ -2415,6 +2723,10 @@ function detecterInteractions() {
     if (id === 'prendre' && deja.has('ballon')) continue;
     uniques.push({ type: 'action-vie', action: id, label, distance: 99 });
   }
+  // v14 : les actions créées par les joueurs, pour tout le monde.
+  for (const a of monde.actionsCreees || [])
+    uniques.push({ type: 'action-creee', id: a.id,
+      label: (a.icone || '🎭') + ' ' + a.nom, distance: 99.5 });
   uniques.push({ type: 'menu', label: '⚙️ Menu du parc', distance: 100 });
   return uniques;
 }
@@ -2495,6 +2807,8 @@ async function executerInteraction(itFournie) {
   try {
     if (it.type === 'action-vie') {
       faireAction(it.action);
+    } else if (it.type === 'action-creee') {
+      faireActionCreee(it.id);
     } else if (it.type === 'menu') {
       ouvrirMenuPrincipal('actions');
     } else if (it.type === 'taper') {
@@ -2504,6 +2818,8 @@ async function executerInteraction(itFournie) {
       message('🤗 Tu fais un câlin à ' + it.cible + '. Ça répare mieux qu’un coup.');
     } else if (it.type === 'casser') {
       faireAction('casser');
+    } else if (it.type === 'voter-pour' || it.type === 'voter-contre') {
+      await voterObjet(it.id, it.type === 'voter-pour' ? 'pour' : 'contre');
     } else if (it.type === 'porte' || it.type === 'portail') {
       const ouvert = !!ouverturesActuelles[it.id];
       const r = await api('POST', '/api/interaction', { pseudo,
@@ -2733,6 +3049,8 @@ function appliquerEtatEphemere(d) {
   if (d.justice) majJustice(d.justice);
   if (d.fatigues && d.fatigues[pseudo]) appliquerFatigue(d.fatigues[pseudo]);
   if (d.chantiers) { majChantiers(d.chantiers); majListeChantiers(); }
+  if (d.compteurObjets) { monde.compteurObjets = d.compteurObjets; majCompteurCreation(); }
+  if (Array.isArray(d.actionsCreees)) { monde.actionsCreees = d.actionsCreees; majActionsCreees(); }
   if (Array.isArray(d.chat)) d.chat.forEach(ajouterChat);
 }
 async function pollChangements() {
@@ -2881,12 +3199,58 @@ function afficherPanneauVie(camera) {
       (moi.zones || []).length + '/16 clairières explorées · ' +
       (moi.amitieMuse || 0) + ' discussion(s) avec Muse · ' + moi.visites + ' visite(s)</p>';
   }
+  // v13 : compteur d'objets, mémoire d'affichage et vote communautaire.
+  html += htmlCompteurObjets(camera.compteurObjets || monde.compteurObjets, true);
+  const enVote = (monde.objets || []).filter(o => o.vote && o.vote.phase === 'vote')
+    .sort((a, b) => Date.parse(a.vote.fin || 0) - Date.parse(b.vote.fin || 0));
+  const enVie = (monde.objets || []).filter(o => o.vote && o.vote.phase === 'vie')
+    .sort((a, b) => Date.parse(a.vote.fin || 0) - Date.parse(b.vote.fin || 0));
+  html += '<h3>🗳️ Vote des objets : pour ou contre</h3>' +
+    '<p class="petit">Chaque objet créé a <strong>24 heures</strong> pour recevoir le vote de la communauté. ' +
+    'Un vote par joueur, modifiable pendant la fenêtre ; ne pas voter, c’est un bulletin nul. ' +
+    'La <strong>majorité des votes exprimés</strong> décide, sans tenir compte du nombre de connectés : ' +
+    '2 pour et 1 contre, l’objet reste, prolongé selon sa taille (48 h, ou une semaine pour les grands), ' +
+    'puis nouveau vote. Égalité ou aucun vote : bénéfice du doute, il reste 48 h. ' +
+    'La fontaine et la maison historiques sont hors vote.</p>';
+  html += enVote.length ? enVote.map(o => {
+      const pour = o.vote.pour || 0, contre = o.vote.contre || 0, total = pour + contre;
+      const monVote = mesVotesObjets[o.id + ':' + o.vote.cycle];
+      return '<div class="ligneVote"><span><strong>« ' + echapperHtml(o.nom) + ' »</strong> de ' +
+        echapperHtml(o.par) + '<br><span class="barreVoteMini">' +
+        (total ? '<span class="pour" style="width:' + Math.round(pour / total * 100) + '%"></span>' +
+          '<span class="contre" style="width:' + Math.round(contre / total * 100) + '%"></span>' : '') +
+        '</span> 👍 ' + pour + ' · 👎 ' + contre +
+        ' · encore ' + texteResteVote(o.vote.fin) + '</span>' +
+        '<button class="btnPour' + (monVote === 'pour' ? ' monVote' : '') +
+        '" data-voter-objet="' + o.id + '" data-sens="pour">👍 Pour</button>' +
+        '<button class="btnContre' + (monVote === 'contre' ? ' monVote' : '') +
+        '" data-voter-objet="' + o.id + '" data-sens="contre">👎 Contre</button></div>';
+    }).join('')
+    : '<p class="petit">Aucun objet en vote en ce moment. Crée quelque chose, la communauté décidera. 🌳</p>';
+  if (enVie.length)
+    html += '<h3>🌳 Objets en vie prolongée</h3>' + enVie.slice(0, 12).map(o =>
+      '<p class="petit">« ' + echapperHtml(o.nom) + ' » de ' + echapperHtml(o.par) +
+      ' — reste encore ' + texteResteVote(o.vote.fin) + ', puis nouveau vote' +
+      (o.vote.dernierResultat ? ' (dernier vote : 👍 ' + o.vote.dernierResultat.pour +
+        ' · 👎 ' + o.vote.dernierResultat.contre + ')' : '') + '</p>').join('');
+  // v14 : vote des actions créées par les joueurs, mêmes règles.
+  const actionsCreees = monde.actionsCreees || [];
+  html += '<h3>🎭 Vote des actions créées : pour ou contre</h3>' +
+    '<p class="petit">Les joueurs peuvent créer des actions humaines auxquelles on n’a pas pensé ' +
+    '(menu 🧍 Actions) : elles entrent dans le radial (E) pour tout le monde, puis la communauté vote ' +
+    '<strong>24 heures</strong>, majorité des votes exprimés, non-votes nuls. Gardées, elles vivent ' +
+    'une semaine de plus, puis nouveau vote ; sinon elles sont supprimées. ' +
+    '🧍 Physique humaine seulement : voler, traverser les murs, changer la physique du monde sont refusés.</p>';
+  html += actionsCreees.length ? actionsCreees.map(htmlLigneVoteAction).join('')
+    : '<p class="petit">Aucune action créée pour le moment. Propose la première dans le menu 🧍 Actions. 🎭</p>';
   const reconstructions = camera.reconstructionsPossibles || [];
   html += '<h3>🛡️ Reconstruire depuis le journal</h3>';
   html += reconstructions.length
     ? reconstructions.map(r =>
         '<div class="ligneJustice"><span>« ' + echapperHtml(r.nom) + ' » de ' +
-        echapperHtml(r.createur || '?') + ', démoli par ' + echapperHtml(r.detruitPar) + '</span>' +
+        echapperHtml(r.createur || '?') + (r.raison === 'vote'
+          ? ', parti après le vote de la communauté (il revotera)'
+          : ', démoli par ' + echapperHtml(r.detruitPar)) + '</span>' +
         '<button class="btnReconstruire" data-reconstruire="' + r.destructionSeq + '">Reconstruire</button></div>').join('')
     : '<p class="petit">Aucune création détruite en attente de reconstruction. Le parc va bien. 🌿</p>';
   html += '<h3>⚖️ Justice douce de la communauté</h3>' +
@@ -2920,6 +3284,15 @@ function afficherPanneauVie(camera) {
           ' <span class="petit">' + echapperHtml(String(ev.quand || '').slice(0, 16).replace('T', ' à ')) + '</span></p>').join('')
       : '<p class="petit">Rien à signaler, le parc est calme.</p>') + '</div>';
   $('vieContenu').innerHTML = html;
+  brancherBoutonsActions($('vieContenu'));
+  for (const b of $('vieContenu').querySelectorAll('[data-voter-objet]'))
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        await voterObjet(b.dataset.voterObjet, b.dataset.sens);
+        ouvrirPanneauVie();
+      } catch (e) { message('Vote : ' + e.message, 7000); b.disabled = false; }
+    });
   for (const b of $('vieContenu').querySelectorAll('[data-reconstruire]'))
     b.addEventListener('click', async () => {
       b.disabled = true;
@@ -3622,6 +3995,16 @@ function animer() {
       a.action === 'assis' ? .18 : a.action === 'agenouille' || a.action === 'prie' ? .3 :
       a.action === 'creuse' ? .45 + Math.sin(t * 8) * .12 : 0;
     g.scale.y = a.action === 'assis' || a.action === 'agenouille' ? .78 : 1;
+    // v14 : geste sobre d'une action créée par un joueur.
+    if (typeof a.action === 'string' && a.action.startsWith('action-creee:')) {
+      const ac = (monde.actionsCreees || []).find(x => 'action-creee:' + x.id === a.action);
+      const geste = ac ? ac.geste : 'geste-doux';
+      if (geste === 'danse') { g.rotation.y += Math.sin(t * 3.2) * .5; g.position.y += Math.abs(Math.sin(t * 4.4)) * .12; }
+      else if (geste === 'sport') g.position.y += Math.abs(Math.sin(t * 6)) * .18;
+      else if (geste === 'calme' || geste === 'observation') { g.rotation.x = .12; g.scale.y = .92; }
+      else if (geste === 'musique' || geste === 'social' || geste === 'joie') g.rotation.z = Math.sin(t * 4) * .07;
+      else g.position.y += Math.abs(Math.sin(t * 3.4)) * .06;
+    }
   }
 
   // Animations d’apparition / disparition des objets.

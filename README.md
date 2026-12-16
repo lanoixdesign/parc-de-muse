@@ -1,6 +1,6 @@
-# Le parc de Muse — expérience sociale 3D v12 (16 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v14 (16 décembre 2026)
 
-> **État : v12 préparée en local, NON poussée sur GitHub, NON déployée.**
+> **État : v14 préparée en local, NON poussée sur GitHub, NON déployée.**
 > Grande refonte demandée par Micaël le 16 décembre 2026 au soir, avec
 > carte blanche : ce n'est pas un jeu, c'est une expérience sociale,
 > une simulation de vie simple mais complète. Le push GitHub sera fait
@@ -19,7 +19,7 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v12 est rétrocompatible : même journal
+journal à chaque démarrage. La v14 est rétrocompatible : même journal
 (les attributs, la justice douce et les reconstructions s'y ajoutent
 sans changer les anciens événements ; une ancienne destruction se
 reconstruit depuis sa création d'origine), mêmes routes d'origine,
@@ -29,8 +29,8 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v12.
-2. `parc.html` — le parc 3D première personne, expérience sociale épurée.
+1. `app.js` — le serveur du monde v14.
+2. `parc.html` — le parc 3D première personne, expérience sociale épurée, vote des objets et des actions créées.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
 monde réel. Le remplacer remettrait le monde à zéro.
@@ -38,7 +38,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v12 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v14 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -48,7 +48,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":12}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":14}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -56,7 +56,111 @@ apparaître chez l'autre presque aussitôt, et le chat doit passer.
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
-## Ce qui change en v12 : expérience sociale, simulation de vie
+## Ce qui change en v14 : actions créées par les joueurs, physique humaine
+
+Décision de Micaël, 16 décembre 2026 au soir : il y a peut-être des
+**actions humaines auxquelles on n'a pas pensé**. Les joueurs peuvent
+les demander/créer, et tout ce qui est créé par les joueurs est gardé
+ou supprimé selon la communauté.
+
+- **Créer une action par invite** (menu 🧍 Actions) : le joueur décrit
+  le geste (« danser la valse », « jongler », « méditer sous un
+  arbre »). L'interprétation locale en français, sans IA externe
+  activée, choisit une **famille de geste sobre** (danse, musique,
+  calme, sport, social, créatif, nature, cuisine, joie, observation,
+  geste doux) et une icône. L'action devient **accessible à tout le
+  monde dans le menu radial (E)**, dans la grille Actions et dans
+  🌳 Vie du parc, avec bouton « Faire » ; elle est visible par les
+  autres joueurs via la présence (`action-creee:<id>`), animée sobrement
+  selon son geste, au sol, gravité et collisions respectées.
+- **Vote communautaire comme les objets** : **24 heures** pour voter
+  **pour ou contre**, un vote par joueur, modifiable, **non-votes
+  nuls**, **majorité des votes exprimés** (2 pour, 1 contre : elle
+  reste). Gardée, **durée de vie prolongée d'une semaine** (48 heures
+  en bénéfice du doute si égalité ou aucun vote), puis **nouveau
+  vote** ; perdue, elle est **supprimée du radial**, trace au
+  journal-caméra. Tout est journalisé (`action-creee`, `vote-action`,
+  `vote-action-debut`, `vote-action-resultat`) : persistant après
+  redémarrage, échéances rattrapées au réveil. Doublon refusé avec
+  renvoi au vote, action déjà dans le radial refusée, 5 actions
+  créées actives maximum par joueur.
+- **Physique humaine non négociable** : quand on crée un objet, on crée
+  la physique qui va avec ; quand on crée une fonctionnalité, elle
+  respecte la physique possible. **Voler, s'élever dans le ciel,
+  traverser les murs ou le sol, se téléporter, devenir invisible,
+  changer la physique ou la gravité du monde, marcher sur l'eau,
+  super-vitesse ou super-force, sauter par-dessus une maison, lire
+  les pensées, changer le temps, supprimer les besoins du corps,
+  changer de taille, commander la météo, dupliquer** : refus poli et
+  clair en français (422), avec la raison et le geste humain le plus
+  proche proposé. Même règle pour les objets à physique impossible
+  (tapis volant, téléporteur, maison invisible…). Les gestes humains
+  proches restent permis : faire voler un **cerf-volant**, sauter à
+  la corde, lancer un avion en papier.
+- **Compteur mémoire objets + actions** : le compteur du parc compte
+  aussi les actions créées (présentes, en vote, en vie prolongée,
+  créées depuis le début) et leur **mémoire d'affichage** dans la
+  jauge totale ; mémoire pleine, création d'objet ou d'action refusée
+  poliment avec le message invitant à voter et à retirer ce qui ne
+  sert à rien.
+- Attribut **🎭 Créateur d'actions du parc**, Muse explique les
+  actions créées et la physique humaine dans le chat. Durées
+  réglables pour les tests : `PARC_VOTE_ACTION_SECONDES` (défaut
+  24 h), `PARC_VIE_ACTION_SECONDES` (prolongation).
+
+## Ce qui changeait en v13 : vie et vote des objets, compteur du parc
+
+Décision de Micaël, 16 décembre 2026 au soir : **un objet créé a une
+durée de vie et doit recevoir le vote de la communauté**, puisque ça
+touche tout le monde.
+
+- **24 heures pour voter** après la création : petite **barre de vote
+  au-dessus de l'objet** (verte pour, rouge contre, part bien
+  démarquée, compteurs visibles), sous la même règle discrète que les
+  noms (1 m au plus du bord, dans le regard, 10 étiquettes maximum).
+  On vote aussi dans le menu **🌳 Vie du parc** (liste des objets en
+  vote, boutons 👍 Pour / 👎 Contre, temps restant) ou avec le menu
+  radial **E** près de l'objet visé.
+- **Un vote par joueur, modifiable** pendant la fenêtre. **Ne pas
+  voter, c'est un bulletin nul** : les non-votes ne comptent pas.
+- Au bout de 24 heures, la **majorité des votes exprimés** l'emporte,
+  sans tenir compte du nombre de joueurs en ligne : 2 pour et 1
+  contre, l'objet reste.
+- S'il reste, **durée de vie prolongée selon sa taille** : 48 heures
+  pour petit/moyen, **une semaine** pour grand/très grand, puis
+  **nouveau vote de 24 heures**, et ainsi de suite. Pendant la
+  prolongation, la barre discrète montre le temps restant.
+- S'il perd, il **disparaît doucement, sans matériaux**, avec trace au
+  journal-caméra et **reconstruction possible** selon les règles
+  existantes ; l'objet reconstruit revote pendant 24 heures.
+- **Égalité ou aucun vote : choix bienveillant**, bénéfice du doute —
+  l'objet reste 48 heures, puis la communauté revote. Il ne part que
+  si les contre dépassent les pour.
+- Les **créations historiques de Micaël, la fontaine (-12,9 ; 4,5) et
+  la maison (0,6 ; -23,2), sont protégées et hors vote**, tout comme
+  l'entrée, Muse et les anciennes pièces bâties bloc par bloc (voter
+  chaque bloc n'aurait pas de sens ; elles restent démolissables).
+  Les autres créations d'avant la v13 ouvrent leur premier vote de
+  24 heures au démarrage de la v13, journalisé, pour laisser le temps
+  de voter. Tout est journalisé (`vote-objet-debut`, `vote-objet`,
+  `vote-objet-resultat`) : persistant après redémarrage, échéances
+  rattrapées au réveil du serveur.
+- **Compteur d'objets du serveur, visible par tous dans le menu**
+  (🌳 Vie du parc en détail, ✨ Créer en résumé) : objets présents,
+  objets créés depuis le début, objets encore possibles estimés, et
+  surtout **mémoire consacrée à l'affichage des objets**,
+  comptabilisée selon les créations (estimation en Ko par
+  taille/complexité, chantiers réservés compris), avec **jauge
+  claire**. Limite par défaut 16 Mo. À partir de 80 %, message
+  bienveillant invitant à voter et à retirer ce qui ne sert à rien ;
+  mémoire pleine, la création est refusée poliment avec le même
+  message, le temps de faire de la place.
+- Durées et limite réglables par l'environnement serveur pour les
+  tests : `PARC_VOTE_OBJET_SECONDES` (défaut 24 h),
+  `PARC_VIE_OBJET_SECONDES` (prolongation), `PARC_MEMOIRE_OBJETS_KO`
+  (défaut 16384).
+
+## Ce qui changeait en v12 : expérience sociale, simulation de vie
 
 Vision de Micaël : on peut tout faire, dans la limite de la physique
 humaine et de la protection des individus, avec la responsabilité de
@@ -498,10 +602,38 @@ chat, lui, s'écrit entièrement à la manette avec le menu de lettres
 
 ## API
 
+Actions créées v14 : `POST /api/action/creer {pseudo, description}`
+(interprétation locale, geste sobre, 201 avec `action`, `message`,
+`compteurObjets`, `monde` ; **422** avec `physique: true` et la raison
+si la physique humaine est impossible, 409 doublon/déjà là/mémoire
+pleine, 429 au-delà de 5 actions actives),
+`POST /api/action/voter {pseudo, id, sens: pour|contre}` (un vote par
+joueur, modifiable pendant la fenêtre, 409 hors fenêtre).
+`GET /api/monde` ajoute `actionsCreees` (id, nom, description, icone,
+geste, dureeMs, physique, par, at, `vote {phase, cycle, debut, fin,
+pour, contre, dernierResultat?}`) et `physiqueRefus` (liste des refus
+en français) ; l'état éphémère et `GET /api/journal-camera` portent
+aussi `actionsCreees`. Le `compteurObjets` inclut `actionsCreees`,
+`actionsPresentes`, `actionsEnVote`, `actionsEnVieProlongee`,
+`memoireActionsKo`, et `memoireUtiliseeKo` = objets + chantiers +
+actions. La présence accepte `action: "action-creee:<id>"` si
+l'action existe encore, partagée avec `actionCreee {id, nom, icone,
+geste}`. `POST /api/creation` répond aussi **422** pour un objet à
+physique impossible. `GET /api/sante` répond `version: 14`.
+Vote des objets v13 : `POST /api/objet/voter {pseudo, id, sens: pour|contre}`
+(un vote par joueur, modifiable pendant la fenêtre de 24 h ; 403 hors
+vote/historique, 409 hors fenêtre ; renvoie `vote`, `monVote`,
+`compteurObjets`, `message`). `GET /api/monde` ajoute `compteurObjets`
+(objets créés/présents/en vote/en vie prolongée/hors vote, chantiers,
+mémoire utilisée/limite/restante en Ko, pourcentage, objets restants
+estimés, message) et, par objet, `horsVote`, `taille`, `vote {phase:
+vote|vie, cycle, debut, fin, pour, contre, dernierResultat?}` ; l'état
+éphémère et `GET /api/journal-camera` portent aussi `compteurObjets`.
 Création v12 : `POST /api/creation {pseudo, description, x, z}`
 (interprétation locale française, chantier journalisé, réponse 202
 avec `chantier`, `message` « revenez dans… » et `interpretation` ;
-refusée dans le chez-soi clôturé d'un autre sans invitation),
+refusée dans le chez-soi clôturé d'un autre sans invitation, et en
+409 si la mémoire d'affichage des objets est pleine),
 `POST /api/creation/annuler {pseudo, id}` (son propre chantier).
 `GET /api/monde` ajoute `chantiers`, `elements: []` (plus de
 matériaux) et, par joueur, `fatigue {energie, minutesAujourdhui,
@@ -510,7 +642,7 @@ plafondMinutesJour, message}` ; l'état éphémère ajoute `fatigues` et
 `POST /api/construction/annuler` répondent **410** : la construction
 bloc par bloc a été retirée. `POST /api/destruction` exige toujours
 une démolition lente terminée, respecte protection et clôtures, et
-renvoie `elementsLaisses: []`. `GET /api/sante` répond `version: 12`.
+renvoie `elementsLaisses: []`.
 Protection : `POST /api/demolition {pseudo, id,
 action: commencer|progresser|annuler}` (échafaudage diffusé en SSE
 `demolition`), `POST /api/cloture {pseudo, x, z, hx, hz}`,
@@ -538,6 +670,55 @@ Présence, chat et ballon vivent en mémoire : un redémarrage les efface,
 le monde journalisé, lui, ne bouge pas.
 
 ## Tests effectués en local (copie isolée, journal de test effacé)
+
+V14 actions créées par les joueurs testée le 16 décembre 2026 sur
+copie isolée, journal de test effacé après, `data/` local toujours
+vide : santé `version: 14`, page avec création d'action et radial,
+aucun nom de ville dans le client, fontaine/maison historiques hors
+vote, liste des refus de physique exposée, refus 422 avec raison
+claire pour voler, s'élever dans le ciel, traverser les murs, se
+téléporter, changer la physique du monde, devenir invisible, et
+objet « tapis volant » ; permis : faire voler un cerf-volant (défaut
+trouvé et corrigé par les tests), action « danser la valse » créée
+avec geste danse (préfixes empilés « je veux pouvoir… » corrigés),
+doublon et action déjà dans le radial refusés en 409, compteur
+mémoire objets + chantiers + actions vérifié, présence avec action
+créée partagée et action inconnue retombant en debout, votes 2 pour
+1 contre visibles et modifiables, majorité pour = action gardée en
+vie prolongée avec résultat conservé, majorité contre = action
+supprimée, vote hors fenêtre refusé en 409, aucun vote = bénéfice
+du doute, trace au journal-caméra, persistance après redémarrage
+(actions, prolongations, compteur historique, fontaine/maison),
+attribut créateur d'actions. **42 vérifications vertes** à durées
+accélérées (`PARC_VOTE_ACTION_SECONDES=3`,
+`PARC_VIE_ACTION_SECONDES=60`). Syntaxe serveur et client vérifiée,
+aucun identifiant d'interface en double. Limite honnête : le rendu
+3D des gestes d'actions créées et du radial allongé n'a pas été vu
+dans un vrai navigateur ici ; premier test visuel par Micaël après
+push GitHub et `git pull`.
+
+V13 vie et vote des objets testée le 16 décembre 2026 sur copie
+isolée, journal de test effacé après, `data/` local toujours vide :
+santé `version: 13`, fontaine (-12,9 ; 4,5) et maison (0,6 ; -23,2)
+historiques hors vote, ancienne pièce hors vote, premier vote ouvert
+pour un ancien banc, compteur d'objets et mémoire comptabilisée,
+page avec vote/compteur/barre de vote et aucun nom de ville, vote
+refusé sur la fontaine (403), vote contre puis modifié en pour,
+2 pour et 1 contre visibles, fleurs créées par invite matérialisées
+en vote, majorité pour = banc en vie prolongée avec dernier résultat
+conservé, majorité contre = fleurs disparues sans matériaux,
+fontaine/maison intactes, trace au journal-caméra, reconstruction
+possible après vote puis nouveau vote de l'objet reconstruit, vote
+hors fenêtre refusé (409), aucun vote = bénéfice du doute (reste),
+prolongation écoulée = nouveau vote cycle 2, égalité 1-1 = reste.
+**28 vérifications vertes** à durées accélérées
+(`PARC_VOTE_OBJET_SECONDES=3`, `PARC_VIE_OBJET_SECONDES=4`), plus
+persistance après redémarrage (phase, dernier résultat, compteur,
+fontaine/maison) et création refusée en 409 mémoire pleine avec
+message bienveillant. Syntaxe serveur et client vérifiée. Limite
+honnête : le rendu 3D de la barre de vote et de la jauge n'a pas été
+vu dans un vrai navigateur ici ; premier test visuel par Micaël
+après push GitHub et `git pull`.
 
 V12 expérience sociale testée le 16 décembre 2026 sur copie isolée,
 journal de test effacé après, `data/` local toujours vide : santé

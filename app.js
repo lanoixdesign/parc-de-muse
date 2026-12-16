@@ -1,4 +1,4 @@
-// Le parc public — serveur v12, expérience sociale et simulation de vie : interface épurée, création par invite en langage naturel avec chantier et délai selon la grandeur, plus de matériaux ni de construction bloc par bloc, menu radial complet, fatigue douce et conséquences communautaires, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -19,7 +19,10 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   // v9 : mémoire pour la justice douce et les attributs, reconstruite
   // depuis le journal (rétrocompatible : les anciens événements suffisent).
   historiqueCreations: new Map(), destructions: [], reconstruites: new Set(),
-  avertissements: [], prisons: [], votesBan: [], bannissements: [] };
+  avertissements: [], prisons: [], votesBan: [], bannissements: [],
+  totalCreations: 0, // v13 : compteur historique, reconstruit du journal
+  // v14 : actions humaines créées par les joueurs, votées comme les objets.
+  actionsCreees: new Map(), totalActionsCreees: 0 };
 // v2 : derniers événements du journal, pour le temps réel et le rattrapage.
 const recentEvents = [];
 // v2 éphémère, mémoire seulement (jamais journalisé) : présence, chat, ballon.
@@ -40,6 +43,262 @@ const ouvertures = new Map(); // id maison ou clôture -> true si ouvert
 const derniersCoups = new Map(); // v12 : anti-spam de l'action taper, par paire
 const derniersRepos = new Map(); // v12 : sommeil journalisé au plus toutes les 10 min
 
+
+// ================= v13 : vie et vote des objets =====================
+// Décision de Micaël, 16 décembre 2026 au soir : un objet créé a une
+// durée de vie et doit recevoir le vote de la communauté. Pendant
+// 24 heures après sa création, petite barre de vote au-dessus de
+// l'objet, votes pour et contre visibles, un vote par joueur,
+// modifiable pendant la fenêtre ; les non-votes sont des bulletins
+// nuls et ne comptent pas. Au bout de 24 heures, la majorité des
+// votes exprimés l'emporte, sans tenir compte du nombre de joueurs
+// en ligne : 2 pour et 1 contre, l'objet reste. S'il reste, durée de
+// vie prolongée selon sa taille (48 h pour petit/moyen, une semaine
+// pour grand/très grand), puis nouveau vote de 24 h, et ainsi de
+// suite. S'il perd, il disparaît doucement, sans matériaux, avec
+// trace au journal-caméra et reconstruction possible. Égalité ou
+// aucun vote : choix bienveillant, bénéfice du doute — l'objet reste
+// 48 heures, puis la communauté revote. Les créations historiques de
+// Micaël, la fontaine et la maison, sont protégées et hors vote, tout
+// comme l'entrée, Muse et les anciennes pièces bâties bloc par bloc
+// (voter chaque bloc n'aurait pas de sens ; elles restent démolissables).
+// Les durées sont réglables par l'environnement pour les tests.
+const VOTE_OBJET = {
+  secondes: Math.max(1, Number(process.env.PARC_VOTE_OBJET_SECONDES) || 24 * 3600),
+  viePetitSecondes: Math.max(1, Number(process.env.PARC_VIE_OBJET_SECONDES) || 48 * 3600),
+  vieGrandSecondes: Math.max(1, Number(process.env.PARC_VIE_OBJET_SECONDES) || 7 * 24 * 3600),
+  // Mémoire consacrée à l'affichage des objets, comptabilisée selon
+  // les créations (estimation par forme/taille/complexité, en Ko).
+  memoireLimiteKo: Math.max(64, Number(process.env.PARC_MEMOIRE_OBJETS_KO) || 16 * 1024),
+};
+
+// ================= v14 : actions créées par les joueurs =================
+// Décision de Micaël, 16 décembre 2026 au soir : il y a peut-être des
+// actions humaines auxquelles on n'a pas pensé. Les joueurs peuvent les
+// demander/créer par invite en langage naturel ; l'action devient
+// accessible à tout le monde dans le menu radial, avec une animation
+// sobre et une physique cohérente. Comme les objets, toutes les actions
+// créées sont votées pour ou contre : 24 heures, majorité des votes
+// exprimés, non-votes nuls, gardées avec une durée de vie prolongée ou
+// supprimées selon la communauté. Tout ce qui est créé par les joueurs
+// est gardé ou supprimé selon la communauté.
+// Physique humaine non négociable : quand on crée un objet, on crée la
+// physique qui va avec ; quand on crée une fonctionnalité, elle respecte
+// la physique possible. Voler, s'élever dans le ciel, traverser les
+// murs, changer la physique du monde : refus poli et clair, c'est une
+// simulation humaine. Les durées sont réglables pour les tests.
+const VOTE_ACTION = {
+  secondes: Math.max(1, Number(process.env.PARC_VOTE_ACTION_SECONDES) || VOTE_OBJET.secondes),
+  vieSecondes: Math.max(1, Number(process.env.PARC_VIE_ACTION_SECONDES) || 7 * 24 * 3600),
+  vieBeneficeSecondes: Math.max(1, Number(process.env.PARC_VIE_ACTION_SECONDES) || 48 * 3600),
+};
+// Refus de physique, avec la raison en français. L'ordre compte : les
+// cas permis (cerf-volant, sauter à la corde, avion en papier...) sont
+// retirés du texte avant l'examen, pour ne pas refuser un geste humain.
+const REFUS_PHYSIQUE = [
+  [/\bvoler\b|\bs'elever\b|\bleviter\b|\blevitation\b|\bplaner dans\b|\bflotter dans (le ciel|l'air)\b|\bailes\b.*\bdos\b/,
+   'voler ou s’élever dans le ciel'],
+  [/traverser (les|un|des) murs?|passer a travers|traverser le sol|passer sous terre sans creuser/,
+   'traverser les murs ou le sol'],
+  [/teleport|apparaitre ailleurs|disparaitre et reapparaitre/,
+   'se téléporter'],
+  [/invisible|invisibilite|devenir transparent/,
+   'devenir invisible'],
+  [/changer la physique|anti[- ]?gravite|sans gravite|inverser la gravite|supprimer la gravite/,
+   'changer la physique ou la gravité du monde'],
+  [/marcher sur l'eau|courir sur l'eau|respirer sous l'eau|vivre sous l'eau/,
+   'marcher sur l’eau ou respirer sous l’eau'],
+  [/super[- ]?(vitesse|force|pouvoir)|courir a \d+|soulever (une|la) maison|porter (une|la) maison/,
+   'une super-vitesse ou une super-force'],
+  [/sauter (par-dessus|au-dessus de) (une|la) maison|sauter a \d+ metres|bondir dans le ciel/,
+   'sauter par-dessus une maison'],
+  [/lire (dans )?les pensees|controler (les|un) (autres|joueurs)|posseder/,
+   'lire les pensées ou contrôler les autres'],
+  [/remonter le temps|voyager dans le temps|arreter le temps|figer le temps/,
+   'changer le temps'],
+  [/immortel|ne (plus )?jamais (dormir|manger|boire)|sans (dormir|manger|boire|fatigue)|supprimer (la fatigue|les besoins|le sommeil)/,
+   'supprimer les besoins du corps (dormir, manger, fatigue)'],
+  [/retrecir|devenir (geant|minuscule|tout petit)|grandir de \d+/,
+   'changer de taille comme par magie'],
+  [/changer la meteo|faire pleuvoir|faire neiger|arreter la pluie|commander (au|le) soleil/,
+   'commander la météo'],
+  [/dupliquer|cloner|creer de l'argent|argent infini|objets? infinis?/,
+   'dupliquer les choses ou créer sans limite'],
+  [/traverser (le|un) (lac|mur|toit) en|passer par le toit sans grimper/,
+   'passer là où le corps ne peut pas passer'],
+];
+const PHYSIQUE_PERMISE = [
+  'faire voler un cerf-volant', 'faire voler un cerf', 'cerf-volant',
+  'avion en papier', 'planeur en papier', 'lancer un avion',
+  'sauter a la corde', 'corde a sauter',
+];
+function refusPhysique(description) {
+  let m = ' ' + sansAccentsNom(description) + ' ';
+  for (const permis of PHYSIQUE_PERMISE) m = m.split(permis).join(' ');
+  for (const [motif, quoi] of REFUS_PHYSIQUE)
+    if (motif.test(m))
+      return '🧍 Ici, c’est une simulation humaine : on ne peut pas ' + quoi +
+        '. La physique du monde ne se change pas — mais décris le geste humain le plus proche ' +
+        '(grimper, sauter, danser, construire une échelle…) et je le crée avec toi.';
+  return null;
+}
+// Objets à physique impossible : même règle, quand on crée un objet on
+// crée la physique qui va avec.
+function refusPhysiqueObjet(description) {
+  const m = ' ' + sansAccentsNom(description).split('cerf-volant').join(' ') + ' ';
+  if (/\bvolant(e|s|es)?\b|teleport|anti[- ]?gravite|maison invisible|mur invisible|mouvement perpetuel/.test(m))
+    return '🧍 Ici, c’est une simulation humaine : cet objet demanderait une physique impossible ' +
+      '(voler, se téléporter, être invisible…). La physique du monde ne se change pas — ' +
+      'décris la version humaine, et le chantier démarre.';
+  return null;
+}
+const REFUS_PHYSIQUE_LISTE = REFUS_PHYSIQUE.map(([, quoi]) => quoi);
+// Familles de gestes sobres : l'animation reste humaine, au sol, douce.
+const GESTES_ACTION = [
+  [/dans|valse|tourner en rond|pirouette/, 'danse', '💃'],
+  [/chant|musique|guitare|piano|tambour|flute|harmonica|siffler/, 'musique', '🎵'],
+  [/yoga|mediter|meditation|respirer|zen|etirement|s'etirer/, 'calme', '🧘'],
+  [/pompes|abdominaux|squat|sport|courir sur place|jongler|equilibre|roulade|galipette/, 'sport', '🤸'],
+  [/saluer|faire coucou|serrer la main|bonjour|au revoir|applaudir|bravo/, 'social', '👋'],
+  [/dessiner|peindre|ecrire|poeme|raconter|histoire|photographier/, 'creatif', '🎨'],
+  [/jardiner|planter|arroser|cueillir|sentir les fleurs/, 'nature', '🌻'],
+  [/cuisiner|gouter|partager un repas|preparer un the|cafe/, 'cuisine', '🍵'],
+  [/rire|sourire|clin d'oeil|grimace|chatouiller/, 'joie', '😄'],
+  [/observer|regarder les etoiles|regarder le ciel|ecouter les oiseaux/, 'observation', '👀'],
+];
+const ACTIONS_DEJA_LA = ['parler','jouer','prendre','casser','taper','creer','manger','boit','boire',
+  'dormir','se reposer','prier','calin','caresser','embrasser','se laver','se coiffer',
+  'changer de tenue',"s'allonger","s'agenouiller","s'asseoir",'creuser','ouvrir','pousser','jeter','grimper'];
+function interpreterAction(description) {
+  const brut = filtrer(String(description || '').trim().slice(0, 140).replace(/[<>"'&]/g, ''));
+  const m = sansAccentsNom(brut);
+  let nom = brut;
+  for (let i = 0; i < 4; i++) {
+    const avant = nom;
+    nom = nom
+      .replace(/^(je veux|je voudrais|j'aimerais|on veut|pouvoir|permettre de|ajoute|ajouter|cree|crée|creer|créer|nouvelle action|action)\s*[:]?\s*/i, '')
+      .replace(/^(de\s+|d')/i, '').trim();
+    if (nom === avant) break;
+  }
+  if (!nom) nom = brut;
+  nom = nom.charAt(0).toUpperCase() + nom.slice(1);
+  let geste = 'geste-doux', icone = '✨';
+  for (const [motif, g, i] of GESTES_ACTION)
+    if (motif.test(m)) { geste = g; icone = i; break; }
+  const dureeMs = geste === 'calme' || geste === 'observation' ? 5200
+    : geste === 'danse' || geste === 'sport' ? 4200 : 3400;
+  return { description: brut, nom: cleanNom(nom), icone, geste, dureeMs,
+    physique: 'geste humain au sol, gravité et collisions respectées' };
+}
+function memoireActionKo(a) {
+  if (!a) return 0;
+  return Math.round(12 + Math.min(40, String(a.description || a.nom || '').length / 4));
+}
+function comptesVoteAction(a) { return comptesVote(a); }
+function actionPublique(a) {
+  if (!a) return null;
+  const { vote, ...reste } = a;
+  return { ...reste, vote: vote ? { phase: vote.phase, cycle: vote.cycle,
+    debut: vote.debut, fin: vote.fin, ...comptesVote(a),
+    ...(vote.dernierResultat ? { dernierResultat: vote.dernierResultat } : {}) } : null };
+}
+function actionsPubliques() {
+  return [...world.actionsCreees.values()]
+    .sort((a, b) => String(a.at).localeCompare(String(b.at))).map(actionPublique);
+}
+function sansAccentsNom(nom) {
+  return String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+function tailleDepuisNom(nom, piece) {
+  if (piece) return 'petit';
+  const n = sansAccentsNom(nom);
+  if (/chateau|palais|tour|phare|observatoire|immense|enorme|geante|gigantesque/.test(n)) return 'tres-grand';
+  if (/maison|villa|chalet|manege|carrousel|cafe|restaurant|boulangerie|bibliotheque|theatre|pont|lac|etang|grande|grand/.test(n)) return 'grand';
+  if (/cabane|hutte|fontaine|statue|sculpture|arbre|jardin|potager|tente|balancoire/.test(n)) return 'moyen';
+  return 'petit';
+}
+// Fontaine (-12,9 ; 4,5) et maison (0,6 ; -23,2) de Micaël : hors vote.
+const CREATIONS_HISTORIQUES = [
+  { motif: /fontaine/, x: -12.9, z: 4.5 },
+  { motif: /maison/, x: 0.6, z: -23.2 },
+];
+function estHorsVote(o) {
+  if (!o || o.protege || o.piece || o.id === 'entree' || o.id === 'muse') return true;
+  const n = sansAccentsNom(o.nom);
+  return CREATIONS_HISTORIQUES.some(h => h.motif.test(n) &&
+    Math.abs((o.x || 0) - h.x) <= .6 && Math.abs((o.z || 0) - h.z) <= .6);
+}
+function comptesVote(o) {
+  const votes = (o && o.vote && o.vote.votes) || {};
+  let pour = 0, contre = 0;
+  for (const sens of Object.values(votes)) sens === 'pour' ? pour++ : contre++;
+  return { pour, contre };
+}
+function votePublic(o) {
+  if (!o || o.horsVote) return null;
+  if (o.voteEnAttente) return { phase: 'vote', cycle: 1, debut: null, fin: null, pour: 0, contre: 0 };
+  if (!o.vote) return null;
+  const { pour, contre } = comptesVote(o);
+  return { phase: o.vote.phase, cycle: o.vote.cycle, debut: o.vote.debut,
+    fin: o.vote.fin, pour, contre,
+    ...(o.vote.dernierResultat ? { dernierResultat: o.vote.dernierResultat } : {}) };
+}
+function prolongationSecondes(o, motif) {
+  const normale = (o.taille === 'grand' || o.taille === 'tres-grand')
+    ? VOTE_OBJET.vieGrandSecondes : VOTE_OBJET.viePetitSecondes;
+  // Égalité ou aucun vote : 48 h de bénéfice du doute, jamais plus
+  // que la prolongation normale de sa taille.
+  if (motif === 'egalite' || motif === 'aucun-vote')
+    return Math.min(48 * 3600, normale);
+  return normale;
+}
+// Mémoire d'affichage estimée d'un objet, en Ko : base selon la
+// taille, complexité en plus. Les chantiers réservent leur mémoire.
+function memoireObjetKo(o) {
+  if (!o || o.id === 'entree' || o.id === 'muse') return 0;
+  const base = o.piece ? 8
+    : { petit: 24, moyen: 64, grand: 160, 'tres-grand': 320 }[o.taille] || 64;
+  return Math.round(base * (1 + Math.max(0, (o.complexite || 1) - 1) * .25));
+}
+function compteurObjets() {
+  const presents = [...world.objects.values()].filter(o => o.id !== 'entree' && o.id !== 'muse');
+  const chantiers = [...world.chantiers.values()];
+  const actions = [...world.actionsCreees.values()];
+  const memoireObjets = presents.reduce((t, o) => t + memoireObjetKo(o), 0);
+  const memoireChantiers = chantiers.reduce((t, ch) => t + memoireObjetKo(ch), 0);
+  // v14 : la mémoire compte aussi les actions créées par les joueurs.
+  const memoireActions = actions.reduce((t, a) => t + memoireActionKo(a), 0);
+  const utilisee = memoireObjets + memoireChantiers + memoireActions;
+  const limite = VOTE_OBJET.memoireLimiteKo;
+  const restante = Math.max(0, limite - utilisee);
+  const coutMoyen = presents.length
+    ? Math.max(8, Math.round(memoireObjets / presents.length)) : 64;
+  const pourcentage = Math.min(100, Math.round(utilisee / limite * 100));
+  return {
+    objetsCrees: world.totalCreations,
+    objetsPresents: presents.length,
+    objetsEnVote: presents.filter(o => o.vote && o.vote.phase === 'vote').length,
+    objetsEnVieProlongee: presents.filter(o => o.vote && o.vote.phase === 'vie').length,
+    objetsHorsVote: presents.filter(o => o.horsVote).length,
+    chantiersEnCours: chantiers.length,
+    // v14 : actions créées par les joueurs, votées comme les objets.
+    actionsCreees: world.totalActionsCreees,
+    actionsPresentes: actions.length,
+    actionsEnVote: actions.filter(a => a.vote && a.vote.phase === 'vote').length,
+    actionsEnVieProlongee: actions.filter(a => a.vote && a.vote.phase === 'vie').length,
+    memoireUtiliseeKo: utilisee, memoireObjetsKo: memoireObjets,
+    memoireChantiersKo: memoireChantiers, memoireActionsKo: memoireActions,
+    memoireLimiteKo: limite, memoireRestanteKo: restante,
+    pourcentageMemoire: pourcentage,
+    objetsRestantsEstimes: Math.floor(restante / coutMoyen),
+    message: pourcentage >= 100
+      ? '🧺 La mémoire d’affichage du parc est pleine : votez pour les objets et les actions qui comptent, et retirez ce qui ne sert à rien, pour faire de la place aux nouvelles idées.'
+      : pourcentage >= 80
+      ? '🧺 La mémoire d’affichage du parc se remplit (' + pourcentage + ' %) : pensez à voter, et à retirer ce qui ne sert à rien.'
+      : 'Le parc a de la place pour vos idées. 🌳',
+  };
+}
+
 function apply(ev) {
   world.seq = Math.max(world.seq, ev.seq || 0);
   const defauts = {
@@ -47,7 +306,8 @@ function apply(ev) {
     premierJour: ev.at, dernierJour: ev.at,
     // v9 : compteurs d'attributs, calculés depuis le journal.
     pieces: 0, nature: 0, elementsRamasses: 0, zones: [], amitieMuse: 0,
-    reconstructions: 0, avertissementsEmis: 0, votesEmis: 0, tempsPresenceSecondes: 0,
+    reconstructions: 0, avertissementsEmis: 0, votesEmis: 0, votesObjets: 0, tempsPresenceSecondes: 0,
+    actionsCreees: 0, votesActions: 0, // v14
     // v12 : fatigue douce et conséquences, journalisées et rétrocompatibles.
     tempsParJour: {}, energieJour: {}, coupsDonnes: 0, coupsRecus: 0,
   };
@@ -84,16 +344,36 @@ function apply(ev) {
   if (ev.type === 'reconstruction') p.reconstructions++;
   if (ev.type === 'avertissement') p.avertissementsEmis++;
   if (ev.type === 'vote-bannissement') p.votesEmis++;
+  if (ev.type === 'vote-objet') p.votesObjets++;
+  if (ev.type === 'vote-action') p.votesActions++;
+  if (ev.type === 'action-creee') p.actionsCreees++;
   if (ev.type === 'creation') {
     p.creations++;
+    world.totalCreations++;
     // v8 : les pièces bâties de ses mains (bloc, porte, fenêtre, meuble)
     // sont des créations comme les autres, avec en plus leur type de
     // pièce, leur hauteur de base (empilement) et leur rotation. Les
     // anciens événements sans ces champs se relisent comme avant.
     const objetCree = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, at: ev.at, protege: false,
       seq: ev.seq || 0,
+      // v13 : forme/taille/complexité du chantier, pour la durée de vie
+      // prolongée et la mémoire d'affichage. Les anciens événements sans
+      // ces champs sont estimés depuis le nom.
+      forme: ev.forme || null, taille: ev.taille || tailleDepuisNom(ev.nom, ev.piece),
+      complexite: ev.complexite || 1,
       ...(ev.piece ? { piece: ev.piece, y: ev.y || 0, rotation: ev.rotation || 0 } : {}),
       ...(ev.materiauConsomme ? { materiauConsomme: ev.materiauConsomme } : {}) };
+    objetCree.horsVote = estHorsVote(objetCree) || !!ev.horsVote;
+    // v13 : un objet créé a 24 h pour recevoir le vote de la communauté.
+    // Les créations d'avant la v13 (sans voteVersion) ouvrent leur premier
+    // vote au démarrage de la v13, journalisé, pour laisser le temps de voter.
+    if (!objetCree.horsVote) {
+      if (ev.voteVersion >= 13) {
+        const debut = Date.parse(ev.at) || Date.now();
+        objetCree.vote = { phase: 'vote', cycle: 1, debut: ev.at,
+          fin: new Date(debut + VOTE_OBJET.secondes * 1000).toISOString(), votes: {} };
+      } else objetCree.voteEnAttente = true;
+    }
     world.objects.set(ev.id, objetCree);
     world.historiqueCreations.set(ev.id, { ...objetCree });
     if (ev.piece) p.pieces++;
@@ -182,8 +462,88 @@ function apply(ev) {
     world.votesBan.push({ seq: ev.seq || 0, par: ev.player, cible: ev.cible, at: ev.at });
   if (ev.type === 'bannissement')
     world.bannissements.push({ seq: ev.seq || 0, cible: ev.cible, debut: ev.at, fin: ev.fin, raison: ev.raison || '' });
+  // v13 : vie et vote des objets, entièrement journalisés.
+  if (ev.type === 'vote-objet-debut') {
+    const o = world.objects.get(ev.id);
+    if (o && !o.horsVote) {
+      delete o.voteEnAttente;
+      o.vote = { phase: 'vote', cycle: ev.cycle || ((o.vote && o.vote.cycle) || 0) + 1,
+        debut: ev.at, fin: ev.fin, votes: {},
+        ...(o.vote && o.vote.dernierResultat ? { dernierResultat: o.vote.dernierResultat } : {}) };
+    }
+  }
+  if (ev.type === 'vote-objet') {
+    const o = world.objects.get(ev.id);
+    if (o && o.vote && o.vote.phase === 'vote' && o.vote.cycle === ev.cycle &&
+        (ev.sens === 'pour' || ev.sens === 'contre'))
+      o.vote.votes[ev.player] = ev.sens; // un vote par joueur, modifiable
+  }
+  if (ev.type === 'vote-objet-resultat') {
+    const o = world.objects.get(ev.id);
+    if (o && ev.decision === 'reste') {
+      o.vote = { phase: 'vie', cycle: ev.cycle || (o.vote && o.vote.cycle) || 1,
+        debut: ev.at, fin: ev.fin, votes: {},
+        dernierResultat: { pour: ev.pour || 0, contre: ev.contre || 0,
+          decision: 'reste', motif: ev.motif || '', at: ev.at } };
+    } else if (o && ev.decision === 'disparait') {
+      // Disparition douce, sans matériaux, trace au journal-caméra et
+      // reconstruction possible selon les règles existantes.
+      const objetParti = { ...o }; delete objetParti.vote; delete objetParti.voteEnAttente;
+      world.destructions.push({ seq: ev.seq || 0, id: o.id, nom: o.nom,
+        par: 'la communauté', createur: o.par, at: ev.at, objet: objetParti,
+        raison: 'vote' });
+      world.objects.delete(o.id);
+    }
+  }
+  // v14 : actions créées par les joueurs, votées comme les objets.
+  if (ev.type === 'action-creee') {
+    world.totalActionsCreees++;
+    const debut = Date.parse(ev.at) || Date.now();
+    world.actionsCreees.set(ev.id, { id: ev.id, nom: ev.nom,
+      description: ev.description || ev.nom, icone: ev.icone || '✨',
+      geste: ev.geste || 'geste-doux', dureeMs: ev.dureeMs || 3400,
+      physique: ev.physique || 'geste humain au sol, gravité et collisions respectées',
+      par: ev.player, at: ev.at, seq: ev.seq || 0,
+      vote: { phase: 'vote', cycle: 1, debut: ev.at,
+        fin: new Date(debut + VOTE_ACTION.secondes * 1000).toISOString(), votes: {} } });
+  }
+  if (ev.type === 'vote-action-debut') {
+    const a = world.actionsCreees.get(ev.id);
+    if (a) a.vote = { phase: 'vote', cycle: ev.cycle || ((a.vote && a.vote.cycle) || 0) + 1,
+      debut: ev.at, fin: ev.fin, votes: {},
+      ...(a.vote && a.vote.dernierResultat ? { dernierResultat: a.vote.dernierResultat } : {}) };
+  }
+  if (ev.type === 'vote-action') {
+    const a = world.actionsCreees.get(ev.id);
+    if (a && a.vote && a.vote.phase === 'vote' && a.vote.cycle === ev.cycle &&
+        (ev.sens === 'pour' || ev.sens === 'contre'))
+      a.vote.votes[ev.player] = ev.sens; // un vote par joueur, modifiable
+  }
+  if (ev.type === 'vote-action-resultat') {
+    const a = world.actionsCreees.get(ev.id);
+    if (a && ev.decision === 'reste') {
+      a.vote = { phase: 'vie', cycle: ev.cycle || (a.vote && a.vote.cycle) || 1,
+        debut: ev.at, fin: ev.fin, votes: {},
+        dernierResultat: { pour: ev.pour || 0, contre: ev.contre || 0,
+          decision: 'reste', motif: ev.motif || '', at: ev.at } };
+    } else if (a && ev.decision === 'disparait') {
+      // Supprimée selon la communauté : elle quitte le menu radial,
+      // sa trace reste au journal-caméra.
+      world.actionsCreees.delete(a.id);
+    }
+  }
   if (ev.type === 'reconstruction' && ev.objet) {
     const o = { ...ev.objet, protege: false, reconstruitPar: ev.player, reconstruitLe: ev.at };
+    o.taille = o.taille || tailleDepuisNom(o.nom, o.piece);
+    o.horsVote = estHorsVote(o) || !!o.horsVote;
+    delete o.vote; delete o.voteEnAttente;
+    if (!o.horsVote) {
+      if (ev.voteVersion >= 13) {
+        const debut = Date.parse(ev.at) || Date.now();
+        o.vote = { phase: 'vote', cycle: 1, debut: ev.at,
+          fin: new Date(debut + VOTE_OBJET.secondes * 1000).toISOString(), votes: {} };
+      } else o.voteEnAttente = true;
+    }
     world.objects.set(o.id, o);
     world.historiqueCreations.set(o.id, { ...o });
     if (ev.destructionSeq) world.reconstruites.add(ev.destructionSeq);
@@ -388,6 +748,7 @@ function etatEphemere() {
   return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq,
     demolitions: demolitionsFraiches(), ouvertures: Object.fromEntries(ouvertures),
     muse: etatMuse(), vie: vieParc(), justice: etatJustice(), fatigues,
+    compteurObjets: compteurObjets(), actionsCreees: actionsPubliques(),
     chantiers: [...world.chantiers.values()] };
 }
 // v12 : fatigue comme dans les Sims, douce et sans blocage brutal.
@@ -431,7 +792,9 @@ function attributs(p) {
   else if (zones >= 4) titres.push('🧭 Explorateur');
   if ((p.amitieMuse || 0) >= 10) titres.push('💛 Grand ami de Muse');
   else if ((p.amitieMuse || 0) >= 3) titres.push('🧡 Ami de Muse');
-  const garde = (p.reconstructions || 0) + (p.avertissementsEmis || 0) + (p.votesEmis || 0);
+  if ((p.actionsCreees || 0) >= 3) titres.push('🎭 Créateur d’actions du parc');
+  else if ((p.actionsCreees || 0) >= 1) titres.push('🎭 Première action créée');
+  const garde = (p.reconstructions || 0) + (p.avertissementsEmis || 0) + (p.votesEmis || 0) + (p.votesActions || 0) + (p.votesObjets || 0);
   if (garde >= 5) titres.push('🛡️ Grand gardien du parc');
   else if (garde >= 2) titres.push('🛡️ Gardien du parc');
   if ((p.visites || 0) >= 30 || (p.tempsPresenceSecondes || 0) >= 5 * 3600) titres.push('⏳ Pilier du parc');
@@ -440,8 +803,16 @@ function attributs(p) {
 }
 
 function snapshot() {
+  evaluerVotesObjets();
+  evaluerVotesActions();
   return {
-    objets: [...world.objects.values()],
+    objets: [...world.objects.values()].map(o => {
+      const { vote, voteEnAttente, ...reste } = o;
+      return { ...reste, vote: votePublic(o) };
+    }),
+    compteurObjets: compteurObjets(),
+    actionsCreees: actionsPubliques(),
+    physiqueRefus: REFUS_PHYSIQUE_LISTE,
     elements: [], // v12 : plus de matériaux au sol
     chantiers: [...world.chantiers.values()],
     clotures: [...world.clotures.values()],
@@ -601,11 +972,21 @@ function reponseMuse(message, pseudo) {
     return choisirPhrase([
       `Il est ${ciel.heure} dans le parc. ${ciel.phaseJour === 'nuit' ? 'C’est la nuit, les lampes brillent doucement. 🌙' : 'Le parc est bien éveillé !'}`,
     ]);
+  if (/voler|traverser les murs|teleport|physique|gravite/.test(m))
+    return choisirPhrase([
+      `Ici, c’est une simulation humaine, ${pseudo} : on ne peut pas voler, traverser les murs ni changer la physique du monde. Mais grimper, sauter, danser, construire une échelle… tout ça, oui ! 🧍`,
+    ]);
+  if (/action.*(creer|cree|nouvelle|inventer)|nouvelle action|fonctionnalite/.test(m)) {
+    const compteur = compteurObjets();
+    return choisirPhrase([
+      `Tu as pensé à une action humaine qu’on n’a pas ? Crée-la dans le menu 🧍 Actions : décris-la, elle entre dans le menu radial (E) pour tout le monde, puis la communauté vote ${texteDuree(VOTE_ACTION.secondes)} pour la garder ou la supprimer. 🎭 En ce moment : ${compteur.actionsPresentes} action(s) créée(s) dans le parc.`,
+    ]);
+  }
   if (/idee|construire|construis|creer|cree|batir|quoi faire|inspiration/.test(m)) {
     const idee = IDEES_CONSTRUCTION[Math.floor(Math.random() * IDEES_CONSTRUCTION.length)];
     return choisirPhrase([
       `Et si on créait ${idee} ? Décris-le dans le menu Créer : l’échafaudage se posera, et plus c’est grand, plus il faudra revenir plus tard pour le voir fini. 🏗️`,
-      `J’ai une idée : ${idee}. Ça restera dans le parc pour toujours. ✨`,
+      `J’ai une idée : ${idee}. Ensuite la communauté votera pour le garder. 🗳️`,
     ]);
   }
   if (/faim|manger|soif|boire|fatigue|dormir|energie|besoin/.test(m)) {
@@ -615,11 +996,18 @@ function reponseMuse(message, pseudo) {
       `Nos besoins sont doux ici : ils nous invitent à vivre, sans jamais punir. Un petit goûter, un verre d’eau, une sieste sous un arbre… 🌿`,
     ]);
   }
+  if (/vote|voter|duree de vie|objet.*(reste|part|disparait)|pour ou contre|memoire|compteur/.test(m)) {
+    const compteur = compteurObjets();
+    return choisirPhrase([
+      `Chaque objet et chaque action créés ont ${texteDuree(VOTE_OBJET.secondes)} pour recevoir le vote de la communauté : pour ou contre, un vote par joueur, modifiable, les non-votes ne comptent pas. Majorité des votes exprimés : s’il reste, il vit plus longtemps, puis on revote. 🗳️ En ce moment : ${compteur.objetsPresents} objet(s) dans le parc, ${compteur.objetsEnVote} en vote, mémoire d’affichage ${compteur.memoireUtiliseeKo}/${compteur.memoireLimiteKo} Ko (${compteur.pourcentageMemoire} %).`,
+      `La barre au-dessus d’un objet montre les votes pour et contre. Vote dans le menu 🌳 Vie du parc : ce qui ne sert à rien peut partir doucement, ce qu’on aime reste. 🌳`,
+    ]);
+  }
   if (/merci/.test(m))
     return choisirPhrase([`Avec grand plaisir, ${pseudo} ! 🧡`, `Merci à toi de faire vivre le parc, ${pseudo}. 🌳`]);
   if (/au revoir|a bientot|bonne nuit|je pars|je m'en vais/.test(m))
     return choisirPhrase([
-      `À bientôt ${pseudo} ! Le parc et tes créations t’attendront ici, rien ne se perd. 🌳`,
+      `À bientôt ${pseudo} ! Le parc t’attendra ici, et tes créations vivent au rythme des votes. 🌳`,
       `Bonne route ${pseudo}, reviens quand tu veux, je serai là. 🧡`,
     ]);
   if (/qui es|tu es qui|ton nom|t'appelles/.test(m))
@@ -778,7 +1166,7 @@ function museAccueille(pseudo, premiereVisite) {
   const ciel = meteo(), vie = vieParc();
   setTimeout(() => {
     publierChatMuse(premiereVisite
-      ? `Bienvenue dans le parc, ${pseudo} ! 🌳 Je suis Muse. Ici, tout ce que tu crées reste créé. Écris-moi dans le chat, je te réponds. Aujourd’hui : ${vie.evenement.titre.toLowerCase()}.`
+      ? `Bienvenue dans le parc, ${pseudo} ! 🌳 Je suis Muse. Ici, ce que tu crées reçoit le vote de la communauté : ce qu’on aime reste. Écris-moi dans le chat, je te réponds. Aujourd’hui : ${vie.evenement.titre.toLowerCase()}.`
       : choisirPhrase([
           `Rebonjour ${pseudo} ! 🌳 Il est ${ciel.heure}, ${ciel.libelle.toLowerCase()}. Contente de te revoir.`,
           `Coucou ${pseudo} ! Le parc t’attendait. ${vie.evenement.icone} ${vie.evenement.titre} aujourd’hui.`,
@@ -916,6 +1304,17 @@ function decrireEvenement(ev) {
     case 'coup': return { texte: `👋 ${ev.player} a tapé ${ev.cible} (conséquence communautaire)`, quand };
     case 'repos': return { texte: `😴 ${ev.player} s’est reposé et a repris des forces`, quand };
     case 'destruction': return { texte: `💥 ${ev.player} a démoli « ${ev.nom || 'un objet'} » (aucun matériau laissé au sol)`, quand };
+    case 'vote-objet-debut': return { texte: `🗳️ Vote ouvert pour « ${ev.nom || 'un objet'} » : pour ou contre, majorité des votes exprimés`, quand };
+    case 'vote-objet': return { texte: `🗳️ ${ev.player} a voté ${ev.sens} « ${ev.nom || 'un objet'} »`, quand };
+    case 'vote-objet-resultat': return { texte: ev.decision === 'reste'
+      ? `🌳 « ${ev.nom || 'Un objet'} » reste dans le parc (${ev.pour || 0} pour, ${ev.contre || 0} contre)`
+      : `🌿 « ${ev.nom || 'Un objet'} » s’en va doucement après le vote (${ev.pour || 0} pour, ${ev.contre || 0} contre)`, quand };
+    case 'action-creee': return { texte: `🎭 ${ev.player} a créé une action pour tout le monde : « ${ev.nom} » — vote ouvert 24 h, pour ou contre`, quand };
+    case 'vote-action': return { texte: `🗳️ ${ev.player} a voté ${ev.sens} l’action « ${ev.nom || ''} »`, quand };
+    case 'vote-action-debut': return { texte: `🗳️ Nouveau vote pour l’action « ${ev.nom || ''} » : pour ou contre, majorité des votes exprimés`, quand };
+    case 'vote-action-resultat': return { texte: ev.decision === 'reste'
+      ? `🎭 L’action « ${ev.nom || ''} » reste dans le parc (${ev.pour || 0} pour, ${ev.contre || 0} contre)`
+      : `🌿 L’action « ${ev.nom || ''} » est supprimée selon la communauté (${ev.pour || 0} pour, ${ev.contre || 0} contre)`, quand };
     case 'reconstruction': return { texte: `🛡️ ${ev.player} a reconstruit « ${ev.objet ? ev.objet.nom : 'une création'} » depuis le journal`, quand };
     case 'annulation-construction': return { texte: `↩️ ${ev.player} a annulé sa pièce : ${ev.nom || ''}`, quand };
     case 'cloture': return { texte: `🏡 ${ev.player} a clôturé son chez-soi`, quand };
@@ -944,6 +1343,7 @@ function reconstructionsPossibles() {
     .slice(-20).reverse()
     .map(d => ({ destructionSeq: d.seq, id: d.id, nom: d.nom, createur: d.createur,
       detruitPar: d.par, quand: d.at, x: d.objet.x, z: d.objet.z,
+      ...(d.raison ? { raison: d.raison } : {}),
       ...(d.objet.piece ? { piece: d.objet.piece } : {}) }));
 }
 
@@ -1107,7 +1507,8 @@ function texteDuree(secondes) {
 function messageChantier(ch) {
   const reste = Math.max(0, Math.round((Date.parse(ch.pretLe) - Date.now()) / 1000));
   return '🏗️ Chantier lancé : « ' + ch.nom + ' ». Échafaudage posé, revenez dans ' +
-    texteDuree(reste) + ' pour le découvrir terminé. Plus c’est grand, plus ça prend du temps.';
+    texteDuree(reste) + ' pour le découvrir terminé. Plus c’est grand, plus ça prend du temps. ' +
+    'Ensuite, la communauté votera pour ou contre pendant ' + texteDuree(VOTE_OBJET.secondes) + '.';
 }
 // Un chantier terminé devient une vraie création, journalisée comme
 // avant : le monde ne se remet jamais à zéro, même hors ligne.
@@ -1117,14 +1518,120 @@ function materialiserChantiers() {
   for (const ch of [...world.chantiers.values()]) {
     if (Date.parse(ch.pretLe) <= maintenant) {
       record({ type: 'creation', player: ch.par, nom: ch.nom, id: crypto.randomUUID(),
-        chantierId: ch.id, x: ch.x, z: ch.z });
-      publierChatMuse('✨ Le chantier de ' + ch.par + ' est terminé : « ' + ch.nom + ' » est là, dans le parc, pour toujours.');
+        chantierId: ch.id, x: ch.x, z: ch.z, forme: ch.forme || null,
+        taille: ch.taille || 'moyen', complexite: ch.complexite || 1,
+        description: ch.description || ch.nom, voteVersion: 13 });
+      publierChatMuse('✨ Le chantier de ' + ch.par + ' est terminé : « ' + ch.nom +
+        ' » est là. Il a ' + texteDuree(VOTE_OBJET.secondes) +
+        ' pour recevoir le vote de la communauté : barre au-dessus de l’objet, pour ou contre, dans le menu 🌳 Vie du parc. 🗳️');
       fait++;
     }
   }
   return fait;
 }
 setInterval(() => { try { materialiserChantiers(); } catch {} }, 30000).unref();
+
+// v13 : ouverture du premier vote des créations d'avant la v13, et
+// évaluation des échéances. Tout est journalisé, donc persistant après
+// redémarrage, et l'évaluation rattrape les échéances passées pendant
+// que le serveur dormait.
+function initialiserVotesObjets() {
+  let ouverts = 0;
+  for (const o of [...world.objects.values()]) {
+    if (o.voteEnAttente && !o.horsVote) {
+      record({ type: 'vote-objet-debut', player: 'Muse', id: o.id, nom: o.nom,
+        cycle: 1, fin: new Date(Date.now() + VOTE_OBJET.secondes * 1000).toISOString(),
+        raison: 'premier vote de la communauté' });
+      ouverts++;
+    }
+  }
+  return ouverts;
+}
+function evaluerVotesObjets() {
+  const maintenant = Date.now();
+  let decisions = 0;
+  for (const o of [...world.objects.values()]) {
+    if (!o.vote || o.horsVote) continue;
+    if (!o.vote.fin || Date.parse(o.vote.fin) > maintenant) continue;
+    if (o.vote.phase === 'vote') {
+      const { pour, contre } = comptesVote(o);
+      const motif = pour === 0 && contre === 0 ? 'aucun-vote'
+        : pour === contre ? 'egalite' : pour > contre ? 'majorite-pour' : 'majorite-contre';
+      if (motif === 'majorite-contre') {
+        record({ type: 'vote-objet-resultat', player: 'Muse', id: o.id, nom: o.nom,
+          cycle: o.vote.cycle, pour, contre, decision: 'disparait', motif });
+        publierChatMuse('🗳️ La communauté a voté (' + pour + ' pour, ' + contre +
+          ' contre) : « ' + o.nom + ' » de ' + o.par +
+          ' s’en va doucement, sans matériaux. Il reste reconstructible depuis le journal, et il revotera. 🌿');
+      } else {
+        const prolongation = prolongationSecondes(o, motif);
+        const fin = new Date(maintenant + prolongation * 1000).toISOString();
+        record({ type: 'vote-objet-resultat', player: 'Muse', id: o.id, nom: o.nom,
+          cycle: o.vote.cycle, pour, contre, decision: 'reste', motif, fin,
+          prolongationSecondes: prolongation });
+        publierChatMuse('🗳️ « ' + o.nom + ' » de ' + o.par + ' reste dans le parc (' +
+          pour + ' pour, ' + contre + ' contre' +
+          (motif === 'egalite' ? ', égalité : bénéfice du doute' :
+           motif === 'aucun-vote' ? ', aucun vote : bénéfice du doute' : '') +
+          ') pour ' + texteDuree(prolongation) + ' de plus, puis nouveau vote. 🌳');
+      }
+      decisions++;
+    } else if (o.vote.phase === 'vie') {
+      record({ type: 'vote-objet-debut', player: 'Muse', id: o.id, nom: o.nom,
+        cycle: o.vote.cycle + 1,
+        fin: new Date(maintenant + VOTE_OBJET.secondes * 1000).toISOString(),
+        raison: 'nouveau vote après prolongation' });
+      decisions++;
+    }
+  }
+  return decisions;
+}
+setInterval(() => { try { evaluerVotesObjets(); } catch {} }, 30000).unref();
+
+// v14 : même évaluation pour les actions créées. Majorité des votes
+// exprimés, non-votes nuls ; gardée = vie prolongée (une semaine,
+// 48 h en bénéfice du doute) puis nouveau vote ; perdue = supprimée.
+function evaluerVotesActions() {
+  const maintenant = Date.now();
+  let decisions = 0;
+  for (const a of [...world.actionsCreees.values()]) {
+    if (!a.vote || !a.vote.fin || Date.parse(a.vote.fin) > maintenant) continue;
+    if (a.vote.phase === 'vote') {
+      const { pour, contre } = comptesVote(a);
+      const motif = pour === 0 && contre === 0 ? 'aucun-vote'
+        : pour === contre ? 'egalite' : pour > contre ? 'majorite-pour' : 'majorite-contre';
+      if (motif === 'majorite-contre') {
+        record({ type: 'vote-action-resultat', player: 'Muse', id: a.id, nom: a.nom,
+          cycle: a.vote.cycle, pour, contre, decision: 'disparait', motif });
+        publierChatMuse('🗳️ La communauté a voté (' + pour + ' pour, ' + contre +
+          ' contre) : l’action « ' + a.nom + ' » de ' + a.par +
+          ' est supprimée du menu radial. Tout ce qui est créé ici est gardé ou supprimé selon la communauté. 🌿');
+      } else {
+        const prolongation = (motif === 'egalite' || motif === 'aucun-vote')
+          ? Math.min(VOTE_ACTION.vieBeneficeSecondes, VOTE_ACTION.vieSecondes)
+          : VOTE_ACTION.vieSecondes;
+        const fin = new Date(maintenant + prolongation * 1000).toISOString();
+        record({ type: 'vote-action-resultat', player: 'Muse', id: a.id, nom: a.nom,
+          cycle: a.vote.cycle, pour, contre, decision: 'reste', motif, fin,
+          prolongationSecondes: prolongation });
+        publierChatMuse('🎭 L’action « ' + a.nom + ' » de ' + a.par + ' reste dans le parc (' +
+          pour + ' pour, ' + contre + ' contre' +
+          (motif === 'egalite' ? ', égalité : bénéfice du doute' :
+           motif === 'aucun-vote' ? ', aucun vote : bénéfice du doute' : '') +
+          ') pour ' + texteDuree(prolongation) + ' de plus, puis nouveau vote. Elle est dans le menu radial (E) pour tout le monde. 🌳');
+      }
+      decisions++;
+    } else if (a.vote.phase === 'vie') {
+      record({ type: 'vote-action-debut', player: 'Muse', id: a.id, nom: a.nom,
+        cycle: a.vote.cycle + 1,
+        fin: new Date(maintenant + VOTE_ACTION.secondes * 1000).toISOString(),
+        raison: 'nouveau vote après prolongation' });
+      decisions++;
+    }
+  }
+  return decisions;
+}
+setInterval(() => { try { evaluerVotesActions(); } catch {} }, 30000).unref();
 
 function refusInteraction(pseudo, x, z) {
   const c = clotureContenant(x, z);
@@ -1191,10 +1698,13 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 12 });
-  if (req.method === 'GET' && url.pathname === '/api/journal-camera')
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 14 });
+  if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
+    evaluerVotesObjets(); evaluerVotesActions();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
-      reconstructionsPossibles: reconstructionsPossibles(), justice: etatJustice() });
+      reconstructionsPossibles: reconstructionsPossibles(), justice: etatJustice(),
+      compteurObjets: compteurObjets(), actionsCreees: actionsPubliques() });
+  }
   if (req.method === 'GET' && url.pathname === '/api/muse/etat')
     return send(res, 200, { muse: etatMuse(), vie: vieParc(),
       ia: { active: IA_MUSE.actif, maxJour: IA_MUSE.maxJour,
@@ -1243,7 +1753,7 @@ const server = http.createServer((req, res) => {
     // v9 : prison du parc = coin réflexion temporaire : on peut discuter
     // et se promener dans le coin, mais pas créer ni démolir pendant ce temps.
     const prison = prisonActive(pseudo);
-    if (prison && ['/api/creation', '/api/creation/annuler', '/api/construction',
+    if (prison && ['/api/creation', '/api/creation/annuler', '/api/construction', '/api/action/creer',
         '/api/demolition', '/api/destruction', '/api/cloture'].includes(url.pathname))
       return send(res, 403, { erreur: '🌿 petit temps de réflexion au coin du parc jusqu’à ' +
         prison.fin.slice(11, 16) + ' : tu peux discuter, puis tu reviens créer avec nous',
@@ -1328,10 +1838,112 @@ const server = http.createServer((req, res) => {
         }
       }
       record({ type: 'reconstruction', player: pseudo, destructionSeq: destruction.seq,
+        voteVersion: 13,
         objet: { id: objet.id, nom: objet.nom, x: objet.x, z: objet.z, par: objet.par,
+          forme: objet.forme || null, taille: objet.taille || tailleDepuisNom(objet.nom, objet.piece),
+          complexite: objet.complexite || 1, horsVote: !!objet.horsVote,
           ...(objet.piece ? { piece: objet.piece, y: objet.y || 0, rotation: objet.rotation || 0 } : {}) } });
-      publierChatMuse('🛡️ ' + pseudo + ' a reconstruit « ' + objet.nom + ' » depuis le journal. Le parc se souvient, et il pardonne.');
+      publierChatMuse('🛡️ ' + pseudo + ' a reconstruit « ' + objet.nom + ' » depuis le journal. Le parc se souvient, et il pardonne.' +
+        (objet.horsVote ? '' : ' Il revote pendant ' + texteDuree(VOTE_OBJET.secondes) + ' : pour ou contre ? 🗳️'));
       return send(res, 201, { reconstruit: objet.nom, monde: snapshot() });
+    }
+    if (url.pathname === '/api/objet/voter') {
+      // v13 : un vote par joueur, modifiable pendant la fenêtre de
+      // 24 h ; les non-votes sont des bulletins nuls. La majorité des
+      // votes exprimés décide à l'échéance, pas le nombre de connectés.
+      evaluerVotesObjets();
+      const obj = world.objects.get(String(body.id || ''));
+      if (!obj) return send(res, 404, { erreur: 'objet introuvable (déjà parti ?)' });
+      const sens = String(body.sens || '');
+      if (sens !== 'pour' && sens !== 'contre')
+        return send(res, 400, { erreur: 'vote « pour » ou « contre »' });
+      if (obj.horsVote || obj.protege)
+        return send(res, 403, { erreur: '« ' + obj.nom + ' » est une création historique protégée, hors vote 🌳' });
+      if (!obj.vote || obj.vote.phase !== 'vote')
+        return send(res, 409, { erreur: '« ' + obj.nom + ' » n’est pas en vote en ce moment : il vit sa prolongation, le prochain vote viendra' });
+      const avant = obj.vote.votes[pseudo];
+      const comptes = comptesVote(obj);
+      const pour = comptes.pour + (sens === 'pour' && avant !== 'pour' ? 1 : 0) -
+        (sens === 'contre' && avant === 'pour' ? 1 : 0);
+      const contre = comptes.contre + (sens === 'contre' && avant !== 'contre' ? 1 : 0) -
+        (sens === 'pour' && avant === 'contre' ? 1 : 0);
+      record({ type: 'vote-objet', player: pseudo, id: obj.id, nom: obj.nom,
+        cycle: obj.vote.cycle, sens, pour, contre });
+      return send(res, 200, { vote: votePublic(world.objects.get(obj.id)),
+        monVote: sens, compteurObjets: compteurObjets(),
+        message: (avant && avant !== sens ? 'Vote modifié : ' : 'Vote enregistré : ') +
+          (sens === 'pour' ? '👍 pour' : '👎 contre') + ' « ' + obj.nom + ' » (' +
+          pour + ' pour, ' + contre + ' contre). Modifiable jusqu’à la fin du vote.' });
+    }
+    if (url.pathname === '/api/action/creer') {
+      // v14 : demander/créer une action humaine par invite. Elle devient
+      // accessible à tout le monde dans le radial, puis la communauté
+      // vote 24 h pour la garder ou la supprimer. Physique humaine
+      // non négociable : voler, traverser les murs, changer la
+      // physique du monde sont refusés poliment, avec la raison.
+      evaluerVotesActions();
+      const description = String(body.description || body.nom || '').trim();
+      if (!description) return send(res, 400, { erreur: 'décris l’action humaine que tu veux créer, par exemple « danser la valse » ou « jongler »' });
+      const refus = refusPhysique(description);
+      if (refus) return send(res, 422, { erreur: refus, physique: true,
+        refusPhysique: REFUS_PHYSIQUE_LISTE });
+      const interpretation = interpreterAction(description);
+      const cleNom = sansAccentsNom(interpretation.nom);
+      if (ACTIONS_DEJA_LA.includes(cleNom))
+        return send(res, 409, { erreur: '« ' + interpretation.nom + ' » existe déjà dans le menu radial (E) : tout le monde peut déjà le faire 🧍' });
+      const existante = [...world.actionsCreees.values()]
+        .find(a => sansAccentsNom(a.nom) === cleNom);
+      if (existante)
+        return send(res, 409, { erreur: 'l’action « ' + existante.nom + ' » de ' + existante.par +
+          ' existe déjà : elle est dans le menu radial, vote pour elle dans 🌳 Vie du parc si tu l’aimes 🗳️',
+          action: actionPublique(existante) });
+      const mesActions = [...world.actionsCreees.values()].filter(a => a.par === pseudo);
+      if (mesActions.length >= 5)
+        return send(res, 429, { erreur: 'tu as déjà 5 actions créées dans le parc : laisse la communauté voter, puis reviens en proposer' });
+      const compteur = compteurObjets();
+      const cout = memoireActionKo(interpretation);
+      if (compteur.memoireUtiliseeKo + cout > compteur.memoireLimiteKo)
+        return send(res, 409, { erreur: compteur.message +
+          ' (mémoire : ' + compteur.memoireUtiliseeKo + '/' + compteur.memoireLimiteKo + ' Ko)',
+          compteurObjets: compteur });
+      const ev = record({ type: 'action-creee', player: pseudo,
+        id: crypto.randomUUID(), nom: interpretation.nom,
+        description: interpretation.description, icone: interpretation.icone,
+        geste: interpretation.geste, dureeMs: interpretation.dureeMs,
+        physique: interpretation.physique });
+      const action = world.actionsCreees.get(ev.id);
+      publierChatMuse('🎭 ' + pseudo + ' a créé une action pour tout le monde : « ' +
+        action.nom + ' » ' + action.icone + '. Elle est dans le menu radial (E), et la communauté vote ' +
+        texteDuree(VOTE_ACTION.secondes) + ' pour la garder ou la supprimer : pour ou contre, dans 🌳 Vie du parc. 🗳️');
+      return send(res, 201, { action: actionPublique(action),
+        message: '🎭 Action créée : « ' + action.nom + ' » ' + action.icone +
+          ' — accessible à tout le monde dans le menu radial (E). La communauté vote pendant ' +
+          texteDuree(VOTE_ACTION.secondes) + ' : majorité des votes exprimés, non-votes nuls. ' +
+          'Gardée, elle vivra ' + texteDuree(VOTE_ACTION.vieSecondes) + ' de plus, puis nouveau vote.',
+        compteurObjets: compteurObjets(), monde: snapshot() });
+    }
+    if (url.pathname === '/api/action/voter') {
+      evaluerVotesActions();
+      const action = world.actionsCreees.get(String(body.id || ''));
+      if (!action) return send(res, 404, { erreur: 'action introuvable (déjà supprimée par la communauté ?)' });
+      const sens = String(body.sens || '');
+      if (sens !== 'pour' && sens !== 'contre')
+        return send(res, 400, { erreur: 'vote « pour » ou « contre »' });
+      if (!action.vote || action.vote.phase !== 'vote')
+        return send(res, 409, { erreur: '« ' + action.nom + ' » n’est pas en vote en ce moment : elle vit sa prolongation, le prochain vote viendra' });
+      const avant = action.vote.votes[pseudo];
+      const comptes = comptesVote(action);
+      const pour = comptes.pour + (sens === 'pour' && avant !== 'pour' ? 1 : 0) -
+        (sens === 'contre' && avant === 'pour' ? 1 : 0);
+      const contre = comptes.contre + (sens === 'contre' && avant !== 'contre' ? 1 : 0) -
+        (sens === 'pour' && avant === 'contre' ? 1 : 0);
+      record({ type: 'vote-action', player: pseudo, id: action.id, nom: action.nom,
+        cycle: action.vote.cycle, sens, pour, contre });
+      return send(res, 200, { action: actionPublique(world.actionsCreees.get(action.id)),
+        monVote: sens, compteurObjets: compteurObjets(),
+        message: (avant && avant !== sens ? 'Vote modifié : ' : 'Vote enregistré : ') +
+          (sens === 'pour' ? '👍 pour' : '👎 contre') + ' l’action « ' + action.nom + ' » (' +
+          pour + ' pour, ' + contre + ' contre). Modifiable jusqu’à la fin du vote.' });
     }
     if (url.pathname === '/api/creation') {
       // v12 : invite de commande en langage naturel. Le joueur décrit,
@@ -1352,7 +1964,18 @@ const server = http.createServer((req, res) => {
       const mesChantiers = [...world.chantiers.values()].filter(ch => ch.par === pseudo);
       if (mesChantiers.length >= 5)
         return send(res, 429, { erreur: 'tu as déjà 5 chantiers en cours : laisse-les avancer, puis reviens créer' });
+      const refusObjet = refusPhysiqueObjet(description);
+      if (refusObjet) return send(res, 422, { erreur: refusObjet, physique: true,
+        refusPhysique: REFUS_PHYSIQUE_LISTE });
       const interpretation = interpreterDescription(description);
+      // v13 : mémoire d'affichage comptabilisée ; pleine = on invite à
+      // voter et à retirer ce qui ne sert à rien avant de créer plus.
+      const compteur = compteurObjets();
+      const cout = memoireObjetKo(interpretation);
+      if (compteur.memoireUtiliseeKo + cout > compteur.memoireLimiteKo)
+        return send(res, 409, { erreur: compteur.message +
+          ' (mémoire : ' + compteur.memoireUtiliseeKo + '/' + compteur.memoireLimiteKo + ' Ko)',
+          compteurObjets: compteur });
       const pretLe = new Date(Date.now() + interpretation.dureeReelleSecondes * 1000).toISOString();
       const ev = record({ type: 'creation-en-cours', player: pseudo,
         id: crypto.randomUUID(), nom: interpretation.nom,
@@ -1434,6 +2057,8 @@ const server = http.createServer((req, res) => {
       // v12 : démolition lente conservée, mais aucun matériau ne reste.
       record({ type: 'destruction', player: pseudo, id: obj.id, nom: obj.nom,
         objet: { id: obj.id, nom: obj.nom, x: obj.x, z: obj.z, par: obj.par,
+          forme: obj.forme || null, taille: obj.taille || tailleDepuisNom(obj.nom, obj.piece),
+          complexite: obj.complexite || 1, horsVote: !!obj.horsVote,
           ...(obj.piece ? { piece: obj.piece, y: obj.y || 0, rotation: obj.rotation || 0 } : {}) } });
       return send(res, 200, { ...snapshot(), elementsLaisses: [],
         message: '« ' + obj.nom + ' » est démoli. Aucun matériau ne reste au sol : la place est libre pour une nouvelle idée.' });
@@ -1480,11 +2105,19 @@ const server = http.createServer((req, res) => {
       const ACTIONS = ['debout','marche','court','assis','allonge','agenouille','saute','grimpe',
         'mange','boit','se-lave','se-coiffe','change-tenue','prie','caresse','embrasse','calin',
         'dort','se-repose','creuse','porte','pousse','tape','parle','joue','casse','cree'];
+      // v14 : une action créée par un joueur, si elle existe encore.
+      const actionCreeeDemandee = typeof body.action === 'string' &&
+        body.action.startsWith('action-creee:')
+        ? world.actionsCreees.get(body.action.slice('action-creee:'.length)) : null;
       const entree = {
         pseudo, x: borne(Number(body.x)), z: borne(Number(body.z)),
         y: Number.isFinite(Number(body.y)) ? Math.max(0, Math.min(12, Math.round(Number(body.y) * 10) / 10)) : 0,
         yaw: Number.isFinite(Number(body.yaw)) ? Math.round(Number(body.yaw) * 100) / 100 : 0,
-        action: ACTIONS.includes(body.action) ? body.action : 'debout',
+        action: ACTIONS.includes(body.action) ? body.action
+          : actionCreeeDemandee ? 'action-creee:' + actionCreeeDemandee.id : 'debout',
+        actionCreee: actionCreeeDemandee ? { id: actionCreeeDemandee.id,
+          nom: actionCreeeDemandee.nom, icone: actionCreeeDemandee.icone,
+          geste: actionCreeeDemandee.geste } : null,
         tenue: Number.isInteger(body.tenue) ? Math.max(0, Math.min(7, body.tenue)) : 0,
         porte: typeof body.porte === 'string' ? body.porte.slice(0, 24) : null,
         couleur: couleurPseudo(pseudo), vu: Date.now(),
@@ -1646,4 +2279,7 @@ const server = http.createServer((req, res) => {
   });
 });
 
+initialiserVotesObjets();
+evaluerVotesObjets();
+evaluerVotesActions();
 server.listen(PORT, () => console.log(`Parc prototype sur le port ${PORT}, journal seq=${world.seq}`));
