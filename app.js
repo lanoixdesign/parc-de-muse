@@ -1,4 +1,4 @@
-// Le parc public — serveur v4, Pessac et collisions, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v5, bac à sable vierge, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -82,16 +82,17 @@ function presenceFraiche() {
   for (const [k, v] of [...presence]) if (v.vu < limite) presence.delete(k);
   return [...presence.values()].map(({ vu, ...reste }) => reste);
 }
-// --- Ciel de Pessac (décision de Micaël, 16 décembre 2026) ---
-// Point fixe : Pessac, près de Bordeaux. Le joueur ne règle plus rien :
-// jour/nuit suivent Europe/Paris et les lever/coucher du soleil à Pessac,
-// la météo réelle de Pessac pilote le ciel et la luminosité, et tous les
-// joueurs voient le même ciel car tout est calculé côté serveur.
+// --- Ciel réel (décisions de Micaël, 16 décembre 2026) ---
+// Point fixe : Pessac, près de Bordeaux, mais le nom de la ville n'est
+// plus affiché dans l'interface. Le joueur ne règle rien : jour/nuit
+// suivent Europe/Paris et les lever/coucher du soleil du point fixe,
+// sa météo réelle pilote le ciel et la luminosité, et tous les joueurs
+// voient le même ciel car tout est calculé côté serveur.
 // Source gratuite sans clé : Open-Meteo, mise en cache 15 minutes pour ne
 // pas marteler l'API. Si elle est injoignable, repli propre : dernière
 // météo connue si elle existe, sinon heure locale de Paris avec des
 // lever/coucher approximatifs selon le mois et un ciel neutre.
-const PESSAC = { nom: 'Pessac', latitude: 44.806, longitude: -0.632, fuseau: 'Europe/Paris' };
+const PESSAC = { latitude: 44.806, longitude: -0.632, fuseau: 'Europe/Paris' };
 const METEO_URL = 'https://api.open-meteo.com/v1/forecast?latitude=' + PESSAC.latitude +
   '&longitude=' + PESSAC.longitude +
   '&current=temperature_2m,weather_code,cloud_cover,precipitation,rain,showers,snowfall,is_day,wind_speed_10m' +
@@ -188,7 +189,7 @@ function calculerCiel() {
   if (temps === 'pluie' || temps === 'orage') luminosite *= 0.8;
   if (temps === 'brouillard') luminosite *= 0.85;
   return {
-    lieu: PESSAC.nom, fuseau: PESSAC.fuseau,
+    fuseau: PESSAC.fuseau,
     heure: paris.texte, phaseJour, temps, libelle,
     temperature, couvertureNuageuse: Math.round(couverture),
     precipitation, vent,
@@ -208,7 +209,7 @@ function rafraichirMeteo() {
   if (now - meteoDernierEssai < 5 * 60 * 1000) return;
   meteoEnCours = true;
   meteoDernierEssai = now;
-  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/4 (meteo Pessac)' } }, res => {
+  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/5 (meteo)' } }, res => {
     let brut = '';
     res.on('data', d => { brut += d; if (brut.length > 200000) req.destroy(); });
     res.on('end', () => {
@@ -300,7 +301,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') return send(res, 200, snapshot());
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 4 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 5 });
   if (req.method === 'GET' && url.pathname === '/api/meteo') return send(res, 200, meteo());
   if (req.method === 'GET' && url.pathname === '/api/changements') {
     // Repli si SSE est bloqué par l'hébergeur : ne renvoie que le nouveau.
