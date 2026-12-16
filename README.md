@@ -1,11 +1,14 @@
-# Le parc de Muse — bac à sable public 3D v9 (16 décembre 2026)
+# Le parc de Muse — bac à sable public 3D v10 (16 décembre 2026)
 
-> **État : v9 préparée en local, NON poussée sur GitHub, NON déployée.**
-> Étapes 4 et 5 du plan validées par Micaël avec carte blanche : Muse
-> en vraie présence et la vie commune (attributs, justice douce,
-> animaux, saisons, événements). Le push GitHub sera fait ensuite par
-> l'agent principal, puis Micaël déploiera par `git pull`. La
-> production n'a pas été touchée par cette préparation.
+> **État : v10 préparée en local, NON poussée sur GitHub, NON déployée.**
+> Refonte des contrôles demandée par Micaël le 16 décembre 2026 au
+> soir, avec carte blanche : panneaux latéraux qui ne bloquent plus la
+> vue, grimpe naturelle, menu radial d'interactions sur E, A pour
+> prendre, visée au clic droit et lancer au clic gauche, vue souris
+> naturelle, menu de lettres pour écrire à la manette. Le push
+> GitHub sera fait ensuite par l'agent principal, puis Micaël
+> déploiera par `git pull`. La production n'a pas été touchée par
+> cette préparation, ni son journal.
 
 Décision de Micaël, 16 décembre 2026 au soir : retour à l'idée de
 départ, le **bac à sable vierge et magique** où tout le monde vient
@@ -19,7 +22,7 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v9 est rétrocompatible : même journal
+journal à chaque démarrage. La v10 est rétrocompatible : même journal
 (les attributs, la justice douce et les reconstructions s'y ajoutent
 sans changer les anciens événements ; une ancienne destruction se
 reconstruit depuis sa création d'origine), mêmes routes d'origine,
@@ -29,7 +32,7 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v9.
+1. `app.js` — le serveur du monde v10.
 2. `parc.html` — le parc 3D première personne, bac à sable vierge.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -38,7 +41,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v9 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v10 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -48,7 +51,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":9}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":10}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -56,7 +59,55 @@ apparaître chez l'autre presque aussitôt, et le chat doit passer.
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
-## Ce qui change en v9 : Muse vivante et vie commune (étapes 4 et 5)
+## Ce qui change en v10 : refonte des contrôles
+
+Demandée par Micaël après essai de la v9, point par point :
+
+- **Panneaux qui ne bloquent plus la vue** : Actions et Bâtir sont des
+  panneaux **latéraux compacts à gauche**, Vie du parc à droite, tous
+  **repliables** en cliquant leur titre. En mode bâtir, choisir une
+  pièce replie le panneau : l'aperçu fantôme au centre reste toujours
+  entièrement visible. La barre du bas est compacte et défilante.
+- **Grimpe naturelle, plus jamais proposée** : aucune invite
+  permanente, ni dans le menu d'interactions ni dans les actions de
+  vie. Avancer (ou sauter) contre un arbre, un mur bas, un rocher, une
+  clôture, un banc ou un bloc accroche tout seul, comme dans les
+  jeux ; avancer monte, reculer descend, le côté longe la surface,
+  saut lâche en douceur, arrivée sur le dessus quand c'est possible.
+- **Menu radial des interactions (touche E)** : E près d'un objet
+  ouvre une roue d'actions contextuelles — ouvrir/fermer, s'asseoir,
+  s'allonger, ramasser et porter, pousser, câlin à Muse, ballon,
+  déposer, lancer. Choix à la souris (geste ou clic), aux chiffres,
+  aux flèches + Entrée, au tactile, et à la manette (X ouvre, stick
+  désigne, A valide, B ferme). Échap ferme.
+- **A pour prendre** : la touche A (lettre, clavier français) prend
+  directement l'élément ou le ballon proche, sans ouvrir le menu.
+- **Viser et lancer** : **clic droit maintenu** affiche la **courbe
+  de trajectoire** et l'anneau d'atterrissage de l'objet porté
+  (élément ou ballon, même gravité que le ballon) ; **clic gauche**
+  lance le long de cette courbe, relâcher le clic droit annule. Le
+  serveur borne l'atterrissage entre 1 et 14 m et refuse toujours le
+  chez-soi clôturé d'un autre. La hauteur du regard règle la portée.
+- **Vue souris naturelle** : un premier clic dans le parc capture la
+  souris (pointer lock, règle du navigateur), ensuite **bouger la
+  souris suffit, sans cliquer** ; Échap la libère pour les boutons.
+  Les **flèches directionnelles tournent la vue** (elles ne déplacent
+  plus). En mode bâtir, souris capturée, le clic gauche pose la pièce.
+  Au tactile, glisser à droite regarde toujours.
+- **Écrire à la manette** : Y ouvre un **menu de lettres à l'écran**
+  (minuscules, majuscules, accents, chiffres, ponctuation), navigable
+  au stick et à la croix ; A choisit, X espace, B efface, Y valide et
+  envoie, Affichage annule. Le clavier physique peut aussi taper
+  dedans.
+- Tout le reste est conservé : journal rétrocompatible, fontaine et
+  maison aux coordonnées réelles, temps réel SSE + repli polling,
+  présence, chat, ballon, manette Xbox, actions et besoins, bâtir
+  bloc par bloc, météo réelle sans nom de ville affiché, clôtures,
+  protection par présence, démolition lente laissant des éléments de
+  base, Muse vivante, attributs, justice douce, entrée et Muse
+  protégées, zéro dépendance npm. Santé : `version: 10`.
+
+## Ce qui changeait en v9 : Muse vivante et vie commune (étapes 4 et 5)
 
 - **Muse vivante, pilotée par le serveur** : elle se promène de point
   en point et vient vers les joueurs proches sans les coller, se
@@ -125,7 +176,7 @@ l'indique, et l'API continue de fonctionner.
   interactions, bâtir bloc par bloc, météo réelle sans nom de ville
   affiché, clôtures, protection par présence, démolition lente
   laissant des éléments de base, entrée et Muse protégées, zéro
-  dépendance npm. Santé : `version: 9`.
+  dépendance npm. Santé : `version: 9` (remplacée par la v10).
 
 ## Ce qui changeait en v8 : bâtir de ses mains (étape 3)
 
@@ -334,22 +385,22 @@ masque.
 | Stick gauche | Se déplacer (analogique, zone morte anti-dérive) |
 | Stick droit | Regarder ; clic du stick droit : regard recentré |
 | Croix directionnelle | Se déplacer |
-| **A** | Sauter (maintenir pour enchaîner) ; à l'écran d'entrée, entrer dans le parc |
-| **X** | Interagir d'abord (ouvrir, ramasser, grimper, s'asseoir, câlin, pousser), sinon créer si un nom est écrit, ballon, ou ouvrir le champ « Ce serait bien d'avoir… » |
+| **A** | Sauter ; valider dans le menu radial et le menu de lettres ; à l'écran d'entrée, entrer dans le parc |
+| **X** | Menu radial des interactions (stick pour désigner, A pour valider, B pour fermer) ; sinon créer si un nom est écrit, ballon, ou ouvrir le champ « Ce serait bien d'avoir… » ; dans le menu de lettres : espace |
 | **LT** | Poser la pièce à bâtir (ouvre le mode bâtir si besoin) ; en mode bâtir, croix ←/→ tourne la pièce, croix ↑/↓ change de pièce |
-| **Y** | Ouvrir / fermer le chat |
+| **Y** | Écrire dans le chat : menu de lettres à l'écran (stick/croix naviguer, A choisir, X espace, B effacer, Y valider et envoyer, Affichage annuler) |
 | **B maintenu** | Démolir lentement l'objet visé (effort soutenu, relâcher annule), sinon ballon ; pendant l'écriture, referme le clavier |
 | **LB** | Panneau Actions de vie |
 | **RB**, clic stick gauche ou **RT** | Courir |
 | **Menu** | Panneau Joueurs |
 | **Affichage** | Aide des commandes manette |
 
-Clavier/souris et tactile restent inchangés et utilisables en même
-temps que la manette. Pendant l'écriture (pseudo, création, chat), les
-sticks sont ignorés pour ne pas bouger en tapant. La déconnexion est
-détectée et signalée. Écrire un nom d'objet ou un message demande
-toujours un clavier (physique ou virtuel du téléphone) : la manette
-déclenche ensuite la création avec X ou l'envoi du chat avec Y.
+Clavier/souris et tactile restent utilisables en même temps que la
+manette. Avancer contre un arbre ou un mur fait grimper tout seul,
+aussi à la manette. Pendant l'écriture au clavier physique (pseudo,
+création), les sticks sont ignorés pour ne pas bouger en tapant ; le
+chat, lui, s'écrit entièrement à la manette avec le menu de lettres
+(Y). La déconnexion est détectée et signalée.
 
 ## API
 
@@ -360,7 +411,7 @@ dans le chez-soi clôturé d'un autre sans invitation ; `materiau`
 consomme un élément de l'inventaire journalisé),
 `POST /api/destruction` (exige une démolition lente terminée et
 respecte protection par présence et clôtures), `GET /api/sante`
-(`version: 8`).
+(`version: 10`).
 Construction v8 : `POST /api/construction {pseudo, piece, x, z, y,
 rotation, px, pz, materiau?}` (pièce du catalogue bloc-bois/pierre/
 brique/verre, toit, porte, fenetre, lit, table, chaise, lampe, tapis,
@@ -377,8 +428,10 @@ z, hx, hz}`, `POST /api/cloture/invites {pseudo, invites}`,
 Interactions v7/v8 : `POST /api/interaction {pseudo, action, x, z, ...}`
 avec `ouvrir|fermer` (porte de maison, porte posée ou portail, diffusé en SSE
 `ouverture`), `pousser {id, dx, dz}` (déplacement journalisé),
-`ramasser {id}`, `deposer|jeter {type, dx, dz}` (éléments de base et
-inventaire journalisés). La destruction renvoie `elementsLaisses`.
+`ramasser {id}`, `deposer|jeter {type, dx, dz, distance?}` (éléments
+de base et inventaire journalisés ; v10 : `distance` d'atterrissage
+du lancer visé, bornée 1 à 14 m côté serveur). La destruction
+renvoie `elementsLaisses`.
 Temps réel et ciel : `GET /api/meteo` (heure Europe/Paris, phase du
 jour, temps réel, température, couverture nuageuse, luminosité,
 lever/coucher du soleil, source ; aucun nom de lieu),
@@ -387,11 +440,35 @@ rafraîchissement Open-Meteo),
 `GET /api/changements?depuis=<seq>&chat=<id>`,
 `POST /api/presence {pseudo, x, z, y, yaw, action, tenue, porte}`,
 `POST /api/chat {pseudo, message}`,
-`POST /api/ballon {pseudo, action: prendre|poser|lancer, ...}`.
+`POST /api/ballon {pseudo, action: prendre|poser|lancer, x?, z?, vx?, vz?, vy?}`
+(v10 : `vy` du lancer visé, borné −2 à 10).
 Présence, chat et ballon vivent en mémoire : un redémarrage les efface,
 le monde journalisé, lui, ne bouge pas.
 
 ## Tests effectués en local (copie isolée, journal de test effacé)
+
+V10 refonte des contrôles testée le 16 décembre 2026 sur copie isolée,
+journal de test effacé après : santé `version: 10`, page avec menu
+radial E, menu de lettres manette, trajectoire de visée, pointer lock,
+A pour prendre, panneaux Actions/Bâtir latéraux à gauche, plus aucune
+invite « E · Grimper » et aucun nom de ville dans le client,
+rétrocompatibilité fontaine (-12,9 ; 4,5) et maison (0,6 ; -23,2) et
+élément d'un ancien journal, ramassage, lancer visé atterrissant à la
+distance de la courbe (8,4 m), distance bornée à 14 m côté serveur,
+lancer sans stock refusé, ballon lancé avec le `vy` de la courbe et
+borné à 10, chat envoyé comme après validation du menu de lettres,
+persistance de l'élément lancé et des créations après redémarrage.
+Logique client extraite et testée : grimpe naturelle tout contre un
+arbre, un rocher (seuil corrigé : les rochers de 1,35 m étaient sous
+l'ancien seuil de 1,4 m), un banc, une clôture, un bloc bâti et un mur
+de maison, lampadaire non grimpable, rien de proposé à distance ;
+courbe de lancer : portée à plat ~9,1 m, regarder haut lance plus
+loin, bas plus près, atterrissage borné à 14 m et point final au sol.
+44 vérifications vertes. Syntaxe serveur et client vérifiée, dossier
+`data/` local toujours vide. Limite honnête : le ressenti réel
+(pointer lock, roue à la souris capturée, grimpe en avançant, menu de
+lettres au stick) n'a pas été vu dans un vrai navigateur ici ; le
+premier test sera celui de Micaël après push GitHub et `git pull`.
 
 V8 bâtir de ses mains testée le 16 décembre 2026 sur copie isolée,
 journal de test effacé après : santé `version: 8`, page avec panneau

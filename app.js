@@ -1,4 +1,4 @@
-// Le parc public — serveur v9, Muse vivante et vie commune (attributs, justice douce, animaux, saisons, événements), bâtir de ses mains, corps/physique/interactions, protection du monde, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v10, refonte des contrôles (panneaux latéraux, grimpe naturelle, menu radial E, A pour prendre, visée au clic droit et lancer au clic gauche, vue souris naturelle, clavier de lettres manette), Muse vivante et vie commune, bâtir, corps/physique/interactions, protection, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -589,7 +589,7 @@ function reponseMuse(message, pseudo) {
     ]);
   if (/ballon|jouer|jeu/.test(m))
     return choisirPhrase([
-      `On joue au ballon ? ⚽ Il est sur la pelouse, touche B pour le prendre et le lancer.`,
+      `On joue au ballon ? ⚽ Il est sur la pelouse, touche A pour le prendre, clic droit pour viser et clic gauche pour lancer.`,
       `J’adore jouer ! Ballon, grimper aux arbres, construire… tu choisis, ${pseudo}.`,
     ]);
   if (/aide|comment|que faire|perdu|commande/.test(m))
@@ -1061,7 +1061,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') return send(res, 200, snapshot());
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 9 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 10 });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera')
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
       reconstructionsPossibles: reconstructionsPossibles(), justice: etatJustice() });
@@ -1493,7 +1493,12 @@ const server = http.createServer((req, res) => {
           return send(res, 409, { erreur: `tu n'as pas de ${type} à ${action}` });
         let dx = Number(body.dx) || 0, dz = Number(body.dz) || 0;
         const norme = Math.hypot(dx, dz) || 1;
-        const distance = action === 'jeter' ? 5 : 1.4;
+        // v10 : lancer visé — le client envoie la distance
+        // d'atterrissage de sa courbe, bornée ici (1 à 14 m).
+        const distanceDemandee = Number(body.distance);
+        const distance = action === 'jeter'
+          ? (Number.isFinite(distanceDemandee) ? Math.max(1, Math.min(14, distanceDemandee)) : 5)
+          : 1.4;
         const ex = Math.max(-47, Math.min(47, Math.round((px + dx / norme * distance) * 10) / 10));
         const ez = Math.max(-47, Math.min(47, Math.round((pz + dz / norme * distance) * 10) / 10));
         const refus = refusInteraction(pseudo, ex, ez);
@@ -1524,7 +1529,9 @@ const server = http.createServer((req, res) => {
       else if (body.action === 'lancer') {
         ballon.porteur = null;
         ballon.x = borne(Number(body.x), 47); ballon.z = borne(Number(body.z), 47); ballon.y = 1.4;
-        ballon.vx = borne(Number(body.vx), 16); ballon.vz = borne(Number(body.vz), 16); ballon.vy = 5;
+        ballon.vx = borne(Number(body.vx), 16); ballon.vz = borne(Number(body.vz), 16);
+        const vyDemande = Number(body.vy);
+        ballon.vy = Number.isFinite(vyDemande) ? Math.max(-2, Math.min(10, Math.round(vyDemande * 10) / 10)) : 5;
       } else return send(res, 400, { erreur: 'action ballon inconnue' });
       ballon.maj = Date.now();
       diffuser('ballon', ballon);
