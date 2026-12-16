@@ -10,10 +10,31 @@
   #scene{position:fixed;inset:0}
   canvas{display:block}
   .panel{background:rgba(255,255,255,.92);border-radius:16px;box-shadow:0 8px 30px rgba(20,60,35,.25);backdrop-filter:blur(6px)}
-  #entree{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(180deg,rgba(96,180,230,.25),rgba(35,110,60,.35));z-index:30}
-  #entree .carte{max-width:430px;width:100%;padding:28px;text-align:center}
-  #entree h1{margin:.1em 0;font-size:2rem}
+  /* v22 : écran d'entrée court, jamais coupé. La carte est bornée
+     à la hauteur de l'écran (100dvh, barres mobiles comprises) et
+     défile en interne si besoin ; les explications vivent dans un
+     accordéon fermé par défaut, un seul panneau ouvert à la fois. */
+  #entree{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:linear-gradient(180deg,rgba(96,180,230,.25),rgba(35,110,60,.35));z-index:30}
+  #entree .carte{max-width:430px;width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:auto;padding:22px 24px;text-align:center;scrollbar-width:thin}
+  #entree .entreeIcone{font-size:2.4rem;line-height:1}
+  #entree h1{margin:.12em 0;font-size:clamp(1.55rem,6vw,2rem);line-height:1.15}
   #entree p{line-height:1.45;color:#33513d}
+  #entree .bienvenue{margin:.35em 0 .8em}
+  button:focus-visible,input:focus-visible{outline:3px solid #17301f;outline-offset:2px}
+  .accordeon{margin-top:14px;text-align:left}
+  .accordeonTitreExplications{margin:0 0 7px;font-size:.92rem;color:#33513d;text-align:center}
+  .accordeonItem{border:1.5px solid #cfe3d2;border-radius:12px;margin:7px 0;background:rgba(238,247,239,.75);overflow:hidden}
+  .accordeonItem h3{margin:0;font-size:1rem}
+  button.accordeonTitre{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;background:transparent;color:#17301f;box-shadow:none;border-radius:0;text-align:left;font-weight:700;line-height:1.25}
+  button.accordeonTitre:active{transform:none;box-shadow:none}
+  button.accordeonTitre .chevron{flex:0 0 auto;font-size:.85rem;color:#5b7463;transition:transform .18s ease}
+  .accordeonItem.ouvert button.accordeonTitre{background:#e2f0e4}
+  .accordeonItem.ouvert button.accordeonTitre .chevron{transform:rotate(90deg)}
+  .accordeonContenu{padding:2px 13px 12px;font-size:.9rem;line-height:1.5;color:#33513d}
+  .accordeonContenu p{margin:.35em 0}
+  @media (prefers-reduced-motion:reduce){button.accordeonTitre .chevron{transition:none}}
+  @media (max-width:560px){#entree{padding:8px}#entree .carte{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:16px 15px}#entree .entreeIcone{font-size:1.9rem}button.accordeonTitre{padding:10px 11px}.accordeonContenu{padding:2px 11px 11px;font-size:.88rem}}
+  @media (max-height:600px){#entree .carte{padding-top:14px;padding-bottom:14px}#entree .entreeIcone{font-size:1.6rem}#entree h1{font-size:1.45rem}}
   input{font:inherit}
   #pseudo{width:100%;padding:13px 15px;border:2px solid #9fc7a8;border-radius:12px;margin:10px 0;text-align:center;font-size:1.05rem}
   button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:#f27d26;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #c65f12}
@@ -169,24 +190,81 @@
 
 <div id="entree">
   <div class="carte panel">
-    <div style="font-size:3rem">🌳</div>
+    <div class="entreeIcone" aria-hidden="true">🌳</div>
     <h1>Le parc de Muse</h1>
-    <p>Bienvenue dans notre expérience sociale, une simulation de vie simple et complète.<br>
-    Un monde public qui ne se remet jamais à zéro :<br>
-    vis, discute, crée ce que tu imagines : la communauté vote pour garder ce qu'elle aime.</p>
+    <p class="bienvenue">Bienvenue dans notre expérience sociale, une simulation de vie simple et complète.<br>
+    Un monde public qui ne se remet jamais à zéro : vis, discute, crée ce que tu imagines, la communauté vote pour garder ce qu’elle aime.</p>
     <label for="pseudo"><strong>Ton pseudo</strong></label>
     <input id="pseudo" maxlength="24" autocomplete="nickname" placeholder="Par exemple : mimi">
     <button id="entrer">Entrer dans le parc</button>
-    <p class="petit">Presque rien à l'écran : la météo et tes attributs en icônes en haut à droite, ⚙️ en haut à gauche pour le menu (le texte y est).<br>
-    Ordinateur : ZQSD pour marcher, clique dans le parc puis bouge la souris pour regarder, flèches pour tourner la vue.<br>
-    E : menu radial de toutes les actions humaines · A : prendre · clic droit : viser, clic gauche : lancer.<br>
-    Téléphone : joystick à gauche, glisser à droite pour regarder, ◎ pour les actions.<br>
-    🎮 Manette Xbox : sticks marcher/regarder, A sauter, X actions, Y écrire, Start menu.<br>
-    ✨ Décris ce que tu veux créer : l'échafaudage se pose, et plus c'est grand, plus il faudra revenir plus tard.<br>
-    🗳️ Chaque objet et chaque action créés ont 24 h pour recevoir le vote de la communauté, pour ou contre : ce qu'on aime reste, puis on revote.<br>
-    🎭 Une action humaine à laquelle on n'a pas pensé ? Crée-la dans le menu Actions : elle entre dans le radial pour tout le monde. Physique humaine seulement : on ne vole pas de son corps, on ne traverse pas les murs.<br>
-    📖🎣 On peut tout faire : écris un livre page par page et partage-le, pêche avec une canne près d’un banc de poissons, jardine, cuisine, peins, fais de la musique ou du sport, observe les étoiles — décris l’objet de l’activité, elle naît avec ses fonctionnalités, votable par la communauté.<br>
-    🌊 Mer tout autour, relief doux, sous-sol et grotte au nord-ouest, surface dans les nuages : bateau, avion et hélicoptère se créent et se conduisent. Creuser n’est pas une action par défaut : demande-le, avec tes mains ou une pelle/pioche créée. Montagne, canyon ou aplanissement : vote de la majorité avant de changer le paysage. La météo est réelle et intouchable.</p>
+    <div class="accordeon" data-accordeon aria-label="Explications par catégorie">
+      <p class="accordeonTitreExplications"><strong>Explications</strong> — touche une catégorie pour l’ouvrir</p>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-ecran" aria-expanded="false" aria-controls="explications-ecran"><span>👀 Presque rien à l’écran</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-ecran" role="region" aria-labelledby="explications-titre-ecran" hidden>
+          <p>La météo et tes attributs en icônes sont en haut à droite, ⚙️ en haut à gauche ouvre le menu (le texte y est).</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-ordinateur" aria-expanded="false" aria-controls="explications-ordinateur"><span>🖥️ Ordinateur</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-ordinateur" role="region" aria-labelledby="explications-titre-ordinateur" hidden>
+          <p>ZQSD pour marcher, clique dans le parc puis bouge la souris pour regarder, flèches pour tourner la vue.</p>
+          <p><strong>E</strong> : menu radial de toutes les actions humaines · <strong>A</strong> : prendre · clic droit : viser, clic gauche : lancer.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-telephone" aria-expanded="false" aria-controls="explications-telephone"><span>📱 Téléphone</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-telephone" role="region" aria-labelledby="explications-titre-telephone" hidden>
+          <p>Joystick à gauche, glisser à droite pour regarder, ◎ pour les actions.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-manette" aria-expanded="false" aria-controls="explications-manette"><span>🎮 Manette Xbox</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-manette" role="region" aria-labelledby="explications-titre-manette" hidden>
+          <p>Sticks marcher/regarder, A sauter, X actions, Y écrire, Start menu. Croix ou stick pour parcourir cet accordéon, A pour ouvrir ou fermer une catégorie, B pour refermer.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-creer" aria-expanded="false" aria-controls="explications-creer"><span>✨ Créer</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-creer" role="region" aria-labelledby="explications-titre-creer" hidden>
+          <p>Décris ce que tu veux créer : l’échafaudage se pose, et plus c’est grand, plus il faudra revenir plus tard.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-vote" aria-expanded="false" aria-controls="explications-vote"><span>🗳️ Vote de la communauté</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-vote" role="region" aria-labelledby="explications-titre-vote" hidden>
+          <p>Chaque objet et chaque action créés ont 24 h pour recevoir le vote de la communauté, pour ou contre : ce qu’on aime reste, puis on revote.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-actions" aria-expanded="false" aria-controls="explications-actions"><span>🎭 Actions humaines</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-actions" role="region" aria-labelledby="explications-titre-actions" hidden>
+          <p>Une action humaine à laquelle on n’a pas pensé ? Crée-la dans le menu Actions : elle entre dans le radial pour tout le monde.</p>
+          <p>Physique humaine seulement : on ne vole pas de son corps, on ne traverse pas les murs.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-tout-faire" aria-expanded="false" aria-controls="explications-tout-faire"><span>📖🎣 On peut tout faire</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-tout-faire" role="region" aria-labelledby="explications-titre-tout-faire" hidden>
+          <p>Écris un livre page par page et partage-le, pêche avec une canne près d’un banc de poissons, jardine, cuisine, peins, fais de la musique ou du sport, observe les étoiles.</p>
+          <p>Décris l’objet de l’activité : elle naît avec ses fonctionnalités, votable par la communauté.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-monde" aria-expanded="false" aria-controls="explications-monde"><span>🌊 Le monde : mer, sous-sol, nuages</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-monde" role="region" aria-labelledby="explications-titre-monde" hidden>
+          <p>Mer tout autour, relief doux, sous-sol et grotte au nord-ouest, surface dans les nuages : bateau, avion et hélicoptère se créent et se conduisent.</p>
+          <p>Creuser n’est pas une action par défaut : demande-le, avec tes mains ou une pelle/pioche créée. Montagne, canyon ou aplanissement : vote de la majorité avant de changer le paysage.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-sante-meteo" aria-expanded="false" aria-controls="explications-sante-meteo"><span>🌦️ Santé et météo</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-sante-meteo" role="region" aria-labelledby="explications-titre-sante-meteo" hidden>
+          <p>La météo est réelle et intouchable, et elle influence ta santé et ton énergie : froid, chaud, pluie, neige, vent.</p>
+          <p>Habille-toi en conséquence, cherche l’ombre ou un abri, bois de l’eau fraîche. Muse suggère, tu décides. Effets doux et réversibles, aucune mort.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -363,21 +441,61 @@
       <p class="petit">Fatigue douce : plus tu restes, plus tu es fatigué, comme dans les Sims. Plafond doux de 8 heures par jour, aucun blocage brutal, le sommeil restaure.</p>
     </section>
     <section class="ongletMenu" data-onglet="aide">
-      <div id="aide" class="panel"><strong>Vivre dans le parc</strong><br>
-      ZQSD : marcher · clique dans le parc, puis la souris regarde toute seule · flèches : tourner la vue<br>
-      Maj : courir · Espace : sauter · avance contre un arbre, un mur, un rocher : tu grimpes tout seul.<br>
-      <strong>E ou ◎</strong> : menu radial de toutes les actions humaines<br>
-      <strong>A</strong> : prendre le ballon · clic droit maintenu : courbe de visée · clic gauche : lancer<br>
-      <strong>Échap ou ⚙️</strong> : ce menu · <strong>Entrée</strong> : parler dans le chat<br>
-      Vise une création et maintiens <strong>Casser</strong> : démolition lente et visible, aucun matériau ne reste.<br>
-      🔒 Créateur actif = création protégée · 🏡 clôture = chez toi<br>
-      ✨ Créer : décris, l’échafaudage se pose, reviens plus tard selon la grandeur.<br>
-      🗳️ Vote des objets et des actions créées : 24 h pour voter pour ou contre (menu 🌳 Vie du parc, ou E près de l’objet), majorité des votes exprimés, non-votes nuls, prolongation puis nouveau vote. Compteur et mémoire du parc (objets + actions) dans le même menu.<br>
-      🎭 Créer une action : menu 🧍 Actions, décris le geste humain, il devient accessible à tout le monde dans le radial. Physique humaine non négociable : voler de son corps, traverser les murs, se téléporter, devenir invisible, changer la gravité… refusés poliment, c’est une simulation humaine.<br>
-      🌊 Le monde s’étend : mer navigable tout autour (nage, bateau qui flotte et se conduit), relief doux, sous-sol existant avec grotte au nord-ouest (tunnels, voie ferrée, métro possibles), hors-sol dans les nuages (avion/hélicoptère, décollage, plateforme). Creuser n’est plus par défaut : demande l’action, creuse avec tes mains ou crée une pelle/pioche ; un trou n’est pas un objet, ni échafaudage ni vote. Chaque objet a des fonctionnalités, attribuables et votables, actives pendant le vote. Montagne, canyon, aplanissement, relief : vote de la majorité <strong>avant</strong> création. 🌦️ Météo réelle intouchable, jamais changeable, et elle influence ta santé et ton énergie : froid, chaud, pluie, neige, vent. Habille-toi en conséquence (manteau, chapeau, parapluie créés par invite, à mettre via le menu radial E de près), cherche l’ombre des arbres, un abri, un feu de camp, bois de l’eau fraîche. Muse suggère, tu décides. Effets doux et réversibles, aucune mort.<br>
-      📖🎣 On peut tout faire : décris « un livre », approche-toi et E pour écrire page par page, lire et partager ; décris « une canne à pêche » et « un banc de poissons dans la mer », puis E près de l’eau pour pêcher (poissons attrapés puis relâchés). Jardiner, cuisiner, peindre, musique, sport, étoiles : objet + fonctionnalités + action, votables, actifs pendant le vote.<br>
-      🧡 Muse est le maître du jeu : pas de besoins de joueur pour elle, elle surveille la performance du serveur, les objets encore créables et la mémoire restante, et prévient la communauté avant la saturation (panneau 🧍 Actions et 🌳 Vie du parc).<br>
-      🎮 Manette Xbox : sticks pour marcher et regarder, A sauter/valider, B retour, X menu radial, Y écrire (lettres), LT viser, RT lancer, LB/RB onglets, appui stick gauche courir, appui stick droit s’accroupir, croix actions rapides, Start menu, Select vie du parc. Au clavier, V : s’accroupir.</div>
+      <div id="aide" class="panel"><strong>Vivre dans le parc</strong>
+      <div class="accordeon" data-accordeon aria-label="Aide par catégorie">
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="aide-titre-ordinateur" aria-expanded="false" aria-controls="aide-ordinateur"><span>🖥️ Ordinateur et déplacements</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="aide-ordinateur" role="region" aria-labelledby="aide-titre-ordinateur" hidden>
+          <p>ZQSD : marcher · clique dans le parc, puis la souris regarde toute seule · flèches : tourner la vue.</p>
+          <p>Maj : courir · Espace : sauter · avance contre un arbre, un mur, un rocher : tu grimpes tout seul.</p>
+          <p><strong>E ou ◎</strong> : menu radial de toutes les actions humaines · <strong>A</strong> : prendre le ballon · clic droit maintenu : courbe de visée · clic gauche : lancer.</p>
+          <p><strong>Échap ou ⚙️</strong> : ce menu · <strong>Entrée</strong> : parler dans le chat.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="aide-titre-creer-vote" aria-expanded="false" aria-controls="aide-creer-vote"><span>✨ Créer, casser et voter</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="aide-creer-vote" role="region" aria-labelledby="aide-titre-creer-vote" hidden>
+          <p>✨ Créer : décris, l’échafaudage se pose, reviens plus tard selon la grandeur.</p>
+          <p>Vise une création et maintiens <strong>Casser</strong> : démolition lente et visible, aucun matériau ne reste. 🔒 Créateur actif = création protégée · 🏡 clôture = chez toi.</p>
+          <p>🗳️ Vote des objets et des actions créées : 24 h pour voter pour ou contre (menu 🌳 Vie du parc, ou E près de l’objet), majorité des votes exprimés, non-votes nuls, prolongation puis nouveau vote. Compteur et mémoire du parc (objets + actions) dans le même menu.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="aide-titre-actions-physique" aria-expanded="false" aria-controls="aide-actions-physique"><span>🎭 Actions créées et physique humaine</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="aide-actions-physique" role="region" aria-labelledby="aide-titre-actions-physique" hidden>
+          <p>🎭 Créer une action : menu 🧍 Actions, décris le geste humain, il devient accessible à tout le monde dans le radial.</p>
+          <p>Physique humaine non négociable : voler de son corps, traverser les murs, se téléporter, devenir invisible, changer la gravité… refusés poliment, c’est une simulation humaine.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="aide-titre-monde-sante" aria-expanded="false" aria-controls="aide-monde-sante"><span>🌊 Le monde, la météo et ta santé</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="aide-monde-sante" role="region" aria-labelledby="aide-titre-monde-sante" hidden>
+          <p>🌊 Le monde s’étend : mer navigable tout autour (nage, bateau qui flotte et se conduit), relief doux, sous-sol existant avec grotte au nord-ouest (tunnels, voie ferrée, métro possibles), hors-sol dans les nuages (avion/hélicoptère, décollage, plateforme).</p>
+          <p>Creuser n’est plus par défaut : demande l’action, creuse avec tes mains ou crée une pelle/pioche ; un trou n’est pas un objet, ni échafaudage ni vote. Chaque objet a des fonctionnalités, attribuables et votables, actives pendant le vote. Montagne, canyon, aplanissement, relief : vote de la majorité <strong>avant</strong> création.</p>
+          <p>🌦️ Météo réelle intouchable, jamais changeable, et elle influence ta santé et ton énergie : froid, chaud, pluie, neige, vent. Habille-toi en conséquence (manteau, chapeau, parapluie créés par invite, à mettre via le menu radial E de près), cherche l’ombre des arbres, un abri, un feu de camp, bois de l’eau fraîche. Muse suggère, tu décides. Effets doux et réversibles, aucune mort.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="aide-titre-tout-faire" aria-expanded="false" aria-controls="aide-tout-faire"><span>📖🎣 On peut tout faire</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="aide-tout-faire" role="region" aria-labelledby="aide-titre-tout-faire" hidden>
+          <p>Décris « un livre », approche-toi et E pour écrire page par page, lire et partager ; décris « une canne à pêche » et « un banc de poissons dans la mer », puis E près de l’eau pour pêcher (poissons attrapés puis relâchés).</p>
+          <p>Jardiner, cuisiner, peindre, musique, sport, étoiles : objet + fonctionnalités + action, votables, actifs pendant le vote.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="aide-titre-muse" aria-expanded="false" aria-controls="aide-muse"><span>🧡 Muse, maître du jeu</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="aide-muse" role="region" aria-labelledby="aide-titre-muse" hidden>
+          <p>Muse n’a pas de besoins de joueur : elle surveille la performance du serveur, les objets encore créables et la mémoire restante, et prévient la communauté avant la saturation (panneau 🧍 Actions et 🌳 Vie du parc).</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="aide-titre-manette" aria-expanded="false" aria-controls="aide-manette"><span>🎮 Manette Xbox</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="aide-manette" role="region" aria-labelledby="aide-titre-manette" hidden>
+          <p>Sticks pour marcher et regarder, A sauter/valider, B retour, X menu radial, Y écrire (lettres), LT viser, RT lancer, LB/RB onglets, appui stick gauche courir, appui stick droit s’accroupir, croix actions rapides, Start menu, Select vie du parc. Au clavier, V : s’accroupir.</p>
+          <p>Dans ce menu et sur l’écran d’entrée, croix ou stick déplacent le focus, A ouvre ou ferme la catégorie d’explications choisie.</p>
+        </div>
+      </div>
+      </div></div>
     </section>
   </div>
   <div id="joystick"><div id="stick"></div></div>
@@ -393,6 +511,48 @@ const plateformeParc = matchMedia('(pointer:coarse)').matches ? 'tactile'
   : 'clavier-souris';
 let pseudo = localStorage.getItem('parc-pseudo') || '';
 $('pseudo').value = pseudo;
+
+// v22 : accordéons d'explications (écran d'entrée et onglet Aide).
+// Fermés par défaut, un seul panneau ouvert à la fois par accordéon.
+// Boutons natifs : Entrée/Espace au clavier, tactile et manette via
+// le focus ; flèches haut/bas, Début et Fin parcourent les titres.
+function initialiserAccordeons() {
+  document.querySelectorAll('[data-accordeon]').forEach(accordeon => {
+    const titres = [...accordeon.querySelectorAll('.accordeonTitre')];
+    const fermer = titre => {
+      titre.setAttribute('aria-expanded', 'false');
+      const panneau = document.getElementById(titre.getAttribute('aria-controls'));
+      if (panneau) panneau.hidden = true;
+      const item = titre.closest('.accordeonItem');
+      if (item) item.classList.remove('ouvert');
+    };
+    titres.forEach((titre, index) => {
+      titre.addEventListener('click', () => {
+        const ouvrir = titre.getAttribute('aria-expanded') !== 'true';
+        titres.forEach(fermer);
+        if (!ouvrir) return;
+        const panneau = document.getElementById(titre.getAttribute('aria-controls'));
+        titre.setAttribute('aria-expanded', 'true');
+        if (panneau) panneau.hidden = false;
+        const item = titre.closest('.accordeonItem');
+        if (item) item.classList.add('ouvert');
+        // Le titre reste visible dans la carte qui défile, sans saut.
+        requestAnimationFrame(() => titre.scrollIntoView({
+          block: 'nearest',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+      });
+      titre.addEventListener('keydown', e => {
+        let cible = null;
+        if (e.key === 'ArrowDown') cible = titres[(index + 1) % titres.length];
+        else if (e.key === 'ArrowUp') cible = titres[(index - 1 + titres.length) % titres.length];
+        else if (e.key === 'Home') cible = titres[0];
+        else if (e.key === 'End') cible = titres[titres.length - 1];
+        if (cible) { e.preventDefault(); cible.focus(); }
+      });
+    });
+  });
+}
+initialiserAccordeons();
 
 // v17 : rendu 3D amélioré, zéro dépendance ajoutée (Three.js déjà
 // chargé). Qualité réglable : automatique selon l'appareil, élevée,
@@ -4935,8 +5095,38 @@ function lireManette(dt) {
   const saisie = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
 
   if (!dansParc) {
-    // Écran d'entrée : A entre dans le parc, X va au pseudo.
-    if (appuye(0) && $('pseudo').value.trim()) $('entrer').click();
+    // v22, écran d'entrée à la manette : croix ou stick gauche pour
+    // parcourir pseudo, bouton Entrer et titres de l'accordéon ;
+    // A valide (entre, ou ouvre/ferme la catégorie choisie), B
+    // referme l'accordéon et revient au bouton, X va au pseudo.
+    const titresAccordeon = [...document.querySelectorAll('#entree .accordeonTitre')];
+    const focusablesEntree = [$('pseudo'), $('entrer'), ...titresAccordeon];
+    let sensEntree = 0;
+    if (appuye(13) || appuye(15)) sensEntree = 1;
+    if (appuye(12) || appuye(14)) sensEntree = -1;
+    const ayEntree = zoneMorte(gp.axes[1] || 0);
+    if (!sensEntree && Math.abs(ayEntree) > .6 &&
+        Date.now() - menuDernierMouvement > 220) sensEntree = Math.sign(ayEntree);
+    if (sensEntree) {
+      const i = focusablesEntree.indexOf(document.activeElement);
+      const suivant = i < 0
+        ? focusablesEntree[sensEntree > 0 ? 0 : focusablesEntree.length - 1]
+        : focusablesEntree[(i + sensEntree + focusablesEntree.length) % focusablesEntree.length];
+      suivant.focus();
+      if (suivant.scrollIntoView) suivant.scrollIntoView({ block: 'nearest' });
+      menuDernierMouvement = Date.now();
+    }
+    if (appuye(0)) {
+      const actif = document.activeElement;
+      if (actif && actif.classList && actif.classList.contains('accordeonTitre')) actif.click();
+      else if ($('pseudo').value.trim()) $('entrer').click();
+      else $('pseudo').focus();
+    }
+    if (appuye(1)) {
+      const ouvert = titresAccordeon.find(t => t.getAttribute('aria-expanded') === 'true');
+      if (ouvert) ouvert.click();
+      $('entrer').focus();
+    }
     if (appuye(2)) $('pseudo').focus();
     manettePrecedente = boutons;
     return;

@@ -1,8 +1,10 @@
-# Le parc de Muse — expérience sociale 3D v21 (16 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v22 (16 décembre 2026)
 
-> **État : v21 préparée en local, NON poussée sur GitHub, NON déployée.**
-> v21 : attributs du joueur en haut à droite de l'écran, icônes et
-> barres seulement, aucun texte visible (voir ci-dessous).
+> **État : v22 préparée en local, NON poussée sur GitHub, NON déployée.**
+> v22 : écran d'entrée court, explications en accordéon simple par
+> catégorie, jamais de texte coupé (voir ci-dessous).
+> Base v21 : attributs du joueur en haut à droite de l'écran, icônes
+> et barres seulement, aucun texte visible.
 > Base v20 : on peut tout faire — livres écrits page par page, lus et
 > partagés ; canne à pêche et banc de poissons vivants ; catalogue
 > d'activités humaines créables par invite.
@@ -40,7 +42,7 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v21.
+1. `app.js` — le serveur du monde v22.
 2. `parc.html` — le parc 3D première personne, expérience sociale épurée, monde étendu (mer, sous-sol, ciel), vote des objets, actions, fonctionnalités et changements du paysage, livres et pêche.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -49,7 +51,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v17 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v22 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -59,13 +61,50 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":17}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":22}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
 
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
+
+## Ce qui change en v22 : écran d'entrée et explications en accordéon
+
+Demandé par Micaël le 16 décembre 2026 au soir, capture d'écran à
+l'appui, carte blanche : sur l'écran d'entrée, le texte était coupé
+en haut et en bas, trop long pour l'écran. « Pour les explications,
+met un accordéon simple par catégorie. »
+
+- **Écran d'entrée court** : titre, bienvenue en deux lignes, pseudo,
+  bouton « Entrer dans le parc », puis les explications en
+  **accordéon fermé par défaut**. Catégories : 👀 Presque rien à
+  l'écran, 🖥️ Ordinateur, 📱 Téléphone, 🎮 Manette Xbox, ✨ Créer,
+  🗳️ Vote de la communauté, 🎭 Actions humaines, 📖🎣 On peut tout
+  faire, 🌊 Le monde (mer, sous-sol, nuages), 🌦️ Santé et météo.
+- **Un seul panneau ouvert à la fois** : ouvrir une catégorie referme
+  la précédente ; retoucher la catégorie ouverte la referme. Boutons
+  natifs avec `aria-expanded` / `aria-controls`, chevron qui tourne,
+  focus visible.
+- **Jamais de texte coupé** : la carte est bornée à la hauteur de
+  l'écran (`100dvh`, barres mobiles comprises) et **défile en
+  interne** proprement si besoin ; titre, pseudo et bouton restent
+  accessibles, le titre de la catégorie ouverte reste visible.
+  Adapté petit écran, téléphone et écrans bas (marges et tailles
+  réduites).
+- **Clavier et manette navigables** : Tab + Entrée/Espace, flèches
+  haut/bas, Début et Fin entre les titres ; à la manette Xbox sur
+  l'écran d'entrée, croix ou stick gauche parcourent pseudo, bouton
+  Entrer et catégories, **A** entre ou ouvre/ferme la catégorie
+  choisie, **B** referme l'accordéon et revient au bouton, **X** va
+  au pseudo.
+- **Même principe dans l'onglet Aide** du menu général, qui débordait
+  lui aussi : explications en accordéon par catégorie (ordinateur,
+  créer/casser/voter, actions et physique, monde/météo/santé, on
+  peut tout faire, Muse maître du jeu, manette Xbox), navigable au
+  clavier et à la manette comme le reste du menu.
+- Santé du serveur : `version: 22`. Aucun changement de journal, de
+  règles ni de routes : affichage seulement, rétrocompatible.
 
 ## Ce qui change en v21 : attributs du joueur en haut à droite
 
