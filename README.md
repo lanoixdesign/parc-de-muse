@@ -1,10 +1,10 @@
-# Le parc de Muse — bac à sable public 3D v7 (16 décembre 2026)
+# Le parc de Muse — bac à sable public 3D v8 (16 décembre 2026)
 
-> **État : v7 préparée en local, NON poussée sur GitHub, NON déployée.**
-> Étape 2 du plan validée par Micaël avec carte blanche : le corps, la
-> physique et les interactions. Le push GitHub sera fait ensuite, puis
-> Micaël déploiera par `git pull`. La production n'a pas été touchée
-> par cette préparation.
+> **État : v8 préparée en local, NON poussée sur GitHub, NON déployée.**
+> Étape 3 du plan validée par Micaël avec carte blanche : bâtir de ses
+> mains, bloc par bloc, portes et fenêtres, intérieurs meublés. Le push
+> GitHub sera fait ensuite par l'agent principal, puis Micaël déploiera
+> par `git pull`. La production n'a pas été touchée par cette préparation.
 
 Décision de Micaël, 16 décembre 2026 au soir : retour à l'idée de
 départ, le **bac à sable vierge et magique** où tout le monde vient
@@ -18,15 +18,15 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v7 est rétrocompatible : même journal
-(les événements éléments/déplacement s'y ajoutent sans changer les anciens), mêmes
+journal à chaque démarrage. La v8 est rétrocompatible : même journal
+(les pièces bâties et leur annulation s'y ajoutent sans changer les anciens événements), mêmes
 routes d'origine, créations existantes aux mêmes coordonnées.
 
 ## Fichiers à téléverser dans le dossier `parc` de la lune
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v7.
+1. `app.js` — le serveur du monde v8.
 2. `parc.html` — le parc 3D première personne, bac à sable vierge.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -35,7 +35,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v7 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v8 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -45,7 +45,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":7}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":8}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -53,7 +53,52 @@ apparaître chez l'autre presque aussitôt, et le chat doit passer.
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
-## Ce qui change en v7 : corps, physique et interactions (étape 2)
+## Ce qui change en v8 : bâtir de ses mains (étape 3)
+
+- **Construction bloc par bloc et pièce par pièce** : panneau **🧱 Bâtir**
+  (touche G, bouton tactile, LT de la manette pour poser). Blocs de bois,
+  pierre, brique et verre (1 m, empilables), toit en pente, porte,
+  fenêtre, et meubles (lit, table, chaise, lampe, tapis, bibliothèque).
+  **Aperçu fantôme** translucide devant soi (cadre vert si l'emplacement
+  est libre, rouge s'il chevauche une pièce), pose sur une grille de
+  0,5 m, viser un bloc empile au-dessus, **rotation** par quarts de tour
+  (touche X, croix de la manette en mode bâtir), **annulation de sa
+  dernière pièce** (avec remboursement de l'élément consommé ; si une
+  pièce est au-dessus, on retire d'abord celle du dessus). Collisions
+  réelles et grimpe sur les blocs ; on passe sous un toit assez haut.
+- **Consommation des éléments de base** : si le joueur porte un élément
+  compatible (planche/bois pour un bloc de bois, pierre, brique, verre,
+  tuile pour un toit, métal pour une lampe…), il est consommé à la pose
+  et journalisé. Sans élément porté, bâtir reste libre et joyeux. Nouvel
+  élément de base : le **verre**, laissé par les blocs de verre et les
+  fenêtres démolies, ramassable et réutilisable comme les autres.
+- **Portes et fenêtres posables** dans une construction : la porte posée
+  s'ouvre et se ferme pour tout le monde (E, état diffusé en temps réel,
+  collision réelle : fermée bloque, ouverte laisse passer), la fenêtre
+  est transparente mais solide.
+- **Intérieurs visitables et meublables** : les maisons créées sont
+  maintenant creuses (murs avec vraie ouverture de porte, fenêtres
+  vitrées, plancher bois), on entre par la porte ouverte, on pose des
+  meubles dedans (ils se posent près de soi pour ne pas traverser les
+  murs), la **lumière intérieure** des maisons et des lampes s'allume
+  doucement la nuit, et le **toit devient transparent pour celui qui est
+  dedans seulement** — localement, sur son écran ; les autres joueurs
+  voient toujours la maison entière. Même chose sous un toit ou un bloc
+  de plafond bâti de ses mains. S'asseoir sur une chaise posée,
+  s'allonger sur un lit posé, avec E.
+- **Visite des maisons des autres** selon les règles existantes :
+  protection par présence (créateur actif = seul lui détruit), clôtures
+  et invités (construire chez autrui seulement si invité), démolition
+  lente et visible **pièce par pièce** (bloc 3 s, porte/meuble 4 s)
+  laissant l'élément de base de chaque pièce. Une pièce bâtie ne se
+  pousse pas : elle se démonte.
+- Tout le reste est conservé : journal rétrocompatible, fontaine et
+  maison aux coordonnées réelles, temps réel SSE + repli polling,
+  présence, chat, ballon, manette Xbox, actions et besoins, grimper,
+  interactions, météo réelle sans nom de ville affiché, clôtures,
+  entrée et Muse protégées, zéro dépendance npm.
+
+## Ce qui changeait en v7 : corps, physique et interactions (étape 2)
 
 - **Actions humaines** pour le joueur et Muse, animations sobres et
   aucune nudité : marcher, courir, sauter, s'asseoir, s'allonger,
@@ -181,8 +226,11 @@ rasée sans savoir par qui.
 
 ## Historique court
 
-- **v7** (préparée en local le 16 décembre 2026, non poussée) : corps,
-  besoins doux, actions de vie, grimper, interactions, éléments de base.
+- **v8** (préparée en local le 16 décembre 2026, non poussée) : bâtir
+  de ses mains, blocs empilables, portes/fenêtres posables, intérieurs
+  meublés, toit transparent quand on est dedans.
+- **v7** (poussée sur GitHub le 16 décembre 2026) : corps, besoins doux,
+  actions de vie, grimper, interactions, éléments de base.
 - **v6** (déployée le 16 décembre 2026) : protection du monde,
   démolition lente visible, chez-soi avec clôtures.
 - **v5** (poussée sur GitHub le 16 décembre 2026, commit `9eb3aba`) :
@@ -214,6 +262,7 @@ masque.
 | Croix directionnelle | Se déplacer |
 | **A** | Sauter (maintenir pour enchaîner) ; à l'écran d'entrée, entrer dans le parc |
 | **X** | Interagir d'abord (ouvrir, ramasser, grimper, s'asseoir, câlin, pousser), sinon créer si un nom est écrit, ballon, ou ouvrir le champ « Ce serait bien d'avoir… » |
+| **LT** | Poser la pièce à bâtir (ouvre le mode bâtir si besoin) ; en mode bâtir, croix ←/→ tourne la pièce, croix ↑/↓ change de pièce |
 | **Y** | Ouvrir / fermer le chat |
 | **B maintenu** | Démolir lentement l'objet visé (effort soutenu, relâcher annule), sinon ballon ; pendant l'écriture, referme le clavier |
 | **LB** | Panneau Actions de vie |
@@ -237,14 +286,22 @@ dans le chez-soi clôturé d'un autre sans invitation ; `materiau`
 consomme un élément de l'inventaire journalisé),
 `POST /api/destruction` (exige une démolition lente terminée et
 respecte protection par présence et clôtures), `GET /api/sante`
-(`version: 7`).
+(`version: 8`).
+Construction v8 : `POST /api/construction {pseudo, piece, x, z, y,
+rotation, px, pz, materiau?}` (pièce du catalogue bloc-bois/pierre/
+brique/verre, toit, porte, fenetre, lit, table, chaise, lampe, tapis,
+bibliotheque ; grille 0,5 m, proximité vérifiée, chevauchement de
+volume refusé, clôtures respectées, élément compatible consommé),
+`POST /api/construction/annuler {pseudo}` (retire sa dernière pièce,
+rembourse l'élément consommé). Les pièces sont des créations journalisées
+avec `piece`, `y`, `rotation` ; les anciens journaux se relisent pareil.
 Protection v6 : `POST /api/demolition {pseudo, id,
 action: commencer|progresser|annuler}` (échafaudage diffusé en SSE
 `demolition` et dans l'état éphémère), `POST /api/cloture {pseudo, x,
 z, hx, hz}`, `POST /api/cloture/invites {pseudo, invites}`,
 `POST /api/cloture/retirer {pseudo}`.
-Interactions v7 : `POST /api/interaction {pseudo, action, x, z, ...}`
-avec `ouvrir|fermer` (porte de maison ou portail, diffusé en SSE
+Interactions v7/v8 : `POST /api/interaction {pseudo, action, x, z, ...}`
+avec `ouvrir|fermer` (porte de maison, porte posée ou portail, diffusé en SSE
 `ouverture`), `pousser {id, dx, dz}` (déplacement journalisé),
 `ramasser {id}`, `deposer|jeter {type, dx, dz}` (éléments de base et
 inventaire journalisés). La destruction renvoie `elementsLaisses`.
@@ -261,6 +318,30 @@ Présence, chat et ballon vivent en mémoire : un redémarrage les efface,
 le monde journalisé, lui, ne bouge pas.
 
 ## Tests effectués en local (copie isolée, journal de test effacé)
+
+V8 bâtir de ses mains testée le 16 décembre 2026 sur copie isolée,
+journal de test effacé après : santé `version: 8`, page avec panneau
+Bâtir/blocs/meubles et aucun nom de ville dans le client,
+rétrocompatibilité fontaine/maison aux coordonnées réelles et élément
+verre d'un ancien événement, bloc posé puis empilé (y=0 puis y=1),
+chevauchement et pose de loin refusés, porte posée ouverte/refermée par
+un autre joueur, fenêtre à hauteur, lit tourné, toit sur les blocs,
+lampe, pousser un bloc refusé, verre ramassé puis consommé par un bloc
+de verre, consommation sans stock refusée, annulation de la dernière
+pièce avec remboursement du verre, annulation des pièces des autres
+impossible, bloc protégé tant que la créatrice est active, démolition
+lente du toit laissant une tuile, destruction sans effort refusée,
+construire chez autrui refusé sans invitation et accepté une fois
+invitée, persistance des pièces/inventaire/éléments après redémarrage.
+42 vérifications serveur vertes. 16 tests de logique client verts : bloc
+qui bloque, debout dessus, supports empilés, glissement le long d'un mur
+de blocs, grimpe sur bloc, porte posée fermée/ouverte, fenêtre solide,
+passage sous un toit haut, tapis traversable, support de lit, maison
+porte fermée/ouverte, emprise du lit tourné. Syntaxe serveur et client
+vérifiée, dossier `data/` local toujours vide. Limite honnête : le rendu
+3D des pièces, de l'aperçu fantôme et des intérieurs n'a pas été vu dans
+un vrai navigateur dans cet environnement ; le premier test visuel sera
+celui de Micaël après push GitHub et `git pull` sur la lune.
 
 V7 corps/physique/interactions testée le 16 décembre 2026 sur copie
 isolée, journal de test effacé après : santé `version: 7`, page avec
@@ -303,9 +384,10 @@ push GitHub et `git pull` sur la lune.
   est signée et datée), avertissement, prison du parc, vote de
   bannissement, reconstruction depuis le journal. Étape suivante de la
   protection, après le retour d'usage de la v6.
-- **Rentrer dans les bâtiments** : les portes des maisons de joueurs
-  sont préparées ; ouvrir les intérieurs demandera de trancher la
-  protection des intérieurs privés avec Micaël avant tout code.
+- **Intérieurs privés** : depuis la v8 on entre dans les maisons et on
+  les meuble ; reste à trancher avec Micaël si une porte doit pouvoir se
+  verrouiller pour les autres (pour l'instant tout le monde peut ouvrir,
+  la protection passe par la clôture du chez-soi et ses invités).
 - **Projet ville de Pessac** : gardé pour plus tard, un autre jour,
   si Micaël le relance.
 - **Voix et réponses IA de Muse** : pas encore dans le parc public.

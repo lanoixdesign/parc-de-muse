@@ -1,4 +1,4 @@
-// Le parc public — serveur v7, corps/physique/interactions, protection du monde, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v8, bâtir de ses mains (blocs, portes, meubles, intérieurs), corps/physique/interactions, protection du monde, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -28,7 +28,7 @@ const sseClients = new Set();
 // v6 éphémère : démolitions en cours (échafaudages visibles par tous).
 // Jamais journalisées : seule la destruction finale entre au journal.
 const demolitions = new Map(); // id objet -> {id,nom,x,z,par,debut,dernierBattement,effortMs,dureeMs}
-// v7 éphémère : portes de maisons et portails ouverts/fermés, diffusés à tous.
+// v7 éphémère : portes de maisons, portes posées (v8) et portails ouverts/fermés, diffusés à tous.
 // L'état par défaut est fermé ; un redémarrage referme tout, sans danger.
 const ouvertures = new Map(); // id maison ou clôture -> true si ouvert
 
@@ -42,7 +42,23 @@ function apply(ev) {
   if (ev.type === 'visite') p.visites++;
   if (ev.type === 'creation') {
     p.creations++;
-    world.objects.set(ev.id, { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, at: ev.at, protege: false });
+    // v8 : les pièces bâties de ses mains (bloc, porte, fenêtre, meuble)
+    // sont des créations comme les autres, avec en plus leur type de
+    // pièce, leur hauteur de base (empilement) et leur rotation. Les
+    // anciens événements sans ces champs se relisent comme avant.
+    world.objects.set(ev.id, { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, at: ev.at, protege: false,
+      seq: ev.seq || 0,
+      ...(ev.piece ? { piece: ev.piece, y: ev.y || 0, rotation: ev.rotation || 0 } : {}),
+      ...(ev.materiauConsomme ? { materiauConsomme: ev.materiauConsomme } : {}) });
+  }
+  if (ev.type === 'annulation-construction') {
+    // Annuler sa dernière pièce : elle disparaît du monde et l'élément
+    // de base consommé pour la poser revient dans l'inventaire.
+    const o = world.objects.get(ev.id);
+    if (o && o.par === ev.player) {
+      world.objects.delete(ev.id);
+      if (o.materiauConsomme) p.inventaire[o.materiauConsomme] = (p.inventaire[o.materiauConsomme] || 0) + 1;
+    }
   }
   if (ev.type === 'destruction') {
     p.destructions++;
@@ -258,7 +274,7 @@ function rafraichirMeteo() {
   if (now - meteoDernierEssai < 5 * 60 * 1000) return;
   meteoEnCours = true;
   meteoDernierEssai = now;
-  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/7 (meteo)' } }, res => {
+  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/8 (meteo)' } }, res => {
     let brut = '';
     res.on('data', d => { brut += d; if (brut.length > 200000) req.destroy(); });
     res.on('end', () => {
@@ -336,7 +352,37 @@ function peutDansCloture(pseudo, c) {
 // Durée d'effort selon la taille, d'après les mêmes familles de noms
 // que les formes 3D : petit objet quelques secondes, maison beaucoup
 // plus longtemps. PARC_DEMOLITION_ECHELLE permet d'accélérer en test.
-function dureeDemolitionMs(nom) {
+// v8 : catalogue des pièces bâties de ses mains. hx/hz = demi-emprise
+// au sol (rotation 0), h = hauteur. materiaux = éléments de base qui
+// peuvent être consommés si le joueur en porte un compatible (sinon
+// bâtir reste libre et joyeux). elements = ce que la démolition laisse.
+const PIECES = {
+  'bloc-bois':    { nom: 'Bloc de bois',    hx: .5,  hz: .5,  h: 1,    materiaux: ['planche', 'bois'], elements: ['planche'] },
+  'bloc-pierre':  { nom: 'Bloc de pierre',  hx: .5,  hz: .5,  h: 1,    materiaux: ['pierre'],          elements: ['pierre'] },
+  'bloc-brique':  { nom: 'Bloc de brique',  hx: .5,  hz: .5,  h: 1,    materiaux: ['brique'],          elements: ['brique'] },
+  'bloc-verre':   { nom: 'Bloc de verre',   hx: .5,  hz: .5,  h: 1,    materiaux: ['verre'],           elements: ['verre'] },
+  'toit':         { nom: 'Toit',            hx: .6,  hz: .6,  h: .7,   materiaux: ['tuile'],           elements: ['tuile'] },
+  'porte':        { nom: 'Porte',           hx: .5,  hz: .14, h: 2, materiaux: ['planche', 'bois'], elements: ['planche'] },
+  'fenetre':      { nom: 'Fenêtre',         hx: .5,  hz: .12, h: 1,    materiaux: ['verre', 'metal'],  elements: ['verre'] },
+  'lit':          { nom: 'Lit',             hx: .95, hz: .48, h: .55,  materiaux: ['planche', 'bois'], elements: ['planche'] },
+  'table':        { nom: 'Table',           hx: .75, hz: .45, h: .75,  materiaux: ['planche', 'bois'], elements: ['planche'] },
+  'chaise':       { nom: 'Chaise',          hx: .3,  hz: .3,  h: .9,   materiaux: ['planche', 'bois'], elements: ['bois'] },
+  'lampe':        { nom: 'Lampe',           hx: .22, hz: .22, h: 1.5,  materiaux: ['metal'],           elements: ['metal'] },
+  'tapis':        { nom: 'Tapis',           hx: .9,  hz: .65, h: .06,  materiaux: ['feuilles'],        elements: ['feuilles'] },
+  'bibliotheque': { nom: 'Bibliothèque',    hx: .8,  hz: .28, h: 1.9,  materiaux: ['planche', 'bois'], elements: ['planche'] },
+};
+function emprisePiece(piece, rotation) {
+  const c = PIECES[piece];
+  if (!c) return null;
+  return (rotation || 0) % 2 ? { hx: c.hz, hz: c.hx, h: c.h } : { hx: c.hx, hz: c.hz, h: c.h };
+}
+function dureeDemolitionMs(nom, obj) {
+  // Un bloc ou un meuble posé de ses mains se démonte pièce par pièce,
+  // plus vite qu'une maison entière, mais toujours lentement et visiblement.
+  if (obj && obj.piece) {
+    const echellePiece = Number(process.env.PARC_DEMOLITION_ECHELLE) || 1;
+    return Math.round((obj.piece.startsWith('bloc-') || obj.piece === 'tapis' ? 3 : 4) * 1000 * echellePiece);
+  }
   const n = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let secondes = 6;
   if (/maison|cabane|chalet|hutte|manege|carrousel/.test(n)) secondes = 45;
@@ -351,12 +397,12 @@ function demolitionsFraiches() {
     if (d.dernierBattement < limite) { demolitions.delete(id); diffuser('demolition', { id, annulee: true }); }
   }
   return [...demolitions.values()].map(d => ({
-    id: d.id, nom: d.nom, x: d.x, z: d.z, par: d.par,
+    id: d.id, nom: d.nom, x: d.x, z: d.z, y: d.y || 0, par: d.par,
     progression: Math.min(1, d.effortMs / d.dureeMs), dureeMs: d.dureeMs,
   }));
 }
 function diffuserDemolition(d) {
-  diffuser('demolition', { id: d.id, nom: d.nom, x: d.x, z: d.z, par: d.par,
+  diffuser('demolition', { id: d.id, nom: d.nom, x: d.x, z: d.z, y: d.y || 0, par: d.par,
     progression: Math.min(1, d.effortMs / d.dureeMs), dureeMs: d.dureeMs });
 }
 
@@ -364,6 +410,15 @@ function diffuserDemolition(d) {
 // famille de l'objet. Ramassables, portables et réutilisables pour
 // construire (inventaire journalisé par joueur).
 function elementsDepuisObjet(obj) {
+  // v8 : une pièce bâtie laisse son élément de base (un bloc de bois
+  // laisse une planche, un bloc de verre laisse du verre...).
+  if (obj.piece && PIECES[obj.piece]) {
+    return PIECES[obj.piece].elements.map((type, i) => ({
+      id: crypto.randomUUID(), type,
+      x: Math.round(Math.max(-47, Math.min(47, obj.x + (i - .5) * .7)) * 10) / 10,
+      z: Math.round(Math.max(-47, Math.min(47, obj.z + .8)) * 10) / 10,
+      de: obj.nom, par: obj.par }));
+  }
   const n = String(obj.nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let types;
   if (/maison|cabane|chalet|hutte/.test(n)) types = ['planche','planche','planche','planche','pierre','pierre','tuile','tuile'];
@@ -446,7 +501,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') return send(res, 200, snapshot());
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 7 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 8 });
   if (req.method === 'GET' && url.pathname === '/api/meteo') return send(res, 200, meteo());
   if (req.method === 'GET' && url.pathname === '/api/changements') {
     // Repli si SSE est bloqué par l'hébergeur : ne renvoie que le nouveau.
@@ -496,7 +551,7 @@ const server = http.createServer((req, res) => {
         if (c && !peutDansCloture(pseudo, c))
           return send(res, 403, { erreur: `ici, c'est le chez-soi clôturé de ${c.par} : seuls ${c.par} et ses invités peuvent y construire` });
       }
-      const materiau = ['planche','pierre','brique','tuile','bois','feuilles','terre','graines','metal'].includes(body.materiau) ? body.materiau : null;
+      const materiau = ['planche','pierre','brique','tuile','bois','feuilles','terre','graines','metal','verre'].includes(body.materiau) ? body.materiau : null;
       if (materiau) {
         const joueur = world.players.get(pseudo);
         if (!joueur || !(joueur.inventaire || {})[materiau])
@@ -509,6 +564,75 @@ const server = http.createServer((req, res) => {
         z: px !== null && pz !== null ? pz : Math.round((Math.random() * 40 - 20) * 10) / 10,
       });
       return send(res, 201, { cree: ev.id, monde: snapshot() });
+    }
+    if (url.pathname === '/api/construction') {
+      // v8 : poser une pièce de ses mains, bloc par bloc. Position sur
+      // une grille de 0,5 m, hauteur de base libre (empilement), rotation
+      // par quarts de tour. Même journal, mêmes règles : clôtures des
+      // autres respectées, élément porté consommé s'il est compatible.
+      const piece = PIECES[body.piece] ? body.piece : null;
+      if (!piece) return send(res, 400, { erreur: 'pièce inconnue : choisis un bloc, une porte, une fenêtre ou un meuble' });
+      const grille = v => Number.isFinite(v) ? Math.max(-47, Math.min(47, Math.round(v * 2) / 2)) : null;
+      const x = grille(Number(body.x)), z = grille(Number(body.z));
+      const px = Number(body.px), pz = Number(body.pz);
+      if (x === null || z === null || !Number.isFinite(px) || !Number.isFinite(pz))
+        return send(res, 400, { erreur: 'position de pose requise' });
+      if (Math.hypot(px - x, pz - z) > 7)
+        return send(res, 403, { erreur: 'approche-toi de l\'endroit où tu veux poser ta pièce' });
+      const y = Number.isFinite(Number(body.y)) ? Math.max(0, Math.min(9, Math.round(Number(body.y) * 10) / 10)) : 0;
+      const rotation = [0, 1, 2, 3].includes(body.rotation) ? body.rotation : 0;
+      const c = clotureContenant(x, z);
+      if (c && !peutDansCloture(pseudo, c))
+        return send(res, 403, { erreur: `ici, c'est le chez-soi clôturé de ${c.par} : seuls ${c.par} et ses invités peuvent y construire` });
+      const emp = emprisePiece(piece, rotation);
+      // Pas de pièce sur l'entrée ni sur Muse.
+      for (const [gx, gz, quoi] of [[0, 0, 'l\'entrée du parc'], [2, 2, 'Muse']])
+        if (y < 2 && Math.abs(x - gx) < emp.hx + .4 && Math.abs(z - gz) < emp.hz + .4)
+          return send(res, 403, { erreur: 'on ne construit pas sur ' + quoi });
+      // Pas deux pièces dans le même volume : on empile, on ne fusionne pas.
+      for (const o of world.objects.values()) {
+        if (!o.piece) continue;
+        const eo = emprisePiece(o.piece, o.rotation);
+        if (!eo) continue;
+        const chevauche = Math.abs(x - o.x) < emp.hx + eo.hx - .01 &&
+          Math.abs(z - o.z) < emp.hz + eo.hz - .01 &&
+          y < (o.y || 0) + eo.h - .01 && (o.y || 0) < y + emp.h - .01;
+        if (chevauche)
+          return send(res, 409, { erreur: `il y a déjà « ${o.nom} » à cet endroit : pose ta pièce à côté ou au-dessus` });
+      }
+      const materiau = PIECES[piece].materiaux.includes(body.materiau) ? body.materiau : null;
+      if (materiau) {
+        const joueur = world.players.get(pseudo);
+        if (!joueur || !(joueur.inventaire || {})[materiau])
+          return send(res, 409, { erreur: `tu n'as pas de ${materiau} dans ton inventaire` });
+      }
+      const ev = record({ type: 'creation', player: pseudo, nom: PIECES[piece].nom,
+        piece, x, z, y, rotation, id: crypto.randomUUID(),
+        ...(materiau ? { materiau, materiauConsomme: materiau } : {}) });
+      return send(res, 201, { cree: ev.id, monde: snapshot() });
+    }
+    if (url.pathname === '/api/construction/annuler') {
+      // Annuler sa dernière pièce posée (son propre bloc, pas celui des
+      // autres), avec remboursement de l'élément consommé. Si une pièce
+      // est posée au-dessus, on démonte d'abord celle du dessus.
+      const miennes = [...world.objects.values()]
+        .filter(o => o.piece && o.par === pseudo)
+        .sort((a, b) => (b.seq || 0) - (a.seq || 0));
+      if (!miennes.length)
+        return send(res, 404, { erreur: 'tu n\'as encore posé aucune pièce à annuler' });
+      const derniere = miennes[0];
+      const emp = emprisePiece(derniere.piece, derniere.rotation);
+      const dessus = (derniere.y || 0) + (emp ? emp.h : 1);
+      for (const o of world.objects.values()) {
+        if (!o.piece || o.id === derniere.id) continue;
+        const eo = emprisePiece(o.piece, o.rotation);
+        if (eo && Math.abs((o.y || 0) - dessus) < .15 &&
+            Math.abs(o.x - derniere.x) < emp.hx + eo.hx - .01 &&
+            Math.abs(o.z - derniere.z) < emp.hz + eo.hz - .01)
+          return send(res, 409, { erreur: `« ${o.nom} » est posé au-dessus : annule ou démonte d'abord la pièce du dessus` });
+      }
+      record({ type: 'annulation-construction', player: pseudo, id: derniere.id, nom: derniere.nom });
+      return send(res, 200, { annule: derniere.nom, monde: snapshot() });
     }
     if (url.pathname === '/api/demolition') {
       // Démolition lente et visible : commencer pose l'échafaudage,
@@ -530,9 +654,9 @@ const server = http.createServer((req, res) => {
       if (action === 'commencer') {
         if (d && d.par !== pseudo && maintenant - d.dernierBattement < 2500)
           return send(res, 409, { erreur: `${d.par} est déjà en train de démolir « ${obj.nom} »` });
-        d = { id: obj.id, nom: obj.nom, x: obj.x, z: obj.z, par: pseudo,
+        d = { id: obj.id, nom: obj.nom, x: obj.x, z: obj.z, y: obj.y || 0, par: pseudo,
           debut: maintenant, dernierBattement: maintenant, effortMs: 0,
-          dureeMs: dureeDemolitionMs(obj.nom) };
+          dureeMs: dureeDemolitionMs(obj.nom, obj) };
         demolitions.set(obj.id, d);
         diffuserDemolition(d);
         return send(res, 200, { dureeMs: d.dureeMs, progression: 0, demolitions: demolitionsFraiches() });
@@ -636,7 +760,8 @@ const server = http.createServer((req, res) => {
         const obj = world.objects.get(id);
         const clot = world.clotures.get(id);
         let cible = null, nomCible = '';
-        if (obj && /maison|cabane|chalet|hutte/i.test(obj.nom)) { cible = obj; nomCible = 'la porte de « ' + obj.nom + ' »'; }
+        if (obj && obj.piece === 'porte') { cible = obj; nomCible = 'la porte posée par ' + obj.par; }
+        else if (obj && /maison|cabane|chalet|hutte/i.test(obj.nom)) { cible = obj; nomCible = 'la porte de « ' + obj.nom + ' »'; }
         else if (clot) { cible = { x: clot.x, z: clot.z + clot.hz }; nomCible = 'le portail chez ' + clot.par; }
         if (!cible) return send(res, 404, { erreur: 'aucune porte ni portail à ouvrir ici' });
         if (!presDe(cible.x, cible.z)) return send(res, 403, { erreur: 'approche-toi de ' + nomCible + ' pour l\'ouvrir' });
@@ -651,6 +776,7 @@ const server = http.createServer((req, res) => {
         const obj = world.objects.get(String(body.id || ''));
         if (!obj) return send(res, 404, { erreur: 'objet introuvable' });
         if (obj.protege) return send(res, 403, { erreur: 'cet objet est protégé, on ne le pousse pas' });
+        if (obj.piece) return send(res, 403, { erreur: '« ' + obj.nom + ' » est bâti de ses mains : on le démonte pièce par pièce, on ne le pousse pas' });
         if (!presDe(obj.x, obj.z)) return send(res, 403, { erreur: 'approche-toi de « ' + obj.nom + ' » pour le pousser' });
         const refus = refusInteraction(pseudo, obj.x, obj.z);
         if (refus && obj.par !== pseudo) return send(res, 403, { erreur: refus });
@@ -677,7 +803,7 @@ const server = http.createServer((req, res) => {
         return send(res, 200, { ...snapshot(), ramasse: el, inventaire: joueur ? joueur.inventaire : {} });
       }
       if (action === 'deposer' || action === 'jeter') {
-        const type = ['planche','pierre','brique','tuile','bois','feuilles','terre','graines','metal'].includes(body.type) ? body.type : null;
+        const type = ['planche','pierre','brique','tuile','bois','feuilles','terre','graines','metal','verre'].includes(body.type) ? body.type : null;
         if (!type) return send(res, 400, { erreur: 'type d\'élément inconnu' });
         const joueur = world.players.get(pseudo);
         if (!joueur || !(joueur.inventaire || {})[type])

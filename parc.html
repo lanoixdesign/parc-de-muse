@@ -58,6 +58,16 @@
   .jauge{height:8px;background:rgba(20,45,28,.16);border-radius:999px;overflow:hidden}
   .jauge i{display:block;height:100%;background:linear-gradient(90deg,#35a7e8,#2f9e4f);border-radius:999px}
   #inventaire{margin-top:7px;font-weight:700;color:#5b3a1a}
+  #batirBtn{background:#b57e45;box-shadow:0 3px 0 #8a5a2b}
+  #panneauConstruction{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(640px,calc(100vw - 20px));max-height:54vh;overflow:auto;padding:14px;pointer-events:auto;display:none;z-index:25}
+  #panneauConstruction h2{margin:.1em 0 .35em;font-size:1.05rem}
+  #grillePieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:8px 0}
+  #grillePieces button{background:#fdf3e3;color:#17301f;box-shadow:0 2px 0 #d8b98a;padding:10px 8px}
+  #grillePieces button.selectionne{background:#f27d26;color:#fff;box-shadow:0 2px 0 #c65f12}
+  #ligneConstruction{display:flex;gap:8px;flex-wrap:wrap}
+  #poserBtn{background:#2e7d4f;box-shadow:0 3px 0 #1e5a38}
+  #tournerBtn{background:#35a7e8;box-shadow:0 3px 0 #247aa8}
+  #annulerPieceBtn{background:#6b7a6e;box-shadow:0 3px 0 #4c584e}
   #panneauActions{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(620px,calc(100vw - 20px));max-height:52vh;overflow:auto;padding:14px;pointer-events:auto;display:none;z-index:25}
   #panneauActions h2{margin:.1em 0 .55em;font-size:1.05rem}
   #grilleActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
@@ -98,13 +108,13 @@
 </div>
 
 <div id="hud">
-  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>✨ Crée ce que tu imagines dans le parc.<br>Vise un objet et <strong>maintiens Détruire</strong> : la démolition est lente et visible, relâcher annule.<br>🔒 Une création dont le créateur est actif est protégée.<br>🏡 Pose ta clôture : chez toi, seuls toi et tes invités construisent.<br>E : interagir / grimper · R : actions de vie · C : s’asseoir<br>B : ballon · Entrée : chat · Vise porte, banc, élément…<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
+  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>✨ Crée ce que tu imagines dans le parc.<br>Vise un objet et <strong>maintiens Détruire</strong> : la démolition est lente et visible, relâcher annule.<br>🔒 Une création dont le créateur est actif est protégée.<br>🏡 Pose ta clôture : chez toi, seuls toi et tes invités construisent.<br>E : interagir / grimper · R : actions de vie · C : s’asseoir<br>🧱 G : bâtir bloc par bloc · V : poser · X : tourner la pièce<br>B : ballon · Entrée : chat · Vise porte, banc, élément…<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
   <div id="manette" class="panel">🎮 Manette connectée</div>
   <div id="aideManette" class="panel"><strong>🎮 Commandes manette Xbox</strong><br>
   Stick gauche : se déplacer · Stick droit : regarder<br>
   <strong>A</strong> : sauter · <strong>X</strong> : interagir / grimper / créer<br><strong>Croix haut</strong> : actions de vie<br>
   <strong>Y</strong> : chat · <strong>B maintenu</strong> : démolir l’objet visé (effort soutenu), sinon ballon<br>
-  <strong>LB</strong> : actions de vie · <strong>RB</strong> ou clic stick gauche : courir<br>
+  <strong>LB</strong> : actions de vie · <strong>LT</strong> : poser la pièce à bâtir<br>  <strong>RB</strong> ou clic stick gauche : courir · Croix ←/→ en mode bâtir : tourner<br>
   Croix directionnelle : se déplacer · <strong>Menu</strong> : joueurs<br>
   <strong>Affichage</strong> : afficher / masquer cette aide</div>
   <div id="message"></div>
@@ -132,6 +142,17 @@
   <div id="panneauActions" class="panel"><h2>🧍 Actions de vie</h2>
     <p class="petit">Pour toi, et Muse te répond ou t’imite quand elle est proche. Aucune nudité : changer de tenue, c’est changer de couleurs.</p>
     <div id="grilleActions"></div></div>
+  <div id="panneauConstruction" class="panel"><h2>🧱 Bâtir de ses mains</h2>
+    <p class="petit">Choisis une pièce : l’aperçu fantôme devant toi montre où elle ira.
+    Vise un bloc pour empiler au-dessus. Si tu portes un élément compatible
+    (planche, pierre, brique, verre, tuile…), il sera consommé. Pose des murs,
+    une porte qui s’ouvre, une fenêtre, un toit, puis meuble l’intérieur !</p>
+    <div id="grillePieces"></div>
+    <div id="ligneConstruction">
+      <button id="poserBtn">🧱 Poser (V)</button>
+      <button id="tournerBtn">⟳ Tourner (X)</button>
+      <button id="annulerPieceBtn">↩️ Annuler ma dernière pièce</button>
+    </div></div>
   <div id="joystick"><div id="stick"></div></div>
   <div id="barre" class="panel">
     <input id="nom" maxlength="60" placeholder="Ce serait bien d'avoir…">
@@ -142,6 +163,7 @@
     <button id="retirerClotureBtn">Retirer ma clôture</button>
     <button id="chatBtn">💬 Chat</button>
     <button id="actionsBtn">🧍 Actions</button>
+    <button id="batirBtn">🧱 Bâtir</button>
     <button id="assisBtn">S’asseoir</button>
     <button id="ballonBtn">⚽ Ballon</button>
     <button id="joueursBtn">Joueurs</button>
@@ -264,9 +286,35 @@ function ajouterBatimentCollision(o) {
   batimentsCollision.push({ nom, x: centre.x, z: centre.z, hx, hz, porte });
   return porte;
 }
+// v8 : dimensions des pièces bâties de ses mains (miroir du catalogue
+// serveur). hx/hz demi-emprise au sol, h hauteur.
+const DIMENSIONS_PIECES = {
+  'bloc-bois': { hx: .5, hz: .5, h: 1 }, 'bloc-pierre': { hx: .5, hz: .5, h: 1 },
+  'bloc-brique': { hx: .5, hz: .5, h: 1 }, 'bloc-verre': { hx: .5, hz: .5, h: 1 },
+  'toit': { hx: .6, hz: .6, h: .7 }, 'porte': { hx: .5, hz: .14, h: 2 },
+  'fenetre': { hx: .5, hz: .12, h: 1 }, 'lit': { hx: .95, hz: .48, h: .55 },
+  'table': { hx: .75, hz: .45, h: .75 }, 'chaise': { hx: .3, hz: .3, h: .9 },
+  'lampe': { hx: .22, hz: .22, h: 1.5 }, 'tapis': { hx: .9, hz: .65, h: .06 },
+  'bibliotheque': { hx: .8, hz: .28, h: 1.9 },
+};
+function emprisePieceClient(piece, rotation) {
+  const c = DIMENSIONS_PIECES[piece];
+  if (!c) return null;
+  return (rotation || 0) % 2 ? { hx: c.hz, hz: c.hx, h: c.h } : { hx: c.hx, hz: c.hz, h: c.h };
+}
 // Forme de collision d'une création de joueur, selon son nom (mêmes
-// familles que formeObjet). null = on peut traverser (lac, pont...).
-function formeCollision(nom) {
+// familles que formeObjet) ou sa pièce bâtie. null = on peut traverser.
+function formeCollision(nom, objet) {
+  if (objet && objet.piece) {
+    if (objet.piece === 'tapis') return null; // on marche sur le tapis
+    if (objet.piece === 'porte' && ouverturesActuelles[objet.id]) return null; // porte ouverte : on passe
+    const emp = emprisePieceClient(objet.piece, objet.rotation);
+    if (!emp) return null;
+    // hauteur = dessus de la pièce, baseY = son dessous (empilement) :
+    // on grimpe dessus, et on passe dessous si elle est assez haute.
+    return { type: 'piece', hx: emp.hx, hz: emp.hz,
+      baseY: objet.y || 0, hauteur: (objet.y || 0) + emp.h };
+  }
   const n = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (/maison|cabane|chalet|hutte/.test(n))
     return { type: 'maison', hx: 1.3, hz: 1.15, hauteur: 2.6, porteLargeur: 1.15 };
@@ -363,9 +411,16 @@ function penetrationCollision(x, z, rayon, hauteurPieds, solides) {
     }
   }
   for (const o of solides || []) {
-    const f = formeCollision(o.nom);
+    const f = formeCollision(o.nom, o);
     if (!f) continue;
-    if (f.type === 'cercle') {
+    if (f.type === 'piece') {
+      // Pièce bâtie : elle bloque entre sa base et son dessus. Pieds au
+      // niveau du dessus = on se tient dessus ; tête sous la base = on
+      // passe dessous (toit, linteau).
+      if (hauteurPieds >= f.hauteur - .05) continue;
+      if (hauteurPieds + 1.65 <= f.baseY + .05) continue;
+      boite(o.x, o.z, f.hx, f.hz, 0, Infinity);
+    } else if (f.type === 'cercle') {
       if (hauteurPieds > f.hauteur) continue;
       let nx = x - o.x, nz = z - o.z;
       const d = Math.hypot(nx, nz), seuil = rayon + f.r;
@@ -471,8 +526,13 @@ function hauteurSupport(x, z, solides) {
   for (const c of cerclesCollision)
     if (Math.hypot(x - c.x, z - c.z) <= c.r + .25) h = Math.max(h, Math.min(2.8, c.hauteur));
   for (const o of solides || []) {
-    const f = formeCollision(o.nom);
+    const f = formeCollision(o.nom, o);
     if (!f) continue;
+    if (f.type === 'piece') {
+      if (Math.abs(x - o.x) <= f.hx + .15 && Math.abs(z - o.z) <= f.hz + .15)
+        h = Math.max(h, f.hauteur);
+      continue;
+    }
     const dedans = f.type === 'cercle' || f.type === 'maison'
       ? Math.hypot(x - o.x, z - o.z) <= (f.r || Math.max(f.hx, f.hz)) + .15
       : Math.abs(x - o.x) <= f.hx + .15 && Math.abs(z - o.z) <= f.hz + .15;
@@ -508,8 +568,9 @@ function cibleGrimpe(pos, solides, arbresDecor) {
     }
   }
   for (const o of solides || []) {
-    const f = formeCollision(o.nom);
+    const f = formeCollision(o.nom, o);
     if (!f || f.hauteur < .55) continue;
+    if (f.type === 'piece' && f.baseY > 2.6) continue; // trop haut pour s'y accrocher depuis le sol
     const rayon = f.type === 'cercle' ? f.r : Math.max(f.hx, f.hz);
     const d = Math.hypot(pos.x - o.x, pos.z - o.z);
     retenir({ type: 'objet', nom: '« ' + o.nom + ' »', id: o.id, x: o.x, z: o.z,
@@ -712,7 +773,8 @@ muse.position.set(2, 0, 2);
 scene.add(muse);
 
 // --- Formes des objets créés, selon leur nom ---
-function formeObjet(nom) {
+function formeObjet(nom, objet) {
+  if (objet && objet.piece) return formePiece(objet.piece);
   const n = nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const g = new THREE.Group();
   if (/glace|marchand|glacier/.test(n)) {
@@ -742,15 +804,38 @@ function formeObjet(nom) {
       sphere(g, .2, [0xff5d8f,0xffd23f,0x9b5de5,0xff7b54][i % 4], x, 1.08, z);
     }
   } else if (/maison|cabane|chalet|hutte/.test(n)) {
-    boite(g, 2.6, 1.9, 2.3, 0xfff1d6, 0, .95, 0);
-    cone(g, 2.15, 1.25, 0xc94f38, 0, 2.55, 0).rotation.y = Math.PI / 4;
-    boite(g, 1.18, 1.32, .08, 0xffffff, 0, .66, 1.17);  // encadrement de porte
+    // v8 : maison creuse et visitable. Murs en pièces avec vraie ouverture
+    // de porte et fenêtres vitrées, plancher, lumière intérieure douce la
+    // nuit, et toit qui devient transparent pour celui qui est dedans
+    // (localement seulement : les autres voient toujours la maison entière).
+    const mur = 0xfff1d6;
+    boite(g, 2.6, .12, 2.3, 0xb57e45, 0, .06, 0);                    // plancher bois
+    boite(g, 2.6, 1.9, .14, mur, 0, .95, -1.08);                     // mur du fond
+    boite(g, .14, 1.9, 2.3, mur, -1.23, .95, 0);                     // mur gauche
+    boite(g, .14, 1.9, 2.3, mur, 1.23, .95, 0);                      // mur droit
+    boite(g, .62, 1.9, .14, mur, -.99, .95, 1.08);                   // façade gauche
+    boite(g, .62, 1.9, .14, mur, .99, .95, 1.08);                    // façade droite
+    boite(g, 1.36, .55, .14, mur, 0, 1.62, 1.08);                    // linteau au-dessus de la porte
+    boite(g, 1.18, .1, .1, 0xffffff, 0, 1.36, 1.16);                 // encadrement haut
+    boite(g, .1, 1.36, .1, 0xffffff, -.54, .68, 1.16);
+    boite(g, .1, 1.36, .1, 0xffffff, .54, .68, 1.16);
     const porte = new THREE.Group(); porte.position.set(-.5, 0, 1.2);
     boite(porte, 1, 1.15, .1, 0x7a4a26, .5, .58, 0);    // battant ouvrable (v7)
     sphere(porte, .07, 0xf2c14e, .86, .62, .09);        // poignée dorée
     g.add(porte); g.userData.porteMesh = porte;
     boite(g, .95, .12, .42, 0xd8cfb8, 0, .06, 1.38);   // marche
-    boite(g, .55, .55, .1, 0x9fdcff, -.78, 1.25, 1.18); boite(g, .55, .55, .1, 0x9fdcff, .78, 1.25, 1.18);
+    for (const fx of [-.82, .82]) {                    // fenêtres vitrées transparentes
+      const vitre = boite(g, .5, .6, .05, 0x9fdcff, fx, 1.25, 1.1);
+      vitre.material = new THREE.MeshStandardMaterial({ color: 0x9fdcff, transparent: true, opacity: .4, roughness: .15 });
+      boite(g, .58, .08, .09, 0xffffff, fx, 1.58, 1.12); boite(g, .58, .08, .09, 0xffffff, fx, .92, 1.12);
+      boite(g, .07, .66, .09, 0xffffff, fx - .27, 1.25, 1.12); boite(g, .07, .66, .09, 0xffffff, fx + .27, 1.25, 1.12);
+    }
+    const toit = cone(g, 2.15, 1.25, 0xc94f38, 0, 2.55, 0);
+    toit.rotation.y = Math.PI / 4;
+    g.userData.toitMesh = toit;
+    const lumiere = new THREE.PointLight(0xffd9a0, 0, 8, 1.8);
+    lumiere.position.set(0, 1.6, 0); g.add(lumiere);
+    g.userData.lumiereInterieure = lumiere;
   } else if (/lampe|reverbere|lumiere/.test(n)) {
     cylindre(g, .09, .13, 3.1, 0x37474f, 0, 1.55, 0);
     sphere(g, .34, 0xffe9a3, 0, 3.35, 0);
@@ -808,9 +893,99 @@ function formeObjet(nom) {
   return g;
 }
 
+// v8 : pièces bâties de ses mains, bloc par bloc. Chaque pièce fait
+// environ 1 m, s'empile, se tourne par quarts de tour, et les meubles
+// meublent les intérieurs. La porte posée s'ouvre pour tout le monde,
+// la fenêtre est transparente, la lampe éclaire doucement la nuit.
+function formePiece(piece) {
+  const g = new THREE.Group();
+  if (piece === 'bloc-bois') {
+    boite(g, 1, 1, 1, 0xb57e45, 0, .5, 0);
+    for (const y of [.25, .5, .75]) {
+      boite(g, 1.02, .05, 1.02, 0x9a6535, 0, y, 0);
+    }
+  } else if (piece === 'bloc-pierre') {
+    boite(g, 1, 1, 1, 0x9aa5a8, 0, .5, 0);
+    sphere(g, .16, 0xb7c0c2, -.28, .72, .48); sphere(g, .12, 0x87939a, .3, .3, .48);
+    sphere(g, .13, 0xb7c0c2, .48, .62, -.2);
+  } else if (piece === 'bloc-brique') {
+    boite(g, 1, 1, 1, 0xe8dcc8, 0, .5, 0);
+    for (let rang = 0; rang < 4; rang++) {
+      const y = .14 + rang * .25, decal = rang % 2 ? .25 : 0;
+      for (const bx of [-.5 + decal, 0 + decal, .5 + decal])
+        if (Math.abs(bx) < .55) boite(g, .44, .2, 1.02, rang % 2 ? 0xc95a3d : 0xb84a32, bx, y, 0);
+    }
+  } else if (piece === 'bloc-verre') {
+    const vitre = boite(g, .96, .96, .96, 0xbfeaff, 0, .5, 0);
+    vitre.material = new THREE.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: .32, roughness: .1 });
+    for (const [x, z] of [[-.48, -.48], [.48, -.48], [-.48, .48], [.48, .48]])
+      boite(g, .07, 1, .07, 0xffffff, x, .5, z);
+    boite(g, 1, .07, 1, 0xffffff, 0, .98, 0); boite(g, 1, .07, 1, 0xffffff, 0, .03, 0);
+  } else if (piece === 'toit') {
+    const penteG = boite(g, .85, .1, 1.25, 0xc94f38, -.32, .34, 0); penteG.rotation.z = .72;
+    const penteD = boite(g, .85, .1, 1.25, 0xb8452f, .32, .34, 0); penteD.rotation.z = -.72;
+    boite(g, .18, .14, 1.28, 0x9c3a26, 0, .66, 0);
+    g.userData.toitMesh = g; // devient transparent quand on est dessous
+  } else if (piece === 'porte') {
+    boite(g, .12, 2.15, .2, 0xffffff, -.5, 1.07, 0);
+    boite(g, .12, 2.15, .2, 0xffffff, .5, 1.07, 0);
+    boite(g, 1.12, .14, .2, 0xffffff, 0, 2.12, 0);
+    const battant = new THREE.Group(); battant.position.set(-.44, 0, 0);
+    boite(battant, .88, 2.02, .09, 0x7a4a26, .44, 1.03, 0);
+    boite(battant, .62, .7, .11, 0x8a5a2b, .44, 1.45, 0);
+    boite(battant, .62, .6, .11, 0x8a5a2b, .44, .5, 0);
+    sphere(battant, .07, 0xf2c14e, .76, 1.02, .1);
+    g.add(battant); g.userData.porteMesh = battant;
+  } else if (piece === 'fenetre') {
+    boite(g, 1.04, .09, .16, 0xffffff, 0, .97, 0); boite(g, 1.04, .09, .16, 0xffffff, 0, .04, 0);
+    boite(g, .09, 1, .16, 0xffffff, -.48, .5, 0); boite(g, .09, 1, .16, 0xffffff, .48, .5, 0);
+    boite(g, .06, .9, .1, 0xffffff, 0, .5, 0); boite(g, .92, .06, .1, 0xffffff, 0, .5, 0);
+    const vitre = boite(g, .9, .88, .04, 0x9fdcff, 0, .5, 0);
+    vitre.material = new THREE.MeshStandardMaterial({ color: 0x9fdcff, transparent: true, opacity: .35, roughness: .12 });
+  } else if (piece === 'lit') {
+    boite(g, 1.9, .28, .95, 0x7a4a26, 0, .22, 0);
+    boite(g, 1.82, .22, .88, 0xffffff, 0, .46, 0);
+    boite(g, 1.15, .14, .9, 0x35a7e8, .32, .55, 0);
+    boite(g, .5, .16, .62, 0xfff6e8, -.62, .58, 0);
+    boite(g, .1, .85, .95, 0x7a4a26, -.92, .55, 0);
+  } else if (piece === 'table') {
+    boite(g, 1.5, .1, .9, 0x9a6535, 0, .72, 0);
+    for (const [x, z] of [[-.65, -.35], [.65, -.35], [-.65, .35], [.65, .35]])
+      boite(g, .09, .7, .09, 0x7a4a26, x, .35, z);
+  } else if (piece === 'chaise') {
+    boite(g, .56, .08, .54, 0x9a6535, 0, .46, 0);
+    boite(g, .56, .62, .08, 0x9a6535, 0, .82, -.25);
+    for (const [x, z] of [[-.23, -.22], [.23, -.22], [-.23, .22], [.23, .22]])
+      boite(g, .07, .46, .07, 0x7a4a26, x, .23, z);
+  } else if (piece === 'lampe') {
+    cylindre(g, .2, .26, .08, 0x37474f, 0, .04, 0);
+    cylindre(g, .045, .045, 1.25, 0x37474f, 0, .7, 0);
+    const abat = cone(g, .34, .42, 0xffd98a, 0, 1.42, 0);
+    abat.material = new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb84d, emissiveIntensity: .35, roughness: .6 });
+    const lumiere = new THREE.PointLight(0xffc978, 0, 7, 1.8);
+    lumiere.position.set(0, 1.3, 0); g.add(lumiere);
+    g.userData.lumiereInterieure = lumiere;
+  } else if (piece === 'tapis') {
+    boite(g, 1.8, .05, 1.3, 0xc94f6d, 0, .03, 0);
+    boite(g, 1.5, .06, 1, 0xf2c14e, 0, .035, 0);
+    boite(g, 1.1, .07, .62, 0x35a7e8, 0, .04, 0);
+  } else if (piece === 'bibliotheque') {
+    boite(g, 1.6, 1.9, .12, 0x7a4a26, 0, .95, -.22);
+    boite(g, .1, 1.9, .52, 0x7a4a26, -.75, .95, 0); boite(g, .1, 1.9, .52, 0x7a4a26, .75, .95, 0);
+    for (const y of [.08, .68, 1.28, 1.86]) boite(g, 1.6, .09, .52, 0x9a6535, 0, y, 0);
+    const couleursLivres = [0xd94f3d, 0x35a7e8, 0xffd23f, 0x2f9e4f, 0x9b5de5, 0xff5d8f];
+    for (const yBase of [.13, .73, 1.33])
+      for (let i = 0; i < 6; i++)
+        boite(g, .17, .46, .34, couleursLivres[(i + Math.round(yBase * 10)) % 6], -.58 + i * .23, yBase + .24, .02);
+  } else {
+    boite(g, .8, .8, .8, 0xd8cfb8, 0, .4, 0);
+  }
+  return g;
+}
+
 // v7 : éléments de base laissés par une démolition, au sol.
 const NOMS_ELEMENTS = { planche: 'planche', pierre: 'pierre', brique: 'brique', tuile: 'tuile',
-  bois: 'bois', feuilles: 'feuilles', terre: 'terre', graines: 'graines', metal: 'métal' };
+  bois: 'bois', feuilles: 'feuilles', terre: 'terre', graines: 'graines', metal: 'métal', verre: 'verre' };
 function formeElement(type) {
   const g = new THREE.Group();
   if (type === 'planche') { const m = boite(g, 1.15, .1, .34, 0xb57e45, 0, .16, 0); m.rotation.z = .16; boite(g, 1, .09, .3, 0x9a6535, .08, .3, .12); }
@@ -821,6 +996,7 @@ function formeElement(type) {
   else if (type === 'feuilles') { sphere(g, .42, 0x3da653, 0, .3, 0); sphere(g, .3, 0x2f8f46, .34, .24, .2); }
   else if (type === 'terre') { cylindre(g, .48, .62, .34, 0x6b4423, 0, .17, 0, 18); }
   else if (type === 'graines') { cylindre(g, .34, .4, .3, 0xd8b36a, 0, .16, 0, 14); sphere(g, .14, 0x7ac74f, 0, .48, 0); }
+  else if (type === 'verre') { const m = boite(g, .62, .42, .08, 0xbfeaff, 0, .3, 0); m.material = new THREE.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: .45, roughness: .12 }); m.rotation.z = .2; boite(g, .5, .34, .07, 0x9fdcff, .18, .18, .14); }
   else if (type === 'metal') { boite(g, .72, .12, .24, 0x8d9aa5, 0, .2, 0); cylindre(g, .12, .12, .12, 0x5f6b73, .28, .36, 0); }
   else boite(g, .5, .4, .5, 0xd8cfb8, 0, .22, 0);
   return g;
@@ -894,10 +1070,14 @@ function synchroniser(data) {
     ids.add(o.id);
     if (o.id === 'entree' || o.id === 'muse') continue; // décor permanent déjà en place
     if (!objets3D.has(o.id)) {
-      const g = formeObjet(o.nom);
-      g.position.set(o.x || 0, 0, o.z || 0);
-      g.add(etiquette(o.nom + ' · ' + o.par, 3.55));
+      const g = formeObjet(o.nom, o);
+      g.position.set(o.x || 0, o.y || 0, o.z || 0);
+      g.rotation.y = (o.rotation || 0) * Math.PI / 2;
+      // Pas d'étiquette sur chaque bloc : les murs resteraient lisibles.
+      if (!o.piece || o.piece === 'porte')
+        g.add(etiquette(o.nom + ' · ' + o.par, o.piece ? 2.7 : 3.55));
       g.userData.objet = o;
+      g.userData.baseY = o.y || 0;
       g.traverse(m => m.userData.objetId = o.id);
       scene.add(g);
       objets3D.set(o.id, g);
@@ -905,7 +1085,10 @@ function synchroniser(data) {
   }
   for (const o of data.objets) {
     const g = objets3D.get(o.id);
-    if (g) { g.position.x = o.x || 0; g.position.z = o.z || 0; g.userData.objet = o; }
+    if (g) { g.position.x = o.x || 0; g.position.z = o.z || 0;
+      if (!animations.some(a => a.groupe === g)) g.position.y = o.y || 0;
+      g.rotation.y = (o.rotation || 0) * Math.PI / 2;
+      g.userData.baseY = o.y || 0; g.userData.objet = o; }
   }
   for (const [id, g] of [...objets3D]) {
     if (!ids.has(id)) { scene.remove(g); objets3D.delete(id); }
@@ -1075,7 +1258,8 @@ addEventListener('keyup', e => { if (e.code === 'KeyF') relacherDemolition('clav
 const echafaudages = new Map(); // id objet -> {groupe, barre}
 function creerEchafaudage(d) {
   const g = new THREE.Group();
-  const f = formeCollision(d.nom);
+  const objetDemoli = (monde.objets || []).find(o => o.id === d.id);
+  const f = formeCollision(d.nom, objetDemoli);
   const rx = f ? (f.hx || f.r || .8) + .55 : 1.3;
   const rz = f ? (f.hz || f.r || .8) + .55 : 1.3;
   const h = f ? Math.min(4.2, (f.hauteur || 2) + 1.1) : 3;
@@ -1092,7 +1276,7 @@ function creerEchafaudage(d) {
   const barre = boite(g, 2.1, .16, .1, 0xd94f3d, -1.05, h + .55, .02);
   barre.geometry.translate(.5, 0, 0); barre.scale.x = .01;
   g.add(etiquette('🚧 ' + d.par + ' démolit…', h + 1.25, .85));
-  g.position.set(d.x, 0, d.z);
+  g.position.set(d.x, d.y || 0, d.z);
   scene.add(g);
   return { groupe: g, barre };
 }
@@ -1227,18 +1411,22 @@ function traiterEvenementMonde(ev, silencieux) {
   dernierSeq = ev.seq;
   if (ev.type === 'creation') {
     if (!objets3D.has(ev.id)) {
-      const o = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, protege: false };
+      const o = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, protege: false,
+        ...(ev.piece ? { piece: ev.piece, y: ev.y || 0, rotation: ev.rotation || 0 } : {}) };
       monde.objets.push(o);
-      const g = formeObjet(o.nom);
-      g.position.set(o.x || 0, 0, o.z || 0);
-      g.add(etiquette(o.nom + ' · ' + o.par, 3.55));
+      const g = formeObjet(o.nom, o);
+      g.position.set(o.x || 0, o.y || 0, o.z || 0);
+      g.rotation.y = (o.rotation || 0) * Math.PI / 2;
+      if (!o.piece || o.piece === 'porte')
+        g.add(etiquette(o.nom + ' · ' + o.par, o.piece ? 2.7 : 3.55));
       g.userData.objet = o;
+      g.userData.baseY = o.y || 0;
       g.traverse(m => m.userData.objetId = o.id);
       g.scale.setScalar(.01);
       scene.add(g); objets3D.set(o.id, g);
       animations.push({ groupe: g, debut: performance.now(), type: 'apparition' });
     }
-    if (!silencieux && ev.player !== pseudo) {
+    if (!silencieux && ev.player !== pseudo && !ev.piece) {
       toast('✨ ' + ev.player + ' a créé ' + articleNom(ev.nom));
       museReagit('creation', ev);
     }
@@ -1252,6 +1440,12 @@ function traiterEvenementMonde(ev, silencieux) {
       toast('💥 ' + ev.player + ' a détruit ' + articleNom(ev.nom || 'un objet'));
       museReagit('destruction', ev);
     }
+  }
+  if (ev.type === 'annulation-construction') {
+    const g = objets3D.get(ev.id);
+    monde.objets = monde.objets.filter(o => o.id !== ev.id);
+    if (g) { objets3D.delete(ev.id); scene.remove(g); }
+    rafraichir();
   }
   if (ev.type === 'cloture' || ev.type === 'cloture-invites' || ev.type === 'cloture-retrait') {
     rafraichir(); // état des clôtures relu proprement depuis le serveur
@@ -1556,7 +1750,22 @@ function detecterInteraction() {
   for (const o of monde.objets || []) {
     if (o.id === 'entree' || o.id === 'muse') continue;
     const n = o.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    if (/maison|cabane|chalet|hutte/.test(n)) {
+    if (o.piece === 'porte') {
+      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+      ajouter(d, { type: 'porte', id: o.id, objet: o, max: 3.2,
+        label: '🚪 E · ' + (ouverturesActuelles[o.id] ? 'Fermer' : 'Ouvrir') + ' la porte posée par ' + o.par });
+    }
+    if (o.piece === 'chaise') {
+      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+      ajouter(d, { type: 'banc', objet: o, x: o.x, z: o.z, max: 2.8,
+        label: '🪑 E · S’asseoir sur la chaise' });
+    }
+    if (o.piece === 'lit') {
+      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+      ajouter(d, { type: 'lit', objet: o, x: o.x, z: o.z, max: 3,
+        label: '🛌 E · S’allonger sur le lit' });
+    }
+    if (/maison|cabane|chalet|hutte/.test(n) && !o.piece) {
       const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - (o.z + 1.25));
       ajouter(d, { type: 'porte', id: o.id, objet: o, max: 3.4,
         label: '🚪 E · ' + (ouverturesActuelles[o.id] ? 'Fermer' : 'Ouvrir') + ' la porte de « ' + o.nom + ' »' });
@@ -1566,9 +1775,11 @@ function detecterInteraction() {
       ajouter(d, { type: 'banc', objet: o, x: o.x, z: o.z, max: 3,
         label: '🪑 E · S’asseoir sur « ' + o.nom + ' »' });
     }
-    const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
-    ajouter(d, { type: 'pousser', id: o.id, objet: o, max: 3.8,
-      label: '👐 E · Pousser « ' + o.nom + ' »' });
+    if (!o.piece) {
+      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+      ajouter(d, { type: 'pousser', id: o.id, objet: o, max: 3.8,
+        label: '👐 E · Pousser « ' + o.nom + ' »' });
+    }
   }
   for (const c of cloturesActuelles) {
     const d = Math.hypot(joueur.pos.x - c.x, joueur.pos.z - (c.z + c.hz));
@@ -1620,6 +1831,10 @@ async function executerInteraction() {
       majOuvertures(r.ouvertures);
       montrerAction(ouvert ? '🚪 Fermé' : '🚪 Ouvert');
       message(ouvert ? '🚪 Tu fermes doucement.' : '🚪 Tu ouvres. Entre, c’est ouvert !');
+    } else if (it.type === 'lit') {
+      joueur.pos.x = it.x; joueur.pos.z = it.z; joueur.solY = .62; joueur.vy = 0;
+      faireAction('allonge');
+      message('🛌 Allongé sur le lit. Bouger te relèvera.');
     } else if (it.type === 'banc') {
       joueur.pos.x = it.x; joueur.pos.z = it.z; joueur.solY = .68; joueur.vy = 0;
       faireAction('assis');
@@ -1874,6 +2089,192 @@ function demarrerTempsReel() {
 }
 
 
+// ================= v8 : bâtir de ses mains =================
+// Panneau 🧱 Bâtir (touche G), aperçu fantôme devant soi, pose avec V
+// ou le bouton Poser, rotation avec X, annulation de sa dernière pièce.
+// Viser un bloc empile au-dessus ; les meubles se posent plus près, pour
+// meubler un intérieur sans traverser le mur.
+const CATALOGUE_PIECES = [
+  ['bloc-bois', '🪵 Bloc de bois'], ['bloc-pierre', '🪨 Bloc de pierre'],
+  ['bloc-brique', '🧱 Bloc de brique'], ['bloc-verre', '🪟 Bloc de verre'],
+  ['toit', '🏠 Toit'], ['porte', '🚪 Porte'], ['fenetre', '🪟 Fenêtre'],
+  ['lit', '🛏️ Lit'], ['table', '🪑 Table'], ['chaise', '💺 Chaise'],
+  ['lampe', '💡 Lampe'], ['tapis', '🧶 Tapis'], ['bibliotheque', '📚 Bibliothèque'],
+];
+const MATERIAUX_PIECES = {
+  'bloc-bois': ['planche', 'bois'], 'bloc-pierre': ['pierre'],
+  'bloc-brique': ['brique'], 'bloc-verre': ['verre'], 'toit': ['tuile'],
+  'porte': ['planche', 'bois'], 'fenetre': ['verre', 'metal'],
+  'lit': ['planche', 'bois'], 'table': ['planche', 'bois'],
+  'chaise': ['planche', 'bois'], 'lampe': ['metal'], 'tapis': ['feuilles'],
+  'bibliotheque': ['planche', 'bois'],
+};
+const construction = { active: false, piece: 'bloc-bois', rotation: 0, fantome: null, cadre: null };
+function reconstruireFantome() {
+  if (construction.fantome) { scene.remove(construction.fantome); construction.fantome = null; }
+  if (!construction.active) return;
+  const g = formePiece(construction.piece);
+  g.traverse(m => {
+    if (m.isPointLight) { m.intensity = 0; m.visible = false; }
+    if (m.isMesh) {
+      m.material = m.material.clone();
+      m.material.transparent = true; m.material.opacity = .45;
+      m.material.depthWrite = false; m.castShadow = false;
+    }
+  });
+  const emp = emprisePieceClient(construction.piece, construction.rotation);
+  const cadre = new THREE.Mesh(new THREE.BoxGeometry(emp.hx * 2 + .06, emp.h + .06, emp.hz * 2 + .06),
+    new THREE.MeshBasicMaterial({ color: 0x2f9e4f, transparent: true, opacity: .18, depthWrite: false }));
+  cadre.position.y = emp.h / 2;
+  g.add(cadre); construction.cadre = cadre;
+  g.rotation.y = construction.rotation * Math.PI / 2;
+  scene.add(g); construction.fantome = g;
+}
+function cibleConstruction() {
+  const meuble = ['lit', 'table', 'chaise', 'lampe', 'tapis', 'bibliotheque'].includes(construction.piece);
+  const distance = meuble ? 1.7 : 2.3;
+  const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+  const x = Math.round((joueur.pos.x + devant.x * distance) * 2) / 2;
+  const z = Math.round((joueur.pos.z + devant.z * distance) * 2) / 2;
+  const emp = emprisePieceClient(construction.piece, construction.rotation);
+  // Hauteur de pose : dessus de la pièce la plus haute sous l'aperçu,
+  // sans dépasser ce qu'on peut atteindre depuis là où on se tient.
+  let y = 0;
+  for (const o of monde.objets || []) {
+    if (!o.piece) continue;
+    const eo = emprisePieceClient(o.piece, o.rotation);
+    if (!eo) continue;
+    if (Math.abs(x - o.x) < emp.hx + eo.hx - .01 && Math.abs(z - o.z) < emp.hz + eo.hz - .01) {
+      const dessus = (o.y || 0) + eo.h;
+      if (dessus <= joueur.solY + 2.6) y = Math.max(y, dessus);
+    }
+  }
+  // Fenêtre posée au sol sans mur dessous : à hauteur de fenêtre.
+  if (construction.piece === 'fenetre' && y === 0) y = 1;
+  // La pièce chevaucherait-elle un volume déjà bâti ?
+  let libre = true;
+  for (const o of monde.objets || []) {
+    if (!o.piece) continue;
+    const eo = emprisePieceClient(o.piece, o.rotation);
+    if (eo && Math.abs(x - o.x) < emp.hx + eo.hx - .01 &&
+        Math.abs(z - o.z) < emp.hz + eo.hz - .01 &&
+        y < (o.y || 0) + eo.h - .01 && (o.y || 0) < y + emp.h - .01) libre = false;
+  }
+  return { x, z, y: Math.round(y * 10) / 10, libre };
+}
+function majFantome() {
+  if (!construction.active || !construction.fantome) return;
+  const c = cibleConstruction();
+  construction.fantome.position.set(c.x, c.y, c.z);
+  construction.fantome.rotation.y = construction.rotation * Math.PI / 2;
+  if (construction.cadre) construction.cadre.material.color.set(c.libre ? 0x2f9e4f : 0xd94f3d);
+}
+function choisirPiece(piece) {
+  construction.piece = piece;
+  for (const b of $('grillePieces').children)
+    b.classList.toggle('selectionne', b.dataset.piece === piece);
+  reconstruireFantome(); majFantome();
+}
+for (const [piece, label] of CATALOGUE_PIECES) {
+  const b = document.createElement('button');
+  b.textContent = label; b.dataset.piece = piece;
+  if (piece === construction.piece) b.classList.add('selectionne');
+  b.addEventListener('click', () => choisirPiece(piece));
+  $('grillePieces').appendChild(b);
+}
+function basculerConstruction() {
+  construction.active = !construction.active;
+  $('panneauConstruction').style.display = construction.active ? 'block' : 'none';
+  if (construction.active) {
+    $('panneauActions').style.display = 'none';
+    message('🧱 Mode bâtir : l’aperçu fantôme montre où ira la pièce. V pour poser, X pour tourner, G pour fermer.', 5200);
+  }
+  reconstruireFantome(); majFantome();
+}
+$('batirBtn').addEventListener('click', basculerConstruction);
+function tournerPiece() {
+  construction.rotation = (construction.rotation + 1) % 4;
+  reconstruireFantome(); majFantome();
+  montrerAction('⟳ Pièce tournée');
+}
+$('tournerBtn').addEventListener('click', tournerPiece);
+async function poserPiece() {
+  if (!construction.active) { basculerConstruction(); return; }
+  const c = cibleConstruction();
+  if (!c.libre) { message('🧱 Il y a déjà une pièce à cet endroit : vise à côté ou au-dessus pour empiler.'); return; }
+  const compatibles = MATERIAUX_PIECES[construction.piece] || [];
+  const materiau = joueur.porte && compatibles.includes(joueur.porte.type) &&
+    inventaireJoueur()[joueur.porte.type] ? joueur.porte.type : null;
+  try {
+    const r = await api('POST', '/api/construction', { pseudo,
+      piece: construction.piece, x: c.x, z: c.z, y: c.y,
+      rotation: construction.rotation, px: joueur.pos.x, pz: joueur.pos.z,
+      ...(materiau ? { materiau } : {}) });
+    synchroniser(r.monde);
+    const nomPiece = (CATALOGUE_PIECES.find(([id]) => id === construction.piece) || [])[1] || construction.piece;
+    if (materiau) {
+      if (!inventaireJoueur()[materiau]) { joueur.porte = null; majPorteMesh(); }
+      message('🧱 ' + nomPiece + ' posée, en réutilisant ton élément : ' + (NOMS_ELEMENTS[materiau] || materiau) + '. Continue, bloc par bloc !');
+    } else {
+      message('🧱 ' + nomPiece + ' posée. Continue, bloc par bloc !');
+    }
+    joueur.action = 'pousse'; joueur.actionJusqua = Date.now() + 700;
+    majFantome();
+  } catch (e) { message('Pose refusée : ' + e.message, 6500); }
+  battementPresence();
+}
+$('poserBtn').addEventListener('click', poserPiece);
+async function annulerDernierePiece() {
+  try {
+    const r = await api('POST', '/api/construction/annuler', { pseudo });
+    synchroniser(r.monde);
+    message('↩️ « ' + r.annule + ' » annulée : ta dernière pièce est retirée, et l’élément consommé t’est rendu s’il y en avait un.');
+    majFantome();
+  } catch (e) { message('Annulation : ' + e.message, 6000); }
+}
+$('annulerPieceBtn').addEventListener('click', annulerDernierePiece);
+addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT' || $('hud').style.display !== 'block') return;
+  if (e.code === 'KeyG' && !e.repeat) basculerConstruction();
+  if (e.code === 'KeyV' && !e.repeat) poserPiece();
+  if (e.code === 'KeyX' && !e.repeat && construction.active) tournerPiece();
+});
+
+// Intérieurs : quand on est dedans, le toit devient transparent pour
+// soi seulement (les autres voient la maison entière), et la lumière
+// intérieure des maisons et des lampes s'allume doucement la nuit.
+let dernierMajInterieur = 0;
+function majInterieur(t) {
+  if (t - dernierMajInterieur < .4) return;
+  dernierMajInterieur = t;
+  const nuit = Math.max(0, 1 - (meteoActuelle.luminosite ?? .8) * 1.6);
+  for (const [id, g] of objets3D) {
+    const o = g.userData.objet;
+    if (!o) continue;
+    if (g.userData.lumiereInterieure)
+      g.userData.lumiereInterieure.intensity = nuit * (o.piece === 'lampe' ? 6 : 8);
+    const n = String(o.nom || '').toLowerCase();
+    if (!o.piece && /maison|cabane|chalet|hutte/.test(n) && g.userData.toitMesh) {
+      const dedans = Math.abs(joueur.pos.x - o.x) < 1.45 && Math.abs(joueur.pos.z - o.z) < 1.3;
+      const m = g.userData.toitMesh.material;
+      m.transparent = true; m.opacity = dedans ? .16 : 1; m.depthWrite = !dedans;
+    }
+    if (o.piece === 'toit' || (o.piece && o.piece.startsWith('bloc-') && (o.y || 0) >= 1.8)) {
+      const emp = emprisePieceClient(o.piece, o.rotation);
+      const dessous = emp && Math.abs(joueur.pos.x - o.x) < emp.hx + .3 &&
+        Math.abs(joueur.pos.z - o.z) < emp.hz + .3 && joueur.solY + 1.7 < (o.y || 0) + .2;
+      g.traverse(m => {
+        if (m.isMesh && m.material && m.material.opacity !== undefined) {
+          if (m.userData.opaciteBase === undefined) m.userData.opaciteBase = m.material.opacity;
+          m.material.transparent = true;
+          m.material.opacity = dessous ? Math.min(m.userData.opaciteBase, .18) : m.userData.opaciteBase;
+          m.material.depthWrite = !dessous && m.userData.opaciteBase >= 1;
+        }
+      });
+    }
+  }
+}
+
 // --- Manette Xbox (Gamepad API) ---
 // Mapping standard : axes 0/1 stick gauche, 2/3 stick droit ;
 // boutons 0=A 1=B 2=X 3=Y 4=LB 5=RB 8=Affichage 9=Menu 10=clic stick gauche
@@ -1977,10 +2378,22 @@ function lireManette(dt) {
   manetteAxes.y = zoneMorte(gp.axes[1] || 0);
   manetteAxes.rx = zoneMorte(gp.axes[2] || 0);
   manetteAxes.ry = zoneMorte(gp.axes[3] || 0);
-  if (boutons[14]) manetteAxes.x -= 1;
-  if (boutons[15]) manetteAxes.x += 1;
-  if (boutons[12]) manetteAxes.y -= 1;
-  if (boutons[13]) manetteAxes.y += 1;
+  if (construction.active) {
+    // En mode bâtir, la croix tourne la pièce et change de pièce ;
+    // le stick gauche continue de déplacer.
+    if (appuye(14) || appuye(15)) tournerPiece();
+    if (appuye(12) || appuye(13)) {
+      const ids = CATALOGUE_PIECES.map(([id]) => id);
+      const i = ids.indexOf(construction.piece);
+      choisirPiece(ids[(i + (appuye(13) ? 1 : ids.length - 1)) % ids.length]);
+    }
+  } else {
+    if (boutons[14]) manetteAxes.x -= 1;
+    if (boutons[15]) manetteAxes.x += 1;
+    if (boutons[12]) manetteAxes.y -= 1;
+    if (boutons[13]) manetteAxes.y += 1;
+  }
+  if (appuye(6)) poserPiece(); // LT : poser la pièce (ouvre le mode bâtir si besoin)
   // Stick droit : regard, vitesse douce et régulière.
   joueur.yaw -= manetteAxes.rx * 2.6 * dt;
   joueur.pitch = Math.max(-1.25, Math.min(1.25, joueur.pitch - manetteAxes.ry * 1.9 * dt));
@@ -2174,12 +2587,12 @@ function animer() {
     if (an.type === 'apparition') {
       const e = 1 - Math.pow(1 - avancement, 3);
       an.groupe.scale.setScalar(Math.max(.01, e * (1 + Math.sin(avancement * Math.PI) * .12)));
-      an.groupe.position.y = (1 - e) * 1.6;
-      if (avancement >= 1) { an.groupe.scale.setScalar(1); an.groupe.position.y = 0; animations.splice(i, 1); }
+      an.groupe.position.y = (an.groupe.userData.baseY || 0) + (1 - e) * 1.6;
+      if (avancement >= 1) { an.groupe.scale.setScalar(1); an.groupe.position.y = an.groupe.userData.baseY || 0; animations.splice(i, 1); }
     } else {
       an.groupe.scale.setScalar(Math.max(.01, 1 - avancement));
       an.groupe.rotation.y += dt * 7;
-      an.groupe.position.y = avancement * 1.4;
+      an.groupe.position.y = (an.groupe.userData.baseY || 0) + avancement * 1.4;
       if (avancement >= 1) { scene.remove(an.groupe); animations.splice(i, 1); }
     }
   }
@@ -2218,7 +2631,7 @@ function animer() {
     pluie.position.set(joueur.pos.x, 0, joueur.pos.z);
   }
 
-  if ($('hud').style.display === 'block') { majCible(); majInteraction(); }
+  if ($('hud').style.display === 'block') { majCible(); majInteraction(); majFantome(); majInterieur(t); }
   renderer.render(scene, camera);
 }
 animer();
