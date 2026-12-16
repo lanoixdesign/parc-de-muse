@@ -1,0 +1,5 @@
+# Journal du monde et donnees de production : jamais dans le depot
+data/
+*.jsonl
+node_modules/
+.env

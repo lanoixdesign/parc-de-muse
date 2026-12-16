@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Le parc de Muse</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#87ceeb;color:#17301f}
+  #scene{position:fixed;inset:0}
+  canvas{display:block}
+  .panel{background:rgba(255,255,255,.92);border-radius:16px;box-shadow:0 8px 30px rgba(20,60,35,.25);backdrop-filter:blur(6px)}
+  #entree{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(180deg,rgba(96,180,230,.25),rgba(35,110,60,.35));z-index:30}
+  #entree .carte{max-width:430px;width:100%;padding:28px;text-align:center}
+  #entree h1{margin:.1em 0;font-size:2rem}
+  #entree p{line-height:1.45;color:#33513d}
+  input{font:inherit}
+  #pseudo{width:100%;padding:13px 15px;border:2px solid #9fc7a8;border-radius:12px;margin:10px 0;text-align:center;font-size:1.05rem}
+  button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:#f27d26;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #c65f12}
+  button:active{transform:translateY(2px);box-shadow:none}
+  button:disabled{opacity:.45;cursor:default}
+  #entrer{width:100%;font-size:1.05rem}
+  .petit{font-size:.85rem;color:#5b7463}
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:20;display:none}
+  #viseur{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+  #cible{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:rgba(20,45,28,.72);color:#fff;font-size:.9rem;display:none;white-space:nowrap}
+  #barre{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:10px;pointer-events:auto;max-width:calc(100vw - 16px)}
+  #nom{border:2px solid #9fc7a8;border-radius:12px;padding:11px 13px;min-width:0;width:min(300px,44vw)}
+  #detruire{background:#d94f3d;box-shadow:0 3px 0 #a93425}
+  #joueursBtn{background:#2e7d4f;box-shadow:0 3px 0 #1e5a38}
+  #joueurs{position:absolute;top:12px;right:12px;width:min(280px,calc(100vw - 24px));max-height:55vh;overflow:auto;padding:14px 16px;pointer-events:auto;display:none}
+  #joueurs h2{margin:.1em 0 .5em;font-size:1.05rem}
+  #joueurs p{margin:.45em 0;line-height:1.35}
+  .attribut{display:inline-block;background:#ffe3c7;color:#8a4a08;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;font-size:.78rem;font-weight:700}
+  #message{position:absolute;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100vw - 24px);padding:11px 16px;border-radius:12px;background:rgba(20,45,28,.88);color:#fff;display:none;text-align:center;pointer-events:none}
+  #aide{position:absolute;left:12px;top:12px;padding:9px 12px;font-size:.82rem;line-height:1.45;max-width:250px}
+  #joystick{position:absolute;left:22px;bottom:96px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);pointer-events:auto;touch-action:none;display:none}
+  #stick{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  #chat{position:absolute;left:12px;bottom:92px;width:min(330px,calc(100vw - 24px));padding:10px 12px;pointer-events:auto;display:none}
+  #chatMessages{max-height:26vh;overflow:auto;font-size:.9rem;line-height:1.4;margin-bottom:8px}
+  #chatMessages p{margin:.25em 0;word-wrap:break-word}
+  #chatLigne{display:flex;gap:7px}
+  #chatTexte{flex:1;min-width:0;border:2px solid #9fc7a8;border-radius:10px;padding:9px 11px}
+  #chatEnvoyer{padding:9px 13px}
+  #chatBtn{background:#35a7e8;box-shadow:0 3px 0 #247aa8}
+  #assisBtn,#ballonBtn{background:#7b3fd4;box-shadow:0 3px 0 #552a96}
+  #meteo{position:absolute;right:12px;top:12px;padding:8px 13px;font-size:.88rem;font-weight:700;pointer-events:none}
+  #bulleMuse{position:absolute;max-width:260px;padding:9px 13px;border-radius:16px;background:rgba(255,255,255,.95);color:#17301f;font-size:.92rem;line-height:1.35;box-shadow:0 6px 22px rgba(20,60,35,.25);display:none;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
+  #evenements{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
+  .evenement{padding:7px 14px;border-radius:999px;background:rgba(20,45,28,.82);color:#fff;font-size:.9rem;animation:apparait .35s ease}
+  @keyframes apparait{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
+  #manette{position:absolute;left:12px;bottom:14px;padding:8px 13px;font-size:.88rem;font-weight:700;display:none;pointer-events:none}
+  #aideManette{position:absolute;left:12px;bottom:58px;padding:11px 14px;font-size:.85rem;line-height:1.55;display:none;pointer-events:none;max-width:min(320px,calc(100vw - 24px))}
+  @media (pointer:coarse){#joystick{display:block}#aide{display:none}#barre{bottom:10px}#manette{bottom:228px}#aideManette{bottom:272px}}
+  @media (max-width:560px){#barre{flex-wrap:wrap;justify-content:center}#nom{width:58vw}button{padding:10px 13px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+
+<div id="entree">
+  <div class="carte panel">
+    <div style="font-size:3rem">🌳</div>
+    <h1>Le parc de Muse</h1>
+    <p>Un monde public qui ne se remet jamais à zéro.<br>
+    Ce qui est créé ici reste créé, ce qui est détruit reste détruit.</p>
+    <label for="pseudo"><strong>Ton pseudo</strong></label>
+    <input id="pseudo" maxlength="24" autocomplete="nickname" placeholder="Par exemple : mimi">
+    <button id="entrer">Entrer dans le parc</button>
+    <p class="petit">Ordinateur : ZQSD ou flèches + glisser la souris pour regarder.<br>
+    Téléphone : joystick à gauche, glisser à droite pour regarder.<br>
+    🎮 Manette Xbox : branche-la et appuie sur un bouton, elle sera reconnue toute seule.</p>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>Vise un objet pour le détruire.<br>C : s’asseoir · B : ballon · Entrée : chat<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
+  <div id="manette" class="panel">🎮 Manette connectée</div>
+  <div id="aideManette" class="panel"><strong>🎮 Commandes manette Xbox</strong><br>
+  Stick gauche : se déplacer · Stick droit : regarder<br>
+  <strong>A</strong> : sauter · <strong>X</strong> : créer / interagir<br>
+  <strong>Y</strong> : chat · <strong>B</strong> : détruire l’objet visé, sinon ballon<br>
+  <strong>LB</strong> : s’asseoir / se lever · <strong>RB</strong> ou clic stick gauche : courir<br>
+  Croix directionnelle : se déplacer · <strong>Menu</strong> : joueurs<br>
+  <strong>Affichage</strong> : afficher / masquer cette aide</div>
+  <div id="message"></div>
+  <div id="viseur"></div>
+  <div id="cible"></div>
+  <div id="joueurs" class="panel"></div>
+  <div id="meteo" class="panel">🌤️ Pessac</div>
+  <div id="evenements"></div>
+  <div id="bulleMuse"></div>
+  <div id="chat" class="panel">
+    <div id="chatMessages"><p class="petit">Discussion du parc — soyez gentils 🌳</p></div>
+    <div id="chatLigne">
+      <input id="chatTexte" maxlength="180" placeholder="Dire quelque chose…">
+      <button id="chatEnvoyer">Envoyer</button>
+    </div>
+  </div>
+  <div id="joystick"><div id="stick"></div></div>
+  <div id="barre" class="panel">
+    <input id="nom" maxlength="60" placeholder="Ce serait bien d'avoir…">
+    <button id="creer">Créer</button>
+    <button id="detruire" disabled>Détruire</button>
+    <button id="chatBtn">💬 Chat</button>
+    <button id="assisBtn">S’asseoir</button>
+    <button id="ballonBtn">⚽ Ballon</button>
+    <button id="joueursBtn">Joueurs</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const $ = id => document.getElementById(id);
+let pseudo = localStorage.getItem('parc-pseudo') || '';
+$('pseudo').value = pseudo;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fd3f4);
+scene.fog = new THREE.Fog(0x8fd3f4, 55, 130);
+const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 220);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('scene').appendChild(renderer.domElement);
+
+const lumiereAmbiante = new THREE.HemisphereLight(0xd8f3ff, 0x4d8a4f, 1.5);
+scene.add(lumiereAmbiante);
+const soleil = new THREE.DirectionalLight(0xfff2cf, 2.4);
+soleil.position.set(28, 42, 18);
+soleil.castShadow = true;
+soleil.shadow.mapSize.set(2048, 2048);
+soleil.shadow.camera.left = -55; soleil.shadow.camera.right = 55;
+soleil.shadow.camera.top = 55; soleil.shadow.camera.bottom = -55;
+scene.add(soleil);
+
+const mat = (c, r = .85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+function boite(g, w, h, d, c, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c));
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
+function cylindre(g, rt, rb, h, c, x = 0, y = 0, z = 0, seg = 18) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c));
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+}
+function sphere(g, r, c, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), mat(c));
+  m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
+}
+function cone(g, r, h, c, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 22), mat(c));
+  m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
+}
+function etiquette(texte, y = 3.2) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 112;
+  const x = c.getContext('2d');
+  x.fillStyle = 'rgba(255,255,255,.92)';
+  x.beginPath(); x.roundRect(8, 14, 496, 82, 38); x.fill();
+  x.fillStyle = '#17301f'; x.font = 'bold 40px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const t = texte.length > 24 ? texte.slice(0, 23) + '…' : texte;
+  x.fillText(t, 256, 57);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  s.scale.set(3.4, .74, 1); s.position.y = y;
+  return s;
+}
+
+// --- Décor permanent du parc ---
+const sol = new THREE.Mesh(new THREE.CircleGeometry(52, 64), mat(0x58a84f, 1));
+sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+const chemin = new THREE.Mesh(new THREE.PlaneGeometry(4, 58), mat(0xe6d3a3, 1));
+chemin.rotation.x = -Math.PI / 2; chemin.position.set(0, .015, 8); chemin.receiveShadow = true; scene.add(chemin);
+const place = new THREE.Mesh(new THREE.CircleGeometry(6, 40), mat(0xead9ae, 1));
+place.rotation.x = -Math.PI / 2; place.position.y = .02; place.receiveShadow = true; scene.add(place);
+
+function arbreDecor(x, z, s = 1) {
+  const g = new THREE.Group();
+  cylindre(g, .22 * s, .32 * s, 2.2 * s, 0x7a4a26, 0, 1.1 * s, 0);
+  sphere(g, 1.45 * s, 0x2f8f46, 0, 3.1 * s, 0);
+  sphere(g, 1.05 * s, 0x3da653, .85 * s, 2.55 * s, .25 * s);
+  sphere(g, .95 * s, 0x27803d, -.8 * s, 2.65 * s, -.2 * s);
+  g.position.set(x, 0, z); scene.add(g);
+}
+[[-14,-8,1.2],[14,-10,1.1],[-20,8,1.3],[20,10,1.2],[-10,22,1],[12,24,1.25],[-28,-20,1.4],[28,-22,1.3],[-30,24,1.2],[30,26,1.35],[0,-28,1.2],[-36,0,1.3],[36,2,1.25]]
+  .forEach(a => arbreDecor(a[0], a[1], a[2]));
+for (let i = 0; i < 90; i++) {
+  const a = i * 2.399, r = 8 + (i * 37 % 40);
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  if (Math.abs(x) < 3 && z > -20) continue;
+  const f = new THREE.Group();
+  cylindre(f, .025, .025, .35, 0x2f7d3c, 0, .17, 0, 6);
+  sphere(f, .13, [0xff5d8f,0xffd23f,0xffffff,0x9b5de5][i % 4], 0, .42, 0);
+  f.position.set(x, 0, z); scene.add(f);
+}
+for (let i = 0; i < 9; i++) {
+  const n = new THREE.Group();
+  sphere(n, 2.2, 0xffffff, 0, 0, 0); sphere(n, 1.6, 0xffffff, 2, -.25, .3); sphere(n, 1.4, 0xffffff, -1.9, -.3, -.2);
+  n.position.set(-55 + i * 14, 25 + (i % 3) * 3, -48 + (i % 4) * 18);
+  n.traverse(o => { o.castShadow = false; });
+  scene.add(n);
+}
+// Arche d'entrée (objet protégé "entree", en 0,0)
+const arche = new THREE.Group();
+cylindre(arche, .28, .34, 4.6, 0x8a5a2b, -2.4, 2.3, 0);
+cylindre(arche, .28, .34, 4.6, 0x8a5a2b, 2.4, 2.3, 0);
+boite(arche, 5.8, .55, .55, 0xf27d26, 0, 4.75, 0);
+arche.add(etiquette('Entrée du parc', 5.7));
+scene.add(arche);
+
+// --- Muse (objet protégé "muse", en 2,2) : cheveux violets, pull orange ---
+const muse = new THREE.Group();
+cylindre(muse, .34, .46, 1.05, 0x315a9e, 0, .52, 0);                 // jambes / pantalon
+cylindre(muse, .48, .38, .95, 0xf27d26, 0, 1.5, 0);                  // pull orange
+sphere(muse, .42, 0xffd9bd, 0, 2.38, 0);                             // visage
+const cheveux = sphere(muse, .47, 0x7b3fd4, 0, 2.52, -.07);          // cheveux violets
+cheveux.scale.set(1, 1.08, 1);
+boite(muse, .72, 1.05, .22, 0x7b3fd4, 0, 1.95, -.4);                  // longue chevelure
+sphere(muse, .07, 0x222222, -.15, 2.42, .39);
+sphere(muse, .07, 0x222222, .15, 2.42, .39);
+const brasG = cylindre(muse, .13, .11, .95, 0xf27d26, -.62, 1.55, 0);
+brasG.rotation.z = .45;
+const brasD = new THREE.Group(); brasD.position.set(.55, 1.92, 0);
+const brasDMesh = cylindre(brasD, .13, .11, .95, 0xf27d26, .18, .38, 0);
+brasDMesh.rotation.z = -.35;
+sphere(brasD, .15, 0xffd9bd, .34, .86, 0);
+muse.add(brasD);
+muse.add(etiquette('Muse', 3.35));
+muse.position.set(2, 0, 2);
+scene.add(muse);
+
+// --- Formes des objets créés, selon leur nom ---
+function formeObjet(nom) {
+  const n = nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const g = new THREE.Group();
+  if (/glace|marchand|glacier/.test(n)) {
+    boite(g, 2.2, 1.15, 1.2, 0xffffff, 0, .75, 0);
+    boite(g, 2.5, .18, 1.5, 0xff5d8f, 0, 2.05, 0);
+    cylindre(g, .06, .06, 1.1, 0x8a5a2b, -.95, 1.55, .55); cylindre(g, .06, .06, 1.1, 0x8a5a2b, .95, 1.55, .55);
+    cone(g, .34, .8, 0xe0a458, 0, 1.45, .75).rotation.x = Math.PI;
+    sphere(g, .36, 0xff8fb3, 0, 1.98, .75);
+  } else if (/fontaine|eau|jet/.test(n)) {
+    cylindre(g, 1.7, 1.85, .55, 0xb9c8cc, 0, .28, 0, 28);
+    cylindre(g, 1.45, 1.45, .16, 0x35a7e8, 0, .56, 0, 28);
+    cylindre(g, .18, .3, 1.5, 0x9fb4ba, 0, 1.15, 0);
+    sphere(g, .42, 0x6fd3ff, 0, 2.05, 0);
+  } else if (/arbre|chene|pommier|cerisier/.test(n)) {
+    cylindre(g, .24, .36, 2.4, 0x7a4a26, 0, 1.2, 0);
+    sphere(g, 1.6, 0x2f9e4f, 0, 3.35, 0); sphere(g, 1.1, 0x43b45e, .95, 2.8, .3);
+    for (let i = 0; i < 7; i++) sphere(g, .15, 0xe83a30, Math.cos(i * 2.4) * 1.25, 2.9 + (i % 3) * .45, Math.sin(i * 2.4) * 1.25);
+  } else if (/banc/.test(n)) {
+    boite(g, 2.3, .16, .65, 0x9a6535, 0, .62, 0);
+    boite(g, 2.3, .55, .14, 0x9a6535, 0, 1.08, -.34);
+    boite(g, .16, .62, .55, 0x4a4a4a, -.95, .31, 0); boite(g, .16, .62, .55, 0x4a4a4a, .95, .31, 0);
+  } else if (/fleur|jardin|rose|tulipe/.test(n)) {
+    cylindre(g, 1.25, 1.4, .35, 0x6b4423, 0, .18, 0, 24);
+    for (let i = 0; i < 9; i++) {
+      const x = Math.cos(i * 2.4) * .75, z = Math.sin(i * 2.4) * .75;
+      cylindre(g, .035, .035, .7, 0x2f7d3c, x, .65, z, 6);
+      sphere(g, .2, [0xff5d8f,0xffd23f,0x9b5de5,0xff7b54][i % 4], x, 1.08, z);
+    }
+  } else if (/maison|cabane|chalet|hutte/.test(n)) {
+    boite(g, 2.6, 1.9, 2.3, 0xfff1d6, 0, .95, 0);
+    cone(g, 2.15, 1.25, 0xc94f38, 0, 2.55, 0).rotation.y = Math.PI / 4;
+    boite(g, .62, 1.15, .1, 0x7a4a26, 0, .58, 1.18);
+    boite(g, .55, .55, .1, 0x9fdcff, -.78, 1.25, 1.18); boite(g, .55, .55, .1, 0x9fdcff, .78, 1.25, 1.18);
+  } else if (/lampe|reverbere|lumiere/.test(n)) {
+    cylindre(g, .09, .13, 3.1, 0x37474f, 0, 1.55, 0);
+    sphere(g, .34, 0xffe9a3, 0, 3.35, 0);
+    cone(g, .55, .45, 0x37474f, 0, 3.78, 0);
+  } else if (/statue|sculpture/.test(n)) {
+    boite(g, 1.1, .9, 1.1, 0xb9c8cc, 0, .45, 0);
+    cylindre(g, .34, .5, 1.5, 0xd7dee2, 0, 1.65, 0);
+    sphere(g, .42, 0xd7dee2, 0, 2.72, 0);
+  } else if (/ballon|foot|ball/.test(n)) {
+    sphere(g, .72, 0xffffff, 0, .72, 0);
+    sphere(g, .24, 0x222222, .45, 1.05, .45); sphere(g, .24, 0x222222, -.55, .55, .4);
+  } else if (/lac|etang|mare|piscine/.test(n)) {
+    const eau = cylindre(g, 2.3, 2.3, .14, 0x2fa8e0, 0, .08, 0, 36);
+    eau.material.roughness = .25;
+    cylindre(g, 2.55, 2.65, .2, 0xe6d3a3, 0, .03, 0, 36);
+  } else if (/manege|carrousel/.test(n)) {
+    cylindre(g, 2, 2.15, .3, 0xd94f3d, 0, .15, 0, 28);
+    cylindre(g, .22, .22, 2.8, 0xf2c14e, 0, 1.6, 0);
+    cone(g, 2.45, 1.15, 0xff5d8f, 0, 3.45, 0);
+    for (let i = 0; i < 6; i++) {
+      const x = Math.cos(i * Math.PI / 3) * 1.55, z = Math.sin(i * Math.PI / 3) * 1.55;
+      cylindre(g, .05, .05, 2.3, 0xcccccc, x, 1.45, z, 8);
+      boite(g, .55, .45, .3, [0x35a7e8,0xffd23f,0x7b3fd4][i % 3], x, .95, z);
+    }
+  } else if (/livre|bibliotheque|lecture/.test(n)) {
+    boite(g, 1.7, 2.1, .55, 0x7a4a26, 0, 1.05, 0);
+    [0xd94f3d,0x35a7e8,0xffd23f,0x2f9e4f,0x9b5de5].forEach((c, i) =>
+      boite(g, .24, .8, .42, c, -.58 + i * .29, 1.45, .18));
+    boite(g, 1.45, .12, .45, 0x9a6535, 0, .95, .15);
+  } else if (/cafe|restaurant|boulangerie|table/.test(n)) {
+    cylindre(g, .95, .95, .12, 0xffffff, 0, 1, 0, 24);
+    cylindre(g, .09, .13, 1, 0x8a5a2b, 0, .5, 0);
+    cone(g, 1.65, .65, 0xf27d26, 0, 2.65, 0);
+    cylindre(g, .05, .05, 1.7, 0x8a5a2b, 0, 1.85, 0);
+  } else if (/pont/.test(n)) {
+    boite(g, 4.6, .28, 1.7, 0x9a6535, 0, .75, 0);
+    boite(g, 4.6, .16, .16, 0x7a4a26, 0, 1.45, -.78); boite(g, 4.6, .16, .16, 0x7a4a26, 0, 1.45, .78);
+    [-1.9, -.65, .65, 1.9].forEach(x => { cylindre(g, .08, .08, .8, 0x7a4a26, x, 1.1, -.78); cylindre(g, .08, .08, .8, 0x7a4a26, x, 1.1, .78); });
+  } else {
+    const couleurs = [0xf27d26,0x35a7e8,0xff5d8f,0x2f9e4f,0x9b5de5,0xffd23f];
+    let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const c = couleurs[h % couleurs.length];
+    cylindre(g, .85, 1.05, .45, 0xe6d3a3, 0, .22, 0, 24);
+    boite(g, 1.15, 1.35, 1.15, c, 0, 1.12, 0);
+    cone(g, .95, .9, 0xffffff, 0, 2.25, 0);
+    sphere(g, .24, 0xffd23f, 0, 2.88, 0);
+  }
+  return g;
+}
+
+// --- Joueur ---
+const joueur = { pos: new THREE.Vector3(0, 1.7, 13), yaw: Math.PI, pitch: 0, vy: 0, auSol: true };
+const touches = {};
+let joy = { x: 0, y: 0 };
+addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT') return;
+  touches[e.code] = true;
+  if (e.code === 'Space') e.preventDefault();
+});
+addEventListener('keyup', e => touches[e.code] = false);
+
+let glisser = null;
+renderer.domElement.addEventListener('pointerdown', e => {
+  glisser = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (!glisser || e.pointerId !== glisser.id) return;
+  joueur.yaw -= (e.clientX - glisser.x) * .0045;
+  joueur.pitch = Math.max(-1.25, Math.min(1.25, joueur.pitch - (e.clientY - glisser.y) * .0045));
+  glisser.x = e.clientX; glisser.y = e.clientY;
+});
+addEventListener('pointerup', e => { if (glisser && e.pointerId === glisser.id) glisser = null; });
+
+const joyEl = $('joystick'), stick = $('stick');
+let joyId = null;
+joyEl.addEventListener('pointerdown', e => { joyId = e.pointerId; joyEl.setPointerCapture(e.pointerId); bougerJoy(e); });
+joyEl.addEventListener('pointermove', e => { if (e.pointerId === joyId) bougerJoy(e); });
+const finJoy = () => { joyId = null; joy = { x: 0, y: 0 }; stick.style.transform = ''; };
+joyEl.addEventListener('pointerup', finJoy); joyEl.addEventListener('pointercancel', finJoy);
+function bougerJoy(e) {
+  const r = joyEl.getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy), max = r.width / 2 - 8;
+  if (d > max) { dx *= max / d; dy *= max / d; }
+  joy = { x: dx / max, y: dy / max };
+  stick.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+}
+
+// --- API du monde ---
+async function api(methode, url, corps) {
+  const r = await fetch(url, {
+    method: methode,
+    headers: { 'content-type': 'application/json' },
+    body: corps ? JSON.stringify(corps) : undefined
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.erreur || ('Erreur ' + r.status));
+  return data;
+}
+let messageTimer = null;
+function message(texte, ms = 4200) {
+  const el = $('message'); el.textContent = texte; el.style.display = 'block';
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => el.style.display = 'none', ms);
+}
+
+const objets3D = new Map(); // id -> groupe 3D
+let monde = { objets: [], joueurs: [], seq: 0 };
+function synchroniser(data) {
+  monde = data;
+  dernierSeq = Math.max(dernierSeq, data.seq || 0);
+  const ids = new Set();
+  for (const o of data.objets) {
+    ids.add(o.id);
+    if (o.id === 'entree' || o.id === 'muse') continue; // décor permanent déjà en place
+    if (!objets3D.has(o.id)) {
+      const g = formeObjet(o.nom);
+      g.position.set(o.x || 0, 0, o.z || 0);
+      g.add(etiquette(o.nom + ' · ' + o.par, 3.55));
+      g.userData.objet = o;
+      g.traverse(m => m.userData.objetId = o.id);
+      scene.add(g);
+      objets3D.set(o.id, g);
+    }
+  }
+  for (const [id, g] of [...objets3D]) {
+    if (!ids.has(id)) { scene.remove(g); objets3D.delete(id); }
+  }
+  afficherJoueurs();
+}
+function afficherJoueurs() {
+  $('joueurs').innerHTML = '<h2>🌳 Joueurs du parc</h2>' + (monde.joueurs.length
+    ? monde.joueurs.map(p =>
+        '<p><strong>' + p.pseudo + '</strong> — ' + p.creations + ' création(s), ' +
+        p.destructions + ' destruction(s), ' + p.visites + ' visite(s)<br>' +
+        (p.attributs || []).map(a => '<span class="attribut">' + a + '</span>').join('') + '</p>').join('')
+    : '<p>Personne pour le moment.</p>');
+}
+async function rafraichir() {
+  try { synchroniser(await api('GET', '/api/monde')); } catch (e) { /* on réessaiera au prochain passage */ }
+}
+
+$('entrer').addEventListener('click', async () => {
+  pseudo = $('pseudo').value.trim();
+  if (!pseudo) { $('pseudo').focus(); return; }
+  $('entrer').disabled = true;
+  try {
+    const data = await api('POST', '/api/visite', { pseudo });
+    localStorage.setItem('parc-pseudo', pseudo);
+    synchroniser(data);
+    $('entree').style.display = 'none';
+    $('hud').style.display = 'block';
+    message('Bienvenue dans le parc, ' + pseudo + ' ! Muse t’attend près de l’entrée.');
+    demarrerTempsReel();
+    museDit('Bienvenue, ' + pseudo + ' ! 🌳');
+  } catch (e) {
+    alert('Impossible d’entrer dans le parc : ' + e.message);
+    $('entrer').disabled = false;
+  }
+});
+$('pseudo').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrer').click(); });
+
+async function creerObjet() {
+  const nom = $('nom').value.trim();
+  if (!nom) { $('nom').focus(); return; }
+  const devant = new THREE.Vector3(-Math.sin(joueur.yaw), 0, -Math.cos(joueur.yaw));
+  const x = Math.round((joueur.pos.x + devant.x * 4.5) * 10) / 10;
+  const z = Math.round((joueur.pos.z + devant.z * 4.5) * 10) / 10;
+  $('creer').disabled = true;
+  try {
+    const r = await api('POST', '/api/creation', { pseudo, nom, x, z });
+    synchroniser(r.monde || await api('GET', '/api/monde')); museReagit('creation', {});
+    $('nom').value = '';
+    message('✨ « ' + nom + ' » est créé, et il restera dans le parc pour toujours.');
+  } catch (e) { message('Création refusée : ' + e.message); }
+  $('creer').disabled = false;
+}
+$('creer').addEventListener('click', creerObjet);
+$('nom').addEventListener('keydown', e => { if (e.key === 'Enter') $('creer').click(); });
+
+// --- Visée et destruction ---
+const raycaster = new THREE.Raycaster();
+raycaster.far = 11;
+let cibleActuelle = null;
+function majCible() {
+  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const touches3D = raycaster.intersectObjects([...objets3D.values()], true);
+  const id = touches3D.length ? touches3D[0].object.userData.objetId : null;
+  cibleActuelle = id ? monde.objets.find(o => o.id === id) : null;
+  const el = $('cible');
+  if (cibleActuelle) {
+    el.textContent = cibleActuelle.nom + ' · par ' + cibleActuelle.par;
+    el.style.display = 'block';
+    $('detruire').disabled = false;
+  } else {
+    el.style.display = 'none';
+    $('detruire').disabled = true;
+  }
+}
+async function detruireCible() {
+  if (!cibleActuelle) return;
+  const nom = cibleActuelle.nom;
+  if (!confirm('Détruire « ' + nom + ' » ? Il restera détruit pour toujours.')) return;
+  $('detruire').disabled = true;
+  try {
+    synchroniser(await api('POST', '/api/destruction', { pseudo, id: cibleActuelle.id }));
+    message('💥 « ' + nom + ' » est détruit. Le parc s’en souviendra.');
+  } catch (e) { message('Destruction refusée : ' + e.message, 6000); }
+}
+$('detruire').addEventListener('click', detruireCible);
+$('joueursBtn').addEventListener('click', () => {
+  const el = $('joueurs');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  afficherJoueurs();
+});
+
+
+// ================= v2 temps réel =================
+let dernierSeq = 0, dernierChat = 0, sseActif = false, pollTimer = null;
+const animations = []; // {groupe, debut, type}
+function toast(texte) {
+  const el = document.createElement('div');
+  el.className = 'evenement'; el.textContent = texte;
+  $('evenements').appendChild(el);
+  setTimeout(() => el.remove(), 5200);
+  while ($('evenements').children.length > 4) $('evenements').firstChild.remove();
+}
+function articleNom(nom) {
+  const n = nom.trim();
+  return /^(un|une|le|la|les|l')\s/i.test(n) ? n : '« ' + n + ' »';
+}
+function traiterEvenementMonde(ev, silencieux) {
+  if (!ev || ev.seq <= dernierSeq) return;
+  dernierSeq = ev.seq;
+  if (ev.type === 'creation') {
+    if (!objets3D.has(ev.id)) {
+      const o = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, protege: false };
+      monde.objets.push(o);
+      const g = formeObjet(o.nom);
+      g.position.set(o.x || 0, 0, o.z || 0);
+      g.add(etiquette(o.nom + ' · ' + o.par, 3.55));
+      g.userData.objet = o;
+      g.traverse(m => m.userData.objetId = o.id);
+      g.scale.setScalar(.01);
+      scene.add(g); objets3D.set(o.id, g);
+      animations.push({ groupe: g, debut: performance.now(), type: 'apparition' });
+    }
+    if (!silencieux && ev.player !== pseudo) {
+      toast('✨ ' + ev.player + ' a créé ' + articleNom(ev.nom));
+      museReagit('creation', ev);
+    }
+  }
+  if (ev.type === 'destruction') {
+    const g = objets3D.get(ev.id);
+    monde.objets = monde.objets.filter(o => o.id !== ev.id);
+    if (g) { objets3D.delete(ev.id); animations.push({ groupe: g, debut: performance.now(), type: 'disparition' }); }
+    if (!silencieux && ev.player !== pseudo) {
+      toast('💥 ' + ev.player + ' a détruit ' + articleNom(ev.nom || 'un objet'));
+      museReagit('destruction', ev);
+    }
+  }
+  if (ev.type === 'visite' && !silencieux && ev.player !== pseudo) museReagit('arrivee', ev);
+}
+
+// --- Présence des autres joueurs ---
+const avatars = new Map(); // pseudo -> {groupe, cible:{x,z,yaw}, action}
+function creerAvatar(p) {
+  const g = new THREE.Group();
+  cylindre(g, .3, .42, 1, 0x44546a, 0, .5, 0);
+  cylindre(g, .46, .36, .92, p.couleur || 0x35a7e8, 0, 1.46, 0);
+  sphere(g, .4, 0xffd9bd, 0, 2.32, 0);
+  sphere(g, .43, 0x5b3a29, 0, 2.46, -.06);
+  sphere(g, .06, 0x222222, -.14, 2.36, .37); sphere(g, .06, 0x222222, .14, 2.36, .37);
+  const b1 = cylindre(g, .12, .1, .9, p.couleur || 0x35a7e8, -.6, 1.5, 0); b1.rotation.z = .35;
+  const b2 = cylindre(g, .12, .1, .9, p.couleur || 0x35a7e8, .6, 1.5, 0); b2.rotation.z = -.35;
+  g.add(etiquette(p.pseudo, 3.25));
+  g.position.set(p.x, 0, p.z);
+  scene.add(g);
+  return { groupe: g, cible: { x: p.x, z: p.z, yaw: p.yaw || 0 }, action: p.action };
+}
+function majPresence(liste) {
+  if (!Array.isArray(liste)) return;
+  const vus = new Set();
+  for (const p of liste) {
+    if (p.pseudo === pseudo) continue;
+    vus.add(p.pseudo);
+    if (!avatars.has(p.pseudo)) avatars.set(p.pseudo, creerAvatar(p));
+    const a = avatars.get(p.pseudo);
+    a.cible = { x: p.x, z: p.z, yaw: p.yaw || 0 }; a.action = p.action;
+  }
+  for (const [nom, a] of [...avatars]) if (!vus.has(nom)) { scene.remove(a.groupe); avatars.delete(nom); }
+}
+let assis = false;
+async function battementPresence() {
+  if (!pseudo || $('hud').style.display !== 'block') return;
+  try {
+    const r = await api('POST', '/api/presence', {
+      pseudo, x: Math.round(joueur.pos.x * 10) / 10, z: Math.round(joueur.pos.z * 10) / 10,
+      yaw: joueur.yaw, action: assis ? 'assis' : (!joueur.auSol ? 'saute' : 'debout'),
+    });
+    majPresence(r.presence); majBallon(r.ballon, false); majMeteo(r.meteo);
+  } catch (e) { /* prochain battement */ }
+}
+
+// --- Chat ---
+const chatVus = new Set();
+function ajouterChat(m) {
+  if (!m || chatVus.has(m.id)) return;
+  chatVus.add(m.id);
+  dernierChat = Math.max(dernierChat, m.id);
+  const p = document.createElement('p');
+  const b = document.createElement('strong'); b.textContent = m.pseudo + ' : ';
+  p.appendChild(b); p.appendChild(document.createTextNode(m.message));
+  $('chatMessages').appendChild(p);
+  while ($('chatMessages').children.length > 40) $('chatMessages').firstChild.remove();
+  $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+  if (m.pseudo !== pseudo && $('chat').style.display !== 'block') toast('💬 ' + m.pseudo + ' : ' + m.message.slice(0, 60));
+}
+async function envoyerChat() {
+  const texte = $('chatTexte').value.trim();
+  if (!texte) return;
+  $('chatTexte').value = '';
+  try { ajouterChat(await api('POST', '/api/chat', { pseudo, message: texte })); }
+  catch (e) { message('Chat : ' + e.message); }
+}
+$('chatEnvoyer').addEventListener('click', envoyerChat);
+$('chatTexte').addEventListener('keydown', e => { if (e.key === 'Enter') envoyerChat(); });
+$('chatBtn').addEventListener('click', () => {
+  const el = $('chat');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  if (el.style.display === 'block') $('chatTexte').focus();
+});
+
+// --- Ballon partagé ---
+const ballon3D = new THREE.Group();
+sphere(ballon3D, .45, 0xffffff, 0, 0, 0);
+sphere(ballon3D, .16, 0x222222, .3, .28, .25); sphere(ballon3D, .16, 0x222222, -.34, -.1, .26);
+ballon3D.position.set(4, .45, 8);
+scene.add(ballon3D);
+let ballonEtat = { x: 4, z: 8, y: .45, vx: 0, vz: 0, vy: 0, porteur: null, maj: Date.now() };
+function majBallon(b, depuisServeur) {
+  if (!b) return;
+  if (depuisServeur || b.maj >= ballonEtat.maj) ballonEtat = b;
+}
+async function actionBallon() {
+  const dx = ballon3D.position.x - joueur.pos.x, dz = ballon3D.position.z - joueur.pos.z;
+  try {
+    if (ballonEtat.porteur === pseudo) {
+      const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+      majBallon(await api('POST', '/api/ballon', {
+        pseudo, action: 'lancer', x: joueur.pos.x + devant.x, z: joueur.pos.z + devant.z,
+        vx: devant.x * 11, vz: devant.z * 11,
+      }), true);
+      message('⚽ Ballon lancé !');
+    } else if (Math.hypot(dx, dz) < 3 && !ballonEtat.porteur) {
+      majBallon(await api('POST', '/api/ballon', { pseudo, action: 'prendre' }), true);
+      message('⚽ Tu as le ballon. Reclique pour le lancer.');
+    } else {
+      message(ballonEtat.porteur ? '⚽ ' + ballonEtat.porteur + ' a le ballon.' : '⚽ Approche-toi du ballon pour le prendre.');
+    }
+  } catch (e) { message('Ballon : ' + e.message); }
+}
+$('ballonBtn').addEventListener('click', actionBallon);
+
+// --- S’asseoir ---
+function basculerAssis() {
+  assis = !assis;
+  $('assisBtn').textContent = assis ? 'Se lever' : 'S’asseoir';
+  if (assis) message('🪑 Tu t’assieds dans l’herbe. Bouger te relèvera.');
+  battementPresence();
+}
+$('assisBtn').addEventListener('click', basculerAssis);
+addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT' || $('hud').style.display !== 'block') return;
+  if (e.code === 'KeyC') basculerAssis();
+  if (e.code === 'KeyB') actionBallon();
+  if (e.code === 'Enter') { $('chat').style.display = 'block'; $('chatTexte').focus(); }
+});
+
+// --- Muse vivante : promenade douce + bulles scriptées, aucun coût ---
+const phrasesMuse = {
+  creation: ['Oh, quelle belle idée ! ✨', 'Le parc grandit, j’adore !', 'Ça restera ici pour toujours. 🌳', 'Magnifique, merci !'],
+  destruction: ['Oh… il restera dans nos souvenirs.', 'Le parc change, c’est aussi sa vie.', 'Une place libre pour une nouvelle idée ?'],
+  arrivee: ['Bienvenue dans le parc ! 🌳', 'Coucou, ravie de te voir !', 'Entre, le parc est à toi aussi.'],
+  ambiance: ['J’aime tellement ce parc…', 'Tu as vu comme il grandit ?', 'Crée quelque chose, ça restera pour toujours ✨', 'On joue au ballon ? ⚽'],
+};
+let bulleTimer = null, derniereBulle = 0;
+function museDit(texte) {
+  const el = $('bulleMuse'); el.textContent = texte; el.style.display = 'block';
+  clearTimeout(bulleTimer);
+  bulleTimer = setTimeout(() => el.style.display = 'none', 5200);
+  derniereBulle = Date.now();
+}
+function museReagit(type, ev) {
+  if (Date.now() - derniereBulle < 6000) return;
+  const liste = phrasesMuse[type] || phrasesMuse.ambiance;
+  museDit(liste[Math.floor(Math.random() * liste.length)]);
+}
+
+// --- Ciel de Pessac : météo réelle et jour/nuit Europe/Paris, calculés
+// par le serveur. Le joueur ne règle rien, tout le monde voit le même ciel.
+let meteoActuelle = { lieu: 'Pessac', heure: '', phaseJour: 'matin', temps: 'soleil',
+  libelle: 'Soleil', temperature: null, couvertureNuageuse: 10, luminosite: .85,
+  hauteurSoleil: .6, progressionSoleil: .35, serveur: Date.now() };
+let decalageServeur = 0;
+const pluie = (() => {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(700 * 3);
+  for (let i = 0; i < 700; i++) { pos[i*3] = (Math.random()-.5)*90; pos[i*3+1] = Math.random()*28; pos[i*3+2] = (Math.random()-.5)*90; }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xbfe3ff, size: .16, transparent: true, opacity: .8 }));
+  pts.visible = false; scene.add(pts); return pts;
+})();
+const etoiles = (() => {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(350 * 3);
+  for (let i = 0; i < 350; i++) {
+    const a = Math.random()*Math.PI*2, e = Math.random()*.9+.15, r = 150;
+    pos[i*3] = Math.cos(a)*Math.cos(e)*r; pos[i*3+1] = Math.sin(e)*r; pos[i*3+2] = Math.sin(a)*Math.cos(e)*r;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.1, transparent: true, opacity: 0 }));
+  scene.add(pts); return pts;
+})();
+const lune = sphere(scene, 4, 0xf5f0dc, -70, 62, -90); lune.castShadow = false;
+// Nuages : leur nombre visible et leur grisaille suivent la couverture
+// nuageuse réelle de Pessac envoyée par le serveur.
+const nuages = new THREE.Group();
+const materiauNuage = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: .85 });
+for (let i = 0; i < 14; i++) {
+  const nuage = new THREE.Group();
+  for (let j = 0; j < 4; j++) {
+    const boule = new THREE.Mesh(new THREE.SphereGeometry(3 + Math.random() * 3.5, 18, 12), materiauNuage);
+    boule.position.set(j * 3.6 - 5 + Math.random() * 2, Math.random() * 1.2, Math.random() * 3 - 1.5);
+    boule.scale.y = .45;
+    nuage.add(boule);
+  }
+  nuage.position.set(Math.random() * 190 - 95, 34 + Math.random() * 14, Math.random() * 190 - 95);
+  nuages.add(nuage);
+}
+scene.add(nuages);
+function majMeteo(m) {
+  if (!m) return;
+  meteoActuelle = m;
+  decalageServeur = m.serveur - Date.now();
+}
+function appliquerCiel() {
+  const m = meteoActuelle;
+  const luminosite = Math.max(.03, Math.min(1, m.luminosite ?? .8));
+  const couverture = Math.max(0, Math.min(100, m.couvertureNuageuse ?? 0)) / 100;
+  const phase = m.phaseJour || 'matin';
+  const nuit = phase === 'nuit';
+  const crepuscule = phase === 'aurore' || phase === 'crepuscule';
+  // Couleur du ciel : bleu de jour grisé par les nuages réels, orangé à
+  // l'aurore et au crépuscule, bleu nuit la nuit. La luminosité réelle
+  // (hauteur du soleil à Pessac moins les nuages) pilote les lumières.
+  const cielJour = new THREE.Color(0x8fd3f4).lerp(new THREE.Color(0x8fa3ad), couverture * .85);
+  let ciel = new THREE.Color(0x101a33).lerp(cielJour, Math.min(1, luminosite * 1.25));
+  if (crepuscule) ciel.lerp(new THREE.Color(0xff9e5e), .45 * (1 - couverture * .5));
+  if (m.temps === 'brouillard') ciel.lerp(new THREE.Color(0xc8d2d6), .55);
+  scene.background.copy(ciel); scene.fog.color.copy(ciel);
+  const brouillard = m.temps === 'brouillard' ? 1 : m.temps === 'pluie' || m.temps === 'orage' ? .45 : couverture * .25;
+  scene.fog.near = 55 - brouillard * 38;
+  scene.fog.far = 130 - brouillard * 75;
+  lumiereAmbiante.intensity = .18 + luminosite * 1.35;
+  soleil.intensity = nuit ? .12 : .2 + luminosite * 2.2;
+  soleil.color.set(crepuscule ? 0xffb37a : 0xfff2cf);
+  const progression = m.progressionSoleil;
+  if (progression !== null && progression !== undefined) {
+    const angle = Math.PI * progression; // lever à l'est, coucher à l'ouest
+    soleil.position.set(Math.cos(angle) * 55, Math.max(5, Math.sin(angle) * 55), 22);
+  } else {
+    soleil.position.set(-30, 18, 22); // lumière lunaire douce
+  }
+  etoiles.material.opacity = nuit ? Math.max(0, .95 - couverture * .9) : crepuscule ? .25 * (1 - couverture) : 0;
+  lune.visible = nuit || crepuscule;
+  // Nuages réels : plus la couverture est forte, plus il y en a, plus ils
+  // sont gris et sombres. Ils dérivent lentement, pareil pour tout le monde
+  // à peu de chose près (décor seulement, le ciel reste celui du serveur).
+  const visibles = Math.round(couverture * nuages.children.length);
+  nuages.children.forEach((nuage, i) => {
+    nuage.visible = i < visibles;
+    nuage.position.x += .008;
+    if (nuage.position.x > 105) nuage.position.x = -105;
+  });
+  materiauNuage.color.set(nuit ? 0x3a4356 : crepuscule ? 0xf2c9a8 : 0xffffff)
+    .lerp(new THREE.Color(0x6e7b85), couverture * .75);
+  materiauNuage.opacity = .45 + couverture * .5;
+  pluie.visible = m.temps === 'pluie' || m.temps === 'neige' || m.temps === 'orage';
+  pluie.material.color.set(m.temps === 'neige' ? 0xffffff : 0xbfe3ff);
+  pluie.material.size = m.temps === 'neige' ? .3 : .16;
+  const icones = { soleil: '☀️', nuageux: '⛅', couvert: '☁️', brouillard: '🌫️',
+    pluie: '🌧️', neige: '❄️', orage: '⛈️' };
+  const phases = { aurore: 'Aurore', matin: 'Matin', midi: 'Midi',
+    'apres-midi': 'Après-midi', crepuscule: 'Crépuscule', nuit: 'Nuit 🌙' };
+  $('meteo').textContent = (icones[m.temps] || '🌤️') + ' ' + (m.lieu || 'Pessac') +
+    (m.heure ? ' · ' + m.heure : '') + ' · ' + (phases[phase] || '') +
+    (m.libelle ? ' · ' + m.libelle : '') +
+    (m.temperature !== null && m.temperature !== undefined ? ' · ' + m.temperature + '°C' : '');
+}
+
+// --- Connexion temps réel : SSE, repli polling court ---
+function appliquerEtatEphemere(d) {
+  if (!d) return;
+  majPresence(d.presence); majBallon(d.ballon, true); majMeteo(d.meteo);
+  if (Array.isArray(d.chat)) d.chat.forEach(ajouterChat);
+}
+async function pollChangements() {
+  try {
+    const d = await api('GET', '/api/changements?depuis=' + dernierSeq + '&chat=' + dernierChat);
+    (d.evenements || []).forEach(ev => traiterEvenementMonde(ev, false));
+    (d.chatNouveaux || []).forEach(ajouterChat);
+    appliquerEtatEphemere(d);
+  } catch (e) { /* on réessaiera */ }
+}
+function demarrerTempsReel() {
+  dernierSeq = monde.seq || 0;
+  appliquerEtatEphemere(monde);
+  battementPresence();
+  setInterval(battementPresence, 1800);
+  try {
+    const source = new EventSource('/api/evenements?depuis=' + dernierSeq);
+    source.addEventListener('bonjour', e => { sseActif = true; appliquerEtatEphemere(JSON.parse(e.data)); });
+    source.addEventListener('monde', e => traiterEvenementMonde(JSON.parse(e.data), false));
+    source.addEventListener('chat', e => ajouterChat(JSON.parse(e.data)));
+    source.addEventListener('presence', e => majPresence(JSON.parse(e.data)));
+    source.addEventListener('ballon', e => majBallon(JSON.parse(e.data), true));
+    source.addEventListener('meteo', e => majMeteo(JSON.parse(e.data)));
+    source.addEventListener('arrivee', e => {
+      const d = JSON.parse(e.data);
+      if (d.pseudo !== pseudo) { toast('🌳 ' + d.pseudo + ' entre dans le parc'); museReagit('arrivee', d); }
+    });
+    source.onerror = () => {
+      if (!pollTimer) pollTimer = setInterval(pollChangements, 1500); // repli si l’hébergeur bloque SSE
+    };
+  } catch (e) {
+    if (!pollTimer) pollTimer = setInterval(pollChangements, 1500);
+  }
+  // Filet de sécurité lent : resynchronisation complète de temps en temps.
+  setInterval(rafraichir, 30000);
+}
+
+
+// --- Manette Xbox (Gamepad API) ---
+// Mapping standard : axes 0/1 stick gauche, 2/3 stick droit ;
+// boutons 0=A 1=B 2=X 3=Y 4=LB 5=RB 8=Affichage 9=Menu 10=clic stick gauche
+// 11=clic stick droit 12-15=croix directionnelle.
+let manetteIndex = null;
+let manettePrecedente = [];
+let manetteAxes = { x: 0, y: 0, rx: 0, ry: 0 };
+let manetteCourir = false, manetteSaut = false;
+let aideManetteTimer = null;
+function zoneMorte(v) {
+  const seuil = .18;
+  if (Math.abs(v) < seuil) return 0;
+  return Math.sign(v) * (Math.abs(v) - seuil) / (1 - seuil);
+}
+function nomManetteCourt(id) {
+  const n = (id || 'Manette').replace(/\s*\(.*\)\s*/g, '').trim();
+  return n.length > 34 ? n.slice(0, 33) + '…' : n;
+}
+function afficherAideManette(ms) {
+  $('aideManette').style.display = 'block';
+  clearTimeout(aideManetteTimer);
+  if (ms) aideManetteTimer = setTimeout(() => $('aideManette').style.display = 'none', ms);
+}
+function manetteBranchee(gp) {
+  if (!gp) return;
+  manetteIndex = gp.index;
+  manettePrecedente = [];
+  const badge = $('manette');
+  badge.textContent = '🎮 Manette connectée : ' + nomManetteCourt(gp.id);
+  badge.style.display = 'block';
+  if ($('hud').style.display === 'block') {
+    toast('🎮 Manette connectée ! Bouton Affichage pour les commandes.');
+    afficherAideManette(7000);
+  }
+  try { gp.vibrationActuator && gp.vibrationActuator.playEffect('dual-rumble', { duration: 120, strongMagnitude: .35, weakMagnitude: .2 }); } catch (e) {}
+}
+function manetteDebranchee(gp) {
+  if (!gp || gp.index !== manetteIndex) return;
+  manetteIndex = null;
+  manetteAxes = { x: 0, y: 0, rx: 0, ry: 0 };
+  manetteCourir = false; manetteSaut = false;
+  $('manette').style.display = 'none';
+  $('aideManette').style.display = 'none';
+  if ($('hud').style.display === 'block') toast('🎮 Manette déconnectée');
+}
+addEventListener('gamepadconnected', e => manetteBranchee(e.gamepad));
+addEventListener('gamepaddisconnected', e => manetteDebranchee(e.gamepad));
+
+function basculerChat() {
+  const el = $('chat');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  if (el.style.display === 'block') $('chatTexte').focus();
+  else $('chatTexte').blur();
+}
+function interagirManette() {
+  // X : créer si un nom est écrit, prendre/lancer le ballon s'il est là,
+  // sinon ouvrir le champ de création pour écrire ce qu'on imagine.
+  if ($('nom').value.trim()) { creerObjet(); return; }
+  const dx = ballon3D.position.x - joueur.pos.x, dz = ballon3D.position.z - joueur.pos.z;
+  if (ballonEtat.porteur === pseudo || Math.hypot(dx, dz) < 3) { actionBallon(); return; }
+  $('nom').focus();
+  message('✨ Écris ce que tu imagines, puis X ou Entrée pour le créer.');
+}
+
+// Lit la manette à chaque image ; les boutons agissent sur le front montant.
+function lireManette(dt) {
+  manetteAxes = { x: 0, y: 0, rx: 0, ry: 0 };
+  manetteCourir = false; manetteSaut = false;
+  let gp = null;
+  try {
+    const liste = navigator.getGamepads ? navigator.getGamepads() : [];
+    if (manetteIndex !== null && liste[manetteIndex]) gp = liste[manetteIndex];
+    else for (const g of liste) if (g && g.connected) { gp = g; break; }
+  } catch (e) { return; }
+  if (!gp) { if (manetteIndex !== null) manetteDebranchee({ index: manetteIndex }); return; }
+  if (gp.index !== manetteIndex) manetteBranchee(gp);
+
+  const boutons = gp.buttons.map(b => b.pressed || b.value > .5);
+  const appuye = i => boutons[i] && !manettePrecedente[i];
+  const dansParc = $('hud').style.display === 'block';
+  const saisie = document.activeElement && document.activeElement.tagName === 'INPUT';
+
+  if (!dansParc) {
+    // Écran d'entrée : A entre dans le parc, X va au pseudo.
+    if (appuye(0) && $('pseudo').value.trim()) $('entrer').click();
+    if (appuye(2)) $('pseudo').focus();
+    manettePrecedente = boutons;
+    return;
+  }
+  if (saisie) {
+    // Pendant l'écriture, B referme le clavier, Y envoie/ferme le chat.
+    if (appuye(1)) document.activeElement.blur();
+    if (appuye(3) && document.activeElement === $('chatTexte')) envoyerChat();
+    if (appuye(2) && document.activeElement === $('nom')) creerObjet();
+    manettePrecedente = boutons;
+    return;
+  }
+
+  manetteAxes.x = zoneMorte(gp.axes[0] || 0);
+  manetteAxes.y = zoneMorte(gp.axes[1] || 0);
+  manetteAxes.rx = zoneMorte(gp.axes[2] || 0);
+  manetteAxes.ry = zoneMorte(gp.axes[3] || 0);
+  if (boutons[14]) manetteAxes.x -= 1;
+  if (boutons[15]) manetteAxes.x += 1;
+  if (boutons[12]) manetteAxes.y -= 1;
+  if (boutons[13]) manetteAxes.y += 1;
+  // Stick droit : regard, vitesse douce et régulière.
+  joueur.yaw -= manetteAxes.rx * 2.6 * dt;
+  joueur.pitch = Math.max(-1.25, Math.min(1.25, joueur.pitch - manetteAxes.ry * 1.9 * dt));
+  if (appuye(11)) joueur.pitch = 0; // clic stick droit : regard recentré
+
+  manetteSaut = !!boutons[0];                       // A maintenu = sauter
+  manetteCourir = !!(boutons[5] || boutons[10] || boutons[7]); // RB, clic stick gauche ou RT
+  if (appuye(2)) interagirManette();                // X
+  if (appuye(3)) basculerChat();                    // Y
+  if (appuye(1)) {                                  // B : détruire si visé, sinon ballon
+    if (cibleActuelle) detruireCible(); else actionBallon();
+  }
+  if (appuye(4)) basculerAssis();                   // LB
+  if (appuye(9)) $('joueursBtn').click();           // Menu : panneau joueurs
+  if (appuye(8)) {                                  // Affichage : aide manette
+    const el = $('aideManette');
+    if (el.style.display === 'block') el.style.display = 'none'; else afficherAideManette(0);
+  }
+  manettePrecedente = boutons;
+}
+
+// --- Boucle ---
+const horloge = new THREE.Clock();
+function animer() {
+  requestAnimationFrame(animer);
+  const dt = Math.min(horloge.getDelta(), .05);
+  const t = horloge.elapsedTime;
+
+  let avant = 0, cote = 0;
+  if (touches.KeyW || touches.KeyZ || touches.ArrowUp) avant += 1;
+  if (touches.KeyS || touches.ArrowDown) avant -= 1;
+  if (touches.KeyA || touches.KeyQ || touches.ArrowLeft) cote -= 1;
+  if (touches.KeyD || touches.ArrowRight) cote += 1;
+  lireManette(dt);
+  avant += -joy.y; cote += joy.x;
+  avant += -manetteAxes.y; cote += manetteAxes.x;
+  const ampleur = Math.hypot(avant, cote);
+  if (ampleur > 1) { avant /= ampleur; cote /= ampleur; }
+  const vitesse = (touches.ShiftLeft || touches.ShiftRight || manetteCourir) ? 10 : 5.2;
+  const sin = Math.sin(joueur.yaw), cos = Math.cos(joueur.yaw);
+  joueur.pos.x += (-sin * avant + cos * cote) * vitesse * dt;
+  joueur.pos.z += (-cos * avant - sin * cote) * vitesse * dt;
+  const distCentre = Math.hypot(joueur.pos.x, joueur.pos.z);
+  if (distCentre > 47) { joueur.pos.x *= 47 / distCentre; joueur.pos.z *= 47 / distCentre; }
+
+  if (assis && (Math.abs(avant) > .1 || Math.abs(cote) > .1 || touches.Space || manetteSaut)) basculerAssis();
+  const hauteurYeux = assis ? .95 : 1.7;
+  if ((touches.Space || manetteSaut) && joueur.auSol && !assis) { joueur.vy = 4.6; joueur.auSol = false; }
+  joueur.vy -= 12 * dt;
+  joueur.pos.y += joueur.vy * dt;
+  if (joueur.pos.y <= hauteurYeux) { joueur.pos.y = hauteurYeux; joueur.vy = 0; joueur.auSol = true; }
+
+  camera.position.copy(joueur.pos);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = joueur.yaw;
+  camera.rotation.x = joueur.pitch;
+
+  // Muse vivante : elle se promène doucement autour de la place,
+  // fait coucou et se tourne vers le joueur quand il est proche.
+  brasD.rotation.z = Math.sin(t * 3.2) * .45 - .25;
+  const dx = joueur.pos.x - muse.position.x, dz = joueur.pos.z - muse.position.z;
+  const distJoueur = Math.hypot(dx, dz);
+  if ($('hud').style.display === 'block' && distJoueur < 9) {
+    muse.rotation.y = Math.atan2(dx, dz);
+    muse.position.y = Math.abs(Math.sin(t * 2)) * .05;
+  } else {
+    const a = t * .045;
+    const cibleX = Math.cos(a) * 7.5, cibleZ = 4 + Math.sin(a * 1.7) * 5.5;
+    const mx = cibleX - muse.position.x, mz = cibleZ - muse.position.z;
+    muse.position.x += mx * Math.min(1, dt * .35);
+    muse.position.z += mz * Math.min(1, dt * .35);
+    if (Math.hypot(mx, mz) > .4) muse.rotation.y = Math.atan2(mx, mz);
+    muse.position.y = Math.abs(Math.sin(t * 4.4)) * .06;
+  }
+  if ($('hud').style.display === 'block' && Date.now() - derniereBulle > 45000 && distJoueur < 16)
+    museDit(phrasesMuse.ambiance[Math.floor(Math.random() * phrasesMuse.ambiance.length)]);
+  // Bulle de Muse projetée au-dessus de sa tête.
+  if ($('bulleMuse').style.display === 'block') {
+    const v = new THREE.Vector3(muse.position.x, muse.position.y + 3.9, muse.position.z).project(camera);
+    if (v.z < 1) {
+      $('bulleMuse').style.left = ((v.x * .5 + .5) * innerWidth) + 'px';
+      $('bulleMuse').style.top = ((-v.y * .5 + .5) * innerHeight) + 'px';
+      $('bulleMuse').style.visibility = 'visible';
+    } else $('bulleMuse').style.visibility = 'hidden';
+  }
+
+  // Avatars des autres joueurs : interpolation douce vers leur position.
+  for (const a of avatars.values()) {
+    const g = a.groupe, k = Math.min(1, dt * 5);
+    g.position.x += (a.cible.x - g.position.x) * k;
+    g.position.z += (a.cible.z - g.position.z) * k;
+    g.rotation.y += ((a.cible.yaw + Math.PI) - g.rotation.y) * k;
+    const bouge = Math.hypot(a.cible.x - g.position.x, a.cible.z - g.position.z) > .15;
+    g.position.y = a.action === 'assis' ? -.55 : bouge ? Math.abs(Math.sin(t * 7)) * .08 : 0;
+    g.rotation.x = a.action === 'assis' ? .18 : 0;
+  }
+
+  // Animations d’apparition / disparition des objets.
+  for (let i = animations.length - 1; i >= 0; i--) {
+    const an = animations[i];
+    const avancement = Math.min(1, (performance.now() - an.debut) / 650);
+    if (an.type === 'apparition') {
+      const e = 1 - Math.pow(1 - avancement, 3);
+      an.groupe.scale.setScalar(Math.max(.01, e * (1 + Math.sin(avancement * Math.PI) * .12)));
+      an.groupe.position.y = (1 - e) * 1.6;
+      if (avancement >= 1) { an.groupe.scale.setScalar(1); an.groupe.position.y = 0; animations.splice(i, 1); }
+    } else {
+      an.groupe.scale.setScalar(Math.max(.01, 1 - avancement));
+      an.groupe.rotation.y += dt * 7;
+      an.groupe.position.y = avancement * 1.4;
+      if (avancement >= 1) { scene.remove(an.groupe); animations.splice(i, 1); }
+    }
+  }
+
+  // Ballon : porté, ou physique simple partagée depuis l’état serveur.
+  if (ballonEtat.porteur === pseudo) {
+    const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+    ballon3D.position.set(joueur.pos.x + devant.x * .8, 1.05, joueur.pos.z + devant.z * .8);
+  } else if (ballonEtat.porteur && avatars.has(ballonEtat.porteur)) {
+    const g = avatars.get(ballonEtat.porteur).groupe;
+    ballon3D.position.set(g.position.x, 1.05, g.position.z);
+  } else {
+    const age = Math.max(0, Math.min(4, (Date.now() + decalageServeur - (ballonEtat.maj || Date.now())) / 1000));
+    let bx = ballonEtat.x + (ballonEtat.vx || 0) * age;
+    let bz = ballonEtat.z + (ballonEtat.vz || 0) * age;
+    let by = (ballonEtat.y || .45) + (ballonEtat.vy || 0) * age - 6 * age * age;
+    if (by < .45) by = .45 + Math.abs(Math.sin(age * 5)) * Math.max(0, .8 - age * .25);
+    const dc = Math.hypot(bx, bz);
+    if (dc > 46) { bx *= 46 / dc; bz *= 46 / dc; }
+    ballon3D.position.set(bx, by, bz);
+    ballon3D.rotation.x += dt * 3;
+  }
+
+  // Ciel synchronisé + précipitations.
+  appliquerCiel();
+  if (pluie.visible) {
+    const pos = pluie.geometry.attributes.position;
+    const vitesseChute = meteoActuelle.temps === 'neige' ? 3.2 : 17;
+    for (let i = 0; i < pos.count; i++) {
+      let y = pos.getY(i) - vitesseChute * dt;
+      if (y < 0) y = 28;
+      pos.setY(i, y);
+    }
+    pos.needsUpdate = true;
+    pluie.position.set(joueur.pos.x, 0, joueur.pos.z);
+  }
+
+  if ($('hud').style.display === 'block') majCible();
+  renderer.render(scene, camera);
+}
+animer();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
