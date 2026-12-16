@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Le parc de Muse</title>
+<title>Pessac — Le parc de Muse</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#87ceeb;color:#17301f}
@@ -65,7 +65,8 @@
   <div class="carte panel">
     <div style="font-size:3rem">🌳</div>
     <h1>Le parc de Muse</h1>
-    <p>Un monde public qui ne se remet jamais à zéro.<br>
+    <p>Bienvenue à Pessac, notre monde de base.<br>
+    Un monde public qui ne se remet jamais à zéro.<br>
     Ce qui est créé ici reste créé, ce qui est détruit reste détruit.</p>
     <label for="pseudo"><strong>Ton pseudo</strong></label>
     <input id="pseudo" maxlength="24" autocomplete="nickname" placeholder="Par exemple : mimi">
@@ -157,7 +158,7 @@ function cone(g, r, h, c, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 22), mat(c));
   m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
 }
-function etiquette(texte, y = 3.2) {
+function etiquette(texte, y = 3.2, echelle = 1) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 112;
   const x = c.getContext('2d');
   x.fillStyle = 'rgba(255,255,255,.92)';
@@ -166,45 +167,508 @@ function etiquette(texte, y = 3.2) {
   const t = texte.length > 24 ? texte.slice(0, 23) + '…' : texte;
   x.fillText(t, 256, 57);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  s.scale.set(3.4, .74, 1); s.position.y = y;
+  s.scale.set(3.4 * echelle, .74 * echelle, 1); s.position.y = y;
   return s;
 }
 
-// --- Décor permanent du parc ---
-const sol = new THREE.Mesh(new THREE.CircleGeometry(52, 64), mat(0x58a84f, 1));
-sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
-const chemin = new THREE.Mesh(new THREE.PlaneGeometry(4, 58), mat(0xe6d3a3, 1));
-chemin.rotation.x = -Math.PI / 2; chemin.position.set(0, .015, 8); chemin.receiveShadow = true; scene.add(chemin);
-const place = new THREE.Mesh(new THREE.CircleGeometry(6, 40), mat(0xead9ae, 1));
-place.rotation.x = -Math.PI / 2; place.position.y = .02; place.receiveShadow = true; scene.add(place);
 
-function arbreDecor(x, z, s = 1) {
-  const g = new THREE.Group();
-  cylindre(g, .22 * s, .32 * s, 2.2 * s, 0x7a4a26, 0, 1.1 * s, 0);
-  sphere(g, 1.45 * s, 0x2f8f46, 0, 3.1 * s, 0);
-  sphere(g, 1.05 * s, 0x3da653, .85 * s, 2.55 * s, .25 * s);
-  sphere(g, .95 * s, 0x27803d, -.8 * s, 2.65 * s, -.2 * s);
-  g.position.set(x, 0, z); scene.add(g);
+// === COLLISIONS (logique pure, testable sans Three.js) ===
+// Les bâtiments sont des murs (segments), pas des blocs pleins : le mur
+// de façade est en deux morceaux avec un segment « porte » fermé entre
+// les deux. Le jour où on rentrera dans les bâtiments, il suffira
+// d'ouvrir ce segment (porte.fermee = false) et de meubler l'intérieur,
+// déjà creux. En attendant, la porte est repérable mais fermée.
+const mursCollision = [];      // segments de murs du décor
+const cerclesCollision = [];   // troncs, lampadaires, piliers...
+const boitesCollision = [];    // bancs du décor (boîtes orientées)
+const batimentsCollision = []; // registre pour la future étape intérieurs
+const LIMITE_VILLE = 48.4;     // haie à 49,4, rayon du joueur compris
+function mondeDepuisLocal(angleDeg, lx, lz) {
+  const a = angleDeg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  return { x: lx * cos + lz * sin, z: -lx * sin + lz * cos };
 }
-[[-14,-8,1.2],[14,-10,1.1],[-20,8,1.3],[20,10,1.2],[-10,22,1],[12,24,1.25],[-28,-20,1.4],[28,-22,1.3],[-30,24,1.2],[30,26,1.35],[0,-28,1.2],[-36,0,1.3],[36,2,1.25]]
-  .forEach(a => arbreDecor(a[0], a[1], a[2]));
-for (let i = 0; i < 90; i++) {
-  const a = i * 2.399, r = 8 + (i * 37 % 40);
-  const x = Math.cos(a) * r, z = Math.sin(a) * r;
-  if (Math.abs(x) < 3 && z > -20) continue;
-  const f = new THREE.Group();
-  cylindre(f, .025, .025, .35, 0x2f7d3c, 0, .17, 0, 6);
-  sphere(f, .13, [0xff5d8f,0xffd23f,0xffffff,0x9b5de5][i % 4], 0, .42, 0);
-  f.position.set(x, 0, z); scene.add(f);
+function ajouterMur(angleDeg, x1, z1, x2, z2, options = {}) {
+  const A = mondeDepuisLocal(angleDeg, x1, z1), B = mondeDepuisLocal(angleDeg, x2, z2);
+  const mur = { x1: A.x, z1: A.z, x2: B.x, z2: B.z,
+    cx: (A.x + B.x) / 2, cz: (A.z + B.z) / 2,
+    br: Math.hypot(B.x - A.x, B.z - A.z) / 2 + 1,
+    hauteur: options.hauteur ?? 4, porte: !!options.porte,
+    fermee: options.fermee !== false, nom: options.nom || '' };
+  mursCollision.push(mur);
+  return mur;
 }
-for (let i = 0; i < 9; i++) {
-  const n = new THREE.Group();
-  sphere(n, 2.2, 0xffffff, 0, 0, 0); sphere(n, 1.6, 0xffffff, 2, -.25, .3); sphere(n, 1.4, 0xffffff, -1.9, -.3, -.2);
-  n.position.set(-55 + i * 14, 25 + (i % 3) * 3, -48 + (i % 4) * 18);
-  n.traverse(o => { o.castShadow = false; });
-  scene.add(n);
+function ajouterCercleCollision(angleDeg, lx, lz, r, hauteur = 3) {
+  const c = mondeDepuisLocal(angleDeg, lx, lz);
+  cerclesCollision.push({ x: c.x, z: c.z, r, hauteur });
 }
+function ajouterBoiteCollision(angleDeg, lx, lz, hx, hz, hauteur = 1.2, ry = 0) {
+  const c = mondeDepuisLocal(angleDeg, lx, lz);
+  boitesCollision.push({ x: c.x, z: c.z, hx, hz, hauteur,
+    angle: angleDeg * Math.PI / 180 + ry });
+}
+// Bâtiment rectangulaire en murs : porteCote '+x' ou '-x' (façade),
+// porteOffset le long de la façade, porteLargeur en mètres.
+function ajouterBatimentCollision(o) {
+  const { angle, x, z, hx, hz, hauteur = 4, nom = '' } = o;
+  const cote = o.porteCote === '-x' ? -1 : 1;
+  const off = o.porteOffset || 0, demi = (o.porteLargeur || .95) / 2;
+  const xf = x + cote * hx, xa = x - cote * hx;
+  ajouterMur(angle, xa, z - hz, xa, z + hz, { hauteur, nom });            // arrière
+  ajouterMur(angle, xa, z - hz, xf, z - hz, { hauteur, nom });            // côté
+  ajouterMur(angle, xa, z + hz, xf, z + hz, { hauteur, nom });            // côté
+  ajouterMur(angle, xf, z - hz, xf, z + off - demi, { hauteur, nom });    // façade
+  ajouterMur(angle, xf, z + off + demi, xf, z + hz, { hauteur, nom });    // façade
+  const porte = ajouterMur(angle, xf, z + off - demi, xf, z + off + demi,
+    { hauteur: 2.2, porte: true, fermee: true, nom });                    // porte fermée
+  const centre = mondeDepuisLocal(angle, x, z);
+  batimentsCollision.push({ nom, x: centre.x, z: centre.z, hx, hz, porte });
+  return porte;
+}
+// Forme de collision d'une création de joueur, selon son nom (mêmes
+// familles que formeObjet). null = on peut traverser (lac, pont...).
+function formeCollision(nom) {
+  const n = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/maison|cabane|chalet|hutte/.test(n))
+    return { type: 'maison', hx: 1.3, hz: 1.15, hauteur: 2.6, porteLargeur: .7 };
+  if (/glace|marchand|glacier/.test(n)) return { type: 'boite', hx: 1.15, hz: .65, hauteur: 1.4 };
+  if (/fontaine|eau|jet/.test(n)) return { type: 'cercle', r: 1.8, hauteur: .6 };
+  if (/arbre|chene|pommier|cerisier/.test(n)) return { type: 'cercle', r: .42, hauteur: 2.4 };
+  if (/banc/.test(n)) return { type: 'boite', hx: 1.15, hz: .38, hauteur: 1.1 };
+  if (/fleur|jardin|rose|tulipe/.test(n)) return { type: 'cercle', r: 1.3, hauteur: .4 };
+  if (/lampe|reverbere|lumiere/.test(n)) return { type: 'cercle', r: .22, hauteur: 3.2 };
+  if (/statue|sculpture/.test(n)) return { type: 'boite', hx: .58, hz: .58, hauteur: 2.6 };
+  if (/ballon|foot|ball/.test(n)) return { type: 'cercle', r: .72, hauteur: 1.45 };
+  if (/lac|etang|mare|piscine|pont/.test(n)) return null;
+  if (/manege|carrousel/.test(n)) return { type: 'cercle', r: 2.1, hauteur: 2.6 };
+  if (/livre|bibliotheque|lecture/.test(n)) return { type: 'boite', hx: .88, hz: .32, hauteur: 2.1 };
+  if (/cafe|restaurant|boulangerie|table/.test(n)) return { type: 'cercle', r: .98, hauteur: 1.1 };
+  return { type: 'boite', hx: .6, hz: .6, hauteur: 1.9 };
+}
+// Pénétration la plus profonde en un point : {nx, nz, profondeur} ou null.
+// hauteurPieds : si les pieds sont au-dessus de l'obstacle (saut par
+// dessus un obstacle bas), il ne bloque pas.
+function penetrationCollision(x, z, rayon, hauteurPieds, solides) {
+  let pire = null;
+  const retenir = (nx, nz, profondeur) => {
+    if (profondeur > 0 && (!pire || profondeur > pire.profondeur))
+      pire = { nx, nz, profondeur };
+  };
+  for (const m of mursCollision) {
+    if (m.porte && !m.fermee) continue;
+    if (hauteurPieds > m.hauteur) continue;
+    if (Math.abs(x - m.cx) > m.br + rayon || Math.abs(z - m.cz) > m.br + rayon) continue;
+    const dx = m.x2 - m.x1, dz = m.z2 - m.z1;
+    const l2 = dx * dx + dz * dz || 1e-9;
+    let t = ((x - m.x1) * dx + (z - m.z1) * dz) / l2;
+    t = Math.max(0, Math.min(1, t));
+    const px = m.x1 + dx * t, pz = m.z1 + dz * t;
+    let nx = x - px, nz = z - pz;
+    const d = Math.hypot(nx, nz), seuil = rayon + .16; // demi-épaisseur du mur
+    if (d >= seuil) continue;
+    if (d < 1e-6) { const l = Math.sqrt(l2); nx = -dz / l; nz = dx / l; }
+    else { nx /= d; nz /= d; }
+    retenir(nx, nz, seuil - d);
+  }
+  for (const c of cerclesCollision) {
+    if (hauteurPieds > c.hauteur) continue;
+    let nx = x - c.x, nz = z - c.z;
+    const d = Math.hypot(nx, nz), seuil = rayon + c.r;
+    if (d >= seuil) continue;
+    if (d < 1e-6) { nx = 1; nz = 0; } else { nx /= d; nz /= d; }
+    retenir(nx, nz, seuil - d);
+  }
+  const boite = (bx, bz, hx, hz, angle, hauteur) => {
+    if (hauteurPieds > hauteur) return;
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const rx = x - bx, rz = z - bz;
+    if (Math.abs(rx) > hx + hz + rayon || Math.abs(rz) > hx + hz + rayon) return;
+    const lx = rx * cos - rz * sin, lz = rx * sin + rz * cos;
+    const qx = Math.max(-hx, Math.min(hx, lx)), qz = Math.max(-hz, Math.min(hz, lz));
+    let nx = lx - qx, nz = lz - qz;
+    const d = Math.hypot(nx, nz);
+    if (d >= rayon) return;
+    if (d < 1e-6) { // centre dedans : sortir par le côté le plus proche
+      const px = hx - Math.abs(lx), pz = hz - Math.abs(lz);
+      if (px < pz) { nx = Math.sign(lx) || 1; nz = 0; retenir(nx * cos + nz * sin, -nx * sin + nz * cos, px + rayon); }
+      else { nx = 0; nz = Math.sign(lz) || 1; retenir(nx * cos + nz * sin, -nx * sin + nz * cos, pz + rayon); }
+      return;
+    }
+    nx /= d; nz /= d;
+    retenir(nx * cos + nz * sin, -nx * sin + nz * cos, rayon - d);
+  };
+  for (const b of boitesCollision) boite(b.x, b.z, b.hx, b.hz, b.angle, b.hauteur);
+  for (const o of solides || []) {
+    const f = formeCollision(o.nom);
+    if (!f) continue;
+    if (f.type === 'cercle') {
+      if (hauteurPieds > f.hauteur) continue;
+      let nx = x - o.x, nz = z - o.z;
+      const d = Math.hypot(nx, nz), seuil = rayon + f.r;
+      if (d >= seuil) continue;
+      if (d < 1e-6) { nx = 1; nz = 0; } else { nx /= d; nz /= d; }
+      retenir(nx, nz, seuil - d);
+    } else if (f.type === 'maison') {
+      // Maison de joueur : murs avec porte fermée côté +z, comme les
+      // bâtiments du décor, prête pour les intérieurs plus tard.
+      if (hauteurPieds > f.hauteur) continue;
+      const demi = f.porteLargeur / 2;
+      const segments = [
+        [-f.hx, -f.hz, f.hx, -f.hz], [-f.hx, -f.hz, -f.hx, f.hz],
+        [f.hx, -f.hz, f.hx, f.hz], [-f.hx, f.hz, -demi, f.hz],
+        [demi, f.hz, f.hx, f.hz], [-demi, f.hz, demi, f.hz]
+      ];
+      for (const [x1, z1, x2, z2] of segments) {
+        const ax = o.x + x1, az = o.z + z1, bx2 = o.x + x2, bz2 = o.z + z2;
+        const dx = bx2 - ax, dz = bz2 - az, l2 = dx * dx + dz * dz || 1e-9;
+        let t = ((x - ax) * dx + (z - az) * dz) / l2;
+        t = Math.max(0, Math.min(1, t));
+        let nx = x - (ax + dx * t), nz = z - (az + dz * t);
+        const d = Math.hypot(nx, nz), seuil = rayon + .12;
+        if (d >= seuil) continue;
+        if (d < 1e-6) { const l = Math.sqrt(l2); nx = -dz / l; nz = dx / l; }
+        else { nx /= d; nz /= d; }
+        retenir(nx, nz, seuil - d);
+      }
+    } else boite(o.x, o.z, f.hx, f.hz, 0, f.hauteur);
+  }
+  return pire;
+}
+// Repousse le point hors des obstacles, en plusieurs passes pour les
+// coins. Seule la composante normale est annulée : le joueur glisse
+// le long des murs au lieu d'être bloqué sec.
+function resoudreCollisions(pos, rayon, hauteurPieds, solides) {
+  for (let passe = 0; passe < 3; passe++) {
+    const p = penetrationCollision(pos.x, pos.z, rayon, hauteurPieds, solides);
+    if (!p) break;
+    pos.x += p.nx * p.profondeur;
+    pos.z += p.nz * p.profondeur;
+  }
+  const d = Math.hypot(pos.x, pos.z);
+  if (d > LIMITE_VILLE) { pos.x *= LIMITE_VILLE / d; pos.z *= LIMITE_VILLE / d; }
+  return pos;
+}
+// Déplacement en petits pas (anti-traversée à pleine course), avec
+// résolution après chaque pas : c'est ce qui donne le glissement.
+function deplacerAvecCollisions(pos, dx, dz, rayon, hauteurPieds, solides) {
+  const distance = Math.hypot(dx, dz);
+  const pas = Math.max(1, Math.ceil(distance / .16));
+  for (let i = 0; i < pas; i++) {
+    pos.x += dx / pas; pos.z += dz / pas;
+    resoudreCollisions(pos, rayon, hauteurPieds, solides);
+  }
+  return pos;
+}
+function reflechirVitesse(vx, vz, nx, nz, restitution) {
+  const vn = vx * nx + vz * nz;
+  if (vn >= 0) return [vx, vz];
+  return [vx - (1 + restitution) * vn * nx, vz - (1 + restitution) * vn * nz];
+}
+// Trajectoire du ballon depuis l'état serveur, déterministe (pas fixe
+// 1/60 s) pour que tous les écrans voient le même rebond sur les murs.
+function simulerBallon(etat, age, solides) {
+  let x = etat.x, z = etat.z, vx = etat.vx || 0, vz = etat.vz || 0;
+  const pas = 1 / 60, n = Math.min(240, Math.max(0, Math.round(age / pas)));
+  for (let i = 0; i < n; i++) {
+    if (vx === 0 && vz === 0) break;
+    x += vx * pas; z += vz * pas;
+    const t = (i + 1) * pas;
+    const y = (etat.y || .45) + (etat.vy || 0) * t - 6 * t * t;
+    const p = penetrationCollision(x, z, .45, Math.max(0, y - .45), solides);
+    if (p) {
+      x += p.nx * p.profondeur; z += p.nz * p.profondeur;
+      [vx, vz] = reflechirVitesse(vx, vz, p.nx, p.nz, .72);
+    }
+    const d = Math.hypot(x, z);
+    if (d > LIMITE_VILLE) {
+      const nx = -x / d, nz = -z / d;
+      x *= LIMITE_VILLE / d; z *= LIMITE_VILLE / d;
+      [vx, vz] = reflechirVitesse(vx, vz, nx, nz, .72);
+    }
+  }
+  return { x, z, vx, vz };
+}
+// === FIN COLLISIONS ===
+
+// --- Pessac stylisée, dessinée pour le parc (v4, collisions) ---
+// Ce n'est pas une copie de carte : une ville reconnaissable et joyeuse,
+// avec sa place centrale, ses avenues rayonnantes, son église, sa gare,
+// sa mairie et ses espaces verts. Les coordonnées du monde ne changent
+// pas : les créations existantes restent exactement à leur place.
+const ville = new THREE.Group(); scene.add(ville);
+function disqueSol(r, c, x = 0, z = 0, y = .012, parent = ville) {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), mat(c, 1));
+  m.geometry.rotateX(-Math.PI / 2); m.position.set(x, y, z);
+  m.receiveShadow = true; parent.add(m); return m;
+}
+function anneauSol(r1, r2, c, y = .014) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 72), mat(c, 1));
+  m.geometry.rotateX(-Math.PI / 2); m.position.y = y;
+  m.receiveShadow = true; ville.add(m); return m;
+}
+function planSol(w, l, c, x, z, y = .016, parent = ville) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), mat(c, 1));
+  m.geometry.rotateX(-Math.PI / 2); m.position.set(x, y, z);
+  m.receiveShadow = true; parent.add(m); return m;
+}
+
+// Primitives instanciées : toute la ville tient en quelques appels de
+// dessin, pour rester sobre sur téléphone comme sur ordinateur.
+const primitives = { boite: [], cone: [], cylindre: [], sphere: [] };
+function prim(type, angleDeg, lx, y, lz, sx, sy, sz, couleur, ry = 0) {
+  const a = angleDeg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  primitives[type].push({
+    x: lx * cos + lz * sin, y, z: -lx * sin + lz * cos,
+    sx, sy, sz, couleur, ry: a + ry
+  });
+}
+function construirePrimitives() {
+  const geometries = {
+    boite: new THREE.BoxGeometry(1, 1, 1),
+    cone: new THREE.ConeGeometry(1, 1, 4),
+    cylindre: new THREE.CylinderGeometry(.5, .5, 1, 10),
+    sphere: new THREE.SphereGeometry(.5, 14, 10)
+  };
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(),
+    e = new THREE.Euler(), v = new THREE.Vector3(), ech = new THREE.Vector3();
+  for (const [type, liste] of Object.entries(primitives)) {
+    if (!liste.length) continue;
+    const inst = new THREE.InstancedMesh(geometries[type],
+      new THREE.MeshStandardMaterial({ roughness: .9 }), liste.length);
+    liste.forEach((o, i) => {
+      e.set(0, o.ry, 0); q.setFromEuler(e);
+      v.set(o.x, o.y, o.z); ech.set(o.sx, o.sy, o.sz);
+      m4.compose(v, q, ech); inst.setMatrixAt(i, m4);
+      inst.setColorAt(i, new THREE.Color(o.couleur));
+    });
+    inst.castShadow = type !== 'sphere'; inst.receiveShadow = true;
+    ville.add(inst);
+  }
+}
+function etiquetteVille(texte, angleDeg, lx, y, lz, echelle = .8) {
+  const a = angleDeg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  const s = etiquette(texte, y, echelle);
+  s.position.x = lx * cos + lz * sin; s.position.z = -lx * sin + lz * cos;
+  ville.add(s); return s;
+}
+function arbreVille(angle, x, z, s = 1) {
+  ajouterCercleCollision(angle, x, z, .34 * s, 2.2);
+  prim('cylindre', angle, x, 1.05 * s, z, .55 * s, 2.1 * s, .55 * s, 0x7a4a26);
+  prim('sphere', angle, x, 3.05 * s, z, 2.9 * s, 2.9 * s, 2.9 * s, 0x2f8f46);
+  prim('sphere', angle, x + .8 * s, 2.55 * s, z + .25 * s, 2.05 * s, 2.05 * s, 2.05 * s, 0x3da653);
+  prim('sphere', angle, x - .75 * s, 2.65 * s, z - .2 * s, 1.85 * s, 1.85 * s, 1.85 * s, 0x27803d);
+}
+function lampadaire(angle, x, z) {
+  ajouterCercleCollision(angle, x, z, .2, 3.4);
+  prim('cylindre', angle, x, 1.65, z, .18, 3.3, .18, 0x37474f);
+  prim('sphere', angle, x, 3.45, z, .62, .62, .62, 0xffe9a3);
+}
+function banc(angle, x, z, ry = 0) {
+  ajouterBoiteCollision(angle, x, z, 1.1, .34, 1.15, ry);
+  prim('boite', angle, x, .58, z, 2.2, .16, .62, 0x9a6535, ry);
+  prim('boite', angle, x, 1.02, z, 2.2, .55, .14, 0x9a6535, ry);
+  prim('boite', angle, x, .3, z, .18, .6, .55, 0x4a4a4a, ry);
+}
+
+// Sol de la ville, place centrale et boulevards circulaires.
+disqueSol(52, 0x7fb96d, 0, 0, .008);                    // herbe de fond
+anneauSol(14.6, 18.8, 0xd8cfb8, .012);                  // trottoirs du boulevard intérieur
+anneauSol(15.4, 18, 0x4b5158, .018);                    // boulevard intérieur
+anneauSol(28.4, 32.8, 0xd8cfb8, .012);                  // trottoirs du boulevard extérieur
+anneauSol(29.2, 32, 0x454b52, .018);                    // boulevard extérieur
+disqueSol(8.6, 0xead9ae, 0, 0, .022);                   // place centrale
+disqueSol(5.6, 0xe2c98f, 0, 0, .026);
+anneauSol(8.6, 9.15, 0xc9b37e, .024);
+
+// Espaces verts entre les avenues.
+const parcs = [
+  { nom: 'Parc des Pins', x: -25, z: -17, r: 8.5 },
+  { nom: 'Jardin des Vignes', x: 25, z: -18, r: 8 },
+  { nom: 'Square des Écoles', x: -27, z: 19, r: 8 },
+  { nom: 'Parc du Bourg', x: 27, z: 20, r: 8.5 }
+];
+for (const parc of parcs) {
+  disqueSol(parc.r, 0x4f9e4d, parc.x, parc.z, .02);
+  disqueSol(parc.r * .62, 0x63b45a, parc.x, parc.z, .024);
+  planSol(1.7, parc.r * 1.55, 0xe6d3a3, parc.x, parc.z, .028);
+  planSol(parc.r * 1.55, 1.7, 0xe6d3a3, parc.x, parc.z, .029);
+  [[-3.6,-3.2,1.15],[3.8,-2.6,1],[-3.2,3.6,.95],[3.5,3.4,1.2],[0,-5,1.05]]
+    .forEach(t => arbreVille(0, parc.x + t[0], parc.z + t[1], t[2]));
+  banc(0, parc.x - 2.2, parc.z + 1.4, .5); banc(0, parc.x + 2.4, parc.z - 1.6, -.6);
+  etiquetteVille(parc.nom, 0, parc.x, 4.6, parc.z, .78);
+}
+
+// Bâtiments simples le long des rues, pierre claire et toits de tuiles.
+const murs = [0xfff1d6, 0xf7e3bd, 0xf3d9b8, 0xffffff, 0xf9e8cf, 0xeed7b7];
+const toits = [0xc94f38, 0xb84a32, 0xd96a43, 0x8a5a4a, 0x5d6d7e];
+function batiment(angle, x, z, graine) {
+  const h = 3.4 + (graine % 4) * .85, largeur = 4.4 + (graine % 3) * .55;
+  prim('boite', angle, x, h / 2, z, 3.8, h, largeur, murs[graine % murs.length]);
+  prim('cone', angle, x, h + .78, z, 3.05, 1.55, largeur * .82,
+    toits[graine % toits.length], Math.PI / 4);
+  const sens = x > 0 ? -1 : 1, facade = x + sens * 1.94;
+  ajouterBatimentCollision({ angle, x, z, hx: 1.9, hz: largeur / 2, hauteur: h,
+    porteCote: sens > 0 ? '+x' : '-x', porteLargeur: .95, nom: 'maison de Pessac' });
+  // Porte bien repérable, fermée pour l'instant : encadrement clair,
+  // battant, auvent, marche et poignée dorée. Elle s'ouvrira à
+  // l'étape « rentrer dans les bâtiments ».
+  prim('boite', angle, facade, 1.02, z, .12, 2.05, 1.18, 0xffffff);
+  prim('boite', angle, facade + sens * .05, .95, z, .12, 1.9, .95, 0x7a4a26);
+  prim('boite', angle, facade + sens * .42, 2.22, z, .95, .14, 1.5, 0xc94f38);
+  prim('boite', angle, facade + sens * .45, .09, z, .95, .18, 1.35, 0xd8cfb8);
+  prim('sphere', angle, facade + sens * .16, 1.02, z + .34, .17, .17, .17, 0xf2c14e);
+  for (const dz of [-1.35, 1.35]) for (let niveau = 0; niveau < 2; niveau++)
+    prim('boite', angle, facade, 1.65 + niveau * 1.45, z + dz, .1, .78, .62, 0x9fdcff);
+  if (graine % 3 === 0) prim('boite', angle, x, h + 1.25, z + 1.1, .55, 1.1, .55, 0xb08968);
+}
+
+// Points à ne pas recouvrir : créations déjà dans le journal et repères.
+const aPreserver = [
+  { x: -12.9, z: 4.5, r: 5.2 },   // la fontaine de Mimi
+  { x: 0.6, z: -23.2, r: 5.6 },   // la maison de mimi
+  { x: 0, z: 13, r: 5 },          // point d'arrivée des joueurs
+  ...parcs.map(parc => ({ x: parc.x, z: parc.z, r: parc.r + 1.5 }))
+];
+const zonesRepères = [
+  { angle: 138, cote: -1, zMin: 17, zMax: 31 },  // église
+  { angle: 258, cote: 1, zMin: 16, zMax: 32 },   // mairie
+  { angle: 78, cote: -1, zMin: 30, zMax: 46 }    // gare
+];
+function tropPres(angleDeg, lx, lz) {
+  const a = angleDeg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  const x = lx * cos + lz * sin, z = -lx * sin + lz * cos;
+  return aPreserver.some(p => Math.hypot(x - p.x, z - p.z) < p.r);
+}
+
+const avenues = [
+  { angle: 18, nom: 'Avenue de Bordeaux' },
+  { angle: 78, nom: 'Rue de la Gare' },
+  { angle: 138, nom: 'Avenue du Bourg' },
+  { angle: 198, nom: 'Avenue Pasteur' },
+  { angle: 258, nom: 'Rue des Écoles' },
+  { angle: 318, nom: 'Avenue des Pins' }
+];
+avenues.forEach((avenue, ia) => {
+  const g = new THREE.Group(); g.rotation.y = avenue.angle * Math.PI / 180; ville.add(g);
+  planSol(7.6, 42, 0xd8cfb8, 0, 28, .014, g);       // trottoirs
+  planSol(5.8, 42, 0x4b5158, 0, 28, .02, g);        // chaussée
+  for (let z = 10; z <= 47; z += 4)
+    prim('boite', avenue.angle, 0, .035, z, .22, .025, 1.7, 0xffffff); // pointillés
+  for (const z of [16.7, 30.6]) for (let x = -2.2; x <= 2.2; x += 1.1)
+    prim('boite', avenue.angle, x, .04, z, .62, .03, 1.5, 0xffffff);   // passages piétons
+  prim('cylindre', avenue.angle, 3.9, 1.25, 10.6, .16, 2.5, .16, 0x37474f);
+  etiquetteVille(avenue.nom, avenue.angle, 3.9, 3, 10.6, .68);
+  [12.5, 24, 36, 46].forEach((z, i) => {
+    arbreVille(avenue.angle, i % 2 ? -4.45 : 4.45, z, .9 + (i % 3) * .12);
+    lampadaire(avenue.angle, i % 2 ? 3.35 : -3.35, z + 2.2);
+  });
+  [13.5, 20.5, 26.5, 35.5, 42.5].forEach((z, iz) => {
+    for (const cote of [-1, 1]) {
+      const graine = ia * 17 + iz * 7 + (cote > 0 ? 3 : 0);
+      const x = cote * 6.55;
+      if ((ia + iz + (cote > 0 ? 1 : 0)) % 5 === 4) continue; // respirations vertes
+      if (tropPres(avenue.angle, x, z)) continue;
+      if (zonesRepères.some(zone => zone.angle === avenue.angle && zone.cote === cote &&
+          z >= zone.zMin && z <= zone.zMax)) continue;
+      batiment(avenue.angle, x, z, graine);
+    }
+  });
+});
+
+// L'église, sur l'avenue du Bourg.
+(function eglise() {
+  const a = 138, x = -7.4, z = 23.5;
+  prim('boite', a, x, 2.1, z, 5.2, 4.2, 8.2, 0xf3e2c2);
+  prim('cone', a, x, 5.15, z, 4.15, 2, 6.6, 0x8a5a4a, Math.PI / 4);
+  prim('boite', a, x, 4.6, z - 4.7, 2.5, 9.2, 2.5, 0xeed7b7);       // clocher
+  prim('cone', a, x, 10.65, z - 4.7, 2.25, 3, 2.25, 0x5d6d7e, Math.PI / 4);
+  prim('boite', a, x, 12.55, z - 4.7, .16, 1.15, .16, 0xf2c14e);    // croix
+  prim('boite', a, x, 12.65, z - 4.7, .72, .16, .16, 0xf2c14e);
+  ajouterBatimentCollision({ angle: a, x, z, hx: 2.6, hz: 4.1, hauteur: 4.2,
+    porteCote: '+x', porteOffset: -1.8, porteLargeur: 1.3, nom: 'Église' });
+  ajouterBoiteCollision(a, x, z - 4.7, 1.25, 1.25, 9.2); // clocher
+  prim('boite', a, x + 2.63, 1.45, z - 1.8, .12, 2.9, 1.55, 0xffffff);
+  prim('boite', a, x + 2.7, 1.35, z - 1.8, .12, 2.7, 1.3, 0x6b4423);
+  prim('boite', a, x + 3.15, .1, z - 1.8, 1, .2, 1.9, 0xd8cfb8);
+  prim('sphere', a, x + 2.82, 1.35, z - 1.35, .18, .18, .18, 0xf2c14e);
+  for (const dz of [-2.6, .4, 3.2])
+    prim('boite', a, x + 2.65, 2.65, z + dz, .12, 1.9, .72, 0x9fdcff);
+  etiquetteVille('Église', a, x, 7.4, z, .82);
+})();
+// La mairie, rue des Écoles.
+(function mairie() {
+  const a = 258, x = 7.6, z = 23.5;
+  prim('boite', a, x, 2.35, z, 5, 4.7, 10.5, 0xfff6e3);
+  prim('cone', a, x, 5.45, z, 4, 1.6, 8.4, 0xb84a32, Math.PI / 4);
+  for (const dz of [-4, -2, 0, 2, 4]) {
+    ajouterCercleCollision(a, x - 2.85, z + dz, .26, 3.6);
+    prim('cylindre', a, x - 2.85, 1.75, z + dz, .42, 3.5, .42, 0xffffff);
+  }
+  prim('boite', a, x - 2.85, 3.65, z, .7, .35, 10.8, 0xe2c98f);
+  ajouterBatimentCollision({ angle: a, x, z, hx: 2.5, hz: 5.25, hauteur: 4.7,
+    porteCote: '-x', porteLargeur: 1.55, nom: 'Mairie' });
+  prim('boite', a, x - 2.53, 1.35, z, .12, 2.7, 1.85, 0xffffff);
+  prim('boite', a, x - 2.6, 1.25, z, .12, 2.5, 1.55, 0x315a9e);
+  prim('boite', a, x - 3.05, .1, z, 1, .2, 2.1, 0xd8cfb8);
+  prim('sphere', a, x - 2.72, 1.25, z + .55, .18, .18, .18, 0xf2c14e);
+  prim('cylindre', a, x - 4.4, 3.2, z, .14, 6.4, .14, 0x8a8a8a);    // mât
+  prim('boite', a, x - 4.4, 5.85, z + .72, .08, .82, 1.45, 0x315a9e);
+  prim('boite', a, x - 4.4, 5.85, z + 1.18, .09, .82, .48, 0xffffff);
+  prim('boite', a, x - 4.4, 5.85, z + 1.64, .1, .82, .48, 0xd94f3d);
+  etiquetteVille('Mairie', a, x, 7.3, z, .82);
+})();
+// La gare, rue de la Gare, avec quai et rails.
+(function gare() {
+  const a = 78, x = -8.2, z = 38;
+  prim('boite', a, x, 2, z, 5.4, 4, 11.5, 0xf7e3bd);
+  prim('cone', a, x, 4.75, z, 4.3, 1.7, 9.2, 0x5d6d7e, Math.PI / 4);
+  prim('boite', a, x - 3.6, 3.15, z, 2.6, .22, 12.4, 0x37474f);     // auvent côté quai
+  prim('boite', a, x - 4.4, .22, z, 3.4, .44, 15, 0xd8cfb8);        // quai
+  for (const dx of [-7.3, -5.9])
+    prim('boite', a, x + dx, .12, z, .18, .18, 24, 0x777777);       // rails
+  for (let dz = -11; dz <= 11; dz += 1.6)
+    prim('boite', a, x - 6.6, .05, z + dz, 2.1, .1, .42, 0x7a4a26); // traverses
+  for (const dz of [-4, -2, 0, 2, 4])
+    prim('boite', a, x + 2.76, 2.15, z + dz, .12, 1.35, 1.05, 0x9fdcff);
+  ajouterBatimentCollision({ angle: a, x, z, hx: 2.7, hz: 5.75, hauteur: 4,
+    porteCote: '+x', porteLargeur: 1.5, nom: 'Gare de Pessac' });
+  prim('boite', a, x + 2.73, 1.3, z, .12, 2.6, 1.85, 0xffffff);
+  prim('boite', a, x + 2.8, 1.2, z, .12, 2.4, 1.5, 0x315a9e);
+  prim('boite', a, x + 3.25, .1, z, 1, .2, 2.1, 0xd8cfb8);
+  prim('sphere', a, x + 2.92, 1.2, z + .55, .18, .18, .18, 0xf2c14e);
+  prim('boite', a, x + 2.78, 3.45, z, .14, .72, 3.4, 0x315a9e);
+  etiquetteVille('Gare de Pessac', a, x, 6.7, z, .85);
+})();
+
+// Place centrale : bancs, arbres et fleurs autour de l'entrée et de Muse.
+for (let i = 0; i < 8; i++) {
+  const a = i * Math.PI / 4 + .35, x = Math.cos(a) * 7.35, z = Math.sin(a) * 7.35;
+  arbreVille(0, x, z, .82);
+  if (i % 2 === 0) banc(0, Math.cos(a + .32) * 6.4, Math.sin(a + .32) * 6.4, -a);
+}
+for (let i = 0; i < 54; i++) {
+  const parc = parcs[i % parcs.length], a = i * 2.399, r = 2 + (i * 29 % 45) / 10;
+  const x = parc.x + Math.cos(a) * r, z = parc.z + Math.sin(a) * r;
+  prim('cylindre', 0, x, .18, z, .06, .36, .06, 0x2f7d3c);
+  prim('sphere', 0, x, .45, z, .27, .27, .27,
+    [0xff5d8f, 0xffd23f, 0xffffff, 0x9b5de5][i % 4]);
+}
+
+// Limites de la ville : haie circulaire, poteaux et panneau Pessac.
+const haie = new THREE.Mesh(new THREE.TorusGeometry(49.4, .55, 8, 96), mat(0x2f7d3c, 1));
+haie.geometry.rotateX(Math.PI / 2); haie.position.y = .55;
+haie.castShadow = true; haie.receiveShadow = true; ville.add(haie);
+for (let i = 0; i < 36; i++) {
+  const a = i * Math.PI / 18;
+  prim('cylindre', 0, Math.cos(a) * 49.4, .85, Math.sin(a) * 49.4, .24, 1.7, .24, 0x8a5a2b);
+}
+prim('cylindre', 18, -4.4, 1.7, 46.5, .24, 3.4, .24, 0x37474f);
+prim('cylindre', 18, 4.4, 1.7, 46.5, .24, 3.4, .24, 0x37474f);
+etiquetteVille('Pessac', 18, 0, 4.35, 46.5, 1.55);
+construirePrimitives();
+
 // Arche d'entrée (objet protégé "entree", en 0,0)
+ajouterCercleCollision(0, -2.4, 0, .42, 4.6);
+ajouterCercleCollision(0, 2.4, 0, .42, 4.6);
 const arche = new THREE.Group();
 cylindre(arche, .28, .34, 4.6, 0x8a5a2b, -2.4, 2.3, 0);
 cylindre(arche, .28, .34, 4.6, 0x8a5a2b, 2.4, 2.3, 0);
@@ -957,10 +1421,13 @@ function animer() {
   if (ampleur > 1) { avant /= ampleur; cote /= ampleur; }
   const vitesse = (touches.ShiftLeft || touches.ShiftRight || manetteCourir) ? 10 : 5.2;
   const sin = Math.sin(joueur.yaw), cos = Math.cos(joueur.yaw);
-  joueur.pos.x += (-sin * avant + cos * cote) * vitesse * dt;
-  joueur.pos.z += (-cos * avant - sin * cote) * vitesse * dt;
-  const distCentre = Math.hypot(joueur.pos.x, joueur.pos.z);
-  if (distCentre > 47) { joueur.pos.x *= 47 / distCentre; joueur.pos.z *= 47 / distCentre; }
+  // Collisions : murs de Pessac, créations solides, limites de la
+  // ville. Le joueur glisse le long des murs, il ne les traverse plus.
+  const solides = [...objets3D.values()].map(g => g.userData.objet).filter(Boolean);
+  const pieds = Math.max(0, joueur.pos.y - 1.7);
+  deplacerAvecCollisions(joueur.pos,
+    (-sin * avant + cos * cote) * vitesse * dt,
+    (-cos * avant - sin * cote) * vitesse * dt, .38, pieds, solides);
 
   if (assis && (Math.abs(avant) > .1 || Math.abs(cote) > .1 || touches.Space || manetteSaut)) basculerAssis();
   const hauteurYeux = assis ? .95 : 1.7;
@@ -991,6 +1458,7 @@ function animer() {
     if (Math.hypot(mx, mz) > .4) muse.rotation.y = Math.atan2(mx, mz);
     muse.position.y = Math.abs(Math.sin(t * 4.4)) * .06;
   }
+  resoudreCollisions(muse.position, .38, 0, solides);
   if ($('hud').style.display === 'block' && Date.now() - derniereBulle > 45000 && distJoueur < 16)
     museDit(phrasesMuse.ambiance[Math.floor(Math.random() * phrasesMuse.ambiance.length)]);
   // Bulle de Muse projetée au-dessus de sa tête.
@@ -1040,12 +1508,13 @@ function animer() {
     ballon3D.position.set(g.position.x, 1.05, g.position.z);
   } else {
     const age = Math.max(0, Math.min(4, (Date.now() + decalageServeur - (ballonEtat.maj || Date.now())) / 1000));
-    let bx = ballonEtat.x + (ballonEtat.vx || 0) * age;
-    let bz = ballonEtat.z + (ballonEtat.vz || 0) * age;
     let by = (ballonEtat.y || .45) + (ballonEtat.vy || 0) * age - 6 * age * age;
     if (by < .45) by = .45 + Math.abs(Math.sin(age * 5)) * Math.max(0, .8 - age * .25);
-    const dc = Math.hypot(bx, bz);
-    if (dc > 46) { bx *= 46 / dc; bz *= 46 / dc; }
+    // Rebond sur les murs : même simulation déterministe sur chaque
+    // écran, depuis l'état serveur, donc le même rebond pour tout le monde.
+    const solidesBallon = [...objets3D.values()].map(g => g.userData.objet).filter(Boolean);
+    const sim = simulerBallon(ballonEtat, age, solidesBallon);
+    let bx = sim.x, bz = sim.z;
     ballon3D.position.set(bx, by, bz);
     ballon3D.rotation.x += dt * 3;
   }

@@ -1,4 +1,4 @@
-// Le parc public — serveur v2 temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v4, Pessac et collisions, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -208,7 +208,7 @@ function rafraichirMeteo() {
   if (now - meteoDernierEssai < 5 * 60 * 1000) return;
   meteoEnCours = true;
   meteoDernierEssai = now;
-  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/2 (meteo Pessac)' } }, res => {
+  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/4 (meteo Pessac)' } }, res => {
     let brut = '';
     res.on('data', d => { brut += d; if (brut.length > 200000) req.destroy(); });
     res.on('end', () => {
@@ -300,7 +300,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') return send(res, 200, snapshot());
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 2 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 4 });
   if (req.method === 'GET' && url.pathname === '/api/meteo') return send(res, 200, meteo());
   if (req.method === 'GET' && url.pathname === '/api/changements') {
     // Repli si SSE est bloqué par l'hébergeur : ne renvoie que le nouveau.
