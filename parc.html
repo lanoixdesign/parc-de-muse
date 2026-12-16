@@ -24,27 +24,42 @@
   #hud{position:fixed;inset:0;pointer-events:none;z-index:20;display:none}
   #viseur{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
   #cible{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:rgba(20,45,28,.72);color:#fff;font-size:.9rem;display:none;white-space:nowrap}
-  #barre{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:7px;pointer-events:auto;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
-  #barre::-webkit-scrollbar{display:none}
-  #barre button{padding:9px 11px;white-space:nowrap}
-  #nom{border:2px solid #9fc7a8;border-radius:12px;padding:9px 11px;min-width:0;width:min(210px,40vw)}
+  /* v12 : interface épurée. Presque rien à l'écran, à part la météo,
+     le bouton menu en haut à gauche et le bouton radial discret. */
+  #menuBtn{position:absolute;left:12px;top:12px;width:46px;height:46px;border-radius:50%;padding:0;font-size:1.25rem;background:rgba(255,255,255,.92);color:#17301f;box-shadow:0 4px 16px rgba(20,60,35,.25);pointer-events:auto;z-index:35}
+  #menuPrincipal{position:absolute;left:12px;top:66px;width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 84px);overflow:auto;padding:14px;pointer-events:auto;display:none;z-index:36}
+  #menuPrincipal h2{margin:.05em 0 .5em;font-size:1.12rem}
+  #ongletsMenu{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  #ongletsMenu button{background:#eef7ef;color:#17301f;box-shadow:0 2px 0 #b9d6bf;padding:8px 11px;font-size:.86rem}
+  #ongletsMenu button.actif{background:#f27d26;color:#fff;box-shadow:0 2px 0 #c65f12}
+  .ongletMenu{display:none}.ongletMenu.actif{display:block}
+  .ongletMenu h3{margin:.7em 0 .35em}
+  .rangeeBoutons{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+  .rangeeBoutons button{padding:9px 12px}
+  #nom{border:2px solid #9fc7a8;border-radius:12px;padding:11px 12px;width:100%;font:inherit}
+  .exemplesCreation{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .exemplesCreation button{background:#fdf3e3;color:#17301f;box-shadow:0 2px 0 #d8b98a;padding:7px 10px;font-size:.82rem}
+  #listeChantiers{margin-top:10px;line-height:1.45}
+  #listeChantiers .chantier{background:#fdf3e3;border-radius:12px;padding:9px 11px;margin:7px 0}
+  #listeChantiers button{padding:6px 10px;font-size:.82rem;background:#6b7a6e;box-shadow:0 2px 0 #4c584e}
+  .reglage{display:flex;align-items:center;gap:10px;margin:12px 0;line-height:1.4}
+  .reglage input[type=range]{flex:1}
   #detruire{background:#d94f3d;box-shadow:0 3px 0 #a93425;touch-action:none;user-select:none;-webkit-user-select:none}
   #clotureBtn{background:#8a5a2b;box-shadow:0 3px 0 #65401d}
   #invitesBtn{background:#35a7e8;box-shadow:0 3px 0 #247aa8}
   #retirerClotureBtn{background:#6b7a6e;box-shadow:0 3px 0 #4c584e;display:none}
-  #demolition{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));padding:10px 14px;display:none;text-align:center;pointer-events:none}
+  #demolition{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));padding:10px 14px;display:none;text-align:center;pointer-events:none}
   #demolitionBarre{height:14px;border-radius:999px;background:rgba(20,45,28,.18);overflow:hidden;margin-top:7px}
   #demolitionProgression{height:100%;width:0%;background:repeating-linear-gradient(45deg,#d94f3d 0 12px,#f27d26 12px 24px);border-radius:999px;transition:width .25s linear}
-  #joueursBtn{background:#2e7d4f;box-shadow:0 3px 0 #1e5a38}
-  #joueurs{position:absolute;top:12px;right:12px;width:min(280px,calc(100vw - 24px));max-height:55vh;overflow:auto;padding:14px 16px;pointer-events:auto;display:none}
+  #joueurs{position:static;width:auto;max-height:none;overflow:visible;padding:0;box-shadow:none;background:transparent;backdrop-filter:none;display:block}
   #joueurs h2{margin:.1em 0 .5em;font-size:1.05rem}
   #joueurs p{margin:.45em 0;line-height:1.35}
   .attribut{display:inline-block;background:#ffe3c7;color:#8a4a08;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;font-size:.78rem;font-weight:700}
   #message{position:absolute;left:50%;top:16px;transform:translateX(-50%);max-width:calc(100vw - 24px);padding:11px 16px;border-radius:12px;background:rgba(20,45,28,.88);color:#fff;display:none;text-align:center;pointer-events:none}
-  #aide{position:absolute;left:12px;top:12px;padding:8px 11px;font-size:.78rem;line-height:1.4;max-width:238px;opacity:.94}
-  #joystick{position:absolute;left:22px;bottom:96px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);pointer-events:auto;touch-action:none;display:none}
+  #aide{position:static;padding:0;font-size:.92rem;line-height:1.55;max-width:none;box-shadow:none;background:transparent;backdrop-filter:none}
+  #joystick{position:absolute;left:22px;bottom:22px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);pointer-events:auto;touch-action:none;display:none}
   #stick{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-  #chat{position:absolute;left:12px;bottom:92px;width:min(330px,calc(100vw - 24px));padding:10px 12px;pointer-events:auto;display:none}
+  #chat{position:absolute;left:12px;bottom:18px;z-index:34}width:min(330px,calc(100vw - 24px));padding:10px 12px;pointer-events:auto;display:none}
   #chatMessages{max-height:26vh;overflow:auto;font-size:.9rem;line-height:1.4;margin-bottom:8px}
   #chatMessages p{margin:.25em 0;word-wrap:break-word}
   #chatLigne{display:flex;gap:7px}
@@ -52,18 +67,17 @@
   #chatEnvoyer{padding:9px 13px}
   #chatBtn{background:#35a7e8;box-shadow:0 3px 0 #247aa8}
   #assisBtn,#ballonBtn{background:#7b3fd4;box-shadow:0 3px 0 #552a96}
-  #actionsBtn{background:#00a896;box-shadow:0 3px 0 #00796b}
-  #interactionBtn{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);background:rgba(23,48,31,.88);box-shadow:0 3px 0 #0b1d12;display:none;pointer-events:auto;max-width:calc(100vw - 24px);padding:8px 14px;font-size:.9rem}
+  #interactionBtn{position:absolute;right:14px;bottom:18px;width:52px;height:52px;border-radius:50%;padding:0;background:rgba(23,48,31,.88);box-shadow:0 3px 0 #0b1d12;display:block;pointer-events:auto;font-size:1.35rem;z-index:35}
   /* v10 : menu radial des interactions (touche E), au centre, éphémère */
-  #menuRadial{position:absolute;left:50%;top:50%;width:min(360px,92vw);height:min(360px,92vw);transform:translate(-50%,-50%);display:none;pointer-events:auto;z-index:40}
+  #menuRadial{position:absolute;left:50%;top:50%;width:min(540px,97vw);height:min(540px,97vw);transform:translate(-50%,-50%);display:none;pointer-events:auto;z-index:40}
   #menuRadialCentre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:rgba(23,48,31,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.35)}
   #menuRadialCentre span{font-size:.72rem;font-weight:700;opacity:.85}
-  .segmentRadial{position:absolute;left:50%;top:50%;width:118px;min-height:52px;padding:7px 9px;border-radius:16px;background:rgba(255,255,255,.95);color:#17301f;box-shadow:0 5px 18px rgba(20,60,35,.3);font-size:.82rem;line-height:1.2;transform:translate(-50%,-50%)}
+  .segmentRadial{position:absolute;left:50%;top:50%;width:106px;min-height:44px;padding:6px 7px;border-radius:15px;background:rgba(255,255,255,.95);color:#17301f;box-shadow:0 5px 18px rgba(20,60,35,.3);font-size:.74rem;line-height:1.15;transform:translate(-50%,-50%)}
   .segmentRadial.selectionne{background:#f27d26;color:#fff;box-shadow:0 0 0 3px #fff,0 8px 22px rgba(0,0,0,.35)}
   #menuRadialAide{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);width:max-content;max-width:92vw;padding:6px 12px;border-radius:999px;background:rgba(20,45,28,.85);color:#fff;font-size:.8rem;text-align:center}
-  #viseeInfo{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(20,45,28,.88);color:#fff;font-weight:700;display:none;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px)}
+  #viseeInfo{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(20,45,28,.88);color:#fff;font-weight:700;display:none;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px)}
   /* v10 : clavier de lettres pour écrire à la manette */
-  #clavierManette{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);width:min(600px,96vw);padding:12px;pointer-events:auto;display:none;z-index:41}
+  #clavierManette{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(600px,96vw);padding:12px;pointer-events:auto;display:none;z-index:41}
   #clavierManette h2{margin:.05em 0 .4em;font-size:1rem}
   #clavierTexteAffiche{min-height:42px;border:2px solid #9fc7a8;border-radius:12px;padding:9px 12px;background:#fff;font-size:1.05rem;word-wrap:break-word;margin-bottom:9px}
   #grilleLettres{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
@@ -71,25 +85,12 @@
   #grilleLettres button.selectionne{background:#f27d26;color:#fff;box-shadow:0 0 0 3px #17301f}
   #grilleLettres button.special{background:#fdf3e3;grid-column:span 2;font-size:.9rem}
   #grilleLettres button.valider{background:#2e7d4f;color:#fff}
-  #besoins{position:absolute;right:12px;top:58px;width:172px;padding:9px 11px;font-size:.78rem;pointer-events:none;opacity:.94}
+  #besoins{position:static;width:auto;padding:0;font-size:.88rem;pointer-events:auto;box-shadow:none;background:transparent;backdrop-filter:none;margin-top:14px}
   #besoins strong{display:block;margin-bottom:5px}
   .besoin{display:grid;grid-template-columns:58px 1fr 28px;gap:6px;align-items:center;margin:4px 0}
   .jauge{height:8px;background:rgba(20,45,28,.16);border-radius:999px;overflow:hidden}
   .jauge i{display:block;height:100%;background:linear-gradient(90deg,#35a7e8,#2f9e4f);border-radius:999px}
-  #inventaire{margin-top:7px;font-weight:700;color:#5b3a1a}
-  #batirBtn{background:#b57e45;box-shadow:0 3px 0 #8a5a2b}
-  #panneauConstruction{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:min(252px,44vw);max-height:78vh;overflow:auto;padding:11px;pointer-events:auto;display:none;z-index:25}
-  #panneauConstruction h2{margin:.05em 0 .3em;font-size:.98rem;cursor:pointer}
-  #panneauConstruction .petit{font-size:.76rem;line-height:1.35}
-  #grillePieces{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
-  #grillePieces button{background:#fdf3e3;color:#17301f;box-shadow:0 2px 0 #d8b98a;padding:8px 5px;font-size:.8rem;line-height:1.15}
-  #grillePieces button.selectionne{background:#f27d26;color:#fff;box-shadow:0 2px 0 #c65f12}
-  #ligneConstruction{display:flex;gap:6px;flex-wrap:wrap}
-  #ligneConstruction button{padding:8px 10px;font-size:.84rem}
-  #poserBtn{background:#2e7d4f;box-shadow:0 3px 0 #1e5a38}
-  #tournerBtn{background:#35a7e8;box-shadow:0 3px 0 #247aa8}
-  #annulerPieceBtn{background:#6b7a6e;box-shadow:0 3px 0 #4c584e}
-  #panneauActions{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:min(272px,46vw);max-height:78vh;overflow:auto;padding:11px;pointer-events:auto;display:none;z-index:25}
+  #panneauActions{position:static;width:auto;max-height:none;overflow:visible;padding:0;pointer-events:auto;display:block;box-shadow:none;background:transparent;backdrop-filter:none}
   #panneauActions h2{margin:.05em 0 .4em;font-size:.98rem;cursor:pointer}
   #panneauActions .petit{font-size:.76rem;line-height:1.35}
   #grilleActions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -98,8 +99,7 @@
   .panel.replie>:not(h2){display:none!important}
   .panel.replie{width:auto!important}
   #actionEnCours{position:absolute;left:50%;top:112px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.94);font-weight:800;display:none;pointer-events:none}
-  #vieBtn{background:#2f9e4f;box-shadow:0 3px 0 #1e7a3c}
-  #panneauVie{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:min(370px,58vw);max-height:80vh;overflow:auto;padding:12px 14px;pointer-events:auto;display:none;z-index:26}
+  #panneauVie{position:static;width:auto;max-height:none;overflow:visible;padding:0;pointer-events:auto;display:block;box-shadow:none;background:transparent;backdrop-filter:none}
   #panneauVie h2{margin:.1em 0 .4em;font-size:1.08rem}
   #panneauVie h3{margin:.9em 0 .35em;font-size:.98rem}
   #panneauVie p{margin:.35em 0;line-height:1.4}
@@ -115,10 +115,10 @@
   #evenements{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
   .evenement{padding:7px 14px;border-radius:999px;background:rgba(20,45,28,.82);color:#fff;font-size:.9rem;animation:apparait .35s ease}
   @keyframes apparait{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
-  #manette{position:absolute;left:12px;bottom:14px;padding:8px 13px;font-size:.88rem;font-weight:700;display:none;pointer-events:none}
-  #aideManette{position:absolute;left:12px;bottom:58px;padding:11px 14px;font-size:.85rem;line-height:1.55;display:none;pointer-events:none;max-width:min(320px,calc(100vw - 24px))}
-  @media (pointer:coarse){#joystick{display:block}#aide{display:none}#barre{bottom:10px}#manette{bottom:228px}#aideManette{bottom:272px}}
-  @media (max-width:560px){#barre{flex-wrap:wrap;justify-content:center}#nom{width:58vw}button{padding:10px 13px}}
+  #manette{display:none!important}
+  #aideManette{position:absolute;left:12px;bottom:18px;z-index:37;padding:11px 14px;font-size:.85rem;line-height:1.55;display:none;pointer-events:none;max-width:min(320px,calc(100vw - 24px))}
+  @media (pointer:coarse){#joystick{display:block}#aideManette{bottom:150px}}
+  @media (max-width:560px){button{padding:10px 13px}.segmentRadial{width:88px;font-size:.68rem}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -131,38 +131,35 @@
   <div class="carte panel">
     <div style="font-size:3rem">🌳</div>
     <h1>Le parc de Muse</h1>
-    <p>Bienvenue dans notre bac à sable vierge et magique.<br>
+    <p>Bienvenue dans notre expérience sociale, une simulation de vie simple et complète.<br>
     Un monde public qui ne se remet jamais à zéro :<br>
-    discute, construis ce que tu veux, ce qui est créé ici reste créé.</p>
+    vis, discute, crée ce que tu imagines, ce qui est créé ici reste créé.</p>
     <label for="pseudo"><strong>Ton pseudo</strong></label>
     <input id="pseudo" maxlength="24" autocomplete="nickname" placeholder="Par exemple : mimi">
     <button id="entrer">Entrer dans le parc</button>
-    <p class="petit">Ordinateur : ZQSD pour marcher, clique dans le parc puis bouge la souris pour regarder (Échap libère la souris), flèches pour tourner la vue.<br>
-    E : menu d'interactions · A : prendre un objet · clic droit maintenu : viser, clic gauche : lancer.<br>
-    Téléphone : joystick à gauche, glisser à droite pour regarder.<br>
-    🎮 Manette Xbox : branche-la et appuie sur un bouton, elle sera reconnue toute seule.<br>
-    ✨ L'espace est à inventer : dis ce qui serait bien d'avoir, et crée-le.</p>
+    <p class="petit">Presque rien à l'écran : la météo, et ⚙️ en haut à gauche pour le menu.<br>
+    Ordinateur : ZQSD pour marcher, clique dans le parc puis bouge la souris pour regarder, flèches pour tourner la vue.<br>
+    E : menu radial de toutes les actions humaines · A : prendre · clic droit : viser, clic gauche : lancer.<br>
+    Téléphone : joystick à gauche, glisser à droite pour regarder, ◎ pour les actions.<br>
+    🎮 Manette Xbox reconnue toute seule, menu de lettres pour écrire.<br>
+    ✨ Décris ce que tu veux créer : l'échafaudage se pose, et plus c'est grand, plus il faudra revenir plus tard.</p>
   </div>
 </div>
 
 <div id="hud">
-  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD · clique dans le parc, puis la souris regarde toute seule (Échap la libère)<br>Flèches : tourner la vue · Maj : courir · Espace : sauter<br>🧗 Avance contre un arbre, un mur, un rocher : tu grimpes tout seul.<br><strong>E</strong> : menu d'interactions · <strong>A</strong> : prendre un objet<br>🎯 Clic droit maintenu : courbe de visée · clic gauche : lancer<br>Vise un objet et <strong>maintiens Détruire</strong> : démolition lente et visible.<br>🔒 Créateur actif = création protégée · 🏡 clôture = chez toi<br>R : actions de vie · C : s’asseoir · B : ballon · Entrée : chat<br>🧱 G : bâtir (panneau latéral) · V ou clic gauche : poser · X : tourner<br>🌳 Vie du parc · 💬 Muse te répond dans le chat<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
-  <div id="manette" class="panel">🎮 Manette connectée</div>
-  <div id="aideManette" class="panel"><strong>🎮 Commandes manette Xbox</strong><br>
-  Stick gauche : se déplacer · Stick droit : regarder<br>
-  <strong>A</strong> : sauter / choisir · <strong>X</strong> : menu d'interactions (stick pour choisir, A pour valider)<br>
-  Avance contre un arbre ou un mur : tu grimpes tout seul.<br>
-  <strong>Y</strong> : écrire dans le chat (menu de lettres) · <strong>B maintenu</strong> : démolir l’objet visé, sinon ballon<br>
-  <strong>LB</strong> : actions de vie · <strong>LT</strong> : poser la pièce à bâtir<br>  <strong>RB</strong> ou clic stick gauche : courir · Croix ←/→ en mode bâtir : tourner<br>
-  Croix directionnelle : se déplacer · <strong>Menu</strong> : joueurs<br>
-  <strong>Affichage</strong> : afficher / masquer cette aide</div>
+  <button id="menuBtn" title="Menu du parc (Échap)" aria-label="Menu du parc">⚙️</button>
+  <div id="meteo" class="panel">🌤️</div>
   <div id="message"></div>
   <div id="viseur"></div>
   <div id="cible"></div>
-  <div id="joueurs" class="panel"></div>
-  <div id="meteo" class="panel">🌤️</div>
   <div id="evenements"></div>
   <div id="bulleMuse"></div>
+  <div id="actionEnCours"></div>
+  <button id="interactionBtn" title="Toutes les actions humaines (E)" aria-label="Toutes les actions humaines">◎</button>
+  <div id="viseeInfo">🎯 Clic gauche : lancer · relâcher le clic droit : annuler</div>
+  <div id="menuRadial"><div id="menuRadialCentre">◎<span>Actions humaines</span></div>
+    <div id="menuRadialSegments"></div>
+    <div id="menuRadialAide">Souris, flèches ou stick pour choisir · clic / Entrée / A pour valider · Échap ferme</div></div>
   <div id="chat" class="panel">
     <div id="chatMessages"><p class="petit">Discussion du parc — soyez gentils 🌳</p></div>
     <div id="chatLigne">
@@ -172,58 +169,104 @@
   </div>
   <div id="demolition" class="panel"><strong id="demolitionTexte">🚧 Démolition…</strong>
     <div id="demolitionBarre"><div id="demolitionProgression"></div></div>
-    <div class="petit">Maintiens l’action jusqu’au bout · relâcher annule</div></div>
-  <div id="besoins" class="panel"><strong>🧍 Tes besoins doux</strong><div id="besoinsJoueur"></div>
-    <strong style="margin-top:8px">🧡 Muse</strong><div id="besoinsMuse"></div>
-    <div id="inventaire">🎒 Inventaire : vide</div></div>
-  <div id="actionEnCours"></div>
-  <button id="interactionBtn">◎ E · Interactions</button>
-  <div id="viseeInfo">🎯 Clic gauche : lancer · relâcher le clic droit : annuler</div>
-  <div id="menuRadial"><div id="menuRadialCentre">E<span>Interactions</span></div>
-    <div id="menuRadialSegments"></div>
-    <div id="menuRadialAide">Souris, chiffres ou stick pour choisir · clic / Entrée / A pour valider · Échap ferme</div></div>
+    <div class="petit">Maintiens l’action jusqu’au bout · relâcher annule · aucun matériau ne restera</div></div>
   <div id="clavierManette" class="panel"><h2>🎮 Écrire dans le chat</h2>
     <div id="clavierTexteAffiche"></div>
     <div id="grilleLettres"></div>
     <p class="petit">Stick ou croix : naviguer · <strong>A</strong> : choisir · <strong>X</strong> : espace · <strong>B</strong> : effacer · <strong>Y</strong> : valider et envoyer · <strong>Affichage</strong> : annuler</p></div>
-  <div id="panneauActions" class="panel"><h2 title="Cliquer pour replier / déplier">🧍 Actions de vie ▾</h2>
-    <p class="petit">Pour toi, et Muse te répond ou t’imite quand elle est proche. Aucune nudité : changer de tenue, c’est changer de couleurs.</p>
-    <div id="grilleActions"></div></div>
-  <div id="panneauConstruction" class="panel"><h2 title="Cliquer pour replier / déplier">🧱 Bâtir ▾</h2>
-    <p class="petit">Panneau latéral : l’aperçu fantôme reste toujours visible au centre.
-    Choisis une pièce (le panneau se replie), vise un bloc pour empiler,
-    <strong>V ou clic gauche</strong> pour poser, <strong>X</strong> pour tourner.
-    Un élément compatible porté sera consommé.</p>
-    <div id="grillePieces"></div>
-    <div id="ligneConstruction">
-      <button id="poserBtn">🧱 Poser (V)</button>
-      <button id="tournerBtn">⟳ Tourner (X)</button>
-      <button id="annulerPieceBtn">↩️ Annuler ma dernière pièce</button>
-    </div></div>
-  <div id="panneauVie" class="panel"><h2 title="Cliquer pour replier / déplier">🌳 Vie du parc ▾</h2>
-    <div id="vieContenu"><p class="petit">Chargement de la vie du parc…</p></div></div>
-  <div id="joystick"><div id="stick"></div></div>
-  <div id="barre" class="panel">
-    <input id="nom" maxlength="60" placeholder="Ce serait bien d'avoir…">
-    <button id="creer">Créer</button>
-    <button id="detruire" disabled>Détruire (maintenir)</button>
-    <button id="clotureBtn">🏡 Clôture</button>
-    <button id="invitesBtn">👥 Invités</button>
-    <button id="retirerClotureBtn">Retirer ma clôture</button>
-    <button id="chatBtn">💬 Chat</button>
-    <button id="actionsBtn">🧍 Actions</button>
-    <button id="batirBtn">🧱 Bâtir</button>
-    <button id="assisBtn">S’asseoir</button>
-    <button id="ballonBtn">⚽ Ballon</button>
-    <button id="vieBtn">🌳 Vie du parc</button>
-    <button id="joueursBtn">Joueurs</button>
+  <div id="manette" class="panel">🎮 Manette connectée</div>
+  <div id="aideManette" class="panel"><strong>🎮 Commandes manette Xbox</strong><br>
+  Stick gauche : se déplacer · Stick droit : regarder<br>
+  <strong>X</strong> : menu radial de toutes les actions (stick pour choisir, A pour valider)<br>
+  Avance contre un arbre ou un mur : tu grimpes tout seul.<br>
+  <strong>Y</strong> : écrire dans le chat (menu de lettres) · <strong>B maintenu</strong> : casser l’objet visé, sinon ballon<br>
+  <strong>LB</strong> : menu Actions · <strong>LT</strong> : menu Créer · <strong>RB</strong> : courir<br>
+  <strong>Menu</strong> : menu du parc · <strong>Affichage</strong> : cette aide</div>
+  <div id="menuPrincipal" class="panel">
+    <h2>🌳 Le parc de Muse</h2>
+    <div id="ongletsMenu">
+      <button data-onglet="actions" class="actif">🧍 Actions</button>
+      <button data-onglet="creer">✨ Créer</button>
+      <button data-onglet="joueurs">👥 Joueurs</button>
+      <button data-onglet="vie">🌳 Vie du parc</button>
+      <button data-onglet="parametres">⚙️ Paramètres</button>
+      <button data-onglet="aide">❓ Aide</button>
+    </div>
+    <section class="ongletMenu actif" data-onglet="actions">
+      <div id="panneauActions">
+        <p class="petit">Tout ce qu’un humain peut faire, dans la limite de la physique humaine et de la protection des individus. Chacun est responsable de ses actes, et la communauté réagit. Aucune nudité : changer de tenue, c’est changer de couleurs.</p>
+        <div id="grilleActions"></div>
+      </div>
+      <div class="rangeeBoutons">
+        <button id="chatBtn">💬 Parler</button>
+        <button id="assisBtn">S’asseoir</button>
+        <button id="ballonBtn">⚽ Jouer au ballon</button>
+        <button id="detruire" disabled>💥 Casser (maintenir)</button>
+      </div>
+      <div id="besoins"><strong>🧍 Tes besoins et ta fatigue</strong><div id="besoinsJoueur"></div>
+        <p class="petit" id="fatigueTexte">Ton énergie baisse avec ton temps de présence : plafond doux de 8 heures par jour, le sommeil restaure.</p>
+        <strong style="margin-top:8px">🧡 Muse</strong><div id="besoinsMuse"></div></div>
+    </section>
+    <section class="ongletMenu" data-onglet="creer">
+      <h3>✨ Créer en décrivant</h3>
+      <p class="petit">Écris ce que tu imagines, comme à une invite de commande. L’échafaudage se pose devant toi : petit objet quasi immédiat, maison quelques heures, très grand environ un jour. Reviens voir ton chantier avancer.</p>
+      <input id="nom" maxlength="140" placeholder="Par exemple : une petite cabane avec une fenêtre et un jardin">
+      <div class="exemplesCreation">
+        <button data-description="des fleurs">🌸 Des fleurs</button>
+        <button data-description="un banc sous un arbre">🪑 Un banc</button>
+        <button data-description="une fontaine">⛲ Une fontaine</button>
+        <button data-description="une petite cabane avec une fenêtre">🏡 Une cabane</button>
+        <button data-description="une grande maison avec un jardin et une terrasse">🏠 Une grande maison</button>
+      </div>
+      <div class="rangeeBoutons"><button id="creer">🏗️ Lancer le chantier</button></div>
+      <div id="listeChantiers"></div>
+      <h3>🏡 Ton chez-soi</h3>
+      <p class="petit">Une clôture protège ton terrain : seuls toi et tes invités pouvez y créer et y détruire.</p>
+      <div class="rangeeBoutons">
+        <button id="clotureBtn">🏡 Clôture</button>
+        <button id="invitesBtn">👥 Invités</button>
+        <button id="retirerClotureBtn">Retirer ma clôture</button>
+      </div>
+    </section>
+    <section class="ongletMenu" data-onglet="joueurs">
+      <div id="joueurs"></div>
+    </section>
+    <section class="ongletMenu" data-onglet="vie">
+      <div id="panneauVie"><div id="vieContenu"><p class="petit">Chargement de la vie du parc…</p></div></div>
+    </section>
+    <section class="ongletMenu" data-onglet="parametres">
+      <h3>⚙️ Paramètres</h3>
+      <p class="petit" id="plateformeTexte">Menu adapté à ta plateforme.</p>
+      <label class="reglage">Sensibilité du regard <input id="sensibiliteRegard" type="range" min="40" max="180" value="100"></label>
+      <label class="reglage"><input id="inverserRegard" type="checkbox"> Inverser le regard vertical</label>
+      <label class="reglage"><input id="etiquettesActives" type="checkbox" checked> Noms discrets à 1 m, dans le regard, 10 maximum</label>
+      <div class="rangeeBoutons"><button id="retourEntreeBtn">🌳 Revenir à l’entrée du parc</button></div>
+      <p class="petit">Fatigue douce : plus tu restes, plus tu es fatigué, comme dans les Sims. Plafond doux de 8 heures par jour, aucun blocage brutal, le sommeil restaure.</p>
+    </section>
+    <section class="ongletMenu" data-onglet="aide">
+      <div id="aide" class="panel"><strong>Vivre dans le parc</strong><br>
+      ZQSD : marcher · clique dans le parc, puis la souris regarde toute seule · flèches : tourner la vue<br>
+      Maj : courir · Espace : sauter · avance contre un arbre, un mur, un rocher : tu grimpes tout seul.<br>
+      <strong>E ou ◎</strong> : menu radial de toutes les actions humaines<br>
+      <strong>A</strong> : prendre le ballon · clic droit maintenu : courbe de visée · clic gauche : lancer<br>
+      <strong>Échap ou ⚙️</strong> : ce menu · <strong>Entrée</strong> : parler dans le chat<br>
+      Vise une création et maintiens <strong>Casser</strong> : démolition lente et visible, aucun matériau ne reste.<br>
+      🔒 Créateur actif = création protégée · 🏡 clôture = chez toi<br>
+      ✨ Créer : décris, l’échafaudage se pose, reviens plus tard selon la grandeur.<br>
+      🎮 Manette Xbox : X actions, Y écrire avec le menu de lettres, Menu pour ce menu.</div>
+    </section>
   </div>
+  <div id="joystick"><div id="stick"></div></div>
 </div>
 
 <script type="module">
 import * as THREE from 'three';
 
 const $ = id => document.getElementById(id);
+// v12 : paramètres du menu, adaptés à la plateforme utilisée.
+const reglagesParc = { sensibilite: 1, inverserRegard: false, etiquettes: true };
+const plateformeParc = matchMedia('(pointer:coarse)').matches ? 'tactile'
+  : 'clavier-souris';
 let pseudo = localStorage.getItem('parc-pseudo') || '';
 $('pseudo').value = pseudo;
 
@@ -397,7 +440,7 @@ function hauteurEtiquetteObjet(o) {
 const _posEtiquette = new THREE.Vector3();
 const _dirEtiquette = new THREE.Vector3();
 function majEtiquettesDiscretes(dt) {
-  const actif = $('hud').style.display === 'block';
+  const actif = $('hud').style.display === 'block' && reglagesParc.etiquettes;
   const regard = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
   const candidats = [];
   for (let i = etiquettesDiscretes.length - 1; i >= 0; i--) {
@@ -1220,25 +1263,6 @@ function formePiece(piece) {
 }
 
 // v7 : éléments de base laissés par une démolition, au sol.
-const NOMS_ELEMENTS = { planche: 'planche', pierre: 'pierre', brique: 'brique', tuile: 'tuile',
-  bois: 'bois', feuilles: 'feuilles', terre: 'terre', graines: 'graines', metal: 'métal', verre: 'verre' };
-function formeElement(type) {
-  const g = new THREE.Group();
-  if (type === 'planche') { const m = boite(g, 1.15, .1, .34, 0xb57e45, 0, .16, 0); m.rotation.z = .16; boite(g, 1, .09, .3, 0x9a6535, .08, .3, .12); }
-  else if (type === 'pierre') { sphere(g, .34, 0x9aa5a8, 0, .28, 0); sphere(g, .24, 0xb7c0c2, .34, .2, .18); }
-  else if (type === 'brique') { boite(g, .58, .26, .3, 0xb84a32, 0, .16, 0); boite(g, .58, .26, .3, 0xc95a3d, .1, .42, .05); }
-  else if (type === 'tuile') { const m = boite(g, .68, .09, .5, 0xc94f38, 0, .18, 0); m.rotation.z = .22; }
-  else if (type === 'bois') { const m = cylindre(g, .17, .2, 1.05, 0x7a4a26, 0, .24, 0); m.rotation.z = Math.PI / 2.25; }
-  else if (type === 'feuilles') { sphere(g, .42, 0x3da653, 0, .3, 0); sphere(g, .3, 0x2f8f46, .34, .24, .2); }
-  else if (type === 'terre') { cylindre(g, .48, .62, .34, 0x6b4423, 0, .17, 0, 18); }
-  else if (type === 'graines') { cylindre(g, .34, .4, .3, 0xd8b36a, 0, .16, 0, 14); sphere(g, .14, 0x7ac74f, 0, .48, 0); }
-  else if (type === 'verre') { const m = boite(g, .62, .42, .08, 0xbfeaff, 0, .3, 0); m.material = new THREE.MeshStandardMaterial({ color: 0xbfeaff, transparent: true, opacity: .45, roughness: .12 }); m.rotation.z = .2; boite(g, .5, .34, .07, 0x9fdcff, .18, .18, .14); }
-  else if (type === 'metal') { boite(g, .72, .12, .24, 0x8d9aa5, 0, .2, 0); cylindre(g, .12, .12, .12, 0x5f6b73, .28, .36, 0); }
-  else boite(g, .5, .4, .5, 0xd8cfb8, 0, .22, 0);
-  return g;
-}
-
-// --- Joueur ---
 const joueur = { pos: new THREE.Vector3(0, 1.7, 13), yaw: Math.PI, pitch: 0, vy: 0, auSol: true,
   solY: 0, action: 'debout', actionJusqua: 0, posture: 'debout', tenue: 0, porte: null, grimpe: null };
 const touches = {};
@@ -1283,7 +1307,6 @@ renderer.domElement.addEventListener('pointerdown', e => {
     try { const demande = renderer.domElement.requestPointerLock(); if (demande && demande.catch) demande.catch(() => {}); } catch (err) {}
     return;
   }
-  if (construction.active) poserPiece(); // clic gauche : poser la pièce visée
 });
 addEventListener('pointermove', e => {
   if (menuRadialOuvert && sourisCapturee) {
@@ -1295,8 +1318,8 @@ addEventListener('pointermove', e => {
     return;
   }
   if (sourisCapturee) {
-    joueur.yaw -= (e.movementX || 0) * .0026;
-    joueur.pitch = Math.max(-1.25, Math.min(1.25, joueur.pitch - (e.movementY || 0) * .0026));
+    joueur.yaw -= (e.movementX || 0) * .0026 * reglagesParc.sensibilite;
+    joueur.pitch = Math.max(-1.25, Math.min(1.25, joueur.pitch - (e.movementY || 0) * .0026 * reglagesParc.sensibilite * (reglagesParc.inverserRegard ? -1 : 1)));
     return;
   }
   if (!glisser || e.pointerId !== glisser.id) return;
@@ -1343,8 +1366,7 @@ function message(texte, ms = 4200) {
 }
 
 const objets3D = new Map(); // id -> groupe 3D
-const elements3D = new Map(); // id -> groupe 3D des éléments de base
-let monde = { objets: [], elements: [], joueurs: [], clotures: [], seq: 0 };
+let monde = { objets: [], elements: [], chantiers: [], joueurs: [], clotures: [], seq: 0 };
 function synchroniser(data) {
   monde = data;
   dernierSeq = Math.max(dernierSeq, data.seq || 0);
@@ -1377,30 +1399,21 @@ function synchroniser(data) {
   for (const [id, g] of [...objets3D]) {
     if (!ids.has(id)) { scene.remove(g); objets3D.delete(id); }
   }
-  const idsElements = new Set();
-  for (const el of data.elements || []) {
-    idsElements.add(el.id);
-    if (!elements3D.has(el.id)) {
-      const g = formeElement(el.type);
-      g.position.set(el.x || 0, 0, el.z || 0);
-      g.add(etiquette('🧱 ' + (NOMS_ELEMENTS[el.type] || el.type), .78, .82, { emprise: { r: .38 } }));
-      g.userData.element = el;
-      scene.add(g); elements3D.set(el.id, g);
-    }
-  }
-  for (const [id, g] of [...elements3D])
-    if (!idsElements.has(id)) { scene.remove(g); elements3D.delete(id); }
+  // v12 : plus de matériaux au sol ; les chantiers ont leur échafaudage.
+  majChantiers(data.chantiers || []);
   if (data.ouvertures) majOuvertures(data.ouvertures);
   majClotures(data.clotures || []);
-  majInventaire();
+  majFatigueDepuisMonde();
   afficherJoueurs();
+  majListeChantiers();
 }
 function afficherJoueurs() {
   $('joueurs').innerHTML = '<h2>🌳 Joueurs du parc</h2>' + (monde.joueurs.length
     ? monde.joueurs.map(p =>
         '<p><strong>' + p.pseudo + '</strong> — ' + p.creations + ' création(s), ' +
-        (p.pieces || 0) + ' pièce(s) bâtie(s), ' + (p.zones || []).length + ' clairière(s) explorée(s), ' +
-        p.visites + ' visite(s)<br>' +
+        (p.zones || []).length + ' clairière(s) explorée(s), ' +
+        p.visites + ' visite(s)' +
+        (p.fatigue ? ' · 🔋 énergie ' + p.fatigue.energie + ' (' + p.fatigue.minutesAujourdhui + ' min aujourd’hui)' : '') + '<br>' +
         (p.attributs || []).map(a => '<span class="attribut">' + a + '</span>').join('') + '</p>').join('')
     : '<p>Personne pour le moment.</p>');
 }
@@ -1428,25 +1441,95 @@ $('entrer').addEventListener('click', async () => {
 });
 $('pseudo').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrer').click(); });
 
+// v12 : un seul menu simple, Échap ou ⚙️ en haut à gauche, avec des
+// onglets adaptés à la plateforme. Rien d'autre ne reste à l'écran,
+// à part la météo et le bouton radial discret.
+function ouvrirMenuPrincipal(onglet = 'actions') {
+  const menu = $('menuPrincipal');
+  menu.style.display = 'block';
+  document.querySelectorAll('#ongletsMenu button').forEach(b =>
+    b.classList.toggle('actif', b.dataset.onglet === onglet));
+  document.querySelectorAll('.ongletMenu').forEach(section =>
+    section.classList.toggle('actif', section.dataset.onglet === onglet));
+  if (onglet === 'joueurs') afficherJoueurs();
+  if (onglet === 'vie') ouvrirPanneauVie();
+  if (onglet === 'creer') majListeChantiers();
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+function fermerMenuPrincipal() { $('menuPrincipal').style.display = 'none'; }
+function basculerMenuPrincipal(onglet = 'actions') {
+  if ($('menuPrincipal').style.display === 'block') fermerMenuPrincipal();
+  else ouvrirMenuPrincipal(onglet);
+}
+$('menuBtn').addEventListener('click', () => basculerMenuPrincipal('actions'));
+document.querySelectorAll('#ongletsMenu button').forEach(b =>
+  b.addEventListener('click', () => ouvrirMenuPrincipal(b.dataset.onglet)));
+document.querySelectorAll('[data-description]').forEach(b =>
+  b.addEventListener('click', () => { $('nom').value = b.dataset.description; $('nom').focus(); }));
+$('plateformeTexte').textContent = plateformeParc === 'tactile'
+  ? 'Plateforme tactile : joystick à gauche, glisser à droite pour regarder, ◎ pour toutes les actions, ⚙️ pour ce menu.'
+  : 'Plateforme clavier-souris : ZQSD, souris pour regarder, E pour toutes les actions, Échap ou ⚙️ pour ce menu. Manette Xbox reconnue aussi.';
+$('sensibiliteRegard').addEventListener('input', e => {
+  reglagesParc.sensibilite = Number(e.target.value) / 100;
+});
+$('inverserRegard').addEventListener('change', e => {
+  reglagesParc.inverserRegard = e.target.checked;
+});
+$('etiquettesActives').addEventListener('change', e => {
+  reglagesParc.etiquettes = e.target.checked;
+});
+$('retourEntreeBtn').addEventListener('click', () => {
+  joueur.pos.set(0, 1.7, 13); joueur.solY = 0; joueur.vy = 0; joueur.grimpe = null;
+  fermerMenuPrincipal();
+  message('🌳 Te voilà à l’entrée du parc.');
+});
+
 async function creerObjet() {
-  const nom = $('nom').value.trim();
-  if (!nom) { $('nom').focus(); return; }
+  const description = $('nom').value.trim();
+  if (!description) { $('nom').focus(); return; }
   const devant = new THREE.Vector3(-Math.sin(joueur.yaw), 0, -Math.cos(joueur.yaw));
-  const x = Math.round((joueur.pos.x + devant.x * 4.5) * 10) / 10;
-  const z = Math.round((joueur.pos.z + devant.z * 4.5) * 10) / 10;
+  const x = Math.round((joueur.pos.x + devant.x * 5) * 10) / 10;
+  const z = Math.round((joueur.pos.z + devant.z * 5) * 10) / 10;
   $('creer').disabled = true;
   try {
-    const materiau = joueur.porte && joueur.porte.type ? joueur.porte.type : null;
-    const r = await api('POST', '/api/creation', { pseudo, nom, x, z, ...(materiau ? { materiau } : {}) });
-    if (materiau) { joueur.porte = null; message('🧱 Tu réutilises ton élément : ' + (NOMS_ELEMENTS[materiau] || materiau) + '.'); }
-    synchroniser(r.monde || await api('GET', '/api/monde')); museReagit('creation', {});
+    const r = await api('POST', '/api/creation', { pseudo, description, x, z });
+    synchroniser(r.monde || await api('GET', '/api/monde'));
+    museReagit('creation', {});
     $('nom').value = '';
-    message('✨ « ' + nom + ' » est créé, et il restera dans le parc pour toujours.');
-  } catch (e) { message('Création refusée : ' + e.message); }
+    fermerMenuPrincipal();
+    message(r.message || '🏗️ Chantier lancé : reviens plus tard pour le découvrir terminé.', 9000);
+  } catch (e) { message('Création refusée : ' + e.message, 7000); }
   $('creer').disabled = false;
 }
 $('creer').addEventListener('click', creerObjet);
 $('nom').addEventListener('keydown', e => { if (e.key === 'Enter') $('creer').click(); });
+function texteResteChantier(ch) {
+  const reste = Math.max(0, Math.round((Date.parse(ch.pretLe) - Date.now()) / 1000));
+  if (reste < 90) return 'quelques instants';
+  if (reste < 3600) return 'environ ' + Math.round(reste / 60) + ' minute(s)';
+  if (reste < 24 * 3600) return 'environ ' + String(Math.round(reste / 360) / 10).replace('.', ',') + ' heure(s)';
+  return 'environ un jour';
+}
+function majListeChantiers() {
+  const zone = $('listeChantiers');
+  if (!zone) return;
+  const chantiers = monde.chantiers || [];
+  zone.innerHTML = chantiers.length
+    ? '<h3>🏗️ Chantiers en cours</h3>' + chantiers.map(ch =>
+        '<div class="chantier"><strong>« ' + ch.nom + ' »</strong> de ' + ch.par +
+        '<br>Échafaudage posé · prêt dans ' + texteResteChantier(ch) +
+        (ch.par === pseudo ? ' <button data-annuler-chantier="' + ch.id + '">Annuler mon chantier</button>' : '') +
+        '</div>').join('')
+    : '<p class="petit">Aucun chantier en cours : décris une idée, et reviens la voir grandir.</p>';
+  zone.querySelectorAll('[data-annuler-chantier]').forEach(b =>
+    b.addEventListener('click', async () => {
+      try {
+        const r = await api('POST', '/api/creation/annuler', { pseudo, id: b.dataset.annulerChantier });
+        synchroniser(r.monde);
+        message('🏗️ Chantier annulé, l’échafaudage est retiré.');
+      } catch (e) { message('Chantier : ' + e.message, 6000); }
+    }));
+}
 
 // --- Visée et destruction ---
 const raycaster = new THREE.Raycaster();
@@ -1515,9 +1598,7 @@ async function commencerDemolition(source) {
           clearInterval(fini.minuteur); cacherBarreDemolition();
           const resultat = await api('POST', '/api/destruction', { pseudo, id: cible.id });
           synchroniser(resultat);
-          const laisses = (resultat.elementsLaisses || []).map(e => NOMS_ELEMENTS[e.type] || e.type);
-          message('💥 « ' + cible.nom + ' » est démoli. Il laisse au sol : ' +
-            (laisses.length ? laisses.join(', ') : 'des éléments de base') + '. Ramasse-les avec E.', 7000);
+          message(resultat.message || ('💥 « ' + cible.nom + ' » est démoli. Aucun matériau ne reste au sol.'), 7000);
         }
       } catch (e) {
         if (demolitionEnCours) { clearInterval(demolitionEnCours.minuteur); demolitionEnCours = null; }
@@ -1588,6 +1669,59 @@ function majDemolitions(liste) {
     if (!vus.has(id)) { scene.remove(e.groupe); echafaudages.delete(id); }
 }
 
+// v12 : échafaudages des chantiers de création, visibles par tous.
+// Le nom reste discret : étiquette à 1 m, dans le regard, 10 maximum.
+const chantiers3D = new Map();
+function creerEchafaudageChantier(ch) {
+  const g = new THREE.Group();
+  const tailles = { petit: [1.1, 1.6], moyen: [1.9, 2.8], grand: [2.8, 4], 'tres-grand': [3.8, 5.4] };
+  const [r, h] = tailles[ch.taille] || tailles.moyen;
+  for (const [x, z] of [[-r, -r], [r, -r], [-r, r], [r, r]])
+    cylindre(g, .07, .07, h, 0xb57e45, x, h / 2, z, 8);
+  for (const y of [h * .45, h]) {
+    boite(g, r * 2 + .15, .12, .12, 0xf27d26, 0, y, -r);
+    boite(g, r * 2 + .15, .12, .12, 0xf27d26, 0, y, r);
+    boite(g, .12, .12, r * 2 + .15, 0xf27d26, -r, y, 0);
+    boite(g, .12, .12, r * 2 + .15, 0xf27d26, r, y, 0);
+  }
+  const voile = new THREE.Mesh(new THREE.BoxGeometry(r * 2, h, r * 2),
+    new THREE.MeshStandardMaterial({ color: 0xf2a541, transparent: true, opacity: .1, depthWrite: false }));
+  voile.position.y = h / 2; g.add(voile);
+  boite(g, 2.3, .24, .08, 0x333333, 0, h + .55, 0);
+  const barre = boite(g, 2.2, .17, .1, 0x2f9e4f, -1.1, h + .55, .02);
+  barre.geometry.translate(.5, 0, 0); barre.scale.x = .01;
+  g.add(etiquette('🏗️ ' + ch.nom + ' · ' + ch.par, h + .72, .92, { emprise: { hx: r, hz: r } }));
+  g.position.set(ch.x, 0, ch.z);
+  scene.add(g);
+  return { groupe: g, barre, chantier: ch };
+}
+function progressionChantier(ch) {
+  const debut = Date.parse(ch.at), fin = Date.parse(ch.pretLe);
+  if (!Number.isFinite(debut) || !Number.isFinite(fin) || fin <= debut) return 1;
+  return Math.max(.01, Math.min(1, (Date.now() - debut) / (fin - debut)));
+}
+function majChantiers(liste) {
+  if (!Array.isArray(liste)) return;
+  monde.chantiers = liste;
+  const vus = new Set();
+  for (const ch of liste) {
+    vus.add(ch.id);
+    if (!chantiers3D.has(ch.id)) chantiers3D.set(ch.id, creerEchafaudageChantier(ch));
+    const e = chantiers3D.get(ch.id);
+    e.chantier = ch;
+    e.barre.scale.x = progressionChantier(ch);
+  }
+  for (const [id, e] of [...chantiers3D])
+    if (!vus.has(id)) { scene.remove(e.groupe); chantiers3D.delete(id); }
+}
+setInterval(() => {
+  if ($('hud').style.display !== 'block') return;
+  majChantiers(monde.chantiers || []);
+  majListeChantiers();
+  // Un chantier peut se terminer pendant qu'on est là : on relit le monde.
+  if ((monde.chantiers || []).some(ch => Date.parse(ch.pretLe) <= Date.now())) rafraichir();
+}, 30000);
+
 // Chez-soi clôturé : clôture en bois, portail au sud, panneau « Chez X ».
 const clotures3D = new Map();
 function formeCloture(c) {
@@ -1640,17 +1774,25 @@ function majOuvertures(ouvertures) {
   for (const [id, g] of clotures3D)
     if (g.userData.portailMesh) g.userData.portailMesh.rotation.y = ouverturesActuelles[id] ? -1.85 : -.7;
 }
-function inventaireJoueur() {
+// v12 : plus d'inventaire ni de matériaux. La fatigue du serveur
+// (temps de présence du jour, coups, sommeil) nourrit les besoins.
+let fatigueServeur = null;
+function majFatigueDepuisMonde() {
   const moi = (monde.joueurs || []).find(j => j.pseudo === pseudo);
-  return (moi && moi.inventaire) || {};
+  if (moi && moi.fatigue) appliquerFatigue(moi.fatigue);
 }
-function majInventaire() {
-  const inv = inventaireJoueur();
-  const morceaux = Object.entries(inv).filter(([, n]) => n > 0)
-    .map(([type, n]) => (NOMS_ELEMENTS[type] || type) + ' ×' + n);
-  $('inventaire').textContent = '🎒 Inventaire : ' + (morceaux.length ? morceaux.join(' · ') : 'vide') +
-    (joueur.porte ? ' · porté : ' + (joueur.porte.nom || NOMS_ELEMENTS[joueur.porte.type] || joueur.porte.type) : '');
+function appliquerFatigue(f) {
+  if (!f) return;
+  fatigueServeur = f;
+  besoins.energie = f.energie;
+  const el = $('fatigueTexte');
+  if (el) el.textContent = '🔋 Énergie ' + f.energie + ' · ' + f.minutesAujourdhui +
+    ' min dans le parc aujourd’hui (plafond doux ' + Math.round(f.plafondMinutesJour / 60) +
+    ' h). ' + f.message;
+  if (typeof majBesoins === 'function') majBesoins();
 }
+function inventaireJoueur() { return {}; }
+function majInventaire() { majFatigueDepuisMonde(); }
 $('clotureBtn').addEventListener('click', async () => {
   const mienne = (monde.clotures || []).find(c => c.par === pseudo);
   if (mienne && !confirm('Déplacer ton chez-soi clôturé ici, autour de toi ? Tes invités seront conservés.')) return;
@@ -1681,11 +1823,7 @@ $('retirerClotureBtn').addEventListener('click', async () => {
     message('🏡 Clôture retirée, le terrain est de nouveau ouvert.');
   } catch (e) { message('Clôture : ' + e.message, 6000); }
 });
-$('joueursBtn').addEventListener('click', () => {
-  const el = $('joueurs');
-  el.style.display = el.style.display === 'block' ? 'none' : 'block';
-  afficherJoueurs();
-});
+// Joueurs : onglet du menu principal (⚙️ ou Échap).
 
 
 // ================= v2 temps réel =================
@@ -1705,7 +1843,32 @@ function articleNom(nom) {
 function traiterEvenementMonde(ev, silencieux) {
   if (!ev || ev.seq <= dernierSeq) return;
   dernierSeq = ev.seq;
+  if (ev.type === 'creation-en-cours') {
+    if (!(monde.chantiers || []).some(ch => ch.id === ev.id)) {
+      monde.chantiers = [...(monde.chantiers || []), { id: ev.id, nom: ev.nom,
+        description: ev.description, taille: ev.taille, x: ev.x, z: ev.z,
+        par: ev.player, at: ev.at, pretLe: ev.pretLe }];
+      majChantiers(monde.chantiers); majListeChantiers();
+    }
+    if (!silencieux && ev.player !== pseudo)
+      toast('🏗️ ' + ev.player + ' lance un chantier : ' + articleNom(ev.nom));
+  }
+  if (ev.type === 'creation-annulee') {
+    monde.chantiers = (monde.chantiers || []).filter(ch => ch.id !== ev.id);
+    majChantiers(monde.chantiers); majListeChantiers();
+  }
+  if (ev.type === 'coup' && !silencieux) {
+    toast('👋 ' + ev.player + ' a tapé ' + ev.cible + ' : conséquence communautaire');
+    if (ev.cible === pseudo) {
+      message('👋 ' + ev.player + ' t’a tapé : tu perds de l’énergie. Repose-toi, ou parle-lui. La communauté a vu.', 8000);
+      rafraichir();
+    }
+  }
   if (ev.type === 'creation') {
+    if (ev.chantierId) {
+      monde.chantiers = (monde.chantiers || []).filter(ch => ch.id !== ev.chantierId);
+      majChantiers(monde.chantiers); majListeChantiers();
+    }
     if (!objets3D.has(ev.id)) {
       const o = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, protege: false,
         ...(ev.piece ? { piece: ev.piece, y: ev.y || 0, rotation: ev.rotation || 0 } : {}) };
@@ -1724,9 +1887,11 @@ function traiterEvenementMonde(ev, silencieux) {
       animations.push({ groupe: g, debut: performance.now(), type: 'apparition' });
     }
     if (!silencieux && ev.player !== pseudo && !ev.piece) {
-      toast('✨ ' + ev.player + ' a créé ' + articleNom(ev.nom));
+      toast('✨ Chantier terminé : ' + ev.player + ' a créé ' + articleNom(ev.nom));
       museReagit('creation', ev);
     }
+    if (!silencieux && ev.player === pseudo && ev.chantierId)
+      message('✨ Ton chantier est terminé : « ' + ev.nom + ' » est là, pour toujours.', 8000);
   }
   if (ev.type === 'destruction') {
     const g = objets3D.get(ev.id);
@@ -1757,9 +1922,7 @@ function traiterEvenementMonde(ev, silencieux) {
     if (g) { g.position.x = ev.x; g.position.z = ev.z; }
     if (!silencieux && ev.player !== pseudo) toast('👐 ' + ev.player + ' pousse ' + articleNom(ev.nom || 'un objet'));
   }
-  if (ev.type === 'element-ramasse' || ev.type === 'element-depose' || ev.type === 'destruction') {
-    if (ev.type !== 'destruction') rafraichir();
-  }
+  // v12 : plus d'éléments de base, rien à relire après une démolition.
   if (ev.type === 'reconstruction') {
     rafraichir();
     if (!silencieux && ev.player !== pseudo)
@@ -1815,6 +1978,8 @@ async function battementPresence() {
       porte: joueur.porte ? (joueur.porte.nom || joueur.porte.type) : (ballonEtat.porteur === pseudo ? 'ballon' : null),
     });
     majPresence(r.presence); majBallon(r.ballon, false); majMeteo(r.meteo); majDemolitions(r.demolitions);
+    if (r.fatigues && r.fatigues[pseudo]) appliquerFatigue(r.fatigues[pseudo]);
+    if (r.chantiers) { majChantiers(r.chantiers); majListeChantiers(); }
   } catch (e) { /* prochain battement */ }
 }
 
@@ -1894,16 +2059,18 @@ addEventListener('keydown', e => {
 
 
 // --- v7 : corps, besoins doux, actions de vie, interactions, grimper ---
+// v12 : toutes les actions humaines, dans le menu et dans le radial.
 const ACTIONS_VIE = [
-  ['mange','🍎 Manger'], ['boit','💧 Boire'], ['se-lave','🧼 Se laver'],
-  ['se-coiffe','💇 Se coiffer'], ['change-tenue','👕 Changer de tenue'],
-  ['prie','🙏 Prier'], ['caresse','🤲 Caresser'], ['embrasse','💋 Embrasser'],
-  ['calin','🤗 Câlin'], ['dort','😴 Dormir'], ['se-repose','🌿 Se reposer'],
-  ['allonge','🛌 S’allonger'], ['agenouille','🧎 S’agenouiller'],
-  ['assis','🪑 S’asseoir'], ['creuse','⛏️ Creuser un trou'],
-  ['ouvrir','🚪 Ouvrir / fermer'],
-  ['prendre','✋ Prendre / porter'], ['deposer','📦 Déposer'],
-  ['jeter','🎯 Jeter'], ['pousser','👐 Pousser'],
+  ['parler','💬 Parler'], ['jouer','⚽ Jouer'], ['prendre','✋ Prendre / porter'],
+  ['casser','💥 Casser'], ['taper','👋 Taper'], ['creer','✨ Créer'],
+  ['mange','🍎 Manger'], ['boit','💧 Boire'], ['dort','😴 Dormir'],
+  ['se-repose','🌿 Se reposer'], ['prie','🙏 Prier'], ['calin','🤗 Câlin'],
+  ['caresse','🤲 Caresser'], ['embrasse','💋 Embrasser'],
+  ['se-lave','🧼 Se laver'], ['se-coiffe','💇 Se coiffer'],
+  ['change-tenue','👕 Changer de tenue'], ['allonge','🛌 S’allonger'],
+  ['agenouille','🧎 S’agenouiller'], ['assis','🪑 S’asseoir'],
+  ['creuse','⛏️ Creuser un trou'], ['ouvrir','🚪 Ouvrir / fermer'],
+  ['pousser','👐 Pousser'], ['jeter','🎯 Jeter le ballon'],
 ];
 const TENUES = [0xf27d26,0x35a7e8,0xff5d8f,0x2f9e4f,0x9b5de5,0xffd23f,0x00b8a9,0xef476f];
 const besoins = { faim: 82, soif: 78, energie: 86, hygiene: 88 };
@@ -1954,7 +2121,24 @@ async function faireAction(action) {
   const postures = ['assis','allonge','agenouille','dort','se-repose','prie'];
   if (action === 'prendre') { prendreObjetProche(); return; }
   if (action === 'ouvrir' || action === 'pousser') { ouvrirMenuRadial(); return; }
-  if (action === 'deposer' || action === 'jeter') { deposerOuJeter(action); return; }
+  if (action === 'parler') {
+    fermerMenuPrincipal();
+    $('chat').style.display = 'block'; $('chatTexte').focus();
+    joueur.action = 'parle'; joueur.actionJusqua = Date.now() + 1800;
+    return;
+  }
+  if (action === 'jouer') { joueur.action = 'joue'; actionBallon(); return; }
+  if (action === 'creer') { ouvrirMenuPrincipal('creer'); $('nom').focus(); return; }
+  if (action === 'casser') {
+    fermerMenuPrincipal();
+    if (cibleActuelle) {
+      message('💥 Tu casses « ' + cibleActuelle.nom + ' » : reste sur place pendant l’effort, bouger annule. Aucun matériau ne restera.', 6000);
+      commencerDemolition('radial');
+    } else message('💥 Vise une création de près, puis Casser dans le menu radial (E).');
+    return;
+  }
+  if (action === 'taper') { taperJoueurProche(); return; }
+  if (action === 'jeter') { viseeForcee = true; message('🎯 Vise avec la souris : clic gauche pour lancer le ballon.'); return; }
   if (action === 'creuse') {
     joueur.action = 'creuse'; joueur.actionJusqua = Date.now() + 2600;
     montrerAction('⛏️ Tu creuses un trou…');
@@ -1964,7 +2148,7 @@ async function faireAction(action) {
         x: Math.round((joueur.pos.x + devant.x * 2.4) * 10) / 10,
         z: Math.round((joueur.pos.z + devant.z * 2.4) * 10) / 10 });
       synchroniser(r.monde);
-      message('⛏️ Trou creusé. La terre du parc s’en souviendra.');
+      message(r.message || '⛏️ Tu creuses : le trou apparaîtra dans quelques instants.');
     } catch (e) { message('Creuser : ' + e.message, 6000); }
     battementPresence();
     return;
@@ -2002,29 +2186,42 @@ async function faireAction(action) {
   majBesoins();
   battementPresence();
 }
+async function taperJoueurProche(cibleFournie) {
+  let cible = cibleFournie || null, distance = Infinity;
+  if (!cible) {
+    for (const [nom, a] of avatars) {
+      const d = Math.hypot(joueur.pos.x - a.cible.x, joueur.pos.z - a.cible.z);
+      if (d < distance) { distance = d; cible = nom; }
+    }
+  }
+  joueur.action = 'tape'; joueur.actionJusqua = Date.now() + 1200;
+  montrerAction('👋 Taper');
+  if (!cible || distance > 2.6) {
+    message('👋 Personne à portée. Et rappelle-toi : taper a des conséquences dans la communauté.');
+    battementPresence();
+    return;
+  }
+  try {
+    const r = await api('POST', '/api/interaction', { pseudo, action: 'taper',
+      cible, x: joueur.pos.x, z: joueur.pos.z });
+    message(r.message + (r.avertissement ? ' Muse t’a averti : encore, et la communauté décidera.' : ''), 8000);
+  } catch (e) { message('Taper : ' + e.message, 7000); }
+  battementPresence();
+}
 for (const [id, label] of ACTIONS_VIE) {
   const b = document.createElement('button');
   b.textContent = label;
   b.addEventListener('click', () => { faireAction(id); });
   $('grilleActions').appendChild(b);
 }
-$('actionsBtn').addEventListener('click', () => {
-  const el = $('panneauActions');
-  el.style.display = el.style.display === 'block' ? 'none' : 'block';
-  if (el.style.display === 'block') el.classList.remove('replie');
-});
-// Panneaux latéraux repliables en cliquant leur titre : la vue reste libre.
-for (const id of ['panneauActions', 'panneauConstruction', 'panneauVie']) {
-  const titre = $(id).querySelector('h2');
-  if (titre) titre.addEventListener('click', () => $(id).classList.toggle('replie'));
-}
+// Actions : onglet du menu principal, et menu radial complet sur E.
 addEventListener('keydown', e => {
   if (clavierManetteOuvert) return; // le clavier de lettres gère ses touches
   if (document.activeElement.tagName === 'INPUT' || $('hud').style.display !== 'block') return;
   if (menuRadialOuvert) {
     if (e.code === 'Escape') fermerMenuRadial();
     else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); validerMenuRadial(); }
-    else if (/^Digit[1-9]$/.test(e.code)) {
+    else if (/^Digit[0-9]$/.test(e.code)) {
       const i = Number(e.code.slice(5)) - 1;
       if (interactionsRadiales[i]) { selectionRadiale = i; validerMenuRadial(); }
     } else if (e.code.startsWith('Arrow')) {
@@ -2035,31 +2232,27 @@ addEventListener('keydown', e => {
     }
     return;
   }
-  if (e.code === 'Escape') { viseeForcee = false; viseeActive = false; return; }
-  if (e.code === 'KeyR') $('actionsBtn').click();
+  if (e.code === 'Escape') {
+    viseeForcee = false; viseeActive = false;
+    basculerMenuPrincipal('actions');
+    return;
+  }
+  if (e.code === 'KeyR') basculerMenuPrincipal('actions');
   if (e.code === 'KeyE' && !e.repeat) ouvrirMenuRadial();
   // A (la lettre, clavier français) : prendre l'objet proche.
   if ((e.key === 'a' || e.key === 'A') && !e.repeat) prendreObjetProche();
 });
 
-// Objet porté, visible devant soi (élément de base ou petit trésor).
+// v12 : on ne porte plus de matériaux, seulement le ballon.
 function majPorteMesh() {
   if (porteMesh) { scene.remove(porteMesh); porteMesh = null; }
-  if (joueur.porte && joueur.porte.type) {
-    porteMesh = formeElement(joueur.porte.type);
-    porteMesh.scale.setScalar(.75);
-    scene.add(porteMesh);
-  }
-  majInventaire();
+  joueur.porte = null;
 }
 // v10 : visée et lancer. Clic droit maintenu affiche la courbe où
 // l'objet porté va atterrir (même gravité que le ballon, g = 12),
 // clic gauche lance le long de cette courbe. Le serveur borne la
 // distance d'atterrissage et refuse les chez-soi des autres.
-function peutLancer() {
-  if (ballonEtat.porteur === pseudo) return true;
-  return !!(joueur.porte && joueur.porte.type && inventaireJoueur()[joueur.porte.type]);
-}
+function peutLancer() { return ballonEtat.porteur === pseudo; }
 function calculLancer() {
   const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
   const vitesse = 11.5;
@@ -2112,7 +2305,7 @@ function majTrajectoire() {
 }
 async function lancerObjetPorte() {
   viseeActive = false; viseeForcee = false;
-  if (!peutLancer()) { message('🎯 Tu ne portes rien à lancer. Prends un objet avec A, près de lui.'); return; }
+  if (!peutLancer()) { message('🎯 Tu ne portes pas le ballon. Prends-le avec A, près de lui.'); return; }
   const c = calculLancer();
   joueur.action = 'jeter'; joueur.actionJusqua = Date.now() + 1400;
   if (ballonEtat.porteur === pseudo) {
@@ -2125,41 +2318,24 @@ async function lancerObjetPorte() {
     battementPresence();
     return;
   }
-  deposerOuJeter('jeter', c);
 }
 async function deposerOuJeter(action, lancer) {
-  if (ballonEtat.porteur === pseudo && !lancer) { actionBallon(); return; }
-  const inv = inventaireJoueur();
-  const type = joueur.porte && joueur.porte.type && inv[joueur.porte.type]
-    ? joueur.porte.type : Object.keys(inv).find(t => inv[t] > 0);
-  if (!type) { message('🎒 Tu ne portes rien. Prends un élément laissé par une démolition, avec A.'); return; }
-  const devant = lancer ? lancer.devant : { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
-  try {
-    const r = await api('POST', '/api/interaction', { pseudo, action,
-      type, x: joueur.pos.x, z: joueur.pos.z, dx: devant.x, dz: devant.z,
-      ...(lancer ? { distance: Math.round(lancer.distance * 10) / 10 } : {}) });
-    synchroniser(r);
-    if (joueur.porte && joueur.porte.type === type && !(inventaireJoueur()[type])) joueur.porte = null;
-    majPorteMesh();
-    montrerAction(action === 'jeter' ? '🎯 Lancé !' : '📦 Déposé');
-    message(action === 'jeter'
-      ? '🎯 Tu lances : ' + (NOMS_ELEMENTS[type] || type) + (lancer ? ', il atterrit à ' + lancer.distance.toFixed(1).replace('.', ',') + ' m.' : '.')
-      : '📦 Tu déposes : ' + (NOMS_ELEMENTS[type] || type) + '.');
-  } catch (e) { message('Interaction : ' + e.message, 6000); }
-  battementPresence();
+  if (ballonEtat.porteur === pseudo) {
+    if (lancer) { lancerObjetPorte(); return; }
+    majBallon(await api('POST', '/api/ballon', { pseudo, action: 'poser',
+      x: joueur.pos.x, z: joueur.pos.z }), true);
+    montrerAction('⚽ Ballon déposé');
+    return;
+  }
+  message('⚽ Tu ne portes que le ballon ici. Prends-le avec A, près de lui.');
 }
 
-// Interactions contextuelles selon ce qui est proche / visé, pour le
-// menu radial de la touche E. La grimpe n'y figure plus : elle est
-// naturelle, en avançant contre la surface (voir la boucle).
+// v12 : menu radial complet. D'abord ce qui est proche / visé, puis
+// toutes les actions humaines, toujours. La grimpe n'y figure pas :
+// elle est naturelle, en avançant contre la surface (voir la boucle).
 function detecterInteractions() {
   const candidats = [];
   const ajouter = (distance, data) => { if (distance <= data.max) candidats.push({ distance, ...data }); };
-  for (const el of monde.elements || []) {
-    const d = Math.hypot(joueur.pos.x - el.x, joueur.pos.z - el.z);
-    ajouter(d, { type: 'ramasser', id: el.id, element: el, max: 3.2,
-      label: '✋ Ramasser et porter : ' + (NOMS_ELEMENTS[el.type] || el.type) });
-  }
   for (const o of monde.objets || []) {
     if (o.id === 'entree' || o.id === 'muse') continue;
     const n = o.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -2210,31 +2386,46 @@ function detecterInteractions() {
     ajouter(Math.min(dBallon, 1), { type: 'ballon', max: 3,
       label: ballonEtat.porteur === pseudo ? '⚽ Lancer le ballon' : '⚽ Prendre et porter le ballon' });
   if (peutLancer()) {
-    ajouter(.15, { type: 'jeter', max: 1, label: '🎯 Lancer (viser au clic droit)' });
-    ajouter(.2, { type: 'deposer', max: 1, label: '📦 Déposer ce que je porte' });
+    ajouter(.15, { type: 'jeter', max: 1, label: '🎯 Jeter le ballon (viser)' });
+    ajouter(.2, { type: 'deposer', max: 1, label: '⚽ Déposer le ballon' });
   }
+  // Joueurs proches : taper est possible, avec ses conséquences.
+  for (const [nom, a] of avatars) {
+    const d = Math.hypot(joueur.pos.x - a.cible.x, joueur.pos.z - a.cible.z);
+    ajouter(d, { type: 'taper', cible: nom, max: 2.6, label: '👋 Taper ' + nom });
+    ajouter(d, { type: 'calin-joueur', cible: nom, max: 2.6, label: '🤗 Câlin à ' + nom });
+  }
+  if (cibleActuelle)
+    ajouter(.1, { type: 'casser', objet: cibleActuelle, max: 1,
+      label: '💥 Casser « ' + cibleActuelle.nom + ' »' });
   candidats.sort((a, b) => a.distance - b.distance);
   const vus = new Set(), uniques = [];
   for (const c of candidats) {
-    const cle = c.type + ':' + (c.id || c.label);
+    const cle = c.type + ':' + (c.id || c.cible || c.label);
     if (vus.has(cle)) continue;
     vus.add(cle); uniques.push(c);
-    if (uniques.length >= 8) break;
+    if (uniques.length >= 6) break; // contextuelles d'abord
   }
+  // v12 : puis toutes les actions humaines, toujours disponibles,
+  // pas seulement selon l'objet. La grimpe reste naturelle.
+  const deja = new Set(uniques.map(u => u.type));
+  for (const [id, label] of ACTIONS_VIE) {
+    if (id === 'taper' && deja.has('taper')) continue;
+    if (id === 'casser' && deja.has('casser')) continue;
+    if (id === 'prendre' && deja.has('ballon')) continue;
+    uniques.push({ type: 'action-vie', action: id, label, distance: 99 });
+  }
+  uniques.push({ type: 'menu', label: '⚙️ Menu du parc', distance: 100 });
   return uniques;
 }
 function detecterInteraction() { return detecterInteractions()[0] || null; }
 function majInteraction() {
-  const liste = $('hud').style.display === 'block' ? detecterInteractions() : [];
-  interactionActuelle = liste[0] || null;
-  const btn = $('interactionBtn');
-  if (liste.length && !menuRadialOuvert) {
-    btn.textContent = '◎ E · Interactions (' + liste.length + ')';
-    btn.style.display = 'block';
-  } else btn.style.display = 'none';
+  interactionActuelle = $('hud').style.display === 'block' ? detecterInteraction() : null;
+  $('interactionBtn').style.display =
+    $('hud').style.display === 'block' && !menuRadialOuvert ? 'block' : 'none';
 }
 
-// --- v10 : menu radial des interactions (touche E) ---
+// --- v12 : menu radial de toutes les actions humaines (touche E ou ◎) ---
 let menuRadialOuvert = false;
 let interactionsRadiales = [];
 let selectionRadiale = 0;
@@ -2242,10 +2433,6 @@ let radialVecteur = { x: 0, y: 0 };
 function ouvrirMenuRadial() {
   if (menuRadialOuvert) { fermerMenuRadial(); return; }
   interactionsRadiales = detecterInteractions();
-  if (!interactionsRadiales.length) {
-    message('◎ Approche-toi d’une porte, d’un banc, d’un élément, du ballon ou de Muse, puis E.');
-    return;
-  }
   menuRadialOuvert = true;
   selectionRadiale = 0;
   radialVecteur = { x: 0, y: 0 };
@@ -2255,9 +2442,9 @@ function ouvrirMenuRadial() {
   interactionsRadiales.forEach((it, i) => {
     const b = document.createElement('button');
     b.className = 'segmentRadial';
-    b.textContent = (i + 1) + '. ' + it.label;
+    b.textContent = it.label;
     const angle = -Math.PI / 2 + i * 2 * Math.PI / n;
-    const rayon = n === 1 ? 0 : 128;
+    const rayon = n === 1 ? 0 : n > 14 ? 208 : n > 8 ? 168 : 128;
     b.style.transform = 'translate(-50%,-50%) translate(' +
       Math.round(Math.cos(angle) * rayon) + 'px,' + Math.round(Math.sin(angle) * rayon) + 'px)';
     b.addEventListener('mouseenter', () => { selectionRadiale = i; majSelectionRadiale(); });
@@ -2295,27 +2482,28 @@ $('menuRadial').addEventListener('click', e => {
   if (e.target === $('menuRadial')) fermerMenuRadial();
 });
 $('interactionBtn').addEventListener('click', ouvrirMenuRadial);
-// A : prendre directement l'objet proche (élément ou ballon).
+// A : prendre directement le ballon proche.
 function prendreObjetProche() {
   const it = detecterInteractions().find(i =>
-    i.type === 'ramasser' || (i.type === 'ballon' && ballonEtat.porteur !== pseudo));
+    i.type === 'ballon' && ballonEtat.porteur !== pseudo);
   if (it) { executerInteraction(it); return; }
-  message('✋ Rien à prendre ici. Approche-toi d’un élément au sol ou du ballon, puis A.');
+  message('✋ Rien à prendre ici. Approche-toi du ballon, puis A. Les créations se décrivent dans le menu Créer.');
 }
 async function executerInteraction(itFournie) {
   const it = itFournie || interactionActuelle || detecterInteraction();
-  if (!it) { message('Approche-toi d’une porte, d’un banc, d’un élément, du ballon ou de Muse, puis E.'); return; }
+  if (!it) { ouvrirMenuRadial(); return; }
   try {
-    if (it.type === 'ramasser') {
-      const r = await api('POST', '/api/interaction', { pseudo, action: 'ramasser',
-        id: it.id, x: joueur.pos.x, z: joueur.pos.z });
-      synchroniser(r);
-      joueur.porte = { type: it.element.type };
-      joueur.action = 'porte'; joueur.actionJusqua = Date.now() + 1800;
-      majPorteMesh();
-      montrerAction('✋ Tu portes : ' + (NOMS_ELEMENTS[it.element.type] || it.element.type));
-      message('🎒 Ramassé et porté : ' + (NOMS_ELEMENTS[it.element.type] || it.element.type) +
-        '. Dépose-le, jette-le, ou crée quelque chose pour le réutiliser.');
+    if (it.type === 'action-vie') {
+      faireAction(it.action);
+    } else if (it.type === 'menu') {
+      ouvrirMenuPrincipal('actions');
+    } else if (it.type === 'taper') {
+      taperJoueurProche(it.cible);
+    } else if (it.type === 'calin-joueur') {
+      faireAction('calin');
+      message('🤗 Tu fais un câlin à ' + it.cible + '. Ça répare mieux qu’un coup.');
+    } else if (it.type === 'casser') {
+      faireAction('casser');
     } else if (it.type === 'porte' || it.type === 'portail') {
       const ouvert = !!ouverturesActuelles[it.id];
       const r = await api('POST', '/api/interaction', { pseudo,
@@ -2390,12 +2578,17 @@ function descendreGrimpe() {
 }
 setInterval(() => {
   // Besoins doux : ils baissent lentement, les actions les restaurent.
-  besoins.faim -= .25; besoins.soif -= .35; besoins.energie -= .2; besoins.hygiene -= .15;
+  besoins.faim -= .25; besoins.soif -= .35; if (!fatigueServeur) besoins.energie -= .2; besoins.hygiene -= .15;
   museEtat.besoins.faim -= .2; museEtat.besoins.soif -= .3;
   museEtat.besoins.energie -= .15; museEtat.besoins.hygiene -= .12;
   for (const k in besoins) besoins[k] = bornerBesoin(besoins[k]);
   for (const k in museEtat.besoins) museEtat.besoins[k] = bornerBesoin(museEtat.besoins[k]);
   majBesoins();
+  if (fatigueServeur && fatigueServeur.energie < 30 &&
+      Date.now() - (window.__dernierMessageFatigue || 0) > 10 * 60 * 1000) {
+    window.__dernierMessageFatigue = Date.now();
+    message('🌙 ' + fatigueServeur.message, 9000);
+  }
 }, 5000);
 setInterval(() => {
   // Muse vit aussi : elle répond à ses besoins et change parfois de tenue.
@@ -2538,6 +2731,8 @@ function appliquerEtatEphemere(d) {
   if (d.muse) majMuseServeur(d.muse);
   if (d.vie) majVie(d.vie);
   if (d.justice) majJustice(d.justice);
+  if (d.fatigues && d.fatigues[pseudo]) appliquerFatigue(d.fatigues[pseudo]);
+  if (d.chantiers) { majChantiers(d.chantiers); majListeChantiers(); }
   if (Array.isArray(d.chat)) d.chat.forEach(ajouterChat);
 }
 async function pollChangements() {
@@ -2577,6 +2772,10 @@ function demarrerTempsReel() {
     });
     source.addEventListener('muse', e => majMuseServeur(JSON.parse(e.data)));
     source.addEventListener('justice', e => majJustice(JSON.parse(e.data)));
+    source.addEventListener('fatigue', e => {
+      const d = JSON.parse(e.data);
+      if (d.pseudo === pseudo) appliquerFatigue(d.fatigue);
+    });
     source.addEventListener('arrivee', e => {
       const d = JSON.parse(e.data);
       if (d.pseudo !== pseudo) { toast('🌳 ' + d.pseudo + ' entre dans le parc'); museReagit('arrivee', d); }
@@ -2644,10 +2843,7 @@ function echapperHtml(s) {
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 async function ouvrirPanneauVie() {
-  const el = $('panneauVie');
-  const ouvrir = el.style.display !== 'block';
-  el.style.display = ouvrir ? 'block' : 'none';
-  if (!ouvrir) return;
+  $('panneauVie').style.display = 'block';
   $('vieContenu').innerHTML = '<p class="petit">Chargement du journal-caméra…</p>';
   try {
     const [camera, mondeFrais] = await Promise.all([
@@ -2680,9 +2876,9 @@ function afficherPanneauVie(camera) {
     html += '<h3>🌟 Tes attributs</h3><p>' +
       ((moi.attributs || []).length
         ? moi.attributs.map(a => '<span class="attribut">' + echapperHtml(a) + '</span>').join('')
-        : 'Crée, bâtis, jardine, explore, discute avec Muse : tes attributs grandiront tout seuls. 🌱') +
-      '</p><p class="petit">' + moi.creations + ' création(s) · ' + (moi.pieces || 0) +
-      ' pièce(s) bâtie(s) · ' + (moi.zones || []).length + '/16 clairières explorées · ' +
+        : 'Crée, jardine, explore, discute avec Muse : tes attributs grandiront tout seuls. 🌱') +
+      '</p><p class="petit">' + moi.creations + ' création(s) · ' +
+      (moi.zones || []).length + '/16 clairières explorées · ' +
       (moi.amitieMuse || 0) + ' discussion(s) avec Muse · ' + moi.visites + ' visite(s)</p>';
   }
   const reconstructions = camera.reconstructionsPossibles || [];
@@ -2732,7 +2928,7 @@ function afficherPanneauVie(camera) {
           { pseudo, destructionSeq: Number(b.dataset.reconstruire) });
         synchroniser(r.monde);
         message('🛡️ « ' + r.reconstruit + ' » est reconstruit, comme avant. Merci, gardien du parc !');
-        ouvrirPanneauVie(); $('panneauVie').style.display = 'block';
+        ouvrirPanneauVie();
         const camera2 = await api('GET', '/api/journal-camera?limite=40');
         afficherPanneauVie(camera2);
       } catch (e) { message('Reconstruction : ' + e.message, 7000); b.disabled = false; }
@@ -2765,7 +2961,6 @@ function afficherPanneauVie(camera) {
       } catch (e) { message('Vote : ' + e.message, 7000); b.disabled = false; }
     });
 }
-$('vieBtn').addEventListener('click', ouvrirPanneauVie);
 
 // --- Animaux doux, saisons et événements (décor vivant, aucun coût) ---
 const oiseaux = [];
@@ -2841,7 +3036,7 @@ marcheElements.add(etiquette('🧺 Marché des éléments', 3, 1, { emprise: { h
 marcheElements.children[marcheElements.children.length - 1].position.set(0, 3, 17.5);
 marcheElements.visible = false;
 scene.add(marcheElements);
-// Concours de construction doux (dimanche) : podium et bannière.
+// Concours de création doux (dimanche) : podium et bannière.
 const concoursConstruction = new THREE.Group();
 {
   boite(concoursConstruction, 4.6, .5, 2.2, 0xffd23f, 0, .25, -17);
@@ -2849,7 +3044,7 @@ const concoursConstruction = new THREE.Group();
   boite(concoursConstruction, 1.8, .5, 2.2, 0xf27d26, 0, 1.25, -17);
   for (const x of [-3.4, 3.4]) cylindre(concoursConstruction, .09, .09, 4.4, 0x7a4a26, x, 2.2, -17);
   boite(concoursConstruction, 6.8, .9, .08, 0x9b5de5, 0, 3.9, -17);
-  const label = etiquette('🏆 Concours de construction doux', 4.55, 1, { emprise: { hx: 3.4, hz: 1.1 } });
+  const label = etiquette('🏆 Concours de création doux', 4.55, 1, { emprise: { hx: 3.4, hz: 1.1 } });
   label.position.set(0, 4.55, -17);
   concoursConstruction.add(label);
   concoursConstruction.visible = false;
@@ -2933,159 +3128,9 @@ function majAnimaux(t, dt) {
 }
 
 
-// ================= v8 : bâtir de ses mains =================
-// Panneau 🧱 Bâtir (touche G), aperçu fantôme devant soi, pose avec V
-// ou le bouton Poser, rotation avec X, annulation de sa dernière pièce.
-// Viser un bloc empile au-dessus ; les meubles se posent plus près, pour
-// meubler un intérieur sans traverser le mur.
-const CATALOGUE_PIECES = [
-  ['bloc-bois', '🪵 Bloc de bois'], ['bloc-pierre', '🪨 Bloc de pierre'],
-  ['bloc-brique', '🧱 Bloc de brique'], ['bloc-verre', '🪟 Bloc de verre'],
-  ['toit', '🏠 Toit'], ['porte', '🚪 Porte'], ['fenetre', '🪟 Fenêtre'],
-  ['lit', '🛏️ Lit'], ['table', '🪑 Table'], ['chaise', '💺 Chaise'],
-  ['lampe', '💡 Lampe'], ['tapis', '🧶 Tapis'], ['bibliotheque', '📚 Bibliothèque'],
-];
-const MATERIAUX_PIECES = {
-  'bloc-bois': ['planche', 'bois'], 'bloc-pierre': ['pierre'],
-  'bloc-brique': ['brique'], 'bloc-verre': ['verre'], 'toit': ['tuile'],
-  'porte': ['planche', 'bois'], 'fenetre': ['verre', 'metal'],
-  'lit': ['planche', 'bois'], 'table': ['planche', 'bois'],
-  'chaise': ['planche', 'bois'], 'lampe': ['metal'], 'tapis': ['feuilles'],
-  'bibliotheque': ['planche', 'bois'],
-};
-const construction = { active: false, piece: 'bloc-bois', rotation: 0, fantome: null, cadre: null };
-function reconstruireFantome() {
-  if (construction.fantome) { scene.remove(construction.fantome); construction.fantome = null; }
-  if (!construction.active) return;
-  const g = formePiece(construction.piece);
-  g.traverse(m => {
-    if (m.isPointLight) { m.intensity = 0; m.visible = false; }
-    if (m.isMesh) {
-      m.material = m.material.clone();
-      m.material.transparent = true; m.material.opacity = .45;
-      m.material.depthWrite = false; m.castShadow = false;
-    }
-  });
-  const emp = emprisePieceClient(construction.piece, construction.rotation);
-  const cadre = new THREE.Mesh(new THREE.BoxGeometry(emp.hx * 2 + .06, emp.h + .06, emp.hz * 2 + .06),
-    new THREE.MeshBasicMaterial({ color: 0x2f9e4f, transparent: true, opacity: .18, depthWrite: false }));
-  cadre.position.y = emp.h / 2;
-  g.add(cadre); construction.cadre = cadre;
-  g.rotation.y = construction.rotation * Math.PI / 2;
-  scene.add(g); construction.fantome = g;
-}
-function cibleConstruction() {
-  const meuble = ['lit', 'table', 'chaise', 'lampe', 'tapis', 'bibliotheque'].includes(construction.piece);
-  const distance = meuble ? 1.7 : 2.3;
-  const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
-  const x = Math.round((joueur.pos.x + devant.x * distance) * 2) / 2;
-  const z = Math.round((joueur.pos.z + devant.z * distance) * 2) / 2;
-  const emp = emprisePieceClient(construction.piece, construction.rotation);
-  // Hauteur de pose : dessus de la pièce la plus haute sous l'aperçu,
-  // sans dépasser ce qu'on peut atteindre depuis là où on se tient.
-  let y = 0;
-  for (const o of monde.objets || []) {
-    if (!o.piece) continue;
-    const eo = emprisePieceClient(o.piece, o.rotation);
-    if (!eo) continue;
-    if (Math.abs(x - o.x) < emp.hx + eo.hx - .01 && Math.abs(z - o.z) < emp.hz + eo.hz - .01) {
-      const dessus = (o.y || 0) + eo.h;
-      if (dessus <= joueur.solY + 2.6) y = Math.max(y, dessus);
-    }
-  }
-  // Fenêtre posée au sol sans mur dessous : à hauteur de fenêtre.
-  if (construction.piece === 'fenetre' && y === 0) y = 1;
-  // La pièce chevaucherait-elle un volume déjà bâti ?
-  let libre = true;
-  for (const o of monde.objets || []) {
-    if (!o.piece) continue;
-    const eo = emprisePieceClient(o.piece, o.rotation);
-    if (eo && Math.abs(x - o.x) < emp.hx + eo.hx - .01 &&
-        Math.abs(z - o.z) < emp.hz + eo.hz - .01 &&
-        y < (o.y || 0) + eo.h - .01 && (o.y || 0) < y + emp.h - .01) libre = false;
-  }
-  return { x, z, y: Math.round(y * 10) / 10, libre };
-}
-function majFantome() {
-  if (!construction.active || !construction.fantome) return;
-  const c = cibleConstruction();
-  construction.fantome.position.set(c.x, c.y, c.z);
-  construction.fantome.rotation.y = construction.rotation * Math.PI / 2;
-  if (construction.cadre) construction.cadre.material.color.set(c.libre ? 0x2f9e4f : 0xd94f3d);
-}
-function choisirPiece(piece) {
-  construction.piece = piece;
-  // Le panneau se replie : l'aperçu fantôme redevient entièrement visible.
-  $('panneauConstruction').classList.add('replie');
-  for (const b of $('grillePieces').children)
-    b.classList.toggle('selectionne', b.dataset.piece === piece);
-  reconstruireFantome(); majFantome();
-}
-for (const [piece, label] of CATALOGUE_PIECES) {
-  const b = document.createElement('button');
-  b.textContent = label; b.dataset.piece = piece;
-  if (piece === construction.piece) b.classList.add('selectionne');
-  b.addEventListener('click', () => choisirPiece(piece));
-  $('grillePieces').appendChild(b);
-}
-function basculerConstruction() {
-  construction.active = !construction.active;
-  $('panneauConstruction').style.display = construction.active ? 'block' : 'none';
-  if (construction.active) {
-    $('panneauActions').style.display = 'none';
-    $('panneauConstruction').classList.remove('replie');
-    message('🧱 Mode bâtir : panneau à gauche, aperçu fantôme au centre. V ou clic gauche pour poser, X pour tourner, G pour fermer.', 5200);
-  }
-  reconstruireFantome(); majFantome();
-}
-$('batirBtn').addEventListener('click', basculerConstruction);
-function tournerPiece() {
-  construction.rotation = (construction.rotation + 1) % 4;
-  reconstruireFantome(); majFantome();
-  montrerAction('⟳ Pièce tournée');
-}
-$('tournerBtn').addEventListener('click', tournerPiece);
-async function poserPiece() {
-  if (!construction.active) { basculerConstruction(); return; }
-  const c = cibleConstruction();
-  if (!c.libre) { message('🧱 Il y a déjà une pièce à cet endroit : vise à côté ou au-dessus pour empiler.'); return; }
-  const compatibles = MATERIAUX_PIECES[construction.piece] || [];
-  const materiau = joueur.porte && compatibles.includes(joueur.porte.type) &&
-    inventaireJoueur()[joueur.porte.type] ? joueur.porte.type : null;
-  try {
-    const r = await api('POST', '/api/construction', { pseudo,
-      piece: construction.piece, x: c.x, z: c.z, y: c.y,
-      rotation: construction.rotation, px: joueur.pos.x, pz: joueur.pos.z,
-      ...(materiau ? { materiau } : {}) });
-    synchroniser(r.monde);
-    const nomPiece = (CATALOGUE_PIECES.find(([id]) => id === construction.piece) || [])[1] || construction.piece;
-    if (materiau) {
-      if (!inventaireJoueur()[materiau]) { joueur.porte = null; majPorteMesh(); }
-      message('🧱 ' + nomPiece + ' posée, en réutilisant ton élément : ' + (NOMS_ELEMENTS[materiau] || materiau) + '. Continue, bloc par bloc !');
-    } else {
-      message('🧱 ' + nomPiece + ' posée. Continue, bloc par bloc !');
-    }
-    joueur.action = 'pousse'; joueur.actionJusqua = Date.now() + 700;
-    majFantome();
-  } catch (e) { message('Pose refusée : ' + e.message, 6500); }
-  battementPresence();
-}
-$('poserBtn').addEventListener('click', poserPiece);
-async function annulerDernierePiece() {
-  try {
-    const r = await api('POST', '/api/construction/annuler', { pseudo });
-    synchroniser(r.monde);
-    message('↩️ « ' + r.annule + ' » annulée : ta dernière pièce est retirée, et l’élément consommé t’est rendu s’il y en avait un.');
-    majFantome();
-  } catch (e) { message('Annulation : ' + e.message, 6000); }
-}
-$('annulerPieceBtn').addEventListener('click', annulerDernierePiece);
-addEventListener('keydown', e => {
-  if (document.activeElement.tagName === 'INPUT' || $('hud').style.display !== 'block') return;
-  if (e.code === 'KeyG' && !e.repeat) basculerConstruction();
-  if (e.code === 'KeyV' && !e.repeat) poserPiece();
-  if (e.code === 'KeyX' && !e.repeat && construction.active) tournerPiece();
-});
+// v12 : plus de construction bloc par bloc. Les anciennes pièces
+// restent visibles et démolissables ; on crée en décrivant, avec un
+// chantier et un échafaudage qui invite à revenir.
 
 // Intérieurs : quand on est dedans, le toit devient transparent pour
 // soi seulement (les autres voient la maison entière), et la lumière
@@ -3252,14 +3297,8 @@ addEventListener('keydown', e => {
   else if (e.key.length === 1) choisirToucheClavier({ valeur: e.key });
 });
 function interagirManette() {
-  // X : menu radial des interactions d'abord (stick pour choisir, A
-  // pour valider), puis créer si un nom est écrit.
-  if (interactionActuelle) { ouvrirMenuRadial(); return; }
-  if ($('nom').value.trim()) { creerObjet(); return; }
-  const dx = ballon3D.position.x - joueur.pos.x, dz = ballon3D.position.z - joueur.pos.z;
-  if (ballonEtat.porteur === pseudo || Math.hypot(dx, dz) < 3) { actionBallon(); return; }
-  $('nom').focus();
-  message('✨ Écris ce que tu imagines, puis X ou Entrée pour le créer.');
+  // X : menu radial de toutes les actions humaines.
+  ouvrirMenuRadial();
 }
 
 // Lit la manette à chaque image ; les boutons agissent sur le front montant.
@@ -3333,22 +3372,11 @@ function lireManette(dt) {
   manetteAxes.y = zoneMorte(gp.axes[1] || 0);
   manetteAxes.rx = zoneMorte(gp.axes[2] || 0);
   manetteAxes.ry = zoneMorte(gp.axes[3] || 0);
-  if (construction.active) {
-    // En mode bâtir, la croix tourne la pièce et change de pièce ;
-    // le stick gauche continue de déplacer.
-    if (appuye(14) || appuye(15)) tournerPiece();
-    if (appuye(12) || appuye(13)) {
-      const ids = CATALOGUE_PIECES.map(([id]) => id);
-      const i = ids.indexOf(construction.piece);
-      choisirPiece(ids[(i + (appuye(13) ? 1 : ids.length - 1)) % ids.length]);
-    }
-  } else {
-    if (boutons[14]) manetteAxes.x -= 1;
-    if (boutons[15]) manetteAxes.x += 1;
-    if (boutons[12]) manetteAxes.y -= 1;
-    if (boutons[13]) manetteAxes.y += 1;
-  }
-  if (appuye(6)) poserPiece(); // LT : poser la pièce (ouvre le mode bâtir si besoin)
+  if (boutons[14]) manetteAxes.x -= 1;
+  if (boutons[15]) manetteAxes.x += 1;
+  if (boutons[12]) manetteAxes.y -= 1;
+  if (boutons[13]) manetteAxes.y += 1;
+  if (appuye(6)) ouvrirMenuPrincipal('creer'); // LT : créer en décrivant
   // Stick droit : regard, vitesse douce et régulière.
   joueur.yaw -= manetteAxes.rx * 2.6 * dt;
   joueur.pitch = Math.max(-1.25, Math.min(1.25, joueur.pitch - manetteAxes.ry * 1.9 * dt));
@@ -3364,8 +3392,8 @@ function lireManette(dt) {
     if (demolitionEnCours && demolitionEnCours.source === 'manette') relacherDemolition('manette');
     if (appuye(1) && !cibleActuelle) actionBallon(); // B : sinon ballon
   }
-  if (appuye(4)) $('actionsBtn').click();           // LB : actions de vie
-  if (appuye(9)) $('joueursBtn').click();           // Menu : panneau joueurs
+  if (appuye(4)) basculerMenuPrincipal('actions'); // LB : actions de vie
+  if (appuye(9)) basculerMenuPrincipal('actions'); // Menu : menu du parc
   if (appuye(8)) {                                  // Affichage : aide manette
     const el = $('aideManette');
     if (el.style.display === 'block') el.style.display = 'none'; else afficherAideManette(0);
@@ -3397,11 +3425,16 @@ function animer() {
   avant += -joy.y; cote += joy.x;
   avant += -manetteAxes.y; cote += manetteAxes.x;
   // Roue d'interactions ou clavier de lettres ouverts : on reste sur place.
-  if (menuRadialOuvert || clavierManetteOuvert) { avant = 0; cote = 0; }
+  if (menuRadialOuvert || clavierManetteOuvert ||
+      $('menuPrincipal').style.display === 'block') { avant = 0; cote = 0; }
+  if (demolitionEnCours && demolitionEnCours.source === 'radial' &&
+      (Math.abs(avant) > .2 || Math.abs(cote) > .2)) relacherDemolition('radial');
   const ampleur = Math.hypot(avant, cote);
   if (ampleur > 1) { avant /= ampleur; cote /= ampleur; }
   const court = touches.ShiftLeft || touches.ShiftRight || manetteCourir;
-  const vitesse = court ? 10 : 5.2;
+  // Fatigue douce : fatigué, on avance plus lentement, sans blocage.
+  const facteurFatigue = besoins.energie < 25 ? .55 : besoins.energie < 50 ? .78 : 1;
+  const vitesse = (court ? 10 : 5.2) * facteurFatigue;
   const sin = Math.sin(joueur.yaw), cos = Math.cos(joueur.yaw);
   // Collisions : créations solides, arbres, bancs, lampadaires et
   // limites du parc. Le joueur glisse le long des murs.

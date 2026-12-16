@@ -1,12 +1,11 @@
-# Le parc de Muse — bac à sable public 3D v11 (16 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v12 (16 décembre 2026)
 
-> **État : v11 préparée en local, NON poussée sur GitHub, NON déployée.**
-> Réglage d'affichage demandé par Micaël le 16 décembre 2026 au soir,
-> avec carte blanche : noms des objets seulement à 1 m au plus,
-> discrètement, jamais plus de 10 étiquettes à la fois et uniquement
-> dans la direction du regard. Le push GitHub sera fait ensuite par
-> l'agent principal, puis Micaël déploiera par `git pull`. La
-> production n'a pas été touchée par cette préparation, ni son journal.
+> **État : v12 préparée en local, NON poussée sur GitHub, NON déployée.**
+> Grande refonte demandée par Micaël le 16 décembre 2026 au soir, avec
+> carte blanche : ce n'est pas un jeu, c'est une expérience sociale,
+> une simulation de vie simple mais complète. Le push GitHub sera fait
+> ensuite par l'agent principal, puis Micaël déploiera par `git pull`.
+> La production n'a pas été touchée par cette préparation, ni son journal.
 
 Décision de Micaël, 16 décembre 2026 au soir : retour à l'idée de
 départ, le **bac à sable vierge et magique** où tout le monde vient
@@ -20,7 +19,7 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v11 est rétrocompatible : même journal
+journal à chaque démarrage. La v12 est rétrocompatible : même journal
 (les attributs, la justice douce et les reconstructions s'y ajoutent
 sans changer les anciens événements ; une ancienne destruction se
 reconstruit depuis sa création d'origine), mêmes routes d'origine,
@@ -30,8 +29,8 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v11.
-2. `parc.html` — le parc 3D première personne, bac à sable vierge.
+1. `app.js` — le serveur du monde v12.
+2. `parc.html` — le parc 3D première personne, expérience sociale épurée.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
 monde réel. Le remplacer remettrait le monde à zéro.
@@ -39,7 +38,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v11 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v12 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -49,7 +48,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":11}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":12}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -57,7 +56,71 @@ apparaître chez l'autre presque aussitôt, et le chat doit passer.
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
-## Ce qui change en v11 : étiquettes discrètes
+## Ce qui change en v12 : expérience sociale, simulation de vie
+
+Vision de Micaël : on peut tout faire, dans la limite de la physique
+humaine et de la protection des individus, avec la responsabilité de
+chacun et les conséquences dans la communauté.
+
+- **Créer par invite en langage naturel, plus de bloc par bloc, plus
+  de matériaux** : le joueur décrit ce qu'il veut (« une petite cabane
+  avec une fenêtre », « une grande maison avec un jardin »).
+  L'interprétation locale en français, sans IA externe activée,
+  reconnaît une forme connue, une taille et une complexité.
+  L'**échafaudage** se pose devant lui avec le message « revenez dans
+  une heure, deux heures, un jour » : petit objet quasi immédiat
+  (fleurs, ballon, trou), banc quelques minutes, fontaine ou arbre
+  moins d'une heure, cabane environ une heure et demie, maison
+  environ quatre heures, grande et complexe jusqu'à douze heures,
+  très grand (château, tour immense) environ un jour. Plus c'est
+  grand et fastidieux, plus ça prend du temps, ce qui invite à
+  revenir. Le chantier est journalisé (`creation-en-cours`), visible
+  par tous avec sa progression, annulable par son créateur, et il se
+  matérialise tout seul à l'échéance, même si le joueur est absent.
+  Architecture prête pour une vraie interprétation intelligente plus
+  tard, désactivée et sans clé en dur. Les anciennes pièces bâties
+  restent dans le monde et démolissables ; les anciens matériaux au
+  sol sont ignorés à la relecture du journal.
+- **Destruction conservée, sans matériaux** : démolition lente et
+  visible comme avant, effort soutenu, échafaudage, protection par
+  présence et clôtures ; mais rien ne reste au sol.
+- **Interface épurée** : presque rien à l'écran, à part la
+  **température et la météo** en haut à droite, le bouton **⚙️ en
+  haut à gauche** et le bouton radial discret ◎. Le menu du bas et
+  les panneaux permanents ont disparu. **Échap ou ⚙️** ouvre un menu
+  simple à onglets adaptés à la plateforme : **Actions, Créer,
+  Joueurs, Vie du parc, Paramètres, Aide** (sensibilité du regard,
+  regard inversé, étiquettes discrètes, retour à l'entrée).
+- **Menu radial complet (E ou ◎)** : d'abord ce qui est proche ou
+  visé (porte, banc, ballon, joueur, Muse, création à casser), puis
+  **toutes les actions humaines, toujours disponibles** : parler,
+  jouer, prendre/porter, casser, taper, créer, manger, boire,
+  dormir, se reposer, prier, câlin, caresser, embrasser, se laver,
+  se coiffer, changer de tenue, s'allonger, s'agenouiller, s'asseoir,
+  creuser, ouvrir/fermer, pousser, jeter le ballon. Grimper reste
+  naturel, jamais proposé.
+- **Conséquences** : **taper** un joueur proche lui fait perdre de
+  l'énergie (−8), sans violence graphique et sans mort. Muse le dit
+  dans le chat, le journal-caméra le signe, et trois coups le même
+  jour déclenchent un avertissement dans la justice douce existante
+  (prison du parc et vote restent aux seuils communautaires). Muse
+  est protégée : on ne la tape pas.
+- **Fatigue comme dans les Sims** : l'énergie baisse avec le temps de
+  présence du jour, **plafond doux de 8 heures par jour**, aucun
+  blocage brutal ; fatigué, on avance plus lentement et des messages
+  bienveillants invitent au repos. **Dormir, se reposer ou s'allonger
+  restaure** l'énergie (journalisé, au plus toutes les 10 minutes).
+  Les coups reçus fatiguent aussi. Tout est persistant après
+  redémarrage.
+- Tout le reste est conservé : journal rétrocompatible, fontaine et
+  maison aux coordonnées réelles, temps réel SSE + repli polling,
+  présence, chat, ballon et lancer visé, manette Xbox et menu de
+  lettres, vue souris naturelle, météo réelle sans nom de ville
+  affiché, étiquettes discrètes à 1 m dans le regard (10 maximum),
+  clôtures et chez-soi, protections, Muse vivante, attributs,
+  justice douce, zéro dépendance npm. Santé : `version: 12`.
+
+## Ce qui changeait en v11 : étiquettes discrètes
 
 Demandé par Micaël après essai des contrôles v10 :
 
@@ -407,8 +470,7 @@ rasée sans savoir par qui.
 
 Aucun changement côté serveur : tout est dans `parc.html`. Branche la
 manette (USB ou Bluetooth) et appuie sur un bouton : le navigateur la
-reconnaît, un badge « 🎮 Manette connectée » s'affiche en bas à gauche
-avec son nom, une petite vibration confirme, et l'aide des commandes
+reconnaît, un message discret le confirme, une petite vibration aussi, et l'aide des commandes
 apparaît quelques secondes. Le bouton **Affichage** la réaffiche ou la
 masque.
 
@@ -418,13 +480,13 @@ masque.
 | Stick droit | Regarder ; clic du stick droit : regard recentré |
 | Croix directionnelle | Se déplacer |
 | **A** | Sauter ; valider dans le menu radial et le menu de lettres ; à l'écran d'entrée, entrer dans le parc |
-| **X** | Menu radial des interactions (stick pour désigner, A pour valider, B pour fermer) ; sinon créer si un nom est écrit, ballon, ou ouvrir le champ « Ce serait bien d'avoir… » ; dans le menu de lettres : espace |
-| **LT** | Poser la pièce à bâtir (ouvre le mode bâtir si besoin) ; en mode bâtir, croix ←/→ tourne la pièce, croix ↑/↓ change de pièce |
+| **X** | Menu radial de toutes les actions humaines (stick pour désigner, A pour valider, B pour fermer) ; dans le menu de lettres : espace |
+| **LT** | Menu Créer : décrire ce qu'on veut créer, l'échafaudage se pose |
 | **Y** | Écrire dans le chat : menu de lettres à l'écran (stick/croix naviguer, A choisir, X espace, B effacer, Y valider et envoyer, Affichage annuler) |
-| **B maintenu** | Démolir lentement l'objet visé (effort soutenu, relâcher annule), sinon ballon ; pendant l'écriture, referme le clavier |
-| **LB** | Panneau Actions de vie |
+| **B maintenu** | Casser lentement l'objet visé (effort soutenu, relâcher annule, aucun matériau ne reste), sinon ballon ; pendant l'écriture, referme le clavier |
+| **LB** | Menu Actions |
 | **RB**, clic stick gauche ou **RT** | Courir |
-| **Menu** | Panneau Joueurs |
+| **Menu** | Menu du parc à onglets |
 | **Affichage** | Aide des commandes manette |
 
 Clavier/souris et tactile restent utilisables en même temps que la
@@ -436,34 +498,32 @@ chat, lui, s'écrit entièrement à la manette avec le menu de lettres
 
 ## API
 
-D'origine, inchangées dans leur forme : `GET /api/monde` (ajoute
-`clotures`, `elements` et, dans l'état éphémère, démolitions et ouvertures),
-`POST /api/visite`, `POST /api/creation {pseudo, nom, x, z, materiau?}` (refusée
-dans le chez-soi clôturé d'un autre sans invitation ; `materiau`
-consomme un élément de l'inventaire journalisé),
-`POST /api/destruction` (exige une démolition lente terminée et
-respecte protection par présence et clôtures), `GET /api/sante`
-(`version: 11`).
-Construction v8 : `POST /api/construction {pseudo, piece, x, z, y,
-rotation, px, pz, materiau?}` (pièce du catalogue bloc-bois/pierre/
-brique/verre, toit, porte, fenetre, lit, table, chaise, lampe, tapis,
-bibliotheque ; grille 0,5 m, proximité vérifiée, chevauchement de
-volume refusé, clôtures respectées, élément compatible consommé),
-`POST /api/construction/annuler {pseudo}` (retire sa dernière pièce,
-rembourse l'élément consommé). Les pièces sont des créations journalisées
-avec `piece`, `y`, `rotation` ; les anciens journaux se relisent pareil.
-Protection v6 : `POST /api/demolition {pseudo, id,
+Création v12 : `POST /api/creation {pseudo, description, x, z}`
+(interprétation locale française, chantier journalisé, réponse 202
+avec `chantier`, `message` « revenez dans… » et `interpretation` ;
+refusée dans le chez-soi clôturé d'un autre sans invitation),
+`POST /api/creation/annuler {pseudo, id}` (son propre chantier).
+`GET /api/monde` ajoute `chantiers`, `elements: []` (plus de
+matériaux) et, par joueur, `fatigue {energie, minutesAujourdhui,
+plafondMinutesJour, message}` ; l'état éphémère ajoute `fatigues` et
+`chantiers`. `POST /api/construction` et
+`POST /api/construction/annuler` répondent **410** : la construction
+bloc par bloc a été retirée. `POST /api/destruction` exige toujours
+une démolition lente terminée, respecte protection et clôtures, et
+renvoie `elementsLaisses: []`. `GET /api/sante` répond `version: 12`.
+Protection : `POST /api/demolition {pseudo, id,
 action: commencer|progresser|annuler}` (échafaudage diffusé en SSE
-`demolition` et dans l'état éphémère), `POST /api/cloture {pseudo, x,
-z, hx, hz}`, `POST /api/cloture/invites {pseudo, invites}`,
+`demolition`), `POST /api/cloture {pseudo, x, z, hx, hz}`,
+`POST /api/cloture/invites {pseudo, invites}`,
 `POST /api/cloture/retirer {pseudo}`.
-Interactions v7/v8 : `POST /api/interaction {pseudo, action, x, z, ...}`
-avec `ouvrir|fermer` (porte de maison, porte posée ou portail, diffusé en SSE
-`ouverture`), `pousser {id, dx, dz}` (déplacement journalisé),
-`ramasser {id}`, `deposer|jeter {type, dx, dz, distance?}` (éléments
-de base et inventaire journalisés ; v10 : `distance` d'atterrissage
-du lancer visé, bornée 1 à 14 m côté serveur). La destruction
-renvoie `elementsLaisses`.
+Interactions : `POST /api/interaction {pseudo, action, x, z, ...}`
+avec `ouvrir|fermer` (porte ou portail, SSE `ouverture`),
+`pousser {id, dx, dz}`, `taper {cible}` (proximité vérifiée,
+cooldown 5 s, −8 énergie pour la cible, journalisé, SSE `fatigue`,
+avertissement communautaire après 3 coups le même jour) ;
+`ramasser|deposer|jeter` répondent **410** (plus de matériaux).
+Fatigue : présence avec action `dort|se-repose|allonge` journalise
+un `repos` restaurateur au plus toutes les 10 minutes.
 Temps réel et ciel : `GET /api/meteo` (heure Europe/Paris, phase du
 jour, temps réel, température, couverture nuageuse, luminosité,
 lever/coucher du soleil, source ; aucun nom de lieu),
@@ -478,6 +538,30 @@ Présence, chat et ballon vivent en mémoire : un redémarrage les efface,
 le monde journalisé, lui, ne bouge pas.
 
 ## Tests effectués en local (copie isolée, journal de test effacé)
+
+V12 expérience sociale testée le 16 décembre 2026 sur copie isolée,
+journal de test effacé après, `data/` local toujours vide : santé
+`version: 12`, page épurée avec menu à onglets et menu radial, sans
+barre du bas ni panneau de construction, aucun nom de ville dans le
+client, aucun identifiant d'interface manquant ou en double,
+rétrocompatibilité fontaine (-12,9 ; 4,5), maison (0,6 ; -23,2),
+ancienne pièce et anciens matériaux ignorés, fatigue depuis le temps
+de présence journalisé, création par invite « une grande maison avec
+un jardin et une terrasse » en chantier avec message « revenez
+dans… » et durée en heures, chantier visible sans objet matérialisé,
+petit objet « des fleurs » quasi immédiat puis matérialisé après le
+délai à l'échelle de test, très grand plafonné à un jour, annulation
+de chantier refusée pour un autre et acceptée pour la créatrice,
+construction bloc par bloc et ramassage de matériaux refusés en 410,
+taper un joueur proche (−8 énergie, cooldown, Muse protégée),
+sommeil qui restaure l'énergie, démolition lente complète puis
+destruction sans aucun matériau, persistance après redémarrage du
+chantier, des créations, de la destruction, du coup journalisé et du
+journal-caméra. **36 vérifications vertes**, syntaxe serveur et
+client vérifiée. Limite honnête : le rendu 3D du menu épuré, du
+radial complet et des échafaudages de chantier n'a pas été vu dans un
+vrai navigateur ici ; premier test visuel par Micaël après push
+GitHub et `git pull`.
 
 V11 étiquettes discrètes testée le 16 décembre 2026 sur copie isolée,
 journal de test effacé après : santé `version: 11`, page avec logique
@@ -588,13 +672,15 @@ push GitHub et `git pull` sur la lune.
   est signée et datée), avertissement, prison du parc, vote de
   bannissement, reconstruction depuis le journal. Étape suivante de la
   protection, après le retour d'usage de la v6.
-- **Intérieurs privés** : depuis la v8 on entre dans les maisons et on
-  les meuble ; reste à trancher avec Micaël si une porte doit pouvoir se
+- **Intérieurs privés** : on entre toujours dans les maisons créées ;
+  reste à trancher avec Micaël si une porte doit pouvoir se
   verrouiller pour les autres (pour l'instant tout le monde peut ouvrir,
   la protection passe par la clôture du chez-soi et ses invités).
 - **Projet ville de Pessac** : gardé pour plus tard, un autre jour,
   si Micaël le relance.
-- **Voix et réponses IA de Muse** : pas encore dans le parc public.
+- **Voix, réponses IA de Muse et interprétation intelligente des
+  descriptions** : pas encore dans le parc public, architectures prêtes
+  et désactivées.
   Il faudra un service IA côté serveur (clé à protéger, coût par
   visite, limites par joueur) et la voix du navigateur comme dans le
   parc privé. Muse parle pour l'instant en bulles scriptées.
