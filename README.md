@@ -1,9 +1,10 @@
-# Le parc de Muse — bac à sable public 3D v6 (16 décembre 2026)
+# Le parc de Muse — bac à sable public 3D v7 (16 décembre 2026)
 
-> **État : v6 préparée en local, NON poussée sur GitHub, NON déployée.**
-> Étape 1 du plan validée par Micaël avec carte blanche : la protection
-> du monde. Le push GitHub sera fait ensuite, puis Micaël déploiera par
-> `git pull`. La production n'a pas été touchée par cette préparation.
+> **État : v7 préparée en local, NON poussée sur GitHub, NON déployée.**
+> Étape 2 du plan validée par Micaël avec carte blanche : le corps, la
+> physique et les interactions. Le push GitHub sera fait ensuite, puis
+> Micaël déploiera par `git pull`. La production n'a pas été touchée
+> par cette préparation.
 
 Décision de Micaël, 16 décembre 2026 au soir : retour à l'idée de
 départ, le **bac à sable vierge et magique** où tout le monde vient
@@ -17,15 +18,15 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v6 est rétrocompatible : même journal
-(les événements clôture s'y ajoutent sans changer les anciens), mêmes
+journal à chaque démarrage. La v7 est rétrocompatible : même journal
+(les événements éléments/déplacement s'y ajoutent sans changer les anciens), mêmes
 routes d'origine, créations existantes aux mêmes coordonnées.
 
 ## Fichiers à téléverser dans le dossier `parc` de la lune
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v6.
+1. `app.js` — le serveur du monde v7.
 2. `parc.html` — le parc 3D première personne, bac à sable vierge.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -34,7 +35,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v6 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v7 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -44,7 +45,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":6}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":7}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -52,7 +53,48 @@ apparaître chez l'autre presque aussitôt, et le chat doit passer.
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
-## Ce qui change en v6 : protection du monde (étape 1)
+## Ce qui change en v7 : corps, physique et interactions (étape 2)
+
+- **Actions humaines** pour le joueur et Muse, animations sobres et
+  aucune nudité : marcher, courir, sauter, s'asseoir, s'allonger,
+  s'agenouiller, manger, boire, se laver, se coiffer, changer de tenue
+  (couleurs), prier, caresser, embrasser, câlin, dormir, se reposer,
+  creuser un trou (journalisé comme création « un trou »), prendre,
+  porter, déposer, jeter, pousser, ouvrir/fermer, grimper. Panneau
+  **🧍 Actions** (touche R, bouton LB de la manette), postures visibles
+  par les autres joueurs via la présence, Muse imite ou répond quand
+  elle est proche et vit aussi selon ses besoins.
+- **Besoins doux** affichés gentiment pour le joueur et Muse : faim,
+  soif, énergie, hygiène. Ils baissent lentement et les actions les
+  restaurent. Aucun échec ni punition : ce sont des invitations à vivre.
+- **Grimper** : invite contextuelle près d'un arbre, d'un rocher, d'une
+  clôture, d'un mur bas ou d'une création solide. Avancer monte,
+  reculer descend, côté longe la surface, E ou saut lâche en douceur,
+  arrivée sur le dessus quand c'est possible (branche, toit, clôture,
+  banc). Chute douce sans violence, atterrissage sur les supports.
+- **Interactions avec les objets** : invite claire en français selon
+  l'objet proche ou visé, touche **E**, bouton tactile ou **X** de la
+  manette. Ouvrir/fermer la porte d'une maison de joueur et le portail
+  d'un chez-soi (état diffusé à tous en temps réel, collision réelle :
+  fermé bloque, ouvert laisse passer), s'asseoir sur un banc du décor
+  ou créé, prendre et porter le ballon ou un élément, déposer, jeter,
+  pousser un objet (déplacement journalisé, protection par présence et
+  clôtures respectées), câlin à Muse.
+- **La démolition laisse des éléments de base** : planches, pierres,
+  briques, tuiles, bois, feuilles, terre, graines, métal selon ce qui
+  était construit, déposés au sol autour de l'emplacement, visibles par
+  tous, journalisés dans l'événement de destruction (rétrocompatible).
+  Ramassables avec E, portés visiblement, inventaire journalisé par
+  joueur, réutilisables pour construire (l'élément porté est consommé
+  par la création), déposables et jetables. Protection par présence,
+  démolition lente et limite quotidienne inchangées.
+- Tout le reste est conservé : journal rétrocompatible, fontaine et
+  maison aux coordonnées réelles, temps réel SSE + repli polling,
+  présence (avec hauteur, action, tenue, objet porté), chat, ballon,
+  manette Xbox, météo réelle sans nom de ville affiché, collisions,
+  clôtures et chez-soi, entrée et Muse protégées, zéro dépendance npm.
+
+## Ce qui changeait en v6 : protection du monde (étape 1)
 
 Direction validée par Micaël : bâtir est joyeux et rapide, détruire est
 lent, visible et assumé, et personne ne se réveille avec sa création
@@ -139,6 +181,10 @@ rasée sans savoir par qui.
 
 ## Historique court
 
+- **v7** (préparée en local le 16 décembre 2026, non poussée) : corps,
+  besoins doux, actions de vie, grimper, interactions, éléments de base.
+- **v6** (déployée le 16 décembre 2026) : protection du monde,
+  démolition lente visible, chez-soi avec clôtures.
 - **v5** (poussée sur GitHub le 16 décembre 2026, commit `9eb3aba`) :
   retour au parc bac à sable vierge, collisions, météo sans nom de
   ville affiché.
@@ -167,10 +213,10 @@ masque.
 | Stick droit | Regarder ; clic du stick droit : regard recentré |
 | Croix directionnelle | Se déplacer |
 | **A** | Sauter (maintenir pour enchaîner) ; à l'écran d'entrée, entrer dans le parc |
-| **X** | Interagir / créer : crée l'objet si un nom est écrit, prend ou lance le ballon s'il est à portée, sinon ouvre le champ « Ce serait bien d'avoir… » |
+| **X** | Interagir d'abord (ouvrir, ramasser, grimper, s'asseoir, câlin, pousser), sinon créer si un nom est écrit, ballon, ou ouvrir le champ « Ce serait bien d'avoir… » |
 | **Y** | Ouvrir / fermer le chat |
 | **B maintenu** | Démolir lentement l'objet visé (effort soutenu, relâcher annule), sinon ballon ; pendant l'écriture, referme le clavier |
-| **LB** | S'asseoir / se lever |
+| **LB** | Panneau Actions de vie |
 | **RB**, clic stick gauche ou **RT** | Courir |
 | **Menu** | Panneau Joueurs |
 | **Affichage** | Aide des commandes manette |
@@ -185,30 +231,55 @@ déclenche ensuite la création avec X ou l'envoi du chat avec Y.
 ## API
 
 D'origine, inchangées dans leur forme : `GET /api/monde` (ajoute
-`clotures` et les démolitions en cours dans l'état éphémère),
-`POST /api/visite`, `POST /api/creation {pseudo, nom, x, z}` (refusée
-dans le chez-soi clôturé d'un autre sans invitation),
+`clotures`, `elements` et, dans l'état éphémère, démolitions et ouvertures),
+`POST /api/visite`, `POST /api/creation {pseudo, nom, x, z, materiau?}` (refusée
+dans le chez-soi clôturé d'un autre sans invitation ; `materiau`
+consomme un élément de l'inventaire journalisé),
 `POST /api/destruction` (exige une démolition lente terminée et
 respecte protection par présence et clôtures), `GET /api/sante`
-(`version: 6`).
+(`version: 7`).
 Protection v6 : `POST /api/demolition {pseudo, id,
 action: commencer|progresser|annuler}` (échafaudage diffusé en SSE
 `demolition` et dans l'état éphémère), `POST /api/cloture {pseudo, x,
 z, hx, hz}`, `POST /api/cloture/invites {pseudo, invites}`,
 `POST /api/cloture/retirer {pseudo}`.
+Interactions v7 : `POST /api/interaction {pseudo, action, x, z, ...}`
+avec `ouvrir|fermer` (porte de maison ou portail, diffusé en SSE
+`ouverture`), `pousser {id, dx, dz}` (déplacement journalisé),
+`ramasser {id}`, `deposer|jeter {type, dx, dz}` (éléments de base et
+inventaire journalisés). La destruction renvoie `elementsLaisses`.
 Temps réel et ciel : `GET /api/meteo` (heure Europe/Paris, phase du
 jour, temps réel, température, couverture nuageuse, luminosité,
 lever/coucher du soleil, source ; aucun nom de lieu),
 `GET /api/evenements?depuis=<seq>` (SSE, événement `meteo` à chaque
 rafraîchissement Open-Meteo),
 `GET /api/changements?depuis=<seq>&chat=<id>`,
-`POST /api/presence {pseudo, x, z, yaw, action}`,
+`POST /api/presence {pseudo, x, z, y, yaw, action, tenue, porte}`,
 `POST /api/chat {pseudo, message}`,
 `POST /api/ballon {pseudo, action: prendre|poser|lancer, ...}`.
 Présence, chat et ballon vivent en mémoire : un redémarrage les efface,
 le monde journalisé, lui, ne bouge pas.
 
 ## Tests effectués en local (copie isolée, journal de test effacé)
+
+V7 corps/physique/interactions testée le 16 décembre 2026 sur copie
+isolée, journal de test effacé après : santé `version: 7`, page avec
+actions de vie/grimper/besoins et aucun nom de ville dans le client,
+rétrocompatibilité fontaine/maison aux coordonnées réelles, ouvrir et
+fermer une porte de maison, pousser refusé pour un autre joueur si le
+créateur est actif et accepté pour la créatrice (déplacement
+journalisé), protection par présence et démolition lente conservées,
+démolition d'une maison laissant 8 éléments (planches, pierres,
+tuiles), ramassage dans l'inventaire journalisé, réutilisation d'une
+planche pour construire avec consommation du matériau, déposer puis
+jeter un élément, clôture et portail (ouverture acceptée, fermeture par
+un autre refusée), présence avec action grimpe/hauteur/tenue/objet
+porté, ouvertures diffusées, persistance des éléments et de la clôture
+après redémarrage. 14 tests de logique client verts : porte fermée qui
+bloque et ouverte qui laisse passer, portail fermé/ouvert, cibles de
+grimpe arbre/clôture/maison/rocher, supports dessus d'arbre, clôture,
+toit, banc, glissement le long d'un mur, trou traversable. Syntaxe
+serveur et client vérifiée, dossier `data/` local toujours vide.
 
 V6 protection du monde testée le 16 décembre 2026 sur copie isolée,
 journal de test effacé après : santé `version: 6`, rétrocompatibilité

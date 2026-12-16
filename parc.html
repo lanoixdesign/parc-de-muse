@@ -50,6 +50,19 @@
   #chatEnvoyer{padding:9px 13px}
   #chatBtn{background:#35a7e8;box-shadow:0 3px 0 #247aa8}
   #assisBtn,#ballonBtn{background:#7b3fd4;box-shadow:0 3px 0 #552a96}
+  #actionsBtn{background:#00a896;box-shadow:0 3px 0 #00796b}
+  #interactionBtn{position:absolute;left:50%;bottom:158px;transform:translateX(-50%);background:#17301f;box-shadow:0 3px 0 #0b1d12;display:none;pointer-events:auto;max-width:calc(100vw - 24px)}
+  #besoins{position:absolute;right:12px;top:58px;width:190px;padding:10px 12px;font-size:.8rem;pointer-events:none}
+  #besoins strong{display:block;margin-bottom:5px}
+  .besoin{display:grid;grid-template-columns:58px 1fr 28px;gap:6px;align-items:center;margin:4px 0}
+  .jauge{height:8px;background:rgba(20,45,28,.16);border-radius:999px;overflow:hidden}
+  .jauge i{display:block;height:100%;background:linear-gradient(90deg,#35a7e8,#2f9e4f);border-radius:999px}
+  #inventaire{margin-top:7px;font-weight:700;color:#5b3a1a}
+  #panneauActions{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(620px,calc(100vw - 20px));max-height:52vh;overflow:auto;padding:14px;pointer-events:auto;display:none;z-index:25}
+  #panneauActions h2{margin:.1em 0 .55em;font-size:1.05rem}
+  #grilleActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+  #grilleActions button{background:#eef7ef;color:#17301f;box-shadow:0 2px 0 #b9d6bf;padding:10px 8px}
+  #actionEnCours{position:absolute;left:50%;top:112px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.94);font-weight:800;display:none;pointer-events:none}
   #meteo{position:absolute;right:12px;top:12px;padding:8px 13px;font-size:.88rem;font-weight:700;pointer-events:none}
   #bulleMuse{position:absolute;max-width:260px;padding:9px 13px;border-radius:16px;background:rgba(255,255,255,.95);color:#17301f;font-size:.92rem;line-height:1.35;box-shadow:0 6px 22px rgba(20,60,35,.25);display:none;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
   #evenements{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
@@ -85,13 +98,13 @@
 </div>
 
 <div id="hud">
-  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>✨ Crée ce que tu imagines dans le parc.<br>Vise un objet et <strong>maintiens Détruire</strong> : la démolition est lente et visible, relâcher annule.<br>🔒 Une création dont le créateur est actif est protégée.<br>🏡 Pose ta clôture : chez toi, seuls toi et tes invités construisent.<br>C : s’asseoir · B : ballon · Entrée : chat<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
+  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>✨ Crée ce que tu imagines dans le parc.<br>Vise un objet et <strong>maintiens Détruire</strong> : la démolition est lente et visible, relâcher annule.<br>🔒 Une création dont le créateur est actif est protégée.<br>🏡 Pose ta clôture : chez toi, seuls toi et tes invités construisent.<br>E : interagir / grimper · R : actions de vie · C : s’asseoir<br>B : ballon · Entrée : chat · Vise porte, banc, élément…<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
   <div id="manette" class="panel">🎮 Manette connectée</div>
   <div id="aideManette" class="panel"><strong>🎮 Commandes manette Xbox</strong><br>
   Stick gauche : se déplacer · Stick droit : regarder<br>
-  <strong>A</strong> : sauter · <strong>X</strong> : créer / interagir<br>
+  <strong>A</strong> : sauter · <strong>X</strong> : interagir / grimper / créer<br><strong>Croix haut</strong> : actions de vie<br>
   <strong>Y</strong> : chat · <strong>B maintenu</strong> : démolir l’objet visé (effort soutenu), sinon ballon<br>
-  <strong>LB</strong> : s’asseoir / se lever · <strong>RB</strong> ou clic stick gauche : courir<br>
+  <strong>LB</strong> : actions de vie · <strong>RB</strong> ou clic stick gauche : courir<br>
   Croix directionnelle : se déplacer · <strong>Menu</strong> : joueurs<br>
   <strong>Affichage</strong> : afficher / masquer cette aide</div>
   <div id="message"></div>
@@ -111,6 +124,14 @@
   <div id="demolition" class="panel"><strong id="demolitionTexte">🚧 Démolition…</strong>
     <div id="demolitionBarre"><div id="demolitionProgression"></div></div>
     <div class="petit">Maintiens l’action jusqu’au bout · relâcher annule</div></div>
+  <div id="besoins" class="panel"><strong>🧍 Tes besoins doux</strong><div id="besoinsJoueur"></div>
+    <strong style="margin-top:8px">🧡 Muse</strong><div id="besoinsMuse"></div>
+    <div id="inventaire">🎒 Inventaire : vide</div></div>
+  <div id="actionEnCours"></div>
+  <button id="interactionBtn">Interagir</button>
+  <div id="panneauActions" class="panel"><h2>🧍 Actions de vie</h2>
+    <p class="petit">Pour toi, et Muse te répond ou t’imite quand elle est proche. Aucune nudité : changer de tenue, c’est changer de couleurs.</p>
+    <div id="grilleActions"></div></div>
   <div id="joystick"><div id="stick"></div></div>
   <div id="barre" class="panel">
     <input id="nom" maxlength="60" placeholder="Ce serait bien d'avoir…">
@@ -120,6 +141,7 @@
     <button id="invitesBtn">👥 Invités</button>
     <button id="retirerClotureBtn">Retirer ma clôture</button>
     <button id="chatBtn">💬 Chat</button>
+    <button id="actionsBtn">🧍 Actions</button>
     <button id="assisBtn">S’asseoir</button>
     <button id="ballonBtn">⚽ Ballon</button>
     <button id="joueursBtn">Joueurs</button>
@@ -196,6 +218,8 @@ const cerclesCollision = [];   // troncs, lampadaires, piliers...
 const boitesCollision = [];    // bancs du décor (boîtes orientées)
 const batimentsCollision = []; // registre des bâtiments (portes comprises)
 let cloturesActuelles = [];    // v6 : chez-soi clôturés (serveur), portail au sud
+let ouverturesActuelles = {};  // v7 : id maison/clôture -> porte/portail ouvert
+const bancsParc = [];          // positions des bancs du décor, pour s'asseoir dessus
 const LIMITE_PARC = 48.4;      // haie à 49,4, rayon du joueur compris
 function mondeDepuisLocal(angleDeg, lx, lz) {
   const a = angleDeg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
@@ -245,7 +269,7 @@ function ajouterBatimentCollision(o) {
 function formeCollision(nom) {
   const n = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (/maison|cabane|chalet|hutte/.test(n))
-    return { type: 'maison', hx: 1.3, hz: 1.15, hauteur: 2.6, porteLargeur: .7 };
+    return { type: 'maison', hx: 1.3, hz: 1.15, hauteur: 2.6, porteLargeur: 1.15 };
   if (/glace|marchand|glacier/.test(n)) return { type: 'boite', hx: 1.15, hz: .65, hauteur: 1.4 };
   if (/fontaine|eau|jet/.test(n)) return { type: 'cercle', r: 1.8, hauteur: .6 };
   if (/arbre|chene|pommier|cerisier/.test(n)) return { type: 'cercle', r: .42, hauteur: 2.4 };
@@ -254,7 +278,8 @@ function formeCollision(nom) {
   if (/lampe|reverbere|lumiere/.test(n)) return { type: 'cercle', r: .22, hauteur: 3.2 };
   if (/statue|sculpture/.test(n)) return { type: 'boite', hx: .58, hz: .58, hauteur: 2.6 };
   if (/ballon|foot|ball/.test(n)) return { type: 'cercle', r: .72, hauteur: 1.45 };
-  if (/lac|etang|mare|piscine|pont/.test(n)) return null;
+  if (/lac|etang|mare|piscine|pont|trou/.test(n)) return null;
+  if (/rocher|pierre|caillou/.test(n)) return { type: 'cercle', r: .85, hauteur: 1.35 };
   if (/manege|carrousel/.test(n)) return { type: 'cercle', r: 2.1, hauteur: 2.6 };
   if (/livre|bibliotheque|lecture/.test(n)) return { type: 'boite', hx: .88, hz: .32, hauteur: 2.1 };
   if (/cafe|restaurant|boulangerie|table/.test(n)) return { type: 'cercle', r: .98, hauteur: 1.1 };
@@ -324,6 +349,7 @@ function penetrationCollision(x, z, rayon, hauteurPieds, solides) {
       [c.x - c.hx, c.z + c.hz, c.x - demiPortail, c.z + c.hz],
       [c.x + demiPortail, c.z + c.hz, c.x + c.hx, c.z + c.hz],
     ];
+    if (!ouverturesActuelles[c.id]) segments.push([c.x - demiPortail, c.z + c.hz, c.x + demiPortail, c.z + c.hz]);
     for (const [x1, z1, x2, z2] of segments) {
       const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz || 1e-9;
       let t = ((x - x1) * dx + (z - z1) * dz) / l2;
@@ -356,7 +382,8 @@ function penetrationCollision(x, z, rayon, hauteurPieds, solides) {
         [f.hx, -f.hz, f.hx, f.hz], [-f.hx, f.hz, -demi, f.hz],
         [demi, f.hz, f.hx, f.hz], [-demi, f.hz, demi, f.hz]
       ];
-      for (const [x1, z1, x2, z2] of segments) {
+      const segmentsActifs = ouverturesActuelles[o.id] ? segments.slice(0, 5) : segments;
+      for (const [x1, z1, x2, z2] of segmentsActifs) {
         const ax = o.x + x1, az = o.z + z1, bx2 = o.x + x2, bz2 = o.z + z2;
         const dx = bx2 - ax, dz = bz2 - az, l2 = dx * dx + dz * dz || 1e-9;
         let t = ((x - ax) * dx + (z - az) * dz) / l2;
@@ -425,6 +452,71 @@ function simulerBallon(etat, age, solides) {
     }
   }
   return { x, z, vx, vz };
+}
+
+// v7 : grimper et se tenir sur les choses. hauteurSupport donne le
+// dessus franchissable sous un point ; cibleGrimpe trouve l'arbre, le
+// mur bas, le rocher, la clôture ou la création solide à escalader.
+function hauteurSupport(x, z, solides) {
+  let h = 0;
+  for (const b of boitesCollision)
+    if (Math.abs(x - b.x) <= b.hx + .2 && Math.abs(z - b.z) <= b.hz + .2) h = Math.max(h, .68);
+  for (const c of cloturesActuelles) {
+    const surLigne = (Math.abs(Math.abs(x - c.x) - c.hx) < .35 && Math.abs(z - c.z) <= c.hz + .2) ||
+      (Math.abs(Math.abs(z - c.z) - c.hz) < .35 && Math.abs(x - c.x) <= c.hx + .2);
+    if (surLigne) h = Math.max(h, 1.12);
+  }
+  for (const [ax, az, echelle] of (typeof arbres !== 'undefined' ? arbres : []))
+    if (Math.hypot(x - ax, z - az) <= 1.25 * echelle) h = Math.max(h, 2.35 * echelle);
+  for (const c of cerclesCollision)
+    if (Math.hypot(x - c.x, z - c.z) <= c.r + .25) h = Math.max(h, Math.min(2.8, c.hauteur));
+  for (const o of solides || []) {
+    const f = formeCollision(o.nom);
+    if (!f) continue;
+    const dedans = f.type === 'cercle' || f.type === 'maison'
+      ? Math.hypot(x - o.x, z - o.z) <= (f.r || Math.max(f.hx, f.hz)) + .15
+      : Math.abs(x - o.x) <= f.hx + .15 && Math.abs(z - o.z) <= f.hz + .15;
+    if (dedans) h = Math.max(h, f.type === 'maison' ? 2.45 : f.hauteur);
+  }
+  return h;
+}
+function cibleGrimpe(pos, solides, arbresDecor) {
+  let meilleur = null;
+  const retenir = (c) => { if (c.distance <= 1.55 && (!meilleur || c.distance < meilleur.distance)) meilleur = c; };
+  for (const [x, z, echelle] of arbresDecor || []) {
+    const d = Math.hypot(pos.x - x, pos.z - z);
+    retenir({ type: 'arbre', nom: 'l’arbre', x, z, distance: d - .35 * echelle,
+      rayon: .38 * echelle, hauteur: 2.55 * echelle, dessus: 2.35 * echelle });
+  }
+  for (const c of cerclesCollision) {
+    if (c.hauteur < 1.4) continue;
+    const d = Math.hypot(pos.x - c.x, pos.z - c.z);
+    retenir({ type: 'tronc', nom: 'le tronc', x: c.x, z: c.z, distance: d - c.r,
+      rayon: c.r, hauteur: Math.min(3, c.hauteur), dessus: Math.min(2.8, c.hauteur) });
+  }
+  for (const c of cloturesActuelles) {
+    const points = [
+      [Math.max(c.x - c.hx, Math.min(c.x + c.hx, pos.x)), c.z - c.hz],
+      [Math.max(c.x - c.hx, Math.min(c.x + c.hx, pos.x)), c.z + c.hz],
+      [c.x - c.hx, Math.max(c.z - c.hz, Math.min(c.z + c.hz, pos.z))],
+      [c.x + c.hx, Math.max(c.z - c.hz, Math.min(c.z + c.hz, pos.z))],
+    ];
+    for (const [x, z] of points) {
+      const d = Math.hypot(pos.x - x, pos.z - z);
+      retenir({ type: 'cloture', nom: 'la clôture', x, z, distance: d,
+        rayon: .12, hauteur: 1.12, dessus: 1.12 });
+    }
+  }
+  for (const o of solides || []) {
+    const f = formeCollision(o.nom);
+    if (!f || f.hauteur < .55) continue;
+    const rayon = f.type === 'cercle' ? f.r : Math.max(f.hx, f.hz);
+    const d = Math.hypot(pos.x - o.x, pos.z - o.z);
+    retenir({ type: 'objet', nom: '« ' + o.nom + ' »', id: o.id, x: o.x, z: o.z,
+      distance: d - rayon, rayon, hauteur: f.type === 'maison' ? 2.45 : f.hauteur,
+      dessus: f.type === 'maison' ? 2.45 : f.hauteur });
+  }
+  return meilleur;
 }
 // === FIN COLLISIONS ===
 
@@ -497,6 +589,7 @@ function lampadaire(x, z) {
   prim('sphere', 0, x, 3.45, z, .62, .62, .62, 0xffe9a3);
 }
 function banc(x, z, ry = 0) {
+  bancsParc.push({ x, z, ry });
   ajouterBoiteCollision(0, x, z, 1.1, .34, 1.15, ry);
   // prim() tourne autour du centre du parc : pour un banc local, on
   // dessine ses pièces en coordonnées monde avec la même rotation.
@@ -571,6 +664,12 @@ for (const [cx,cz] of massifs) {
   }
 }
 
+// Quelques rochers à escalader, loin des créations existantes.
+for (const [x, z, e] of [[-18,-4,1],[18,7,1.15],[-9,24,.9],[24,-26,1.05],[-32,-20,1.2]]) {
+  ajouterCercleCollision(0, x, z, .82 * e, 1.35 * e);
+  prim('sphere', 0, x, .62 * e, z, 1.85 * e, 1.3 * e, 1.65 * e, 0x9aa5a8);
+  prim('sphere', 0, x + .55 * e, 1.05 * e, z - .25 * e, 1.05 * e, .85 * e, 1 * e, 0xb7c0c2);
+}
 // Limites du parc : haie circulaire et poteaux, sans panneau de ville.
 const haie = new THREE.Mesh(new THREE.TorusGeometry(49.4, .55, 8, 96), mat(0x2f7d3c, 1));
 haie.geometry.rotateX(Math.PI / 2); haie.position.y = .55;
@@ -594,7 +693,7 @@ scene.add(arche);
 // --- Muse (objet protégé "muse", en 2,2) : cheveux violets, pull orange ---
 const muse = new THREE.Group();
 cylindre(muse, .34, .46, 1.05, 0x315a9e, 0, .52, 0);                 // jambes / pantalon
-cylindre(muse, .48, .38, .95, 0xf27d26, 0, 1.5, 0);                  // pull orange
+const torseMuse = cylindre(muse, .48, .38, .95, 0xf27d26, 0, 1.5, 0); // pull, couleur = tenue
 sphere(muse, .42, 0xffd9bd, 0, 2.38, 0);                             // visage
 const cheveux = sphere(muse, .47, 0x7b3fd4, 0, 2.52, -.07);          // cheveux violets
 cheveux.scale.set(1, 1.08, 1);
@@ -645,9 +744,11 @@ function formeObjet(nom) {
   } else if (/maison|cabane|chalet|hutte/.test(n)) {
     boite(g, 2.6, 1.9, 2.3, 0xfff1d6, 0, .95, 0);
     cone(g, 2.15, 1.25, 0xc94f38, 0, 2.55, 0).rotation.y = Math.PI / 4;
-    boite(g, .8, 1.32, .08, 0xffffff, 0, .66, 1.17);   // encadrement de porte
-    boite(g, .62, 1.15, .1, 0x7a4a26, 0, .58, 1.2);    // porte fermée, préparée pour les intérieurs
-    sphere(g, .07, 0xf2c14e, .2, .62, 1.28);           // poignée dorée
+    boite(g, 1.18, 1.32, .08, 0xffffff, 0, .66, 1.17);  // encadrement de porte
+    const porte = new THREE.Group(); porte.position.set(-.5, 0, 1.2);
+    boite(porte, 1, 1.15, .1, 0x7a4a26, .5, .58, 0);    // battant ouvrable (v7)
+    sphere(porte, .07, 0xf2c14e, .86, .62, .09);        // poignée dorée
+    g.add(porte); g.userData.porteMesh = porte;
     boite(g, .95, .12, .42, 0xd8cfb8, 0, .06, 1.38);   // marche
     boite(g, .55, .55, .1, 0x9fdcff, -.78, 1.25, 1.18); boite(g, .55, .55, .1, 0x9fdcff, .78, 1.25, 1.18);
   } else if (/lampe|reverbere|lumiere/.test(n)) {
@@ -684,6 +785,13 @@ function formeObjet(nom) {
     cylindre(g, .09, .13, 1, 0x8a5a2b, 0, .5, 0);
     cone(g, 1.65, .65, 0xf27d26, 0, 2.65, 0);
     cylindre(g, .05, .05, 1.7, 0x8a5a2b, 0, 1.85, 0);
+  } else if (/trou/.test(n)) {
+    cylindre(g, 1.05, 1.2, .12, 0x6b4423, 0, .05, 0, 28);
+    cylindre(g, .78, .78, .14, 0x2e1d12, 0, .08, 0, 28);
+    for (let i = 0; i < 7; i++) sphere(g, .17, 0x8a5a2b, Math.cos(i * 2.4) * 1.08, .13, Math.sin(i * 2.4) * 1.08);
+  } else if (/rocher|pierre|caillou/.test(n)) {
+    sphere(g, .92, 0x9aa5a8, 0, .62, 0);
+    sphere(g, .55, 0xb7c0c2, .48, 1.05, -.2);
   } else if (/pont/.test(n)) {
     boite(g, 4.6, .28, 1.7, 0x9a6535, 0, .75, 0);
     boite(g, 4.6, .16, .16, 0x7a4a26, 0, 1.45, -.78); boite(g, 4.6, .16, .16, 0x7a4a26, 0, 1.45, .78);
@@ -700,8 +808,27 @@ function formeObjet(nom) {
   return g;
 }
 
+// v7 : éléments de base laissés par une démolition, au sol.
+const NOMS_ELEMENTS = { planche: 'planche', pierre: 'pierre', brique: 'brique', tuile: 'tuile',
+  bois: 'bois', feuilles: 'feuilles', terre: 'terre', graines: 'graines', metal: 'métal' };
+function formeElement(type) {
+  const g = new THREE.Group();
+  if (type === 'planche') { const m = boite(g, 1.15, .1, .34, 0xb57e45, 0, .16, 0); m.rotation.z = .16; boite(g, 1, .09, .3, 0x9a6535, .08, .3, .12); }
+  else if (type === 'pierre') { sphere(g, .34, 0x9aa5a8, 0, .28, 0); sphere(g, .24, 0xb7c0c2, .34, .2, .18); }
+  else if (type === 'brique') { boite(g, .58, .26, .3, 0xb84a32, 0, .16, 0); boite(g, .58, .26, .3, 0xc95a3d, .1, .42, .05); }
+  else if (type === 'tuile') { const m = boite(g, .68, .09, .5, 0xc94f38, 0, .18, 0); m.rotation.z = .22; }
+  else if (type === 'bois') { const m = cylindre(g, .17, .2, 1.05, 0x7a4a26, 0, .24, 0); m.rotation.z = Math.PI / 2.25; }
+  else if (type === 'feuilles') { sphere(g, .42, 0x3da653, 0, .3, 0); sphere(g, .3, 0x2f8f46, .34, .24, .2); }
+  else if (type === 'terre') { cylindre(g, .48, .62, .34, 0x6b4423, 0, .17, 0, 18); }
+  else if (type === 'graines') { cylindre(g, .34, .4, .3, 0xd8b36a, 0, .16, 0, 14); sphere(g, .14, 0x7ac74f, 0, .48, 0); }
+  else if (type === 'metal') { boite(g, .72, .12, .24, 0x8d9aa5, 0, .2, 0); cylindre(g, .12, .12, .12, 0x5f6b73, .28, .36, 0); }
+  else boite(g, .5, .4, .5, 0xd8cfb8, 0, .22, 0);
+  return g;
+}
+
 // --- Joueur ---
-const joueur = { pos: new THREE.Vector3(0, 1.7, 13), yaw: Math.PI, pitch: 0, vy: 0, auSol: true };
+const joueur = { pos: new THREE.Vector3(0, 1.7, 13), yaw: Math.PI, pitch: 0, vy: 0, auSol: true,
+  solY: 0, action: 'debout', actionJusqua: 0, posture: 'debout', tenue: 0, porte: null, grimpe: null };
 const touches = {};
 let joy = { x: 0, y: 0 };
 addEventListener('keydown', e => {
@@ -757,7 +884,8 @@ function message(texte, ms = 4200) {
 }
 
 const objets3D = new Map(); // id -> groupe 3D
-let monde = { objets: [], joueurs: [], clotures: [], seq: 0 };
+const elements3D = new Map(); // id -> groupe 3D des éléments de base
+let monde = { objets: [], elements: [], joueurs: [], clotures: [], seq: 0 };
 function synchroniser(data) {
   monde = data;
   dernierSeq = Math.max(dernierSeq, data.seq || 0);
@@ -775,10 +903,29 @@ function synchroniser(data) {
       objets3D.set(o.id, g);
     }
   }
+  for (const o of data.objets) {
+    const g = objets3D.get(o.id);
+    if (g) { g.position.x = o.x || 0; g.position.z = o.z || 0; g.userData.objet = o; }
+  }
   for (const [id, g] of [...objets3D]) {
     if (!ids.has(id)) { scene.remove(g); objets3D.delete(id); }
   }
+  const idsElements = new Set();
+  for (const el of data.elements || []) {
+    idsElements.add(el.id);
+    if (!elements3D.has(el.id)) {
+      const g = formeElement(el.type);
+      g.position.set(el.x || 0, 0, el.z || 0);
+      g.add(etiquette('🧱 ' + (NOMS_ELEMENTS[el.type] || el.type), 1.05, .72));
+      g.userData.element = el;
+      scene.add(g); elements3D.set(el.id, g);
+    }
+  }
+  for (const [id, g] of [...elements3D])
+    if (!idsElements.has(id)) { scene.remove(g); elements3D.delete(id); }
+  if (data.ouvertures) majOuvertures(data.ouvertures);
   majClotures(data.clotures || []);
+  majInventaire();
   afficherJoueurs();
 }
 function afficherJoueurs() {
@@ -821,7 +968,9 @@ async function creerObjet() {
   const z = Math.round((joueur.pos.z + devant.z * 4.5) * 10) / 10;
   $('creer').disabled = true;
   try {
-    const r = await api('POST', '/api/creation', { pseudo, nom, x, z });
+    const materiau = joueur.porte && joueur.porte.type ? joueur.porte.type : null;
+    const r = await api('POST', '/api/creation', { pseudo, nom, x, z, ...(materiau ? { materiau } : {}) });
+    if (materiau) { joueur.porte = null; message('🧱 Tu réutilises ton élément : ' + (NOMS_ELEMENTS[materiau] || materiau) + '.'); }
     synchroniser(r.monde || await api('GET', '/api/monde')); museReagit('creation', {});
     $('nom').value = '';
     message('✨ « ' + nom + ' » est créé, et il restera dans le parc pour toujours.');
@@ -885,8 +1034,11 @@ async function commencerDemolition(source) {
         if (pr.terminee) {
           const fini = demolitionEnCours; demolitionEnCours = null;
           clearInterval(fini.minuteur); cacherBarreDemolition();
-          synchroniser(await api('POST', '/api/destruction', { pseudo, id: cible.id }));
-          message('💥 « ' + cible.nom + ' » est démoli, après l’effort. Le parc s’en souviendra.');
+          const resultat = await api('POST', '/api/destruction', { pseudo, id: cible.id });
+          synchroniser(resultat);
+          const laisses = (resultat.elementsLaisses || []).map(e => NOMS_ELEMENTS[e.type] || e.type);
+          message('💥 « ' + cible.nom + ' » est démoli. Il laisse au sol : ' +
+            (laisses.length ? laisses.join(', ') : 'des éléments de base') + '. Ramasse-les avec E.', 7000);
         }
       } catch (e) {
         if (demolitionEnCours) { clearInterval(demolitionEnCours.minuteur); demolitionEnCours = null; }
@@ -981,7 +1133,7 @@ function formeCloture(c) {
   boite(portail, 1.8, .11, .07, 0x7a4a26, .9, .82, 0);
   boite(portail, 1.8, .11, .07, 0x7a4a26, .9, .42, 0);
   [.15, .65, 1.15, 1.65].forEach(x => boite(portail, .13, 1.05, .09, 0x8a5a2b, x, .55, 0));
-  g.add(portail);
+  g.add(portail); g.userData.portailMesh = portail;
   g.add(etiquette('🏡 Chez ' + c.par, 2.1));
   g.position.set(c.x, 0, c.z);
   return g;
@@ -999,6 +1151,25 @@ function majClotures(liste) {
   const mienne = cloturesActuelles.some(c => c.par === pseudo);
   $('retirerClotureBtn').style.display = mienne ? '' : 'none';
   $('clotureBtn').textContent = mienne ? '🏡 Déplacer ma clôture' : '🏡 Clôture';
+}
+function majOuvertures(ouvertures) {
+  if (!ouvertures || typeof ouvertures !== 'object') return;
+  ouverturesActuelles = ouvertures;
+  for (const [id, g] of objets3D)
+    if (g.userData.porteMesh) g.userData.porteMesh.rotation.y = ouverturesActuelles[id] ? -1.85 : 0;
+  for (const [id, g] of clotures3D)
+    if (g.userData.portailMesh) g.userData.portailMesh.rotation.y = ouverturesActuelles[id] ? -1.85 : -.7;
+}
+function inventaireJoueur() {
+  const moi = (monde.joueurs || []).find(j => j.pseudo === pseudo);
+  return (moi && moi.inventaire) || {};
+}
+function majInventaire() {
+  const inv = inventaireJoueur();
+  const morceaux = Object.entries(inv).filter(([, n]) => n > 0)
+    .map(([type, n]) => (NOMS_ELEMENTS[type] || type) + ' ×' + n);
+  $('inventaire').textContent = '🎒 Inventaire : ' + (morceaux.length ? morceaux.join(' · ') : 'vide') +
+    (joueur.porte ? ' · porté : ' + (joueur.porte.nom || NOMS_ELEMENTS[joueur.porte.type] || joueur.porte.type) : '');
 }
 $('clotureBtn').addEventListener('click', async () => {
   const mienne = (monde.clotures || []).find(c => c.par === pseudo);
@@ -1076,6 +1247,7 @@ function traiterEvenementMonde(ev, silencieux) {
     const g = objets3D.get(ev.id);
     monde.objets = monde.objets.filter(o => o.id !== ev.id);
     if (g) { objets3D.delete(ev.id); animations.push({ groupe: g, debut: performance.now(), type: 'disparition' }); }
+    setTimeout(rafraichir, 500);
     if (!silencieux && ev.player !== pseudo) {
       toast('💥 ' + ev.player + ' a détruit ' + articleNom(ev.nom || 'un objet'));
       museReagit('destruction', ev);
@@ -1087,6 +1259,16 @@ function traiterEvenementMonde(ev, silencieux) {
       toast(ev.type === 'cloture' ? '🏡 ' + ev.player + ' a clôturé son chez-soi'
         : ev.type === 'cloture-retrait' ? '🏡 ' + ev.player + ' a retiré sa clôture' : '👥 ' + ev.player + ' a mis à jour ses invités');
   }
+  if (ev.type === 'deplacement-objet') {
+    const o = monde.objets.find(x => x.id === ev.id);
+    if (o) { o.x = ev.x; o.z = ev.z; }
+    const g = objets3D.get(ev.id);
+    if (g) { g.position.x = ev.x; g.position.z = ev.z; }
+    if (!silencieux && ev.player !== pseudo) toast('👐 ' + ev.player + ' pousse ' + articleNom(ev.nom || 'un objet'));
+  }
+  if (ev.type === 'element-ramasse' || ev.type === 'element-depose' || ev.type === 'destruction') {
+    if (ev.type !== 'destruction') rafraichir();
+  }
   if (ev.type === 'visite' && !silencieux && ev.player !== pseudo) museReagit('arrivee', ev);
 }
 
@@ -1095,7 +1277,7 @@ const avatars = new Map(); // pseudo -> {groupe, cible:{x,z,yaw}, action}
 function creerAvatar(p) {
   const g = new THREE.Group();
   cylindre(g, .3, .42, 1, 0x44546a, 0, .5, 0);
-  cylindre(g, .46, .36, .92, p.couleur || 0x35a7e8, 0, 1.46, 0);
+  g.userData.torse = cylindre(g, .46, .36, .92, p.couleur || 0x35a7e8, 0, 1.46, 0);
   sphere(g, .4, 0xffd9bd, 0, 2.32, 0);
   sphere(g, .43, 0x5b3a29, 0, 2.46, -.06);
   sphere(g, .06, 0x222222, -.14, 2.36, .37); sphere(g, .06, 0x222222, .14, 2.36, .37);
@@ -1104,7 +1286,7 @@ function creerAvatar(p) {
   g.add(etiquette(p.pseudo, 3.25));
   g.position.set(p.x, 0, p.z);
   scene.add(g);
-  return { groupe: g, cible: { x: p.x, z: p.z, yaw: p.yaw || 0 }, action: p.action };
+  return { groupe: g, cible: { x: p.x, z: p.z, y: p.y || 0, yaw: p.yaw || 0 }, action: p.action, tenue: p.tenue || 0, porte: p.porte || null };
 }
 function majPresence(liste) {
   if (!Array.isArray(liste)) return;
@@ -1114,7 +1296,7 @@ function majPresence(liste) {
     vus.add(p.pseudo);
     if (!avatars.has(p.pseudo)) avatars.set(p.pseudo, creerAvatar(p));
     const a = avatars.get(p.pseudo);
-    a.cible = { x: p.x, z: p.z, yaw: p.yaw || 0 }; a.action = p.action;
+    a.cible = { x: p.x, z: p.z, y: p.y || 0, yaw: p.yaw || 0 }; a.action = p.action; a.tenue = p.tenue || 0; a.porte = p.porte || null;
   }
   for (const [nom, a] of [...avatars]) if (!vus.has(nom)) { scene.remove(a.groupe); avatars.delete(nom); }
 }
@@ -1124,7 +1306,10 @@ async function battementPresence() {
   try {
     const r = await api('POST', '/api/presence', {
       pseudo, x: Math.round(joueur.pos.x * 10) / 10, z: Math.round(joueur.pos.z * 10) / 10,
-      yaw: joueur.yaw, action: assis ? 'assis' : (!joueur.auSol ? 'saute' : 'debout'),
+      y: Math.round((joueur.solY || 0) * 10) / 10,
+      yaw: joueur.yaw, action: joueur.action || 'debout',
+      tenue: joueur.tenue || 0,
+      porte: joueur.porte ? (joueur.porte.nom || joueur.porte.type) : (ballonEtat.porteur === pseudo ? 'ballon' : null),
     });
     majPresence(r.presence); majBallon(r.ballon, false); majMeteo(r.meteo); majDemolitions(r.demolitions);
   } catch (e) { /* prochain battement */ }
@@ -1192,10 +1377,8 @@ $('ballonBtn').addEventListener('click', actionBallon);
 
 // --- S’asseoir ---
 function basculerAssis() {
-  assis = !assis;
-  $('assisBtn').textContent = assis ? 'Se lever' : 'S’asseoir';
-  if (assis) message('🪑 Tu t’assieds dans l’herbe. Bouger te relèvera.');
-  battementPresence();
+  faireAction('assis');
+  if (assis) message('🪑 Tu t’assieds. Bouger te relèvera.');
 }
 $('assisBtn').addEventListener('click', basculerAssis);
 addEventListener('keydown', e => {
@@ -1204,6 +1387,313 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyB') actionBallon();
   if (e.code === 'Enter') { $('chat').style.display = 'block'; $('chatTexte').focus(); }
 });
+
+
+// --- v7 : corps, besoins doux, actions de vie, interactions, grimper ---
+const ACTIONS_VIE = [
+  ['mange','🍎 Manger'], ['boit','💧 Boire'], ['se-lave','🧼 Se laver'],
+  ['se-coiffe','💇 Se coiffer'], ['change-tenue','👕 Changer de tenue'],
+  ['prie','🙏 Prier'], ['caresse','🤲 Caresser'], ['embrasse','💋 Embrasser'],
+  ['calin','🤗 Câlin'], ['dort','😴 Dormir'], ['se-repose','🌿 Se reposer'],
+  ['allonge','🛌 S’allonger'], ['agenouille','🧎 S’agenouiller'],
+  ['assis','🪑 S’asseoir'], ['creuse','⛏️ Creuser un trou'],
+  ['grimpe','🧗 Grimper'], ['ouvrir','🚪 Ouvrir / fermer'],
+  ['prendre','✋ Prendre / porter'], ['deposer','📦 Déposer'],
+  ['jeter','🎯 Jeter'], ['pousser','👐 Pousser'],
+];
+const TENUES = [0xf27d26,0x35a7e8,0xff5d8f,0x2f9e4f,0x9b5de5,0xffd23f,0x00b8a9,0xef476f];
+const besoins = { faim: 82, soif: 78, energie: 86, hygiene: 88 };
+const museEtat = { action: 'debout', jusqua: 0, tenue: 0,
+  besoins: { faim: 80, soif: 80, energie: 85, hygiene: 90 } };
+let interactionActuelle = null;
+let porteMesh = null;
+function bornerBesoin(v) { return Math.max(0, Math.min(100, Math.round(v))); }
+function lignesBesoins(b) {
+  const ligne = (nom, icone, v) => '<div class="besoin"><span>' + icone + ' ' + nom +
+    '</span><span class="jauge"><i style="width:' + bornerBesoin(v) + '%"></i></span><span>' +
+    bornerBesoin(v) + '</span></div>';
+  return ligne('Faim','🍎',b.faim) + ligne('Soif','💧',b.soif) +
+    ligne('Énergie','🔋',b.energie) + ligne('Hygiène','🧼',b.hygiene);
+}
+function majBesoins() {
+  $('besoinsJoueur').innerHTML = lignesBesoins(besoins);
+  $('besoinsMuse').innerHTML = lignesBesoins(museEtat.besoins);
+}
+function actionLabel(action) {
+  const trouvee = ACTIONS_VIE.find(([id]) => id === action);
+  return trouvee ? trouvee[1] : action;
+}
+function montrerAction(texte) {
+  const el = $('actionEnCours');
+  el.textContent = texte; el.style.display = 'block';
+  clearTimeout(montrerAction.timer);
+  montrerAction.timer = setTimeout(() => el.style.display = 'none', 2600);
+}
+function museFait(action, duree = 3200) {
+  museEtat.action = action;
+  museEtat.jusqua = Date.now() + duree;
+  if (action === 'mange') museEtat.besoins.faim += 28;
+  if (action === 'boit') museEtat.besoins.soif += 30;
+  if (action === 'se-lave') museEtat.besoins.hygiene += 30;
+  if (action === 'dort' || action === 'se-repose' || action === 'allonge') museEtat.besoins.energie += 26;
+  if (action === 'change-tenue') {
+    museEtat.tenue = (museEtat.tenue + 1) % TENUES.length;
+    torseMuse.material = mat(TENUES[museEtat.tenue]);
+  }
+  for (const k in museEtat.besoins) museEtat.besoins[k] = bornerBesoin(museEtat.besoins[k]);
+  majBesoins();
+}
+function presDeMuse() {
+  return Math.hypot(joueur.pos.x - muse.position.x, joueur.pos.z - muse.position.z) < 4.2;
+}
+async function faireAction(action) {
+  const postures = ['assis','allonge','agenouille','dort','se-repose','prie'];
+  if (action === 'grimpe') { tenterGrimpe(); return; }
+  if (action === 'ouvrir' || action === 'prendre' || action === 'pousser') { executerInteraction(); return; }
+  if (action === 'deposer' || action === 'jeter') { deposerOuJeter(action); return; }
+  if (action === 'creuse') {
+    joueur.action = 'creuse'; joueur.actionJusqua = Date.now() + 2600;
+    montrerAction('⛏️ Tu creuses un trou…');
+    const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+    try {
+      const r = await api('POST', '/api/creation', { pseudo, nom: 'un trou',
+        x: Math.round((joueur.pos.x + devant.x * 2.4) * 10) / 10,
+        z: Math.round((joueur.pos.z + devant.z * 2.4) * 10) / 10 });
+      synchroniser(r.monde);
+      message('⛏️ Trou creusé. La terre du parc s’en souviendra.');
+    } catch (e) { message('Creuser : ' + e.message, 6000); }
+    battementPresence();
+    return;
+  }
+  if (postures.includes(action)) {
+    joueur.posture = joueur.posture === action ? 'debout' : action;
+    joueur.action = joueur.posture;
+    joueur.actionJusqua = 0;
+    assis = joueur.posture === 'assis';
+    $('assisBtn').textContent = assis ? 'Se lever' : 'S’asseoir';
+  } else {
+    joueur.posture = 'debout'; assis = false;
+    $('assisBtn').textContent = 'S’asseoir';
+    joueur.action = action;
+    joueur.actionJusqua = Date.now() + 3000;
+  }
+  if (action === 'mange') besoins.faim += 30;
+  if (action === 'boit') besoins.soif += 32;
+  if (action === 'se-lave') besoins.hygiene += 32;
+  if (action === 'se-coiffe') besoins.hygiene += 8;
+  if (action === 'dort' || action === 'se-repose' || action === 'allonge') besoins.energie += 28;
+  if (action === 'change-tenue') {
+    joueur.tenue = (joueur.tenue + 1) % TENUES.length;
+    message('👕 Nouvelle tenue, sans nudité, juste de nouvelles couleurs.');
+  }
+  for (const k in besoins) besoins[k] = bornerBesoin(besoins[k]);
+  montrerAction(actionLabel(joueur.action));
+  const sociales = ['caresse','embrasse','calin','prie'];
+  if (presDeMuse() && (sociales.includes(action) || Math.random() < .45)) {
+    museFait(action === 'prie' ? 'prie' : sociales.includes(action) ? 'calin' : action);
+    museDit(action === 'calin' ? 'Oh, merci pour le câlin 🤗' :
+      action === 'embrasse' ? '💋' : action === 'caresse' ? 'Ça me fait du bien 🤲' :
+      action === 'prie' ? 'Je prie avec toi 🙏' : 'Je fais comme toi !');
+  }
+  majBesoins();
+  battementPresence();
+}
+for (const [id, label] of ACTIONS_VIE) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.addEventListener('click', () => { faireAction(id); });
+  $('grilleActions').appendChild(b);
+}
+$('actionsBtn').addEventListener('click', () => {
+  const el = $('panneauActions');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+});
+addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT' || $('hud').style.display !== 'block') return;
+  if (e.code === 'KeyR') $('actionsBtn').click();
+  if (e.code === 'KeyE' && !e.repeat) executerInteraction();
+});
+
+// Objet porté, visible devant soi (élément de base ou petit trésor).
+function majPorteMesh() {
+  if (porteMesh) { scene.remove(porteMesh); porteMesh = null; }
+  if (joueur.porte && joueur.porte.type) {
+    porteMesh = formeElement(joueur.porte.type);
+    porteMesh.scale.setScalar(.75);
+    scene.add(porteMesh);
+  }
+  majInventaire();
+}
+async function deposerOuJeter(action) {
+  if (ballonEtat.porteur === pseudo) { actionBallon(); return; }
+  const inv = inventaireJoueur();
+  const type = joueur.porte && joueur.porte.type && inv[joueur.porte.type]
+    ? joueur.porte.type : Object.keys(inv).find(t => inv[t] > 0);
+  if (!type) { message('🎒 Tu ne portes rien. Ramasse un élément laissé par une démolition, avec E.'); return; }
+  const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+  try {
+    const r = await api('POST', '/api/interaction', { pseudo, action,
+      type, x: joueur.pos.x, z: joueur.pos.z, dx: devant.x, dz: devant.z });
+    synchroniser(r);
+    if (joueur.porte && joueur.porte.type === type && !(inventaireJoueur()[type])) joueur.porte = null;
+    majPorteMesh();
+    montrerAction(action === 'jeter' ? '🎯 Jeté !' : '📦 Déposé');
+    message(action === 'jeter' ? '🎯 Tu jettes : ' + (NOMS_ELEMENTS[type] || type) + '.'
+      : '📦 Tu déposes : ' + (NOMS_ELEMENTS[type] || type) + '.');
+  } catch (e) { message('Interaction : ' + e.message, 6000); }
+  battementPresence();
+}
+
+// Invite contextuelle selon ce qui est proche / visé.
+function detecterInteraction() {
+  const candidats = [];
+  const ajouter = (distance, data) => { if (distance <= data.max) candidats.push({ distance, ...data }); };
+  for (const el of monde.elements || []) {
+    const d = Math.hypot(joueur.pos.x - el.x, joueur.pos.z - el.z);
+    ajouter(d, { type: 'ramasser', id: el.id, element: el, max: 3.2,
+      label: '✋ E · Ramasser et porter : ' + (NOMS_ELEMENTS[el.type] || el.type) });
+  }
+  for (const o of monde.objets || []) {
+    if (o.id === 'entree' || o.id === 'muse') continue;
+    const n = o.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/maison|cabane|chalet|hutte/.test(n)) {
+      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - (o.z + 1.25));
+      ajouter(d, { type: 'porte', id: o.id, objet: o, max: 3.4,
+        label: '🚪 E · ' + (ouverturesActuelles[o.id] ? 'Fermer' : 'Ouvrir') + ' la porte de « ' + o.nom + ' »' });
+    }
+    if (/banc/.test(n)) {
+      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+      ajouter(d, { type: 'banc', objet: o, x: o.x, z: o.z, max: 3,
+        label: '🪑 E · S’asseoir sur « ' + o.nom + ' »' });
+    }
+    const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+    ajouter(d, { type: 'pousser', id: o.id, objet: o, max: 3.8,
+      label: '👐 E · Pousser « ' + o.nom + ' »' });
+  }
+  for (const c of cloturesActuelles) {
+    const d = Math.hypot(joueur.pos.x - c.x, joueur.pos.z - (c.z + c.hz));
+    ajouter(d, { type: 'portail', id: c.id, cloture: c, max: 3.6,
+      label: '🚪 E · ' + (ouverturesActuelles[c.id] ? 'Fermer' : 'Ouvrir') + ' le portail chez ' + c.par });
+  }
+  for (const b of bancsParc) {
+    const d = Math.hypot(joueur.pos.x - b.x, joueur.pos.z - b.z);
+    ajouter(d, { type: 'banc', x: b.x, z: b.z, max: 2.8, label: '🪑 E · S’asseoir sur le banc' });
+  }
+  const dMuse = Math.hypot(joueur.pos.x - muse.position.x, joueur.pos.z - muse.position.z);
+  ajouter(dMuse, { type: 'muse', max: 3.4, label: '🤗 E · Faire un câlin à Muse' });
+  const dBallon = Math.hypot(joueur.pos.x - ballon3D.position.x, joueur.pos.z - ballon3D.position.z);
+  if (ballonEtat.porteur === pseudo || dBallon < 3)
+    ajouter(Math.min(dBallon, 1), { type: 'ballon', max: 3,
+      label: ballonEtat.porteur === pseudo ? '⚽ E · Lancer le ballon' : '⚽ E · Prendre et porter le ballon' });
+  const solides = [...objets3D.values()].map(g => g.userData.objet).filter(Boolean);
+  const grimpe = !joueur.grimpe && joueur.solY < .4 ? cibleGrimpe(joueur.pos, solides, arbres) : null;
+  if (grimpe) ajouter(Math.max(.2, grimpe.distance + .7), { type: 'grimpe', cible: grimpe, max: 2.4,
+    label: '🧗 E · Grimper sur ' + grimpe.nom });
+  if (joueur.grimpe) return { type: 'descendre', label: '🧗 E · Descendre en sécurité', distance: 0 };
+  candidats.sort((a, b) => a.distance - b.distance);
+  return candidats[0] || null;
+}
+function majInteraction() {
+  interactionActuelle = $('hud').style.display === 'block' ? detecterInteraction() : null;
+  const btn = $('interactionBtn');
+  if (interactionActuelle) { btn.textContent = interactionActuelle.label; btn.style.display = 'block'; }
+  else btn.style.display = 'none';
+}
+async function executerInteraction() {
+  const it = interactionActuelle || detecterInteraction();
+  if (!it) { message('Approche-toi d’une porte, d’un banc, d’un élément, d’un arbre ou de Muse, puis E.'); return; }
+  try {
+    if (it.type === 'ramasser') {
+      const r = await api('POST', '/api/interaction', { pseudo, action: 'ramasser',
+        id: it.id, x: joueur.pos.x, z: joueur.pos.z });
+      synchroniser(r);
+      joueur.porte = { type: it.element.type };
+      joueur.action = 'porte'; joueur.actionJusqua = Date.now() + 1800;
+      majPorteMesh();
+      montrerAction('✋ Tu portes : ' + (NOMS_ELEMENTS[it.element.type] || it.element.type));
+      message('🎒 Ramassé et porté : ' + (NOMS_ELEMENTS[it.element.type] || it.element.type) +
+        '. Dépose-le, jette-le, ou crée quelque chose pour le réutiliser.');
+    } else if (it.type === 'porte' || it.type === 'portail') {
+      const ouvert = !!ouverturesActuelles[it.id];
+      const r = await api('POST', '/api/interaction', { pseudo,
+        action: ouvert ? 'fermer' : 'ouvrir', id: it.id, x: joueur.pos.x, z: joueur.pos.z });
+      majOuvertures(r.ouvertures);
+      montrerAction(ouvert ? '🚪 Fermé' : '🚪 Ouvert');
+      message(ouvert ? '🚪 Tu fermes doucement.' : '🚪 Tu ouvres. Entre, c’est ouvert !');
+    } else if (it.type === 'banc') {
+      joueur.pos.x = it.x; joueur.pos.z = it.z; joueur.solY = .68; joueur.vy = 0;
+      faireAction('assis');
+      message('🪑 Assis sur le banc. Bouger te relèvera.');
+    } else if (it.type === 'muse') {
+      faireAction('calin');
+    } else if (it.type === 'ballon') {
+      joueur.action = 'porte'; joueur.actionJusqua = Date.now() + 1500;
+      actionBallon();
+    } else if (it.type === 'grimpe') {
+      tenterGrimpe(it.cible);
+    } else if (it.type === 'descendre') {
+      descendreGrimpe();
+    } else if (it.type === 'pousser') {
+      const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+      joueur.action = 'pousse'; joueur.actionJusqua = Date.now() + 1600;
+      const r = await api('POST', '/api/interaction', { pseudo, action: 'pousser',
+        id: it.id, x: joueur.pos.x, z: joueur.pos.z, dx: devant.x, dz: devant.z });
+      synchroniser(r);
+      montrerAction('👐 Poussé !');
+      message('👐 Tu pousses « ' + it.objet.nom + ' » un peu plus loin.');
+    }
+  } catch (e) { message('Interaction : ' + e.message, 7000); }
+  battementPresence();
+}
+$('interactionBtn').addEventListener('click', executerInteraction);
+
+// Grimper : on s'accroche, on monte/descend avec avant/arrière, on se
+// déplace latéralement, E ou saut pour lâcher en douceur, arrivée sur
+// le dessus quand c'est possible. Chute douce, sans violence.
+function tenterGrimpe(cibleFournie) {
+  if (joueur.grimpe) { descendreGrimpe(); return; }
+  const solides = [...objets3D.values()].map(g => g.userData.objet).filter(Boolean);
+  const cible = cibleFournie || cibleGrimpe(joueur.pos, solides, arbres);
+  if (!cible) { message('🧗 Approche-toi d’un arbre, d’un rocher, d’une clôture ou d’une création solide, puis grimpe.'); return; }
+  const dx = joueur.pos.x - cible.x, dz = joueur.pos.z - cible.z;
+  const d = Math.hypot(dx, dz) || 1;
+  joueur.grimpe = { ...cible, nx: dx / d, nz: dz / d };
+  joueur.posture = 'debout'; assis = false;
+  joueur.action = 'grimpe'; joueur.actionJusqua = 0;
+  joueur.vy = 0; joueur.auSol = false;
+  montrerAction('🧗 Tu grimpes sur ' + cible.nom);
+  message('🧗 Tu grimpes sur ' + cible.nom + '. Avancer pour monter, reculer pour descendre, E pour lâcher en douceur.', 5200);
+  battementPresence();
+}
+function descendreGrimpe() {
+  if (!joueur.grimpe) return;
+  joueur.pos.x += joueur.grimpe.nx * .55;
+  joueur.pos.z += joueur.grimpe.nz * .55;
+  joueur.grimpe = null;
+  joueur.action = 'saute'; joueur.actionJusqua = Date.now() + 900;
+  joueur.vy = 0; joueur.auSol = false;
+  montrerAction('🧗 Descente douce');
+  battementPresence();
+}
+setInterval(() => {
+  // Besoins doux : ils baissent lentement, les actions les restaurent.
+  besoins.faim -= .25; besoins.soif -= .35; besoins.energie -= .2; besoins.hygiene -= .15;
+  museEtat.besoins.faim -= .2; museEtat.besoins.soif -= .3;
+  museEtat.besoins.energie -= .15; museEtat.besoins.hygiene -= .12;
+  for (const k in besoins) besoins[k] = bornerBesoin(besoins[k]);
+  for (const k in museEtat.besoins) museEtat.besoins[k] = bornerBesoin(museEtat.besoins[k]);
+  majBesoins();
+}, 5000);
+setInterval(() => {
+  // Muse vit aussi : elle répond à ses besoins et change parfois de tenue.
+  const b = museEtat.besoins;
+  if (b.soif < 45) museFait('boit');
+  else if (b.faim < 45) museFait('mange');
+  else if (b.energie < 42) museFait('se-repose', 5200);
+  else if (b.hygiene < 45) museFait('se-lave');
+  else if (Math.random() < .22) museFait(['se-coiffe','change-tenue','prie','assis','allonge'][Math.floor(Math.random() * 5)], 4200);
+}, 26000);
+majBesoins();
 
 // --- Muse vivante : promenade douce + bulles scriptées, aucun coût ---
 const phrasesMuse = {
@@ -1331,7 +1821,7 @@ function appliquerCiel() {
 // --- Connexion temps réel : SSE, repli polling court ---
 function appliquerEtatEphemere(d) {
   if (!d) return;
-  majPresence(d.presence); majBallon(d.ballon, true); majMeteo(d.meteo); majDemolitions(d.demolitions);
+  majPresence(d.presence); majBallon(d.ballon, true); majMeteo(d.meteo); majDemolitions(d.demolitions); if (d.ouvertures) majOuvertures(d.ouvertures);
   if (Array.isArray(d.chat)) d.chat.forEach(ajouterChat);
 }
 async function pollChangements() {
@@ -1363,6 +1853,11 @@ function demarrerTempsReel() {
           if (d.par !== pseudo) toast('🚧 ' + d.par + ' démolit « ' + d.nom + ' »…'); }
         echafaudages.get(d.id).barre.scale.x = Math.max(.01, d.progression || 0);
       }
+    });
+    source.addEventListener('ouverture', e => {
+      const d = JSON.parse(e.data);
+      majOuvertures({ ...ouverturesActuelles, [d.id]: d.ouvert });
+      if (d.par !== pseudo) toast((d.ouvert ? '🚪 ' : '🚪 ') + d.par + (d.ouvert ? ' ouvre' : ' ferme') + ' une porte ou un portail');
     });
     source.addEventListener('arrivee', e => {
       const d = JSON.parse(e.data);
@@ -1434,8 +1929,9 @@ function basculerChat() {
   else $('chatTexte').blur();
 }
 function interagirManette() {
-  // X : créer si un nom est écrit, prendre/lancer le ballon s'il est là,
-  // sinon ouvrir le champ de création pour écrire ce qu'on imagine.
+  // X : interaction contextuelle d'abord (ouvrir, ramasser, grimper,
+  // s'asseoir, câlin, pousser), puis créer si un nom est écrit.
+  if (interactionActuelle) { executerInteraction(); return; }
   if ($('nom').value.trim()) { creerObjet(); return; }
   const dx = ballon3D.position.x - joueur.pos.x, dz = ballon3D.position.z - joueur.pos.z;
   if (ballonEtat.porteur === pseudo || Math.hypot(dx, dz) < 3) { actionBallon(); return; }
@@ -1500,7 +1996,7 @@ function lireManette(dt) {
     if (demolitionEnCours && demolitionEnCours.source === 'manette') relacherDemolition('manette');
     if (appuye(1) && !cibleActuelle) actionBallon(); // B : sinon ballon
   }
-  if (appuye(4)) basculerAssis();                   // LB
+  if (appuye(4)) $('actionsBtn').click();           // LB : actions de vie
   if (appuye(9)) $('joueursBtn').click();           // Menu : panneau joueurs
   if (appuye(8)) {                                  // Affichage : aide manette
     const el = $('aideManette');
@@ -1526,36 +2022,109 @@ function animer() {
   avant += -manetteAxes.y; cote += manetteAxes.x;
   const ampleur = Math.hypot(avant, cote);
   if (ampleur > 1) { avant /= ampleur; cote /= ampleur; }
-  const vitesse = (touches.ShiftLeft || touches.ShiftRight || manetteCourir) ? 10 : 5.2;
+  const court = touches.ShiftLeft || touches.ShiftRight || manetteCourir;
+  const vitesse = court ? 10 : 5.2;
   const sin = Math.sin(joueur.yaw), cos = Math.cos(joueur.yaw);
   // Collisions : créations solides, arbres, bancs, lampadaires et
   // limites du parc. Le joueur glisse le long des murs.
   const solides = [...objets3D.values()].map(g => g.userData.objet).filter(Boolean);
-  const pieds = Math.max(0, joueur.pos.y - 1.7);
-  deplacerAvecCollisions(joueur.pos,
-    (-sin * avant + cos * cote) * vitesse * dt,
-    (-cos * avant - sin * cote) * vitesse * dt, .38, pieds, solides);
-
-  if (assis && (Math.abs(avant) > .1 || Math.abs(cote) > .1 || touches.Space || manetteSaut)) basculerAssis();
-  const hauteurYeux = assis ? .95 : 1.7;
-  if ((touches.Space || manetteSaut) && joueur.auSol && !assis) { joueur.vy = 4.6; joueur.auSol = false; }
-  joueur.vy -= 12 * dt;
-  joueur.pos.y += joueur.vy * dt;
-  if (joueur.pos.y <= hauteurYeux) { joueur.pos.y = hauteurYeux; joueur.vy = 0; joueur.auSol = true; }
+  const bouge = Math.abs(avant) > .1 || Math.abs(cote) > .1;
+  if (joueur.actionJusqua && Date.now() > joueur.actionJusqua && !joueur.grimpe) {
+    joueur.action = joueur.posture || 'debout'; joueur.actionJusqua = 0;
+  }
+  if (bouge && joueur.posture !== 'debout' && !joueur.grimpe) {
+    joueur.posture = 'debout'; assis = false; $('assisBtn').textContent = 'S’asseoir';
+    if (joueur.solY > .75) joueur.auSol = false; // on descend du banc en bougeant
+  }
+  if (joueur.grimpe) {
+    // Grimper : avant = monter, arrière = descendre, côté = longer la
+    // surface. Arrivé en haut, on se tient sur le dessus si possible.
+    const g = joueur.grimpe;
+    joueur.action = 'grimpe';
+    joueur.solY += avant * 1.55 * dt;
+    const tx = -g.nz, tz = g.nx;
+    joueur.pos.x += tx * cote * 1.15 * dt;
+    joueur.pos.z += tz * cote * 1.15 * dt;
+    const dx = joueur.pos.x - g.x, dz = joueur.pos.z - g.z;
+    const d = Math.hypot(dx, dz) || 1;
+    g.nx = dx / d; g.nz = dz / d;
+    const distanceAccroche = (g.rayon || .3) + .42;
+    joueur.pos.x = g.x + g.nx * distanceAccroche;
+    joueur.pos.z = g.z + g.nz * distanceAccroche;
+    if (joueur.solY <= 0) { joueur.solY = 0; joueur.grimpe = null; joueur.auSol = true; joueur.action = 'debout'; }
+    else if (joueur.solY >= g.hauteur) {
+      joueur.solY = g.dessus || g.hauteur;
+      joueur.pos.x = g.x; joueur.pos.z = g.z;
+      joueur.grimpe = null; joueur.auSol = true; joueur.vy = 0; joueur.action = 'debout';
+      montrerAction('🧗 Tu es en haut !');
+      message('🧗 Tu es en haut de ' + g.nom + '. Saute ou avance pour redescendre en douceur.');
+    }
+    if ((touches.Space || manetteSaut) && joueur.grimpe) {
+      descendreGrimpe();
+      joueur.vy = 2.6;
+    }
+  } else {
+    deplacerAvecCollisions(joueur.pos,
+      (-sin * avant + cos * cote) * vitesse * dt,
+      (-cos * avant - sin * cote) * vitesse * dt, .38, joueur.solY, solides);
+    if (!joueur.actionJusqua && joueur.posture === 'debout')
+      joueur.action = !joueur.auSol ? 'saute' : bouge ? (court ? 'court' : 'marche') : 'debout';
+    if ((touches.Space || manetteSaut) && joueur.auSol && joueur.posture === 'debout') {
+      joueur.vy = 4.6; joueur.auSol = false; joueur.action = 'saute';
+    }
+    if (!joueur.auSol) {
+      const solAvant = joueur.solY;
+      joueur.vy -= 12 * dt;
+      joueur.solY += joueur.vy * dt;
+      const support = hauteurSupport(joueur.pos.x, joueur.pos.z, solides);
+      if (joueur.vy <= 0 && solAvant >= support - .3 && joueur.solY <= support) {
+        joueur.solY = support; joueur.vy = 0; joueur.auSol = true;
+        if (support > .2) montrerAction('🦶 Atterrissage doux');
+      }
+      if (joueur.solY < 0) { joueur.solY = 0; joueur.vy = 0; joueur.auSol = true; }
+    } else {
+      // Marcher sur un support puis en sortir : petite chute douce.
+      const support = hauteurSupport(joueur.pos.x, joueur.pos.z, solides);
+      if (support < joueur.solY - .25) { joueur.auSol = false; joueur.vy = 0; }
+      else if (support <= joueur.solY + .25) joueur.solY = support;
+    }
+  }
+  const hauteurYeux = { assis: .95, allonge: .45, dort: .45, agenouille: 1.05,
+    prie: 1.05, 'se-repose': .8 }[joueur.posture] || 1.7;
+  const bob = bouge && joueur.auSol && !joueur.grimpe ? Math.abs(Math.sin(t * (court ? 11 : 8))) * .055 : 0;
+  const geste = joueur.actionJusqua ? Math.sin(t * 7) * .035 : 0;
+  joueur.pos.y = joueur.solY + hauteurYeux + bob + geste;
 
   camera.position.copy(joueur.pos);
   camera.rotation.order = 'YXZ';
   camera.rotation.y = joueur.yaw;
-  camera.rotation.x = joueur.pitch;
+  camera.rotation.x = joueur.pitch + (joueur.action === 'prie' || joueur.action === 'agenouille' ? -.18 :
+    joueur.action === 'mange' || joueur.action === 'boit' ? Math.sin(t * 5) * .05 :
+    joueur.action === 'creuse' ? -.28 + Math.sin(t * 8) * .07 : 0);
+  camera.rotation.z = joueur.action === 'calin' || joueur.action === 'embrasse' ? Math.sin(t * 3) * .045 :
+    joueur.grimpe ? Math.sin(t * 4) * .03 : 0;
+  if (porteMesh) {
+    const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+    porteMesh.position.set(joueur.pos.x + devant.x * .85, joueur.solY + .72 + Math.sin(t * 4) * .04,
+      joueur.pos.z + devant.z * .85);
+    porteMesh.rotation.y = joueur.yaw;
+  }
 
   // Muse vivante : elle se promène doucement autour de la place,
   // fait coucou et se tourne vers le joueur quand il est proche.
-  brasD.rotation.z = Math.sin(t * 3.2) * .45 - .25;
+  const actionMuse = Date.now() < museEtat.jusqua ? museEtat.action : 'debout';
+  brasD.rotation.z = actionMuse === 'prie' ? -2.4 : actionMuse === 'calin' || actionMuse === 'embrasse' ? -1.5 :
+    actionMuse === 'mange' || actionMuse === 'boit' ? -1.9 + Math.sin(t * 5) * .25 :
+    actionMuse === 'se-coiffe' ? -2.7 + Math.sin(t * 6) * .2 : Math.sin(t * 3.2) * .45 - .25;
+  brasG.rotation.z = actionMuse === 'prie' ? 2.4 : actionMuse === 'calin' ? 1.5 : .45;
+  muse.rotation.x = actionMuse === 'allonge' || actionMuse === 'dort' ? -1.25 :
+    actionMuse === 'agenouille' || actionMuse === 'prie' ? .28 : actionMuse === 'assis' ? .16 : 0;
+  muse.scale.y = actionMuse === 'assis' || actionMuse === 'agenouille' ? .78 : 1;
   const dx = joueur.pos.x - muse.position.x, dz = joueur.pos.z - muse.position.z;
   const distJoueur = Math.hypot(dx, dz);
   if ($('hud').style.display === 'block' && distJoueur < 9) {
     muse.rotation.y = Math.atan2(dx, dz);
-    muse.position.y = Math.abs(Math.sin(t * 2)) * .05;
+    muse.position.y = (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 2)) * .05;
   } else {
     const a = t * .045;
     const cibleX = Math.cos(a) * 7.5, cibleZ = 4 + Math.sin(a * 1.7) * 5.5;
@@ -1563,7 +2132,7 @@ function animer() {
     muse.position.x += mx * Math.min(1, dt * .35);
     muse.position.z += mz * Math.min(1, dt * .35);
     if (Math.hypot(mx, mz) > .4) muse.rotation.y = Math.atan2(mx, mz);
-    muse.position.y = Math.abs(Math.sin(t * 4.4)) * .06;
+    muse.position.y = (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 4.4)) * .06;
   }
   resoudreCollisions(muse.position, .38, 0, solides);
   if ($('hud').style.display === 'block' && Date.now() - derniereBulle > 45000 && distJoueur < 16)
@@ -1585,8 +2154,17 @@ function animer() {
     g.position.z += (a.cible.z - g.position.z) * k;
     g.rotation.y += ((a.cible.yaw + Math.PI) - g.rotation.y) * k;
     const bouge = Math.hypot(a.cible.x - g.position.x, a.cible.z - g.position.z) > .15;
-    g.position.y = a.action === 'assis' ? -.55 : bouge ? Math.abs(Math.sin(t * 7)) * .08 : 0;
-    g.rotation.x = a.action === 'assis' ? .18 : 0;
+    if (g.userData.torse && a.tenue) g.userData.torse.material = mat(TENUES[a.tenue % TENUES.length]);
+    const baseY = a.cible.y || 0;
+    g.position.y = baseY + (a.action === 'assis' ? -.55 :
+      a.action === 'allonge' || a.action === 'dort' ? .45 :
+      a.action === 'saute' ? Math.abs(Math.sin(t * 6)) * .45 :
+      bouge || a.action === 'marche' || a.action === 'court' || a.action === 'grimpe'
+        ? Math.abs(Math.sin(t * 7)) * .08 : 0);
+    g.rotation.x = a.action === 'allonge' || a.action === 'dort' ? -1.25 :
+      a.action === 'assis' ? .18 : a.action === 'agenouille' || a.action === 'prie' ? .3 :
+      a.action === 'creuse' ? .45 + Math.sin(t * 8) * .12 : 0;
+    g.scale.y = a.action === 'assis' || a.action === 'agenouille' ? .78 : 1;
   }
 
   // Animations d’apparition / disparition des objets.
@@ -1640,7 +2218,7 @@ function animer() {
     pluie.position.set(joueur.pos.x, 0, joueur.pos.z);
   }
 
-  if ($('hud').style.display === 'block') majCible();
+  if ($('hud').style.display === 'block') { majCible(); majInteraction(); }
   renderer.render(scene, camera);
 }
 animer();

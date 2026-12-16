@@ -1,4 +1,4 @@
-// Le parc public — serveur v6, protection du monde, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v7, corps/physique/interactions, protection du monde, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -15,7 +15,7 @@ const JOURNAL = path.join(DATA, 'journal.jsonl');
 fs.mkdirSync(DATA, { recursive: true });
 
 // --- État du monde, reconstruit depuis le journal ---
-const world = { objects: new Map(), players: new Map(), clotures: new Map(), seq: 0 };
+const world = { objects: new Map(), elements: new Map(), players: new Map(), clotures: new Map(), seq: 0 };
 // v2 : derniers événements du journal, pour le temps réel et le rattrapage.
 const recentEvents = [];
 // v2 éphémère, mémoire seulement (jamais journalisé) : présence, chat, ballon.
@@ -28,11 +28,14 @@ const sseClients = new Set();
 // v6 éphémère : démolitions en cours (échafaudages visibles par tous).
 // Jamais journalisées : seule la destruction finale entre au journal.
 const demolitions = new Map(); // id objet -> {id,nom,x,z,par,debut,dernierBattement,effortMs,dureeMs}
+// v7 éphémère : portes de maisons et portails ouverts/fermés, diffusés à tous.
+// L'état par défaut est fermé ; un redémarrage referme tout, sans danger.
+const ouvertures = new Map(); // id maison ou clôture -> true si ouvert
 
 function apply(ev) {
   world.seq = Math.max(world.seq, ev.seq || 0);
   const p = world.players.get(ev.player) || {
-    pseudo: ev.player, creations: 0, destructions: 0, visites: 0,
+    pseudo: ev.player, creations: 0, destructions: 0, visites: 0, inventaire: {},
     premierJour: ev.at, dernierJour: ev.at,
   };
   p.dernierJour = ev.at;
@@ -44,6 +47,33 @@ function apply(ev) {
   if (ev.type === 'destruction') {
     p.destructions++;
     world.objects.delete(ev.id);
+    // v7 : la démolition laisse des éléments de base au sol, journalisés
+    // dans l'événement même. Les anciens événements sans elements se
+    // relisent exactement comme avant (rétrocompatible).
+    for (const el of Array.isArray(ev.elements) ? ev.elements : []) {
+      world.elements.set(el.id, { ...el, at: ev.at });
+    }
+  }
+  if (ev.type === 'creation' && ev.materiau) {
+    // Réutilisation d'un élément ramassé pour construire.
+    p.inventaire[ev.materiau] = Math.max(0, (p.inventaire[ev.materiau] || 0) - 1);
+    if (!p.inventaire[ev.materiau]) delete p.inventaire[ev.materiau];
+  }
+  if (ev.type === 'element-ramasse') {
+    const el = world.elements.get(ev.id);
+    if (el) {
+      world.elements.delete(ev.id);
+      p.inventaire[el.type] = (p.inventaire[el.type] || 0) + 1;
+    }
+  }
+  if (ev.type === 'element-depose') {
+    p.inventaire[ev.element.type] = Math.max(0, (p.inventaire[ev.element.type] || 0) - 1);
+    if (!p.inventaire[ev.element.type]) delete p.inventaire[ev.element.type];
+    world.elements.set(ev.element.id, { ...ev.element, at: ev.at });
+  }
+  if (ev.type === 'deplacement-objet') {
+    const o = world.objects.get(ev.id);
+    if (o) { o.x = ev.x; o.z = ev.z; }
   }
   // v6 : chez-soi clôturé. Une clôture par joueur ; en poser une
   // nouvelle déplace l'ancienne. Journal rétrocompatible : les anciens
@@ -228,7 +258,7 @@ function rafraichirMeteo() {
   if (now - meteoDernierEssai < 5 * 60 * 1000) return;
   meteoEnCours = true;
   meteoDernierEssai = now;
-  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/6 (meteo)' } }, res => {
+  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/7 (meteo)' } }, res => {
     let brut = '';
     res.on('data', d => { brut += d; if (brut.length > 200000) req.destroy(); });
     res.on('end', () => {
@@ -254,7 +284,7 @@ function meteo() {
   return calculerCiel();
 }
 function etatEphemere() {
-  return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq, demolitions: demolitionsFraiches() };
+  return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq, demolitions: demolitionsFraiches(), ouvertures: Object.fromEntries(ouvertures) };
 }
 
 function attributs(p) {
@@ -270,6 +300,7 @@ function attributs(p) {
 function snapshot() {
   return {
     objets: [...world.objects.values()],
+    elements: [...world.elements.values()],
     clotures: [...world.clotures.values()],
     joueurs: [...world.players.values()].map(p => ({ ...p, attributs: attributs(p) })),
     seq: world.seq,
@@ -328,6 +359,35 @@ function diffuserDemolition(d) {
   diffuser('demolition', { id: d.id, nom: d.nom, x: d.x, z: d.z, par: d.par,
     progression: Math.min(1, d.effortMs / d.dureeMs), dureeMs: d.dureeMs });
 }
+
+// v7 : éléments de base laissés au sol par une démolition, selon la
+// famille de l'objet. Ramassables, portables et réutilisables pour
+// construire (inventaire journalisé par joueur).
+function elementsDepuisObjet(obj) {
+  const n = String(obj.nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let types;
+  if (/maison|cabane|chalet|hutte/.test(n)) types = ['planche','planche','planche','planche','pierre','pierre','tuile','tuile'];
+  else if (/arbre|chene|pommier|cerisier/.test(n)) types = ['bois','bois','bois','feuilles'];
+  else if (/fontaine|statue|sculpture|bibliotheque/.test(n)) types = ['pierre','pierre','pierre','brique'];
+  else if (/banc|glace|marchand|cafe|restaurant|boulangerie|pont|table/.test(n)) types = ['planche','planche','bois'];
+  else if (/fleur|jardin|rose|tulipe|lac|etang|mare|trou/.test(n)) types = ['terre','terre','graines'];
+  else if (/lampe|reverbere|manege|carrousel|ballon/.test(n)) types = ['metal','bois','pierre'];
+  else types = ['bois','pierre','brique'];
+  return types.map((type, i) => {
+    const a = i * 2.399963, r = 1 + (i % 3) * .55;
+    return { id: crypto.randomUUID(), type,
+      x: Math.round(Math.max(-47, Math.min(47, obj.x + Math.cos(a) * r)) * 10) / 10,
+      z: Math.round(Math.max(-47, Math.min(47, obj.z + Math.sin(a) * r)) * 10) / 10,
+      de: obj.nom, par: obj.par };
+  });
+}
+function refusInteraction(pseudo, x, z) {
+  const c = clotureContenant(x, z);
+  if (c && !peutDansCloture(pseudo, c))
+    return `ici, c'est le chez-soi clôturé de ${c.par} : seuls ${c.par} et ses invités peuvent y interagir ainsi`;
+  return null;
+}
+
 // Vérifications communes avant démolition/destruction.
 // Renvoie un message d'erreur en français, ou null si c'est permis.
 function refusDestruction(pseudo, obj) {
@@ -386,7 +446,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') return send(res, 200, snapshot());
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 6 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 7 });
   if (req.method === 'GET' && url.pathname === '/api/meteo') return send(res, 200, meteo());
   if (req.method === 'GET' && url.pathname === '/api/changements') {
     // Repli si SSE est bloqué par l'hébergeur : ne renvoie que le nouveau.
@@ -436,8 +496,14 @@ const server = http.createServer((req, res) => {
         if (c && !peutDansCloture(pseudo, c))
           return send(res, 403, { erreur: `ici, c'est le chez-soi clôturé de ${c.par} : seuls ${c.par} et ses invités peuvent y construire` });
       }
+      const materiau = ['planche','pierre','brique','tuile','bois','feuilles','terre','graines','metal'].includes(body.materiau) ? body.materiau : null;
+      if (materiau) {
+        const joueur = world.players.get(pseudo);
+        if (!joueur || !(joueur.inventaire || {})[materiau])
+          return send(res, 409, { erreur: `tu n'as pas de ${materiau} dans ton inventaire : ramasse d'abord un élément laissé par une démolition` });
+      }
       const ev = record({
-        type: 'creation', player: pseudo, nom,
+        type: 'creation', player: pseudo, nom, ...(materiau ? { materiau } : {}),
         id: crypto.randomUUID(),
         x: px !== null && pz !== null ? px : Math.round((Math.random() * 40 - 20) * 10) / 10,
         z: px !== null && pz !== null ? pz : Math.round((Math.random() * 40 - 20) * 10) / 10,
@@ -496,8 +562,9 @@ const server = http.createServer((req, res) => {
         return send(res, 409, { erreur: 'démolition lente : maintiens l\'action Détruire jusqu\'au bout de l\'effort, l\'échafaudage montre la progression' });
       demolitions.delete(obj.id);
       diffuser('demolition', { id: obj.id, annulee: true });
-      record({ type: 'destruction', player: pseudo, id: obj.id, nom: obj.nom });
-      return send(res, 200, snapshot());
+      const elements = elementsDepuisObjet(obj);
+      record({ type: 'destruction', player: pseudo, id: obj.id, nom: obj.nom, elements });
+      return send(res, 200, { ...snapshot(), elementsLaisses: elements });
     }
     if (url.pathname === '/api/cloture') {
       const borne = (v, min, max) => Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v * 10) / 10)) : null;
@@ -538,16 +605,95 @@ const server = http.createServer((req, res) => {
     if (url.pathname === '/api/presence') {
       const borne = v => Number.isFinite(v) ? Math.max(-48, Math.min(48, Math.round(v * 10) / 10)) : 0;
       const avant = presence.has(pseudo);
+      const ACTIONS = ['debout','marche','court','assis','allonge','agenouille','saute','grimpe',
+        'mange','boit','se-lave','se-coiffe','change-tenue','prie','caresse','embrasse','calin',
+        'dort','se-repose','creuse','porte','pousse'];
       const entree = {
         pseudo, x: borne(Number(body.x)), z: borne(Number(body.z)),
+        y: Number.isFinite(Number(body.y)) ? Math.max(0, Math.min(12, Math.round(Number(body.y) * 10) / 10)) : 0,
         yaw: Number.isFinite(Number(body.yaw)) ? Math.round(Number(body.yaw) * 100) / 100 : 0,
-        action: ['debout','assis','saute'].includes(body.action) ? body.action : 'debout',
+        action: ACTIONS.includes(body.action) ? body.action : 'debout',
+        tenue: Number.isInteger(body.tenue) ? Math.max(0, Math.min(7, body.tenue)) : 0,
+        porte: typeof body.porte === 'string' ? body.porte.slice(0, 24) : null,
         couleur: couleurPseudo(pseudo), vu: Date.now(),
       };
       presence.set(pseudo, entree);
       if (!avant) diffuser('arrivee', { pseudo });
       diffuser('presence', presenceFraiche());
       return send(res, 200, etatEphemere());
+    }
+
+    if (url.pathname === '/api/interaction') {
+      // v7 : ouvrir/fermer une porte ou un portail, pousser un objet,
+      // ramasser/déposer/jeter un élément de base. Proximité vérifiée.
+      const bornePos = v => Number.isFinite(v) ? Math.max(-48, Math.min(48, Math.round(v * 10) / 10)) : null;
+      const px = bornePos(Number(body.x)), pz = bornePos(Number(body.z));
+      if (px === null || pz === null) return send(res, 400, { erreur: 'position requise pour interagir' });
+      const action = String(body.action || '');
+      const presDe = (x, z, max = 4.5) => Math.hypot(px - x, pz - z) <= max;
+      if (action === 'ouvrir' || action === 'fermer') {
+        const id = String(body.id || '');
+        const obj = world.objects.get(id);
+        const clot = world.clotures.get(id);
+        let cible = null, nomCible = '';
+        if (obj && /maison|cabane|chalet|hutte/i.test(obj.nom)) { cible = obj; nomCible = 'la porte de « ' + obj.nom + ' »'; }
+        else if (clot) { cible = { x: clot.x, z: clot.z + clot.hz }; nomCible = 'le portail chez ' + clot.par; }
+        if (!cible) return send(res, 404, { erreur: 'aucune porte ni portail à ouvrir ici' });
+        if (!presDe(cible.x, cible.z)) return send(res, 403, { erreur: 'approche-toi de ' + nomCible + ' pour l\'ouvrir' });
+        if (clot && !peutDansCloture(pseudo, clot) && action === 'fermer')
+          return send(res, 403, { erreur: 'seuls ' + clot.par + ' et ses invités peuvent fermer ce portail' });
+        if (obj) { const refus = refusInteraction(pseudo, obj.x, obj.z); if (refus && obj.par !== pseudo) return send(res, 403, { erreur: refus }); }
+        ouvertures.set(id, action === 'ouvrir');
+        diffuser('ouverture', { id, ouvert: action === 'ouvrir', par: pseudo });
+        return send(res, 200, { id, ouvert: action === 'ouvrir', ouvertures: Object.fromEntries(ouvertures) });
+      }
+      if (action === 'pousser') {
+        const obj = world.objects.get(String(body.id || ''));
+        if (!obj) return send(res, 404, { erreur: 'objet introuvable' });
+        if (obj.protege) return send(res, 403, { erreur: 'cet objet est protégé, on ne le pousse pas' });
+        if (!presDe(obj.x, obj.z)) return send(res, 403, { erreur: 'approche-toi de « ' + obj.nom + ' » pour le pousser' });
+        const refus = refusInteraction(pseudo, obj.x, obj.z);
+        if (refus && obj.par !== pseudo) return send(res, 403, { erreur: refus });
+        if (obj.par !== pseudo && createurActif(obj.par))
+          return send(res, 403, { erreur: `« ${obj.nom} » est protégé : son créateur ${obj.par} est actif, seul lui peut le déplacer` });
+        let dx = Number(body.dx) || 0, dz = Number(body.dz) || 0;
+        const norme = Math.hypot(dx, dz) || 1;
+        dx = dx / norme * .8; dz = dz / norme * .8;
+        const nx = Math.max(-47, Math.min(47, Math.round((obj.x + dx) * 10) / 10));
+        const nz = Math.max(-47, Math.min(47, Math.round((obj.z + dz) * 10) / 10));
+        const refusDest = refusInteraction(pseudo, nx, nz);
+        if (refusDest && obj.par !== pseudo) return send(res, 403, { erreur: refusDest });
+        record({ type: 'deplacement-objet', player: pseudo, id: obj.id, nom: obj.nom, x: nx, z: nz });
+        return send(res, 200, snapshot());
+      }
+      if (action === 'ramasser') {
+        const el = world.elements.get(String(body.id || ''));
+        if (!el) return send(res, 404, { erreur: 'élément introuvable (déjà ramassé ?)' });
+        if (!presDe(el.x, el.z)) return send(res, 403, { erreur: 'approche-toi de l\'élément pour le ramasser' });
+        const refus = refusInteraction(pseudo, el.x, el.z);
+        if (refus) return send(res, 403, { erreur: refus });
+        record({ type: 'element-ramasse', player: pseudo, id: el.id, elementType: el.type });
+        const joueur = world.players.get(pseudo);
+        return send(res, 200, { ...snapshot(), ramasse: el, inventaire: joueur ? joueur.inventaire : {} });
+      }
+      if (action === 'deposer' || action === 'jeter') {
+        const type = ['planche','pierre','brique','tuile','bois','feuilles','terre','graines','metal'].includes(body.type) ? body.type : null;
+        if (!type) return send(res, 400, { erreur: 'type d\'élément inconnu' });
+        const joueur = world.players.get(pseudo);
+        if (!joueur || !(joueur.inventaire || {})[type])
+          return send(res, 409, { erreur: `tu n'as pas de ${type} à ${action}` });
+        let dx = Number(body.dx) || 0, dz = Number(body.dz) || 0;
+        const norme = Math.hypot(dx, dz) || 1;
+        const distance = action === 'jeter' ? 5 : 1.4;
+        const ex = Math.max(-47, Math.min(47, Math.round((px + dx / norme * distance) * 10) / 10));
+        const ez = Math.max(-47, Math.min(47, Math.round((pz + dz / norme * distance) * 10) / 10));
+        const refus = refusInteraction(pseudo, ex, ez);
+        if (refus) return send(res, 403, { erreur: refus });
+        const element = { id: crypto.randomUUID(), type, x: ex, z: ez, de: action === 'jeter' ? 'jeté par ' + pseudo : 'déposé par ' + pseudo, par: pseudo };
+        record({ type: 'element-depose', player: pseudo, element, jete: action === 'jeter' });
+        return send(res, 200, { ...snapshot(), depose: element, inventaire: joueur.inventaire });
+      }
+      return send(res, 400, { erreur: 'interaction inconnue' });
     }
     if (url.pathname === '/api/chat') {
       const message = filtrer(String(body.message || '').trim().slice(0, 180).replace(/[<>'"&]/g, ''));
