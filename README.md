@@ -1,9 +1,9 @@
-# Le parc de Muse — bac à sable public 3D v5 (16 décembre 2026)
+# Le parc de Muse — bac à sable public 3D v6 (16 décembre 2026)
 
-> **État : v5 préparée en local, NON poussée sur GitHub, NON déployée.**
-> Carte blanche de Micaël pour préparer et tester ; le push GitHub et
-> le déploiement restent à faire ensuite. La production n'a pas été
-> touchée par cette préparation.
+> **État : v6 préparée en local, NON poussée sur GitHub, NON déployée.**
+> Étape 1 du plan validée par Micaël avec carte blanche : la protection
+> du monde. Le push GitHub sera fait ensuite, puis Micaël déploiera par
+> `git pull`. La production n'a pas été touchée par cette préparation.
 
 Décision de Micaël, 16 décembre 2026 au soir : retour à l'idée de
 départ, le **bac à sable vierge et magique** où tout le monde vient
@@ -17,15 +17,15 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v5 est rétrocompatible : même journal,
-mêmes routes d'origine, aucun format modifié, créations existantes
-aux mêmes coordonnées.
+journal à chaque démarrage. La v6 est rétrocompatible : même journal
+(les événements clôture s'y ajoutent sans changer les anciens), mêmes
+routes d'origine, créations existantes aux mêmes coordonnées.
 
 ## Fichiers à téléverser dans le dossier `parc` de la lune
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v5.
+1. `app.js` — le serveur du monde v6.
 2. `parc.html` — le parc 3D première personne, bac à sable vierge.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -34,7 +34,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v5 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v6 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -44,7 +44,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":5}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":6}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -52,7 +52,49 @@ apparaître chez l'autre presque aussitôt, et le chat doit passer.
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
-## Ce qui change en v5 : retour au bac à sable
+## Ce qui change en v6 : protection du monde (étape 1)
+
+Direction validée par Micaël : bâtir est joyeux et rapide, détruire est
+lent, visible et assumé, et personne ne se réveille avec sa création
+rasée sans savoir par qui.
+
+- **Protection par présence** : une création ne peut pas être détruite
+  par un autre joueur tant que son créateur est actif, présent dans le
+  parc ou venu ces **7 derniers jours**. Le créateur peut toujours
+  détruire ses propres créations. Refus clair en français, avec le nom
+  du créateur, et cadenas 🔒 sur l'objet visé dans l'interface. Après
+  7 jours d'absence du créateur, la création redevient démolissable
+  par les autres, lentement et visiblement. Vérifié côté serveur,
+  aussi bien au début de la démolition qu'à la destruction finale.
+- **Démolition lente et visible** : fini le clic qui détruit. Il faut
+  **maintenir** l'action Détruire (bouton, touche F, ou bouton B de la
+  manette maintenu) pendant un effort soutenu selon la taille : petit
+  objet 4 s, objet moyen 6 s, grand objet 15 s, maison ou manège 45 s.
+  Un **échafaudage** orange/rouge se pose autour de l'objet, visible
+  par tous les joueurs en temps réel (SSE, repli polling), avec une
+  barre de progression en 3D et dans l'interface. Relâcher annule et
+  remet l'effort à zéro. L'effort est vérifié côté serveur par
+  battements réguliers : la destruction finale sans effort complet est
+  refusée, même en appelant l'API directement. Limite de 5
+  destructions par joueur et par jour conservée.
+- **Chez-soi avec clôtures** : bouton 🏡 Clôture pour poser une clôture
+  en bois de 12 × 12 m autour de soi, portail entrouvert au sud,
+  panneau « 🏡 Chez X ». À l'intérieur, **seuls le propriétaire et ses
+  invités peuvent construire et détruire** ; tout le monde peut entrer
+  par le portail ou sauter par-dessus (1,1 m), et le ballon rebondit
+  sur la clôture. Bouton 👥 Invités pour gérer la liste (20 maximum),
+  bouton Retirer ma clôture pour rouvrir le terrain. Une clôture par
+  joueur, déplaçable en gardant ses invités ; pas de clôture sur la
+  place centrale, l'entrée, Muse ou l'arrivée des joueurs, ni en
+  recouvrement du chez-soi d'un autre. Clôtures et invités sont
+  journalisés : ils survivent aux redémarrages, comme les créations.
+- Tout le reste est conservé : journal persistant rétrocompatible,
+  fontaine et maison aux coordonnées réelles, temps réel SSE + repli
+  polling, présence, chat, ballon, manette Xbox, météo réelle sans nom
+  de ville affiché, collisions avec glissement, portes des maisons
+  préparées, entrée et Muse protégées, zéro dépendance npm.
+
+## Ce qui changeait en v5 : retour au bac à sable
 
 - **Décor ville retiré** : plus d'avenues, de bâtiments du décor,
   d'église/mairie/gare, de limites de ville ni de panneau de ville.
@@ -97,6 +139,9 @@ l'indique, et l'API continue de fonctionner.
 
 ## Historique court
 
+- **v5** (poussée sur GitHub le 16 décembre 2026, commit `9eb3aba`) :
+  retour au parc bac à sable vierge, collisions, météo sans nom de
+  ville affiché.
 - **v4** (poussée sur GitHub le 16 décembre 2026, commit `a87e907`) :
   Pessac stylisée comme monde de base et collisions avec les murs.
   Remplacée par cette v5 bac à sable ; le projet ville est gardé
@@ -124,7 +169,7 @@ masque.
 | **A** | Sauter (maintenir pour enchaîner) ; à l'écran d'entrée, entrer dans le parc |
 | **X** | Interagir / créer : crée l'objet si un nom est écrit, prend ou lance le ballon s'il est à portée, sinon ouvre le champ « Ce serait bien d'avoir… » |
 | **Y** | Ouvrir / fermer le chat |
-| **B** | Détruire l'objet visé (avec confirmation), sinon ballon ; pendant l'écriture, referme le clavier |
+| **B maintenu** | Démolir lentement l'objet visé (effort soutenu, relâcher annule), sinon ballon ; pendant l'écriture, referme le clavier |
 | **LB** | S'asseoir / se lever |
 | **RB**, clic stick gauche ou **RT** | Courir |
 | **Menu** | Panneau Joueurs |
@@ -139,9 +184,18 @@ déclenche ensuite la création avec X ou l'envoi du chat avec Y.
 
 ## API
 
-D'origine, inchangées : `GET /api/monde`, `POST /api/visite`,
-`POST /api/creation {pseudo, nom, x, z}`, `POST /api/destruction`,
-`GET /api/sante` (ajoute `version: 5`).
+D'origine, inchangées dans leur forme : `GET /api/monde` (ajoute
+`clotures` et les démolitions en cours dans l'état éphémère),
+`POST /api/visite`, `POST /api/creation {pseudo, nom, x, z}` (refusée
+dans le chez-soi clôturé d'un autre sans invitation),
+`POST /api/destruction` (exige une démolition lente terminée et
+respecte protection par présence et clôtures), `GET /api/sante`
+(`version: 6`).
+Protection v6 : `POST /api/demolition {pseudo, id,
+action: commencer|progresser|annuler}` (échafaudage diffusé en SSE
+`demolition` et dans l'état éphémère), `POST /api/cloture {pseudo, x,
+z, hx, hz}`, `POST /api/cloture/invites {pseudo, invites}`,
+`POST /api/cloture/retirer {pseudo}`.
 Temps réel et ciel : `GET /api/meteo` (heure Europe/Paris, phase du
 jour, temps réel, température, couverture nuageuse, luminosité,
 lever/coucher du soleil, source ; aucun nom de lieu),
@@ -156,21 +210,28 @@ le monde journalisé, lui, ne bouge pas.
 
 ## Tests effectués en local (copie isolée, journal de test effacé)
 
-V5 bac à sable testée le 16 décembre 2026 : santé `version: 5`, page
-servie sans nom de ville dans l'interface, monde avec fontaine et
-maison aux coordonnées réelles, météo sans champ `lieu`, création,
-logique de collision extraite du client, persistance après
-redémarrage. Détail dans le rapport de préparation. Limite honnête :
-le rendu 3D n'a pas été vu dans un vrai navigateur dans cet
-environnement ; le premier test visuel sera celui de Micaël après
+V6 protection du monde testée le 16 décembre 2026 sur copie isolée,
+journal de test effacé après : santé `version: 6`, rétrocompatibilité
+d'un journal d'anciens événements avec fontaine et maison aux
+coordonnées réelles, protection par présence refusée pour un autre
+joueur et acceptée pour la créatrice, destruction directe sans effort
+refusée, annulation qui retire l'échafaudage, effort soutenu complet
+puis destruction, créateur inactif depuis 30 jours démolissable, durée
+maison beaucoup plus longue que petit objet, clôture posée, création
+interdite chez autrui, invité accepté après invitation, recouvrement
+et place centrale refusés, persistance clôture/invités/créations après
+redémarrage. Logique de collision du client testée séparément,
+clôture et portail compris. Limite honnête : le rendu 3D des
+échafaudages et clôtures n'a pas été vu dans un vrai navigateur dans
+cet environnement ; le premier test visuel sera celui de Micaël après
 push GitHub et `git pull` sur la lune.
 
 ## Ce qui reste
 
-- **Protection du monde ouvert** (direction validée par Micaël) :
-  créations protégées tant que leur créateur est actif, démolition
-  lente et visible, chez-soi avec clôtures, journal-caméra et justice
-  communautaire, par étapes.
+- **Justice communautaire** : journal-caméra (déjà là, chaque action
+  est signée et datée), avertissement, prison du parc, vote de
+  bannissement, reconstruction depuis le journal. Étape suivante de la
+  protection, après le retour d'usage de la v6.
 - **Rentrer dans les bâtiments** : les portes des maisons de joueurs
   sont préparées ; ouvrir les intérieurs demandera de trancher la
   protection des intérieurs privés avec Micaël avant tout code.

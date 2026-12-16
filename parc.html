@@ -26,7 +26,13 @@
   #cible{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:rgba(20,45,28,.72);color:#fff;font-size:.9rem;display:none;white-space:nowrap}
   #barre{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:10px;pointer-events:auto;max-width:calc(100vw - 16px)}
   #nom{border:2px solid #9fc7a8;border-radius:12px;padding:11px 13px;min-width:0;width:min(300px,44vw)}
-  #detruire{background:#d94f3d;box-shadow:0 3px 0 #a93425}
+  #detruire{background:#d94f3d;box-shadow:0 3px 0 #a93425;touch-action:none;user-select:none;-webkit-user-select:none}
+  #clotureBtn{background:#8a5a2b;box-shadow:0 3px 0 #65401d}
+  #invitesBtn{background:#35a7e8;box-shadow:0 3px 0 #247aa8}
+  #retirerClotureBtn{background:#6b7a6e;box-shadow:0 3px 0 #4c584e;display:none}
+  #demolition{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));padding:10px 14px;display:none;text-align:center;pointer-events:none}
+  #demolitionBarre{height:14px;border-radius:999px;background:rgba(20,45,28,.18);overflow:hidden;margin-top:7px}
+  #demolitionProgression{height:100%;width:0%;background:repeating-linear-gradient(45deg,#d94f3d 0 12px,#f27d26 12px 24px);border-radius:999px;transition:width .25s linear}
   #joueursBtn{background:#2e7d4f;box-shadow:0 3px 0 #1e5a38}
   #joueurs{position:absolute;top:12px;right:12px;width:min(280px,calc(100vw - 24px));max-height:55vh;overflow:auto;padding:14px 16px;pointer-events:auto;display:none}
   #joueurs h2{margin:.1em 0 .5em;font-size:1.05rem}
@@ -79,12 +85,12 @@
 </div>
 
 <div id="hud">
-  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>✨ Crée ce que tu imagines dans le parc.<br>Vise un objet pour le détruire.<br>C : s’asseoir · B : ballon · Entrée : chat<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
+  <div id="aide" class="panel"><strong>Se déplacer</strong><br>ZQSD / flèches · glisser pour regarder<br>Maj : courir · Espace : sauter<br>✨ Crée ce que tu imagines dans le parc.<br>Vise un objet et <strong>maintiens Détruire</strong> : la démolition est lente et visible, relâcher annule.<br>🔒 Une création dont le créateur est actif est protégée.<br>🏡 Pose ta clôture : chez toi, seuls toi et tes invités construisent.<br>C : s’asseoir · B : ballon · Entrée : chat<br>🎮 Manette Xbox acceptée (bouton Affichage : aide)</div>
   <div id="manette" class="panel">🎮 Manette connectée</div>
   <div id="aideManette" class="panel"><strong>🎮 Commandes manette Xbox</strong><br>
   Stick gauche : se déplacer · Stick droit : regarder<br>
   <strong>A</strong> : sauter · <strong>X</strong> : créer / interagir<br>
-  <strong>Y</strong> : chat · <strong>B</strong> : détruire l’objet visé, sinon ballon<br>
+  <strong>Y</strong> : chat · <strong>B maintenu</strong> : démolir l’objet visé (effort soutenu), sinon ballon<br>
   <strong>LB</strong> : s’asseoir / se lever · <strong>RB</strong> ou clic stick gauche : courir<br>
   Croix directionnelle : se déplacer · <strong>Menu</strong> : joueurs<br>
   <strong>Affichage</strong> : afficher / masquer cette aide</div>
@@ -102,11 +108,17 @@
       <button id="chatEnvoyer">Envoyer</button>
     </div>
   </div>
+  <div id="demolition" class="panel"><strong id="demolitionTexte">🚧 Démolition…</strong>
+    <div id="demolitionBarre"><div id="demolitionProgression"></div></div>
+    <div class="petit">Maintiens l’action jusqu’au bout · relâcher annule</div></div>
   <div id="joystick"><div id="stick"></div></div>
   <div id="barre" class="panel">
     <input id="nom" maxlength="60" placeholder="Ce serait bien d'avoir…">
     <button id="creer">Créer</button>
-    <button id="detruire" disabled>Détruire</button>
+    <button id="detruire" disabled>Détruire (maintenir)</button>
+    <button id="clotureBtn">🏡 Clôture</button>
+    <button id="invitesBtn">👥 Invités</button>
+    <button id="retirerClotureBtn">Retirer ma clôture</button>
     <button id="chatBtn">💬 Chat</button>
     <button id="assisBtn">S’asseoir</button>
     <button id="ballonBtn">⚽ Ballon</button>
@@ -183,6 +195,7 @@ const mursCollision = [];      // segments de murs éventuels du décor
 const cerclesCollision = [];   // troncs, lampadaires, piliers...
 const boitesCollision = [];    // bancs du décor (boîtes orientées)
 const batimentsCollision = []; // registre des bâtiments (portes comprises)
+let cloturesActuelles = [];    // v6 : chez-soi clôturés (serveur), portail au sud
 const LIMITE_PARC = 48.4;      // haie à 49,4, rayon du joueur compris
 function mondeDepuisLocal(angleDeg, lx, lz) {
   const a = angleDeg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
@@ -300,6 +313,29 @@ function penetrationCollision(x, z, rayon, hauteurPieds, solides) {
     retenir(nx * cos + nz * sin, -nx * sin + nz * cos, rayon - d);
   };
   for (const b of boitesCollision) boite(b.x, b.z, b.hx, b.hz, b.angle, b.hauteur);
+  // v6 : clôtures des chez-soi. On peut sauter par-dessus (1,1 m) ou
+  // passer par le portail au sud ; le ballon rebondit dessus aussi.
+  if (hauteurPieds <= 1.1) for (const c of cloturesActuelles) {
+    const demiPortail = .9;
+    const segments = [
+      [c.x - c.hx, c.z - c.hz, c.x + c.hx, c.z - c.hz],
+      [c.x - c.hx, c.z - c.hz, c.x - c.hx, c.z + c.hz],
+      [c.x + c.hx, c.z - c.hz, c.x + c.hx, c.z + c.hz],
+      [c.x - c.hx, c.z + c.hz, c.x - demiPortail, c.z + c.hz],
+      [c.x + demiPortail, c.z + c.hz, c.x + c.hx, c.z + c.hz],
+    ];
+    for (const [x1, z1, x2, z2] of segments) {
+      const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz || 1e-9;
+      let t = ((x - x1) * dx + (z - z1) * dz) / l2;
+      t = Math.max(0, Math.min(1, t));
+      let nx = x - (x1 + dx * t), nz = z - (z1 + dz * t);
+      const d = Math.hypot(nx, nz), seuil = rayon + .09;
+      if (d >= seuil) continue;
+      if (d < 1e-6) { const l = Math.sqrt(l2); nx = -dz / l; nz = dx / l; }
+      else { nx /= d; nz /= d; }
+      retenir(nx, nz, seuil - d);
+    }
+  }
   for (const o of solides || []) {
     const f = formeCollision(o.nom);
     if (!f) continue;
@@ -721,7 +757,7 @@ function message(texte, ms = 4200) {
 }
 
 const objets3D = new Map(); // id -> groupe 3D
-let monde = { objets: [], joueurs: [], seq: 0 };
+let monde = { objets: [], joueurs: [], clotures: [], seq: 0 };
 function synchroniser(data) {
   monde = data;
   dernierSeq = Math.max(dernierSeq, data.seq || 0);
@@ -742,6 +778,7 @@ function synchroniser(data) {
   for (const [id, g] of [...objets3D]) {
     if (!ids.has(id)) { scene.remove(g); objets3D.delete(id); }
   }
+  majClotures(data.clotures || []);
   afficherJoueurs();
 }
 function afficherJoueurs() {
@@ -805,7 +842,9 @@ function majCible() {
   cibleActuelle = id ? monde.objets.find(o => o.id === id) : null;
   const el = $('cible');
   if (cibleActuelle) {
-    el.textContent = cibleActuelle.nom + ' · par ' + cibleActuelle.par;
+    const protege = cibleActuelle.par !== pseudo && createurActifClient(cibleActuelle.par);
+    el.textContent = (protege ? '🔒 ' : '') + cibleActuelle.nom + ' · par ' + cibleActuelle.par +
+      (protege ? ' · protégé (créateur actif)' : '');
     el.style.display = 'block';
     $('detruire').disabled = false;
   } else {
@@ -813,17 +852,184 @@ function majCible() {
     $('detruire').disabled = true;
   }
 }
-async function detruireCible() {
-  if (!cibleActuelle) return;
-  const nom = cibleActuelle.nom;
-  if (!confirm('Détruire « ' + nom + ' » ? Il restera détruit pour toujours.')) return;
-  $('detruire').disabled = true;
-  try {
-    synchroniser(await api('POST', '/api/destruction', { pseudo, id: cibleActuelle.id }));
-    message('💥 « ' + nom + ' » est détruit. Le parc s’en souviendra.');
-  } catch (e) { message('Destruction refusée : ' + e.message, 6000); }
+// --- v6 : protection du monde ---
+function createurActifClient(par) {
+  if (avatars.has(par)) return true;
+  const p = (monde.joueurs || []).find(j => j.pseudo === par);
+  return !!(p && p.dernierJour && Date.now() - Date.parse(p.dernierJour) < 7 * 24 * 3600 * 1000);
 }
-$('detruire').addEventListener('click', detruireCible);
+// Démolition lente et visible : maintenir l'action, progression et
+// échafaudage pour tout le monde, relâcher annule et remet à zéro.
+let demolitionEnCours = null; // {id, nom, source, minuteur}
+function majBarreDemolition(progression, nom) {
+  $('demolition').style.display = 'block';
+  $('demolitionTexte').textContent = '🚧 Démolition de « ' + nom + ' »… ' + Math.round(progression * 100) + ' %';
+  $('demolitionProgression').style.width = Math.round(progression * 100) + '%';
+}
+function cacherBarreDemolition() { $('demolition').style.display = 'none'; }
+async function commencerDemolition(source) {
+  if (!cibleActuelle || demolitionEnCours) return;
+  const cible = cibleActuelle;
+  demolitionEnCours = { id: cible.id, nom: cible.nom, source, minuteur: null };
+  try {
+    const r = await api('POST', '/api/demolition', { pseudo, id: cible.id, action: 'commencer' });
+    majDemolitions(r.demolitions);
+    majBarreDemolition(0, cible.nom);
+    message('🚧 Échafaudage posé : maintiens encore ' + Math.ceil(r.dureeMs / 1000) + ' s pour démolir « ' + cible.nom + ' ».', 3500);
+    demolitionEnCours.minuteur = setInterval(async () => {
+      if (!demolitionEnCours) return;
+      try {
+        const pr = await api('POST', '/api/demolition', { pseudo, id: cible.id, action: 'progresser' });
+        majDemolitions(pr.demolitions);
+        majBarreDemolition(pr.progression, cible.nom);
+        if (pr.terminee) {
+          const fini = demolitionEnCours; demolitionEnCours = null;
+          clearInterval(fini.minuteur); cacherBarreDemolition();
+          synchroniser(await api('POST', '/api/destruction', { pseudo, id: cible.id }));
+          message('💥 « ' + cible.nom + ' » est démoli, après l’effort. Le parc s’en souviendra.');
+        }
+      } catch (e) {
+        if (demolitionEnCours) { clearInterval(demolitionEnCours.minuteur); demolitionEnCours = null; }
+        cacherBarreDemolition();
+        message('Démolition interrompue : ' + e.message, 6000);
+      }
+    }, 400);
+  } catch (e) {
+    demolitionEnCours = null;
+    message('Destruction refusée : ' + e.message, 7000);
+  }
+}
+async function relacherDemolition(source) {
+  if (!demolitionEnCours || demolitionEnCours.source !== source) return;
+  const d = demolitionEnCours; demolitionEnCours = null;
+  clearInterval(d.minuteur); cacherBarreDemolition();
+  try {
+    const r = await api('POST', '/api/demolition', { pseudo, id: d.id, action: 'annuler' });
+    majDemolitions(r.demolitions);
+  } catch (e) { /* l'échafaudage expirera tout seul côté serveur */ }
+  message('🚧 Démolition annulée : « ' + d.nom + ' » tient toujours debout.');
+}
+const btnDetruire = $('detruire');
+btnDetruire.addEventListener('pointerdown', e => { e.preventDefault(); commencerDemolition('bouton'); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+  btnDetruire.addEventListener(ev, () => relacherDemolition('bouton')));
+addEventListener('keydown', e => {
+  if (e.code === 'KeyF' && !e.repeat && document.activeElement.tagName !== 'INPUT' &&
+      $('hud').style.display === 'block') commencerDemolition('clavier');
+});
+addEventListener('keyup', e => { if (e.code === 'KeyF') relacherDemolition('clavier'); });
+
+// Échafaudages visibles par tous pendant une démolition.
+const echafaudages = new Map(); // id objet -> {groupe, barre}
+function creerEchafaudage(d) {
+  const g = new THREE.Group();
+  const f = formeCollision(d.nom);
+  const rx = f ? (f.hx || f.r || .8) + .55 : 1.3;
+  const rz = f ? (f.hz || f.r || .8) + .55 : 1.3;
+  const h = f ? Math.min(4.2, (f.hauteur || 2) + 1.1) : 3;
+  for (const [x, z] of [[-rx, -rz], [rx, -rz], [-rx, rz], [rx, rz]])
+    cylindre(g, .06, .06, h, 0xd94f3d, x, h / 2, z, 8);
+  boite(g, rx * 2 + .15, .12, .12, 0xf27d26, 0, h, -rz);
+  boite(g, rx * 2 + .15, .12, .12, 0xf27d26, 0, h, rz);
+  boite(g, .12, .12, rz * 2 + .15, 0xf27d26, -rx, h, 0);
+  boite(g, .12, .12, rz * 2 + .15, 0xf27d26, rx, h, 0);
+  const voile = new THREE.Mesh(new THREE.BoxGeometry(rx * 2, h, rz * 2),
+    new THREE.MeshStandardMaterial({ color: 0xf27d26, transparent: true, opacity: .13, depthWrite: false }));
+  voile.position.y = h / 2; g.add(voile);
+  boite(g, 2.2, .22, .08, 0x333333, 0, h + .55, 0);
+  const barre = boite(g, 2.1, .16, .1, 0xd94f3d, -1.05, h + .55, .02);
+  barre.geometry.translate(.5, 0, 0); barre.scale.x = .01;
+  g.add(etiquette('🚧 ' + d.par + ' démolit…', h + 1.25, .85));
+  g.position.set(d.x, 0, d.z);
+  scene.add(g);
+  return { groupe: g, barre };
+}
+function majDemolitions(liste) {
+  if (!Array.isArray(liste)) return;
+  const vus = new Set();
+  for (const d of liste) {
+    vus.add(d.id);
+    if (!echafaudages.has(d.id)) echafaudages.set(d.id, creerEchafaudage(d));
+    echafaudages.get(d.id).barre.scale.x = Math.max(.01, d.progression || 0);
+  }
+  for (const [id, e] of [...echafaudages])
+    if (!vus.has(id)) { scene.remove(e.groupe); echafaudages.delete(id); }
+}
+
+// Chez-soi clôturé : clôture en bois, portail au sud, panneau « Chez X ».
+const clotures3D = new Map();
+function formeCloture(c) {
+  const g = new THREE.Group();
+  const bois = 0x9a6535, boisClair = 0xb57e45;
+  const poteau = (x, z) => { boite(g, .16, 1.15, .16, bois, x, .57, z); boite(g, .24, .12, .24, boisClair, x, 1.18, z); };
+  const lisse = (x1, z1, x2, z2) => {
+    const l = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(z2 - z1, x2 - x1);
+    for (const y of [.42, .82]) {
+      const m = boite(g, l, .11, .07, boisClair, (x1 + x2) / 2, y, (z1 + z2) / 2);
+      m.rotation.y = -a;
+    }
+    const n = Math.max(1, Math.round(l / 1.8));
+    for (let i = 0; i <= n; i++) poteau(x1 + (x2 - x1) * i / n, z1 + (z2 - z1) * i / n);
+  };
+  lisse(-c.hx, -c.hz, c.hx, -c.hz);
+  lisse(-c.hx, -c.hz, -c.hx, c.hz);
+  lisse(c.hx, -c.hz, c.hx, c.hz);
+  lisse(-c.hx, c.hz, -.9, c.hz);
+  lisse(.9, c.hz, c.hx, c.hz);
+  // Portail entrouvert, bien visible.
+  const portail = new THREE.Group(); portail.position.set(-.9, 0, c.hz); portail.rotation.y = -.7;
+  boite(portail, 1.8, .11, .07, 0x7a4a26, .9, .82, 0);
+  boite(portail, 1.8, .11, .07, 0x7a4a26, .9, .42, 0);
+  [.15, .65, 1.15, 1.65].forEach(x => boite(portail, .13, 1.05, .09, 0x8a5a2b, x, .55, 0));
+  g.add(portail);
+  g.add(etiquette('🏡 Chez ' + c.par, 2.1));
+  g.position.set(c.x, 0, c.z);
+  return g;
+}
+function majClotures(liste) {
+  cloturesActuelles = Array.isArray(liste) ? liste : [];
+  if (monde) monde.clotures = cloturesActuelles;
+  const ids = new Set();
+  for (const c of cloturesActuelles) {
+    ids.add(c.id);
+    if (!clotures3D.has(c.id)) { const g = formeCloture(c); scene.add(g); clotures3D.set(c.id, g); }
+  }
+  for (const [id, g] of [...clotures3D])
+    if (!ids.has(id)) { scene.remove(g); clotures3D.delete(id); }
+  const mienne = cloturesActuelles.some(c => c.par === pseudo);
+  $('retirerClotureBtn').style.display = mienne ? '' : 'none';
+  $('clotureBtn').textContent = mienne ? '🏡 Déplacer ma clôture' : '🏡 Clôture';
+}
+$('clotureBtn').addEventListener('click', async () => {
+  const mienne = (monde.clotures || []).find(c => c.par === pseudo);
+  if (mienne && !confirm('Déplacer ton chez-soi clôturé ici, autour de toi ? Tes invités seront conservés.')) return;
+  try {
+    const r = await api('POST', '/api/cloture', { pseudo,
+      x: Math.round(joueur.pos.x), z: Math.round(joueur.pos.z), hx: 6, hz: 6 });
+    synchroniser(r.monde);
+    message('🏡 Ton chez-soi est clôturé : seuls toi et tes invités peuvent y construire et y détruire. Le portail est au sud.');
+  } catch (e) { message('Clôture refusée : ' + e.message, 7000); }
+});
+$('invitesBtn').addEventListener('click', async () => {
+  const mienne = (monde.clotures || []).find(c => c.par === pseudo);
+  if (!mienne) { message('🏡 Pose d’abord ta clôture, ensuite tu pourras inviter qui tu veux chez toi.'); return; }
+  const reponse = prompt('Invités de ton chez-soi, pseudos séparés par des virgules (vide = personne) :',
+    (mienne.invites || []).join(', '));
+  if (reponse === null) return;
+  const invites = reponse.split(',').map(s => s.trim()).filter(Boolean);
+  try {
+    const r = await api('POST', '/api/cloture/invites', { pseudo, invites });
+    synchroniser(r.monde);
+    message(invites.length ? '👥 Invités de ton chez-soi : ' + invites.join(', ') : '👥 Ton chez-soi est maintenant rien qu’à toi.');
+  } catch (e) { message('Invités : ' + e.message, 6000); }
+});
+$('retirerClotureBtn').addEventListener('click', async () => {
+  if (!confirm('Retirer ta clôture ? Ton terrain redeviendra ouvert à tout le monde.')) return;
+  try {
+    synchroniser(await api('POST', '/api/cloture/retirer', { pseudo }));
+    message('🏡 Clôture retirée, le terrain est de nouveau ouvert.');
+  } catch (e) { message('Clôture : ' + e.message, 6000); }
+});
 $('joueursBtn').addEventListener('click', () => {
   const el = $('joueurs');
   el.style.display = el.style.display === 'block' ? 'none' : 'block';
@@ -875,6 +1081,12 @@ function traiterEvenementMonde(ev, silencieux) {
       museReagit('destruction', ev);
     }
   }
+  if (ev.type === 'cloture' || ev.type === 'cloture-invites' || ev.type === 'cloture-retrait') {
+    rafraichir(); // état des clôtures relu proprement depuis le serveur
+    if (!silencieux && ev.player !== pseudo)
+      toast(ev.type === 'cloture' ? '🏡 ' + ev.player + ' a clôturé son chez-soi'
+        : ev.type === 'cloture-retrait' ? '🏡 ' + ev.player + ' a retiré sa clôture' : '👥 ' + ev.player + ' a mis à jour ses invités');
+  }
   if (ev.type === 'visite' && !silencieux && ev.player !== pseudo) museReagit('arrivee', ev);
 }
 
@@ -914,7 +1126,7 @@ async function battementPresence() {
       pseudo, x: Math.round(joueur.pos.x * 10) / 10, z: Math.round(joueur.pos.z * 10) / 10,
       yaw: joueur.yaw, action: assis ? 'assis' : (!joueur.auSol ? 'saute' : 'debout'),
     });
-    majPresence(r.presence); majBallon(r.ballon, false); majMeteo(r.meteo);
+    majPresence(r.presence); majBallon(r.ballon, false); majMeteo(r.meteo); majDemolitions(r.demolitions);
   } catch (e) { /* prochain battement */ }
 }
 
@@ -1119,7 +1331,7 @@ function appliquerCiel() {
 // --- Connexion temps réel : SSE, repli polling court ---
 function appliquerEtatEphemere(d) {
   if (!d) return;
-  majPresence(d.presence); majBallon(d.ballon, true); majMeteo(d.meteo);
+  majPresence(d.presence); majBallon(d.ballon, true); majMeteo(d.meteo); majDemolitions(d.demolitions);
   if (Array.isArray(d.chat)) d.chat.forEach(ajouterChat);
 }
 async function pollChangements() {
@@ -1143,6 +1355,15 @@ function demarrerTempsReel() {
     source.addEventListener('presence', e => majPresence(JSON.parse(e.data)));
     source.addEventListener('ballon', e => majBallon(JSON.parse(e.data), true));
     source.addEventListener('meteo', e => majMeteo(JSON.parse(e.data)));
+    source.addEventListener('demolition', e => {
+      const d = JSON.parse(e.data);
+      if (d.annulee) { const ech = echafaudages.get(d.id); if (ech) { scene.remove(ech.groupe); echafaudages.delete(d.id); } }
+      else {
+        if (!echafaudages.has(d.id)) { echafaudages.set(d.id, creerEchafaudage(d));
+          if (d.par !== pseudo) toast('🚧 ' + d.par + ' démolit « ' + d.nom + ' »…'); }
+        echafaudages.get(d.id).barre.scale.x = Math.max(.01, d.progression || 0);
+      }
+    });
     source.addEventListener('arrivee', e => {
       const d = JSON.parse(e.data);
       if (d.pseudo !== pseudo) { toast('🌳 ' + d.pseudo + ' entre dans le parc'); museReagit('arrivee', d); }
@@ -1273,8 +1494,11 @@ function lireManette(dt) {
   manetteCourir = !!(boutons[5] || boutons[10] || boutons[7]); // RB, clic stick gauche ou RT
   if (appuye(2)) interagirManette();                // X
   if (appuye(3)) basculerChat();                    // Y
-  if (appuye(1)) {                                  // B : détruire si visé, sinon ballon
-    if (cibleActuelle) detruireCible(); else actionBallon();
+  if (boutons[1] && cibleActuelle) {                // B maintenu : démolir lentement
+    if (!demolitionEnCours) commencerDemolition('manette');
+  } else {
+    if (demolitionEnCours && demolitionEnCours.source === 'manette') relacherDemolition('manette');
+    if (appuye(1) && !cibleActuelle) actionBallon(); // B : sinon ballon
   }
   if (appuye(4)) basculerAssis();                   // LB
   if (appuye(9)) $('joueursBtn').click();           // Menu : panneau joueurs

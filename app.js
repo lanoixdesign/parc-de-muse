@@ -1,4 +1,4 @@
-// Le parc public — serveur v5, bac à sable vierge, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v6, protection du monde, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -15,7 +15,7 @@ const JOURNAL = path.join(DATA, 'journal.jsonl');
 fs.mkdirSync(DATA, { recursive: true });
 
 // --- État du monde, reconstruit depuis le journal ---
-const world = { objects: new Map(), players: new Map(), seq: 0 };
+const world = { objects: new Map(), players: new Map(), clotures: new Map(), seq: 0 };
 // v2 : derniers événements du journal, pour le temps réel et le rattrapage.
 const recentEvents = [];
 // v2 éphémère, mémoire seulement (jamais journalisé) : présence, chat, ballon.
@@ -25,6 +25,9 @@ let chatSeq = 0;
 const lastChatAt = new Map();
 const ballon = { x: 4, z: 8, y: .45, vx: 0, vz: 0, vy: 0, porteur: null, maj: Date.now() };
 const sseClients = new Set();
+// v6 éphémère : démolitions en cours (échafaudages visibles par tous).
+// Jamais journalisées : seule la destruction finale entre au journal.
+const demolitions = new Map(); // id objet -> {id,nom,x,z,par,debut,dernierBattement,effortMs,dureeMs}
 
 function apply(ev) {
   world.seq = Math.max(world.seq, ev.seq || 0);
@@ -41,6 +44,22 @@ function apply(ev) {
   if (ev.type === 'destruction') {
     p.destructions++;
     world.objects.delete(ev.id);
+  }
+  // v6 : chez-soi clôturé. Une clôture par joueur ; en poser une
+  // nouvelle déplace l'ancienne. Journal rétrocompatible : les anciens
+  // journaux sans ces événements se relisent exactement comme avant.
+  if (ev.type === 'cloture') {
+    for (const [cid, c] of [...world.clotures]) if (c.par === ev.player) world.clotures.delete(cid);
+    world.clotures.set(ev.id, { id: ev.id, par: ev.player, x: ev.x, z: ev.z,
+      hx: ev.hx, hz: ev.hz, invites: Array.isArray(ev.invites) ? ev.invites : [], at: ev.at });
+  }
+  if (ev.type === 'cloture-invites') {
+    const c = world.clotures.get(ev.id);
+    if (c && c.par === ev.player && Array.isArray(ev.invites)) c.invites = ev.invites;
+  }
+  if (ev.type === 'cloture-retrait') {
+    const c = world.clotures.get(ev.id);
+    if (c && c.par === ev.player) world.clotures.delete(ev.id);
   }
   world.players.set(ev.player, p);
 }
@@ -209,7 +228,7 @@ function rafraichirMeteo() {
   if (now - meteoDernierEssai < 5 * 60 * 1000) return;
   meteoEnCours = true;
   meteoDernierEssai = now;
-  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/5 (meteo)' } }, res => {
+  const req = https.get(METEO_URL, { timeout: 6000, headers: { 'user-agent': 'parc-de-claude/6 (meteo)' } }, res => {
     let brut = '';
     res.on('data', d => { brut += d; if (brut.length > 200000) req.destroy(); });
     res.on('end', () => {
@@ -235,7 +254,7 @@ function meteo() {
   return calculerCiel();
 }
 function etatEphemere() {
-  return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq };
+  return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq, demolitions: demolitionsFraiches() };
 }
 
 function attributs(p) {
@@ -251,10 +270,76 @@ function attributs(p) {
 function snapshot() {
   return {
     objets: [...world.objects.values()],
+    clotures: [...world.clotures.values()],
     joueurs: [...world.players.values()].map(p => ({ ...p, attributs: attributs(p) })),
     seq: world.seq,
     ...etatEphemere(),
   };
+}
+
+
+// --- v6 : protection du monde (étape 1 validée par Micaël) ---
+// 1) Protection par présence : tant que le créateur est actif (présent
+//    dans le parc ou venu ces 7 derniers jours), seul lui peut détruire
+//    ses créations. 2) Démolition lente et visible : effort soutenu
+//    vérifié côté serveur, échafaudage diffusé à tous en temps réel.
+// 3) Chez-soi clôturé : à l'intérieur d'une clôture, seuls le
+//    propriétaire et ses invités peuvent construire et détruire.
+const PROTECTION_JOURS = 7;
+function createurActif(pseudoCreateur) {
+  const limitePresence = Date.now() - 12000;
+  const pres = presence.get(pseudoCreateur);
+  if (pres && pres.vu >= limitePresence) return true;
+  const p = world.players.get(pseudoCreateur);
+  if (!p || !p.dernierJour) return false;
+  return Date.now() - Date.parse(p.dernierJour) < PROTECTION_JOURS * 24 * 3600 * 1000;
+}
+function clotureContenant(x, z) {
+  for (const c of world.clotures.values())
+    if (Math.abs(x - c.x) <= c.hx && Math.abs(z - c.z) <= c.hz) return c;
+  return null;
+}
+function peutDansCloture(pseudo, c) {
+  return c && (c.par === pseudo || (c.invites || []).includes(pseudo));
+}
+// Durée d'effort selon la taille, d'après les mêmes familles de noms
+// que les formes 3D : petit objet quelques secondes, maison beaucoup
+// plus longtemps. PARC_DEMOLITION_ECHELLE permet d'accélérer en test.
+function dureeDemolitionMs(nom) {
+  const n = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let secondes = 6;
+  if (/maison|cabane|chalet|hutte|manege|carrousel/.test(n)) secondes = 45;
+  else if (/glace|marchand|glacier|statue|sculpture|bibliotheque|cafe|restaurant|boulangerie|pont|lac|etang/.test(n)) secondes = 15;
+  else if (/fleur|jardin|rose|tulipe|banc|lampe|reverbere|ballon/.test(n)) secondes = 4;
+  const echelle = Number(process.env.PARC_DEMOLITION_ECHELLE) || 1;
+  return Math.round(secondes * 1000 * echelle);
+}
+function demolitionsFraiches() {
+  const limite = Date.now() - 2500;
+  for (const [id, d] of [...demolitions]) {
+    if (d.dernierBattement < limite) { demolitions.delete(id); diffuser('demolition', { id, annulee: true }); }
+  }
+  return [...demolitions.values()].map(d => ({
+    id: d.id, nom: d.nom, x: d.x, z: d.z, par: d.par,
+    progression: Math.min(1, d.effortMs / d.dureeMs), dureeMs: d.dureeMs,
+  }));
+}
+function diffuserDemolition(d) {
+  diffuser('demolition', { id: d.id, nom: d.nom, x: d.x, z: d.z, par: d.par,
+    progression: Math.min(1, d.effortMs / d.dureeMs), dureeMs: d.dureeMs });
+}
+// Vérifications communes avant démolition/destruction.
+// Renvoie un message d'erreur en français, ou null si c'est permis.
+function refusDestruction(pseudo, obj) {
+  if (obj.protege) return 'cet objet est protégé';
+  const c = clotureContenant(obj.x, obj.z);
+  if (c && obj.par !== pseudo && !peutDansCloture(pseudo, c))
+    return `« ${obj.nom} » est dans le chez-soi clôturé de ${c.par} : seuls ${c.par} et ses invités peuvent y détruire quelque chose`;
+  if (obj.par !== pseudo && createurActif(obj.par))
+    return `« ${obj.nom} » est protégé : son créateur ${obj.par} est actif dans le parc (présent ou venu ces ${PROTECTION_JOURS} derniers jours). Seul ${obj.par} peut le détruire pour l'instant`;
+  if (destructionsToday(pseudo) >= DESTROY_PER_DAY)
+    return `limite de ${DESTROY_PER_DAY} destructions par jour atteinte`;
+  return null;
 }
 
 // --- Garde-fous prototype ---
@@ -301,7 +386,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') return send(res, 200, snapshot());
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 5 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 6 });
   if (req.method === 'GET' && url.pathname === '/api/meteo') return send(res, 200, meteo());
   if (req.method === 'GET' && url.pathname === '/api/changements') {
     // Repli si SSE est bloqué par l'hébergeur : ne renvoie que le nouveau.
@@ -346,6 +431,11 @@ const server = http.createServer((req, res) => {
       // sans position valide, placement aléatoire comme avant.
       const borne = v => Number.isFinite(v) ? Math.max(-45, Math.min(45, Math.round(v * 10) / 10)) : null;
       const px = borne(Number(body.x)), pz = borne(Number(body.z));
+      if (px !== null && pz !== null) {
+        const c = clotureContenant(px, pz);
+        if (c && !peutDansCloture(pseudo, c))
+          return send(res, 403, { erreur: `ici, c'est le chez-soi clôturé de ${c.par} : seuls ${c.par} et ses invités peuvent y construire` });
+      }
       const ev = record({
         type: 'creation', player: pseudo, nom,
         id: crypto.randomUUID(),
@@ -354,13 +444,95 @@ const server = http.createServer((req, res) => {
       });
       return send(res, 201, { cree: ev.id, monde: snapshot() });
     }
+    if (url.pathname === '/api/demolition') {
+      // Démolition lente et visible : commencer pose l'échafaudage,
+      // progresser accumule l'effort tant que l'action est maintenue
+      // (battements réguliers), annuler retire l'échafaudage et remet
+      // l'effort à zéro. La destruction finale exige l'effort complet.
+      const obj = world.objects.get(String(body.id || ''));
+      if (!obj) return send(res, 404, { erreur: 'objet introuvable (déjà détruit ?)' });
+      const action = String(body.action || '');
+      if (action === 'annuler') {
+        const d = demolitions.get(obj.id);
+        if (d && d.par === pseudo) { demolitions.delete(obj.id); diffuser('demolition', { id: obj.id, annulee: true }); }
+        return send(res, 200, { annulee: true, demolitions: demolitionsFraiches() });
+      }
+      const refus = refusDestruction(pseudo, obj);
+      if (refus) return send(res, 403, { erreur: refus });
+      const maintenant = Date.now();
+      let d = demolitions.get(obj.id);
+      if (action === 'commencer') {
+        if (d && d.par !== pseudo && maintenant - d.dernierBattement < 2500)
+          return send(res, 409, { erreur: `${d.par} est déjà en train de démolir « ${obj.nom} »` });
+        d = { id: obj.id, nom: obj.nom, x: obj.x, z: obj.z, par: pseudo,
+          debut: maintenant, dernierBattement: maintenant, effortMs: 0,
+          dureeMs: dureeDemolitionMs(obj.nom) };
+        demolitions.set(obj.id, d);
+        diffuserDemolition(d);
+        return send(res, 200, { dureeMs: d.dureeMs, progression: 0, demolitions: demolitionsFraiches() });
+      }
+      if (action === 'progresser') {
+        if (!d || d.par !== pseudo)
+          return send(res, 409, { erreur: 'aucune démolition en cours : maintiens l\'action pour commencer' });
+        const ecart = maintenant - d.dernierBattement;
+        // Effort soutenu : on ne compte que le temps couvert par des
+        // battements rapprochés ; un silence relâche l'effort.
+        if (ecart <= 1500) d.effortMs += ecart;
+        d.dernierBattement = maintenant;
+        diffuserDemolition(d);
+        return send(res, 200, { dureeMs: d.dureeMs,
+          progression: Math.min(1, d.effortMs / d.dureeMs),
+          terminee: d.effortMs >= d.dureeMs, demolitions: demolitionsFraiches() });
+      }
+      return send(res, 400, { erreur: 'action de démolition inconnue' });
+    }
     if (url.pathname === '/api/destruction') {
       const obj = world.objects.get(String(body.id || ''));
       if (!obj) return send(res, 404, { erreur: 'objet introuvable (déjà détruit ?)' });
-      if (obj.protege) return send(res, 403, { erreur: 'cet objet est protégé' });
-      if (destructionsToday(pseudo) >= DESTROY_PER_DAY)
-        return send(res, 429, { erreur: `limite de ${DESTROY_PER_DAY} destructions par jour atteinte` });
+      const refus = refusDestruction(pseudo, obj);
+      if (refus) return send(res, 403, { erreur: refus });
+      const d = demolitions.get(obj.id);
+      if (!d || d.par !== pseudo || d.effortMs < d.dureeMs)
+        return send(res, 409, { erreur: 'démolition lente : maintiens l\'action Détruire jusqu\'au bout de l\'effort, l\'échafaudage montre la progression' });
+      demolitions.delete(obj.id);
+      diffuser('demolition', { id: obj.id, annulee: true });
       record({ type: 'destruction', player: pseudo, id: obj.id, nom: obj.nom });
+      return send(res, 200, snapshot());
+    }
+    if (url.pathname === '/api/cloture') {
+      const borne = (v, min, max) => Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v * 10) / 10)) : null;
+      const x = borne(Number(body.x), -42, 42), z = borne(Number(body.z), -42, 42);
+      const hx = borne(Number(body.hx), 3, 10) ?? 6, hz = borne(Number(body.hz), 3, 10) ?? 6;
+      if (x === null || z === null) return send(res, 400, { erreur: 'position de clôture requise' });
+      // Pas de clôture sur la place centrale, l'entrée, Muse ou l'arrivée.
+      const protege = [[0, 0, 'l\'entrée du parc'], [2, 2, 'Muse'], [0, 13, 'l\'arrivée des joueurs']];
+      for (const [px, pz, quoi] of protege)
+        if (Math.abs(px - x) <= hx && Math.abs(pz - z) <= hz)
+          return send(res, 403, { erreur: `ta clôture ne peut pas englober ${quoi}` });
+      if (Math.hypot(x, z) < 10)
+        return send(res, 403, { erreur: 'la place centrale reste à tout le monde : pose ta clôture un peu plus loin' });
+      for (const c of world.clotures.values()) {
+        if (c.par === pseudo) continue;
+        if (Math.abs(c.x - x) < c.hx + hx && Math.abs(c.z - z) < c.hz + hz)
+          return send(res, 409, { erreur: `ce terrain recouvre le chez-soi clôturé de ${c.par}` });
+      }
+      const ancienne = [...world.clotures.values()].find(c => c.par === pseudo);
+      const ev = record({ type: 'cloture', player: pseudo, id: crypto.randomUUID(),
+        x, z, hx, hz, invites: ancienne ? ancienne.invites : [] });
+      return send(res, 201, { cloture: world.clotures.get(ev.id), monde: snapshot() });
+    }
+    if (url.pathname === '/api/cloture/invites') {
+      const c = [...world.clotures.values()].find(c => c.par === pseudo);
+      if (!c) return send(res, 404, { erreur: 'tu n\'as pas encore de clôture : pose d\'abord ton chez-soi' });
+      const invites = [...new Set((Array.isArray(body.invites) ? body.invites : [])
+        .map(cleanPseudo).filter(i => i && i !== pseudo))].slice(0, 20);
+      record({ type: 'cloture-invites', player: pseudo, id: c.id, invites });
+      return send(res, 200, { cloture: world.clotures.get(c.id), monde: snapshot() });
+    }
+    if (url.pathname === '/api/cloture/retirer') {
+      const c = [...world.clotures.values()].find(c => c.par === pseudo);
+      if (!c) return send(res, 404, { erreur: 'tu n\'as pas de clôture à retirer' });
+      record({ type: 'cloture-retrait', player: pseudo, id: c.id });
       return send(res, 200, snapshot());
     }
     if (url.pathname === '/api/presence') {
