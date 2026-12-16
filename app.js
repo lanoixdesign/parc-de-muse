@@ -1,4 +1,4 @@
-// Le parc public — serveur v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par jour comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -381,6 +381,14 @@ function fonctionnalitesPour(nom, description) {
   if (/grotte|caverne|tunnel|galerie|metro|voie ferree|train/.test(n)) ajoute('entrer', 'sous-sol');
   if (/nuage|plateforme.*ciel|ciel/.test(n)) ajoute('hors-sol', 'se-tenir');
   if (/maison|cabane|chalet|hutte/.test(n)) ajoute('entrer', 'habiter');
+  if (/miroir/.test(n)) ajoute('se-regarder', 'decorer');
+  if (/canape|fauteuil/.test(n)) ajoute('s-asseoir', 'se-reposer');
+  if (/armoire|commode|etagere|placard/.test(n)) ajoute('ranger');
+  if (/tableau|affiche|photo encadree/.test(n)) ajoute('decorer', 'regarder');
+  if (/tapis|rideau/.test(n)) ajoute('decorer', 'se-reposer');
+  if (/horloge|pendule/.test(n)) ajoute('lire-heure');
+  if (/television|ecran/.test(n)) ajoute('regarder');
+  if (/douche|baignoire|lavabo/.test(n)) ajoute('se-laver');
   if (/banc|chaise|fauteuil/.test(n)) ajoute('s-asseoir');
   if (/lit|hamac/.test(n)) ajoute('dormir');
   if (/fontaine/.test(n)) ajoute('boire');
@@ -420,7 +428,9 @@ function altitudePour(description, zone, altitudeDemandee) {
   return 0;
 }
 function estChangementMonde(description) {
-  const n = sansAccentsNom(description || '');
+  // v28 : seul l'objet compte. « Un miroir sur la montagne » ne
+  // change pas le paysage ; « une montagne dans le parc », si.
+  const n = sansAccentsNom(analyserInviteCreation(description || '').texteObjet);
   return /montagne|canyon|aplanir|aplanissement|relief|colline|vallee|falaise|volcan|dune|gorge|ravin|creuser un lac|faire une riviere|riviere|fleuve|ile artificielle|changer le paysage|modifier le paysage|terrassement/.test(n);
 }
 function refusMeteo(description) {
@@ -711,14 +721,17 @@ function memoireObjetKo(o) {
   if (!o || o.id === 'entree' || o.id === 'muse') return 0;
   const base = o.piece ? 8
     : { petit: 24, moyen: 64, grand: 160, 'tres-grand': 320 }[o.taille] || 64;
-  return Math.round(base * (1 + Math.max(0, (o.complexite || 1) - 1) * .25));
+  // v29 : l'échelle choisie au curseur compte dans la mémoire estimée.
+  const ech = Number.isFinite(o.echelleTaille) ? Math.max(.4, Math.min(2.5, o.echelleTaille)) : 1;
+  return Math.max(4, Math.round(base * ech * ech *
+    (1 + Math.max(0, (o.complexite || 1) - 1) * .25)));
 }
 function compteurObjets() {
   const presents = [...world.objects.values()].filter(o => o.id !== 'entree' && o.id !== 'muse');
   const chantiers = [...world.chantiers.values()];
   const actions = [...world.actionsCreees.values()];
   const memoireObjets = presents.reduce((t, o) => t + memoireObjetKo(o), 0);
-  const memoireChantiers = chantiers.reduce((t, ch) => t + memoireObjetKo(ch), 0);
+  const memoireChantiers = chantiers.reduce((t, ch) => t + (ch.modification ? Math.max(0, ch.memoireReserveeKo || 0) : memoireObjetKo(ch)), 0);
   // v14 : la mémoire compte aussi les actions créées par les joueurs.
   const memoireActions = actions.reduce((t, a) => t + memoireActionKo(a), 0);
   const fonctionnalites = [...world.fonctionnalites.values()];
@@ -742,6 +755,7 @@ function compteurObjets() {
     objetsEnVieProlongee: presents.filter(o => o.vote && o.vote.phase === 'vie').length,
     objetsHorsVote: presents.filter(o => o.horsVote).length,
     chantiersEnCours: chantiers.length,
+    modificationsEnCours: chantiers.filter(ch => ch.modification).length,
     // v14 : actions créées par les joueurs, votées comme les objets.
     actionsCreees: world.totalActionsCreees,
     actionsPresentes: actions.length,
@@ -779,9 +793,10 @@ function apply(ev) {
     pieces: 0, nature: 0, elementsRamasses: 0, zones: [], amitieMuse: 0,
     reconstructions: 0, avertissementsEmis: 0, votesEmis: 0, votesObjets: 0, tempsPresenceSecondes: 0,
     actionsCreees: 0, votesActions: 0, trousCreuses: 0, fonctionnalitesCreees: 0, propositionsMonde: 0, // v14 + v16
-    pagesEcrites: 0, livresLus: 0, poissonsPeches: 0, // v20
+    pagesEcrites: 0, livresLus: 0, poissonsPeches: 0, modifications: 0, // v20 + v31
     // v12 : fatigue douce et conséquences, journalisées et rétrocompatibles.
     tempsParJour: {}, energieJour: {}, coupsDonnes: 0, coupsRecus: 0,
+    chronoscoinSecondes: 0, // v30 : minutes de vie créditées, en secondes
     // v19 : santé influencée par la météo réelle, journalisée.
     sante: 90, mouille: 0, vetementId: null, santeMaj: null,
   };
@@ -790,6 +805,7 @@ function apply(ev) {
   if (!p.inventaire) p.inventaire = {};
   if (!p.tempsParJour || typeof p.tempsParJour !== 'object') p.tempsParJour = {};
   if (!p.energieJour || typeof p.energieJour !== 'object') p.energieJour = {};
+  if (!Number.isFinite(p.chronoscoinSecondes)) p.chronoscoinSecondes = 0;
   p.dernierJour = ev.at;
   if (ev.type === 'visite') p.visites++;
   if (ev.type === 'exploration' && ev.zone && !p.zones.includes(ev.zone)) p.zones.push(ev.zone);
@@ -798,7 +814,18 @@ function apply(ev) {
     const secondes = Math.max(0, Math.min(3600, Number(ev.secondes) || 0));
     p.tempsPresenceSecondes += secondes;
     const jour = String(ev.at || '').slice(0, 10);
-    if (jour) p.tempsParJour[jour] = (p.tempsParJour[jour] || 0) + secondes;
+    if (jour) {
+      const avant = p.tempsParJour[jour] || 0;
+      p.tempsParJour[jour] = avant + secondes;
+      // v30 chronoscoin : on crédite les minutes de vie vécues en
+      // présence réelle, plafonnées à 8 h par jour comme la fatigue,
+      // pour rester humain. Le journal presence-temps est la source :
+      // rétrocompatible, les anciennes présences comptent aussi,
+      // jour par jour, sans jamais dépasser le plafond quotidien.
+      const plafondSecondes = 8 * 3600;
+      p.chronoscoinSecondes += Math.max(0,
+        Math.min(p.tempsParJour[jour], plafondSecondes) - Math.min(avant, plafondSecondes));
+    }
   }
   if (ev.type === 'coup') {
     p.coupsDonnes++;
@@ -868,6 +895,7 @@ function apply(ev) {
   if (ev.type === 'livre-page') p.pagesEcrites++;
   if (ev.type === 'livre-lu') p.livresLus++;
   if (ev.type === 'poisson-peche') p.poissonsPeches++;
+  if (ev.type === 'objet-modifie') p.modifications = (p.modifications || 0) + 1;
   if (ev.type === 'creation') {
     p.creations++;
     world.totalCreations++;
@@ -882,6 +910,8 @@ function apply(ev) {
       // ces champs sont estimés depuis le nom.
       forme: ev.forme || null, taille: ev.taille || tailleDepuisNom(ev.nom, ev.piece),
       complexite: ev.complexite || 1,
+      echelleTaille: Number.isFinite(ev.echelleTaille) ? ev.echelleTaille : 1,
+      finition: ev.finition || 'normal', lieu: ev.lieu || null,
       description: ev.description || ev.nom,
       altitude: Number.isFinite(ev.altitude) ? ev.altitude : 0,
       zone: ev.zone || zonePour(ev.description || ev.nom, ev.x, ev.z, ev.altitude || 0),
@@ -914,19 +944,49 @@ function apply(ev) {
       String(ev.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) p.nature++;
   }
   if (ev.type === 'creation' && ev.chantierId) world.chantiers.delete(ev.chantierId);
-  if (ev.type === 'creation-en-cours') {
+  if (ev.type === 'creation-en-cours' || ev.type === 'modification-en-cours') {
     world.chantiers.set(ev.id, { id: ev.id, nom: ev.nom, description: ev.description || ev.nom,
       forme: ev.forme || null, taille: ev.taille || 'moyen', complexite: ev.complexite || 1,
+      echelleTaille: Number.isFinite(ev.echelleTaille) ? ev.echelleTaille : 1,
+      finition: ev.finition || 'normal', lieu: ev.lieu || null,
       x: ev.x, z: ev.z, altitude: Number.isFinite(ev.altitude) ? ev.altitude : 0,
       zone: ev.zone || zonePour(ev.description || ev.nom, ev.x, ev.z, ev.altitude || 0),
       fonctionnalites: Array.isArray(ev.fonctionnalites) ? ev.fonctionnalites
         : fonctionnalitesPour(ev.nom, ev.description),
       par: ev.player, at: ev.at, pretLe: ev.pretLe,
-      dureeSecondes: ev.dureeSecondes || 0, seq: ev.seq || 0 });
+      dureeSecondes: ev.dureeSecondes || 0, seq: ev.seq || 0,
+      // v31 : travaux sur un objet existant. Le chantier réserve
+      // seulement la mémoire supplémentaire, jamais l'objet entier.
+      ...(ev.type === 'modification-en-cours' ? { modification: true,
+        objetId: ev.objetId, tailleAvant: ev.tailleAvant || null,
+        echelleAvant: Number.isFinite(ev.echelleAvant) ? ev.echelleAvant : 1,
+        finitionAvant: ev.finitionAvant || 'normal',
+        memoireReserveeKo: Math.max(0, Number(ev.memoireReserveeKo) || 0) } : {}) });
   }
-  if (ev.type === 'creation-annulee') {
+  if (ev.type === 'creation-annulee' || ev.type === 'modification-annulee') {
     const ch = world.chantiers.get(ev.id);
     if (ch && ch.par === ev.player) world.chantiers.delete(ev.id);
+  }
+  // v31 : modification terminée. Même objet, même créateur, même
+  // date d'origine, même vote et même historique : seules la taille,
+  // la catégorie et la finition changent. Si l'objet a disparu
+  // pendant les travaux, on ne le ressuscite pas.
+  if (ev.type === 'objet-modifie') {
+    if (ev.chantierId) world.chantiers.delete(ev.chantierId);
+    const o = world.objects.get(ev.objetId || ev.id);
+    if (o && o.par === ev.player) {
+      if (Number.isFinite(ev.echelleTaille))
+        o.echelleTaille = Math.max(.4, Math.min(2.5, ev.echelleTaille));
+      if (ev.taille) o.taille = ev.taille;
+      if (Number.isFinite(ev.complexite)) o.complexite = ev.complexite;
+      if (ev.finition) o.finition = ev.finition;
+      o.modifieLe = ev.at;
+      o.modifications = (o.modifications || 0) + 1;
+      const histo = world.historiqueCreations.get(o.id);
+      if (histo) Object.assign(histo, { echelleTaille: o.echelleTaille,
+        taille: o.taille, complexite: o.complexite, finition: o.finition,
+        modifieLe: o.modifieLe, modifications: o.modifications });
+    }
   }
   if (ev.type === 'annulation-construction') {
     // Annuler sa dernière pièce : elle disparaît du monde et l'élément
@@ -1408,14 +1468,15 @@ function meteo() {
   return calculerCiel();
 }
 function etatEphemere() {
-  const fatigues = {}, santes = {};
+  const fatigues = {}, santes = {}, chronoscoins = {};
   for (const pr of presenceFraiche()) {
     fatigues[pr.pseudo] = etatFatigue(pr.pseudo);
     santes[pr.pseudo] = etatSante(pr.pseudo);
+    chronoscoins[pr.pseudo] = etatChronoscoin(pr.pseudo);
   }
   return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq,
     demolitions: demolitionsFraiches(), ouvertures: Object.fromEntries(ouvertures),
-    muse: etatMuse(), vie: vieParc(), justice: etatJustice(), fatigues, santes,
+    muse: etatMuse(), vie: vieParc(), justice: etatJustice(), fatigues, santes, chronoscoins,
     compteurObjets: compteurObjets(),
     protectionVotes: protectionVotesPublique(), actionsCreees: actionsPubliques(),
     mondeExtension: mondeExtension(), trous: [...world.trous.values()],
@@ -1449,6 +1510,50 @@ function etatFatigue(pseudo) {
     : 'Tu es en forme.';
   return { energie, impactSante, minutesAujourdhui: minutes,
     plafondMinutesJour: FATIGUE.plafondMinutesJour, message };
+}
+
+
+// ================= v30 : chronoscoin, minutes de vie ==============
+// Décision de Micaël, 17 décembre 2026 : plus on passe du temps
+// connecté dans le parc, plus on cumule des minutes de vie, appelées
+// chronoscoin. 1 chronoscoin = 1 minute vécue en présence réelle
+// (battements de présence du client, pseudo couplé à sa machine).
+// Aucun cumul hors ligne ni par simple visite : seuls les
+// battements rapprochés comptent, et le crédit est plafonné à
+// 8 heures par jour, comme la fatigue, pour rester humain.
+// Compteur journalisé (via presence-temps) donc persistant.
+// L'usage futur (échanges, remerciements, projets communs) n'est
+// pas imposé : il se décidera avec la communauté, et par vote si
+// ça change les règles du monde.
+const CHRONOSCOIN = {
+  plafondMinutesJour: FATIGUE.plafondMinutesJour,
+  // Journalisation du temps de présence : toutes les 5 minutes en
+  // production (réglable en test isolé seulement).
+  flushSecondes: Math.max(1, Math.min(3600,
+    Number(process.env.PARC_PRESENCE_FLUSH_SECONDES) || 300)),
+};
+function etatChronoscoin(pseudo) {
+  const jour = heureParis().date;
+  const p = world.players.get(pseudo) || {};
+  const plafondSecondes = CHRONOSCOIN.plafondMinutesJour * 60;
+  const secondesJournal = Number.isFinite(p.chronoscoinSecondes) ? p.chronoscoinSecondes : 0;
+  const secondesAujourdhuiJournal = (p.tempsParJour && p.tempsParJour[jour]) || 0;
+  // Session en cours pas encore journalisée : elle compte déjà à
+  // l'écran, dans la limite du plafond du jour, sans double compte
+  // quand elle sera journalisée (le tampon repart alors à zéro).
+  const enCours = Math.max(0, tempsAccumule.get(pseudo) || 0);
+  const enCoursCredite = Math.max(0,
+    Math.min(secondesAujourdhuiJournal + enCours, plafondSecondes) -
+    Math.min(secondesAujourdhuiJournal, plafondSecondes));
+  const minutesAujourdhui = Math.floor(
+    Math.min(secondesAujourdhuiJournal + enCours, plafondSecondes) / 60);
+  const chronoscoin = Math.floor((secondesJournal + enCoursCredite) / 60);
+  const plafondAtteint = minutesAujourdhui >= CHRONOSCOIN.plafondMinutesJour;
+  return { chronoscoin, minutesAujourdhui,
+    plafondMinutesJour: CHRONOSCOIN.plafondMinutesJour, plafondAtteint,
+    message: plafondAtteint
+      ? 'Tu as vécu tes 8 heures de parc aujourd’hui : tes chronoscoins du jour sont au complet, reviens demain. 🌙'
+      : 'Chaque minute vécue ici devient 1 chronoscoin, jusqu’à 8 heures par jour. 🪙' };
 }
 
 
@@ -1635,6 +1740,8 @@ function attributs(p) {
   else if ((p.livresLus || 0) >= 1) titres.push('📖 Lecteur du parc');
   if ((p.poissonsPeches || 0) >= 10) titres.push('🎣 Grand pêcheur');
   else if ((p.poissonsPeches || 0) >= 1) titres.push('🐟 Premier poisson');
+  if ((p.modifications || 0) >= 3) titres.push('🛠️ Rénovateur du parc');
+  else if ((p.modifications || 0) >= 1) titres.push('🛠️ Première rénovation');
   if ((p.actionsCreees || 0) >= 3) titres.push('🎭 Créateur d’actions du parc');
   else if ((p.actionsCreees || 0) >= 1) titres.push('🎭 Première action créée');
   const garde = (p.reconstructions || 0) + (p.avertissementsEmis || 0) + (p.votesEmis || 0) + (p.votesActions || 0) + (p.votesObjets || 0);
@@ -1664,7 +1771,7 @@ function snapshot() {
     elements: [], // v12 : plus de matériaux au sol
     chantiers: [...world.chantiers.values()],
     clotures: [...world.clotures.values()],
-    joueurs: [...world.players.values()].map(p => { const { inventaire, ...reste } = p; return { ...reste, attributs: attributs(p), droitVote: droitVote(p.pseudo), fatigue: etatFatigue(p.pseudo), sante: etatSante(p.pseudo) }; }),
+    joueurs: [...world.players.values()].map(p => { const { inventaire, ...reste } = p; return { ...reste, attributs: attributs(p), droitVote: droitVote(p.pseudo), fatigue: etatFatigue(p.pseudo), sante: etatSante(p.pseudo), chronoscoin: etatChronoscoin(p.pseudo) }; }),
     seq: world.seq,
     journalCamera: journalCamera(30),
     reconstructionsPossibles: reconstructionsPossibles(),
@@ -1929,11 +2036,22 @@ function reponseMuse(message, pseudo) {
     return choisirPhrase([
       `Ici, on peut tout faire, dans la physique humaine : écrire un livre, pêcher, jardiner, cuisiner, peindre, faire de la musique, du sport, observer les étoiles… Décris l’objet de l’activité dans Créer, ou l’action dans le menu Actions : objet, fonctionnalités et action naissent ensemble, actifs pendant le vote de la communauté. ✨`,
     ]);
+  if (/modifier|agrandir|retrecir|renover|plus grand|plus petit/.test(m)) {
+    return choisirPhrase([
+      `🛠️ Tu peux modifier un objet qui t’appartient, ${pseudo} : approche-toi de lui et choisis « Modifier / agrandir » dans le menu radial (E), ou ouvre ✨ Créer, section « Mes objets à modifier ». Tu verras un aperçu fantôme avec le curseur de taille : le délai est proportionnel au changement, toujours plus court qu’une création neuve, et ton objet garde son historique et son vote. On ne modifie jamais l’objet d’un autre sans son accord.`,
+    ]);
+  }
   if (/idee|construire|construis|creer|cree|batir|quoi faire|inspiration/.test(m)) {
     const idee = IDEES_CONSTRUCTION[Math.floor(Math.random() * IDEES_CONSTRUCTION.length)];
     return choisirPhrase([
       `Et si on créait ${idee} ? Décris-le dans le menu Créer : l’échafaudage se posera, et plus c’est grand, plus il faudra revenir plus tard pour le voir fini. 🏗️`,
       `J’ai une idée : ${idee}. Ensuite la communauté votera pour le garder. 🗳️`,
+    ]);
+  }
+  if (/chronoscoin|minutes de vie|monnaie|coin/.test(m)) {
+    const c = etatChronoscoin(pseudo);
+    return choisirPhrase([
+      `🪙 Tu as ${c.chronoscoin} chronoscoin(s), ${pseudo} : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par jour, comme la fatigue. Aujourd’hui : ${c.minutesAujourdhui} minute(s). À quoi ça servira ? Échanges, remerciements, projets communs… on le décidera ensemble, et par vote si ça change les règles. 🌳`,
     ]);
   }
   if (/saturation|plein|place.*(reste|encore)|combien.*(objet|place|memoire)|performance|serveur|maitre du jeu|disponibilite/.test(m)) {
@@ -2285,6 +2403,9 @@ function decrireEvenement(ev) {
       ? `🧱 ${ev.player} a posé : ${ev.nom}` : `✨ Le chantier de ${ev.player} est terminé : « ${ev.nom} »`, quand };
     case 'creation-en-cours': return { texte: `🏗️ ${ev.player} a lancé un chantier : « ${ev.nom} » (prêt le ${String(ev.pretLe || '').slice(0, 16).replace('T', ' à ')})`, quand };
     case 'creation-annulee': return { texte: `🏗️ ${ev.player} a annulé son chantier « ${ev.nom || ''} »`, quand };
+    case 'modification-en-cours': return { texte: `🛠️ ${ev.player} modifie son objet « ${ev.nom || ''} » (${Math.round((ev.echelleAvant || 1) * 100)} % → ${Math.round((ev.echelleTaille || 1) * 100)} %, prêt le ${String(ev.pretLe || '').slice(0, 16).replace('T', ' à ')})`, quand };
+    case 'objet-modifie': return { texte: `🛠️ ${ev.player} a modifié « ${ev.nom || 'son objet'} » (${Math.round((ev.echelleAvant || 1) * 100)} % → ${Math.round((ev.echelleTaille || 1) * 100)} %) : même objet, historique et vote conservés`, quand };
+    case 'modification-annulee': return { texte: `🛠️ ${ev.player} a annulé les travaux sur « ${ev.nom || ''} »`, quand };
     case 'coup': return { texte: `👋 ${ev.player} a tapé ${ev.cible} (conséquence communautaire)`, quand };
     case 'sante-meteo': return { texte: `🌦️ ${ev.player} : santé ${ev.sante} sous la météo réelle`, quand };
     case 'repos': return { texte: `😴 ${ev.player} s’est reposé et a repris des forces`, quand };
@@ -2439,6 +2560,24 @@ function diffuserDemolition(d) {
 const FORMES_CREATION = [
   // [motif, nom canonique, secondes de base, taille par défaut]
   // v16 : outils, véhicules, sous-sol, ciel, paysage (vote avant).
+  [/miroir/, 'un miroir', 20 * 60, 'petit'],
+  [/tableau|affiche/, 'un tableau', 5 * 60, 'petit'],
+  [/canape/, 'un canapé', 20 * 60, 'moyen'],
+  [/armoire|placard/, 'une armoire', 20 * 60, 'moyen'],
+  [/commode/, 'une commode', 15 * 60, 'petit'],
+  [/etagere/, 'une étagère', 10 * 60, 'petit'],
+  [/bureau/, 'un bureau', 15 * 60, 'petit'],
+  [/tapis/, 'un tapis', 5 * 60, 'petit'],
+  [/rideau/, 'un rideau', 5 * 60, 'petit'],
+  [/horloge|pendule/, 'une horloge', 10 * 60, 'petit'],
+  [/television|ecran/, 'une télévision', 20 * 60, 'petit'],
+  [/refrigerateur|frigo/, 'un réfrigérateur', 30 * 60, 'moyen'],
+  [/cuisiniere/, 'une cuisinière', 30 * 60, 'moyen'],
+  [/douche/, 'une douche', 30 * 60, 'moyen'],
+  [/baignoire/, 'une baignoire', 30 * 60, 'moyen'],
+  [/lavabo|evier/, 'un lavabo', 15 * 60, 'petit'],
+  [/toilettes|wc/, 'des toilettes', 20 * 60, 'petit'],
+  [/vase/, 'un vase', 3 * 60, 'petit'],
   [/feu de camp|brasero/, 'un feu de camp', 3 * 60, 'petit'],
   [/manteau|anorak|veste chaude/, 'un manteau chaud', 5 * 60, 'petit'],
   [/chapeau|casquette/, 'un chapeau', 3 * 60, 'petit'],
@@ -2506,40 +2645,193 @@ const FORMES_CREATION = [
   [/tente|campement/, 'une tente', 15 * 60, 'moyen'],
   [/balancoire|toboggan|jeux/, 'une balançoire', 20 * 60, 'moyen'],
 ];
-function interpreterDescription(description) {
+// v28 : comprendre la demande avant de lancer quoi que ce soit.
+// Le piège vécu par Micaël : « créer un miroir pour le mettre dans
+// ma maison » lançait un chantier maison, parce que le premier mot
+// reconnu dans la liste des formes gagnait, même quand c'était le
+// lieu. On distingue donc l'objet demandé, le lieu, la taille et
+// la fonctionnalité : le segment de lieu (« pour mettre dans ma
+// maison », « sous un arbre », « dans la mer ») est retiré avant
+// de chercher l'objet, et un mot de lieu ne déclenche jamais un
+// grand chantier. En cas d'ambiguïté réelle (deux objets reliés
+// par « et » ou « ou », demande vague), on demande une
+// clarification simple au lieu de deviner.
+const LIEUX_CREATION = [
+  'maison', 'cabane', 'chalet', 'hutte', 'jardin', 'potager', 'mer',
+  'plage', 'lac', 'etang', 'grotte', 'caverne', 'sous-sol', 'sous sol',
+  'nuages', 'nuage', 'ciel', 'arbre', 'montagne', 'colline', 'parc',
+  'place centrale', 'entree', 'chez moi', 'chez-soi', 'cuisine',
+  'chambre', 'salon', 'salle de bain', 'terrasse', 'balcon',
+];
+function analyserInviteCreation(description) {
   const brut = cleanDescription(description);
-  const m = sansAccents(brut);
-  let forme = null, nom = null, base = 20 * 60, taille = 'moyen';
-  for (const [motif, nomForme, secondes, tailleForme] of FORMES_CREATION) {
-    if (motif.test(m)) { forme = nomForme; nom = nomForme; base = secondes; taille = tailleForme; break; }
+  const m = sansAccents(brut).replace(/[’]/g, "'");
+  const lieux = LIEUX_CREATION.join('|');
+  const motifsLieu = [
+    new RegExp("\\b(?:pour\\s+(?:le\\s+|la\\s+|les\\s+|l'\\s*)?(?:mettre|poser|installer|placer|accrocher|ranger)\\s+)?(?:dans|sur|a cote de|pres de|devant|derriere|sous|au bord de|au milieu de)\\s+(?:ma\\s+|mon\\s+|mes\\s+|la\\s+|le\\s+|les\\s+|un\\s+|une\\s+|des\\s+|l'\\s*)?(?:(?:petite?|grande?|belle?|jolie?|nouvelle?|vieille?)\\s+)?(?:" + lieux + ")\\b.*$"),
+    new RegExp("\\bpour\\s+(?:ma\\s+|mon\\s+|mes\\s+|la\\s+|le\\s+|les\\s+|un\\s+|une\\s+|des\\s+)?(?:(?:petite?|grande?|belle?|jolie?|nouvelle?|vieille?)\\s+)?(?:" + lieux + ")\\b.*$"),
+    new RegExp("\\ba\\s+(?:mettre|poser|installer|placer|accrocher)\\s+(?:dans|sur)\\s+(?:ma\\s+|mon\\s+|la\\s+|le\\s+|les\\s+|un\\s+|une\\s+)?(?:(?:petite?|grande?|belle?|jolie?|nouvelle?|vieille?)\\s+)?(?:" + lieux + ")\\b.*$"),
+  ];
+  let debutLieu = -1, lieu = null;
+  for (const motif of motifsLieu) {
+    const trouve = m.match(motif);
+    if (trouve && trouve.index > 0 && (debutLieu < 0 || trouve.index < debutLieu)) {
+      debutLieu = trouve.index;
+      lieu = brut.slice(trouve.index).trim().replace(/[.!]+$/, '');
+    }
   }
-  if (!nom) {
-    // Forme inconnue : on garde les mots du joueur comme nom, chantier moyen.
-    nom = brut.replace(/^(je veux|je voudrais|cree|crée|fais|fabrique|construis|un|une|des|le|la)\s+/i, '').trim() || 'une création';
+  const texteObjet = (debutLieu > 0 ? brut.slice(0, debutLieu) : brut)
+    .trim().replace(/[,;]+$/, '');
+  return { brut, texteObjet: texteObjet || brut, lieu };
+}
+function formesDansTexte(texte) {
+  const m = sansAccents(texte);
+  const trouvees = [];
+  FORMES_CREATION.forEach(([motif, nomForme, secondes, tailleForme], ordre) => {
+    const trouve = m.match(motif);
+    if (trouve) trouvees.push({ nom: nomForme, forme: nomForme, base: secondes,
+      taille: tailleForme, index: trouve.index, ordre, texte: trouve[0] });
+  });
+  // L'objet nommé en premier est l'objet demandé ; à position égale,
+  // la forme la plus précise (ordre de la liste) gagne. Ainsi
+  // « une maison avec un miroir » reste une maison, et « un miroir
+  // pour ma maison » reste un miroir.
+  return trouvees.sort((a, b) => a.index - b.index || a.ordre - b.ordre);
+}
+const FINITIONS_CREATION = {
+  simple: { libelle: 'Simple', multiplicateur: .7, complexite: -1 },
+  normal: { libelle: 'Normale', multiplicateur: 1, complexite: 0 },
+  detaille: { libelle: 'Détaillée', multiplicateur: 1.6, complexite: 2 },
+};
+function reglagesCreation(body) {
+  const brut = body && typeof body === 'object' ? body : {};
+  const pct = Number(brut.taillePourcent ?? brut.echelleTaillePourcent);
+  const echBrute = Number.isFinite(pct) ? pct / 100 : Number(brut.echelleTaille);
+  const echelleTaille = Number.isFinite(echBrute)
+    ? Math.round(Math.max(.4, Math.min(2.5, echBrute)) * 100) / 100 : 1;
+  const finition = FINITIONS_CREATION[brut.finition] ? brut.finition : 'normal';
+  return { echelleTaille, finition };
+}
+function interpreterDescription(description, reglages) {
+  const { echelleTaille, finition } = reglagesCreation(reglages || {});
+  const analyse = analyserInviteCreation(description);
+  const brut = analyse.brut;
+  const m = sansAccents(analyse.texteObjet);
+  const formes = formesDansTexte(analyse.texteObjet);
+  let forme = null, nom = null, base = 20 * 60, taille = 'moyen';
+  if (formes.length) {
+    ({ forme, nom, base, taille } = formes[0]);
+  } else {
+    // Forme inconnue : on garde les mots de l'objet (jamais le lieu)
+    // comme nom, chantier moyen. « Un miroir pour ma maison » ne
+    // peut donc plus devenir une maison, même sans forme connue.
+    nom = analyse.texteObjet
+      .replace(/^(je veux|je voudrais|cree|crée|fais|fabrique|construis|un|une|des|le|la)\s+/i, '').trim() || 'une création';
     if (!/^(un|une|des|le|la|les)\s/i.test(nom)) nom = 'un ' + nom;
     forme = 'creation-libre';
   }
-  // Taille dite par le joueur.
+  // Ambiguïté : deux objets distincts reliés par « et » ou « ou »
+  // au même niveau, ou demande vague sans objet. On clarifie.
+  let clarification = null;
+  const autres = formes.slice(1).filter(f => f.nom !== nom);
+  const deuxieme = autres[0];
+  if (deuxieme) {
+    const entre = m.slice(formes[0].index + formes[0].texte.length, deuxieme.index);
+    if (/\b(et|ou)\b/.test(entre) && !/\bavec\b/.test(entre)) {
+      clarification = {
+        question: 'Je veux être sûre de bien comprendre : tu veux créer ' +
+          nom + ', ou ' + deuxieme.nom + ' ? Un chantier à la fois, ' +
+          'et tu pourras créer l’autre ensuite.',
+        options: [
+          { libelle: nom, description: nom + (analyse.lieu ? ' ' + analyse.lieu : '') },
+          { libelle: deuxieme.nom, description: deuxieme.nom + (analyse.lieu ? ' ' + analyse.lieu : '') },
+        ],
+      };
+    }
+  }
+  if (!clarification && (!formes.length &&
+      /\b(quelque chose|un truc|une chose|n'importe quoi|surprise)\b/.test(m) ||
+      /^(un|une|des)?\s*(objet|chose|truc)\b/.test(m.trim()))) {
+    clarification = {
+      question: 'Qu’aimerais-tu créer exactement ? Dis-moi l’objet ' +
+        '(par exemple « un miroir », « un banc », « des fleurs »), ' +
+        'et je te montrerai un aperçu avant de lancer le chantier.',
+      options: [
+        { libelle: 'un miroir', description: 'un miroir' + (analyse.lieu ? ' ' + analyse.lieu : '') },
+        { libelle: 'un banc', description: 'un banc' + (analyse.lieu ? ' ' + analyse.lieu : '') },
+        { libelle: 'des fleurs', description: 'des fleurs' + (analyse.lieu ? ' ' + analyse.lieu : '') },
+      ],
+    };
+  }
+  // Taille dite par le joueur, lue dans le segment de l'objet
+  // seulement : « un petit miroir pour une grande maison » reste petit.
   let multiplicateurTaille = 1;
   if (/minuscule|tout petit|toute petite/.test(m)) { taille = 'petit'; multiplicateurTaille = .15; }
   else if (/petit|petite/.test(m)) { taille = 'petit'; multiplicateurTaille = .35; }
   else if (/immense|enorme|geante?|gigantesque|tres grand|tres grande/.test(m)) { taille = 'tres-grand'; multiplicateurTaille = 4; }
   else if (/grand|grande|large|haut|haute/.test(m)) { taille = 'grand'; multiplicateurTaille = 1.5; }
-  // Complexité : détails, étages, pièces, adjectifs de finition.
-  // v20 : « un livre intitulé … » garde son titre dans son nom.
   if (nom === 'un livre') {
     const titre = titreLivreDepuis(brut, null);
     if (titre) nom = 'un livre « ' + titre + ' »';
   }
-  const details = (m.match(/etage|piece|chambre|fenetre|porte|toit|terrasse|balcon|cheminee|jardin|piscine|fontaine|dore|colore|peint|sculpte|vitre|escalier/g) || []).length;
-  const complexite = 1 + Math.min(5, details);
-  const multiplicateurComplexite = 1 + (complexite - 1) * .28;
+  const details = (m.match(/etage|piece|chambre|fenetre|porte|toit|terrasse|balcon|cheminee|dore|colore|peint|sculpte|vitre|escalier/g) || []).length;
+  const fin = FINITIONS_CREATION[finition];
+  const complexite = Math.max(1, Math.min(8, 1 + Math.min(5, details) + fin.complexite));
+  const multiplicateurComplexite = (1 + (complexite - 1) * .28) *
+    (fin.multiplicateur / (1 + Math.max(0, fin.complexite) * .28 || 1));
+  // v29 : plus l'objet est volumineux, plus ça prend du temps. Le
+  // curseur d'échelle joue au carré : un miroir à 50 % (environ
+  // 20 minutes à 100 %) prend environ 5 minutes ; à 200 %, environ
+  // 80 minutes. Réduire la taille réduit le délai et la mémoire.
+  const multiplicateurVolume = echelleTaille * echelleTaille;
+  const ordre = ['petit', 'moyen', 'grand', 'tres-grand'];
+  let idx = ordre.indexOf(taille);
+  if (echelleTaille <= .55) idx -= 1; else if (echelleTaille >= 2.1) idx += 2;
+  else if (echelleTaille >= 1.55) idx += 1;
+  const tailleFinale = ordre[Math.max(0, Math.min(3, idx))];
   const echelle = Number(process.env.PARC_CREATION_ECHELLE) || 1;
-  let dureeSecondes = Math.round(base * multiplicateurTaille * multiplicateurComplexite);
-  const plafondTaille = { petit: 30 * 60, moyen: 3 * 3600, grand: 12 * 3600, 'tres-grand': 24 * 3600 }[taille] || 24 * 3600;
+  let dureeSecondes = Math.round(base * multiplicateurTaille * multiplicateurComplexite * multiplicateurVolume);
+  const plafondTaille = { petit: 30 * 60, moyen: 3 * 3600, grand: 12 * 3600, 'tres-grand': 24 * 3600 }[tailleFinale] || 24 * 3600;
   dureeSecondes = Math.max(10, Math.min(plafondTaille, dureeSecondes));
-  return { description: brut, nom: cleanNom(nom), forme, taille, complexite,
+  return { description: brut, texteObjet: analyse.texteObjet, lieu: analyse.lieu,
+    objet: cleanNom(nom), nom: cleanNom(nom), forme, taille: tailleFinale,
+    tailleBase: taille, echelleTaille, finition, complexite,
+    clarification,
     dureeSecondes, dureeReelleSecondes: Math.max(1, Math.round(dureeSecondes * echelle)) };
+}
+// v28 : aperçu avant chantier. Rien ne se crée sans confirmation :
+// le serveur prépare un aperçu (objet compris, lieu, taille, délai,
+// vote annoncé, emplacement, fantôme 3D côté client), gardé en
+// mémoire dix minutes, lié au pseudo. Confirmer lance le chantier,
+// modifier ou annuler ne crée rien. L'aperçu n'est jamais journalisé.
+const apercusCreation = new Map(); // id -> aperçu en attente
+const APERCU_DUREE_MS = 10 * 60 * 1000;
+function dimensionsApercu(interpretation) {
+  const n = sansAccentsNom(interpretation.nom || '');
+  let d;
+  if (/miroir|tableau/.test(n)) d = { largeur: .8, hauteur: 1.4, profondeur: .12 };
+  else if (/maison|cabane|chalet|hutte/.test(n)) d = { largeur: 4.4, hauteur: 3.9, profondeur: 3.8 };
+  else if (/arbre/.test(n)) d = { largeur: 3.5, hauteur: 6.5, profondeur: 3.5 };
+  else if (/bateau|avion|helicoptere/.test(n)) d = { largeur: 5, hauteur: 3, profondeur: 3 };
+  else d = { petit: { largeur: 1, hauteur: 1.4, profondeur: 1 },
+    moyen: { largeur: 2.2, hauteur: 2.6, profondeur: 2.2 },
+    grand: { largeur: 4, hauteur: 4, profondeur: 4 },
+    'tres-grand': { largeur: 7, hauteur: 7, profondeur: 7 } }[interpretation.tailleBase || interpretation.taille] ||
+    { largeur: 2, hauteur: 2, profondeur: 2 };
+  const ech = Number.isFinite(interpretation.echelleTaille) ? interpretation.echelleTaille : 1;
+  const arrondi = v => Math.round(v * ech * 100) / 100;
+  return { largeur: arrondi(d.largeur), hauteur: arrondi(d.hauteur),
+    profondeur: arrondi(d.profondeur) };
+}
+function apercuPublic(a) {
+  if (!a) return null;
+  const { demande, ...reste } = a;
+  return reste;
+}
+function nettoyerApercus() {
+  const limite = Date.now() - APERCU_DUREE_MS;
+  for (const [id, a] of [...apercusCreation])
+    if (a.creeLe < limite) apercusCreation.delete(id);
 }
 function texteDuree(secondes) {
   if (secondes < 90) return 'quelques instants';
@@ -2556,6 +2848,118 @@ function messageChantier(ch) {
     texteDuree(reste) + ' pour le découvrir terminé. Plus c’est grand, plus ça prend du temps. ' +
     'Ensuite, la communauté votera pour ou contre pendant ' + texteDuree(VOTE_OBJET.secondes) + '.';
 }
+
+// v31 : modifier un objet existant qui nous appartient. Le délai
+// est proportionnel à l'ampleur du changement (surface gagnée ou
+// perdue + finition) et toujours inférieur à une création neuve de
+// la taille cible : agrandir sa maison de 100 % à 150 % coûte
+// environ la moitié d'une maison neuve à 150 %, et un petit
+// ajustement coûte beaucoup moins. Réduire prend aussi du temps,
+// mais moins que reconstruire.
+function calculerModification(objet, body) {
+  const echelleAvant = Number.isFinite(objet.echelleTaille)
+    ? Math.max(.4, Math.min(2.5, objet.echelleTaille)) : 1;
+  const finitionAvant = FINITIONS_CREATION[objet.finition] ? objet.finition : 'normal';
+  const demande = body && typeof body === 'object' ? body : {};
+  const aTaille = demande.taillePourcent !== undefined ||
+    demande.echelleTaillePourcent !== undefined || demande.echelleTaille !== undefined;
+  const reglages = reglagesCreation({
+    taillePourcent: aTaille ? (demande.taillePourcent ?? demande.echelleTaillePourcent) : echelleAvant * 100,
+    echelleTaille: aTaille ? demande.echelleTaille : echelleAvant,
+    finition: FINITIONS_CREATION[demande.finition] ? demande.finition : finitionAvant,
+  });
+  const echelleTaille = reglages.echelleTaille;
+  const finition = reglages.finition;
+  const neuve = interpreterDescription(objet.nom, { echelleTaille, finition });
+  const surfaceAvant = echelleAvant * echelleAvant;
+  const surfaceApres = echelleTaille * echelleTaille;
+  const partChangee = Math.abs(surfaceApres - surfaceAvant) /
+    Math.max(surfaceAvant, surfaceApres, .01);
+  const finitionChangee = finition !== finitionAvant;
+  let facteur = .16 + .62 * partChangee + (finitionChangee ? .16 : 0);
+  if (partChangee < .005 && finitionChangee) facteur = .3;
+  facteur = Math.max(.08, Math.min(.82, facteur));
+  let dureeSecondes = Math.round(neuve.dureeSecondes * facteur);
+  dureeSecondes = Math.max(Math.min(30 * 60, Math.max(10, Math.round(neuve.dureeSecondes * .08))),
+    Math.min(Math.floor(neuve.dureeSecondes * .85), dureeSecondes));
+  if (dureeSecondes >= neuve.dureeSecondes)
+    dureeSecondes = Math.max(1, Math.floor(neuve.dureeSecondes * .85));
+  const echelleEnv = Number(process.env.PARC_CREATION_ECHELLE) || 1;
+  const memoireAvantKo = memoireObjetKo(objet);
+  const memoireApresKo = memoireObjetKo({ ...objet, taille: neuve.taille,
+    complexite: neuve.complexite, echelleTaille });
+  return { echelleAvant, finitionAvant, echelleTaille, finition,
+    tailleAvant: objet.taille || 'moyen', taille: neuve.taille,
+    complexite: neuve.complexite, changement: Math.abs(echelleTaille - echelleAvant) >= .005 || finitionChangee,
+    partChangee: Math.round(partChangee * 1000) / 1000, facteur: Math.round(facteur * 1000) / 1000,
+    dureeSecondes, dureeReelleSecondes: Math.max(1, Math.round(dureeSecondes * echelleEnv)),
+    dureeCreationNeuveSecondes: neuve.dureeSecondes,
+    dureeCreationNeuveReelleSecondes: neuve.dureeReelleSecondes,
+    economiePourcent: Math.max(0, Math.round((1 - dureeSecondes / Math.max(1, neuve.dureeSecondes)) * 100)),
+    memoireAvantKo, memoireApresKo,
+    memoireSupplementaireKo: memoireApresKo - memoireAvantKo,
+    dimensionsAvant: dimensionsApercu({ nom: objet.nom, tailleBase: objet.taille, echelleTaille: echelleAvant }),
+    dimensions: dimensionsApercu({ nom: objet.nom, tailleBase: objet.taille, echelleTaille }) };
+}
+function preparerApercuModification(pseudo, body) {
+  const objetId = String((body && (body.objetId || body.id)) || '');
+  const objet = world.objects.get(objetId);
+  if (!objet) return { statut: 404, erreur: 'objet introuvable : il a peut-être disparu du parc' };
+  if (objet.id === 'entree' || objet.id === 'muse')
+    return { statut: 403, erreur: 'l’entrée du parc et Muse ne se modifient pas : ce sont les fondations du parc' };
+  if (objet.par !== pseudo)
+    return { statut: 403, erreur: '« ' + objet.nom + ' » appartient à ' + objet.par +
+      ' : on ne modifie jamais l’objet d’un autre sans son accord. Demande-lui de le modifier lui-même, ou crée le tien.' };
+  if ((objet.fonctionnalites || []).includes('paysage') || estChangementMonde(objet.description || objet.nom))
+    return { statut: 422, erreur: '« ' + objet.nom + ' » fait partie du paysage de tout le monde : le modifier demande un vote de la majorité avant, comme sa création. Propose le changement dans le menu Créer.' };
+  if ([...world.chantiers.values()].some(ch => ch.modification && ch.objetId === objet.id))
+    return { statut: 409, erreur: 'des travaux sont déjà en cours sur « ' + objet.nom + ' » : laisse l’échafaudage finir, puis tu pourras le modifier encore' };
+  const mesChantiers = [...world.chantiers.values()].filter(ch => ch.par === pseudo);
+  if (mesChantiers.length >= 5)
+    return { statut: 429, erreur: 'tu as déjà 5 chantiers en cours : laisse-les avancer, puis reviens modifier' };
+  const calc = calculerModification(objet, body);
+  if (body && body.echelleAvant !== undefined &&
+      Math.abs(Number(body.echelleAvant) - calc.echelleAvant) > .005)
+    return { statut: 410, erreur: 'cet aperçu ne correspond plus à l’objet, qui a changé entre-temps : rouvre « Modifier / agrandir » pour un nouvel aperçu' };
+  if (!calc.changement)
+    return { statut: 422, erreur: 'rien ne change encore : bouge le curseur de taille ou change la finition, puis regarde le nouvel aperçu. Ton objet reste comme il est.' };
+  const compteur = compteurObjets();
+  if (calc.memoireSupplementaireKo > compteur.memoireRestanteKo)
+    return { statut: 409, erreur: compteur.message + ' (mémoire supplémentaire demandée : ' +
+      calc.memoireSupplementaireKo + ' Ko, reste ' + compteur.memoireRestanteKo + ' Ko)',
+      compteurObjets: compteur };
+  const voteTexte = objet.horsVote
+    ? 'hors vote, comme avant : fondation historique conservée'
+    : objet.vote && objet.vote.phase === 'vote'
+    ? 'vote en cours conservé tel quel (pour/contre inchangés)'
+    : objet.vote && objet.vote.phase === 'vie'
+    ? 'vie prolongée conservée, prochain vote à la date prévue'
+    : 'vote et historique conservés';
+  const apercu = { id: crypto.randomUUID(), type: 'modification', par: pseudo,
+    creeLe: Date.now(), objetId: objet.id, description: objet.description || objet.nom,
+    objet: objet.nom, nom: objet.nom, forme: objet.forme || null, lieu: objet.lieu || null,
+    tailleAvant: calc.tailleAvant, taille: calc.taille, complexite: calc.complexite,
+    echelleAvant: calc.echelleAvant, taillePourcentAvant: Math.round(calc.echelleAvant * 100),
+    echelleTaille: calc.echelleTaille, taillePourcent: Math.round(calc.echelleTaille * 100),
+    finitionAvant: calc.finitionAvant, finition: calc.finition,
+    finitionLibelle: FINITIONS_CREATION[calc.finition].libelle,
+    fonctionnalites: objet.fonctionnalites || [], x: objet.x, z: objet.z,
+    altitude: objet.altitude || 0, zone: objet.zone || 'surface',
+    delaiSecondes: calc.dureeReelleSecondes, delaiTexte: texteDuree(calc.dureeReelleSecondes),
+    delaiCreationNeuveSecondes: calc.dureeCreationNeuveReelleSecondes,
+    delaiCreationNeuveTexte: texteDuree(calc.dureeCreationNeuveReelleSecondes),
+    economiePourcent: calc.economiePourcent, voteTexte,
+    dimensionsAvant: calc.dimensionsAvant, dimensions: calc.dimensions,
+    memoireKo: Math.max(0, calc.memoireSupplementaireKo),
+    memoireSupplementaireKo: calc.memoireSupplementaireKo,
+    memoireAvantKo: calc.memoireAvantKo, memoireApresKo: calc.memoireApresKo,
+    memoireRestanteKo: compteur.memoireRestanteKo,
+    demande: { objetId: objet.id, taillePourcent: Math.round(calc.echelleTaille * 100),
+      echelleTaille: calc.echelleTaille, finition: calc.finition,
+      echelleAvant: calc.echelleAvant, finitionAvant: calc.finitionAvant } };
+  return { objet, calc, apercu };
+}
+
 // Un chantier terminé devient une vraie création, journalisée comme
 // avant : le monde ne se remet jamais à zéro, même hors ligne.
 function materialiserChantiers() {
@@ -2563,11 +2967,33 @@ function materialiserChantiers() {
   let fait = 0;
   for (const ch of [...world.chantiers.values()]) {
     if (Date.parse(ch.pretLe) <= maintenant) {
+      if (ch.modification) {
+        const objet = world.objects.get(ch.objetId);
+        if (objet && objet.par === ch.par) {
+          record({ type: 'objet-modifie', player: ch.par, nom: objet.nom,
+            id: objet.id, objetId: objet.id, chantierId: ch.id,
+            tailleAvant: ch.tailleAvant || objet.taille, taille: ch.taille,
+            echelleAvant: ch.echelleAvant || 1, echelleTaille: ch.echelleTaille || 1,
+            finitionAvant: ch.finitionAvant || 'normal',
+            finition: ch.finition || 'normal', complexite: ch.complexite || objet.complexite || 1 });
+          publierChatMuse('🛠️ Les travaux de ' + ch.par + ' sont terminés : « ' + objet.nom +
+            ' » est passé de ' + Math.round((ch.echelleAvant || 1) * 100) + ' % à ' +
+            Math.round((ch.echelleTaille || 1) * 100) +
+            ' %. Même objet, même histoire, vote conservé. 🌳');
+        } else {
+          record({ type: 'modification-annulee', player: ch.par, id: ch.id,
+            objetId: ch.objetId, nom: ch.nom, raison: 'objet-disparu' });
+        }
+        fait++;
+        continue;
+      }
       record({ type: 'creation', player: ch.par, nom: ch.nom, id: crypto.randomUUID(),
         chantierId: ch.id, x: ch.x, z: ch.z, altitude: ch.altitude || 0,
         zone: ch.zone || 'surface', fonctionnalites: ch.fonctionnalites || [],
         forme: ch.forme || null,
         taille: ch.taille || 'moyen', complexite: ch.complexite || 1,
+        echelleTaille: ch.echelleTaille || 1, finition: ch.finition || 'normal',
+        lieu: ch.lieu || null,
         description: ch.description || ch.nom, voteVersion: 13 });
       publierChatMuse('✨ Le chantier de ' + ch.par + ' est terminé : « ' + ch.nom +
         ' » est là. Il a ' + texteDuree(VOTE_OBJET.secondes) +
@@ -2707,7 +3133,7 @@ function evaluerPropositionsMonde() {
     if (pour > contre) {
       record({ type: 'proposition-monde-resultat', player: 'Muse', id: pr.id,
         nom: pr.nom, pour, contre, decision: 'acceptee', motif: 'majorite-pour' });
-      const interpretation = interpreterDescription(pr.description);
+      const interpretation = interpreterDescription(pr.description, pr);
       const echelle = Number(process.env.PARC_CREATION_ECHELLE) || 1;
       const dureeReelle = Math.max(1, Math.round(interpretation.dureeSecondes * echelle));
       record({ type: 'creation-en-cours', player: pr.par, id: crypto.randomUUID(),
@@ -2874,15 +3300,21 @@ function debitOk(cle, maxParMinute) {
   return true;
 }
 const DEBITS = { // requêtes par minute et par pseudo, par famille (v27 : renforcés)
-  visite: 6, creation: 8, vote: 12, chat: 20, presence: 90,
+  visite: 6, creation: 8, apercu: 60, vote: 12, chat: 20, presence: 90,
   interaction: 240, justice: 8, recuperation: 5, defaut: 60,
 };
-function familleDebit(chemin) {
+function familleDebit(chemin, body) {
+  // v28 : demander, ajuster ou annuler un aperçu ne crée rien et ne
+  // doit pas épuiser le quota de création ; seule la confirmation
+  // compte comme création. Les aperçus restent bornés (60/min).
+  if (chemin === '/api/creation/apercu/annuler' || chemin === '/api/modification/apercu/annuler') return 'apercu';
+  if (chemin === '/api/modification' && !(body && body.apercuId)) return 'apercu';
+  if (chemin === '/api/creation' && !(body && body.apercuId)) return 'apercu';
   if (chemin === '/api/visite') return 'visite';
   if (chemin.startsWith('/api/pseudo/')) return 'recuperation';
   if (['/api/creation', '/api/action/creer', '/api/fonctionnalite/creer',
        '/api/trou', '/api/cloture', '/api/cloture/invites', '/api/cloture/retirer',
-       '/api/creation/annuler', '/api/livre/ecrire'].includes(chemin)) return 'creation';
+       '/api/creation/annuler', '/api/creation/apercu/annuler', '/api/modification', '/api/modification/apercu/annuler', '/api/livre/ecrire'].includes(chemin)) return 'creation';
   if (chemin.endsWith('/voter')) return 'vote';
   if (chemin === '/api/chat') return 'chat';
   if (chemin === '/api/presence') return 'presence';
@@ -2944,7 +3376,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 27 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 31 });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions(); evaluerPropositionsMonde(); evaluerFonctionnalites();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -3009,7 +3441,7 @@ const server = http.createServer((req, res) => {
     if (!pseudo) return send(res, 400, { erreur: 'pseudo requis' });
     if (estPseudoReserve(pseudo))
       return send(res, 403, { erreur: 'ce pseudo est réservé : choisis un autre nom pour entrer dans le parc' });
-    const famille = familleDebit(url.pathname);
+    const famille = familleDebit(url.pathname, body);
     if (!debitOk(famille + ':' + pseudo + '@' + adresse, DEBITS[famille]))
       return send(res, 429, { erreur: 'doucement 🌿 : trop d’actions d’un coup, laisse le parc respirer une minute' });
     // v25 : pseudo unique couplé à une machine. Vérifié sur CHAQUE
@@ -3093,7 +3525,7 @@ const server = http.createServer((req, res) => {
     // v9 : prison du parc = coin réflexion temporaire : on peut discuter
     // et se promener dans le coin, mais pas créer ni démolir pendant ce temps.
     const prison = prisonActive(pseudo);
-    if (prison && ['/api/creation', '/api/creation/annuler', '/api/construction', '/api/action/creer',
+    if (prison && ['/api/creation', '/api/creation/annuler', '/api/creation/apercu/annuler', '/api/modification', '/api/modification/apercu/annuler', '/api/construction', '/api/action/creer',
         '/api/demolition', '/api/destruction', '/api/cloture', '/api/trou', '/api/peche',
         '/api/livre/ecrire', '/api/fonctionnalite/creer', '/api/proposition-monde/voter'].includes(url.pathname))
       return send(res, 403, { erreur: '🌿 petit temps de réflexion au coin du parc jusqu’à ' +
@@ -3377,6 +3809,17 @@ const server = http.createServer((req, res) => {
       // le chantier démarre avec échafaudage, et la création apparaît
       // quand le temps selon sa grandeur et sa complexité est écoulé.
       materialiserChantiers(); evaluerPropositionsMonde(); evaluerFonctionnalites();
+      nettoyerApercus();
+      // v28 : rien ne se crée sans aperçu confirmé. Sans apercuId,
+      // on prépare seulement l'aperçu ; avec apercuId, on relance
+      // exactement la demande aperçue, revalidée, puis on crée.
+      let apercuConfirme = null;
+      if (body.apercuId) {
+        apercuConfirme = apercusCreation.get(String(body.apercuId));
+        if (!apercuConfirme || apercuConfirme.par !== pseudo)
+          return send(res, 410, { erreur: 'cet aperçu a expiré ou n’est pas le tien : redécris ta création, je te montrerai un nouvel aperçu avant tout chantier' });
+        body = { ...body, ...apercuConfirme.demande };
+      }
       const description = String(body.description || body.nom || '').trim();
       if (!description) return send(res, 400, { erreur: 'décris ce que tu veux créer, par exemple « une petite cabane avec une fenêtre »' });
       const refusInj = refusInjection(description);
@@ -3390,15 +3833,32 @@ const server = http.createServer((req, res) => {
       const rayonDemande = Math.hypot(x, z);
       if (rayonDemande > MONDE_V16.rayonMer) { x *= MONDE_V16.rayonMer / rayonDemande; z *= MONDE_V16.rayonMer / rayonDemande; }
       const altitudeDemandee = Number(body.altitude ?? body.y);
+      const analyseZone = analyserInviteCreation(description);
       const zone = ['surface','mer','sous-sol','ciel'].includes(body.zone)
-        ? body.zone : zonePour(description, x, z, Number.isFinite(altitudeDemandee) ? altitudeDemandee : 0);
-      const altitude = altitudePour(description, zone,
+        ? body.zone : zonePour(analyseZone.lieu || analyseZone.texteObjet, x, z,
+          Number.isFinite(altitudeDemandee) ? altitudeDemandee : 0);
+      const altitude = altitudePour(analyseZone.lieu || analyseZone.texteObjet, zone,
         Number.isFinite(altitudeDemandee) ? altitudeDemandee : undefined);
       // Un trou n'est pas un objet : ni échafaudage, ni vote. Demander
       // « un trou » creuse tout de suite, avec les mains par défaut.
       if (/^(un |le |creuser un |faire un )?trou\b/.test(sansAccentsNom(description))) {
         const refusTrou = refusInteraction(pseudo, x, z);
         if (refusTrou) return send(res, 403, { erreur: refusTrou });
+        if (!apercuConfirme) {
+          const apercuTrou = { id: crypto.randomUUID(), par: pseudo, creeLe: Date.now(),
+            description, objet: 'un trou', nom: 'un trou', forme: 'trou',
+            lieu: analyseZone.lieu, taille: 'petit', complexite: 1,
+            fonctionnalites: [], x, z, altitude, zone,
+            delaiTexte: 'tout de suite, à la confirmation',
+            voteTexte: 'aucun vote : un trou n’est pas un objet',
+            dimensions: { largeur: 1.7, hauteur: .2, profondeur: 1.7 },
+            demande: { description, x, z, altitude, zone } };
+          apercusCreation.set(apercuTrou.id, apercuTrou);
+          return send(res, 200, { apercu: apercuPublic(apercuTrou),
+            confirmationRequise: true,
+            message: '👁️ Aperçu : un trou, ici. Confirme pour creuser, modifie ou annule — rien n’est encore creusé.' });
+        }
+        apercusCreation.delete(apercuConfirme.id);
         const evTrou = record({ type: 'trou-creuse', player: pseudo,
           id: crypto.randomUUID(), x, z, altitude, zone, outil: 'mains' });
         return send(res, 201, { trou: [...world.trous.values()].at(-1),
@@ -3416,7 +3876,7 @@ const server = http.createServer((req, res) => {
       const refusObjet = refusPhysiqueObjet(description);
       if (refusObjet) return send(res, 422, { erreur: refusObjet, physique: true,
         refusPhysique: REFUS_PHYSIQUE_LISTE });
-      const interpretation = interpreterDescription(description);
+      const interpretation = interpreterDescription(description, body);
       // v13 : mémoire d'affichage comptabilisée ; pleine = on invite à
       // voter et à retirer ce qui ne sert à rien avant de créer plus.
       const compteur = compteurObjets();
@@ -3425,7 +3885,60 @@ const server = http.createServer((req, res) => {
         return send(res, 409, { erreur: compteur.message +
           ' (mémoire : ' + compteur.memoireUtiliseeKo + '/' + compteur.memoireLimiteKo + ' Ko)',
           compteurObjets: compteur });
-      const fonctionnalites = fonctionnalitesPour(interpretation.nom, description);
+      const fonctionnalites = fonctionnalitesPour(interpretation.nom, interpretation.texteObjet);
+      // Lieu « dans ma maison » : si une maison proche existe, on
+      // place l'objet dedans, pas devant le joueur au hasard.
+      let xFinal = x, zFinal = z, altitudeFinale = altitude;
+      if (interpretation.lieu && /maison|cabane|chalet|hutte/.test(sansAccentsNom(interpretation.lieu)) &&
+          !/maison|cabane|chalet|hutte/.test(sansAccentsNom(interpretation.nom))) {
+        const maisons = [...world.objects.values()]
+          .filter(o => /maison|cabane|chalet|hutte/.test(sansAccentsNom(o.nom)))
+          .sort((a, b) => ((b.par === pseudo) - (a.par === pseudo)) ||
+            (Math.hypot(x - a.x, z - a.z) - Math.hypot(x - b.x, z - b.z)));
+        const maison = maisons[0];
+        if (maison && Math.hypot(x - maison.x, z - maison.z) <= 18) {
+          xFinal = Math.round((maison.x + 1.2) * 10) / 10;
+          zFinal = Math.round((maison.z - .6) * 10) / 10;
+          altitudeFinale = maison.altitude || 0;
+        }
+      }
+      if (!apercuConfirme) {
+        if (interpretation.clarification)
+          return send(res, 200, { clarification: interpretation.clarification,
+            interpretation, confirmationRequise: true,
+            message: '🤔 ' + interpretation.clarification.question });
+        const paysage = estChangementMonde(description);
+        const apercu = { id: crypto.randomUUID(), par: pseudo, creeLe: Date.now(),
+          description, objet: interpretation.objet, nom: interpretation.nom,
+          forme: interpretation.forme, lieu: interpretation.lieu,
+          taille: interpretation.taille, complexite: interpretation.complexite,
+          echelleTaille: interpretation.echelleTaille,
+          taillePourcent: Math.round(interpretation.echelleTaille * 100),
+          finition: interpretation.finition,
+          finitionLibelle: FINITIONS_CREATION[interpretation.finition].libelle,
+          fonctionnalites, x: xFinal, z: zFinal, altitude: altitudeFinale, zone,
+          delaiSecondes: interpretation.dureeReelleSecondes,
+          delaiTexte: texteDuree(interpretation.dureeReelleSecondes),
+          voteTexte: paysage
+            ? 'vote de la majorité AVANT création, pendant ' + texteDuree(MONDE_V16.voteMondeSecondes)
+            : 'vote de la communauté pendant ' + texteDuree(VOTE_OBJET.secondes) + ' après la création',
+          changementMonde: paysage,
+          dimensions: dimensionsApercu(interpretation),
+          memoireKo: cout, memoireRestanteKo: compteur.memoireRestanteKo,
+          memoireSuffisante: compteur.memoireUtiliseeKo + cout <= compteur.memoireLimiteKo,
+          demande: { description, x, z, altitude, zone,
+            taillePourcent: Math.round(interpretation.echelleTaille * 100),
+            echelleTaille: interpretation.echelleTaille,
+            finition: interpretation.finition } };
+        apercusCreation.set(apercu.id, apercu);
+        return send(res, 200, { apercu: apercuPublic(apercu),
+          confirmationRequise: true, interpretation,
+          message: '👁️ Aperçu : ' + apercu.nom +
+            (apercu.lieu ? ' (' + apercu.lieu + ')' : '') +
+            ', taille ' + apercu.taillePourcent + ' % (' + apercu.taille + '), chantier ' + apercu.delaiTexte +
+            ', ' + apercu.voteTexte + '. Confirme, modifie ou annule — rien n’est encore créé.' });
+      }
+      apercusCreation.delete(apercuConfirme.id);
       // Changement du monde lui-même : vote de la majorité AVANT
       // création. Rien n'apparaît dans le paysage tant que la
       // communauté n'a pas dit oui (majorité des votes exprimés).
@@ -3434,7 +3947,9 @@ const server = http.createServer((req, res) => {
           id: crypto.randomUUID(), nom: interpretation.nom,
           description: interpretation.description, forme: interpretation.forme,
           taille: interpretation.taille, complexite: interpretation.complexite,
-          x, z, altitude, zone, fonctionnalites });
+          echelleTaille: interpretation.echelleTaille, finition: interpretation.finition,
+          lieu: interpretation.lieu,
+          x: xFinal, z: zFinal, altitude: altitudeFinale, zone, fonctionnalites });
         const proposition = world.propositionsMonde.get(evProp.id);
         publierChatMuse('🏔️ ' + pseudo + ' propose un changement du paysage : « ' +
           proposition.nom + ' ». Il ne se créera qu’après le vote de la majorité ' +
@@ -3451,8 +3966,10 @@ const server = http.createServer((req, res) => {
         id: crypto.randomUUID(), nom: interpretation.nom,
         description: interpretation.description, forme: interpretation.forme,
         taille: interpretation.taille, complexite: interpretation.complexite,
-        dureeSecondes: interpretation.dureeSecondes, pretLe, x, z,
-        altitude, zone, fonctionnalites });
+        echelleTaille: interpretation.echelleTaille, finition: interpretation.finition,
+        lieu: interpretation.lieu,
+        dureeSecondes: interpretation.dureeSecondes, pretLe, x: xFinal, z: zFinal,
+        altitude: altitudeFinale, zone, fonctionnalites });
       const chantier = world.chantiers.get(ev.id);
       // Petit objet quasi immédiat : si le délai est déjà écoulé à
       // l'échelle de test, il se matérialise tout de suite.
@@ -3461,6 +3978,76 @@ const server = http.createServer((req, res) => {
           (fonctionnalites.length ? ' Fonctionnalités : ' + fonctionnalites.join(', ') + '.' : '') +
           (zone !== 'surface' ? ' Zone : ' + zone + '.' : ''),
         interpretation, monde: snapshot() });
+    }
+    if (url.pathname === '/api/creation/apercu/annuler') {
+      nettoyerApercus();
+      const apercu = apercusCreation.get(String(body.apercuId || body.id || ''));
+      if (apercu && apercu.par !== pseudo)
+        return send(res, 403, { erreur: 'cet aperçu n’est pas le tien' });
+      if (apercu) apercusCreation.delete(apercu.id);
+      return send(res, 200, { message: '👁️ Aperçu annulé : rien n’a été créé.' });
+    }
+    if (url.pathname === '/api/modification') {
+      // v31 : modifier un existant qui nous appartient. Sans
+      // apercuId, aperçu seulement ; avec apercuId, revalidation
+      // complète puis travaux sous échafaudage. Propriétaire
+      // uniquement : jamais l'objet d'un autre sans son accord.
+      materialiserChantiers(); nettoyerApercus();
+      let apercuConfirme = null;
+      if (body.apercuId) {
+        apercuConfirme = apercusCreation.get(String(body.apercuId));
+        if (!apercuConfirme || apercuConfirme.par !== pseudo || apercuConfirme.type !== 'modification')
+          return send(res, 410, { erreur: 'cet aperçu de modification a expiré ou n’est pas le tien : rouvre « Modifier / agrandir » pour un nouvel aperçu' });
+        body = { ...body, ...apercuConfirme.demande };
+      }
+      const prep = preparerApercuModification(pseudo, body);
+      if (prep.erreur) return send(res, prep.statut || 422,
+        { erreur: prep.erreur, ...(prep.compteurObjets ? { compteurObjets: prep.compteurObjets } : {}) });
+      if (!apercuConfirme) {
+        apercusCreation.set(prep.apercu.id, prep.apercu);
+        return send(res, 200, { apercu: apercuPublic(prep.apercu),
+          confirmationRequise: true,
+          message: '👁️ Aperçu de modification : « ' + prep.apercu.nom + ' » de ' +
+            prep.apercu.taillePourcentAvant + ' % à ' + prep.apercu.taillePourcent +
+            ' %, travaux ' + prep.apercu.delaiTexte + ' (une création neuve prendrait ' +
+            prep.apercu.delaiCreationNeuveTexte + '). Confirme, ajuste au curseur ou annule — rien n’a encore changé.' });
+      }
+      apercusCreation.delete(apercuConfirme.id);
+      const pretLe = new Date(Date.now() + prep.calc.dureeReelleSecondes * 1000).toISOString();
+      const ev = record({ type: 'modification-en-cours', player: pseudo,
+        id: crypto.randomUUID(), objetId: prep.objet.id, nom: prep.objet.nom,
+        description: prep.objet.description || prep.objet.nom,
+        forme: prep.objet.forme || null, tailleAvant: prep.calc.tailleAvant,
+        taille: prep.calc.taille, complexite: prep.calc.complexite,
+        echelleAvant: prep.calc.echelleAvant, echelleTaille: prep.calc.echelleTaille,
+        finitionAvant: prep.calc.finitionAvant, finition: prep.calc.finition,
+        lieu: prep.objet.lieu || null, dureeSecondes: prep.calc.dureeSecondes,
+        pretLe, x: prep.objet.x, z: prep.objet.z,
+        altitude: prep.objet.altitude || 0, zone: prep.objet.zone || 'surface',
+        fonctionnalites: prep.objet.fonctionnalites || [],
+        memoireReserveeKo: Math.max(0, prep.calc.memoireSupplementaireKo) });
+      publierChatMuse('🛠️ ' + pseudo + ' modifie « ' + prep.objet.nom + ' » : ' +
+        prep.apercu.taillePourcentAvant + ' % → ' + prep.apercu.taillePourcent +
+        ' %, échafaudage posé pour ' + prep.apercu.delaiTexte +
+        '. Même objet, historique et vote conservés. 🌳');
+      materialiserChantiers();
+      const chantier = world.chantiers.get(ev.id) || null;
+      return send(res, 202, { chantier, modificationTerminee: !chantier,
+        message: chantier
+          ? '🛠️ Travaux lancés sur « ' + prep.objet.nom + ' » : échafaudage posé, prêt dans ' +
+            prep.apercu.delaiTexte + ' — plus court qu’une création neuve (' +
+            prep.apercu.delaiCreationNeuveTexte + '), proportionnel au changement. Ton objet garde son historique et son vote.'
+          : '🛠️ Travaux terminés : « ' + prep.objet.nom + ' » est maintenant à ' +
+            prep.apercu.taillePourcent + ' %. Même objet, historique et vote conservés.',
+        monde: snapshot() });
+    }
+    if (url.pathname === '/api/modification/apercu/annuler') {
+      nettoyerApercus();
+      const apercu = apercusCreation.get(String(body.apercuId || body.id || ''));
+      if (apercu && apercu.par !== pseudo)
+        return send(res, 403, { erreur: 'cet aperçu n’est pas le tien' });
+      if (apercu && apercu.type === 'modification') apercusCreation.delete(apercu.id);
+      return send(res, 200, { message: '👁️ Aperçu de modification annulé : ton objet reste comme il est.' });
     }
     if (url.pathname === '/api/trou') {
       // v16 : creuser est une destruction pratique, pas un objet.
@@ -3709,7 +4296,7 @@ const server = http.createServer((req, res) => {
       if (!ch) return send(res, 404, { erreur: 'chantier introuvable (déjà terminé ?)' });
       if (ch.par !== pseudo)
         return send(res, 403, { erreur: 'seul ' + ch.par + ' peut annuler son chantier' });
-      record({ type: 'creation-annulee', player: pseudo, id: ch.id, nom: ch.nom });
+      record({ type: ch.modification ? 'modification-annulee' : 'creation-annulee', player: pseudo, id: ch.id, ...(ch.modification ? { objetId: ch.objetId } : {}), nom: ch.nom });
       return send(res, 200, { annule: ch.nom, monde: snapshot() });
     }
     if (url.pathname === '/api/construction' || url.pathname === '/api/construction/annuler') {
@@ -3889,7 +4476,7 @@ const server = http.createServer((req, res) => {
         dernierBattementTemps.set(pseudo, maintenantTemps);
         if (dernierTemps && maintenantTemps - dernierTemps < 30000) {
           const accumule = (tempsAccumule.get(pseudo) || 0) + (maintenantTemps - dernierTemps) / 1000;
-          if (accumule >= 300) {
+          if (accumule >= CHRONOSCOIN.flushSecondes) {
             tempsAccumule.set(pseudo, 0);
             record({ type: 'presence-temps', player: pseudo, secondes: Math.round(accumule) });
           } else tempsAccumule.set(pseudo, accumule);

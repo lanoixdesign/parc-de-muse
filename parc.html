@@ -73,6 +73,19 @@
   #listeChantiers{margin-top:10px;line-height:1.45}
   #listeChantiers .chantier{background:#fdf3e3;border-radius:12px;padding:9px 11px;margin:7px 0}
   #listeChantiers button{padding:6px 10px;font-size:.82rem;background:#6b7a6e;box-shadow:0 2px 0 #4c584e}
+  /* v28 : aperçu avant chantier, dans le menu et en barre flottante */
+  #apercuCreation{display:none;margin:10px 0;padding:12px;border:2px solid #f2a541;border-radius:14px;background:#fffaf0;line-height:1.45}
+  #apercuCreation h3{margin:.1em 0 .35em}
+  #apercuCreation .apercuVisuel{font-size:2rem;line-height:1.15;text-align:center;padding:8px;border-radius:12px;background:linear-gradient(180deg,#dff3ff,#eaf7e9)}
+  #apercuCreation .rangeeBoutons button{flex:1}
+  #apercuConfirmer{background:#2e7d4f;box-shadow:0 3px 0 #1e5a38}
+  #apercuModifier{background:#35a7e8;box-shadow:0 3px 0 #247aa8}
+  #apercuAnnuler{background:#6b7a6e;box-shadow:0 3px 0 #4c584e}
+  #apercuFlottant{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));padding:11px 14px;display:none;pointer-events:auto;z-index:38;text-align:center;line-height:1.4}
+  #apercuFlottant .rangeeBoutons{justify-content:center;margin:8px 0 0}
+  #apercuCreation .reglageApercu{display:block;margin:8px 0;font-weight:600}
+  #apercuCreation .reglageApercu input[type=range]{width:100%;accent-color:#f27d26}
+  #apercuCreation .reglageApercu select{width:100%;padding:8px;border-radius:10px}
   .reglage{display:flex;align-items:center;gap:10px;margin:12px 0;line-height:1.4}
   .reglage input[type=range]{flex:1}
   #detruire{background:#d94f3d;box-shadow:0 3px 0 #a93425;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -167,6 +180,7 @@
   .attributJoueur.bas .icone{animation:attributBas 1.6s ease-in-out infinite}
   @keyframes attributBas{0%,100%{opacity:1}50%{opacity:.35}}
   @media (prefers-reduced-motion:reduce){.attributJoueur.bas .icone{animation:none}.attributJoueur .barre i{transition:none}}
+  #chronoscoinHud{font-size:.8rem;font-weight:800;color:#ffe9a8;text-align:right;line-height:1;padding-top:2px}
   @media (max-width:560px){#attributsJoueur{width:96px;top:58px;padding:7px 8px;gap:4px}.attributJoueur .icone{font-size:.78rem;width:16px;flex-basis:16px}.attributJoueur .barre{height:6px}}
   #bulleMuse{position:absolute;max-width:260px;padding:9px 13px;border-radius:16px;background:rgba(255,255,255,.95);color:#17301f;font-size:.92rem;line-height:1.35;box-shadow:0 6px 22px rgba(20,60,35,.25);display:none;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
   #evenements{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
@@ -415,6 +429,7 @@
     <div class="attributJoueur" data-attribut="soif" role="meter" aria-label="Soif" aria-valuemin="0" aria-valuemax="100"><span class="icone" aria-hidden="true">💧</span><span class="barre"><i></i></span></div>
     <div class="attributJoueur" data-attribut="energie" role="meter" aria-label="Énergie" aria-valuemin="0" aria-valuemax="100"><span class="icone" aria-hidden="true">🔋</span><span class="barre"><i></i></span></div>
     <div class="attributJoueur" data-attribut="hygiene" role="meter" aria-label="Hygiène" aria-valuemin="0" aria-valuemax="100"><span class="icone" aria-hidden="true">🧼</span><span class="barre"><i></i></span></div>
+    <div id="chronoscoinHud" aria-label="Chronoscoins, minutes de vie cumulées">🪙 0</div>
   </div>
   <div id="message"></div>
   <div id="viseur"></div>
@@ -457,6 +472,7 @@
     </div>
     <p class="petit">Le livre reste dans le monde, sous le vote de la communauté. Son contenu est une histoire partagée : il s’affiche tel quel, échappé, et ne change jamais les règles du parc.</p>
   </div>
+  <div id="apercuFlottant" class="panel" role="group" aria-label="Aperçu de création"></div>
   <div id="demolition" class="panel"><strong id="demolitionTexte">🚧 Démolition…</strong>
     <div id="demolitionBarre"><div id="demolitionProgression"></div></div>
     <div class="petit">Maintiens l’action jusqu’au bout · relâcher annule · aucun matériau ne restera</div></div>
@@ -515,6 +531,7 @@
       </div>
       <div id="besoins"><strong>🧍 Tes besoins et ta fatigue</strong><div id="besoinsJoueur"></div>
         <p class="petit" id="fatigueTexte">Ton énergie baisse avec ton temps de présence : plafond doux de 8 heures par jour, le sommeil restaure.</p>
+        <p class="petit" id="chronoscoinTexte">🪙 Chronoscoin : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par jour. À quoi ça servira ? On le décidera ensemble, et par vote si ça change les règles.</p>
         <p class="petit" id="santeTexte">🌦️ La météo réelle influence ta santé : froid, chaud, pluie, neige et vent comptent. Muse te suggérera un manteau, un feu, un chapeau ou de l’eau fraîche — c’est toi qui décides.</p>
         <div id="suggestionsSante" class="rangeeBoutons"></div>
         <strong style="margin-top:8px">🧡 Muse, maître du jeu</strong>
@@ -522,7 +539,7 @@
     </section>
     <section class="ongletMenu" data-onglet="creer">
       <h3>✨ Créer en décrivant</h3>
-      <p class="petit">Écris ce que tu imagines, comme à une invite de commande. L’échafaudage se pose devant toi : petit objet quasi immédiat, maison quelques heures, très grand environ un jour. Reviens voir ton chantier avancer.</p>
+      <p class="petit">Écris ce que tu imagines, comme à une invite de commande. Je distingue l’objet, le lieu, la taille et la fonctionnalité — « un miroir pour mettre dans ma maison » crée un miroir, pas une maison — puis je te montre un <strong>aperçu fantôme</strong> à l’endroit prévu, avec taille, délai et vote annoncés. Rien ne se crée sans ta confirmation.</p>
       <input id="nom" maxlength="140" placeholder="Par exemple : une petite cabane avec une fenêtre et un jardin">
       <div class="exemplesCreation">
         <button data-description="des fleurs">🌸 Des fleurs</button>
@@ -543,8 +560,13 @@
           <button data-description="un chevalet de peinture">🎨 Un chevalet</button>
           <button data-description="une guitare">🎸 Une guitare</button>
           <button data-description="un télescope">🔭 Un télescope</button>
+          <button data-description="un miroir pour mettre dans ma maison">🪞 Un miroir pour ma maison</button>
       </div>
-      <div class="rangeeBoutons"><button id="creer">🏗️ Lancer le chantier</button></div>
+      <div class="rangeeBoutons"><button id="creer">👁️ Voir l’aperçu</button></div>
+      <div id="apercuCreation" role="group" aria-label="Aperçu avant chantier"></div>
+      <h3>🛠️ Mes objets à modifier</h3>
+      <p class="petit">Agrandis, réduis ou rénove un objet qui t’appartient déjà — par exemple ta maison. Aperçu fantôme et curseur de taille d’abord, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux. Ton objet garde son historique et son vote. On ne modifie jamais l’objet d’un autre sans son accord.</p>
+      <div id="mesObjetsModifier"></div>
       <div id="compteurCreation"></div>
       <div id="listeChantiers"></div>
       <h3>🏡 Ton chez-soi</h3>
@@ -591,6 +613,7 @@
       <p class="petit">Générer un nouveau code annule l’ancien. Si tu perds le code et changes d’appareil, l’administrateur du parc peut libérer ton pseudo.</p>
       <div class="rangeeBoutons"><button id="retourEntreeBtn">🌳 Revenir à l’entrée du parc</button></div>
       <p class="petit">Fatigue douce : plus tu restes, plus tu es fatigué, comme dans les Sims. Plafond doux de 8 heures par jour, aucun blocage brutal, le sommeil restaure.</p>
+      <p class="petit">🪙 Chronoscoin : plus tu passes de temps connecté en présence réelle, plus tu cumules de minutes de vie — 1 minute = 1 chronoscoin, plafond de 8 heures créditées par jour, aucun cumul hors ligne. Compteur dans le menu Actions et en 🪙 discret en haut à droite. Son usage futur (échanges, remerciements, projets communs) se décidera avec la communauté, et par vote si ça change les règles.</p>
     </section>
     <section class="ongletMenu" data-onglet="aide">
       <div id="aide" class="panel"><strong>Vivre dans le parc</strong>
@@ -607,7 +630,8 @@
       <div class="accordeonItem">
         <h3><button type="button" class="accordeonTitre" id="aide-titre-creer-vote" aria-expanded="false" aria-controls="aide-creer-vote"><span>✨ Créer, casser et voter</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
         <div class="accordeonContenu" id="aide-creer-vote" role="region" aria-labelledby="aide-titre-creer-vote" hidden>
-          <p>✨ Créer : décris, l’échafaudage se pose, reviens plus tard selon la grandeur.</p>
+          <p>✨ Créer : décris l’objet et le lieu (« un miroir pour mettre dans ma maison »), regarde l’aperçu fantôme, puis confirme, modifie ou annule. Rien ne se crée sans confirmation ; ensuite l’échafaudage se pose, reviens plus tard selon la grandeur.</p>
+          <p>🛠️ Modifier un existant qui t’appartient : E près de ton objet, ou ✨ Créer → « Mes objets à modifier ». Curseur de taille, aperçu fantôme, délai proportionnel au changement et plus court qu’une création neuve, échafaudage pendant les travaux, historique et vote conservés. Jamais l’objet d’un autre sans son accord.</p>
           <p>Vise une création et maintiens <strong>Casser</strong> : démolition lente et visible, aucun matériau ne reste. 🔒 Créateur actif = création protégée · 🏡 clôture = chez toi.</p>
           <p>🗳️ Vote des objets et des actions créées : 24 h pour voter pour ou contre (menu 🌳 Vie du parc, ou E près de l’objet), majorité des votes exprimés, non-votes nuls, prolongation puis nouveau vote. Compteur et mémoire du parc (objets + actions) dans le même menu.</p>
           <p>🌱 On vote à partir de <strong>24 heures d’ancienneté</strong> : avant, tu peux vivre, créer et discuter, mais pas encore voter. Les joueurs déjà présents avant cette règle gardent leur droit de vote.</p>
@@ -2292,7 +2316,38 @@ function formeObjet(nom, objet) {
   if (objet && objet.piece) return formePiece(objet.piece);
   const n = nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const g = new THREE.Group();
-  if (/feu de camp|brasero/.test(n)) {
+  if (/miroir/.test(n)) {
+    // Miroir à échelle humaine : cadre bois, glace claire légèrement
+    // bleutée, pied discret. Le fantôme d'aperçu le rend translucide.
+    boite(g, .86, 1.46, .07, 0x8a5a2b, 0, .95, 0);
+    const glace = boite(g, .72, 1.32, .035, 0xd8f4ff, 0, .95, .045);
+    glace.material = new THREE.MeshStandardMaterial({ color: 0xd8f4ff,
+      transparent: true, opacity: .72, roughness: .08, metalness: .35 });
+    boite(g, .18, .5, .3, 0x6b4423, 0, .18, -.08);
+    sphere(g, .07, 0xf2c14e, 0, 1.74, .02);
+  } else if (/tableau/.test(n)) {
+    boite(g, 1.05, .82, .07, 0x8a5a2b, 0, 1.05, 0);
+    boite(g, .92, .68, .035, 0xbfeaff, 0, 1.05, .045);
+    sphere(g, .14, 0xffd23f, -.28, 1.24, .07);
+    boite(g, .88, .24, .03, 0x7ac74f, 0, .84, .07);
+    boite(g, .16, .62, .24, 0x6b4423, 0, .3, -.05);
+  } else if (/canape/.test(n)) {
+    boite(g, 1.9, .42, .82, 0x35a7e8, 0, .42, 0);
+    boite(g, 1.9, .72, .18, 0x247aa8, 0, .82, -.34);
+    boite(g, .24, .55, .82, 0x247aa8, -.92, .68, 0);
+    boite(g, .24, .55, .82, 0x247aa8, .92, .68, 0);
+    boite(g, .72, .14, .62, 0xffd98a, -.42, .68, .04);
+    boite(g, .72, .14, .62, 0xff8fb3, .42, .68, .04);
+  } else if (/armoire|commode|etagere/.test(n)) {
+    boite(g, 1.15, 1.85, .48, 0x9a6535, 0, .95, 0);
+    boite(g, .5, 1.62, .05, 0xb57e45, -.28, .95, .26);
+    boite(g, .5, 1.62, .05, 0xb57e45, .28, .95, .26);
+    sphere(g, .045, 0xf2c14e, -.06, .95, .3); sphere(g, .045, 0xf2c14e, .06, .95, .3);
+  } else if (/tapis/.test(n)) {
+    boite(g, 1.8, .05, 1.3, 0xc94f6d, 0, .03, 0);
+    boite(g, 1.5, .06, 1, 0xf2c14e, 0, .035, 0);
+    boite(g, 1.1, .07, .62, 0x35a7e8, 0, .04, 0);
+  } else if (/feu de camp|brasero/.test(n)) {
     cylindre(g, .85, .95, .22, 0x6b4423, 0, .11, 0, 20);
     for (let i = 0; i < 7; i++) sphere(g, .22, 0x8b959a, Math.cos(i * 2.4) * .82, .18, Math.sin(i * 2.4) * .82);
     const flamme = cone(g, .48, 1.25, 0xf27d26, 0, .85, 0, 12);
@@ -2909,6 +2964,7 @@ function synchroniser(data) {
     if (o.id === 'entree' || o.id === 'muse') continue; // décor permanent déjà en place
     if (!objets3D.has(o.id)) {
       const g = formeObjet(o.nom, o);
+      g.scale.setScalar(Number.isFinite(o.echelleTaille) ? o.echelleTaille : 1);
       g.position.set(o.x || 0, Number.isFinite(o.altitude) ? o.altitude : (o.y || 0), o.z || 0);
       g.rotation.y = (o.rotation || 0) * Math.PI / 2;
       // Pas d'étiquette sur chaque bloc : les murs resteraient lisibles.
@@ -2930,6 +2986,10 @@ function synchroniser(data) {
         g.position.y = Number.isFinite(o.altitude) ? o.altitude : (o.y || 0);
       if (Number.isFinite(o.yaw)) g.rotation.y = o.yaw;
       else if (joueur.vehicule !== o.id) g.rotation.y = (o.rotation || 0) * Math.PI / 2;
+      // v31 : une modification terminée change l'échelle du groupe
+      // existant, sans recréer l'objet ni perdre son étiquette.
+      if (!animations.some(a => a.groupe === g))
+        g.scale.setScalar(Number.isFinite(o.echelleTaille) ? o.echelleTaille : 1);
       g.userData.baseY = Number.isFinite(o.altitude) ? o.altitude : (o.y || 0);
       g.userData.objet = o; majBarreVote(g, o); }
   }
@@ -2943,10 +3003,12 @@ function synchroniser(data) {
   if (data.ouvertures) majOuvertures(data.ouvertures);
   majClotures(data.clotures || []);
   majFatigueDepuisMonde();
+  majChronoscoinDepuisMonde();
   majCompteurCreation();
   majActionsCreees();
   afficherJoueurs();
   majListeChantiers();
+  majMesObjetsModifier();
 }
 function afficherJoueurs() {
   $('joueurs').innerHTML = '<h2>🌳 Joueurs du parc</h2>' + (monde.joueurs.length
@@ -2954,7 +3016,8 @@ function afficherJoueurs() {
         '<p><strong>' + echapperHtml(p.pseudo) + '</strong> — ' + (Number(p.creations) || 0) + ' création(s), ' +
         (p.zones || []).length + ' clairière(s) explorée(s), ' +
         (Number(p.visites) || 0) + ' visite(s)' +
-        (p.fatigue ? ' · 🔋 énergie ' + p.fatigue.energie + ' (' + p.fatigue.minutesAujourdhui + ' min aujourd’hui)' : '') + '<br>' +
+        (p.fatigue ? ' · 🔋 énergie ' + p.fatigue.energie + ' (' + p.fatigue.minutesAujourdhui + ' min aujourd’hui)' : '') +
+        (p.chronoscoin ? ' · 🪙 ' + p.chronoscoin.chronoscoin + ' chronoscoin(s)' : '') + '<br>' +
         (p.attributs || []).map(a => '<span class="attribut">' + echapperHtml(a) + '</span>').join('') + '</p>').join('')
     : '<p>Personne pour le moment.</p>');
 }
@@ -3136,6 +3199,316 @@ $('retourEntreeBtn').addEventListener('click', () => {
   message('🌳 Te voilà à l’entrée du parc.');
 });
 
+// v28 : aperçu avant chantier. Décrire ne crée plus rien : le
+// serveur comprend l'objet, le lieu, la taille et la fonctionnalité,
+// renvoie un aperçu, et un fantôme translucide se pose à l'endroit
+// prévu. Confirmer lance le chantier, modifier ou annuler ne crée
+// rien. Si la demande est ambiguë, une clarification simple avec
+// des choix remplace la devinette.
+let apercuCreationEnCours = null;
+let fantomeApercu = null;
+function iconeApercu(apercu) {
+  const n = (apercu.nom || '').toLowerCase();
+  if (/miroir/.test(n)) return '🪞';
+  if (/maison|cabane/.test(n)) return '🏠';
+  if (/fleur|jardin/.test(n)) return '🌸';
+  if (/banc/.test(n)) return '🪑';
+  if (/livre/.test(n)) return '📖';
+  if (/bateau/.test(n)) return '⛵';
+  if (/avion/.test(n)) return '✈️';
+  if (/montagne/.test(n)) return '🏔️';
+  if (/trou/.test(n)) return '⛏️';
+  return '✨';
+}
+function retirerFantomeApercu() {
+  if (fantomeApercu) { scene.remove(fantomeApercu); fantomeApercu = null; }
+}
+function poserFantomeApercu(apercu) {
+  retirerFantomeApercu();
+  const g = formeObjet(apercu.nom, { nom: apercu.nom, taille: apercu.taille });
+  g.traverse(o => {
+    if (o.isMesh && o.material) {
+      o.material = o.material.clone();
+      o.material.transparent = true;
+      o.material.opacity = Math.min(o.material.opacity ?? 1, .45);
+      o.material.depthWrite = false;
+      o.castShadow = false;
+    }
+    if (o.isLight) o.intensity = 0;
+  });
+  const dBrut = apercu.dimensions || { largeur: 2, hauteur: 2, profondeur: 2 };
+  // Les dimensions de l'aperçu sont déjà à l'échelle choisie ; le
+  // groupe fantôme sera mis à cette échelle, donc anneau et
+  // étiquette se calculent en taille de base pour ne pas doubler.
+  const echFantome = Number.isFinite(apercu.echelleTaille) ? apercu.echelleTaille : 1;
+  const d = { largeur: dBrut.largeur / echFantome, hauteur: dBrut.hauteur / echFantome,
+    profondeur: dBrut.profondeur / echFantome };
+  const anneau = new THREE.Mesh(
+    new THREE.RingGeometry(Math.max(d.largeur, d.profondeur) * .62,
+      Math.max(d.largeur, d.profondeur) * .72, 40),
+    new THREE.MeshBasicMaterial({ color: 0xf27d26, transparent: true,
+      opacity: .85, side: THREE.DoubleSide, depthWrite: false }));
+  anneau.rotation.x = -Math.PI / 2; anneau.position.y = .06;
+  g.add(anneau);
+  g.add(etiquette('👁️ Aperçu : ' + apercu.nom, d.hauteur + .7, .95,
+    { emprise: { hx: d.largeur / 2, hz: d.profondeur / 2 } }));
+  g.position.set(apercu.x, apercu.altitude || 0, apercu.z);
+  // v29 : le fantôme grandit ou rétrécit avec le curseur de taille.
+  g.scale.setScalar(Number.isFinite(apercu.echelleTaille) ? apercu.echelleTaille : 1);
+  scene.add(g);
+  fantomeApercu = g;
+}
+function fermerApercuCreation() {
+  apercuCreationEnCours = null;
+  retirerFantomeApercu();
+  $('apercuCreation').style.display = 'none';
+  $('apercuCreation').innerHTML = '';
+  $('apercuFlottant').style.display = 'none';
+  $('apercuFlottant').innerHTML = '';
+}
+function htmlApercu(apercu) {
+  const d = apercu.dimensions || {};
+  if (apercu.type === 'modification') {
+    const da = apercu.dimensionsAvant || {};
+    const dim = x => x.largeur ? String(x.largeur).replace('.', ',') + ' × ' +
+      String(x.hauteur).replace('.', ',') + ' m' : '';
+    return '<div class="apercuVisuel" aria-hidden="true">' + iconeApercu(apercu) + '</div>' +
+      '<h3>🛠️ Modifier « ' + echapperHtml(apercu.nom) + ' »</h3>' +
+      '<p>Ton objet, à la même place : <strong>' + (apercu.taillePourcentAvant || 100) +
+      ' % → ' + (apercu.taillePourcent || 100) + ' %</strong>' +
+      (da.largeur && d.largeur ? '<br>Dimensions : environ ' + dim(da) + ' → <strong>' + dim(d) + '</strong>' : '') +
+      '<br>Délai des travaux : <strong>' + echapperHtml(apercu.delaiTexte || '') + '</strong>' +
+      (apercu.delaiCreationNeuveTexte ? ' — une création neuve prendrait ' +
+        echapperHtml(apercu.delaiCreationNeuveTexte) +
+        (apercu.economiePourcent ? ' (environ ' + apercu.economiePourcent + ' % de moins)' : '') : '') +
+      '<br>Finition : <strong>' + echapperHtml(apercu.finitionLibelle || 'Normale') + '</strong>' +
+      (Number.isFinite(apercu.memoireSupplementaireKo)
+        ? '<br>Mémoire supplémentaire : <strong>' + apercu.memoireSupplementaireKo + ' Ko</strong>' +
+          (Number.isFinite(apercu.memoireRestanteKo) ? ' (reste ' + apercu.memoireRestanteKo + ' Ko)' : '') : '') +
+      '<br>Vote et historique : <strong>' + echapperHtml(apercu.voteTexte || 'conservés') + '</strong>' +
+      '</p><p class="petit">Rien n’a encore changé. Le fantôme orange montre la nouvelle ' +
+      'taille sur ton objet. Confirme pour poser l’échafaudage, ajuste au curseur, ou annule.</p>';
+  }
+  return '<div class="apercuVisuel" aria-hidden="true">' + iconeApercu(apercu) + '</div>' +
+    '<h3>👁️ Aperçu : « ' + echapperHtml(apercu.nom) + ' »</h3>' +
+    '<p>Objet compris : <strong>' + echapperHtml(apercu.objet || apercu.nom) + '</strong>' +
+    (apercu.lieu ? '<br>Lieu : <strong>' + echapperHtml(apercu.lieu) + '</strong>' : '') +
+    '<br>Taille : <strong>' + echapperHtml(apercu.taille) + '</strong>' +
+    (d.largeur ? ' · environ ' + String(d.largeur).replace('.', ',') + ' × ' +
+      String(d.hauteur).replace('.', ',') + ' m' : '') +
+    '<br>Emplacement : le fantôme orange dans le parc' +
+    (apercu.zone && apercu.zone !== 'surface' ? ' (' + echapperHtml(apercu.zone) + ')' : '') +
+    '<br>Délai du chantier : <strong>' + echapperHtml(apercu.delaiTexte || '') + '</strong>' +
+    (apercu.memoireKo ? '<br>Mémoire estimée : <strong>' + apercu.memoireKo + ' Ko</strong>' +
+      (Number.isFinite(apercu.memoireRestanteKo) ? ' (reste ' + apercu.memoireRestanteKo + ' Ko)' : '') : '') +
+    '<br>Finition : <strong>' + echapperHtml(apercu.finitionLibelle || 'Normale') + '</strong>' +
+    '<br>Vote : <strong>' + echapperHtml(apercu.voteTexte || '') + '</strong>' +
+    ((apercu.fonctionnalites || []).length
+      ? '<br>Fonctionnalités : ' + echapperHtml(apercu.fonctionnalites.join(', ')) : '') +
+    '</p><p class="petit">Rien n’est encore créé. Confirme pour lancer, ' +
+    'modifie ta description, ou annule.</p>';
+}
+let apercuReglageTimer = null;
+function brancherReglagesApercu(zone) {
+  const curseur = zone.querySelector('[data-apercu-taille]');
+  const finition = zone.querySelector('[data-apercu-finition]');
+  if (!curseur && !finition) return;
+  const relancer = () => {
+    const valeur = zone.querySelector('[data-apercu-taille-valeur]');
+    if (valeur && curseur) valeur.textContent = curseur.value + ' %';
+    // Aperçu en direct : le fantôme suit le curseur sans attendre.
+    if (fantomeApercu && curseur)
+      fantomeApercu.scale.setScalar(Number(curseur.value) / 100);
+    clearTimeout(apercuReglageTimer);
+    apercuReglageTimer = setTimeout(async () => {
+      if (!apercuCreationEnCours) return;
+      const ancienId = apercuCreationEnCours.id;
+      try {
+        const estModification = apercuCreationEnCours.type === 'modification';
+        const r = estModification
+          ? await api('POST', '/api/modification', { pseudo,
+              objetId: apercuCreationEnCours.objetId,
+              taillePourcent: curseur ? Number(curseur.value) : 100,
+              finition: finition ? finition.value : 'normal' })
+          : await api('POST', '/api/creation', { pseudo,
+              description: apercuCreationEnCours.description,
+              x: apercuCreationEnCours.x, z: apercuCreationEnCours.z,
+              altitude: apercuCreationEnCours.altitude || 0,
+              zone: apercuCreationEnCours.zone,
+              taillePourcent: curseur ? Number(curseur.value) : 100,
+              finition: finition ? finition.value : 'normal' });
+        if (ancienId) { try { await api('POST',
+          estModification ? '/api/modification/apercu/annuler' : '/api/creation/apercu/annuler',
+          { pseudo, apercuId: ancienId }); } catch {} }
+        afficherApercuCreation(r);
+      } catch (e) { message('Aperçu refusé : ' + e.message, 7000); }
+    }, 350);
+  };
+  curseur?.addEventListener('input', relancer);
+  finition?.addEventListener('change', relancer);
+}
+function brancherBoutonsApercu(zone) {
+  brancherReglagesApercu(zone);
+  zone.querySelector('[data-apercu-confirmer]')?.addEventListener('click', confirmerApercuCreation);
+  zone.querySelector('[data-apercu-modifier]')?.addEventListener('click', modifierApercuCreation);
+  zone.querySelector('[data-apercu-annuler]')?.addEventListener('click', annulerApercuCreation);
+  zone.querySelector('[data-apercu-voir]')?.addEventListener('click', () => {
+    fermerMenuPrincipal();
+    message('👁️ Voici le fantôme de « ' + (apercuCreationEnCours?.nom || '') +
+      ' » à l’endroit prévu. Confirme, modifie ou annule en bas de l’écran.', 7000);
+  });
+}
+function afficherApercuCreation(reponse) {
+  const zone = $('apercuCreation');
+  zone.style.display = 'block';
+  if (reponse.clarification) {
+    apercuCreationEnCours = null;
+    retirerFantomeApercu();
+    $('apercuFlottant').style.display = 'none';
+    zone.innerHTML = '<h3>🤔 Je veux bien comprendre</h3><p>' +
+      echapperHtml(reponse.clarification.question) + '</p>' +
+      '<div class="rangeeBoutons">' + reponse.clarification.options.map((o, i) =>
+        '<button data-clarification="' + i + '">' + echapperHtml(o.libelle) + '</button>').join('') +
+      '<button data-apercu-annuler>Annuler</button></div>';
+    zone.querySelectorAll('[data-clarification]').forEach(b =>
+      b.addEventListener('click', () => {
+        const choix = reponse.clarification.options[Number(b.dataset.clarification)];
+        $('nom').value = choix.description;
+        creerObjet();
+      }));
+    brancherBoutonsApercu(zone);
+    zone.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  const apercu = reponse.apercu;
+  apercuCreationEnCours = apercu;
+  poserFantomeApercu(apercu);
+  const reglages = apercu.forme === 'trou' ? '' :
+    '<label class="reglageApercu">📏 Taille : <span data-apercu-taille-valeur>' +
+    (apercu.taillePourcent || 100) + ' %</span> — plus c’est volumineux, plus ça prend du temps' +
+    '<input type="range" min="40" max="250" step="10" data-apercu-taille value="' +
+    (apercu.taillePourcent || 100) + '" aria-label="Taille de l’objet en pour cent"></label>' +
+    '<label class="reglageApercu">🎨 Finition' +
+    '<select data-apercu-finition aria-label="Finition">' +
+    '<option value="simple"' + (apercu.finition === 'simple' ? ' selected' : '') + '>Simple (plus rapide)</option>' +
+    '<option value="normal"' + (!apercu.finition || apercu.finition === 'normal' ? ' selected' : '') + '>Normale</option>' +
+    '<option value="detaille"' + (apercu.finition === 'detaille' ? ' selected' : '') + '>Détaillée (plus long)</option>' +
+    '</select></label>' +
+    (apercu.type === 'modification'
+      ? '<p class="petit">Bouge le curseur : le fantôme grandit ou rétrécit sur ton objet, ' +
+        'et le délai suit l’ampleur du changement — toujours plus court qu’une création neuve. ' +
+        'Revenir à ' + (apercu.taillePourcentAvant || 100) + ' % sans changer la finition ne lance aucun travaux.</p>'
+      : '<p class="petit">Réduis la taille au curseur : le fantôme rétrécit et le délai baisse. ' +
+        'Exemple : un miroir à 100 % prend environ 20 minutes, à 50 % environ 5 minutes.</p>');
+  const boutons = reglages + '<div class="rangeeBoutons">' +
+    '<button id="apercuConfirmer" data-apercu-confirmer>' +
+    (apercu.type === 'modification' ? '✅ Confirmer les travaux' : '✅ Confirmer et lancer') + '</button>' +
+    '<button id="apercuModifier" data-apercu-modifier>' +
+    (apercu.type === 'modification' ? '↩️ Revenir' : '✏️ Modifier') + '</button>' +
+    '<button id="apercuAnnuler" data-apercu-annuler>Annuler</button></div>' +
+    '<div class="rangeeBoutons"><button data-apercu-voir>👀 Voir le fantôme dans le parc</button></div>';
+  zone.innerHTML = htmlApercu(apercu) + boutons;
+  brancherBoutonsApercu(zone);
+  const flottant = $('apercuFlottant');
+  flottant.innerHTML = '<strong>' + (apercu.type === 'modification' ? '🛠️ Modifier : « ' : '👁️ Aperçu : « ') + echapperHtml(apercu.nom) + ' »</strong>' +
+    (apercu.lieu ? ' · ' + echapperHtml(apercu.lieu) : '') +
+    ' · délai ' + echapperHtml(apercu.delaiTexte || '') +
+    '<div class="rangeeBoutons">' +
+    '<button data-apercu-confirmer>✅ Confirmer</button>' +
+    '<button data-apercu-modifier>✏️ Modifier</button>' +
+    '<button data-apercu-annuler>Annuler</button></div>';
+  flottant.style.display = 'block';
+  brancherBoutonsApercu(flottant);
+  zone.scrollIntoView({ block: 'nearest' });
+}
+async function confirmerApercuCreation() {
+  if (!apercuCreationEnCours) return;
+  const apercuId = apercuCreationEnCours.id;
+  const estModification = apercuCreationEnCours.type === 'modification';
+  try {
+    const r = await api('POST', estModification ? '/api/modification' : '/api/creation',
+      { pseudo, apercuId });
+    fermerApercuCreation();
+    synchroniser(r.monde || await api('GET', '/api/monde'));
+    museReagit('creation', {});
+    if (!estModification) $('nom').value = '';
+    fermerMenuPrincipal();
+    message(r.message || (estModification
+      ? '🛠️ Travaux lancés : échafaudage posé sur ton objet.'
+      : '🏗️ Chantier lancé : reviens plus tard pour le découvrir terminé.'), 9000);
+  } catch (e) { message((estModification ? 'Modification refusée : ' : 'Création refusée : ') + e.message, 7000); }
+}
+async function annulerApercuCreation() {
+  const apercuId = apercuCreationEnCours?.id;
+  const estModification = apercuCreationEnCours?.type === 'modification';
+  fermerApercuCreation();
+  if (apercuId) {
+    try { await api('POST',
+      estModification ? '/api/modification/apercu/annuler' : '/api/creation/apercu/annuler',
+      { pseudo, apercuId }); } catch {}
+  }
+  message(estModification
+    ? '👁️ Aperçu annulé : ton objet reste comme il est.'
+    : '👁️ Aperçu annulé : rien n’a été créé.', 5000);
+}
+async function modifierApercuCreation() {
+  const apercuId = apercuCreationEnCours?.id;
+  const estModification = apercuCreationEnCours?.type === 'modification';
+  fermerApercuCreation();
+  if (apercuId) {
+    try { await api('POST',
+      estModification ? '/api/modification/apercu/annuler' : '/api/creation/apercu/annuler',
+      { pseudo, apercuId }); } catch {}
+  }
+  ouvrirMenuPrincipal('creer');
+  if (estModification) {
+    majMesObjetsModifier();
+    message('↩️ Rien n’a changé : choisis un autre objet à modifier, ou rouvre celui-ci.', 6000);
+    return;
+  }
+  $('nom').focus();
+  $('nom').select();
+  message('✏️ Modifie ta description, puis regarde un nouvel aperçu. Rien n’a été créé.', 6000);
+}
+// v31 : demander l'aperçu de modification d'un objet qui nous
+// appartient. On propose d'abord +25 points de taille (agrandir sa
+// maison, par exemple) ; le curseur permet ensuite de réduire ou
+// d'agrandir davantage, et rien ne change sans confirmation.
+async function demanderModification(objetId) {
+  const objet = (monde.objets || []).find(o => o.id === objetId);
+  if (!objet) { message('🛠️ Objet introuvable dans le parc.', 6000); return; }
+  const actuel = Math.round((Number.isFinite(objet.echelleTaille) ? objet.echelleTaille : 1) * 100);
+  const propose = actuel >= 240 ? Math.max(40, actuel - 25) : Math.min(250, actuel + 25);
+  try {
+    const r = await api('POST', '/api/modification', { pseudo, objetId,
+      taillePourcent: propose, finition: objet.finition || 'normal' });
+    ouvrirMenuPrincipal('creer');
+    afficherApercuCreation(r);
+    message(r.message || '👁️ Voici l’aperçu de modification : confirme, ajuste ou annule.', 8000);
+  } catch (e) { message('Modification refusée : ' + e.message, 8000); }
+}
+function majMesObjetsModifier() {
+  const zone = $('mesObjetsModifier');
+  if (!zone) return;
+  const miens = (monde.objets || [])
+    .filter(o => o.par === pseudo && o.id !== 'entree' && o.id !== 'muse' && !o.piece)
+    .sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+  if (!miens.length) {
+    zone.innerHTML = '<p class="petit">Tu n’as pas encore d’objet à modifier : crée quelque chose, puis reviens ici pour l’agrandir ou le rénover.</p>';
+    return;
+  }
+  zone.innerHTML = miens.map(o => {
+    const travaux = (monde.chantiers || []).some(ch => ch.modification && ch.objetId === o.id);
+    const pct = Math.round((Number.isFinite(o.echelleTaille) ? o.echelleTaille : 1) * 100);
+    return '<div class="chantier"><strong>« ' + echapperHtml(o.nom) + ' »</strong> · ' + pct + ' %' +
+      (o.horsVote ? ' · hors vote' : '') +
+      (travaux ? '<br>🛠️ Travaux en cours, échafaudage posé…'
+        : ' <button data-modifier-objet="' + echapperHtml(o.id) + '">🛠️ Modifier / agrandir</button>') +
+      '</div>';
+  }).join('');
+  zone.querySelectorAll('[data-modifier-objet]').forEach(b =>
+    b.addEventListener('click', () => demanderModification(b.dataset.modifierObjet)));
+}
 async function creerObjet() {
   const description = $('nom').value.trim();
   if (!description) { $('nom').focus(); return; }
@@ -3146,11 +3519,8 @@ async function creerObjet() {
   try {
     const r = await api('POST', '/api/creation', { pseudo, description, x, z,
       altitude: Math.round((joueur.solY || 0) * 10) / 10, zone: joueur.zone });
-    synchroniser(r.monde || await api('GET', '/api/monde'));
-    museReagit('creation', {});
-    $('nom').value = '';
-    fermerMenuPrincipal();
-    message(r.message || '🏗️ Chantier lancé : reviens plus tard pour le découvrir terminé.', 9000);
+    afficherApercuCreation(r);
+    message(r.message || '👁️ Voici l’aperçu : confirme, modifie ou annule.', 8000);
   } catch (e) { message('Création refusée : ' + e.message, 7000); }
   $('creer').disabled = false;
 }
@@ -3204,7 +3574,9 @@ function majListeChantiers() {
   const chantiers = monde.chantiers || [];
   zone.innerHTML = chantiers.length
     ? '<h3>🏗️ Chantiers en cours</h3>' + chantiers.map(ch =>
-        '<div class="chantier"><strong>« ' + echapperHtml(ch.nom) + ' »</strong> de ' + echapperHtml(ch.par) +
+        '<div class="chantier"><strong>' + (ch.modification ? '🛠️ Travaux sur « ' : '« ') + echapperHtml(ch.nom) + ' »</strong> de ' + echapperHtml(ch.par) +
+        (ch.modification ? ' · ' + Math.round((ch.echelleAvant || 1) * 100) + ' % → ' +
+          Math.round((ch.echelleTaille || 1) * 100) + ' %' : '') +
         '<br>Échafaudage posé · prêt dans ' + texteResteChantier(ch) +
         (ch.par === pseudo ? ' <button data-annuler-chantier="' + echapperHtml(ch.id) + '">Annuler mon chantier</button>' : '') +
         '</div>').join('')
@@ -3214,7 +3586,7 @@ function majListeChantiers() {
       try {
         const r = await api('POST', '/api/creation/annuler', { pseudo, id: b.dataset.annulerChantier });
         synchroniser(r.monde);
-        message('🏗️ Chantier annulé, l’échafaudage est retiré.');
+        message('🏗️ Chantier annulé, l’échafaudage est retiré, rien n’a changé.');
       } catch (e) { message('Chantier : ' + e.message, 6000); }
     }));
 }
@@ -3366,7 +3738,10 @@ const chantiers3D = new Map();
 function creerEchafaudageChantier(ch) {
   const g = new THREE.Group();
   const tailles = { petit: [1.1, 1.6], moyen: [1.9, 2.8], grand: [2.8, 4], 'tres-grand': [3.8, 5.4] };
-  const [r, h] = tailles[ch.taille] || tailles.moyen;
+  const [rBase, hBase] = tailles[ch.taille] || tailles.moyen;
+  const echChantier = Number.isFinite(ch.echelleTaille) ? ch.echelleTaille : 1;
+  const r = rBase * Math.max(.7, Math.min(1.8, echChantier));
+  const h = hBase * Math.max(.7, Math.min(1.8, echChantier));
   for (const [x, z] of [[-r, -r], [r, -r], [-r, r], [r, r]])
     cylindre(g, .07, .07, h, 0xb57e45, x, h / 2, z, 8);
   for (const y of [h * .45, h]) {
@@ -3381,7 +3756,7 @@ function creerEchafaudageChantier(ch) {
   boite(g, 2.3, .24, .08, 0x333333, 0, h + .55, 0);
   const barre = boite(g, 2.2, .17, .1, 0x2f9e4f, -1.1, h + .55, .02);
   barre.geometry.translate(.5, 0, 0); barre.scale.x = .01;
-  g.add(etiquette('🏗️ ' + ch.nom + ' · ' + ch.par, h + .72, .92, { emprise: { hx: r, hz: r } }));
+  g.add(etiquette((ch.modification ? '🛠️ Travaux : ' : '🏗️ ') + ch.nom + ' · ' + ch.par, h + .72, .92, { emprise: { hx: r, hz: r } }));
   g.position.set(ch.x, ch.altitude || 0, ch.z);
   scene.add(g);
   return { groupe: g, barre, chantier: ch };
@@ -3482,6 +3857,29 @@ function appliquerFatigue(f) {
     ' h). ' + f.message;
   if (typeof majBesoins === 'function') majBesoins();
 }
+// v30 : chronoscoin — minutes de vie cumulées en présence réelle,
+// compteur du serveur (journalisé, plafond 8 h créditées par jour).
+let chronoscoinServeur = null;
+function appliquerChronoscoin(c) {
+  if (!c) return;
+  chronoscoinServeur = c;
+  const hud = $('chronoscoinHud');
+  if (hud) {
+    hud.textContent = '🪙 ' + (Number(c.chronoscoin) || 0);
+    hud.setAttribute('aria-label', 'Chronoscoins, minutes de vie cumulées : ' +
+      (Number(c.chronoscoin) || 0));
+  }
+  const el = $('chronoscoinTexte');
+  if (el) el.textContent = '🪙 Chronoscoin : ' + (Number(c.chronoscoin) || 0) +
+    ' minute(s) de vie cumulée(s), dont ' + (Number(c.minutesAujourdhui) || 0) +
+    ' aujourd’hui (plafond ' + Math.round((c.plafondMinutesJour || 480) / 60) +
+    ' h créditées par jour). ' + (c.message || '') +
+    ' Son usage futur se décidera avec la communauté, et par vote si ça change les règles.';
+}
+function majChronoscoinDepuisMonde() {
+  const moi = (monde.joueurs || []).find(j => j.pseudo === pseudo);
+  if (moi && moi.chronoscoin) appliquerChronoscoin(moi.chronoscoin);
+}
 let santeServeur = null;
 function appliquerSante(s) {
   if (!s) return;
@@ -3506,17 +3904,11 @@ function appliquerSante(s) {
   if (typeof majBesoins === 'function') majBesoins();
 }
 async function creerSuggestionSante(description) {
-  // Décision du joueur : la création ne part que sur son clic.
-  const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
-  try {
-    const r = await api('POST', '/api/creation', { pseudo, description,
-      x: Math.round((joueur.pos.x + devant.x * 2.4) * 10) / 10,
-      z: Math.round((joueur.pos.z + devant.z * 2.4) * 10) / 10,
-      zone: joueur.zone === 'mer' ? 'surface' : joueur.zone });
-    if (r.monde) synchroniser(r.monde);
-    message('🧡 ' + (r.message || 'Chantier lancé.'), 9000);
-    fermerMenuPrincipal();
-  } catch (e) { message('🧡 ' + e.message, 8000); }
+  // Décision du joueur, puis aperçu : rien ne se crée sans
+  // confirmation de l'aperçu, même pour une suggestion de Muse.
+  ouvrirMenuPrincipal('creer');
+  $('nom').value = description;
+  await creerObjet();
 }
 function inventaireJoueur() { return {}; }
 function majInventaire() { majFatigueDepuisMonde(); }
@@ -3580,9 +3972,43 @@ function traiterEvenementMonde(ev, silencieux) {
     if (!silencieux && ev.player !== pseudo)
       toast('🏗️ ' + ev.player + ' lance un chantier : ' + articleNom(ev.nom));
   }
-  if (ev.type === 'creation-annulee') {
+  if (ev.type === 'creation-annulee' || ev.type === 'modification-annulee') {
     monde.chantiers = (monde.chantiers || []).filter(ch => ch.id !== ev.id);
-    majChantiers(monde.chantiers); majListeChantiers();
+    majChantiers(monde.chantiers); majListeChantiers(); majMesObjetsModifier();
+  }
+  if (ev.type === 'modification-en-cours') {
+    if (!(monde.chantiers || []).some(ch => ch.id === ev.id)) {
+      monde.chantiers = [...(monde.chantiers || []), { id: ev.id, nom: ev.nom,
+        description: ev.description, taille: ev.taille, x: ev.x, z: ev.z,
+        altitude: ev.altitude || 0, par: ev.player, at: ev.at, pretLe: ev.pretLe,
+        modification: true, objetId: ev.objetId,
+        echelleAvant: ev.echelleAvant || 1, echelleTaille: ev.echelleTaille || 1 }];
+      majChantiers(monde.chantiers); majListeChantiers(); majMesObjetsModifier();
+    }
+    if (!silencieux && ev.player !== pseudo)
+      toast('🛠️ ' + ev.player + ' modifie « ' + ev.nom + ' » sous échafaudage');
+  }
+  if (ev.type === 'objet-modifie') {
+    if (ev.chantierId) {
+      monde.chantiers = (monde.chantiers || []).filter(ch => ch.id !== ev.chantierId);
+      majChantiers(monde.chantiers); majListeChantiers();
+    }
+    const o = (monde.objets || []).find(x => x.id === (ev.objetId || ev.id));
+    if (o) {
+      o.echelleTaille = ev.echelleTaille || o.echelleTaille || 1;
+      if (ev.taille) o.taille = ev.taille;
+      if (ev.finition) o.finition = ev.finition;
+      o.modifieLe = ev.at; o.modifications = (o.modifications || 0) + 1;
+      const g = objets3D.get(o.id);
+      if (g) { g.userData.objet = o; g.scale.setScalar(o.echelleTaille); majBarreVote(g, o); }
+    }
+    majMesObjetsModifier();
+    if (!silencieux && ev.player !== pseudo)
+      toast('🛠️ ' + ev.player + ' a modifié « ' + ev.nom + ' » : même objet, vote conservé');
+    if (!silencieux && ev.player === pseudo)
+      message('🛠️ Travaux terminés : « ' + ev.nom + ' » est à ' +
+        Math.round((ev.echelleTaille || 1) * 100) + ' %. Historique et vote conservés. 🌳', 9000);
+    rafraichir();
   }
   if (ev.type === 'coup' && !silencieux) {
     toast('👋 ' + ev.player + ' a tapé ' + ev.cible + ' : conséquence communautaire');
@@ -3598,7 +4024,8 @@ function traiterEvenementMonde(ev, silencieux) {
     }
     if (!objets3D.has(ev.id)) {
       const o = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, protege: false,
-        taille: ev.taille || null, horsVote: !!ev.horsVote,
+        taille: ev.taille || null, echelleTaille: ev.echelleTaille || 1,
+        finition: ev.finition || 'normal', horsVote: !!ev.horsVote,
         vote: ev.horsVote || ev.piece ? null
           : { phase: 'vote', cycle: 1, fin: new Date(Date.parse(ev.at || Date.now()) + 24 * 3600 * 1000).toISOString(), pour: 0, contre: 0 },
         ...(ev.piece ? { piece: ev.piece, y: ev.y || 0, rotation: ev.rotation || 0 } : {}) };
@@ -3779,6 +4206,7 @@ async function battementPresence() {
     });
     majPresence(r.presence); majBallon(r.ballon, false); majMeteo(r.meteo); majDemolitions(r.demolitions);
     if (r.fatigues && r.fatigues[pseudo]) appliquerFatigue(r.fatigues[pseudo]);
+    if (r.chronoscoins && r.chronoscoins[pseudo]) appliquerChronoscoin(r.chronoscoins[pseudo]);
     if (r.santes && r.santes[pseudo]) appliquerSante(r.santes[pseudo]);
     if (r.chantiers) { majChantiers(r.chantiers); majListeChantiers(); }
     if (r.trous) majTrous(r.trous);
@@ -4230,6 +4658,12 @@ function detecterInteractions() {
       const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
       ajouter(d, { type: 'pousser', id: o.id, objet: o, max: 2.6,
         label: '👐 Pousser « ' + o.nom + ' »' });
+      // v31 : modifier son propre objet, aperçu et curseur ensuite.
+      if (o.par === pseudo &&
+          !(monde.chantiers || []).some(ch => ch.modification && ch.objetId === o.id))
+        ajouter(Math.max(0, d - 2), { type: 'modifier-objet', id: o.id, objet: o,
+          max: o.taille === 'grand' || o.taille === 'tres-grand' ? 7 : 4,
+          label: '🛠️ Modifier / agrandir « ' + o.nom + ' »' });
     }
   }
   // v16 : zones et véhicules, contextuels et sobres.
@@ -4502,6 +4936,8 @@ async function executerInteraction(itFournie) {
       faireAction(it.action);
     } else if (it.type === 'action-creee') {
       faireActionCreee(it.id);
+    } else if (it.type === 'modifier-objet') {
+      await demanderModification(it.id);
     } else if (it.type === 'menu') {
       ouvrirMenuPrincipal('actions');
     } else if (it.type === 'sous-sol') {
@@ -4773,6 +5209,7 @@ function appliquerEtatEphemere(d) {
   if (d.vie) majVie(d.vie);
   if (d.justice) majJustice(d.justice);
   if (d.fatigues && d.fatigues[pseudo]) appliquerFatigue(d.fatigues[pseudo]);
+  if (d.chronoscoins && d.chronoscoins[pseudo]) appliquerChronoscoin(d.chronoscoins[pseudo]);
   if (d.santes && d.santes[pseudo]) appliquerSante(d.santes[pseudo]);
   if (d.chantiers) { majChantiers(d.chantiers); majListeChantiers(); }
   if (d.compteurObjets) { monde.compteurObjets = d.compteurObjets; majCompteurCreation(); }
@@ -6105,9 +6542,11 @@ function etapeAnimation() {
     const avancement = Math.min(1, (performance.now() - an.debut) / 650);
     if (an.type === 'apparition') {
       const e = 1 - Math.pow(1 - avancement, 3);
-      an.groupe.scale.setScalar(Math.max(.01, e * (1 + Math.sin(avancement * Math.PI) * .12)));
+      const echCible = Number.isFinite(an.groupe.userData.objet?.echelleTaille)
+        ? an.groupe.userData.objet.echelleTaille : 1;
+      an.groupe.scale.setScalar(Math.max(.01, echCible * e * (1 + Math.sin(avancement * Math.PI) * .12)));
       an.groupe.position.y = (an.groupe.userData.baseY || 0) + (1 - e) * 1.6;
-      if (avancement >= 1) { an.groupe.scale.setScalar(1); an.groupe.position.y = an.groupe.userData.baseY || 0; animations.splice(i, 1); }
+      if (avancement >= 1) { an.groupe.scale.setScalar(echCible); an.groupe.position.y = an.groupe.userData.baseY || 0; animations.splice(i, 1); }
     } else {
       an.groupe.scale.setScalar(Math.max(.01, 1 - avancement));
       an.groupe.rotation.y += dt * 7;

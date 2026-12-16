@@ -1,7 +1,36 @@
-# Le parc de Muse — expérience sociale 3D v27 (16 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v31 (17 décembre 2026)
 
-> **État : v27 préparée en local, NON poussée sur GitHub, NON déployée.**
-> v27 : protection anti-bots et anti-prolifération des votes —
+> **État : v31 préparée en local, NON poussée sur GitHub, NON déployée.**
+> v31 : modifier un objet existant qui nous appartient déjà, par
+> exemple agrandir sa maison. Aperçu fantôme avec curseur de taille
+> et finition, délai recalculé proportionnel au changement et
+> toujours plus court qu'une création neuve, confirmer ou annuler,
+> échafaudage pendant les travaux, objet conservé avec son
+> historique et son vote. Propriétaire uniquement : jamais l'objet
+> d'un autre sans son accord.
+> Base v30 : chronoscoin, minutes de vie cumulées. Plus on passe du
+> temps connecté en présence réelle, plus on cumule de minutes de
+> vie : 1 minute = 1 chronoscoin, plafond doux de 8 heures
+> créditées par jour comme la fatigue, aucun cumul hors ligne.
+> Compteur journalisé et persistant, dans le menu Actions et en
+> 🪙 discret en haut à droite. Usage futur à décider avec la
+> communauté, et par vote si ça change les règles.
+> Base v29 : réglages taille et temps dans l'aperçu avant chantier.
+> Curseur de taille (40–250 %) : plus l'objet est volumineux, plus
+> ça prend du temps ; réduire la taille réduit le délai et la
+> mémoire estimée (un miroir à 100 % prend environ 20 minutes, à
+> 50 % environ 5 minutes). Finition simple, normale ou détaillée.
+> Le fantôme grandit ou rétrécit en direct, délai et mémoire sont
+> recalculés par le serveur, puis confirmer, modifier ou annuler.
+> Base v28 : compréhension des invites et aperçu avant chantier.
+> L'objet, le lieu, la taille et la fonctionnalité sont distingués :
+> « un miroir pour mettre dans ma maison » crée un miroir, pas une
+> maison. Avant tout chantier, un aperçu fantôme translucide se
+> pose à l'endroit prévu, avec taille, délai et vote annoncés ;
+> boutons confirmer, modifier, annuler. Rien ne se crée sans
+> confirmation, et une demande ambiguë reçoit une clarification
+> simple avec des choix.
+> Base v27 : protection anti-bots et anti-prolifération des votes —
 > présence réelle pour voter, rafales de nouveaux pseudos bornées
 > et signalées par Muse maître du jeu, avertissement réservé aux
 > joueurs avec un peu de vécu, débits renforcés, journal-caméra
@@ -72,7 +101,7 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v27.
+1. `app.js` — le serveur du monde v31.
 2. `parc.html` — le parc 3D première personne, expérience sociale épurée, monde étendu (mer, sous-sol, ciel), vote des objets, actions, fonctionnalités et changements du paysage, livres et pêche.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -81,7 +110,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v27 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v31 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -91,7 +120,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":27}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":31}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -100,6 +129,188 @@ Test pseudo unique : le même pseudo dans l'autre navigateur doit
 
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
+
+
+## Ce qui change en v31 : modifier un existant qui nous appartient
+
+Demande de Micaël, 17 décembre 2026 : permettre aussi de modifier
+un objet existant qui nous appartient déjà — par exemple agrandir
+sa maison — et la modification prend moins de temps qu'une
+création neuve, proportionnel au changement.
+
+- **Deux entrées simples** : menu radial **E** près de son objet
+  (« 🛠️ Modifier / agrandir »), ou menu ✨ Créer, section
+  « Mes objets à modifier ». On propose d'abord **+25 points de
+  taille** (100 % → 125 % pour une maison), puis le curseur
+  40–250 % et la finition ajustent librement, à la hausse comme à
+  la baisse.
+- **Aperçu avant travaux, toujours** : fantôme translucide posé sur
+  l'objet existant, qui grandit ou rétrécit en direct avec le
+  curseur ; carte avec taille avant/après, dimensions
+  approximatives, délai des travaux, délai d'une création neuve
+  équivalente et économie estimée, mémoire supplémentaire, état
+  du vote. **Confirmer** pose l'échafaudage, **annuler** ne change
+  rien, revenir au curseur initial sans changer la finition est
+  refusé poliment (« rien ne change encore »).
+- **Délai proportionnel et plus court** : calculé depuis le coût
+  d'une création neuve à la taille et finition cibles, multiplié
+  par un facteur selon la surface gagnée ou perdue (et le
+  changement de finition), borné entre environ 8 % et 85 % du
+  délai neuf. Agrandir une maison de 100 % à 150 % coûte environ
+  la moitié d'une maison neuve à 150 % ; un petit ajustement
+  coûte beaucoup moins ; réduire prend aussi du temps, mais moins
+  que reconstruire.
+- **Même objet, même histoire** : les travaux sont un chantier
+  journalisé (`modification-en-cours`) avec échafaudage visible par
+  tous, à l'échelle cible, annulable par le propriétaire comme un
+  chantier de création. À l'échéance, un événement
+  `objet-modifie` met à jour taille, catégorie et finition du même
+  objet : créateur, date d'origine, fonctionnalités, pages de
+  livre, vote en cours ou vie prolongée et statut hors vote
+  (fontaine et maison historiques) sont conservés. Aucun nouveau
+  vote n'est ouvert par la modification. Si l'objet a disparu
+  pendant les travaux, il n'est pas ressuscité.
+- **Propriétaire uniquement** : le serveur vérifie
+  `objet.par === pseudo` à l'aperçu et à la confirmation. Modifier
+  l'objet d'un autre est refusé (403) avec l'explication qu'il faut
+  son accord et qu'il peut le modifier lui-même ; il n'y a pas
+  encore de mécanisme d'accord délégué. L'entrée du parc et Muse
+  ne se modifient pas. Un objet du paysage (montagne, relief…)
+  ne se modifie pas en direct : cela reste un changement du monde,
+  soumis au vote de la majorité avant.
+- **Garde-fous inchangés** : aperçu lié au pseudo, expiré après
+  10 minutes, périmé si l'objet a changé entre-temps ; un seul
+  chantier de travaux par objet ; maximum 5 chantiers par joueur ;
+  mémoire réservée égale seulement à l'augmentation estimée (pas
+  de double compte de l'objet existant), refus si la mémoire
+  restante ne suffit pas ; débits bornés (aperçus 60/min,
+  confirmation dans le quota de création) ; temps de réflexion de
+  la justice douce respecté ; journal rétrocompatible, anciens
+  événements relus comme avant.
+
+Limites honnêtes : la modification change la taille globale et la
+finition, pas la forme ni l'emplacement ; les dimensions et la
+mémoire restent des estimations ; le délai proportionnel est une
+règle lisible, pas une simulation de chantier ; modifier l'objet
+d'un autre avec son accord délégué n'existe pas encore — seul le
+propriétaire peut lancer les travaux.
+
+## Ce qui change en v30 : chronoscoin, minutes de vie cumulées
+
+Demande de Micaël, 17 décembre 2026 : plus on passe du temps
+connecté dans le parc, plus on cumule des minutes de vie, appelées
+**chronoscoin**.
+
+- **1 minute vécue = 1 chronoscoin.** Le crédit vient des
+  battements de présence réels du client (toutes les ~2 secondes,
+  pseudo couplé à sa machine) : seuls les battements rapprochés
+  comptent. Aucun cumul hors ligne, aucun cumul par simple visite
+  ou par script qui ne vient pas vraiment dans le parc.
+- **Plafond doux de 8 heures créditées par jour**, comme la
+  fatigue, pour rester humain : au-delà, on peut rester, mais les
+  chronoscoins du jour sont au complet et le corps demande du
+  repos.
+- **Journalisé et persistant** : le compteur est calculé depuis
+  les événements `presence-temps` du journal, jour par jour avec
+  le plafond. Rétrocompatible : les présences déjà journalisées
+  comptent aussi. La session en cours compte déjà à l'écran, sans
+  double compte quand elle est journalisée (toutes les 5 minutes).
+- **Affiché** dans le menu 🧍 Actions (total, minutes du jour,
+  plafond), en 🪙 discret sous les barres en haut à droite, et
+  dans la liste des joueurs. Muse explique le compteur dans le
+  chat si on lui demande « chronoscoin ».
+- **Usage futur préparé, non imposé** : échanges, remerciements,
+  projets communs… à décider avec la communauté, et par vote si
+  ça change les règles du monde. Pour l'instant, c'est un compteur
+  de minutes de vie, rien ne se dépense.
+- Anti-bots et pseudo unique par machine respectés : le compteur
+  est lié au pseudo couplé à sa machine, un vote reste après
+  24 heures d'ancienneté, et le plafond quotidien borne ce qu'un
+  compte peut accumuler par jour.
+
+## Ce qui change en v29 : réglages taille et temps dans l'aperçu
+
+Demande de Micaël, 17 décembre 2026 : quelques réglages simples
+dans l'aperçu avant chantier. Plus l'objet est volumineux, plus ça
+prend du temps ; avec un curseur, on peut réduire la taille — par
+exemple celle du miroir — et donc réduire aussi le temps de
+construction.
+
+- **Curseur de taille 40–250 %** dans la carte d'aperçu. Le
+  fantôme 3D grandit ou rétrécit en direct pendant qu'on bouge le
+  curseur ; après une courte pause, le serveur recalcule l'aperçu :
+  dimensions approximatives, délai du chantier, mémoire estimée et
+  mémoire restante, catégorie de taille. Le délai suit le carré de
+  l'échelle (surface/volume approché) : un miroir à 100 % prend
+  environ 20 minutes, à 50 % environ 5 minutes, à 200 % environ
+  80 minutes. La catégorie de taille est recalculée selon
+  l'échelle, avec ses plafonds (petit 30 min, moyen 3 h, grand
+  12 h, très grand 24 h).
+- **Finition simple, normale ou détaillée** : simple est plus
+  rapide, détaillée prend plus de temps et de complexité. Sans
+  usine à gaz : deux réglages, c'est tout.
+- **Confirmer, modifier, annuler** comme en v28 : rien ne se crée
+  sans confirmation de l'aperçu réglé. L'échelle et la finition
+  choisies sont journalisées avec le chantier puis avec l'objet :
+  l'objet final garde la taille choisie, après redémarrage aussi,
+  et sa mémoire estimée en tient compte. Les anciens événements
+  sans ces champs se relisent comme avant (échelle 100 %).
+
+Limites : le délai au carré de l'échelle est une approximation
+lisible, pas une simulation de chantier ; les dimensions restent
+approximatives ; la mémoire est toujours une estimation.
+
+## Ce qui change en v28 : comprendre la demande, aperçu avant chantier
+
+Demande de Micaël, 17 décembre 2026 : il a demandé de créer un
+miroir pour le mettre dans sa maison, et un chantier maison a
+démarré. L'interprétation locale des invites françaises distingue
+maintenant quatre choses :
+
+- **L'objet demandé** : le premier objet nommé dans le segment de
+  l'objet. « Une maison avec un miroir » reste une maison ; « un
+  miroir pour ma maison » reste un miroir. Les objets d'intérieur
+  sont reconnus : miroir, tableau, canapé, armoire, commode,
+  étagère, bureau, tapis, rideau, horloge, télévision,
+  réfrigérateur, cuisinière, douche, baignoire, lavabo, toilettes,
+  vase, avec leurs fonctionnalités (se regarder, décorer, ranger…).
+- **Le lieu** : « pour mettre dans ma maison », « sous un arbre »,
+  « dans la mer »… Le segment de lieu est retiré avant de chercher
+  l'objet, donc un mot de lieu ne déclenche jamais un grand
+  chantier, ni un changement du paysage (« un miroir sur la
+  montagne » ne propose pas de montagne). Si une maison proche
+  existe, l'objet prévu pour elle se place dedans.
+- **La taille**, lue dans le segment de l'objet seulement : « un
+  petit miroir pour une grande maison » reste petit.
+- **La fonctionnalité**, déduite de l'objet, jamais du lieu.
+
+En cas d'ambiguïté réelle — deux objets reliés par « et » ou
+« ou », demande vague (« quelque chose pour ma maison ») — le parc
+pose une **clarification simple** avec des choix cliquables, au
+lieu de deviner.
+
+**Aperçu avant chantier, toujours.** Décrire ne crée plus rien :
+le serveur prépare un aperçu (objet compris, lieu, taille et
+dimensions approximatives, délai, vote annoncé, fonctionnalités,
+emplacement), gardé en mémoire dix minutes et lié au pseudo,
+jamais journalisé. Le client pose un **fantôme translucide** de la
+forme à l'endroit prévu, avec un anneau orange, et affiche la
+carte d'aperçu dans le menu Créer plus une barre flottante pour
+regarder le fantôme dans le parc. **Confirmer** lance le chantier
+(la demande aperçue est revalidée côté serveur), **modifier**
+revient à la description, **annuler** ne crée rien. Cela vaut
+aussi pour les propositions de paysage, les trous et les
+suggestions santé de Muse. Un appel direct à `/api/creation` sans
+aperçu confirmé ne crée rien non plus : il renvoie l'aperçu.
+Demander, ajuster ou annuler un aperçu ne consomment pas le quota
+de création (ils restent bornés à 60 par minute) : seule la
+confirmation compte comme création.
+
+Limites : l'interprétation reste locale et par motifs français ;
+une formulation inhabituelle peut encore être comprise de travers,
+mais l'aperçu la montre avant tout chantier, et modifier est à un
+clic. Le fantôme utilise la forme 3D de l'objet quand elle existe,
+sinon la forme générique, en translucide.
 
 ## Ce qui change en v27 : protection anti-bots des votes
 
@@ -1294,6 +1505,27 @@ chat, lui, s'écrit entièrement à la manette avec le menu de lettres
 (Y). La déconnexion est détectée et signalée.
 
 ## API
+
+Modification d'un existant v31 : `POST /api/modification
+{pseudo, objetId, taillePourcent, finition}` prépare seulement un
+aperçu (200, `apercu {type: "modification", objetId,
+taillePourcentAvant, taillePourcent, dimensionsAvant, dimensions,
+delaiSecondes, delaiTexte, delaiCreationNeuveTexte,
+economiePourcent, memoireSupplementaireKo, voteTexte}`) ;
+`POST /api/modification {pseudo, apercuId}` revalide et lance les
+travaux (202, `chantier {modification: true, objetId,
+echelleAvant, echelleTaille, memoireReserveeKo}`, `monde`).
+`POST /api/modification/apercu/annuler {pseudo, apercuId}` annule
+l'aperçu sans rien changer ; `POST /api/creation/annuler` annule
+aussi un chantier de travaux. Refus : 403 objet d'un autre ou
+fondation du parc, 404 objet introuvable, 409 travaux déjà en
+cours ou mémoire insuffisante, 410 aperçu expiré ou périmé, 422
+aucun changement ou objet du paysage, 429 au-delà de 5 chantiers.
+Journal : `modification-en-cours`, `objet-modifie`,
+`modification-annulee`, visibles au journal-caméra ; le
+`compteurObjets` ajoute `modificationsEnCours`, et la mémoire des
+chantiers de modification ne compte que l'augmentation réservée.
+`GET /api/sante` répond `version: 31`.
 
 Pseudo unique v25 : toutes les routes POST portent `machineId`
 (identifiant aléatoire gardé par le navigateur). `POST /api/visite
