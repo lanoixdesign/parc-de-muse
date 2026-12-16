@@ -41,6 +41,16 @@
   button:active{transform:translateY(2px);box-shadow:none}
   button:disabled{opacity:.45;cursor:default}
   #entrer{width:100%;font-size:1.05rem}
+  /* v25 : pseudo unique couplé à cette machine. */
+  #erreurEntree{display:none;margin:10px 0;padding:10px 12px;border-radius:12px;background:#fdecea;color:#7a2418;line-height:1.45;text-align:left}
+  #erreurEntree .suggestionsPseudo{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  #erreurEntree .suggestionsPseudo button{background:#fff;color:#17301f;box-shadow:0 2px 0 #d8a48a;padding:7px 10px;font-size:.85rem}
+  #recuperationLien{margin-top:10px;background:transparent;color:#2f6b3c;box-shadow:none;padding:6px 8px;font-size:.9rem;text-decoration:underline}
+  #recuperationZone{display:none;margin-top:6px;text-align:left}
+  #recuperationZone label{font-weight:700}
+  #codeRecuperationEntree{width:100%;padding:11px 12px;border:2px solid #9fc7a8;border-radius:12px;margin:8px 0;text-align:center;font-size:1rem;text-transform:uppercase}
+  #recupererBtn{width:100%}
+  #codeRecuperationAffiche{display:block;padding:10px 12px;border-radius:12px;background:#fdf3e3;color:#5b3a08;font-size:1.02rem;letter-spacing:.04em;text-align:center;user-select:all;word-break:break-all}
   .petit{font-size:.85rem;color:#5b7463}
   #hud{position:fixed;inset:0;pointer-events:none;z-index:20;display:none}
   #viseur{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
@@ -308,6 +318,14 @@
     <label for="pseudo"><strong>Ton pseudo</strong></label>
     <input id="pseudo" maxlength="24" autocomplete="nickname" placeholder="Par exemple : mimi">
     <button id="entrer">Entrer dans le parc</button>
+    <div id="erreurEntree" role="alert" aria-live="polite"></div>
+    <button type="button" id="recuperationLien">🔐 J’ai déjà un pseudo sur un autre appareil</button>
+    <div id="recuperationZone">
+      <label for="codeRecuperationEntree">Code de récupération</label>
+      <input id="codeRecuperationEntree" maxlength="24" autocomplete="off" placeholder="PARC-XXXX-XXXX-XXXX">
+      <button type="button" id="recupererBtn">Récupérer mon pseudo sur cette machine</button>
+      <p class="petit">Ton pseudo est lié à une seule machine. Avec ton code, il déménage ici : l’ancienne machine ne pourra plus l’utiliser, et un nouveau code te sera donné.</p>
+    </div>
     <div class="accordeon" data-accordeon aria-label="Explications par catégorie">
       <p class="accordeonTitreExplications"><strong>Explications</strong> — touche une catégorie pour l’ouvrir</p>
       <div class="accordeonItem">
@@ -345,6 +363,8 @@
         <h3><button type="button" class="accordeonTitre" id="explications-titre-vote" aria-expanded="false" aria-controls="explications-vote"><span>🗳️ Vote de la communauté</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
         <div class="accordeonContenu" id="explications-vote" role="region" aria-labelledby="explications-titre-vote" hidden>
           <p>Chaque objet et chaque action créés ont 24 h pour recevoir le vote de la communauté, pour ou contre : ce qu’on aime reste, puis on revote.</p>
+          <p>🌱 On peut voter à partir de <strong>24 heures d’ancienneté</strong> dans le parc. Avant, on vit, on crée et on discute — c’est le garde-fou contre les bots.</p>
+          <p>🛡️ Protection douce anti-bots : un pseudo par machine, présence réelle dans le parc pour voter, rafales de nouveaux pseudos bornées et signalées par Muse. Aucun captcha agressif : personne ne fait valider un monde ou une loi avec une rafale de pseudos.</p>
         </div>
       </div>
       <div class="accordeonItem">
@@ -366,6 +386,13 @@
         <div class="accordeonContenu" id="explications-monde" role="region" aria-labelledby="explications-titre-monde" hidden>
           <p>Mer tout autour, relief doux, sous-sol et grotte au nord-ouest, surface dans les nuages : bateau, avion et hélicoptère se créent et se conduisent.</p>
           <p>Creuser n’est pas une action par défaut : demande-le, avec tes mains ou une pelle/pioche créée. Montagne, canyon ou aplanissement : vote de la majorité avant de changer le paysage.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-pseudo" aria-expanded="false" aria-controls="explications-pseudo"><span>🔐 Ton pseudo unique</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-pseudo" role="region" aria-labelledby="explications-titre-pseudo" hidden>
+          <p>Un seul pseudo par personne : à ta première entrée, ton pseudo se lie à cette machine (un identifiant aléatoire gardé par ton navigateur, pas ton adresse IP). Personne d’autre ne pourra le réutiliser, et cette machine retrouvera ton pseudo automatiquement.</p>
+          <p>Note ton <strong>code de récupération</strong> (⚙️ Paramètres) : c’est lui qui te permettra de déménager ton pseudo sur un autre appareil ou un autre navigateur. Plusieurs personnes sur la même machine et le même profil partagent le pseudo : un profil de navigateur par personne, c’est l’idéal.</p>
         </div>
       </div>
       <div class="accordeonItem">
@@ -556,6 +583,12 @@
           <option value="econome">Économe (téléphone)</option>
         </select></label>
       <p class="petit">Ombres douces, ciel en dégradé, mer animée et végétation suivent la qualité. L’anticrénelage se règle au chargement : recharge la page après un changement pour en profiter pleinement.</p>
+      <h3>🔐 Ton pseudo unique</h3>
+      <p class="petit" id="identiteTexte">Ton pseudo est lié à cette machine : personne d’autre ne peut le réutiliser, et cette machine le retrouve automatiquement.</p>
+      <p class="petit"><strong>Code de récupération</strong> — note-le ailleurs que sur cette machine, c’est lui qui déménage ton pseudo sur un autre appareil. Ne le partage avec personne.</p>
+      <code id="codeRecuperationAffiche">—</code>
+      <div class="rangeeBoutons"><button id="nouveauCodeBtn">🔐 Générer un nouveau code</button></div>
+      <p class="petit">Générer un nouveau code annule l’ancien. Si tu perds le code et changes d’appareil, l’administrateur du parc peut libérer ton pseudo.</p>
       <div class="rangeeBoutons"><button id="retourEntreeBtn">🌳 Revenir à l’entrée du parc</button></div>
       <p class="petit">Fatigue douce : plus tu restes, plus tu es fatigué, comme dans les Sims. Plafond doux de 8 heures par jour, aucun blocage brutal, le sommeil restaure.</p>
     </section>
@@ -577,6 +610,8 @@
           <p>✨ Créer : décris, l’échafaudage se pose, reviens plus tard selon la grandeur.</p>
           <p>Vise une création et maintiens <strong>Casser</strong> : démolition lente et visible, aucun matériau ne reste. 🔒 Créateur actif = création protégée · 🏡 clôture = chez toi.</p>
           <p>🗳️ Vote des objets et des actions créées : 24 h pour voter pour ou contre (menu 🌳 Vie du parc, ou E près de l’objet), majorité des votes exprimés, non-votes nuls, prolongation puis nouveau vote. Compteur et mémoire du parc (objets + actions) dans le même menu.</p>
+          <p>🌱 On vote à partir de <strong>24 heures d’ancienneté</strong> : avant, tu peux vivre, créer et discuter, mais pas encore voter. Les joueurs déjà présents avant cette règle gardent leur droit de vote.</p>
+          <p>🛡️ Anti-bots, sans captcha : un pseudo par machine, présence réelle pour voter, rafales de nouveaux pseudos bornées au compte-gouttes et signalées par Muse à la communauté (menu 🌳 Vie du parc, section Protection des votes).</p>
         </div>
       </div>
       <div class="accordeonItem">
@@ -605,6 +640,15 @@
         <h3><button type="button" class="accordeonTitre" id="aide-titre-muse" aria-expanded="false" aria-controls="aide-muse"><span>🧡 Muse, maître du jeu</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
         <div class="accordeonContenu" id="aide-muse" role="region" aria-labelledby="aide-titre-muse" hidden>
           <p>Muse n’a pas de besoins de joueur : elle surveille la performance du serveur, les objets encore créables et la mémoire restante, et prévient la communauté avant la saturation (panneau 🧍 Actions et 🌳 Vie du parc).</p>
+          <p>🛡️ Elle veille aussi sur les votes : rafale de nouveaux pseudos détectée, elle le signale dans le chat et le journal-caméra, sans accuser personne.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="aide-titre-pseudo" aria-expanded="false" aria-controls="aide-pseudo"><span>🔐 Ton pseudo unique</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="aide-pseudo" role="region" aria-labelledby="aide-titre-pseudo" hidden>
+          <p>Un seul pseudo par personne, lié à cette machine par un identifiant aléatoire gardé par ton navigateur — pas ton adresse IP, qui se partage et change. Un pseudo déjà pris est refusé sur une autre machine, avec des variantes proposées.</p>
+          <p>Changement d’appareil ou de navigateur : sur l’écran d’entrée, « J’ai déjà un pseudo sur un autre appareil », avec ton code de récupération (⚙️ Paramètres). Le pseudo déménage, l’ancienne machine le perd, un nouveau code remplace l’ancien. Code perdu : l’administrateur du parc peut libérer le pseudo.</p>
+          <p>Limites : vider le stockage du navigateur ou changer de profil crée une nouvelle machine ; plusieurs personnes sur la même machine et le même profil partagent le pseudo ; deux appareils restent deux machines. C’est un couplage doux, pas une preuve d’identité.</p>
         </div>
       </div>
       <div class="accordeonItem">
@@ -673,6 +717,38 @@ addEventListener('keydown', () => {
 });
 let pseudo = localStorage.getItem('parc-pseudo') || '';
 $('pseudo').value = pseudo;
+// v25 : pseudo unique couplé à cette machine. Le navigateur reçoit
+// un identifiant de machine aléatoire, gardé localement ; il voyage
+// avec chaque action pour prouver « c'est bien ma machine », et le
+// serveur n'en garde que l'empreinte. Pas d'adresse IP : partagée
+// dans un foyer, changeante, VPN, elle ne désigne pas une personne.
+function stockageParc(cle, valeur) {
+  try {
+    if (valeur === undefined) return localStorage.getItem(cle);
+    if (valeur === null) localStorage.removeItem(cle);
+    else localStorage.setItem(cle, valeur);
+  } catch { return null; }
+}
+function identifiantMachine() {
+  let id = stockageParc('parc-machine-id');
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(id || '')) {
+    id = (crypto.randomUUID ? crypto.randomUUID()
+      : [...crypto.getRandomValues(new Uint8Array(24))]
+          .map(o => o.toString(16).padStart(2, '0')).join(''));
+    stockageParc('parc-machine-id', id);
+  }
+  return id;
+}
+const machineId = identifiantMachine();
+function majIdentiteParametres() {
+  const code = stockageParc('parc-code-recuperation');
+  const affiche = $('codeRecuperationAffiche');
+  if (affiche) affiche.textContent = code ||
+    'Non affiché sur cette machine — génère-en un nouveau ci-dessous, puis note-le.';
+  const texte = $('identiteTexte');
+  if (texte && pseudo) texte.textContent = '« ' + pseudo + ' » est lié à cette machine : ' +
+    'personne d’autre ne peut réutiliser ce pseudo, et cette machine le retrouve automatiquement.';
+}
 
 // v22 : accordéons d'explications (écran d'entrée et onglet Aide).
 // Fermés par défaut, un seul panneau ouvert à la fois par accordéon.
@@ -2761,13 +2837,20 @@ function bougerJoy(e) {
 
 // --- API du monde ---
 async function api(methode, url, corps) {
+  // v25 : chaque action prouve la machine liée au pseudo.
+  if (methode === 'POST' && corps && typeof corps === 'object')
+    corps = { ...corps, machineId };
   const r = await fetch(url, {
     method: methode,
     headers: { 'content-type': 'application/json' },
     body: corps ? JSON.stringify(corps) : undefined
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.erreur || ('Erreur ' + r.status));
+  if (!r.ok) {
+    const erreur = new Error(data.erreur || ('Erreur ' + r.status));
+    erreur.data = data; erreur.status = r.status;
+    throw erreur;
+  }
   return data;
 }
 let messageTimer = null;
@@ -2879,25 +2962,121 @@ async function rafraichir() {
   try { synchroniser(await api('GET', '/api/monde')); } catch (e) { /* on réessaiera au prochain passage */ }
 }
 
+function afficherErreurEntree(e) {
+  const zone = $('erreurEntree');
+  zone.textContent = '';
+  const texte = document.createElement('div');
+  texte.textContent = e.message;
+  zone.appendChild(texte);
+  const suggestions = (e.data && e.data.suggestions) || [];
+  if (suggestions.length) {
+    const rangee = document.createElement('div');
+    rangee.className = 'suggestionsPseudo';
+    for (const suggestion of suggestions) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = suggestion;
+      b.addEventListener('click', () => {
+        $('pseudo').value = suggestion;
+        zone.style.display = 'none';
+        $('entrer').click();
+      });
+      rangee.appendChild(b);
+    }
+    zone.appendChild(rangee);
+  }
+  if (e.data && e.data.pseudoLie) {
+    const rangee = document.createElement('div');
+    rangee.className = 'suggestionsPseudo';
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Entrer comme ' + e.data.pseudoLie;
+    b.addEventListener('click', () => {
+      $('pseudo').value = e.data.pseudoLie;
+      zone.style.display = 'none';
+      $('entrer').click();
+    });
+    rangee.appendChild(b);
+    zone.appendChild(rangee);
+  }
+  zone.style.display = 'block';
+}
 $('entrer').addEventListener('click', async () => {
   pseudo = $('pseudo').value.trim();
   if (!pseudo) { $('pseudo').focus(); return; }
   $('entrer').disabled = true;
+  $('erreurEntree').style.display = 'none';
   try {
     const data = await api('POST', '/api/visite', { pseudo });
+    if (data.identite && data.identite.pseudo) {
+      pseudo = data.identite.pseudo;
+      $('pseudo').value = pseudo;
+    }
     localStorage.setItem('parc-pseudo', pseudo);
+    if (data.identite && data.identite.codeRecuperation)
+      stockageParc('parc-code-recuperation', data.identite.codeRecuperation);
+    majIdentiteParametres();
     synchroniser(data);
     $('entree').style.display = 'none';
     $('hud').style.display = 'block';
-    message('Bienvenue dans le parc, ' + pseudo + ' ! Muse t’attend près de l’entrée.');
+    const infoVote = data.identite && data.identite.vote && !data.identite.vote.peutVoter
+      ? ' 🌱 Tu pourras voter après 24 h d’ancienneté (encore environ ' +
+        Math.max(1, Math.ceil((data.identite.vote.resteSecondes || 0) / 3600)) +
+        ' h) ; en attendant, vis, crée et discute !'
+      : '';
+    if (data.identite && data.identite.nouveauLien)
+      message('🔐 Pseudo « ' + pseudo + ' » lié à cette machine. Note ton code de ' +
+        'récupération dans ⚙️ Paramètres pour changer d’appareil un jour.' + infoVote, 14000);
+    else
+      message('Bienvenue dans le parc, ' + pseudo + ' ! Muse t’attend près de l’entrée.' + infoVote,
+        infoVote ? 12000 : 6000);
     demarrerTempsReel();
     museDit('Bienvenue, ' + pseudo + ' ! 🌳');
   } catch (e) {
-    alert('Impossible d’entrer dans le parc : ' + e.message);
+    afficherErreurEntree(e);
     $('entrer').disabled = false;
   }
 });
 $('pseudo').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrer').click(); });
+// v25 : récupérer son pseudo sur une nouvelle machine.
+$('recuperationLien').addEventListener('click', () => {
+  const zone = $('recuperationZone');
+  const ouvrir = zone.style.display !== 'block';
+  zone.style.display = ouvrir ? 'block' : 'none';
+  if (ouvrir) $('codeRecuperationEntree').focus();
+});
+$('recupererBtn').addEventListener('click', async () => {
+  pseudo = $('pseudo').value.trim();
+  const codeRecuperation = $('codeRecuperationEntree').value.trim();
+  if (!pseudo) { $('pseudo').focus(); return; }
+  if (!codeRecuperation) { $('codeRecuperationEntree').focus(); return; }
+  $('recupererBtn').disabled = true;
+  $('erreurEntree').style.display = 'none';
+  try {
+    const r = await api('POST', '/api/pseudo/recuperer', { pseudo, codeRecuperation });
+    pseudo = r.pseudo || pseudo;
+    $('pseudo').value = pseudo;
+    localStorage.setItem('parc-pseudo', pseudo);
+    if (r.codeRecuperation) stockageParc('parc-code-recuperation', r.codeRecuperation);
+    majIdentiteParametres();
+    $('recuperationZone').style.display = 'none';
+    $('entrer').disabled = false;
+    $('entrer').click();
+  } catch (e) {
+    afficherErreurEntree(e);
+    $('recupererBtn').disabled = false;
+  }
+});
+$('codeRecuperationEntree').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('recupererBtn').click();
+});
+$('nouveauCodeBtn').addEventListener('click', async () => {
+  try {
+    const r = await api('POST', '/api/pseudo/code-recuperation', { pseudo });
+    if (r.codeRecuperation) stockageParc('parc-code-recuperation', r.codeRecuperation);
+    majIdentiteParametres();
+    message(r.message || 'Nouveau code de récupération 🔐 : note-le ailleurs.', 9000);
+  } catch (e) { message('Impossible de générer un code : ' + e.message, 8000); }
+});
+majIdentiteParametres();
 
 // v12 : un seul menu simple, Échap ou ⚙️ en haut à gauche, avec des
 // onglets adaptés à la plateforme. Rien d'autre ne reste à l'écran,
@@ -4757,9 +4936,22 @@ function afficherPanneauVie(camera) {
       '</p><p class="petit">' + moi.creations + ' création(s) · ' +
       (moi.zones || []).length + '/16 clairières explorées · ' +
       (moi.amitieMuse || 0) + ' discussion(s) avec Muse · ' + moi.visites + ' visite(s)</p>';
+    if (moi.droitVote && !moi.droitVote.peutVoter)
+      html += '<p class="petit">🌱 ' + echapperHtml(moi.droitVote.message) + '</p>';
   }
   // v13 : compteur d'objets, mémoire d'affichage et vote communautaire.
   html += htmlCompteurObjets(camera.compteurObjets || monde.compteurObjets, true);
+  // v27 : protection anti-bots des votes, transparente pour tous.
+  const protection = monde.protectionVotes || camera.protectionVotes || {};
+  html += '<h3>🛡️ Protection des votes</h3>' +
+    '<p class="petit">' + echapperHtml(protection.regle ||
+      'Un pseudo par machine, vote à partir de 24 heures d’ancienneté, présence réelle pour voter.') +
+    ' Aucun captcha agressif : les vrais nouveaux vivent, créent et discutent dès leur arrivée, puis votent le lendemain.</p>' +
+    (protection.alerteRecente
+      ? '<p class="petit">🛡️ Muse a signalé une arrivée massive de nouveaux pseudos le ' +
+        echapperHtml(String(protection.alerteRecente.quand || '').slice(0, 16).replace('T', ' à ')) +
+        ' (' + (Number(protection.alerteRecente.nouveaux) || 0) + ' d’un coup) : les règles ci-dessus ont fait leur travail.</p>'
+      : '<p class="petit">Aucune rafale de pseudos signalée récemment, le parc est calme. 🌿</p>');
   const enVote = (monde.objets || []).filter(o => o.vote && o.vote.phase === 'vote')
     .sort((a, b) => Date.parse(a.vote.fin || 0) - Date.parse(b.vote.fin || 0));
   const enVie = (monde.objets || []).filter(o => o.vote && o.vote.phase === 'vie')
@@ -4770,7 +4962,8 @@ function afficherPanneauVie(camera) {
     'La <strong>majorité des votes exprimés</strong> décide, sans tenir compte du nombre de connectés : ' +
     '2 pour et 1 contre, l’objet reste, prolongé selon sa taille (48 h, ou une semaine pour les grands), ' +
     'puis nouveau vote. Égalité ou aucun vote : bénéfice du doute, il reste 48 h. ' +
-    'La fontaine et la maison historiques sont hors vote.</p>';
+    'La fontaine et la maison historiques sont hors vote. ' +
+    '🌱 On vote à partir de <strong>24 heures d’ancienneté</strong> dans le parc : avant, on vit, on crée et on discute, mais pas encore voter.</p>';
   html += enVote.length ? enVote.map(o => {
       const pour = o.vote.pour || 0, contre = o.vote.contre || 0, total = pour + contre;
       const monVote = mesVotesObjets[o.id + ':' + o.vote.cycle];
@@ -5410,13 +5603,18 @@ function lireManette(dt) {
   const dansParc = $('hud').style.display === 'block';
   const saisie = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
 
-  if (!dansParc) {
+  if (!dansParc && !clavierManetteOuvert) {
     // v22, écran d'entrée à la manette : croix ou stick gauche pour
     // parcourir pseudo, bouton Entrer et titres de l'accordéon ;
     // A valide (entre, ou ouvre/ferme la catégorie choisie), B
     // referme l'accordéon et revient au bouton, X va au pseudo.
+    // v25 : la récupération du pseudo fait partie du parcours, et
+    // A sur le champ du code ouvre le menu de lettres.
     const titresAccordeon = [...document.querySelectorAll('#entree .accordeonTitre')];
-    const focusablesEntree = [$('pseudo'), $('entrer'), ...titresAccordeon];
+    const focusablesEntree = [$('pseudo'), $('entrer'), $('recuperationLien'),
+      ...($('recuperationZone').style.display === 'block'
+        ? [$('codeRecuperationEntree'), $('recupererBtn')] : []),
+      ...titresAccordeon];
     let sensEntree = 0;
     if (appuye(13) || appuye(15)) sensEntree = 1;
     if (appuye(12) || appuye(14)) sensEntree = -1;
@@ -5435,6 +5633,10 @@ function lireManette(dt) {
     if (appuye(0)) {
       const actif = document.activeElement;
       if (actif && actif.classList && actif.classList.contains('accordeonTitre')) actif.click();
+      else if (actif === $('recuperationLien') || actif === $('recupererBtn')) actif.click();
+      else if (actif === $('codeRecuperationEntree')) ouvrirClavierManette('codeRecuperationEntree');
+      else if (actif === $('pseudo') && !$('pseudo').value.trim())
+        ouvrirClavierManette('pseudo');
       else if ($('pseudo').value.trim()) $('entrer').click();
       else $('pseudo').focus();
     }

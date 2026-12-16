@@ -1,4 +1,4 @@
-// Le parc public — serveur v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -31,7 +31,18 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   // v20 : livres écrits page par page (clé = id de l'objet livre,
   // pages journalisées, donc persistantes et partageables) et pêches
   // (poissons attrapés puis relâchés, bancs qui vivent et se reposent).
-  livres: new Map(), peches: [], totalPagesEcrites: 0, totalPoissonsPeches: 0 };
+  livres: new Map(), peches: [], totalPagesEcrites: 0, totalPoissonsPeches: 0,
+  // v25 : pseudo unique couplé à une machine. Clé = pseudo normalisé
+  // (casse et accents ignorés) ; seules des empreintes SHA-256 sont
+  // gardées, jamais l'identifiant de machine brut, jamais l'adresse IP.
+  pseudosLies: new Map(),
+  // v26 : date d'entrée en vigueur de la règle d'ancienneté
+  // pour voter, journalisée une fois (voir plus bas). Les joueurs
+  // déjà présents avant cette date gardent leur droit de vote.
+  regleAncienneteVoteDepuis: null,
+  // v27 : alertes de prolifération suspecte, reconstruites du journal
+  // (sans adresse IP ni donnée sensible : juste le constat).
+  alertesProliferation: [] };
 // v2 : derniers événements du journal, pour le temps réel et le rattrapage.
 const recentEvents = [];
 // v2 éphémère, mémoire seulement (jamais journalisé) : présence, chat, ballon.
@@ -52,6 +63,237 @@ const ouvertures = new Map(); // id maison ou clôture -> true si ouvert
 const derniersCoups = new Map(); // v12 : anti-spam de l'action taper, par paire
 const derniersRepos = new Map(); // v12 : sommeil journalisé au plus toutes les 10 min
 
+
+// ================= v25 : pseudo unique couplé à une machine =======
+// Décision de Micaël, 16 décembre 2026 au soir : un seul pseudo par
+// personne ; un pseudo déjà pris ne peut pas être réutilisé par un
+// autre. On couple le pseudo à une machine plutôt qu'à une adresse
+// IP (partagée dans un foyer, changeante, VPN : l'IP ne désigne pas
+// une personne). À la première visite, le navigateur reçoit un
+// identifiant de machine aléatoire, gardé localement par lui ; le
+// serveur lie le pseudo à cet identifiant et n'en journalise que
+// l'empreinte SHA-256 — jamais l'identifiant brut, jamais l'IP.
+// Une machine = un pseudo, un pseudo = une machine. Même machine :
+// même pseudo retrouvé automatiquement. Pseudo déjà pris par une
+// autre machine : refus poli avec variantes proposées. Changement
+// d'appareil ou de navigateur : code de récupération simple, montré
+// une fois à la liaison (seule son empreinte est journalisée),
+// renouvelable depuis la machine liée, et réinitialisation possible
+// par l'administrateur (PARC_CODE_ADMIN). Limites honnêtes : vider
+// le stockage du navigateur, changer de navigateur ou de profil =
+// nouvelle machine (d'où le code) ; plusieurs personnes sur la même
+// machine et le même profil partagent le pseudo ; rien n'empêche une
+// même personne d'utiliser deux appareils, c'est un couplage doux,
+// pas une preuve d'identité. Les pseudos d'avant la v25 sont liés à
+// la première machine qui entre avec eux après la mise à jour.
+function clePseudo(pseudo) {
+  return sansAccentsNom(pseudo).trim().replace(/\s+/g, ' ');
+}
+function empreinteParc(valeur) {
+  return crypto.createHash('sha256')
+    .update('parc-de-muse-v25:' + String(valeur)).digest('hex');
+}
+function machineIdValide(v) {
+  return typeof v === 'string' && /^[A-Za-z0-9_-]{16,128}$/.test(v);
+}
+function empreinteValide(v) {
+  return typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
+}
+function egaliteSure(a, b) {
+  const ba = Buffer.from(String(a || '')), bb = Buffer.from(String(b || ''));
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+}
+function genererCodeRecuperation() {
+  // Alphabet sans caractères ambigus (ni 0/O, ni 1/I/L) : le code se
+  // recopie à la main sans se tromper. 12 caractères, groupes de 4.
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const octets = crypto.randomBytes(12);
+  let brut = '';
+  for (const o of octets) brut += alphabet[o % alphabet.length];
+  return 'PARC-' + brut.slice(0, 4) + '-' + brut.slice(4, 8) + '-' + brut.slice(8, 12);
+}
+function empreinteCodeRecuperation(code) {
+  const normalise = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return empreinteParc('recuperation:' + normalise);
+}
+function liaisonPourPseudo(pseudo) {
+  return world.pseudosLies.get(clePseudo(pseudo)) || null;
+}
+function liaisonPourMachine(empreinteMachine) {
+  for (const liaison of world.pseudosLies.values())
+    if (liaison.empreinteMachine === empreinteMachine) return liaison;
+  return null;
+}
+function pseudoExistant(pseudo) {
+  // Forme canonique déjà connue du parc (casse/accents ignorés),
+  // pour qu'un ancien pseudo garde son écriture d'origine.
+  const cle = clePseudo(pseudo);
+  const liaison = world.pseudosLies.get(cle);
+  if (liaison) return liaison.pseudo;
+  for (const connu of world.players.keys())
+    if (clePseudo(connu) === cle) return connu;
+  return null;
+}
+function suggestionsPseudo(pseudo) {
+  const base = String(pseudo || 'ami').slice(0, 18);
+  const candidates = [base + '2', base + '3', base + '-parc', base + '-ami', base + '7'];
+  return candidates.filter(c => c.length <= 24 && !estPseudoReserve(c) &&
+    !liaisonPourPseudo(c) && !pseudoExistant(c)).slice(0, 3);
+}
+// Les empreintes de liaison ne quittent jamais le serveur : ni dans
+// le temps réel, ni dans le rattrapage, ni dans le journal-caméra.
+function copiePubliqueEvenement(ev) {
+  const { empreinteMachine, empreinteRecuperation, ...reste } = ev;
+  return reste;
+}
+
+// ================= v26 : voter après 24 h d'ancienneté ============
+// Décision de Micaël, 16 décembre 2026 au soir : quelqu'un peut voter
+// à partir de 24 heures d'ancienneté. Avant, le nouveau joueur peut
+// vivre, créer et discuter, mais pas voter — c'est le garde-fou contre
+// une prolifération de bots créés juste pour faire valider un objet,
+// une action, une fonctionnalité, un paysage ou une pause. Le pseudo
+// est couplé à une machine (v25) et l'ancienneté court depuis le
+// premier événement journalisé du pseudo (sa première visite, en
+// pratique). Les joueurs historiques, déjà présents avant l'entrée en
+// vigueur de la règle, gardent leur droit de vote : la date de la
+// règle est journalisée une seule fois au premier démarrage, donc un
+// redémarrage ne « blanchit » pas un compte tout neuf. La durée est
+// réglable par l'environnement pour les tests.
+const ANCIENNETE_VOTE = {
+  secondes: Math.max(1, Number(process.env.PARC_ANCIENNETE_VOTE_SECONDES) || 24 * 3600),
+};
+function formaterResteAnciennete(secondes) {
+  if (secondes < 90) return 'quelques instants';
+  if (secondes < 3600) return Math.ceil(secondes / 60) + ' minute(s)';
+  const h = Math.floor(secondes / 3600);
+  const min = Math.ceil((secondes - h * 3600) / 60);
+  return h + ' h' + (min ? ' ' + String(min).padStart(2, '0') : '');
+}
+function droitVote(pseudo, maintenant = Date.now()) {
+  const p = world.players.get(pseudo);
+  const debut = p ? Date.parse(p.premierJour || '') : NaN;
+  const regle = world.regleAncienneteVoteDepuis
+    ? Date.parse(world.regleAncienneteVoteDepuis) : NaN;
+  const historique = Number.isFinite(debut) && Number.isFinite(regle) && debut <= regle;
+  const voteAPartirDeMs = Number.isFinite(debut)
+    ? debut + ANCIENNETE_VOTE.secondes * 1000
+    : maintenant + ANCIENNETE_VOTE.secondes * 1000;
+  const resteSecondes = Math.max(0, Math.ceil((voteAPartirDeMs - maintenant) / 1000));
+  const peutVoter = historique || resteSecondes === 0;
+  return { peutVoter, historique,
+    ancienneteSecondes: Number.isFinite(debut)
+      ? Math.max(0, Math.floor((maintenant - debut) / 1000)) : 0,
+    voteAPartirDe: new Date(voteAPartirDeMs).toISOString(),
+    resteSecondes: peutVoter ? 0 : resteSecondes,
+    message: peutVoter
+      ? '🗳️ Tu peux voter : un vote par pseudo, modifiable pendant la fenêtre de vote.'
+      : '🌱 Bienvenue dans le parc ! Pour protéger les votes des bots, on peut ' +
+        'voter à partir de 24 heures d’ancienneté. Il te reste encore ' +
+        formaterResteAnciennete(resteSecondes) + ' avant de pouvoir voter — ' +
+        'en attendant, tu peux vivre, créer et discuter avec tout le monde. 🗳️' };
+}
+// Renvoie le droit de vote quand il refuse (avec le message et le temps
+// restant), null quand le joueur peut voter. Tous les votes passent par
+// ici : objet, action, fonctionnalité, paysage et pause communautaire.
+function refusAncienneteVote(pseudo) {
+  const d = droitVote(pseudo);
+  return d.peutVoter ? null : d;
+}
+
+// ================= v27 : anti-bots, anti-prolifération ======
+// Demande de Micaël, 16 décembre 2026 au soir : une prolifération
+// de bots pourrait faire valider une loi, un monde, un objet ou une
+// action. Par-dessus le pseudo unique par machine (v25) et le vote
+// après 24 h d'ancienneté (v26), protections bienveillantes, sans
+// captcha agressif : présence réelle pour voter, rafales de
+// nouveaux pseudos depuis la même origine bornées et détectées,
+// Muse maître du jeu signale une prolifération suspecte à la
+// communauté sans accuser personne, journal-caméra transparent.
+// Les seuils sont réglables par l'environnement pour les tests.
+function seuilAntiBot(nom, defaut, minimum) {
+  const valeur = process.env[nom];
+  const nombre = valeur === undefined || valeur === '' ? NaN : Number(valeur);
+  return Math.max(minimum, Number.isFinite(nombre) ? nombre : defaut);
+}
+const ANTI_BOT = {
+  // Nouveaux pseudos acceptés par origine et par heure.
+  nouveauxParOrigineHeure: seuilAntiBot('PARC_ANTI_BOT_NOUVEAUX_PAR_ORIGINE_HEURE', 3, 1),
+  // Rafale globale : au-delà, Muse prévient la communauté.
+  rafaleGlobale: seuilAntiBot('PARC_ANTI_BOT_RAFALE_GLOBALE', 10, 2),
+  rafaleFenetreSecondes: seuilAntiBot('PARC_ANTI_BOT_RAFALE_FENETRE_SECONDES', 600, 10),
+};
+function empreinteOrigine(adresse) {
+  return crypto.createHash('sha256').update('origine:' + String(adresse || '')).digest('hex');
+}
+// Présence réelle : on vote depuis le parc, pas depuis un script qui
+// n'y est jamais entré. La présence du client bat toutes les ~2 s.
+function presenceReelle(pseudo) {
+  const pres = presence.get(pseudo);
+  return !!(pres && Date.now() - (pres.vu || 0) < 60000);
+}
+function refusPresenceVote(pseudo) {
+  return presenceReelle(pseudo) ? null
+    : '🗳️ Pour voter, il faut être présent dans le parc : entre, promène-toi un moment, ' +
+      'puis vote depuis le menu 🌳 Vie du parc. C’est notre protection douce contre les bots qui votent sans jamais venir.';
+}
+// Avertir quelqu'un demande aussi un peu de vécu dans le parc.
+function peutAvertir(pseudo) {
+  const p = world.players.get(pseudo);
+  if (!p) return false;
+  if (droitVote(pseudo).historique) return true;
+  const ageSecondes = p.premierJour
+    ? Math.max(0, (Date.now() - Date.parse(p.premierJour)) / 1000) : 0;
+  return ageSecondes >= 3600 || (p.tempsPresenceSecondes || 0) >= 600 ||
+    (p.visites || 0) >= 2;
+}
+// Rafales de nouveaux pseudos : comptées en mémoire par origine
+// hachée (jamais l'adresse brute au journal), et globalement.
+const nouveauxPseudosOrigines = new Map(); // empreinte origine -> [horodatages]
+const nouveauxPseudosGlobaux = []; // [horodatages]
+let derniereAlerteProliferation = 0;
+function purgerHorodatages(liste, fenetreMs) {
+  const limite = Date.now() - fenetreMs;
+  while (liste.length && liste[0] < limite) liste.shift();
+  return liste;
+}
+function nouveauxDepuisOrigine(adresse) {
+  const cle = empreinteOrigine(adresse);
+  const liste = purgerHorodatages(nouveauxPseudosOrigines.get(cle) || [], 3600 * 1000);
+  nouveauxPseudosOrigines.set(cle, liste);
+  return liste;
+}
+function signalerProliferationSiBesoin(nouveaux) {
+  const maintenant = Date.now();
+  if (maintenant - derniereAlerteProliferation < 3600 * 1000) return false;
+  derniereAlerteProliferation = maintenant;
+  record({ type: 'alerte-proliferation', player: 'Muse', nouveaux,
+    fenetreMinutes: Math.round(ANTI_BOT.rafaleFenetreSecondes / 60) });
+  publierChatMuse('🛡️ Maître du jeu : je vois arriver beaucoup de nouveaux pseudos d’un coup (' +
+    nouveaux + ' en ' + Math.round(ANTI_BOT.rafaleFenetreSecondes / 60) + ' minutes). ' +
+    'Bienvenue aux vrais nouveaux 🌳 — et je rappelle la règle douce : un pseudo par machine, ' +
+    'on vote à partir de 24 heures d’ancienneté et en étant vraiment présent dans le parc. ' +
+    'Personne ne pourra faire valider un monde ou une loi avec une rafale de bots.');
+  return true;
+}
+function noterNouveauPseudo(adresse) {
+  const liste = nouveauxDepuisOrigine(adresse);
+  liste.push(Date.now());
+  purgerHorodatages(nouveauxPseudosGlobaux, ANTI_BOT.rafaleFenetreSecondes * 1000);
+  nouveauxPseudosGlobaux.push(Date.now());
+  if (nouveauxPseudosGlobaux.length >= ANTI_BOT.rafaleGlobale)
+    signalerProliferationSiBesoin(nouveauxPseudosGlobaux.length);
+}
+function protectionVotesPublique() {
+  purgerHorodatages(nouveauxPseudosGlobaux, ANTI_BOT.rafaleFenetreSecondes * 1000);
+  const derniere = world.alertesProliferation[world.alertesProliferation.length - 1] || null;
+  return {
+    regle: 'Un pseudo par machine, vote à partir de 24 heures d’ancienneté, présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse.',
+    ancienneteVoteSecondes: ANCIENNETE_VOTE.secondes,
+    nouveauxRecents: nouveauxPseudosGlobaux.length,
+    alerteRecente: derniere ? { quand: derniere.at, nouveaux: derniere.nouveaux } : null,
+  };
+}
 
 // ================= v13 : vie et vote des objets =====================
 // Décision de Micaël, 16 décembre 2026 au soir : un objet créé a une
@@ -580,6 +822,40 @@ function apply(ev) {
     p.santeMaj = ev.at;
   }
   if (ev.type === 'vetement-porte') p.vetementId = ev.vetementId || null;
+  // v25 : liaison pseudo <-> machine, reconstruite depuis le journal.
+  // Seules les empreintes y figurent ; un événement mal formé est ignoré.
+  if (ev.type === 'pseudo-lie' && ev.player && empreinteValide(ev.empreinteMachine)) {
+    const cle = clePseudo(ev.player);
+    // Une machine, un pseudo : relier (récupération sur un nouvel
+    // appareil) libère l'ancienne liaison de cette machine.
+    for (const [autreCle, liaison] of [...world.pseudosLies])
+      if (liaison.empreinteMachine === ev.empreinteMachine && autreCle !== cle)
+        world.pseudosLies.delete(autreCle);
+    const ancienne = world.pseudosLies.get(cle);
+    world.pseudosLies.set(cle, { pseudo: ev.player,
+      empreinteMachine: ev.empreinteMachine,
+      empreinteRecuperation: empreinteValide(ev.empreinteRecuperation)
+        ? ev.empreinteRecuperation
+        : (ancienne ? ancienne.empreinteRecuperation : null),
+      at: ev.at });
+  }
+  if (ev.type === 'pseudo-recuperation' && ev.player &&
+      empreinteValide(ev.empreinteRecuperation)) {
+    const liaison = world.pseudosLies.get(clePseudo(ev.player));
+    if (liaison) liaison.empreinteRecuperation = ev.empreinteRecuperation;
+  }
+  if (ev.type === 'pseudo-delie' && ev.player)
+    world.pseudosLies.delete(clePseudo(ev.player));
+  // v26 : entrée en vigueur de la règle d'ancienneté pour
+  // voter, journalisée une seule fois. La première date fait foi.
+  if (ev.type === 'anciennete-vote-regle' && ev.at &&
+      !world.regleAncienneteVoteDepuis)
+    world.regleAncienneteVoteDepuis = ev.at;
+  // v27 : alertes de prolifération, reconstruites du journal.
+  if (ev.type === 'alerte-proliferation' && ev.at)
+    world.alertesProliferation.push({ at: ev.at,
+      nouveaux: Number(ev.nouveaux) || 0,
+      fenetreMinutes: Number(ev.fenetreMinutes) || 0 });
   if (ev.type === 'reconstruction') p.reconstructions++;
   if (ev.type === 'avertissement') p.avertissementsEmis++;
   if (ev.type === 'vote-bannissement') p.votesEmis++;
@@ -932,7 +1208,7 @@ function loadJournal() {
       for (const cle of ['player', 'cible', 'nom', 'description', 'motif', 'objetNom', 'titre', 'espece'])
         if (typeof ev[cle] === 'string') ev[cle] = nettoyerTexte(ev[cle], cle === 'description' ? 140 : 120);
       if (typeof ev.texte === 'string') ev.texte = nettoyerPage(ev.texte);
-      apply(ev); recentEvents.push(ev);
+      apply(ev); recentEvents.push(copiePubliqueEvenement(ev));
     } catch { /* ligne corrompue ignorée */ }
   }
 }
@@ -945,15 +1221,16 @@ function record(ev) {
   // v18 : le journal ne contient jamais de secret ni de donnée
   // sensible, et les chaînes y sont bornées, quoi qu'on lui donne.
   for (const cle of Object.keys(ev))
-    if (/^(cle|key|api[-_]?key|token|secret|password|motdepasse|authorization|cookie)$/i.test(cle)) delete ev[cle];
+    if (/^(cle|key|api[-_]?key|token|secret|password|motdepasse|authorization|cookie|machineId|codeRecuperation|codeAdmin)$/i.test(cle)) delete ev[cle];
   if (typeof ev.texte === 'string') ev.texte = nettoyerPage(ev.texte);
   ev.seq = ++world.seq;
   ev.at = new Date().toISOString();
   fs.appendFileSync(JOURNAL, JSON.stringify(ev) + '\n');
   apply(ev);
-  recentEvents.push(ev);
+  const publicEv = copiePubliqueEvenement(ev);
+  recentEvents.push(publicEv);
   if (recentEvents.length > 400) recentEvents.splice(0, recentEvents.length - 400);
-  diffuser('monde', ev);
+  diffuser('monde', publicEv);
   return ev;
 }
 
@@ -1139,7 +1416,8 @@ function etatEphemere() {
   return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq,
     demolitions: demolitionsFraiches(), ouvertures: Object.fromEntries(ouvertures),
     muse: etatMuse(), vie: vieParc(), justice: etatJustice(), fatigues, santes,
-    compteurObjets: compteurObjets(), actionsCreees: actionsPubliques(),
+    compteurObjets: compteurObjets(),
+    protectionVotes: protectionVotesPublique(), actionsCreees: actionsPubliques(),
     mondeExtension: mondeExtension(), trous: [...world.trous.values()],
     livres: livresPublics(), catalogueActivites: CATALOGUE_ACTIVITES,
     propositionsMonde: [...world.propositionsMonde.values()].map(propositionMondePublique),
@@ -1386,7 +1664,7 @@ function snapshot() {
     elements: [], // v12 : plus de matériaux au sol
     chantiers: [...world.chantiers.values()],
     clotures: [...world.clotures.values()],
-    joueurs: [...world.players.values()].map(p => { const { inventaire, ...reste } = p; return { ...reste, attributs: attributs(p), fatigue: etatFatigue(p.pseudo), sante: etatSante(p.pseudo) }; }),
+    joueurs: [...world.players.values()].map(p => { const { inventaire, ...reste } = p; return { ...reste, attributs: attributs(p), droitVote: droitVote(p.pseudo), fatigue: etatFatigue(p.pseudo), sante: etatSante(p.pseudo) }; }),
     seq: world.seq,
     journalCamera: journalCamera(30),
     reconstructionsPossibles: reconstructionsPossibles(),
@@ -1467,6 +1745,8 @@ function attributsMaitreDuJeu() {
     pourcentageMemoire: compteur.pourcentageMemoire,
     saturation: niveau,
     message,
+    // v27 : veille anti-bots des votes (aucun besoin de joueur).
+    antiBots: protectionVotesPublique(),
   };
 }
 // v17 : si on approche de la saturation, Muse prévient la communauté
@@ -1672,10 +1952,15 @@ function reponseMuse(message, pseudo) {
       `Tes besoins sont doux ici : ils t’invitent à vivre, sans jamais punir. Un petit goûter, un verre d’eau, une sieste sous un arbre… 🌿 Moi, je surveille la mémoire du parc.`,
     ]);
   }
+  if (/bot|proliferation|rafale|pseudo.*(unique|machine|pris)|anciennete|24 heures/.test(m)) {
+    return choisirPhrase([
+      `🛡️ Protection douce des votes, ${pseudo} : un seul pseudo par machine, on vote à partir de 24 heures d’ancienneté et en étant vraiment présent dans le parc. Les rafales de nouveaux pseudos sont bornées, et je signale toute arrivée massive à la communauté. Aucun captcha agressif : les vrais nouveaux vivent, créent et discutent dès leur arrivée, puis votent le lendemain. 🌳`,
+    ]);
+  }
   if (/vote|voter|duree de vie|objet.*(reste|part|disparait)|pour ou contre|memoire|compteur/.test(m)) {
     const compteur = compteurObjets();
     return choisirPhrase([
-      `Chaque objet et chaque action créés ont ${texteDuree(VOTE_OBJET.secondes)} pour recevoir le vote de la communauté : pour ou contre, un vote par joueur, modifiable, les non-votes ne comptent pas. Majorité des votes exprimés : s’il reste, il vit plus longtemps, puis on revote. 🗳️ En ce moment : ${compteur.objetsPresents} objet(s) dans le parc, ${compteur.objetsEnVote} en vote, mémoire d’affichage ${compteur.memoireUtiliseeKo}/${compteur.memoireLimiteKo} Ko (${compteur.pourcentageMemoire} %).`,
+      `Chaque objet et chaque action créés ont ${texteDuree(VOTE_OBJET.secondes)} pour recevoir le vote de la communauté : pour ou contre, un vote par joueur, modifiable, les non-votes ne comptent pas. Majorité des votes exprimés : s’il reste, il vit plus longtemps, puis on revote. On peut voter à partir de 24 heures d’ancienneté dans le parc ; avant, on vit, on crée, on discute. 🌱 🗳️ En ce moment : ${compteur.objetsPresents} objet(s) dans le parc, ${compteur.objetsEnVote} en vote, mémoire d’affichage ${compteur.memoireUtiliseeKo}/${compteur.memoireLimiteKo} Ko (${compteur.pourcentageMemoire} %).`,
       `La barre au-dessus d’un objet montre les votes pour et contre. Vote dans le menu 🌳 Vie du parc : ce qui ne sert à rien peut partir doucement, ce qu’on aime reste. 🌳`,
     ]);
   }
@@ -1990,6 +2275,12 @@ function decrireEvenement(ev) {
   const quand = ev.at || '';
   switch (ev.type) {
     case 'visite': return { texte: `🌳 ${ev.player} est entré dans le parc`, quand };
+    case 'pseudo-lie': return { texte: ev.recuperation
+      ? `🔐 ${ev.player} a récupéré son pseudo sur une nouvelle machine`
+      : `🔐 ${ev.player} a lié son pseudo à sa machine`, quand };
+    case 'pseudo-delie': return { texte: `🔐 Le pseudo ${ev.player} a été libéré par l’administrateur`, quand };
+    case 'anciennete-vote-regle': return { texte: `🗳️ Règle du parc : on vote à partir de 24 heures d’ancienneté ; les joueurs déjà présents gardent leur droit de vote`, quand };
+    case 'alerte-proliferation': return { texte: `🛡️ Muse a signalé une arrivée massive de nouveaux pseudos (${ev.nouveaux || 0} en ${ev.fenetreMinutes || 0} minutes) : les votes restent protégés`, quand };
     case 'creation': return { texte: ev.piece
       ? `🧱 ${ev.player} a posé : ${ev.nom}` : `✨ Le chantier de ${ev.player} est terminé : « ${ev.nom} »`, quand };
     case 'creation-en-cours': return { texte: `🏗️ ${ev.player} a lancé un chantier : « ${ev.nom} » (prêt le ${String(ev.pretLe || '').slice(0, 16).replace('T', ' à ')})`, quand };
@@ -2292,6 +2583,18 @@ setInterval(() => { try { materialiserChantiers(); } catch {} }, 30000).unref();
 // évaluation des échéances. Tout est journalisé, donc persistant après
 // redémarrage, et l'évaluation rattrape les échéances passées pendant
 // que le serveur dormait.
+// v26 : la règle d'ancienneté entre en vigueur au premier
+// démarrage de cette version, journalisée une seule fois. Tous les
+// joueurs déjà présents dans le journal à ce moment-là sont
+// historiques et gardent leur droit de vote ; les nouveaux attendent
+// 24 heures depuis leur première visite. Un redémarrage relit la date
+// dans le journal et ne change rien.
+function initialiserAncienneteVote() {
+  if (world.regleAncienneteVoteDepuis) return false;
+  record({ type: 'anciennete-vote-regle', player: 'Muse',
+    heures: Math.round(ANCIENNETE_VOTE.secondes / 360) / 10 });
+  return true;
+}
 function initialiserVotesObjets() {
   let ouverts = 0;
   for (const o of [...world.objects.values()]) {
@@ -2570,12 +2873,13 @@ function debitOk(cle, maxParMinute) {
   liste.push(maintenant);
   return true;
 }
-const DEBITS = { // requêtes par minute et par pseudo, par famille
-  visite: 10, creation: 12, vote: 30, chat: 20, presence: 90,
-  interaction: 240, justice: 12, defaut: 60,
+const DEBITS = { // requêtes par minute et par pseudo, par famille (v27 : renforcés)
+  visite: 6, creation: 8, vote: 12, chat: 20, presence: 90,
+  interaction: 240, justice: 8, recuperation: 5, defaut: 60,
 };
 function familleDebit(chemin) {
   if (chemin === '/api/visite') return 'visite';
+  if (chemin.startsWith('/api/pseudo/')) return 'recuperation';
   if (['/api/creation', '/api/action/creer', '/api/fonctionnalite/creer',
        '/api/trou', '/api/cloture', '/api/cloture/invites', '/api/cloture/retirer',
        '/api/creation/annuler', '/api/livre/ecrire'].includes(chemin)) return 'creation';
@@ -2640,7 +2944,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 24 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 27 });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions(); evaluerPropositionsMonde(); evaluerFonctionnalites();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -2686,7 +2990,7 @@ const server = http.createServer((req, res) => {
   if (!/^application\/json\b/i.test(String(req.headers['content-type'] || '')))
     return send(res, 415, { erreur: 'contenu JSON attendu' });
   const adresse = String(req.socket.remoteAddress || '?');
-  if (!debitOk('ip:' + adresse, 3000))
+  if (!debitOk('ip:' + adresse, 1200))
     return send(res, 429, { erreur: 'trop de requêtes, doucement 🌿' });
   const morceaux = []; let taille = 0, tropGros = false;
   req.on('data', c => {
@@ -2701,13 +3005,86 @@ const server = http.createServer((req, res) => {
     catch { return send(res, 400, { erreur: 'JSON invalide' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body))
       return send(res, 400, { erreur: 'objet JSON attendu' });
-    const pseudo = cleanPseudo(body.pseudo);
+    let pseudo = cleanPseudo(body.pseudo);
     if (!pseudo) return send(res, 400, { erreur: 'pseudo requis' });
     if (estPseudoReserve(pseudo))
       return send(res, 403, { erreur: 'ce pseudo est réservé : choisis un autre nom pour entrer dans le parc' });
     const famille = familleDebit(url.pathname);
     if (!debitOk(famille + ':' + pseudo + '@' + adresse, DEBITS[famille]))
       return send(res, 429, { erreur: 'doucement 🌿 : trop d’actions d’un coup, laisse le parc respirer une minute' });
+    // v25 : pseudo unique couplé à une machine. Vérifié sur CHAQUE
+    // action, pas seulement à l'entrée, sinon on contournerait en
+    // appelant l'API directement avec le pseudo d'un autre.
+    if (url.pathname === '/api/pseudo/reinitialiser') {
+      // Réinitialisation par l'administrateur : activée seulement si
+      // PARC_CODE_ADMIN est défini côté serveur (12 caractères min).
+      // Le code n'est jamais journalisé ni renvoyé au client.
+      if (!debitOk('recuperation-ip:' + adresse, 10))
+        return send(res, 429, { erreur: 'trop de tentatives, réessaie dans une minute' });
+      const codeAdmin = String(process.env.PARC_CODE_ADMIN || '');
+      if (codeAdmin.length < 12)
+        return send(res, 403, { erreur: 'réinitialisation administrateur non activée sur ce serveur (PARC_CODE_ADMIN)' });
+      if (!egaliteSure(empreinteParc('admin:' + String(body.codeAdmin || '')),
+                       empreinteParc('admin:' + codeAdmin)))
+        return send(res, 403, { erreur: 'code administrateur incorrect' });
+      const liaisonAdmin = liaisonPourPseudo(pseudo);
+      if (!liaisonAdmin)
+        return send(res, 404, { erreur: 'aucun pseudo lié à ce nom : rien à réinitialiser' });
+      record({ type: 'pseudo-delie', player: liaisonAdmin.pseudo, parAdmin: true });
+      return send(res, 200, { ok: true, pseudo: liaisonAdmin.pseudo,
+        message: 'Pseudo « ' + liaisonAdmin.pseudo + ' » libéré : la prochaine machine ' +
+          'qui entrera avec ce pseudo le liera à elle. À ne faire que pour son propriétaire.' });
+    }
+    if (url.pathname === '/api/pseudo/recuperer') {
+      // Changement d'appareil ou de navigateur : le code de
+      // récupération relie le pseudo à la nouvelle machine, et un
+      // nouveau code remplace l'ancien. L'ancienne machine perd le pseudo.
+      if (!debitOk('recuperation-ip:' + adresse, 10))
+        return send(res, 429, { erreur: 'trop de tentatives, réessaie dans une minute' });
+      const liaisonRecup = liaisonPourPseudo(pseudo);
+      if (!liaisonRecup)
+        return send(res, 404, { erreur: 'ce pseudo n’est lié à aucune machine : entre simplement avec, il se liera à celle-ci' });
+      if (!machineIdValide(body.machineId))
+        return send(res, 400, { erreur: 'identifiant de machine manquant : recharge la page du parc, ton navigateur en gardera un' });
+      const empreinteNouvelle = empreinteParc(body.machineId);
+      const autreLiaison = liaisonPourMachine(empreinteNouvelle);
+      if (autreLiaison && clePseudo(autreLiaison.pseudo) !== clePseudo(liaisonRecup.pseudo))
+        return send(res, 409, { erreur: 'cette machine est déjà liée au pseudo « ' +
+          autreLiaison.pseudo + ' » : un seul pseudo par machine. Utilise un autre ' +
+          'navigateur ou un autre profil, ou demande une réinitialisation.',
+          pseudoLie: autreLiaison.pseudo });
+      if (!liaisonRecup.empreinteRecuperation ||
+          !egaliteSure(empreinteCodeRecuperation(body.codeRecuperation),
+                       liaisonRecup.empreinteRecuperation))
+        return send(res, 403, { erreur: 'code de récupération incorrect pour « ' +
+          liaisonRecup.pseudo + ' » : vérifie le code noté lors de la liaison, ' +
+          'ou demande une réinitialisation à l’administrateur du parc' });
+      const nouveauCode = genererCodeRecuperation();
+      record({ type: 'pseudo-lie', player: liaisonRecup.pseudo, recuperation: true,
+        empreinteMachine: empreinteNouvelle,
+        empreinteRecuperation: empreinteCodeRecuperation(nouveauCode) });
+      return send(res, 200, { ok: true, pseudo: liaisonRecup.pseudo,
+        codeRecuperation: nouveauCode,
+        message: 'Pseudo récupéré sur cette machine 🔐. Note ton nouveau code de ' +
+          'récupération (⚙️ Paramètres) : l’ancien ne marche plus, et l’ancienne ' +
+          'machine ne peut plus utiliser ce pseudo.' });
+    }
+    const liaison = liaisonPourPseudo(pseudo);
+    if (liaison) {
+      if (!machineIdValide(body.machineId) ||
+          !egaliteSure(empreinteParc(body.machineId), liaison.empreinteMachine))
+        return send(res, 409, { erreur: 'le pseudo « ' + liaison.pseudo +
+          ' » est déjà pris : il est lié à une autre machine. Si c’est le tien, ' +
+          'utilise ton code de récupération sur l’écran d’entrée ; sinon choisis ' +
+          'une variante, par exemple ' + suggestionsPseudo(pseudo).join(', ') + '.',
+          pseudoPris: true, suggestions: suggestionsPseudo(pseudo),
+          recuperationPossible: true });
+      pseudo = liaison.pseudo; // écriture canonique du pseudo lié
+    } else if (url.pathname !== '/api/visite') {
+      return send(res, 403, { erreur: 'entre d’abord dans le parc depuis l’écran ' +
+        'd’entrée : ton pseudo y sera lié à cette machine, et personne d’autre ' +
+        'ne pourra le réutiliser', liaisonRequise: true });
+    }
     // v9 : bannissement temporaire après vote de la communauté.
     const ban = bannissementActif(pseudo);
     if (ban)
@@ -2724,15 +3101,74 @@ const server = http.createServer((req, res) => {
         prisonJusqua: prison.fin, coinReflexion: JUSTICE.coinReflexion });
 
     if (url.pathname === '/api/visite') {
+      if (liaison) {
+        // Même machine, même pseudo : retrouvé automatiquement.
+        const premiereVisite = !world.players.has(pseudo);
+        record({ type: 'visite', player: pseudo });
+        museAccueille(pseudo, premiereVisite);
+        return send(res, 200, { ...snapshot(),
+          identite: { pseudo, lie: true, nouveauLien: false, vote: droitVote(pseudo) } });
+      }
+      // Première liaison : pseudo libre (ou ancien pseudo d'avant la
+      // v25, lié à la première machine qui entre avec lui).
+      if (!machineIdValide(body.machineId))
+        return send(res, 400, { erreur: 'ton navigateur n’a pas pu garder ' +
+          'l’identifiant de cette machine : autorise le stockage local du site, ' +
+          'puis réessaie. C’est lui qui protège ton pseudo.' });
+      const empreinteMachine = empreinteParc(body.machineId);
+      const autreLiaison = liaisonPourMachine(empreinteMachine);
+      if (autreLiaison)
+        return send(res, 409, { erreur: 'cette machine est déjà liée au pseudo « ' +
+          autreLiaison.pseudo + ' » : un seul pseudo par personne et par machine. ' +
+          'Entre avec « ' + autreLiaison.pseudo + ' », ou utilise un autre ' +
+          'navigateur/profil pour une autre personne.',
+          pseudoLie: autreLiaison.pseudo });
+      // v27 : rafales de nouveaux pseudos depuis la même origine
+      // bornées au compte-gouttes (famille ou classe bienvenues,
+      // mais pas une prolifération de bots). Origine hachée en
+      // mémoire seulement, jamais journalisée.
+      if (nouveauxDepuisOrigine(adresse).length >= ANTI_BOT.nouveauxParOrigineHeure) {
+        signalerProliferationSiBesoin(nouveauxDepuisOrigine(adresse).length + 1);
+        return send(res, 429, { erreur: '🌱 Beaucoup de nouveaux pseudos arrivent d’un coup ' +
+          'depuis la même origine : bienvenue à chacun, mais au compte-gouttes, pour protéger ' +
+          'les votes des bots. Réessaie dans un moment, chacun sur sa machine — ou entre avec ' +
+          'le pseudo déjà lié à cette machine.', rafale: true });
+      }
+      pseudo = pseudoExistant(pseudo) || pseudo;
       const premiereVisite = !world.players.has(pseudo);
+      const codeRecuperation = genererCodeRecuperation();
+      record({ type: 'pseudo-lie', player: pseudo,
+        empreinteMachine,
+        empreinteRecuperation: empreinteCodeRecuperation(codeRecuperation) });
       record({ type: 'visite', player: pseudo });
+      noterNouveauPseudo(adresse); // v27 : détection des rafales
       museAccueille(pseudo, premiereVisite);
-      return send(res, 200, snapshot());
+      return send(res, 200, { ...snapshot(),
+        identite: { pseudo, lie: true, nouveauLien: true, codeRecuperation, vote: droitVote(pseudo),
+          message: 'Pseudo « ' + pseudo + ' » lié à cette machine 🔐 : personne ' +
+            'd’autre ne pourra le réutiliser. Note ton code de récupération ' +
+            '(⚙️ Paramètres) pour changer d’appareil un jour.' } });
+    }
+    if (url.pathname === '/api/pseudo/code-recuperation') {
+      // Renouveler son code depuis la machine liée (l'ancien meurt).
+      const nouveauCode = genererCodeRecuperation();
+      record({ type: 'pseudo-recuperation', player: pseudo,
+        empreinteRecuperation: empreinteCodeRecuperation(nouveauCode) });
+      return send(res, 200, { ok: true, pseudo, codeRecuperation: nouveauCode,
+        message: 'Nouveau code de récupération 🔐 : note-le ailleurs, l’ancien ne marche plus.' });
     }
     if (url.pathname === '/api/justice/avertir') {
       const cible = cleanPseudo(body.cible);
       const refus = refusJusticeCommune(pseudo, cible);
       if (refus) return send(res, 403, { erreur: refus });
+      // v27 : avertir demande présence réelle et un peu de vécu.
+      const refusPresenceAvertir = refusPresenceVote(pseudo);
+      if (refusPresenceAvertir) return send(res, 403, { erreur: refusPresenceAvertir,
+        presenceRequise: true });
+      if (!peutAvertir(pseudo))
+        return send(res, 403, { erreur: '🌱 Pour avertir quelqu’un, il faut un peu de vécu ' +
+          'dans le parc (une heure d’ancienneté, dix minutes de présence ou deux visites). ' +
+          'En attendant, parle-lui dans le chat : la justice du parc reste douce.' });
       const motif = filtrer(nettoyerTexte(body.motif, 120).replace(/[<>]/g, ''));
       const maintenant = Date.now();
       if (world.avertissements.some(a => a.par === pseudo && a.cible === cible &&
@@ -2751,6 +3187,13 @@ const server = http.createServer((req, res) => {
             JUSTICE.avertissementsPourPrison + ' joueurs différents cette semaine)' });
     }
     if (url.pathname === '/api/justice/voter') {
+      const refusAnc = refusAncienneteVote(pseudo);
+      if (refusAnc) return send(res, 403, { erreur: refusAnc.message,
+        ancienneteRequise: true, voteAPartirDe: refusAnc.voteAPartirDe,
+        resteSecondes: refusAnc.resteSecondes });
+      const refusPresence = refusPresenceVote(pseudo);
+      if (refusPresence) return send(res, 403, { erreur: refusPresence,
+        presenceRequise: true });
       const cible = cleanPseudo(body.cible);
       const refus = refusJusticeCommune(pseudo, cible);
       if (refus) return send(res, 403, { erreur: refus });
@@ -2814,6 +3257,13 @@ const server = http.createServer((req, res) => {
       return send(res, 201, { reconstruit: objet.nom, monde: snapshot() });
     }
     if (url.pathname === '/api/objet/voter') {
+      const refusAnc = refusAncienneteVote(pseudo);
+      if (refusAnc) return send(res, 403, { erreur: refusAnc.message,
+        ancienneteRequise: true, voteAPartirDe: refusAnc.voteAPartirDe,
+        resteSecondes: refusAnc.resteSecondes });
+      const refusPresence = refusPresenceVote(pseudo);
+      if (refusPresence) return send(res, 403, { erreur: refusPresence,
+        presenceRequise: true });
       // v13 : un vote par joueur, modifiable pendant la fenêtre de
       // 24 h ; les non-votes sont des bulletins nuls. La majorité des
       // votes exprimés décide à l'échéance, pas le nombre de connectés.
@@ -2893,6 +3343,13 @@ const server = http.createServer((req, res) => {
         compteurObjets: compteurObjets(), monde: snapshot() });
     }
     if (url.pathname === '/api/action/voter') {
+      const refusAnc = refusAncienneteVote(pseudo);
+      if (refusAnc) return send(res, 403, { erreur: refusAnc.message,
+        ancienneteRequise: true, voteAPartirDe: refusAnc.voteAPartirDe,
+        resteSecondes: refusAnc.resteSecondes });
+      const refusPresence = refusPresenceVote(pseudo);
+      if (refusPresence) return send(res, 403, { erreur: refusPresence,
+        presenceRequise: true });
       evaluerVotesActions();
       const action = world.actionsCreees.get(String(body.id || ''));
       if (!action) return send(res, 404, { erreur: 'action introuvable (déjà supprimée par la communauté ?)' });
@@ -3043,6 +3500,13 @@ const server = http.createServer((req, res) => {
         monde: snapshot() });
     }
     if (url.pathname === '/api/proposition-monde/voter') {
+      const refusAnc = refusAncienneteVote(pseudo);
+      if (refusAnc) return send(res, 403, { erreur: refusAnc.message,
+        ancienneteRequise: true, voteAPartirDe: refusAnc.voteAPartirDe,
+        resteSecondes: refusAnc.resteSecondes });
+      const refusPresence = refusPresenceVote(pseudo);
+      if (refusPresence) return send(res, 403, { erreur: refusPresence,
+        presenceRequise: true });
       evaluerPropositionsMonde();
       const pr = world.propositionsMonde.get(String(body.id || ''));
       if (!pr) return send(res, 404, { erreur: 'proposition introuvable' });
@@ -3096,6 +3560,13 @@ const server = http.createServer((req, res) => {
         monde: snapshot() });
     }
     if (url.pathname === '/api/fonctionnalite/voter') {
+      const refusAnc = refusAncienneteVote(pseudo);
+      if (refusAnc) return send(res, 403, { erreur: refusAnc.message,
+        ancienneteRequise: true, voteAPartirDe: refusAnc.voteAPartirDe,
+        resteSecondes: refusAnc.resteSecondes });
+      const refusPresence = refusPresenceVote(pseudo);
+      if (refusPresence) return send(res, 403, { erreur: refusPresence,
+        presenceRequise: true });
       evaluerFonctionnalites();
       const f = world.fonctionnalites.get(String(body.id || ''));
       if (!f) return send(res, 404, { erreur: 'fonctionnalité introuvable (déjà retirée ?)' });
@@ -3553,6 +4024,7 @@ const server = http.createServer((req, res) => {
   });
 });
 
+initialiserAncienneteVote();
 initialiserVotesObjets();
 evaluerVotesObjets();
 evaluerVotesActions();

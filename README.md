@@ -1,7 +1,25 @@
-# Le parc de Muse — expérience sociale 3D v24 (16 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v27 (16 décembre 2026)
 
-> **État : v24 préparée en local, NON poussée sur GitHub, NON déployée.**
-> v24 : proportions cohérentes à échelle humaine (joueur, Muse et
+> **État : v27 préparée en local, NON poussée sur GitHub, NON déployée.**
+> v27 : protection anti-bots et anti-prolifération des votes —
+> présence réelle pour voter, rafales de nouveaux pseudos bornées
+> et signalées par Muse maître du jeu, avertissement réservé aux
+> joueurs avec un peu de vécu, débits renforcés, journal-caméra
+> transparent. Aucun captcha agressif.
+> Base v26 : voter à partir de 24 heures d'ancienneté. Avant, le
+> nouveau joueur peut vivre, créer et discuter, mais pas voter ;
+> message bienveillant avec le temps restant. Les joueurs déjà
+> présents avant la règle gardent leur droit de vote (date
+> d'entrée en vigueur journalisée une fois, un redémarrage ne
+> blanchit pas un compte tout neuf).
+> Base v25 : pseudo unique couplé à une machine — un seul pseudo par
+> personne, un pseudo déjà pris refusé sur une autre machine avec
+> variantes proposées, même machine retrouvée automatiquement,
+> code de récupération pour changer d'appareil, réinitialisation
+> administrateur possible. Identifiant de machine aléatoire gardé
+> par le navigateur, seule son empreinte entre au journal, jamais
+> l'adresse IP.
+> Base v24 : proportions cohérentes à échelle humaine (joueur, Muse et
 > avatars de 1,75 m, yeux à 1,62 m ; porte 0,95 × 2,05 m, maison
 > 4,4 × 3,8 m, murs 2,6 m ; arbres plus grands que le joueur,
 > plantes à hauteur de cheville/genou, banc assise 0,45 m, ballon,
@@ -54,7 +72,7 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v24.
+1. `app.js` — le serveur du monde v27.
 2. `parc.html` — le parc 3D première personne, expérience sociale épurée, monde étendu (mer, sous-sol, ciel), vote des objets, actions, fonctionnalités et changements du paysage, livres et pêche.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -63,7 +81,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v23 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v27 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -73,13 +91,170 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":23}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":27}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
+Test pseudo unique : le même pseudo dans l'autre navigateur doit
+être refusé poliment avec des variantes, sauf récupération par code.
 
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
+
+## Ce qui change en v27 : protection anti-bots des votes
+
+Demande de Micaël, 16 décembre 2026 au soir : empêcher une
+prolifération de bots juste pour faire valider une loi, un monde, un
+objet ou une action. La v27 complète la v26 (vote après 24 h
+d'ancienneté) et la v25 (pseudo unique par machine), sans captcha
+agressif ; tout est expliqué en français dans l'accordéon d'entrée,
+l'aide et le menu 🌳 Vie du parc (section « 🛡️ Protection des
+votes »).
+
+- **Un pseudo par machine, un vote par pseudo** (v25), vérifié sur
+  chaque action, et **vote à partir de 24 heures d'ancienneté**
+  (v26, joueurs historiques exemptés) : un compte tout nouveau ne
+  peut rien faire valider, ni objet, ni action, ni fonctionnalité,
+  ni paysage, ni pause communautaire.
+- **Présence réelle pour voter** : le serveur exige un battement de
+  présence frais (moins de 60 secondes) dans le parc, pour les cinq
+  votes (objet, action, fonctionnalité, paysage, justice). Voter par
+  script sans jamais venir est refusé poliment.
+- **Rafales de nouveaux pseudos bornées** : au plus **3 nouveaux
+  pseudos par heure depuis la même origine** (famille ou classe
+  bienvenues, au compte-gouttes ; l'origine est empreintée en
+  mémoire seulement, jamais journalisée). Au-delà : réponse 429
+  bienveillante qui invite à réessayer plus tard, chacun sur sa
+  machine.
+- **Muse signale** : 10 nouveaux pseudos en 10 minutes déclenchent,
+  au plus une fois par heure, une alerte de Muse maître du jeu dans
+  le chat et un événement `alerte-proliferation` au journal-caméra
+  (nombre et fenêtre seulement, aucune donnée personnelle). Elle
+  accueille les vrais nouveaux et rappelle les règles, sans accuser
+  personne. L'état de la protection est exposé dans l'instantané
+  (`protectionVotes`) et dans les attributs de maître du jeu
+  (`antiBots`) ; Muse explique les règles dans le chat quand on lui
+  parle de bots ou d'ancienneté.
+- **Justice douce** : avertir exige présence réelle et un peu de
+  vécu (joueur historique, ou 1 h d'âge, ou 10 minutes de présence,
+  ou 2 visites) ; sinon, refus poli qui renvoie au chat.
+- **Débits renforcés** : visite 6/min, création 8/min, vote 12/min,
+  justice 8/min par pseudo ; plafond global par adresse resserré
+  (1 200/min).
+- **Seuils réglables** par variables d'environnement du serveur :
+  `PARC_ANTI_BOT_NOUVEAUX_PAR_ORIGINE_HEURE` (3),
+  `PARC_ANTI_BOT_RAFALE_GLOBALE` (10),
+  `PARC_ANTI_BOT_RAFALE_FENETRE_SECONDES` (600), en plus de
+  `PARC_ANCIENNETE_VOTE_SECONDES` (24 h, v26).
+- **Journal rétrocompatible** : les alertes sont des événements
+  ordinaires ; les anciens journaux se relisent sans changement,
+  fontaine et maison historiques toujours hors vote.
+- **Limites honnêtes** : le couplage machine est doux (vider le
+  stockage du navigateur ou changer de profil crée une nouvelle
+  machine) ; un bot patient avec beaucoup d'appareils et d'adresses
+  peut vieillir ses comptes 24 heures, mais il ne peut plus rien
+  faire valider instantanément : la prolifération devient lente,
+  visible et coûteuse. Le bornage par origine peut faire patienter
+  un foyer ou une classe derrière la même adresse. Derrière le proxy
+  de l'hébergeur, l'origine peut être partagée et donc moins
+  précise.
+
+## Ce qui change en v26 : voter après 24 heures d'ancienneté
+
+Décision de Micaël, 16 décembre 2026 au soir : **quelqu'un peut voter à
+partir de 24 heures d'ancienneté**. C'est le garde-fou contre une
+prolifération de bots créés juste pour faire valider un objet, une
+action, une fonctionnalité, un changement du paysage ou une pause
+communautaire.
+
+- **Avant 24 heures** : le nouveau joueur peut vivre, créer, discuter,
+  jouer, écrire, pêcher — tout, sauf voter. S'il essaie, refus
+  bienveillant (403) avec le temps restant avant de pouvoir voter, par
+  exemple « Il te reste encore 23 h 12 avant de pouvoir voter ». Le
+  message s'affiche aussi à l'entrée du parc et dans 🌳 Vie du parc.
+- **Après 24 heures** : vote normal, un vote par pseudo couplé à sa
+  machine (v25), modifiable pendant la fenêtre de vote.
+- **Tous les votes sont concernés** : objets, actions créées,
+  fonctionnalités attribuées, propositions de paysage et pause
+  communautaire (justice douce).
+- **Joueurs historiques** : ceux déjà présents dans le journal avant
+  l'entrée en vigueur de la règle gardent leur droit de vote, même
+  arrivés depuis moins de 24 heures. La date d'entrée en vigueur est
+  journalisée une seule fois (`anciennete-vote-regle`, visible au
+  journal-caméra) au premier démarrage de cette version ; un
+  redémarrage la relit et ne change rien, donc un compte créé après la
+  règle ne devient jamais « historique » en redémarrant le serveur.
+- **Ancienneté** : elle court depuis le premier événement journalisé du
+  pseudo, en pratique sa première visite et la liaison à sa machine.
+  Le droit de vote du joueur est exposé dans la réponse de visite
+  (`identite.vote`) et dans l'état du monde (`joueurs[].droitVote`) :
+  `peutVoter`, `historique`, `voteAPartirDe`, `resteSecondes`, message.
+  Durée réglable pour les tests : `PARC_ANCIENNETE_VOTE_SECONDES`
+  (défaut 24 h).
+- Limites honnêtes : un bot patient qui attend 24 heures peut voter,
+  comme un humain patient ; la règle casse la rafale, elle ne prouve
+  pas l'humanité. Couplée au pseudo unique par machine et aux limites
+  de débit, elle rend la prolifération lente et visible au
+  journal-caméra. Un joueur historique arrivé juste avant la règle
+  garde son vote, c'est le choix de ne punir personne rétroactivement.
+
+## Ce qui change en v25 : pseudo unique couplé à une machine
+
+Décision de Micaël, 16 décembre 2026 au soir : un seul pseudo par
+personne ; un pseudo déjà pris ne peut pas être réutilisé par un
+autre. On couple le pseudo à une **machine**, pas à une adresse IP :
+une IP se partage dans un foyer, change au gré du fournisseur, passe
+par un VPN — elle ne désigne pas une personne, et elle n'entre jamais
+dans le journal.
+
+- **Première visite** : le navigateur reçoit un identifiant de machine
+  aléatoire, gardé localement par lui (`parc-machine-id`). Le serveur
+  lie le pseudo à cet identifiant et n'en journalise que l'empreinte
+  SHA-256 (`pseudo-lie`), jamais l'identifiant brut. Les empreintes ne
+  sont diffusées ni en temps réel ni dans le journal-caméra.
+- **Une machine = un pseudo, un pseudo = une machine.** Même machine :
+  même pseudo retrouvé automatiquement (casse et accents ignorés,
+  écriture d'origine conservée). Pseudo déjà pris par une autre
+  machine : refus poli (409) avec variantes proposées et chemin de
+  récupération. Machine déjà liée à un autre pseudo : refus poli qui
+  nomme le pseudo de cette machine.
+- **Vérifié sur chaque action**, pas seulement à l'entrée : présence,
+  chat, création, votes, interactions… toutes les routes POST
+  exigent l'identifiant de la machine liée, sinon on contournerait en
+  appelant l'API directement avec le pseudo d'un autre. Entrer par
+  l'écran d'entrée reste le seul moment où un pseudo libre se lie.
+- **Pseudos d'avant la v25** : liés à la première machine qui entre
+  avec eux après la mise à jour, pour ne verrouiller personne dehors.
+  C'est un choix de migration assumé : le premier venu après le
+  déploiement revendique l'ancien pseudo, d'où l'intérêt de déployer
+  puis d'entrer soi-même rapidement avec son pseudo historique.
+- **Changer d'appareil ou de navigateur** : code de récupération
+  simple (`PARC-XXXX-XXXX-XXXX`, alphabet sans caractères ambigus),
+  montré à la liaison et dans ⚙️ Paramètres, seule son empreinte est
+  journalisée. Sur l'écran d'entrée, « J'ai déjà un pseudo sur un
+  autre appareil » + le code déménage le pseudo sur la nouvelle
+  machine, l'ancienne le perd, et un nouveau code remplace l'ancien.
+  Le code se régénère aussi depuis la machine liée (l'ancien meurt).
+  Tentatives bornées (débit par pseudo et par adresse).
+- **Réinitialisation par l'administrateur** : si `PARC_CODE_ADMIN`
+  (12 caractères minimum) est défini dans l'environnement du serveur,
+  `POST /api/pseudo/reinitialiser {pseudo, codeAdmin}` libère le
+  pseudo ; la prochaine machine qui entre avec le relie à elle. Sans
+  cette variable, la route est inactive. Le code admin n'est jamais
+  journalisé ni renvoyé au client. À ne faire que pour le propriétaire
+  du pseudo, après l'avoir reconnu par un autre canal.
+- **Limites honnêtes** : vider le stockage du navigateur, changer de
+  navigateur ou de profil = nouvelle machine (d'où le code de
+  récupération) ; plusieurs personnes sur la même machine et le même
+  profil partagent le pseudo — un profil de navigateur par personne
+  est la parade simple ; une même personne avec deux appareils a deux
+  machines et devra déménager son pseudo ou en choisir un autre sur le
+  second. C'est un couplage doux et respectueux, pas une preuve
+  d'identité : il empêche l'usurpation ordinaire et les votes en
+  rafale sous pseudos jetables depuis la même machine, sans compte,
+  sans mot de passe, sans adresse IP conservée.
+- Pseudos réservés (Muse, admin…) toujours refusés, quelle que soit
+  la casse ou les accents ; sécurité anti-injection v18 inchangée.
 
 ## Ce qui change en v24 : proportions cohérentes, grimpe choisie
 
@@ -1119,6 +1294,26 @@ chat, lui, s'écrit entièrement à la manette avec le menu de lettres
 (Y). La déconnexion est détectée et signalée.
 
 ## API
+
+Pseudo unique v25 : toutes les routes POST portent `machineId`
+(identifiant aléatoire gardé par le navigateur). `POST /api/visite
+{pseudo, machineId}` lie un pseudo libre à cette machine et renvoie
+le monde plus `identite {pseudo, lie, nouveauLien, codeRecuperation?
+(uniquement à la première liaison), message?}` ; pseudo déjà lié à
+une autre machine ou machine déjà liée à un autre pseudo : **409**
+avec `erreur` polie, `suggestions` ou `pseudoLie`. Toute autre route
+POST avec un pseudo lié à une autre machine : **409** ; pseudo pas
+encore lié hors visite : **403** `liaisonRequise`.
+`POST /api/pseudo/recuperer {pseudo, machineId, codeRecuperation}`
+déménage le pseudo sur cette machine et renvoie un nouveau
+`codeRecuperation` (403 code incorrect, 404 pseudo non lié, 409
+machine déjà liée à un autre pseudo, 429 tentatives).
+`POST /api/pseudo/code-recuperation {pseudo, machineId}` régénère le
+code depuis la machine liée. `POST /api/pseudo/reinitialiser
+{pseudo, codeAdmin}` libère le pseudo si `PARC_CODE_ADMIN` est défini
+côté serveur. `GET /api/sante` répond `version: 25`. Journal :
+`pseudo-lie`, `pseudo-recuperation`, `pseudo-delie`, empreintes
+SHA-256 seulement, jamais l'identifiant brut ni l'adresse IP.
 
 Livres et pêche v20 : `POST /api/livre/ecrire {pseudo, id, texte,
 titre?}` (page bornée 1200 caractères, nettoyée comme une donnée,
