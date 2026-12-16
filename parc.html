@@ -531,7 +531,7 @@
       </div>
       <div id="besoins"><strong>🧍 Tes besoins et ta fatigue</strong><div id="besoinsJoueur"></div>
         <p class="petit" id="fatigueTexte">Ton énergie baisse avec ton temps de présence : plafond doux de 8 heures par jour, le sommeil restaure.</p>
-        <p class="petit" id="chronoscoinTexte">🪙 Chronoscoin : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par jour. À quoi ça servira ? On le décidera ensemble, et par vote si ça change les règles.</p>
+        <p class="petit" id="chronoscoinTexte">🪙 Chronoscoin : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par 24 heures. À quoi ça servira ? On le décidera ensemble, et par vote si ça change les règles.</p>
         <p class="petit" id="santeTexte">🌦️ La météo réelle influence ta santé : froid, chaud, pluie, neige et vent comptent. Muse te suggérera un manteau, un feu, un chapeau ou de l’eau fraîche — c’est toi qui décides.</p>
         <div id="suggestionsSante" class="rangeeBoutons"></div>
         <strong style="margin-top:8px">🧡 Muse, maître du jeu</strong>
@@ -613,7 +613,7 @@
       <p class="petit">Générer un nouveau code annule l’ancien. Si tu perds le code et changes d’appareil, l’administrateur du parc peut libérer ton pseudo.</p>
       <div class="rangeeBoutons"><button id="retourEntreeBtn">🌳 Revenir à l’entrée du parc</button></div>
       <p class="petit">Fatigue douce : plus tu restes, plus tu es fatigué, comme dans les Sims. Plafond doux de 8 heures par jour, aucun blocage brutal, le sommeil restaure.</p>
-      <p class="petit">🪙 Chronoscoin : plus tu passes de temps connecté en présence réelle, plus tu cumules de minutes de vie — 1 minute = 1 chronoscoin, plafond de 8 heures créditées par jour, aucun cumul hors ligne. Compteur dans le menu Actions et en 🪙 discret en haut à droite. Son usage futur (échanges, remerciements, projets communs) se décidera avec la communauté, et par vote si ça change les règles.</p>
+      <p class="petit">🪙 Chronoscoin : plus tu passes de temps connecté en présence réelle, plus tu cumules de minutes de vie — 1 minute = 1 chronoscoin, plafond de 8 heures créditées par 24 heures, aucun cumul hors ligne. Compteur dans le menu Actions et en 🪙 discret en haut à droite. Son usage futur (échanges, remerciements, projets communs) se décidera avec la communauté, et par vote si ça change les règles.</p>
     </section>
     <section class="ongletMenu" data-onglet="aide">
       <div id="aide" class="panel"><strong>Vivre dans le parc</strong>
@@ -3857,8 +3857,9 @@ function appliquerFatigue(f) {
     ' h). ' + f.message;
   if (typeof majBesoins === 'function') majBesoins();
 }
-// v30 : chronoscoin — minutes de vie cumulées en présence réelle,
-// compteur du serveur (journalisé, plafond 8 h créditées par jour).
+// v30/v32 : chronoscoin — minutes de vie cumulées en présence réelle,
+// compteur du serveur (journalisé, plafond 8 h créditées par 24 h glissantes ;
+// le client n'envoie ni secondes ni solde, le serveur mesure le temps réel).
 let chronoscoinServeur = null;
 function appliquerChronoscoin(c) {
   if (!c) return;
@@ -3871,9 +3872,9 @@ function appliquerChronoscoin(c) {
   }
   const el = $('chronoscoinTexte');
   if (el) el.textContent = '🪙 Chronoscoin : ' + (Number(c.chronoscoin) || 0) +
-    ' minute(s) de vie cumulée(s), dont ' + (Number(c.minutesAujourdhui) || 0) +
-    ' aujourd’hui (plafond ' + Math.round((c.plafondMinutesJour || 480) / 60) +
-    ' h créditées par jour). ' + (c.message || '') +
+    ' minute(s) de vie cumulée(s), dont ' + (Number(c.minutes24h ?? c.minutesAujourdhui) || 0) +
+    ' sur les dernières 24 heures (plafond ' + Math.round((c.plafondMinutes24h ?? c.plafondMinutesJour ?? 480) / 60) +
+    ' h créditées par 24 heures). ' + (c.message || '') +
     ' Son usage futur se décidera avec la communauté, et par vote si ça change les règles.';
 }
 function majChronoscoinDepuisMonde() {

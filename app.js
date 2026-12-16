@@ -1,4 +1,4 @@
-// Le parc public — serveur v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par jour comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v32, sécurité chronoscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -8,6 +8,7 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { performance } = require('perf_hooks'); // horloge monotone v32
 
 const PORT = process.env.PORT || 3000;
 const DATA = path.join(__dirname, 'data');
@@ -50,8 +51,47 @@ const presence = new Map(); // pseudo -> {pseudo,x,z,yaw,action,couleur,vu}
 const chatMessages = [];    // {id,pseudo,message,at}
 let chatSeq = 0;
 const lastChatAt = new Map();
-const dernierBattementTemps = new Map(); // v9 : temps de présence accumulé
-const tempsAccumule = new Map();
+const dernierBattementTemps = new Map(); // pseudo -> instant monotone (ms) du dernier battement créditable
+const tempsAccumule = new Map(); // pseudo -> secondes vécues pas encore journalisées (fraction comprise)
+// ================= v32 : sécurité chronoscoin ====================
+// Le crédit ne peut jamais dépasser le temps réel écoulé côté
+// serveur : les écarts entre battements sont mesurés en horloge
+// monotone (performance.now, insensible aux sauts de l'horloge
+// murale/NTP), un écart négatif, non fini ou supérieur au seuil
+// vaut 0, et la somme des écarts d'un pseudo est bornée par le
+// temps réel quelle que soit la fréquence des requêtes (spam,
+// rejeu et onglets parallèles partagent le même dernier battement,
+// mis à jour de façon synchrone : aucun double crédit). Le client
+// bat toutes les ~1,8 s ; le seuil de 10 s tolère un hoquet réseau
+// ou un gel bref (plus de 5 cadences) sans créditer une absence :
+// au-delà, le trou ne rapporte rien, le crédit reprend au
+// battement suivant. Aucun champ du client (secondes, solde,
+// date, plafond) n'est lu pour le crédit. Plafond : 8 h créditées
+// par fenêtre glissante de 24 h, reconstruite depuis le journal
+// (voir apply) ; les événements d'avant la v32 gardent exactement
+// le crédit que la v31 leur donnait (plafond par jour UTC), donc
+// aucun solde historique ne gonfle, mais ils comptent dans la
+// fenêtre glissante pour les crédits suivants.
+const CHRONOSCOIN = {
+  plafondMinutes24h: 8 * 60,
+  plafondSecondes24h: 8 * 3600,
+  fenetreMs: 24 * 3600 * 1000,
+  ecartMaxSecondes: 10,
+  // Journalisation du temps de présence : toutes les 5 minutes en
+  // production (réglable en test isolé seulement).
+  flushSecondes: Math.max(1, Math.min(3600,
+    Number(process.env.PARC_PRESENCE_FLUSH_SECONDES) || 300)),
+};
+// Secondes déjà créditées dans la fenêtre (instant-24 h, instant].
+function chronoscoinCrediteFenetre(p, instantMs) {
+  if (!p || !Number.isFinite(instantMs)) return 0;
+  const debut = instantMs - CHRONOSCOIN.fenetreMs;
+  let total = 0;
+  for (const e of (Array.isArray(p.chronoscoinHistorique) ? p.chronoscoinHistorique : []))
+    if (e && e.at > debut && e.at <= instantMs && Number.isFinite(e.secondes))
+      total += Math.max(0, e.secondes);
+  return total;
+}
 const ballon = { x: 4, z: 8, y: .45, vx: 0, vz: 0, vy: 0, porteur: null, maj: Date.now() };
 const sseClients = new Set();
 // v6 éphémère : démolitions en cours (échafaudages visibles par tous).
@@ -796,7 +836,8 @@ function apply(ev) {
     pagesEcrites: 0, livresLus: 0, poissonsPeches: 0, modifications: 0, // v20 + v31
     // v12 : fatigue douce et conséquences, journalisées et rétrocompatibles.
     tempsParJour: {}, energieJour: {}, coupsDonnes: 0, coupsRecus: 0,
-    chronoscoinSecondes: 0, // v30 : minutes de vie créditées, en secondes
+    chronoscoinSecondes: 0, // v30 : minutes de vie créditées, en secondes (solde total)
+    chronoscoinHistorique: [], // v32 : [{at, secondes}] créditées, pour la fenêtre glissante de 24 h
     // v19 : santé influencée par la météo réelle, journalisée.
     sante: 90, mouille: 0, vetementId: null, santeMaj: null,
   };
@@ -806,26 +847,55 @@ function apply(ev) {
   if (!p.tempsParJour || typeof p.tempsParJour !== 'object') p.tempsParJour = {};
   if (!p.energieJour || typeof p.energieJour !== 'object') p.energieJour = {};
   if (!Number.isFinite(p.chronoscoinSecondes)) p.chronoscoinSecondes = 0;
+  if (!Array.isArray(p.chronoscoinHistorique)) p.chronoscoinHistorique = [];
   p.dernierJour = ev.at;
   if (ev.type === 'visite') p.visites++;
   if (ev.type === 'exploration' && ev.zone && !p.zones.includes(ev.zone)) p.zones.push(ev.zone);
   if (ev.type === 'amitie-muse') p.amitieMuse++;
   if (ev.type === 'presence-temps') {
-    const secondes = Math.max(0, Math.min(3600, Number(ev.secondes) || 0));
+    // Secondes entières seulement, bornées : même un journal
+    // retouché à la main ne peut pas créditer une fraction ou un
+    // montant aberrant en un seul événement.
+    const secondes = Math.floor(Math.max(0, Math.min(3600, Number(ev.secondes) || 0)));
     p.tempsPresenceSecondes += secondes;
     const jour = String(ev.at || '').slice(0, 10);
-    if (jour) {
-      const avant = p.tempsParJour[jour] || 0;
-      p.tempsParJour[jour] = avant + secondes;
-      // v30 chronoscoin : on crédite les minutes de vie vécues en
-      // présence réelle, plafonnées à 8 h par jour comme la fatigue,
-      // pour rester humain. Le journal presence-temps est la source :
-      // rétrocompatible, les anciennes présences comptent aussi,
-      // jour par jour, sans jamais dépasser le plafond quotidien.
-      const plafondSecondes = 8 * 3600;
-      p.chronoscoinSecondes += Math.max(0,
-        Math.min(p.tempsParJour[jour], plafondSecondes) - Math.min(avant, plafondSecondes));
+    const avant = jour ? (p.tempsParJour[jour] || 0) : 0;
+    if (jour) p.tempsParJour[jour] = avant + secondes; // fatigue (v12)
+    // v32 chronoscoin : crédit déterministe au replay, calculé
+    // uniquement depuis l'événement journalisé (son horodatage
+    // serveur et ses secondes), jamais depuis l'heure du replay.
+    // - Événements v32 (marqués regleChronoscoin) : plafond de
+    //   8 h créditées par fenêtre glissante de 24 h se terminant à
+    //   l'instant de l'événement ; le doublement au changement de
+    //   jour calendaire est impossible.
+    // - Événements d'avant la v32 (sans marque) : crédit exactement
+    //   comme la v31 (plafond par jour UTC du journal), pour ne ni
+    //   gonfler ni amputer les soldes déjà acquis ; ce crédit entre
+    //   quand même dans l'historique, donc il bloque les nouveaux
+    //   crédits tant qu'il est dans les dernières 24 h.
+    // Sans horodatage serveur valide : aucun crédit.
+    const instant = Date.parse(ev.at || '');
+    let credit = 0;
+    if (Number.isFinite(instant) && secondes > 0) {
+      if (ev.regleChronoscoin === '24h-glissantes')
+        credit = Math.max(0, Math.min(secondes,
+          CHRONOSCOIN.plafondSecondes24h - chronoscoinCrediteFenetre(p, instant)));
+      else if (jour)
+        credit = Math.max(0,
+          Math.min(p.tempsParJour[jour], CHRONOSCOIN.plafondSecondes24h) -
+          Math.min(avant, CHRONOSCOIN.plafondSecondes24h));
     }
+    if (credit > 0) {
+      p.chronoscoinSecondes += credit;
+      p.chronoscoinHistorique.push({ at: instant, secondes: credit });
+    }
+    // Historique borné : on garde 48 h en arrière de l'événement
+    // (24 h de fenêtre + 24 h de tolérance à un recul d'horloge).
+    // Le solde total, lui, est le compteur séparé ci-dessus et
+    // n'est jamais affecté par cette purge.
+    if (Number.isFinite(instant))
+      p.chronoscoinHistorique = p.chronoscoinHistorique
+        .filter(e => e.at > instant - 2 * CHRONOSCOIN.fenetreMs);
   }
   if (ev.type === 'coup') {
     p.coupsDonnes++;
@@ -1513,47 +1583,48 @@ function etatFatigue(pseudo) {
 }
 
 
-// ================= v30 : chronoscoin, minutes de vie ==============
+// ================= v30/v32 : chronoscoin, minutes de vie ========
 // Décision de Micaël, 17 décembre 2026 : plus on passe du temps
 // connecté dans le parc, plus on cumule des minutes de vie, appelées
 // chronoscoin. 1 chronoscoin = 1 minute vécue en présence réelle
 // (battements de présence du client, pseudo couplé à sa machine).
-// Aucun cumul hors ligne ni par simple visite : seuls les
-// battements rapprochés comptent, et le crédit est plafonné à
-// 8 heures par jour, comme la fatigue, pour rester humain.
+// Aucun cumul hors ligne ni par simple visite : seuls les écarts
+// rapprochés entre battements comptent, mesurés côté serveur en
+// horloge monotone (constantes et règles de sécurité v32 en tête
+// de fichier), et le crédit est plafonné à 8 heures par fenêtre
+// glissante de 24 heures, comme la fatigue, pour rester humain.
 // Compteur journalisé (via presence-temps) donc persistant.
 // L'usage futur (échanges, remerciements, projets communs) n'est
 // pas imposé : il se décidera avec la communauté, et par vote si
-// ça change les règles du monde.
-const CHRONOSCOIN = {
-  plafondMinutesJour: FATIGUE.plafondMinutesJour,
-  // Journalisation du temps de présence : toutes les 5 minutes en
-  // production (réglable en test isolé seulement).
-  flushSecondes: Math.max(1, Math.min(3600,
-    Number(process.env.PARC_PRESENCE_FLUSH_SECONDES) || 300)),
-};
-function etatChronoscoin(pseudo) {
-  const jour = heureParis().date;
+// ça change les règles du monde. Le parc reste indépendant du
+// ChronosCoin en ligne de Micaël (décision du 17 décembre 2026).
+function etatChronoscoin(pseudo, maintenantMs = Date.now()) {
   const p = world.players.get(pseudo) || {};
-  const plafondSecondes = CHRONOSCOIN.plafondMinutesJour * 60;
+  const plafondSecondes = CHRONOSCOIN.plafondSecondes24h;
   const secondesJournal = Number.isFinite(p.chronoscoinSecondes) ? p.chronoscoinSecondes : 0;
-  const secondesAujourdhuiJournal = (p.tempsParJour && p.tempsParJour[jour]) || 0;
+  // Déjà crédité dans les dernières 24 h (fenêtre glissante). Peut
+  // dépasser le plafond pour un historique d'avant la v32 crédité
+  // par jour calendaire : le solde est conservé, mais aucun nouveau
+  // crédit ne passe tant que la fenêtre n'est pas redescendue.
+  const crediteFenetre = chronoscoinCrediteFenetre(p, maintenantMs);
   // Session en cours pas encore journalisée : elle compte déjà à
-  // l'écran, dans la limite du plafond du jour, sans double compte
-  // quand elle sera journalisée (le tampon repart alors à zéro).
+  // l'écran, dans la limite du plafond glissant, sans double compte
+  // quand elle sera journalisée (le tampon ne garde alors que la
+  // fraction de seconde non journalisée).
   const enCours = Math.max(0, tempsAccumule.get(pseudo) || 0);
-  const enCoursCredite = Math.max(0,
-    Math.min(secondesAujourdhuiJournal + enCours, plafondSecondes) -
-    Math.min(secondesAujourdhuiJournal, plafondSecondes));
-  const minutesAujourdhui = Math.floor(
-    Math.min(secondesAujourdhuiJournal + enCours, plafondSecondes) / 60);
+  const enCoursCredite = Math.max(0, Math.min(enCours, plafondSecondes - crediteFenetre));
+  const minutes24h = Math.floor(Math.min(plafondSecondes, crediteFenetre + enCoursCredite) / 60);
   const chronoscoin = Math.floor((secondesJournal + enCoursCredite) / 60);
-  const plafondAtteint = minutesAujourdhui >= CHRONOSCOIN.plafondMinutesJour;
-  return { chronoscoin, minutesAujourdhui,
-    plafondMinutesJour: CHRONOSCOIN.plafondMinutesJour, plafondAtteint,
+  const plafondAtteint = crediteFenetre + enCoursCredite >= plafondSecondes;
+  // minutesAujourdhui/plafondMinutesJour : anciens noms gardés pour
+  // les clients déjà ouverts ; ils désignent désormais la fenêtre
+  // glissante de 24 h, comme minutes24h/plafondMinutes24h.
+  return { chronoscoin, minutesAujourdhui: minutes24h, minutes24h,
+    plafondMinutesJour: CHRONOSCOIN.plafondMinutes24h,
+    plafondMinutes24h: CHRONOSCOIN.plafondMinutes24h, plafondAtteint,
     message: plafondAtteint
-      ? 'Tu as vécu tes 8 heures de parc aujourd’hui : tes chronoscoins du jour sont au complet, reviens demain. 🌙'
-      : 'Chaque minute vécue ici devient 1 chronoscoin, jusqu’à 8 heures par jour. 🪙' };
+      ? 'Tu as vécu tes 8 heures de parc sur les dernières 24 heures : tes chronoscoins sont au complet pour le moment, reviens un peu plus tard. 🌙'
+      : 'Chaque minute vécue ici devient 1 chronoscoin, jusqu’à 8 heures par 24 heures. 🪙' };
 }
 
 
@@ -1771,7 +1842,7 @@ function snapshot() {
     elements: [], // v12 : plus de matériaux au sol
     chantiers: [...world.chantiers.values()],
     clotures: [...world.clotures.values()],
-    joueurs: [...world.players.values()].map(p => { const { inventaire, ...reste } = p; return { ...reste, attributs: attributs(p), droitVote: droitVote(p.pseudo), fatigue: etatFatigue(p.pseudo), sante: etatSante(p.pseudo), chronoscoin: etatChronoscoin(p.pseudo) }; }),
+    joueurs: [...world.players.values()].map(p => { const { inventaire, chronoscoinHistorique, ...reste } = p; return { ...reste, attributs: attributs(p), droitVote: droitVote(p.pseudo), fatigue: etatFatigue(p.pseudo), sante: etatSante(p.pseudo), chronoscoin: etatChronoscoin(p.pseudo) }; }),
     seq: world.seq,
     journalCamera: journalCamera(30),
     reconstructionsPossibles: reconstructionsPossibles(),
@@ -2051,7 +2122,7 @@ function reponseMuse(message, pseudo) {
   if (/chronoscoin|minutes de vie|monnaie|coin/.test(m)) {
     const c = etatChronoscoin(pseudo);
     return choisirPhrase([
-      `🪙 Tu as ${c.chronoscoin} chronoscoin(s), ${pseudo} : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par jour, comme la fatigue. Aujourd’hui : ${c.minutesAujourdhui} minute(s). À quoi ça servira ? Échanges, remerciements, projets communs… on le décidera ensemble, et par vote si ça change les règles. 🌳`,
+      `🪙 Tu as ${c.chronoscoin} chronoscoin(s), ${pseudo} : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par 24 heures, comme la fatigue. Sur les dernières 24 heures : ${c.minutes24h} minute(s). À quoi ça servira ? Échanges, remerciements, projets communs… on le décidera ensemble, et par vote si ça change les règles. 🌳`,
     ]);
   }
   if (/saturation|plein|place.*(reste|encore)|combien.*(objet|place|memoire)|performance|serveur|maitre du jeu|disponibilite/.test(m)) {
@@ -3376,7 +3447,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 31 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 32 });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions(); evaluerPropositionsMonde(); evaluerFonctionnalites();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -4471,15 +4542,32 @@ const server = http.createServer((req, res) => {
           Math.max(0, Math.min(3, Math.floor((entree.z + 48) / 24)));
         if (!(joueurConnu.zones || []).includes(zone))
           record({ type: 'exploration', player: pseudo, zone });
-        const maintenantTemps = Date.now();
+        // v32 : écart mesuré en horloge monotone serveur, jamais
+        // depuis une donnée du client (aucun champ secondes/solde/
+        // date/plafond du corps de requête n'est lu ici). Le dernier
+        // battement est partagé par tous les onglets du pseudo et
+        // mis à jour de façon synchrone : spam, rejeu et requêtes
+        // parallèles se partagent le même temps réel, sans le
+        // multiplier. Écart négatif, non fini ou > seuil (absence,
+        // onglet en arrière-plan, prison) : 0, aucun rétroactif.
+        const maintenantTemps = performance.now();
         const dernierTemps = dernierBattementTemps.get(pseudo);
         dernierBattementTemps.set(pseudo, maintenantTemps);
-        if (dernierTemps && maintenantTemps - dernierTemps < 30000) {
-          const accumule = (tempsAccumule.get(pseudo) || 0) + (maintenantTemps - dernierTemps) / 1000;
-          if (accumule >= CHRONOSCOIN.flushSecondes) {
-            tempsAccumule.set(pseudo, 0);
-            record({ type: 'presence-temps', player: pseudo, secondes: Math.round(accumule) });
-          } else tempsAccumule.set(pseudo, accumule);
+        if (dernierTemps !== undefined) {
+          const ecart = (maintenantTemps - dernierTemps) / 1000;
+          if (Number.isFinite(ecart) && ecart > 0 && ecart <= CHRONOSCOIN.ecartMaxSecondes) {
+            let accumule = (tempsAccumule.get(pseudo) || 0) + ecart;
+            if (accumule >= CHRONOSCOIN.flushSecondes) {
+              // Flush en plancher, fraction reportée : aucun gain
+              // d'arrondi, même répété.
+              const journalisees = Math.floor(accumule);
+              accumule -= journalisees;
+              if (journalisees > 0)
+                record({ type: 'presence-temps', player: pseudo,
+                  secondes: journalisees, regleChronoscoin: '24h-glissantes' });
+            }
+            tempsAccumule.set(pseudo, accumule);
+          }
         }
       }
       if (!avant) diffuser('arrivee', { pseudo });

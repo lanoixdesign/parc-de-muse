@@ -1,7 +1,17 @@
-# Le parc de Muse — expérience sociale 3D v31 (17 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v32 (17 décembre 2026)
 
-> **État : v31 préparée en local, NON poussée sur GitHub, NON déployée.**
-> v31 : modifier un objet existant qui nous appartient déjà, par
+> **État : v32 préparée en local, NON poussée sur GitHub, NON déployée.**
+> v32 : sécurité du chronoscoin. Impossible de gagner plus vite
+> que le temps réel : crédit mesuré côté serveur en horloge
+> monotone, écart entre battements borné à 10 s (cadence client
+> ~1,8 s), aucun champ du client ne fixe secondes, solde, date ou
+> plafond, spam/rejeu/onglets parallèles ne multiplient pas le
+> crédit, plafond de 8 heures créditées par 24 heures glissantes
+> (plus de doublement au changement de jour), anciens soldes
+> conservés tels que la v31 les avait crédités, flush en plancher
+> avec report du reste. Le chronoscoin du parc reste indépendant
+> du ChronosCoin en ligne de Micaël.
+> Base v31 : modifier un objet existant qui nous appartient déjà, par
 > exemple agrandir sa maison. Aperçu fantôme avec curseur de taille
 > et finition, délai recalculé proportionnel au changement et
 > toujours plus court qu'une création neuve, confirmer ou annuler,
@@ -11,7 +21,7 @@
 > Base v30 : chronoscoin, minutes de vie cumulées. Plus on passe du
 > temps connecté en présence réelle, plus on cumule de minutes de
 > vie : 1 minute = 1 chronoscoin, plafond doux de 8 heures
-> créditées par jour comme la fatigue, aucun cumul hors ligne.
+> créditées par 24 heures comme la fatigue, aucun cumul hors ligne.
 > Compteur journalisé et persistant, dans le menu Actions et en
 > 🪙 discret en haut à droite. Usage futur à décider avec la
 > communauté, et par vote si ça change les règles.
@@ -131,6 +141,63 @@ Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
 
+## Ce qui change en v32 : sécurité du chronoscoin
+
+Demande de Micaël, 17 décembre 2026 : s'assurer que les joueurs
+ne peuvent pas augmenter leurs chronoscoins par hack. Le parc
+reste indépendant du ChronosCoin en ligne
+(https://www.chronoscoin.tech/) : ici, on gagne simplement de la
+monnaie virtuelle par sa présence, 1 minute vécue = 1
+chronoscoin, et un lien éventuel avec la crypto viendra plus
+tard, si Micaël le décide.
+
+- **Jamais plus vite que le temps réel.** Le crédit vient
+  uniquement des écarts entre battements de présence mesurés
+  côté serveur en horloge monotone (`performance.now`, insensible
+  aux sauts de l'horloge murale). Un écart négatif, non fini ou
+  supérieur à 10 secondes vaut 0 : le client bat toutes les
+  ~1,8 s, donc 10 s tolère un hoquet réseau sans créditer une
+  absence ni un onglet en arrière-plan. La somme des écarts d'un
+  pseudo est bornée par le temps réel écoulé, quelle que soit la
+  fréquence des requêtes.
+- **Spam, rejeu, onglets parallèles : aucun gain.** Le dernier
+  battement est partagé par tous les onglets du pseudo et mis à
+  jour de façon synchrone ; des requêtes en rafale ou en parallèle
+  se partagent le même temps réel au lieu de le multiplier.
+- **Aucune donnée du client ne fixe le crédit.** Secondes, solde,
+  date ou plafond envoyés dans une requête sont ignorés : le
+  serveur ne lit que la position et l'action du battement, et
+  l'horodatage du journal est le sien. Le pseudo reste couplé à
+  sa machine (v25), vérifié à chaque requête : utiliser le pseudo
+  d'un autre sans sa machine est refusé et ne crédite rien.
+- **Plafond de 8 heures créditées par 24 heures glissantes**,
+  reconstruit depuis le journal de façon déterministe : chaque
+  événement `presence-temps` v32 est crédité dans la limite de ce
+  qui reste dans la fenêtre des 24 h se terminant à son
+  horodatage serveur. Le doublement au changement de jour
+  calendaire (8 h avant minuit + 8 h après) est impossible.
+  Rétrocompatible : les événements d'avant la v32 gardent
+  exactement le crédit que la v31 leur donnait, donc aucun solde
+  historique ne gonfle ni ne diminue ; ils comptent simplement
+  dans la fenêtre glissante pour les crédits suivants.
+- **Flush sans arrondi favorable** : la journalisation (toutes
+  les 5 minutes) prend le plancher des secondes accumulées et
+  reporte la fraction ; aucun gain d'arrondi répété.
+- **Affichage cohérent** : minutes créditées sur les dernières
+  24 heures et plafond « 8 heures par 24 heures » dans le menu
+  Actions, l'aide et les réponses de Muse.
+- **Limite honnête (multi-comptes)** : un script qui reste
+  connecté en temps réel gagne au rythme normal, plafonné à
+  8 h par 24 h par pseudo — c'est le principe même « gagner par
+  sa présence ». Plusieurs machines ou profils peuvent chacun
+  avoir un pseudo ; ils restent bornés par l'anti-bot existant
+  (3 nouveaux pseudos par origine et par heure, un pseudo par
+  machine, vote seulement après 24 h d'ancienneté), sans captcha
+  ni pénalité pour les familles qui partagent une connexion.
+  Si le chronoscoin devait un jour être relié à une vraie
+  crypto, il faudrait une preuve d'identité plus forte avant
+  tout retrait.
+
 ## Ce qui change en v31 : modifier un existant qui nous appartient
 
 Demande de Micaël, 17 décembre 2026 : permettre aussi de modifier
@@ -206,16 +273,19 @@ connecté dans le parc, plus on cumule des minutes de vie, appelées
   pseudo couplé à sa machine) : seuls les battements rapprochés
   comptent. Aucun cumul hors ligne, aucun cumul par simple visite
   ou par script qui ne vient pas vraiment dans le parc.
-- **Plafond doux de 8 heures créditées par jour**, comme la
+- **Plafond doux de 8 heures créditées par 24 heures** (fenêtre
+  glissante depuis la v32), comme la
   fatigue, pour rester humain : au-delà, on peut rester, mais les
-  chronoscoins du jour sont au complet et le corps demande du
+  chronoscoins des dernières 24 heures sont au complet et le
+  corps demande du
   repos.
 - **Journalisé et persistant** : le compteur est calculé depuis
-  les événements `presence-temps` du journal, jour par jour avec
-  le plafond. Rétrocompatible : les présences déjà journalisées
+  les événements `presence-temps` du journal, avec le plafond
+  glissant de 24 h (v32). Rétrocompatible : les présences déjà journalisées
   comptent aussi. La session en cours compte déjà à l'écran, sans
   double compte quand elle est journalisée (toutes les 5 minutes).
-- **Affiché** dans le menu 🧍 Actions (total, minutes du jour,
+- **Affiché** dans le menu 🧍 Actions (total, minutes des
+  dernières 24 heures,
   plafond), en 🪙 discret sous les barres en haut à droite, et
   dans la liste des joueurs. Muse explique le compteur dans le
   chat si on lui demande « chronoscoin ».
@@ -225,8 +295,8 @@ connecté dans le parc, plus on cumule des minutes de vie, appelées
   de minutes de vie, rien ne se dépense.
 - Anti-bots et pseudo unique par machine respectés : le compteur
   est lié au pseudo couplé à sa machine, un vote reste après
-  24 heures d'ancienneté, et le plafond quotidien borne ce qu'un
-  compte peut accumuler par jour.
+  24 heures d'ancienneté, et le plafond glissant borne ce qu'un
+  compte peut accumuler par 24 heures.
 
 ## Ce qui change en v29 : réglages taille et temps dans l'aperçu
 
