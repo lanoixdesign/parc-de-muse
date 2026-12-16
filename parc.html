@@ -123,6 +123,20 @@
   .btnVoter{background:#7b3fd4;box-shadow:0 2px 0 #552a96}
   .btnReconstruire{background:#2e7d4f;box-shadow:0 2px 0 #1e5a38}
   #meteo{position:absolute;right:12px;top:12px;padding:8px 13px;font-size:.88rem;font-weight:700;pointer-events:none}
+  /* v21 : attributs du joueur en haut à droite, sous la météo.
+     Icônes et barres seulement, aucun texte visible : le texte et
+     les explications restent dans le menu général. Discret,
+     pointer-events:none, ne bloque ni la vue, ni le tactile,
+     ni la manette. */
+  #attributsJoueur{position:absolute;right:12px;top:60px;width:124px;padding:8px 10px;border-radius:14px;background:rgba(20,45,28,.55);backdrop-filter:blur(4px);box-shadow:0 4px 16px rgba(20,60,35,.22);pointer-events:none;display:flex;flex-direction:column;gap:5px}
+  .attributJoueur{display:flex;align-items:center;gap:7px;line-height:1}
+  .attributJoueur .icone{font-size:.86rem;width:18px;text-align:center;flex:0 0 18px}
+  .attributJoueur .barre{flex:1;height:7px;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden}
+  .attributJoueur .barre i{display:block;height:100%;width:0;border-radius:999px;transition:width .6s ease,background .6s ease}
+  .attributJoueur.bas .icone{animation:attributBas 1.6s ease-in-out infinite}
+  @keyframes attributBas{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.attributJoueur.bas .icone{animation:none}.attributJoueur .barre i{transition:none}}
+  @media (max-width:560px){#attributsJoueur{width:96px;top:58px;padding:7px 8px;gap:4px}.attributJoueur .icone{font-size:.78rem;width:16px;flex-basis:16px}.attributJoueur .barre{height:6px}}
   #bulleMuse{position:absolute;max-width:260px;padding:9px 13px;border-radius:16px;background:rgba(255,255,255,.95);color:#17301f;font-size:.92rem;line-height:1.35;box-shadow:0 6px 22px rgba(20,60,35,.25);display:none;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
   #evenements{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
   .evenement{padding:7px 14px;border-radius:999px;background:rgba(20,45,28,.82);color:#fff;font-size:.9rem;animation:apparait .35s ease}
@@ -133,6 +147,16 @@
      créer, prendre. Joystick à gauche, regarder au doigt à droite. */
   #boutonsTactiles{position:absolute;right:12px;bottom:82px;display:none;flex-direction:column;gap:9px;z-index:35}
   #boutonsTactiles button{width:54px;height:54px;border-radius:50%;padding:0;font-size:1.3rem;background:rgba(255,255,255,.94);color:#17301f;box-shadow:0 4px 16px rgba(20,60,35,.3);pointer-events:auto;touch-action:none}
+  /* v20 : panneau livre — lire et écrire page par page, partagé */
+  #livrePanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;padding:18px;pointer-events:auto;display:none;z-index:42;background:linear-gradient(180deg,#fffaf0,#fdf3e3)}
+  #livrePanel h2{margin:.05em 0 .2em;font-size:1.25rem}
+  #livreMeta{margin:.2em 0 .8em}
+  #livrePage{background:#fff;border:2px solid #e8d8b8;border-radius:12px;padding:16px;min-height:170px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;font-family:Georgia,serif;font-size:1.02rem}
+  #livrePageSignature{text-align:right;margin-top:10px;font-size:.85rem;color:#8a6d3b}
+  #livreNav{display:flex;gap:7px;align-items:center;justify-content:space-between;margin:10px 0;flex-wrap:wrap}
+  #livreNav button{padding:8px 12px;background:#eef7ef;color:#17301f;box-shadow:0 2px 0 #b9d6bf}
+  #livreTexte{width:100%;min-height:96px;border:2px solid #9fc7a8;border-radius:12px;padding:11px 12px;font:inherit;resize:vertical}
+  #livreTitre{width:100%;border:2px solid #9fc7a8;border-radius:12px;padding:10px 12px;font:inherit;margin-bottom:8px;display:none}
   @media (pointer:coarse){#joystick{display:block}#aideManette{bottom:150px}#boutonsTactiles{display:flex}}
   @media (max-width:560px){button{padding:10px 13px}.segmentRadial{width:88px;font-size:.68rem}}
 </style>
@@ -153,20 +177,29 @@
     <label for="pseudo"><strong>Ton pseudo</strong></label>
     <input id="pseudo" maxlength="24" autocomplete="nickname" placeholder="Par exemple : mimi">
     <button id="entrer">Entrer dans le parc</button>
-    <p class="petit">Presque rien à l'écran : la météo, et ⚙️ en haut à gauche pour le menu.<br>
+    <p class="petit">Presque rien à l'écran : la météo et tes attributs en icônes en haut à droite, ⚙️ en haut à gauche pour le menu (le texte y est).<br>
     Ordinateur : ZQSD pour marcher, clique dans le parc puis bouge la souris pour regarder, flèches pour tourner la vue.<br>
     E : menu radial de toutes les actions humaines · A : prendre · clic droit : viser, clic gauche : lancer.<br>
     Téléphone : joystick à gauche, glisser à droite pour regarder, ◎ pour les actions.<br>
     🎮 Manette Xbox : sticks marcher/regarder, A sauter, X actions, Y écrire, Start menu.<br>
     ✨ Décris ce que tu veux créer : l'échafaudage se pose, et plus c'est grand, plus il faudra revenir plus tard.<br>
     🗳️ Chaque objet et chaque action créés ont 24 h pour recevoir le vote de la communauté, pour ou contre : ce qu'on aime reste, puis on revote.<br>
-    🎭 Une action humaine à laquelle on n'a pas pensé ? Crée-la dans le menu Actions : elle entre dans le radial pour tout le monde. Physique humaine seulement : on ne vole pas, on ne traverse pas les murs.</p>
+    🎭 Une action humaine à laquelle on n'a pas pensé ? Crée-la dans le menu Actions : elle entre dans le radial pour tout le monde. Physique humaine seulement : on ne vole pas de son corps, on ne traverse pas les murs.<br>
+    📖🎣 On peut tout faire : écris un livre page par page et partage-le, pêche avec une canne près d’un banc de poissons, jardine, cuisine, peins, fais de la musique ou du sport, observe les étoiles — décris l’objet de l’activité, elle naît avec ses fonctionnalités, votable par la communauté.<br>
+    🌊 Mer tout autour, relief doux, sous-sol et grotte au nord-ouest, surface dans les nuages : bateau, avion et hélicoptère se créent et se conduisent. Creuser n’est pas une action par défaut : demande-le, avec tes mains ou une pelle/pioche créée. Montagne, canyon ou aplanissement : vote de la majorité avant de changer le paysage. La météo est réelle et intouchable.</p>
   </div>
 </div>
 
 <div id="hud">
   <button id="menuBtn" title="Menu du parc (Échap)" aria-label="Menu du parc">⚙️</button>
   <div id="meteo" class="panel">🌤️</div>
+  <div id="attributsJoueur" role="group" aria-label="Tes attributs">
+    <div class="attributJoueur" data-attribut="sante" role="meter" aria-label="Santé" aria-valuemin="0" aria-valuemax="100"><span class="icone" aria-hidden="true">🧡</span><span class="barre"><i></i></span></div>
+    <div class="attributJoueur" data-attribut="faim" role="meter" aria-label="Faim" aria-valuemin="0" aria-valuemax="100"><span class="icone" aria-hidden="true">🍎</span><span class="barre"><i></i></span></div>
+    <div class="attributJoueur" data-attribut="soif" role="meter" aria-label="Soif" aria-valuemin="0" aria-valuemax="100"><span class="icone" aria-hidden="true">💧</span><span class="barre"><i></i></span></div>
+    <div class="attributJoueur" data-attribut="energie" role="meter" aria-label="Énergie" aria-valuemin="0" aria-valuemax="100"><span class="icone" aria-hidden="true">🔋</span><span class="barre"><i></i></span></div>
+    <div class="attributJoueur" data-attribut="hygiene" role="meter" aria-label="Hygiène" aria-valuemin="0" aria-valuemax="100"><span class="icone" aria-hidden="true">🧼</span><span class="barre"><i></i></span></div>
+  </div>
   <div id="message"></div>
   <div id="viseur"></div>
   <div id="cible"></div>
@@ -190,6 +223,23 @@
       <input id="chatTexte" maxlength="180" placeholder="Dire quelque chose…">
       <button id="chatEnvoyer">Envoyer</button>
     </div>
+  </div>
+  <div id="livrePanel" class="panel">
+    <h2 id="livreTitreAffiche">📖 Livre</h2>
+    <p class="petit" id="livreMeta"></p>
+    <div id="livrePage"></div>
+    <div id="livreNav">
+      <button id="livrePrecedente">⬅️ Page précédente</button>
+      <span class="petit" id="livreNumero"></span>
+      <button id="livreSuivante">Page suivante ➡️</button>
+    </div>
+    <input id="livreTitre" maxlength="80" placeholder="Titre du livre (si tu écris la première page)">
+    <textarea id="livreTexte" maxlength="1200" placeholder="Écris la suite de l’histoire, page par page… Tout le monde pourra la lire et continuer."></textarea>
+    <div class="rangeeBoutons">
+      <button id="livreEcrire">✍️ Écrire cette page</button>
+      <button id="livreFermer" style="background:#6b7a6e;box-shadow:0 3px 0 #4c584e">Fermer le livre</button>
+    </div>
+    <p class="petit">Le livre reste dans le monde, sous le vote de la communauté. Son contenu est une histoire partagée : il s’affiche tel quel, échappé, et ne change jamais les règles du parc.</p>
   </div>
   <div id="demolition" class="panel"><strong id="demolitionTexte">🚧 Démolition…</strong>
     <div id="demolitionBarre"><div id="demolitionProgression"></div></div>
@@ -233,6 +283,10 @@
           <button data-description-action="méditer sous un arbre">🧘 Méditer</button>
           <button data-description-action="chanter une chanson douce">🎵 Chanter</button>
           <button data-description-action="faire des pompes">💪 Pompes</button>
+          <button data-description-action="pêcher">🎣 Pêcher</button>
+          <button data-description-action="écrire un poème">✍️ Écrire un poème</button>
+          <button data-description-action="peindre un paysage">🎨 Peindre</button>
+          <button data-description-action="observer les étoiles">🔭 Étoiles</button>
         </div>
         <div class="rangeeBoutons"><button id="creerAction">🎭 Créer cette action pour tout le monde</button></div>
         <div id="listeActionsCreees"></div>
@@ -245,7 +299,10 @@
       </div>
       <div id="besoins"><strong>🧍 Tes besoins et ta fatigue</strong><div id="besoinsJoueur"></div>
         <p class="petit" id="fatigueTexte">Ton énergie baisse avec ton temps de présence : plafond doux de 8 heures par jour, le sommeil restaure.</p>
-        <strong style="margin-top:8px">🧡 Muse</strong><div id="besoinsMuse"></div></div>
+        <p class="petit" id="santeTexte">🌦️ La météo réelle influence ta santé : froid, chaud, pluie, neige et vent comptent. Muse te suggérera un manteau, un feu, un chapeau ou de l’eau fraîche — c’est toi qui décides.</p>
+        <div id="suggestionsSante" class="rangeeBoutons"></div>
+        <strong style="margin-top:8px">🧡 Muse, maître du jeu</strong>
+        <div id="maitreDuJeu"><p class="petit">Muse surveille le serveur et la place qu’il reste pour créer…</p></div></div>
     </section>
     <section class="ongletMenu" data-onglet="creer">
       <h3>✨ Créer en décrivant</h3>
@@ -257,6 +314,19 @@
         <button data-description="une fontaine">⛲ Une fontaine</button>
         <button data-description="une petite cabane avec une fenêtre">🏡 Une cabane</button>
         <button data-description="une grande maison avec un jardin et une terrasse">🏠 Une grande maison</button>
+          <button data-description="un manteau chaud">🧥 Un manteau</button>
+          <button data-description="un feu de camp">🔥 Un feu de camp</button>
+          <button data-description="une pelle">⛏️ Une pelle</button>
+          <button data-description="un bateau">⛵ Un bateau</button>
+          <button data-description="un avion">✈️ Un avion</button>
+          <button data-description="une grotte">🕳️ Une grotte</button>
+          <button data-description="une montagne">🏔️ Une montagne (vote avant)</button>
+          <button data-description="un livre intitulé Le parc magique">📖 Un livre à écrire</button>
+          <button data-description="une canne à pêche">🎣 Une canne à pêche</button>
+          <button data-description="un banc de poissons dans la mer">🐟 Un banc de poissons</button>
+          <button data-description="un chevalet de peinture">🎨 Un chevalet</button>
+          <button data-description="une guitare">🎸 Une guitare</button>
+          <button data-description="un télescope">🔭 Un télescope</button>
       </div>
       <div class="rangeeBoutons"><button id="creer">🏗️ Lancer le chantier</button></div>
       <div id="compteurCreation"></div>
@@ -281,6 +351,14 @@
       <label class="reglage">Sensibilité du regard <input id="sensibiliteRegard" type="range" min="40" max="180" value="100"></label>
       <label class="reglage"><input id="inverserRegard" type="checkbox"> Inverser le regard vertical</label>
       <label class="reglage"><input id="etiquettesActives" type="checkbox" checked> Noms discrets à 1 m, dans le regard, 10 maximum</label>
+      <label class="reglage">Qualité graphique
+        <select id="qualiteGraphique">
+          <option value="auto">Automatique (selon l’appareil)</option>
+          <option value="elevee">Élevée</option>
+          <option value="equilibree">Équilibrée</option>
+          <option value="econome">Économe (téléphone)</option>
+        </select></label>
+      <p class="petit">Ombres douces, ciel en dégradé, mer animée et végétation suivent la qualité. L’anticrénelage se règle au chargement : recharge la page après un changement pour en profiter pleinement.</p>
       <div class="rangeeBoutons"><button id="retourEntreeBtn">🌳 Revenir à l’entrée du parc</button></div>
       <p class="petit">Fatigue douce : plus tu restes, plus tu es fatigué, comme dans les Sims. Plafond doux de 8 heures par jour, aucun blocage brutal, le sommeil restaure.</p>
     </section>
@@ -295,7 +373,10 @@
       🔒 Créateur actif = création protégée · 🏡 clôture = chez toi<br>
       ✨ Créer : décris, l’échafaudage se pose, reviens plus tard selon la grandeur.<br>
       🗳️ Vote des objets et des actions créées : 24 h pour voter pour ou contre (menu 🌳 Vie du parc, ou E près de l’objet), majorité des votes exprimés, non-votes nuls, prolongation puis nouveau vote. Compteur et mémoire du parc (objets + actions) dans le même menu.<br>
-      🎭 Créer une action : menu 🧍 Actions, décris le geste humain, il devient accessible à tout le monde dans le radial. Physique humaine non négociable : voler, s’élever dans le ciel, traverser les murs, se téléporter, devenir invisible, changer la gravité ou la météo… refusés poliment, c’est une simulation humaine.<br>
+      🎭 Créer une action : menu 🧍 Actions, décris le geste humain, il devient accessible à tout le monde dans le radial. Physique humaine non négociable : voler de son corps, traverser les murs, se téléporter, devenir invisible, changer la gravité… refusés poliment, c’est une simulation humaine.<br>
+      🌊 Le monde s’étend : mer navigable tout autour (nage, bateau qui flotte et se conduit), relief doux, sous-sol existant avec grotte au nord-ouest (tunnels, voie ferrée, métro possibles), hors-sol dans les nuages (avion/hélicoptère, décollage, plateforme). Creuser n’est plus par défaut : demande l’action, creuse avec tes mains ou crée une pelle/pioche ; un trou n’est pas un objet, ni échafaudage ni vote. Chaque objet a des fonctionnalités, attribuables et votables, actives pendant le vote. Montagne, canyon, aplanissement, relief : vote de la majorité <strong>avant</strong> création. 🌦️ Météo réelle intouchable, jamais changeable, et elle influence ta santé et ton énergie : froid, chaud, pluie, neige, vent. Habille-toi en conséquence (manteau, chapeau, parapluie créés par invite, à mettre via le menu radial E de près), cherche l’ombre des arbres, un abri, un feu de camp, bois de l’eau fraîche. Muse suggère, tu décides. Effets doux et réversibles, aucune mort.<br>
+      📖🎣 On peut tout faire : décris « un livre », approche-toi et E pour écrire page par page, lire et partager ; décris « une canne à pêche » et « un banc de poissons dans la mer », puis E près de l’eau pour pêcher (poissons attrapés puis relâchés). Jardiner, cuisiner, peindre, musique, sport, étoiles : objet + fonctionnalités + action, votables, actifs pendant le vote.<br>
+      🧡 Muse est le maître du jeu : pas de besoins de joueur pour elle, elle surveille la performance du serveur, les objets encore créables et la mémoire restante, et prévient la communauté avant la saturation (panneau 🧍 Actions et 🌳 Vie du parc).<br>
       🎮 Manette Xbox : sticks pour marcher et regarder, A sauter/valider, B retour, X menu radial, Y écrire (lettres), LT viser, RT lancer, LB/RB onglets, appui stick gauche courir, appui stick droit s’accroupir, croix actions rapides, Start menu, Select vie du parc. Au clavier, V : s’accroupir.</div>
     </section>
   </div>
@@ -313,13 +394,36 @@ const plateformeParc = matchMedia('(pointer:coarse)').matches ? 'tactile'
 let pseudo = localStorage.getItem('parc-pseudo') || '';
 $('pseudo').value = pseudo;
 
+// v17 : rendu 3D amélioré, zéro dépendance ajoutée (Three.js déjà
+// chargé). Qualité réglable : automatique selon l'appareil, élevée,
+// équilibrée, économe pour les téléphones. Elle pilote la résolution,
+// les ombres, le brouillard, la végétation et les animations d'eau.
+const QUALITES = {
+  elevee: { pixelRatio: 2, ombres: 2048, brouillard: 1, vegetation: 1, animerEau: true },
+  equilibree: { pixelRatio: 1.5, ombres: 1024, brouillard: .8, vegetation: .55, animerEau: true },
+  econome: { pixelRatio: 1, ombres: 512, brouillard: .6, vegetation: .25, animerEau: false },
+};
+let qualiteChoisie = localStorage.getItem('parc-qualite') || 'auto';
+if (!['auto', 'elevee', 'equilibree', 'econome'].includes(qualiteChoisie)) qualiteChoisie = 'auto';
+function qualiteEffective() {
+  if (qualiteChoisie !== 'auto') return qualiteChoisie;
+  return (matchMedia('(pointer:coarse)').matches || innerWidth < 820 ||
+    (navigator.hardwareConcurrency || 8) <= 4) ? 'equilibree' : 'elevee';
+}
+let qualite = QUALITES[qualiteEffective()];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fd3f4);
-scene.fog = new THREE.Fog(0x8fd3f4, 55, 130);
-const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 220);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+scene.fog = new THREE.Fog(0x8fd3f4, 70, 190);
+const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 420);
+const renderer = new THREE.WebGLRenderer({
+  antialias: qualiteEffective() !== 'econome',
+  powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, qualite.pixelRatio));
+// Lumière douce et couleurs riches : tone mapping cinéma, espace sRGB.
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('scene').appendChild(renderer.domElement);
@@ -329,10 +433,80 @@ scene.add(lumiereAmbiante);
 const soleil = new THREE.DirectionalLight(0xfff2cf, 2.4);
 soleil.position.set(28, 42, 18);
 soleil.castShadow = true;
-soleil.shadow.mapSize.set(2048, 2048);
-soleil.shadow.camera.left = -55; soleil.shadow.camera.right = 55;
-soleil.shadow.camera.top = 55; soleil.shadow.camera.bottom = -55;
+soleil.shadow.mapSize.set(qualite.ombres, qualite.ombres);
+soleil.shadow.camera.left = -90; soleil.shadow.camera.right = 90;
+soleil.shadow.camera.top = 90; soleil.shadow.camera.bottom = -90;
+soleil.shadow.bias = -0.0004;
+soleil.shadow.normalBias = .03;
+soleil.shadow.radius = 4;
 scene.add(soleil);
+// Lumière de remplissage douce, opposée au soleil, sans ombre : les
+// faces à l'ombre restent lisibles et colorées.
+const lumiereRemplissage = new THREE.DirectionalLight(0xbfe3ff, .35);
+lumiereRemplissage.position.set(-30, 24, -20);
+scene.add(lumiereRemplissage);
+
+// Ciel en dégradé : dôme shader, horizon clair, zénith plus profond.
+// Ses couleurs suivent la météo réelle dans appliquerCiel().
+const cielDome = new THREE.Mesh(new THREE.SphereGeometry(200, 24, 14),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { haut: { value: new THREE.Color(0x4fa8e0) },
+      bas: { value: new THREE.Color(0xcfeefb) } },
+    vertexShader: 'varying vec3 vPos; void main(){ vPos = position;' +
+      ' gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 haut; uniform vec3 bas; varying vec3 vPos;' +
+      ' void main(){ float h = clamp(normalize(vPos).y, 0.0, 1.0);' +
+      ' gl_FragColor = vec4(mix(bas, haut, pow(h, 0.62)), 1.0); }',
+  }));
+scene.add(cielDome);
+// Disque du soleil, halo doux, positionné selon la vraie progression.
+const soleilDisque = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,250,220,1)');
+  g.addColorStop(.32, 'rgba(255,226,150,.92)');
+  g.addColorStop(1, 'rgba(255,200,110,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false }));
+  sprite.scale.set(34, 34, 1);
+  scene.add(sprite);
+  return sprite;
+})();
+// Texture de sol procédurale subtile : un grain léger qui casse les
+// aplats de la pelouse, des allées et de la plage, sans fichier image.
+const textureSol = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 128, 128);
+  let graine = 1234567;
+  const alea = () => (graine = (graine * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let i = 0; i < 2600; i++) {
+    const v = 228 + Math.floor(alea() * 27);
+    ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+    ctx.fillRect(alea() * 128, alea() * 128, 1.6, 1.6);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(28, 28);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+function matSol(c) {
+  return new THREE.MeshStandardMaterial({ color: c, roughness: 1, map: textureSol });
+}
+function appliquerQualite() {
+  qualite = QUALITES[qualiteEffective()];
+  renderer.setPixelRatio(Math.min(devicePixelRatio, qualite.pixelRatio));
+  if (soleil.shadow.mapSize.x !== qualite.ombres) {
+    soleil.shadow.mapSize.set(qualite.ombres, qualite.ombres);
+    if (soleil.shadow.map) { soleil.shadow.map.dispose(); soleil.shadow.map = null; }
+  }
+  if (typeof vegetationParc !== 'undefined')
+    vegetationParc.forEach(v => { v.mesh.count = Math.floor(v.total * qualite.vegetation); });
+}
 
 const mat = (c, r = .85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
 function boite(g, w, h, d, c, x = 0, y = 0, z = 0) {
@@ -598,16 +772,16 @@ function htmlLigneVoteAction(a) {
         '<span class="contre" style="width:' + Math.round(contre / total * 100) + '%"></span>' : '') +
       '</span> 👍 ' + pour + ' · 👎 ' + contre + ' · encore ' + texteResteVote(v.fin) + '</span>' +
       '<button class="btnPour' + (monVote === 'pour' ? ' monVote' : '') +
-      '" data-voter-action="' + a.id + '" data-sens="pour">👍 Pour</button>' +
+      '" data-voter-action="' + echapperHtml(a.id) + '" data-sens="pour">👍 Pour</button>' +
       '<button class="btnContre' + (monVote === 'contre' ? ' monVote' : '') +
-      '" data-voter-action="' + a.id + '" data-sens="contre">👎 Contre</button>';
+      '" data-voter-action="' + echapperHtml(a.id) + '" data-sens="contre">👎 Contre</button>';
   } else {
     html += '<span class="petit">🌳 En vie prolongée encore ' + texteResteVote(v.fin) +
       ', puis nouveau vote' + (v.dernierResultat
         ? ' (dernier vote : 👍 ' + v.dernierResultat.pour + ' · 👎 ' + v.dernierResultat.contre + ')' : '') +
       '</span></span>';
   }
-  html += '<button data-faire-action-creee="' + a.id + '">▶️ Faire</button></div>';
+  html += '<button data-faire-action-creee="' + echapperHtml(a.id) + '">▶️ Faire</button></div>';
   return html;
 }
 function brancherBoutonsActions(zone) {
@@ -641,6 +815,192 @@ function majActionsCreees() {
     : '<p class="petit">Aucune action créée pour le moment : propose la première, la communauté votera. 🎭</p>';
   brancherBoutonsActions(zone);
 }
+async function creuserDevant(outilFourni) {
+  const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+  const x = Math.round((joueur.pos.x + devant.x * 2.2) * 10) / 10;
+  const z = Math.round((joueur.pos.z + devant.z * 2.2) * 10) / 10;
+  let outil = outilFourni || null;
+  if (!outil) {
+    outil = (monde.objets || []).find(o =>
+      (o.fonctionnalites || []).includes('creuser') &&
+      Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z) < 5) || null;
+  }
+  joueur.action = 'creuse'; joueur.actionJusqua = Date.now() + 2400;
+  montrerAction(outil ? '⛏️ Creuser avec « ' + outil.nom + ' »' : '⛏️ Creuser avec les mains');
+  try {
+    const r = await api('POST', '/api/trou', { pseudo, x, z,
+      altitude: joueur.zone === 'sous-sol' ? MONDE_V16.sousSolY : hauteurTerrain(x, z),
+      zone: joueur.zone, ...(outil ? { outilId: outil.id } : {}) });
+    synchroniser(r.monde);
+    message(r.message, 8000);
+  } catch (e) { message('Creuser : ' + e.message, 8000); }
+  battementPresence();
+}
+// === v20 : livres et pêche ===
+// Écrire un livre page par page, le lire, le partager. Le contenu
+// s'affiche en textContent : une donnée, jamais du HTML exécuté,
+// jamais une instruction pour Muse (sécurité v18).
+let livreOuvert = null; // {id, titre, auteur, pages, index}
+function afficherPageLivre() {
+  if (!livreOuvert) return;
+  const pages = livreOuvert.pages || [];
+  livreOuvert.index = Math.max(0, Math.min(livreOuvert.index, Math.max(0, pages.length - 1)));
+  $('livreTitreAffiche').textContent = '📖 ' + (livreOuvert.titre || livreOuvert.nom || 'Livre sans titre');
+  $('livreMeta').textContent = 'Commencé par ' + (livreOuvert.auteur || '?') +
+    ' · ' + pages.length + ' page(s) · tout le monde peut lire et continuer';
+  const page = pages[livreOuvert.index];
+  $('livrePage').textContent = page ? page.texte
+    : 'Ce livre est encore vierge. Écris la première page, et l’histoire commencera… ✍️';
+  $('livreNumero').textContent = pages.length
+    ? 'Page ' + (livreOuvert.index + 1) + ' / ' + pages.length +
+      ' · par ' + page.par + ' · ' + String(page.at || '').slice(0, 10)
+    : 'Aucune page pour le moment';
+  $('livrePrecedente').disabled = livreOuvert.index <= 0;
+  $('livreSuivante').disabled = livreOuvert.index >= pages.length - 1;
+  $('livreTitre').style.display = !livreOuvert.titre && !pages.length ? 'block' : 'none';
+}
+async function ouvrirLivre(id, ecrire = false, silencieux = false) {
+  try {
+    const r = await api('POST', '/api/livre/lire', { pseudo, id });
+    const indexAvant = livreOuvert && livreOuvert.id === id ? livreOuvert.index : null;
+    livreOuvert = { ...r.livre, index: indexAvant !== null
+      ? indexAvant : Math.max(0, (r.livre.pages || []).length - 1) };
+    afficherPageLivre();
+    $('livrePanel').style.display = 'block';
+    if (document.pointerLockElement) document.exitPointerLock();
+    joueur.action = ecrire ? 'ecrit' : 'lit';
+    joueur.actionJusqua = Date.now() + 3000;
+    if (ecrire) $('livreTexte').focus();
+    battementPresence();
+  } catch (e) { if (!silencieux) message('Livre : ' + e.message, 8000); }
+}
+function ouvrirLivreProche(ecrire) {
+  const livres = (monde.objets || []).filter(o =>
+    (o.fonctionnalites || []).includes('ecrire'))
+    .sort((a, b) => Math.hypot(joueur.pos.x - a.x, joueur.pos.z - a.z) -
+      Math.hypot(joueur.pos.x - b.x, joueur.pos.z - b.z));
+  if (livres.length && Math.hypot(joueur.pos.x - livres[0].x, joueur.pos.z - livres[0].z) <= 7)
+    ouvrirLivre(livres[0].id, ecrire);
+  else message('📖 Aucun livre à portée : décris « un livre » dans le menu Créer, puis approche-toi de lui pour écrire page par page.', 9000);
+}
+async function ecrirePageLivre() {
+  if (!livreOuvert) return;
+  const texte = $('livreTexte').value.trim();
+  if (!texte) { $('livreTexte').focus(); return; }
+  $('livreEcrire').disabled = true;
+  try {
+    const r = await api('POST', '/api/livre/ecrire', { pseudo,
+      id: livreOuvert.id, texte, titre: $('livreTitre').value.trim() });
+    $('livreTexte').value = ''; $('livreTitre').value = '';
+    livreOuvert = { ...r.livre, index: (r.livre.pages || []).length - 1 };
+    afficherPageLivre();
+    message(r.message, 9000);
+    rafraichir();
+  } catch (e) { message('Écrire : ' + e.message, 8000); }
+  $('livreEcrire').disabled = false;
+}
+$('livreEcrire').addEventListener('click', ecrirePageLivre);
+$('livreFermer').addEventListener('click', () => {
+  $('livrePanel').style.display = 'none'; livreOuvert = null;
+});
+$('livrePrecedente').addEventListener('click', () => {
+  if (livreOuvert) { livreOuvert.index--; afficherPageLivre(); }
+});
+$('livreSuivante').addEventListener('click', () => {
+  if (livreOuvert) { livreOuvert.index++; afficherPageLivre(); }
+});
+async function pecherDevant(objetFourni) {
+  const canne = (monde.objets || []).find(o =>
+    (o.fonctionnalites || []).includes('pecher') &&
+    Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z) <= 7);
+  if (!canne) {
+    message('🎣 Il te faut une canne à pêche près de toi : décris « une canne à pêche » et « un banc de poissons dans la mer » dans le menu Créer.', 9000);
+    return;
+  }
+  const banc = objetFourni && (objetFourni.fonctionnalites || []).includes('poissons-vivants')
+    ? objetFourni
+    : (monde.objets || []).filter(o => (o.fonctionnalites || []).includes('poissons-vivants'))
+        .sort((a, b) => Math.hypot(joueur.pos.x - a.x, joueur.pos.z - a.z) -
+          Math.hypot(joueur.pos.x - b.x, joueur.pos.z - b.z))[0];
+  joueur.action = 'peche'; joueur.actionJusqua = Date.now() + 3400;
+  montrerAction('🎣 Tu pêches…');
+  try {
+    const r = await api('POST', '/api/peche', { pseudo,
+      x: joueur.pos.x, z: joueur.pos.z, canneId: canne.id,
+      ...(banc ? { bancId: banc.id } : {}) });
+    message(r.message, 9000);
+    if (r.attrape) museDit('🎣 Bravo ' + pseudo + ' ! Et merci de l’avoir relâché. 🐟');
+    rafraichir();
+  } catch (e) { message('Pêche : ' + e.message, 9000); }
+  battementPresence();
+}
+function allerSousSol() {
+  joueur.zone = 'sous-sol';
+  joueur.pos.x = MONDE_V16.entreeSousSol.x;
+  joueur.pos.z = MONDE_V16.entreeSousSol.z + 7;
+  joueur.solY = MONDE_V16.sousSolY; joueur.vy = 0; joueur.auSol = true; joueur.grimpe = null;
+  montrerAction('🕳️ Sous-sol');
+  message('🕳️ Tu descends dans le sous-sol : grottes, cristaux, tunnel et voie ferrée. Crée ce que tu imagines ici, ou remonte par la grotte.', 9000);
+  battementPresence();
+}
+function remonterSurface() {
+  joueur.zone = 'surface';
+  joueur.pos.x = MONDE_V16.entreeSousSol.x;
+  joueur.pos.z = MONDE_V16.entreeSousSol.z + 6;
+  joueur.solY = hauteurTerrain(joueur.pos.x, joueur.pos.z);
+  joueur.vy = 0; joueur.auSol = true; joueur.grimpe = null;
+  montrerAction('🌳 Surface');
+  message('🌳 Tu remontes à la surface, près de la grotte.');
+  battementPresence();
+}
+async function descendreVehicule(final = true) {
+  if (!joueur.vehicule) return;
+  const id = joueur.vehicule;
+  const g = objets3D.get(id);
+  const o = (monde.objets || []).find(x => x.id === id);
+  joueur.vehicule = null; joueur.vehiculeType = null;
+  joueur.action = 'debout'; joueur.vy = 0;
+  if (final && o) {
+    try {
+      await api('POST', '/api/vehicule', { pseudo, id, x: o.x, z: o.z,
+        altitude: o.altitude || 0, yaw: g ? g.rotation.y : 0, final: true });
+    } catch (e) { /* position éphémère déjà diffusée */ }
+  }
+  joueur.zone = zoneDepuisPosition(joueur.pos.x, joueur.pos.z, joueur.solY);
+  montrerAction('🚶 À pied');
+  message('🚶 Tu descends. Le véhicule reste là, pour toi ou pour un autre.');
+  battementPresence();
+}
+function monterVehicule(objet) {
+  const f = objet.fonctionnalites || [];
+  joueur.vehicule = objet.id;
+  joueur.vehiculeType = f.includes('piloter') ? 'aerien' : 'bateau';
+  joueur.pos.x = objet.x; joueur.pos.z = objet.z;
+  joueur.solY = (objet.altitude || 0) + (joueur.vehiculeType === 'bateau' ? .95 : .75);
+  joueur.zone = joueur.vehiculeType === 'bateau' ? 'mer'
+    : joueur.solY >= 15 ? 'ciel' : 'surface';
+  joueur.action = joueur.vehiculeType === 'bateau' ? 'conduit' : 'pilote';
+  joueur.actionJusqua = 0; joueur.auSol = true; joueur.vy = 0;
+  montrerAction(joueur.vehiculeType === 'bateau' ? '⛵ Tu conduis « ' + objet.nom + ' »'
+    : '✈️ Tu pilotes « ' + objet.nom + ' »');
+  message(joueur.vehiculeType === 'bateau'
+    ? '⛵ Avancer conduit le bateau, qui flotte sur la mer. E puis Descendre pour accoster.'
+    : '✈️ Avancer roule puis décolle, Espace monte, V descend. Pose-toi sur la terre, la mer ou les nuages, puis E pour descendre.', 9000);
+  battementPresence();
+}
+let dernierEnvoiVehicule = 0;
+function envoyerVehicule(final = false) {
+  if (!joueur.vehicule) return;
+  const maintenant = Date.now();
+  if (!final && maintenant - dernierEnvoiVehicule < 350) return;
+  dernierEnvoiVehicule = maintenant;
+  const o = (monde.objets || []).find(x => x.id === joueur.vehicule);
+  const g = objets3D.get(joueur.vehicule);
+  if (!o) return;
+  api('POST', '/api/vehicule', { pseudo, id: o.id, x: o.x, z: o.z,
+    altitude: o.altitude || 0, yaw: g ? g.rotation.y : 0, final })
+    .catch(() => {});
+}
 function faireActionCreee(id) {
   const a = (monde.actionsCreees || []).find(x => x.id === id);
   if (!a) { message('🎭 Cette action n’est plus dans le parc (vote de la communauté).'); return; }
@@ -649,6 +1009,15 @@ function faireActionCreee(id) {
   joueur.action = 'action-creee:' + a.id;
   joueur.actionJusqua = Date.now() + (a.dureeMs || 3400);
   montrerAction((a.icone || '🎭') + ' ' + a.nom);
+  // v16 : si la communauté a créé « creuser », l'action creuse vraiment,
+  // avec l'outil proche s'il y en a un, sinon avec les mains. Le trou
+  // n'est pas un objet : ni échafaudage, ni vote pour le trou lui-même.
+  const nomAction = a.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/creus|pelle|pioche/.test(nomAction)) {
+    creuserDevant();
+  }
+  if (/pech|poisson/.test(nomAction)) pecherDevant();
+  if (/ecrire|poeme|roman|lire|lecture|livre/.test(nomAction)) ouvrirLivreProche(/ecrire|poeme|roman/.test(nomAction));
   if (a.geste === 'calme' || a.geste === 'observation') besoins.energie += 6;
   if (a.geste === 'sport' || a.geste === 'danse') besoins.energie -= 3;
   if (a.geste === 'cuisine') besoins.faim += 6;
@@ -747,7 +1116,35 @@ const batimentsCollision = []; // registre des bâtiments (portes comprises)
 let cloturesActuelles = [];    // v6 : chez-soi clôturés (serveur), portail au sud
 let ouverturesActuelles = {};  // v7 : id maison/clôture -> porte/portail ouvert
 const bancsParc = [];          // positions des bancs du décor, pour s'asseoir dessus
-const LIMITE_PARC = 48.4;      // haie à 49,4, rayon du joueur compris
+// v16 : monde étendu. Terre jusqu'à 50 m, mer accessible jusqu'à 82 m,
+// sous-sol à -12 m, surface dans les nuages à 34 m, hauteur réelle.
+const MONDE_V16 = { rayonTerre: 50, rayonMer: 82, sousSolY: -12, cielY: 34, hauteurMax: 90,
+  entreeSousSol: { x: -38, z: -30 }, plateformeNuages: { x: 0, z: -58, y: 34, rayon: 16 } };
+const LIMITE_PARC = MONDE_V16.rayonMer;
+// Relief doux de base : bosses basses loin de la place, des allées et
+// des créations historiques ; le sol monte et descend gentiment.
+const BOSSES_RELIEF = [
+  [-34, -18, 13, .85], [34, -28, 15, .95], [-30, 30, 14, .8], [32, 30, 13, .75],
+  [0, -40, 12, .65], [-42, 4, 10, .7], [43, 8, 10, .65], [12, 42, 11, .6],
+];
+function hauteurTerrain(x, z) {
+  const dCentre = Math.hypot(x, z);
+  if (dCentre < 15 || dCentre > MONDE_V16.rayonTerre) return 0;
+  let h = 0;
+  for (const [bx, bz, rayon, amplitude] of BOSSES_RELIEF) {
+    const d = Math.hypot(x - bx, z - bz);
+    if (d < rayon) h = Math.max(h, amplitude * .5 * (1 + Math.cos(Math.PI * d / rayon)));
+  }
+  // Allées en croix gardées douces et praticables.
+  if (Math.abs(x) < 3 || Math.abs(z) < 3) h *= .25;
+  return Math.round(h * 100) / 100;
+}
+function zoneDepuisPosition(x, z, y) {
+  if (y <= -3) return 'sous-sol';
+  if (y >= 15) return 'ciel';
+  if (Math.hypot(x, z) > MONDE_V16.rayonTerre) return 'mer';
+  return 'surface';
+}
 function mondeDepuisLocal(angleDeg, lx, lz) {
   const a = angleDeg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
   return { x: lx * cos + lz * sin, z: -lx * sin + lz * cos };
@@ -810,6 +1207,9 @@ function emprisePieceClient(piece, rotation) {
 // Forme de collision d'une création de joueur, selon son nom (mêmes
 // familles que formeObjet) ou sa pièce bâtie. null = on peut traverser.
 function formeCollision(nom, objet) {
+  const nomBas = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/manteau|chapeau|casquette|parapluie|gourde/.test(nomBas)) return null; // v19 : à porter, on traverse
+  if (/feu de camp|brasero/.test(nomBas)) return { type: 'cercle', r: .75, hauteur: .8 };
   if (objet && objet.piece) {
     if (objet.piece === 'tapis') return null; // on marche sur le tapis
     if (objet.piece === 'porte' && ouverturesActuelles[objet.id]) return null; // porte ouverte : on passe
@@ -821,6 +1221,17 @@ function formeCollision(nom, objet) {
       baseY: objet.y || 0, hauteur: (objet.y || 0) + emp.h };
   }
   const n = String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/pelle|pioche/.test(n)) return { type: 'cercle', r: .35, hauteur: 1.15 };
+  if (/banc de poissons/.test(n)) return null; // les poissons vivent dans l'eau
+  if (/canne.*peche/.test(n)) return { type: 'cercle', r: .3, hauteur: 1.2 };
+  if (/livre|carnet|cahier|roman|recueil/.test(n) && !/bibliotheque/.test(n))
+    return { type: 'boite', hx: .55, hz: .4, hauteur: 1.25 };
+  if (/chevalet|toile|telescope|guitare|piano|instrument|arrosoir|four|velo|echiquier|appareil photo|machine a coudre|theiere|panier de basket/.test(n))
+    return { type: 'boite', hx: .6, hz: .45, hauteur: 1.4 };
+  if (/bateau|barque|voilier|navire|radeau/.test(n)) return { type: 'boite', hx: 1.8, hz: .8, hauteur: 1.15 };
+  if (/avion|helicoptere|montgolfiere/.test(n)) return { type: 'boite', hx: 2.2, hz: 1.1, hauteur: 1.7 };
+  if (/grotte|caverne|tunnel|galerie|metro|voie ferree/.test(n)) return null;
+  if (/montagne|colline|canyon|falaise/.test(n)) return { type: 'cercle', r: 4.2, hauteur: 5.5 };
   if (/maison|cabane|chalet|hutte/.test(n))
     return { type: 'maison', hx: 1.3, hz: 1.15, hauteur: 2.6, porteLargeur: 1.15 };
   if (/glace|marchand|glacier/.test(n)) return { type: 'boite', hx: 1.15, hz: .65, hauteur: 1.4 };
@@ -918,6 +1329,8 @@ function penetrationCollision(x, z, rayon, hauteurPieds, solides) {
   for (const o of solides || []) {
     const f = formeCollision(o.nom, o);
     if (!f) continue;
+    const baseObjet = Number.isFinite(o.altitude) ? o.altitude : (o.piece ? (o.y || 0) : 0);
+    if (!o.piece && (hauteurPieds > baseObjet + (f.hauteur || 2) || hauteurPieds + 1.7 < baseObjet)) continue;
     if (f.type === 'piece') {
       // Pièce bâtie : elle bloque entre sa base et son dessus. Pieds au
       // niveau du dessus = on se tient dessus ; tête sous la base = on
@@ -1017,10 +1430,62 @@ function simulerBallon(etat, age, solides) {
 // v7 : grimper et se tenir sur les choses. hauteurSupport donne le
 // dessus franchissable sous un point ; cibleGrimpe trouve l'arbre, le
 // mur bas, le rocher, la clôture ou la création solide à escalader.
-function hauteurSupport(x, z, solides) {
-  let h = 0;
+function hauteurSupport(x, z, solides, baseNiveau) {
+  const zoneJoueur = typeof joueur !== 'undefined' ? joueur.zone : 'surface';
+  let h = Number.isFinite(baseNiveau) ? baseNiveau
+    : zoneJoueur === 'sous-sol' ? MONDE_V16.sousSolY
+    : zoneJoueur === 'ciel' && Math.hypot(x - MONDE_V16.plateformeNuages.x, z - MONDE_V16.plateformeNuages.z) <= MONDE_V16.plateformeNuages.rayon
+      ? MONDE_V16.cielY
+    : Math.hypot(x, z) > MONDE_V16.rayonTerre ? -.55
+    : hauteurTerrain(x, z);
+  if (zoneJoueur === 'surface' || zoneJoueur === 'mer') {
   for (const b of boitesCollision)
-    if (Math.abs(x - b.x) <= b.hx + .2 && Math.abs(z - b.z) <= b.hz + .2) h = Math.max(h, .68);
+    if (Math.abs(x - b.x) <= b.hx + .2 && Math.abs(z - b.z) <= b.hz + .2) h = Math.max(h, hauteurTerrain(x, z) + .68);
+  // v20 : activités humaines, objet + fonctionnalité + action.
+  for (const o of monde.objets || []) {
+    const f = o.fonctionnalites || [];
+    const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+    if (Math.abs((joueur.solY || 0) - (o.altitude || 0)) >= 4) continue;
+    if (f.includes('ecrire') && f.includes('lire')) {
+      const meta = (monde.livres || []).find(l => l.objetId === o.id);
+      ajouter(d, { type: 'livre-lire', objet: o, max: 3.6,
+        label: '📖 Lire « ' + ((meta && meta.titre) || o.nom) + ' »' +
+          (meta ? ' (' + meta.nombrePages + ' page(s))' : '') });
+      ajouter(d + .01, { type: 'livre-ecrire', objet: o, max: 3.6,
+        label: '✍️ Écrire une page dans « ' + ((meta && meta.titre) || o.nom) + ' »' });
+    }
+    if (f.includes('pecher'))
+      ajouter(d, { type: 'pecher', objet: o, max: 5,
+        label: '🎣 Pêcher avec « ' + o.nom + ' »' });
+    if (f.includes('poissons-vivants'))
+      ajouter(d, { type: 'pecher', objet: o, max: 16,
+        label: '🐟 Pêcher près du banc de poissons' });
+    if (f.includes('peindre'))
+      ajouter(d, { type: 'activite', objet: o, max: 3.4, actionJoueur: 'peint',
+        label: '🎨 Peindre devant « ' + o.nom + ' »',
+        message: '🎨 Tu peins le parc comme tu le vois. La toile garde tes couleurs.' });
+    if (f.includes('jouer-musique'))
+      ajouter(d, { type: 'activite', objet: o, max: 3.4, actionJoueur: 'joue',
+        label: '🎵 Jouer de « ' + o.nom + ' »',
+        message: '🎵 Quelques notes douces flottent sur le parc.' });
+    if (f.includes('observer-etoiles'))
+      ajouter(d, { type: 'activite', objet: o, max: 3.4, actionJoueur: 'lit',
+        label: '🔭 Observer le ciel avec « ' + o.nom + ' »',
+        message: '🔭 Le ciel est réel ici, et il ne se commande pas : on l’observe, on s’émerveille.' });
+    if (f.includes('jardiner'))
+      ajouter(d, { type: 'activite', objet: o, max: 3.6, actionJoueur: 'cree',
+        label: '🌻 Jardiner près de « ' + o.nom + ' »',
+        message: '🌻 Tu jardines doucement. Les papillons approuvent.' });
+    if (f.includes('cuisiner'))
+      ajouter(d, { type: 'activite', objet: o, max: 3.6, actionJoueur: 'mange',
+        label: '🍵 Cuisiner avec « ' + o.nom + ' »',
+        message: '🍵 Ça sent bon dans tout le parc. Partage avec les voisins !' });
+  }
+  // Pêcher depuis la plage ou un bateau, si une canne est proche.
+  if (Math.hypot(joueur.pos.x, joueur.pos.z) > 47 &&
+      (monde.objets || []).some(o => (o.fonctionnalites || []).includes('pecher') &&
+        Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z) <= 7))
+    ajouter(.3, { type: 'pecher', max: 1, label: '🎣 Pêcher dans la mer' });
   for (const c of cloturesActuelles) {
     const surLigne = (Math.abs(Math.abs(x - c.x) - c.hx) < .35 && Math.abs(z - c.z) <= c.hz + .2) ||
       (Math.abs(Math.abs(z - c.z) - c.hz) < .35 && Math.abs(x - c.x) <= c.hx + .2);
@@ -1030,9 +1495,11 @@ function hauteurSupport(x, z, solides) {
     if (Math.hypot(x - ax, z - az) <= 1.25 * echelle) h = Math.max(h, 2.35 * echelle);
   for (const c of cerclesCollision)
     if (Math.hypot(x - c.x, z - c.z) <= c.r + .25) h = Math.max(h, Math.min(2.8, c.hauteur));
+  }
   for (const o of solides || []) {
     const f = formeCollision(o.nom, o);
     if (!f) continue;
+    const baseObjet = Number.isFinite(o.altitude) ? o.altitude : 0;
     if (f.type === 'piece') {
       if (Math.abs(x - o.x) <= f.hx + .15 && Math.abs(z - o.z) <= f.hz + .15)
         h = Math.max(h, f.hauteur);
@@ -1041,7 +1508,7 @@ function hauteurSupport(x, z, solides) {
     const dedans = f.type === 'cercle' || f.type === 'maison'
       ? Math.hypot(x - o.x, z - o.z) <= (f.r || Math.max(f.hx, f.hz)) + .15
       : Math.abs(x - o.x) <= f.hx + .15 && Math.abs(z - o.z) <= f.hz + .15;
-    if (dedans) h = Math.max(h, f.type === 'maison' ? 2.45 : f.hauteur);
+    if (dedans) h = Math.max(h, baseObjet + (f.type === 'maison' ? 2.45 : f.hauteur));
   }
   return h;
 }
@@ -1099,17 +1566,17 @@ function cibleGrimpe(pos, solides, arbresDecor) {
 // créations existantes restent exactement à leur place.
 const parcBase = new THREE.Group(); scene.add(parcBase);
 function disqueSol(r, c, x = 0, z = 0, y = .012, parent = parcBase) {
-  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), mat(c, 1));
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), matSol(c));
   m.geometry.rotateX(-Math.PI / 2); m.position.set(x, y, z);
   m.receiveShadow = true; parent.add(m); return m;
 }
 function anneauSol(r1, r2, c, y = .014) {
-  const m = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 72), mat(c, 1));
+  const m = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 72), matSol(c));
   m.geometry.rotateX(-Math.PI / 2); m.position.y = y;
   m.receiveShadow = true; parcBase.add(m); return m;
 }
 function planSol(w, l, c, x, z, y = .016, parent = parcBase) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), mat(c, 1));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), matSol(c));
   m.geometry.rotateX(-Math.PI / 2); m.position.set(x, y, z);
   m.receiveShadow = true; parent.add(m); return m;
 }
@@ -1148,11 +1615,12 @@ function construirePrimitives() {
   }
 }
 function arbreParc(x, z, s = 1) {
-  ajouterCercleCollision(0, x, z, .34 * s, 2.2);
-  prim('cylindre', 0, x, 1.05 * s, z, .55 * s, 2.1 * s, .55 * s, 0x7a4a26);
-  prim('sphere', 0, x, 3.05 * s, z, 2.9 * s, 2.9 * s, 2.9 * s, 0x2f8f46);
-  prim('sphere', 0, x + .8 * s, 2.55 * s, z + .25 * s, 2.05 * s, 2.05 * s, 2.05 * s, 0x3da653);
-  prim('sphere', 0, x - .75 * s, 2.65 * s, z - .2 * s, 1.85 * s, 1.85 * s, 1.85 * s, 0x27803d);
+  const y0 = hauteurTerrain(x, z);
+  ajouterCercleCollision(0, x, z, .34 * s, y0 + 2.2);
+  prim('cylindre', 0, x, y0 + 1.05 * s, z, .55 * s, 2.1 * s, .55 * s, 0x7a4a26);
+  prim('sphere', 0, x, y0 + 3.05 * s, z, 2.9 * s, 2.9 * s, 2.9 * s, 0x2f8f46);
+  prim('sphere', 0, x + .8 * s, y0 + 2.55 * s, z + .25 * s, 2.05 * s, 2.05 * s, 2.05 * s, 0x3da653);
+  prim('sphere', 0, x - .75 * s, y0 + 2.65 * s, z - .2 * s, 1.85 * s, 1.85 * s, 1.85 * s, 0x27803d);
 }
 function lampadaire(x, z) {
   ajouterCercleCollision(0, x, z, .2, 3.4);
@@ -1174,7 +1642,7 @@ function banc(x, z, ry = 0) {
 }
 
 // Grande pelouse et variations douces, espace vierge à créer.
-disqueSol(52, 0x69b85c, 0, 0, .008);
+disqueSol(50, 0x69b85c, 0, 0, .008);
 disqueSol(38, 0x74c163, -8, -6, .010);
 disqueSol(34, 0x62ad55, 14, 12, .011);
 disqueSol(26, 0x7cc46a, -18, 20, .012);
@@ -1241,15 +1709,175 @@ for (const [x, z, e] of [[-18,-4,1],[18,7,1.15],[-9,24,.9],[24,-26,1.05],[-32,-2
   prim('sphere', 0, x, .62 * e, z, 1.85 * e, 1.3 * e, 1.65 * e, 0x9aa5a8);
   prim('sphere', 0, x + .55 * e, 1.05 * e, z - .25 * e, 1.05 * e, .85 * e, 1 * e, 0xb7c0c2);
 }
-// Limites du parc : haie circulaire et poteaux, sans panneau de ville.
-const haie = new THREE.Mesh(new THREE.TorusGeometry(49.4, .55, 8, 96), mat(0x2f7d3c, 1));
-haie.geometry.rotateX(Math.PI / 2); haie.position.y = .55;
-haie.castShadow = true; haie.receiveShadow = true; parcBase.add(haie);
-for (let i = 0; i < 36; i++) {
-  const a = i * Math.PI / 18;
-  prim('cylindre', 0, Math.cos(a) * 49.4, .85, Math.sin(a) * 49.4, .24, 1.7, .24, 0x8a5a2b);
+// v16 : relief doux visible, bosses basses assorties à hauteurTerrain.
+for (const [bx, bz, rayon, amplitude] of BOSSES_RELIEF) {
+  const bosse = new THREE.Mesh(new THREE.SphereGeometry(rayon, 36, 18), mat(0x6fba5f, 1));
+  bosse.scale.y = amplitude / rayon;
+  bosse.position.set(bx, 0, bz);
+  bosse.receiveShadow = true;
+  parcBase.add(bosse);
 }
+// v16 : plage puis mer accessible tout autour du parc. On peut nager
+// doucement et naviguer ; la limite du monde est au large, à 82 m.
+anneauSol(49.2, 54.5, 0xe8d49a, .006);
+const merParc = new THREE.Mesh(new THREE.RingGeometry(50, MONDE_V16.rayonMer + 18, 128, 6),
+  new THREE.MeshStandardMaterial({ color: 0x1f8fc4, transparent: true, opacity: .84,
+    roughness: .16, metalness: .05 }));
+merParc.geometry.rotateX(-Math.PI / 2); merParc.position.y = -.16;
+merParc.receiveShadow = true; parcBase.add(merParc);
+// v17 : eau animée, les sommets de la mer ondulent doucement et les
+// anneaux d'écume respirent. Coupé en qualité économe.
+const merPositionsBase = merParc.geometry.attributes.position.array.slice();
+const vaguesParc = [];
+for (const r of [56, 64, 73]) {
+  const vague = new THREE.Mesh(new THREE.TorusGeometry(r, .07, 6, 96),
+    new THREE.MeshBasicMaterial({ color: 0xd9f4ff, transparent: true, opacity: .45 }));
+  vague.geometry.rotateX(Math.PI / 2); vague.position.y = -.08; parcBase.add(vague);
+  vaguesParc.push(vague);
+}
+function animerEau(t) {
+  if (!qualite.animerEau) return;
+  const pos = merParc.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = merPositionsBase[i * 3], z = merPositionsBase[i * 3 + 2];
+    pos.setY(i, Math.sin(x * .32 + t * 1.15) * .045 +
+      Math.cos(z * .27 + t * .85) * .04);
+  }
+  pos.needsUpdate = true;
+  vaguesParc.forEach((vague, i) => {
+    const echelle = 1 + Math.sin(t * .7 + i * 1.7) * .006;
+    vague.scale.set(echelle, 1, echelle);
+    vague.material.opacity = .34 + Math.sin(t * .9 + i * 2.1) * .13;
+  });
+}
+for (let i = 0; i < 12; i++) {
+  const a = i * Math.PI / 6 + .25;
+  prim('sphere', 0, Math.cos(a) * 68, .05, Math.sin(a) * 68, .8, .8, .8, i % 2 ? 0xffffff : 0xf27d26);
+  prim('cylindre', 0, Math.cos(a) * 52.8, .75, Math.sin(a) * 52.8, .2, 1.5, .2, 0x8a5a2b);
+}
+// v16 : entrée du sous-sol, grotte au nord-ouest. Le sous-sol existe
+// déjà : grande caverne, cristaux, tunnel et début de voie ferrée.
+const entreeGrotte = new THREE.Group();
+entreeGrotte.position.set(MONDE_V16.entreeSousSol.x, hauteurTerrain(MONDE_V16.entreeSousSol.x, MONDE_V16.entreeSousSol.z), MONDE_V16.entreeSousSol.z);
+{
+  const roche = sphere(entreeGrotte, 3.1, 0x7d858a, 0, 1.5, -1.1); roche.scale.set(1.25, .95, .8);
+  const bouche = sphere(entreeGrotte, 1.55, 0x17110d, 0, 1.25, .85); bouche.scale.set(1, 1.15, .45);
+  sphere(entreeGrotte, 1.15, 0x9aa5a8, -2.6, .75, .4);
+  sphere(entreeGrotte, 1.3, 0x8b959a, 2.7, .85, .2);
+  for (let i = 0; i < 5; i++)
+    boite(entreeGrotte, 2.2 - i * .18, .16, .72, 0x6b5a49, 0, .12 + i * .08, 2.15 - i * .42);
+  entreeGrotte.add(etiquette('🕳️ Grotte · sous-sol', 3.55, .95, { emprise: { r: 2.6 } }));
+}
+parcBase.add(entreeGrotte);
+const sousSol = new THREE.Group(); parcBase.add(sousSol);
+{
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(48, 64), mat(0x4a3828, 1));
+  sol.geometry.rotateX(-Math.PI / 2); sol.position.y = MONDE_V16.sousSolY;
+  sol.receiveShadow = true; sousSol.add(sol);
+  const paroi = new THREE.Mesh(new THREE.CylinderGeometry(48, 48, 10, 64, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x5d4a36, roughness: 1, side: THREE.BackSide }));
+  paroi.position.y = MONDE_V16.sousSolY + 5; sousSol.add(paroi);
+  const plafond = new THREE.Mesh(new THREE.CircleGeometry(48, 64),
+    new THREE.MeshStandardMaterial({ color: 0x3d2f24, roughness: 1, side: THREE.DoubleSide }));
+  plafond.geometry.rotateX(Math.PI / 2); plafond.position.y = MONDE_V16.sousSolY + 9.6;
+  sousSol.add(plafond);
+  for (let i = 0; i < 34; i++) {
+    const a = i * 2.399, r = 8 + (i * 37 % 34);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const stal = cone(sousSol, .45 + (i % 3) * .18, 2.4 + (i % 4) * .5, 0x8a7a68,
+      x, MONDE_V16.sousSolY + 8.4, z);
+    stal.rotation.x = Math.PI;
+    if (i % 3 === 0) {
+      const cristal = cone(sousSol, .32, 1.25, [0x7be7ff, 0xc39bff, 0xffd23f][i % 3],
+        x * .72, MONDE_V16.sousSolY + .62, z * .72);
+      cristal.material = new THREE.MeshStandardMaterial({ color: cristal.material.color,
+        emissive: cristal.material.color, emissiveIntensity: .45, roughness: .25 });
+    }
+  }
+  // Tunnel et voie ferrée de départ : le métro pourra naître ici.
+  for (const x of [-24, -12, 0, 12, 24]) {
+    const archeTunnel = new THREE.Mesh(new THREE.TorusGeometry(4.6, .42, 8, 24, Math.PI), mat(0x7a6752, 1));
+    archeTunnel.position.set(x, MONDE_V16.sousSolY + .1, 24);
+    archeTunnel.rotation.y = Math.PI / 2;
+    sousSol.add(archeTunnel);
+  }
+  boite(sousSol, 72, .14, .18, 0xb9c8cc, 0, MONDE_V16.sousSolY + .22, 23.25);
+  boite(sousSol, 72, .14, .18, 0xb9c8cc, 0, MONDE_V16.sousSolY + .22, 24.75);
+  for (let x = -34; x <= 34; x += 2.4)
+    boite(sousSol, .42, .12, 2.5, 0x6b4423, x, MONDE_V16.sousSolY + .1, 24);
+  for (const [x, z] of [[-18, -12], [16, -16], [0, 8], [-28, 18], [28, 16]]) {
+    const lumiere = new THREE.PointLight(0xffc978, 28, 30, 1.7);
+    lumiere.position.set(x, MONDE_V16.sousSolY + 5.5, z); sousSol.add(lumiere);
+    sphere(sousSol, .28, 0xffd98a, x, MONDE_V16.sousSolY + 5.5, z);
+  }
+  const panneauSousSol = new THREE.Group();
+  panneauSousSol.position.set(MONDE_V16.entreeSousSol.x, MONDE_V16.sousSolY, MONDE_V16.entreeSousSol.z + 5);
+  boite(panneauSousSol, 3.2, .9, .16, 0x6b4423, 0, 1.45, 0);
+  panneauSousSol.add(etiquette('🕳️ Sous-sol · grottes, tunnels, voie ferrée', 2.25, .9, { emprise: { hx: 1.7, hz: .3 } }));
+  sousSol.add(panneauSousSol);
+}
+// v16 : hors-sol, surface dans les nuages où poser un avion et vivre.
+const plateformeNuages = new THREE.Group();
+plateformeNuages.position.set(MONDE_V16.plateformeNuages.x, MONDE_V16.cielY, MONDE_V16.plateformeNuages.z);
+{
+  const nuageMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: .94 });
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.399, r = i === 0 ? 0 : 3 + (i * 29 % 125) / 10;
+    const boule = new THREE.Mesh(new THREE.SphereGeometry(3.2 + (i % 4), 20, 14), nuageMat);
+    boule.scale.y = .34;
+    boule.position.set(Math.cos(a) * r, -.55 - (i % 3) * .18, Math.sin(a) * r);
+    plateformeNuages.add(boule);
+  }
+  const piste = boite(plateformeNuages, 20, .14, 3.2, 0xdfe9ee, 0, .08, 0);
+  piste.material = new THREE.MeshStandardMaterial({ color: 0xdfe9ee, roughness: .8 });
+  for (let x = -8; x <= 8; x += 4) boite(plateformeNuages, 1.8, .16, .28, 0xf2c14e, x, .17, 0);
+  plateformeNuages.add(etiquette('☁️ Plateforme dans les nuages', 2.2, 1, { emprise: { r: 5 } }));
+}
+parcBase.add(plateformeNuages);
 construirePrimitives();
+// v17 : végétation instanciée, touffes d'herbe et fleurs des champs
+// en deux appels de dessin. Déterministe, hors allées et place
+// centrale, densité selon la qualité graphique.
+const vegetationParc = [];
+{
+  let graine = 987654321;
+  const alea = () => (graine = (graine * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const pointLibre = () => {
+    for (let essai = 0; essai < 24; essai++) {
+      const a = alea() * Math.PI * 2, r = 10 + alea() * 38;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (Math.abs(x) < 2.6 || Math.abs(z) < 2.6) continue;
+      if (Math.abs(Math.abs(x) - Math.abs(z)) < 2) continue;
+      return [x, z];
+    }
+    return [20, 20];
+  };
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(),
+    e = new THREE.Euler(), v = new THREE.Vector3(), ech = new THREE.Vector3();
+  const remplir = (geometrie, total, couleurs, hauteur) => {
+    const inst = new THREE.InstancedMesh(geometrie,
+      new THREE.MeshStandardMaterial({ roughness: .95 }), total);
+    for (let i = 0; i < total; i++) {
+      const [x, z] = pointLibre();
+      const s = .75 + alea() * .8;
+      e.set((alea() - .5) * .24, alea() * Math.PI, (alea() - .5) * .24);
+      q.setFromEuler(e);
+      v.set(x, hauteurTerrain(x, z) + hauteur * s, z);
+      ech.set(s, s * (0.85 + alea() * .5), s);
+      m4.compose(v, q, ech);
+      inst.setMatrixAt(i, m4);
+      inst.setColorAt(i, new THREE.Color(couleurs[i % couleurs.length]));
+    }
+    inst.receiveShadow = true;
+    parcBase.add(inst);
+    vegetationParc.push({ mesh: inst, total });
+  };
+  remplir(new THREE.ConeGeometry(.13, .5, 5), 900,
+    [0x4da653, 0x5cb85e, 0x3f9e4d, 0x6fc46a], .22);
+  remplir(new THREE.SphereGeometry(.09, 8, 6), 260,
+    [0xff5d8f, 0xffd23f, 0xffffff, 0x9b5de5, 0xff8c42], .3);
+  appliquerQualite();
+}
 
 // Arche d'entrée (objet protégé "entree", en 0,0)
 ajouterCercleCollision(0, -2.4, 0, .42, 4.6);
@@ -1287,7 +1915,191 @@ function formeObjet(nom, objet) {
   if (objet && objet.piece) return formePiece(objet.piece);
   const n = nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const g = new THREE.Group();
-  if (/glace|marchand|glacier/.test(n)) {
+  if (/feu de camp|brasero/.test(n)) {
+    cylindre(g, .85, .95, .22, 0x6b4423, 0, .11, 0, 20);
+    for (let i = 0; i < 7; i++) sphere(g, .22, 0x8b959a, Math.cos(i * 2.4) * .82, .18, Math.sin(i * 2.4) * .82);
+    const flamme = cone(g, .48, 1.25, 0xf27d26, 0, .85, 0, 12);
+    cone(g, .3, .9, 0xffd23f, .14, .72, .1, 10);
+    cone(g, .2, .65, 0xfff3b0, -.1, .6, -.08, 10);
+    g.userData.flamme = flamme;
+    const lumiereFeu = new THREE.PointLight(0xff9a3d, 1.6, 9, 1.8);
+    lumiereFeu.position.set(0, 1.1, 0); g.add(lumiereFeu);
+  } else if (/manteau|anorak|veste chaude/.test(n)) {
+    const corps = cylindre(g, .42, .55, 1.05, 0x247aa8, 0, .95, 0, 14);
+    corps.scale.z = .62;
+    const m1 = cylindre(g, .13, .11, .85, 0x247aa8, -.52, .95, 0); m1.rotation.z = .28;
+    const m2 = cylindre(g, .13, .11, .85, 0x247aa8, .52, .95, 0); m2.rotation.z = -.28;
+    boite(g, .5, .16, .2, 0xe83a30, 0, 1.52, 0); // écharpe
+    cylindre(g, .05, .07, 1.55, 0x8a5a2b, 0, .78, -.18, 8); // portant
+  } else if (/chapeau|casquette/.test(n)) {
+    cylindre(g, .62, .68, .09, 0xf2c14e, 0, .72, 0, 24);
+    sphere(g, .38, 0xf2c14e, 0, .78, 0).scale.y = .62;
+    cylindre(g, .06, .08, .72, 0x8a5a2b, 0, .36, 0, 8);
+  } else if (/parapluie|parasol/.test(n)) {
+    cylindre(g, .045, .045, 1.7, 0x37474f, 0, .85, 0, 8);
+    cone(g, 1.05, .5, /parasol/.test(n) ? 0xff5d8f : 0x35a7e8, 0, 1.82, 0, 18);
+  } else if (/gourde/.test(n)) {
+    cylindre(g, .3, .34, .78, 0x35a7e8, 0, .42, 0, 16);
+    cylindre(g, .13, .13, .2, 0xf27d26, 0, .9, 0, 12);
+  } else if (/banc de poissons/.test(n)) {
+    // Poissons vivants sous la surface, animés en rond (majAnimaux).
+    const poissons = [];
+    for (let i = 0; i < 9; i++) {
+      const poisson = new THREE.Group();
+      const corps = sphere(poisson, .3, [0x35a7e8, 0xffd23f, 0xff8fb3, 0x7ac74f][i % 4], 0, 0, 0);
+      corps.scale.set(.55, .6, 1.5);
+      const queue = cone(poisson, .22, .45, [0x247aa8, 0xf2a541, 0xff5d8f, 0x2f9e4f][i % 4], 0, 0, -.55);
+      queue.rotation.x = -Math.PI / 2; queue.scale.x = .35;
+      sphere(poisson, .05, 0x222222, .13, .08, .34); sphere(poisson, .05, 0x222222, -.13, .08, .34);
+      g.add(poisson);
+      poissons.push({ groupe: poisson, rayon: 1.4 + (i % 3) * .9,
+        hauteur: -.35 - (i % 3) * .22, vitesse: .35 + (i % 4) * .07, phase: i * 2.4 });
+    }
+    g.userData.poissons = poissons;
+    for (let i = 0; i < 6; i++)
+      sphere(g, .09, 0xbfeaff, Math.cos(i * 2.1) * 1.8, .06, Math.sin(i * 2.1) * 1.8);
+  } else if (/canne.*peche/.test(n)) {
+    const manche = cylindre(g, .035, .05, 2.5, 0x8a5a2b, 0, 1.05, 0, 8); manche.rotation.z = -.5;
+    cylindre(g, .16, .16, .1, 0x37474f, -.28, .62, .12, 14).rotation.x = Math.PI / 2;
+    const fil = cylindre(g, .012, .012, 1.7, 0xffffff, .72, .85, 0, 5);
+    sphere(g, .09, 0xd94f3d, .72, .12, 0);
+    boite(g, .5, .18, .4, 0x6b4423, -.5, .09, 0);
+  } else if (/livre|carnet|cahier|roman|recueil/.test(n) && !/bibliotheque/.test(n)) {
+    // Livre ouvert sur un lutrin, prêt à écrire et à lire.
+    cylindre(g, .07, .09, 1.05, 0x6b4423, 0, .52, 0, 10);
+    boite(g, .62, .08, .5, 0x6b4423, 0, .04, 0);
+    const pupitre = boite(g, 1.15, .07, .82, 0x8a5a2b, 0, 1.08, 0); pupitre.rotation.x = -.32;
+    const pageG = boite(g, .52, .035, .72, 0xfffaf0, -.27, 1.17, .02); pageG.rotation.x = -.32; pageG.rotation.z = .07;
+    const pageD = boite(g, .52, .035, .72, 0xfff6e0, .27, 1.17, .02); pageD.rotation.x = -.32; pageD.rotation.z = -.07;
+    const couv = boite(g, 1.12, .04, .78, 0x7b3fd4, 0, 1.12, -.015); couv.rotation.x = -.32;
+    for (let i = 0; i < 4; i++) {
+      const ligne = boite(g, .38, .012, .035, 0x9aa5a8, -.27, 1.2 + i * .012, -.18 + i * .14);
+      ligne.rotation.x = -.32;
+      const ligne2 = boite(g, .38, .012, .035, 0xb7c0c2, .27, 1.2 + i * .012, -.18 + i * .14);
+      ligne2.rotation.x = -.32;
+    }
+    boite(g, .3, .05, .05, 0xf2c14e, .55, 1.02, .35).rotation.z = -.5; // crayon doré
+  } else if (/chevalet|toile|palette/.test(n)) {
+    for (const [x, rz] of [[-.45, .28], [.45, -.28], [0, 0]]) {
+      const pied = cylindre(g, .045, .045, 1.9, 0x8a5a2b, x * .7, .9, x === 0 ? -.3 : .08, 8);
+      pied.rotation.z = rz; if (x === 0) pied.rotation.x = .3;
+    }
+    boite(g, 1.05, 1.25, .06, 0xffffff, 0, 1.35, .12);
+    sphere(g, .2, 0xffd23f, -.3, 1.72, .17);
+    boite(g, .95, .42, .03, 0x35a7e8, 0, 1.62, .16);
+    boite(g, .95, .34, .03, 0x7ac74f, 0, 1.02, .16);
+    sphere(g, .14, 0xff5d8f, .3, 1.25, .17);
+  } else if (/guitare/.test(n)) {
+    const corps = sphere(g, .52, 0xc47b3a, 0, .62, 0); corps.scale.set(1, 1.15, .42);
+    sphere(g, .2, 0x3a2410, 0, .72, .2);
+    const manche = boite(g, .13, 1.15, .07, 0x6b4423, .32, 1.55, 0); manche.rotation.z = -.28;
+    boite(g, .2, .3, .08, 0x8a5a2b, .48, 2.08, 0).rotation.z = -.28;
+  } else if (/piano/.test(n)) {
+    boite(g, 1.9, .95, .75, 0x2b2b30, 0, .72, 0);
+    boite(g, 1.7, .09, .42, 0xffffff, 0, .78, .55);
+    for (let i = 0; i < 10; i++) boite(g, .07, .1, .26, 0x222222, -.72 + i * .16, .82, .62);
+    boite(g, 1.9, .5, .12, 0x3a3a42, 0, 1.42, -.3);
+    for (const x of [-.8, .8]) boite(g, .14, .5, .6, 0x2b2b30, x, .25, 0);
+  } else if (/telescope|lunette astronomique/.test(n)) {
+    for (let i = 0; i < 3; i++) {
+      const pied = cylindre(g, .04, .04, 1.25, 0x37474f,
+        Math.cos(i * 2.1) * .38, .6, Math.sin(i * 2.1) * .38, 8);
+      pied.rotation.z = Math.cos(i * 2.1) * .42; pied.rotation.x = -Math.sin(i * 2.1) * .42;
+    }
+    const tube = cylindre(g, .17, .22, 1.55, 0x9b5de5, 0, 1.45, 0, 16);
+    tube.rotation.z = -.85;
+    sphere(g, .19, 0xbfeaff, .62, 1.78, 0);
+    sphere(g, .1, 0xffd23f, -.62, 1.12, 0);
+  } else if (/arrosoir/.test(n)) {
+    cylindre(g, .42, .48, .62, 0x2e9e5b, 0, .36, 0, 18);
+    const bec = cylindre(g, .06, .1, .85, 0x247a45, .55, .42, 0, 10); bec.rotation.z = -.9;
+    cone(g, .17, .22, 0x2e9e5b, .88, .68, 0).rotation.z = -.9;
+    boite(g, .08, .5, .08, 0x247a45, -.48, .62, 0);
+  } else if (/four|marmite|barbecue/.test(n)) {
+    boite(g, 1.25, 1.05, .95, 0xb7a58c, 0, .52, 0);
+    boite(g, .78, .62, .08, 0x2e1d12, 0, .5, .5);
+    sphere(g, .2, 0xff8a3c, 0, .42, .52);
+    cylindre(g, .14, .18, .8, 0x9aa5a8, .38, 1.42, -.2, 12);
+    cylindre(g, .34, .28, .3, 0x37474f, -.72, .85, .3, 14);
+  } else if (/velo/.test(n)) {
+    for (const x of [-.62, .62]) {
+      const roue = new THREE.Mesh(new THREE.TorusGeometry(.42, .045, 8, 24), mat(0x333333));
+      roue.position.set(x, .45, 0); roue.castShadow = true; g.add(roue);
+      cylindre(g, .05, .05, .1, 0xb9c8cc, x, .45, 0, 8).rotation.x = Math.PI / 2;
+    }
+    const cadre = boite(g, 1.15, .07, .07, 0xd94f3d, 0, .78, 0); cadre.rotation.z = .12;
+    boite(g, .07, .55, .07, 0xd94f3d, .55, .82, 0).rotation.z = -.25;
+    boite(g, .42, .07, .3, 0x6b4423, -.38, 1.08, 0);
+    boite(g, .07, .4, .07, 0x9aa5a8, .68, 1.05, 0);
+    boite(g, .07, .07, .55, 0x333333, .72, 1.26, 0);
+  } else if (/echiquier|jeu d'echecs|jeu de dames/.test(n)) {
+    boite(g, 1.15, .12, 1.15, 0x8a5a2b, 0, .62, 0);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++)
+      boite(g, .13, .03, .13, (i + j) % 2 ? 0x3a3a42 : 0xffffff,
+        -.4 + i * .27, .7, -.4 + j * .27);
+    for (const [x, z, c] of [[-.4, -.4, 0xffffff], [0, -.4, 0xffffff], [.4, .4, 0x222222], [0, .4, 0x222222]])
+      cylindre(g, .07, .09, .3, c, x, .86, z, 10);
+    for (const [x, z] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]])
+      boite(g, .1, .62, .1, 0x6b4423, x, .31, z);
+  } else if (/appareil photo/.test(n)) {
+    boite(g, .85, .58, .4, 0x2b2b30, 0, 1.05, 0);
+    cylindre(g, .2, .24, .34, 0x37474f, 0, 1.05, .34, 18).rotation.x = Math.PI / 2;
+    sphere(g, .13, 0x6fd3ff, 0, 1.05, .52);
+    boite(g, .22, .12, .2, 0xf2c14e, .28, 1.4, 0);
+    cylindre(g, .05, .05, .85, 0x9aa5a8, 0, .42, 0, 8);
+  } else if (/pelle/.test(n)) {
+    const manche = cylindre(g, .055, .055, 1.35, 0x9a6535, 0, .78, 0, 10); manche.rotation.z = -.32;
+    const lame = boite(g, .52, .68, .09, 0xb9c8cc, -.24, .22, 0); lame.rotation.z = -.32;
+    boite(g, .42, .12, .12, 0x7a4a26, .24, 1.42, 0);
+  } else if (/pioche/.test(n)) {
+    const manche = cylindre(g, .055, .055, 1.3, 0x8a5a2b, 0, .72, 0, 10); manche.rotation.z = .28;
+    const fer = boite(g, 1.05, .14, .14, 0x8b959a, -.12, 1.34, 0); fer.rotation.z = -.18;
+    const pointe = cone(g, .11, .48, 0x8b959a, -.68, 1.22, 0); pointe.rotation.z = 1.85;
+  } else if (/bateau|barque|voilier|navire|radeau/.test(n)) {
+    const coque = boite(g, 3.8, .72, 1.55, 0x8a5a2b, 0, .48, 0);
+    const proue = cone(g, .78, 1.25, 0x9a6535, 2.25, .52, 0); proue.rotation.z = -Math.PI / 2; proue.scale.z = .95;
+    boite(g, 3.25, .16, 1.28, 0xd8b47c, -.15, .88, 0);
+    boite(g, .18, .55, 1.3, 0x6b4423, -1.72, .95, 0);
+    cylindre(g, .07, .09, 3.1, 0x6b4423, .15, 2.25, 0, 10);
+    const voile = boite(g, .08, 2.15, 1.55, 0xffffff, .18, 2.45, .18); voile.rotation.x = .08;
+    boite(g, 1.15, .55, .95, 0xf27d26, -1.15, 1.18, 0);
+  } else if (/helicoptere/.test(n)) {
+    const corps = sphere(g, 1.05, 0x35a7e8, 0, 1.05, 0); corps.scale.set(1.45, .82, .9);
+    const vitre = sphere(g, .62, 0xbfeaff, .72, 1.18, 0); vitre.scale.set(.9, .72, .95);
+    boite(g, 2.4, .22, .28, 0x247aa8, -2.15, 1.18, 0);
+    boite(g, .16, .9, .12, 0x247aa8, -3.3, 1.45, 0);
+    cylindre(g, .09, .09, .55, 0x37474f, 0, 1.95, 0, 10);
+    const rotor = boite(g, 5.6, .07, .34, 0x37474f, 0, 2.28, 0); rotor.rotation.y = .45;
+    const rotor2 = boite(g, .34, .07, 5.6, 0x37474f, 0, 2.3, 0); rotor2.rotation.y = .45;
+    boite(g, 2.2, .12, .14, 0x37474f, 0, .18, -.72); boite(g, 2.2, .12, .14, 0x37474f, 0, .18, .72);
+  } else if (/avion|montgolfiere/.test(n)) {
+    const corps = cylindre(g, .62, .72, 4.6, 0xffffff, 0, 1.05, 0, 20); corps.rotation.z = Math.PI / 2;
+    const nez = cone(g, .62, 1.05, 0xf27d26, 2.75, 1.05, 0); nez.rotation.z = -Math.PI / 2;
+    boite(g, 1.25, .14, 5.4, 0x35a7e8, -.15, 1.18, 0);
+    boite(g, .85, .12, 2.3, 0x35a7e8, -2.15, 1.28, 0);
+    boite(g, .85, .95, .13, 0xf27d26, -2.2, 1.72, 0);
+    for (const z of [-.62, .62]) sphere(g, .3, 0x222222, .9, .32, z);
+    for (let i = -2; i <= 2; i++) sphere(g, .17, 0xbfeaff, .75 + i * .48, 1.28, .62);
+  } else if (/grotte|caverne|tunnel|galerie|metro|voie ferree/.test(n)) {
+    const roche = sphere(g, 2.5, 0x7d858a, 0, 1.25, -.8); roche.scale.set(1.3, .95, .8);
+    const bouche = sphere(g, 1.35, 0x17110d, 0, 1.05, .72); bouche.scale.set(1, 1.12, .42);
+    if (/metro|voie ferree/.test(n)) {
+      boite(g, 5.8, .12, .16, 0xb9c8cc, 0, .18, 1.65);
+      boite(g, 5.8, .12, .16, 0xb9c8cc, 0, .18, 2.55);
+      for (let x = -2.6; x <= 2.6; x += .85) boite(g, .34, .1, 1.45, 0x6b4423, x, .1, 2.1);
+    }
+    sphere(g, .24, 0xffd98a, -1.65, 1.85, .95); sphere(g, .24, 0xffd98a, 1.65, 1.85, .95);
+  } else if (/montagne|colline|canyon|falaise/.test(n)) {
+    const pic = cone(g, 4.6, 6.4, 0x8b959a, 0, 3.2, 0, 9);
+    cone(g, 1.65, 2.15, 0xffffff, 0, 5.55, 0, 9);
+    cone(g, 2.7, 3.8, 0x6f9e5f, -3.1, 1.9, 1.2, 8);
+    cone(g, 2.3, 3.2, 0x7d858a, 3.2, 1.6, .8, 8);
+  } else if (/plateforme.*nuage|nuage/.test(n)) {
+    for (let i = 0; i < 9; i++) {
+      const b = sphere(g, 1.25 + (i % 3) * .35, 0xffffff, Math.cos(i * 2.4) * 2.1, .25, Math.sin(i * 2.4) * 1.5);
+      b.scale.y = .38;
+    }
+  } else if (/glace|marchand|glacier/.test(n)) {
     boite(g, 2.2, 1.15, 1.2, 0xffffff, 0, .75, 0);
     boite(g, 2.5, .18, 1.5, 0xff5d8f, 0, 2.05, 0);
     cylindre(g, .06, .06, 1.1, 0x8a5a2b, -.95, 1.55, .55); cylindre(g, .06, .06, 1.1, 0x8a5a2b, .95, 1.55, .55);
@@ -1370,7 +2182,7 @@ function formeObjet(nom, objet) {
       cylindre(g, .05, .05, 2.3, 0xcccccc, x, 1.45, z, 8);
       boite(g, .55, .45, .3, [0x35a7e8,0xffd23f,0x7b3fd4][i % 3], x, .95, z);
     }
-  } else if (/livre|bibliotheque|lecture/.test(n)) {
+  } else if (/bibliotheque|lecture/.test(n)) {
     boite(g, 1.7, 2.1, .55, 0x7a4a26, 0, 1.05, 0);
     [0xd94f3d,0x35a7e8,0xffd23f,0x2f9e4f,0x9b5de5].forEach((c, i) =>
       boite(g, .24, .8, .42, c, -.58 + i * .29, 1.45, .18));
@@ -1495,11 +2307,11 @@ function formePiece(piece) {
 
 // v7 : éléments de base laissés par une démolition, au sol.
 const joueur = { pos: new THREE.Vector3(0, 1.7, 13), yaw: Math.PI, pitch: 0, vy: 0, auSol: true,
-  solY: 0, action: 'debout', actionJusqua: 0, posture: 'debout', tenue: 0, porte: null, grimpe: null, accroupi: false };
+  solY: 0, zone: 'surface', vehicule: null, vehiculeType: null, action: 'debout', actionJusqua: 0, posture: 'debout', tenue: 0, porte: null, grimpe: null, accroupi: false, vetementId: null };
 const touches = {};
 let joy = { x: 0, y: 0 };
 addEventListener('keydown', e => {
-  if (document.activeElement.tagName === 'INPUT') return;
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
   touches[e.code] = true;
   if (e.code === 'Space') e.preventDefault();
 });
@@ -1599,7 +2411,45 @@ function message(texte, ms = 4200) {
 }
 
 const objets3D = new Map(); // id -> groupe 3D
-let monde = { objets: [], elements: [], chantiers: [], joueurs: [], clotures: [], actionsCreees: [], seq: 0 };
+let monde = { objets: [], elements: [], chantiers: [], joueurs: [], clotures: [], actionsCreees: [], trous: [], propositionsMonde: [], fonctionnalites: [], livres: [], catalogueActivites: [], mondeExtension: null, seq: 0 };
+// v16 : trous creusés (pas des objets : aucun vote, aucun échafaudage).
+const trous3D = new Map();
+function majTrous(liste) {
+  if (!Array.isArray(liste)) return;
+  monde.trous = liste;
+  const vus = new Set();
+  for (const trou of liste) {
+    vus.add(trou.id);
+    let g = trous3D.get(trou.id);
+    if (!g) {
+      g = new THREE.Group();
+      const bord = cylindre(g, 1.15, 1.3, .16, 0x6b4423, 0, .04, 0, 28);
+      const fond = cylindre(g, .82, .45, .5, 0x24170f, 0, -.18, 0, 28);
+      for (let i = 0; i < 8; i++)
+        sphere(g, .16, 0x8a5a2b, Math.cos(i * 2.4) * 1.12, .13, Math.sin(i * 2.4) * 1.12);
+      g.userData.bord = bord; g.userData.fond = fond;
+      scene.add(g); trous3D.set(trou.id, g);
+    }
+    const echelle = trou.rayon || 1;
+    g.scale.set(echelle, Math.min(2.4, .7 + (trou.profondeur || 1) * .35), echelle);
+    g.position.set(trou.x, trou.altitude || 0, trou.z);
+  }
+  for (const [id, g] of [...trous3D])
+    if (!vus.has(id)) { scene.remove(g); trous3D.delete(id); }
+}
+// v16 : véhicules conduits/pilotés, positions éphémères temps réel.
+function majVehicules(liste) {
+  if (!Array.isArray(liste)) return;
+  for (const v of liste) {
+    const g = objets3D.get(v.id);
+    const o = (monde.objets || []).find(x => x.id === v.id);
+    if (o) { o.x = v.x; o.z = v.z; o.altitude = v.altitude; o.zone = v.zone; o.yaw = v.yaw; }
+    if (g && joueur.vehicule !== v.id) {
+      g.position.set(v.x, v.altitude || 0, v.z);
+      if (Number.isFinite(v.yaw)) g.rotation.y = v.yaw;
+    }
+  }
+}
 function synchroniser(data) {
   monde = data;
   dernierSeq = Math.max(dernierSeq, data.seq || 0);
@@ -1609,14 +2459,14 @@ function synchroniser(data) {
     if (o.id === 'entree' || o.id === 'muse') continue; // décor permanent déjà en place
     if (!objets3D.has(o.id)) {
       const g = formeObjet(o.nom, o);
-      g.position.set(o.x || 0, o.y || 0, o.z || 0);
+      g.position.set(o.x || 0, Number.isFinite(o.altitude) ? o.altitude : (o.y || 0), o.z || 0);
       g.rotation.y = (o.rotation || 0) * Math.PI / 2;
       // Pas d'étiquette sur chaque bloc : les murs resteraient lisibles.
       if (!o.piece || o.piece === 'porte')
         g.add(etiquette(o.nom + ' · ' + o.par, hauteurEtiquetteObjet(o), 1,
           { emprise: empriseEtiquetteObjet(o) }));
       g.userData.objet = o;
-      g.userData.baseY = o.y || 0;
+      g.userData.baseY = Number.isFinite(o.altitude) ? o.altitude : (o.y || 0);
       g.traverse(m => m.userData.objetId = o.id);
       majBarreVote(g, o);
       scene.add(g);
@@ -1626,15 +2476,20 @@ function synchroniser(data) {
   for (const o of data.objets) {
     const g = objets3D.get(o.id);
     if (g) { g.position.x = o.x || 0; g.position.z = o.z || 0;
-      if (!animations.some(a => a.groupe === g)) g.position.y = o.y || 0;
-      g.rotation.y = (o.rotation || 0) * Math.PI / 2;
-      g.userData.baseY = o.y || 0; g.userData.objet = o; majBarreVote(g, o); }
+      if (!animations.some(a => a.groupe === g) && joueur.vehicule !== o.id)
+        g.position.y = Number.isFinite(o.altitude) ? o.altitude : (o.y || 0);
+      if (Number.isFinite(o.yaw)) g.rotation.y = o.yaw;
+      else if (joueur.vehicule !== o.id) g.rotation.y = (o.rotation || 0) * Math.PI / 2;
+      g.userData.baseY = Number.isFinite(o.altitude) ? o.altitude : (o.y || 0);
+      g.userData.objet = o; majBarreVote(g, o); }
   }
   for (const [id, g] of [...objets3D]) {
     if (!ids.has(id)) { scene.remove(g); objets3D.delete(id); }
   }
   // v12 : plus de matériaux au sol ; les chantiers ont leur échafaudage.
   majChantiers(data.chantiers || []);
+  majTrous(data.trous || []);
+  if (data.vehicules) majVehicules(data.vehicules);
   if (data.ouvertures) majOuvertures(data.ouvertures);
   majClotures(data.clotures || []);
   majFatigueDepuisMonde();
@@ -1646,11 +2501,11 @@ function synchroniser(data) {
 function afficherJoueurs() {
   $('joueurs').innerHTML = '<h2>🌳 Joueurs du parc</h2>' + (monde.joueurs.length
     ? monde.joueurs.map(p =>
-        '<p><strong>' + p.pseudo + '</strong> — ' + p.creations + ' création(s), ' +
+        '<p><strong>' + echapperHtml(p.pseudo) + '</strong> — ' + (Number(p.creations) || 0) + ' création(s), ' +
         (p.zones || []).length + ' clairière(s) explorée(s), ' +
-        p.visites + ' visite(s)' +
+        (Number(p.visites) || 0) + ' visite(s)' +
         (p.fatigue ? ' · 🔋 énergie ' + p.fatigue.energie + ' (' + p.fatigue.minutesAujourdhui + ' min aujourd’hui)' : '') + '<br>' +
-        (p.attributs || []).map(a => '<span class="attribut">' + a + '</span>').join('') + '</p>').join('')
+        (p.attributs || []).map(a => '<span class="attribut">' + echapperHtml(a) + '</span>').join('') + '</p>').join('')
     : '<p>Personne pour le moment.</p>');
 }
 async function rafraichir() {
@@ -1715,8 +2570,16 @@ $('inverserRegard').addEventListener('change', e => {
 $('etiquettesActives').addEventListener('change', e => {
   reglagesParc.etiquettes = e.target.checked;
 });
+$('qualiteGraphique').value = qualiteChoisie;
+$('qualiteGraphique').addEventListener('change', e => {
+  qualiteChoisie = e.target.value;
+  localStorage.setItem('parc-qualite', qualiteChoisie);
+  appliquerQualite();
+  message('🎨 Qualité graphique : ' + qualiteEffective() +
+    '. Recharge la page pour l’anticrénelage assorti.', 6000);
+});
 $('retourEntreeBtn').addEventListener('click', () => {
-  joueur.pos.set(0, 1.7, 13); joueur.solY = 0; joueur.vy = 0; joueur.grimpe = null;
+  joueur.pos.set(0, 1.7, 13); joueur.solY = 0; joueur.zone = 'surface'; joueur.vehicule = null; joueur.vy = 0; joueur.grimpe = null;
   fermerMenuPrincipal();
   message('🌳 Te voilà à l’entrée du parc.');
 });
@@ -1729,7 +2592,8 @@ async function creerObjet() {
   const z = Math.round((joueur.pos.z + devant.z * 5) * 10) / 10;
   $('creer').disabled = true;
   try {
-    const r = await api('POST', '/api/creation', { pseudo, description, x, z });
+    const r = await api('POST', '/api/creation', { pseudo, description, x, z,
+      altitude: Math.round((joueur.solY || 0) * 10) / 10, zone: joueur.zone });
     synchroniser(r.monde || await api('GET', '/api/monde'));
     museReagit('creation', {});
     $('nom').value = '';
@@ -1768,7 +2632,13 @@ function htmlCompteurObjets(compteur, detaille) {
       ' hors vote (historiques et anciennes pièces) · 🏗️ ' + c.chantiersEnCours + ' chantier(s)<br>' +
       '🎭 ' + (c.actionsEnVote || 0) + ' action(s) en vote · 🌳 ' +
       (c.actionsEnVieProlongee || 0) + ' en vie prolongée · mémoire des actions : ' +
-      ko(c.memoireActionsKo || 0) + '</p>';
+      ko(c.memoireActionsKo || 0) + '<br>' +
+      '🛠️ ' + (c.fonctionnalitesPresentes || 0) + ' fonctionnalité(s) attribuée(s) · ' +
+      '🏔️ ' + (c.propositionsMondeEnVote || 0) + ' changement(s) du paysage en vote avant création · ' +
+      '⛏️ ' + (c.trousPresents || 0) + ' trou(s) creusé(s) (ni objet ni vote)<br>' +
+      '📖 ' + (c.livresPresents || 0) + ' livre(s) · ✍️ ' + (c.pagesEcrites || 0) +
+      ' page(s) écrite(s) · 🎣 ' + (c.bancsPoissons || 0) + ' banc(s) de poissons · 🐟 ' +
+      (c.poissonsPeches || 0) + ' poisson(s) pêché(s) et relâché(s)</p>';
   html += '<p class="petit">' + echapperHtml(c.message || '') + '</p>';
   return html;
 }
@@ -1782,9 +2652,9 @@ function majListeChantiers() {
   const chantiers = monde.chantiers || [];
   zone.innerHTML = chantiers.length
     ? '<h3>🏗️ Chantiers en cours</h3>' + chantiers.map(ch =>
-        '<div class="chantier"><strong>« ' + ch.nom + ' »</strong> de ' + ch.par +
+        '<div class="chantier"><strong>« ' + echapperHtml(ch.nom) + ' »</strong> de ' + echapperHtml(ch.par) +
         '<br>Échafaudage posé · prêt dans ' + texteResteChantier(ch) +
-        (ch.par === pseudo ? ' <button data-annuler-chantier="' + ch.id + '">Annuler mon chantier</button>' : '') +
+        (ch.par === pseudo ? ' <button data-annuler-chantier="' + echapperHtml(ch.id) + '">Annuler mon chantier</button>' : '') +
         '</div>').join('')
     : '<p class="petit">Aucun chantier en cours : décris une idée, et reviens la voir grandir.</p>';
   zone.querySelectorAll('[data-annuler-chantier]').forEach(b =>
@@ -1895,7 +2765,7 @@ btnDetruire.addEventListener('pointerdown', e => { e.preventDefault(); commencer
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
   btnDetruire.addEventListener(ev, () => relacherDemolition('bouton')));
 addEventListener('keydown', e => {
-  if (e.code === 'KeyF' && !e.repeat && document.activeElement.tagName !== 'INPUT' &&
+  if (e.code === 'KeyF' && !e.repeat && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) &&
       $('hud').style.display === 'block') commencerDemolition('clavier');
 });
 addEventListener('keyup', e => { if (e.code === 'KeyF') relacherDemolition('clavier'); });
@@ -1960,7 +2830,7 @@ function creerEchafaudageChantier(ch) {
   const barre = boite(g, 2.2, .17, .1, 0x2f9e4f, -1.1, h + .55, .02);
   barre.geometry.translate(.5, 0, 0); barre.scale.x = .01;
   g.add(etiquette('🏗️ ' + ch.nom + ' · ' + ch.par, h + .72, .92, { emprise: { hx: r, hz: r } }));
-  g.position.set(ch.x, 0, ch.z);
+  g.position.set(ch.x, ch.altitude || 0, ch.z);
   scene.add(g);
   return { groupe: g, barre, chantier: ch };
 }
@@ -2059,6 +2929,42 @@ function appliquerFatigue(f) {
     ' min dans le parc aujourd’hui (plafond doux ' + Math.round(f.plafondMinutesJour / 60) +
     ' h). ' + f.message;
   if (typeof majBesoins === 'function') majBesoins();
+}
+let santeServeur = null;
+function appliquerSante(s) {
+  if (!s) return;
+  santeServeur = s;
+  besoins.sante = s.sante;
+  if (s.protections && s.protections.vetementNom) { /* porté, affiché ci-dessous */ }
+  const el = $('santeTexte');
+  if (el) el.textContent = '🧡 Santé ' + s.sante + ' · ' + s.message +
+    (s.mouille > 15 ? ' Tu es mouillé à ' + s.mouille + ' % : un abri ou un feu te séchera.' : '') +
+    (s.protections && s.protections.vetementNom ? ' Tu portes « ' + s.protections.vetementNom + ' ».' : '');
+  const zone = $('suggestionsSante');
+  if (zone) {
+    zone.innerHTML = '';
+    for (const sug of s.suggestions || []) {
+      const b = document.createElement('button');
+      b.textContent = '🧡 ' + sug.texte.replace(/\s*\?$/, '') + ' — oui, crée-le';
+      b.title = 'Muse suggère, tu décides : rien ne se crée sans ton clic.';
+      b.addEventListener('click', () => creerSuggestionSante(sug.description));
+      zone.appendChild(b);
+    }
+  }
+  if (typeof majBesoins === 'function') majBesoins();
+}
+async function creerSuggestionSante(description) {
+  // Décision du joueur : la création ne part que sur son clic.
+  const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+  try {
+    const r = await api('POST', '/api/creation', { pseudo, description,
+      x: Math.round((joueur.pos.x + devant.x * 2.4) * 10) / 10,
+      z: Math.round((joueur.pos.z + devant.z * 2.4) * 10) / 10,
+      zone: joueur.zone === 'mer' ? 'surface' : joueur.zone });
+    if (r.monde) synchroniser(r.monde);
+    message('🧡 ' + (r.message || 'Chantier lancé.'), 9000);
+    fermerMenuPrincipal();
+  } catch (e) { message('🧡 ' + e.message, 8000); }
 }
 function inventaireJoueur() { return {}; }
 function majInventaire() { majFatigueDepuisMonde(); }
@@ -2190,9 +3096,9 @@ function traiterEvenementMonde(ev, silencieux) {
   }
   if (ev.type === 'deplacement-objet') {
     const o = monde.objets.find(x => x.id === ev.id);
-    if (o) { o.x = ev.x; o.z = ev.z; }
+    if (o) { o.x = ev.x; o.z = ev.z; if (Number.isFinite(ev.altitude)) o.altitude = ev.altitude; if (ev.zone) o.zone = ev.zone; }
     const g = objets3D.get(ev.id);
-    if (g) { g.position.x = ev.x; g.position.z = ev.z; }
+    if (g) { g.position.x = ev.x; g.position.z = ev.z; if (Number.isFinite(ev.altitude)) g.position.y = ev.altitude; }
     if (!silencieux && ev.player !== pseudo) toast('👐 ' + ev.player + ' pousse ' + articleNom(ev.nom || 'un objet'));
   }
   // v12 : plus d'éléments de base, rien à relire après une démolition.
@@ -2246,6 +3152,35 @@ function traiterEvenementMonde(ev, silencieux) {
       if (a && a.par === pseudo) toast('🗳️ ' + ev.player + ' a voté ' + ev.sens + ' ton action « ' + ev.nom + ' »');
     }
   }
+  if (['trou-creuse','proposition-monde','vote-proposition-monde','proposition-monde-resultat',
+       'fonctionnalite-creee','vote-fonctionnalite','fonctionnalite-resultat','fonctionnalite-vote-debut'].includes(ev.type)) {
+    rafraichir();
+    if (!silencieux && ev.player !== pseudo) toast(
+      ev.type === 'trou-creuse' ? '⛏️ ' + ev.player + ' a creusé un trou'
+      : ev.type === 'proposition-monde' ? '🏔️ ' + ev.player + ' propose « ' + ev.nom + ' » : vote avant de changer le paysage'
+      : ev.type === 'proposition-monde-resultat' ? (ev.decision === 'acceptee'
+          ? '🏔️ La communauté accepte « ' + ev.nom + ' » : le chantier commence'
+          : '🌿 La communauté refuse « ' + ev.nom + ' » : le paysage ne change pas')
+      : ev.type === 'fonctionnalite-creee' ? '🛠️ ' + ev.player + ' attribue « ' + ev.nom + ' » à « ' + (ev.objetNom || 'un objet') + ' » — vote ouvert'
+      : ev.type === 'fonctionnalite-resultat' ? (ev.decision === 'reste'
+          ? '🛠️ La fonctionnalité « ' + ev.nom + ' » reste'
+          : '🌿 La fonctionnalité « ' + ev.nom + ' » est retirée')
+      : '🗳️ ' + ev.player + ' a voté ' + ev.sens + ' « ' + (ev.nom || '') + ' »');
+  }
+  if (ev.type === 'livre-page') {
+    rafraichir();
+    if (!silencieux && ev.player !== pseudo)
+      toast('✍️ ' + ev.player + ' a écrit la page ' + (ev.numero || '?') +
+        ' de « ' + (ev.titre || ev.nom || 'un livre') + ' »');
+    if (livreOuvert && livreOuvert.id === ev.id && ev.player !== pseudo)
+      ouvrirLivre(ev.id, false, true);
+  }
+  if (ev.type === 'poisson-peche') {
+    if (!silencieux && ev.player !== pseudo)
+      toast('🎣 ' + ev.player + ' a pêché ' + (ev.espece || 'un poisson') +
+        (ev.tailleCm ? ' de ' + ev.tailleCm + ' cm' : '') + ', puis l’a relâché');
+    rafraichir();
+  }
   if (ev.type === 'visite' && !silencieux && ev.player !== pseudo) museReagit('arrivee', ev);
 }
 
@@ -2283,14 +3218,20 @@ async function battementPresence() {
   try {
     const r = await api('POST', '/api/presence', {
       pseudo, x: Math.round(joueur.pos.x * 10) / 10, z: Math.round(joueur.pos.z * 10) / 10,
-      y: Math.round((joueur.solY || 0) * 10) / 10,
+      y: Math.round((joueur.solY || 0) * 10) / 10, zone: joueur.zone,
       yaw: joueur.yaw, action: joueur.action || 'debout',
       tenue: joueur.tenue || 0,
       porte: joueur.porte ? (joueur.porte.nom || joueur.porte.type) : (ballonEtat.porteur === pseudo ? 'ballon' : null),
+      vetementId: joueur.vetementId || null,
     });
     majPresence(r.presence); majBallon(r.ballon, false); majMeteo(r.meteo); majDemolitions(r.demolitions);
     if (r.fatigues && r.fatigues[pseudo]) appliquerFatigue(r.fatigues[pseudo]);
+    if (r.santes && r.santes[pseudo]) appliquerSante(r.santes[pseudo]);
     if (r.chantiers) { majChantiers(r.chantiers); majListeChantiers(); }
+    if (r.trous) majTrous(r.trous);
+    if (r.vehicules) majVehicules(r.vehicules);
+    if (r.propositionsMonde) monde.propositionsMonde = r.propositionsMonde;
+    if (r.fonctionnalites) monde.fonctionnalites = r.fonctionnalites;
   } catch (e) { /* prochain battement */ }
 }
 
@@ -2357,7 +3298,7 @@ $('ballonBtn').addEventListener('click', actionBallon);
 
 // --- S’accroupir (v15 : appui stick droit, ou touche V) ---
 function basculerAccroupi() {
-  if (joueur.grimpe || joueur.posture !== 'debout') return;
+  if (joueur.grimpe || joueur.vehicule || joueur.posture !== 'debout') return;
   joueur.accroupi = !joueur.accroupi;
   montrerAction(joueur.accroupi ? '🧎 Accroupi' : '🧍 Debout');
 }
@@ -2369,7 +3310,7 @@ function basculerAssis() {
 }
 $('assisBtn').addEventListener('click', basculerAssis);
 addEventListener('keydown', e => {
-  if (document.activeElement.tagName === 'INPUT' || $('hud').style.display !== 'block') return;
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) || $('hud').style.display !== 'block') return;
   if (e.code === 'KeyC') basculerAssis();
   if (e.code === 'KeyV' && !e.repeat) basculerAccroupi();
   if (e.code === 'KeyB') actionBallon();
@@ -2379,22 +3320,23 @@ addEventListener('keydown', e => {
 
 // --- v7 : corps, besoins doux, actions de vie, interactions, grimper ---
 // v12 : toutes les actions humaines, dans le menu et dans le radial.
+// v16 : cœur humain simple. Creuser n'est plus par défaut, et les
+// actions non nécessaires sont retirées : les joueurs pourront les
+// recréer, elles seront votées comme tout ce qu'ils créent.
 const ACTIONS_VIE = [
   ['parler','💬 Parler'], ['jouer','⚽ Jouer'], ['prendre','✋ Prendre / porter'],
   ['casser','💥 Casser'], ['taper','👋 Taper'], ['creer','✨ Créer'],
   ['mange','🍎 Manger'], ['boit','💧 Boire'], ['dort','😴 Dormir'],
   ['se-repose','🌿 Se reposer'], ['prie','🙏 Prier'], ['calin','🤗 Câlin'],
-  ['caresse','🤲 Caresser'], ['embrasse','💋 Embrasser'],
-  ['se-lave','🧼 Se laver'], ['se-coiffe','💇 Se coiffer'],
-  ['change-tenue','👕 Changer de tenue'], ['allonge','🛌 S’allonger'],
-  ['agenouille','🧎 S’agenouiller'], ['assis','🪑 S’asseoir'],
-  ['creuse','⛏️ Creuser un trou'], ['ouvrir','🚪 Ouvrir / fermer'],
-  ['pousser','👐 Pousser'], ['jeter','🎯 Jeter le ballon'],
+  ['allonge','🛌 S’allonger'], ['assis','🪑 S’asseoir'],
+  ['ouvrir','🚪 Ouvrir / fermer'], ['pousser','👐 Pousser'],
+  ['jeter','🎯 Jeter le ballon'],
 ];
 const TENUES = [0xf27d26,0x35a7e8,0xff5d8f,0x2f9e4f,0x9b5de5,0xffd23f,0x00b8a9,0xef476f];
-const besoins = { faim: 82, soif: 78, energie: 86, hygiene: 88 };
-const museEtat = { action: 'debout', jusqua: 0, tenue: 0,
-  besoins: { faim: 80, soif: 80, energie: 85, hygiene: 90 } };
+const besoins = { faim: 82, soif: 78, energie: 86, hygiene: 88, sante: 90 }; // v19 : santé météo
+// v17 : Muse n'a pas de besoins de joueur. Son état porte ses
+// attributs de maître du jeu, envoyés par le serveur.
+const museEtat = { action: 'debout', jusqua: 0, tenue: 0, maitreDuJeu: null };
 let interactionActuelle = null;
 let porteMesh = null;
 function bornerBesoin(v) { return Math.max(0, Math.min(100, Math.round(v))); }
@@ -2402,12 +3344,65 @@ function lignesBesoins(b) {
   const ligne = (nom, icone, v) => '<div class="besoin"><span>' + icone + ' ' + nom +
     '</span><span class="jauge"><i style="width:' + bornerBesoin(v) + '%"></i></span><span>' +
     bornerBesoin(v) + '</span></div>';
-  return ligne('Faim','🍎',b.faim) + ligne('Soif','💧',b.soif) +
+  return ligne('Santé','🧡',b.sante) + ligne('Faim','🍎',b.faim) + ligne('Soif','💧',b.soif) +
     ligne('Énergie','🔋',b.energie) + ligne('Hygiène','🧼',b.hygiene);
+}
+// v21 : attributs du joueur en haut à droite — icônes et barres
+// seulement, aucun texte visible. Même source que le menu général
+// (l'objet besoins), donc toujours d'accord avec lui. Une barre
+// basse vire à l'orange puis au rouge et son icône pulse doucement.
+const COULEURS_ATTRIBUTS = { sante: '#ff8a5c', faim: '#7ac74f', soif: '#35a7e8',
+  energie: '#ffd23f', hygiene: '#4fd1c5' };
+function majAttributsJoueur() {
+  const zone = $('attributsJoueur');
+  if (!zone) return;
+  for (const ligne of zone.querySelectorAll('.attributJoueur')) {
+    const cle = ligne.dataset.attribut;
+    const v = bornerBesoin(besoins[cle]);
+    const barre = ligne.querySelector('.barre i');
+    if (barre) {
+      barre.style.width = v + '%';
+      barre.style.background = v < 20 ? '#e05252' : v < 40 ? '#f2a541'
+        : (COULEURS_ATTRIBUTS[cle] || '#7ac74f');
+    }
+    ligne.classList.toggle('bas', v < 30);
+    ligne.setAttribute('aria-valuenow', v);
+    ligne.setAttribute('aria-label',
+      { sante: 'Santé', faim: 'Faim', soif: 'Soif', energie: 'Énergie',
+        hygiene: 'Hygiène' }[cle] + ' : ' + v + ' sur 100');
+  }
 }
 function majBesoins() {
   $('besoinsJoueur').innerHTML = lignesBesoins(besoins);
-  $('besoinsMuse').innerHTML = lignesBesoins(museEtat.besoins);
+  majAttributsJoueur();
+  majMaitreDuJeu();
+}
+function texteKo(v) {
+  return v >= 1024 ? String(Math.round(v / 102.4) / 10).replace('.', ',') + ' Mo' : v + ' Ko';
+}
+function majMaitreDuJeu() {
+  const zone = $('maitreDuJeu');
+  if (!zone) return;
+  const a = museEtat.maitreDuJeu;
+  if (!a) return;
+  for (const cle of ['pourcentageMemoire','memoireUtiliseeKo','memoireLimiteKo','memoireRestanteKo',
+      'objetsEncoreCreables','objetsPresents','actionsPresentes','chantiersEnCours',
+      'retardBoucleMs','memoireProcessusMo','joueursConnectes'])
+    a[cle] = Number(a[cle]) || 0;
+  const alerte = a.saturation === 'alerte' || a.saturation === 'plein';
+  zone.innerHTML =
+    '<div class="jaugeMemoire' + (a.pourcentageMemoire >= 80 ? ' pleine' : '') +
+    '"><div style="width:' + a.pourcentageMemoire + '%"></div></div>' +
+    '<p class="petit">🧺 Mémoire du monde : <strong>' + texteKo(a.memoireUtiliseeKo) +
+    ' / ' + texteKo(a.memoireLimiteKo) + '</strong> (' + a.pourcentageMemoire +
+    ' %) · reste ' + texteKo(a.memoireRestanteKo) + '<br>' +
+    '✨ Encore environ <strong>' + a.objetsEncoreCreables + '</strong> objet(s) créable(s) · ' +
+    a.objetsPresents + ' objet(s), ' + a.actionsPresentes + ' action(s), ' +
+    a.chantiersEnCours + ' chantier(s)<br>' +
+    '🖥️ Serveur ' + echapperHtml(a.disponibilite) + ' · retard ' + a.retardBoucleMs +
+    ' ms · mémoire ' + a.memoireProcessusMo + ' Mo · ' +
+    a.joueursConnectes + ' joueur(s) connecté(s)</p>' +
+    '<p class="petit">' + (alerte ? '⚠️ ' : '') + echapperHtml(a.message || '') + '</p>';
 }
 function actionLabel(action) {
   const trouvee = ACTIONS_VIE.find(([id]) => id === action);
@@ -2422,16 +3417,11 @@ function montrerAction(texte) {
 function museFait(action, duree = 3200) {
   museEtat.action = action;
   museEtat.jusqua = Date.now() + duree;
-  if (action === 'mange') museEtat.besoins.faim += 28;
-  if (action === 'boit') museEtat.besoins.soif += 30;
-  if (action === 'se-lave') museEtat.besoins.hygiene += 30;
-  if (action === 'dort' || action === 'se-repose' || action === 'allonge') museEtat.besoins.energie += 26;
+  // Imitation douce seulement, aucun compteur de besoin à restaurer.
   if (action === 'change-tenue') {
     museEtat.tenue = (museEtat.tenue + 1) % TENUES.length;
     torseMuse.material = mat(TENUES[museEtat.tenue]);
   }
-  for (const k in museEtat.besoins) museEtat.besoins[k] = bornerBesoin(museEtat.besoins[k]);
-  majBesoins();
 }
 function presDeMuse() {
   return Math.hypot(joueur.pos.x - muse.position.x, joueur.pos.z - muse.position.z) < 4.2;
@@ -2459,17 +3449,11 @@ async function faireAction(action) {
   if (action === 'taper') { taperJoueurProche(); return; }
   if (action === 'jeter') { viseeForcee = true; message('🎯 Vise avec la souris : clic gauche pour lancer le ballon.'); return; }
   if (action === 'creuse') {
-    joueur.action = 'creuse'; joueur.actionJusqua = Date.now() + 2600;
-    montrerAction('⛏️ Tu creuses un trou…');
-    const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
-    try {
-      const r = await api('POST', '/api/creation', { pseudo, nom: 'un trou',
-        x: Math.round((joueur.pos.x + devant.x * 2.4) * 10) / 10,
-        z: Math.round((joueur.pos.z + devant.z * 2.4) * 10) / 10 });
-      synchroniser(r.monde);
-      message(r.message || '⛏️ Tu creuses : le trou apparaîtra dans quelques instants.');
-    } catch (e) { message('Creuser : ' + e.message, 6000); }
-    battementPresence();
+    // v16 : plus d'action creuser par défaut. On la demande comme
+    // action créée (votable), ou on crée une pelle/pioche.
+    ouvrirMenuPrincipal('actions');
+    $('descriptionAction').value = 'creuser un trou';
+    message('⛏️ Creuser n’est plus une action par défaut : demande-la ici, elle sera votable, ou crée une pelle/pioche dans Créer.', 8000);
     return;
   }
   if (postures.includes(action)) {
@@ -2484,11 +3468,11 @@ async function faireAction(action) {
     joueur.action = action;
     joueur.actionJusqua = Date.now() + 3000;
   }
-  if (action === 'mange') besoins.faim += 30;
-  if (action === 'boit') besoins.soif += 32;
+  if (action === 'mange') { besoins.faim += 30; besoins.sante += 3; }
+  if (action === 'boit') { besoins.soif += 32; besoins.sante += 3; }
   if (action === 'se-lave') besoins.hygiene += 32;
   if (action === 'se-coiffe') besoins.hygiene += 8;
-  if (action === 'dort' || action === 'se-repose' || action === 'allonge') besoins.energie += 28;
+  if (action === 'dort' || action === 'se-repose' || action === 'allonge') { besoins.energie += 28; besoins.sante += 4; }
   if (action === 'change-tenue') {
     joueur.tenue = (joueur.tenue + 1) % TENUES.length;
     message('👕 Nouvelle tenue, sans nudité, juste de nouvelles couleurs.');
@@ -2541,7 +3525,7 @@ document.querySelectorAll('[data-description-action]').forEach(b =>
 // Actions : onglet du menu principal, et menu radial complet sur E.
 addEventListener('keydown', e => {
   if (clavierManetteOuvert) return; // le clavier de lettres gère ses touches
-  if (document.activeElement.tagName === 'INPUT' || $('hud').style.display !== 'block') return;
+  if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) || $('hud').style.display !== 'block') return;
   if (menuRadialOuvert) {
     if (e.code === 'Escape') fermerMenuRadial();
     else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); validerMenuRadial(); }
@@ -2694,6 +3678,39 @@ function detecterInteractions() {
         label: '👐 Pousser « ' + o.nom + ' »' });
     }
   }
+  // v16 : zones et véhicules, contextuels et sobres.
+  if (joueur.vehicule)
+    ajouter(.05, { type: 'descendre-vehicule', max: 1, label: '🚶 Descendre du véhicule' });
+  if (joueur.zone !== 'sous-sol') {
+    const dGrotte = Math.hypot(joueur.pos.x - MONDE_V16.entreeSousSol.x,
+      joueur.pos.z - MONDE_V16.entreeSousSol.z);
+    ajouter(dGrotte, { type: 'sous-sol', max: 6, label: '🕳️ Descendre au sous-sol' });
+  } else {
+    const dSortie = Math.hypot(joueur.pos.x - MONDE_V16.entreeSousSol.x,
+      joueur.pos.z - (MONDE_V16.entreeSousSol.z + 5));
+    ajouter(dSortie, { type: 'surface', max: 7, label: '🌳 Remonter à la surface' });
+  }
+  for (const trou of monde.trous || []) {
+    const d = Math.hypot(joueur.pos.x - trou.x, joueur.pos.z - trou.z);
+    if ((trou.profondeur || 0) >= 2.2 && joueur.zone === 'surface')
+      ajouter(d, { type: 'sous-sol', max: 2.6, label: '🕳️ Descendre par ce trou profond' });
+  }
+  for (const o of monde.objets || []) {
+    const f = o.fonctionnalites || [];
+    const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+    const memeNiveau = Math.abs((joueur.solY || 0) - (o.altitude || 0)) < 4;
+    if (!memeNiveau) continue;
+    if (f.some(x => x.startsWith('proteger-')))
+      ajouter(d, { type: 'vetement', objet: o, max: 4,
+        label: joueur.vetementId === o.id ? '🧥 Enlever « ' + o.nom + ' »'
+          : '🧥 Mettre « ' + o.nom + ' »' });
+    if (f.includes('creuser'))
+      ajouter(d, { type: 'creuser-outil', objet: o, max: 4.5,
+        label: '⛏️ Creuser avec « ' + o.nom + ' »' });
+    if ((f.includes('conduire') || f.includes('piloter')) && joueur.vehicule !== o.id)
+      ajouter(d, { type: 'monter-vehicule', objet: o, max: 5,
+        label: (f.includes('piloter') ? '✈️ Piloter « ' : '⛵ Conduire « ') + o.nom + ' »' });
+  }
   for (const c of cloturesActuelles) {
     const d = Math.hypot(joueur.pos.x - c.x, joueur.pos.z - (c.z + c.hz));
     ajouter(d, { type: 'portail', id: c.id, cloture: c, max: 3.6,
@@ -2845,6 +3862,33 @@ async function executerInteraction(itFournie) {
       faireActionCreee(it.id);
     } else if (it.type === 'menu') {
       ouvrirMenuPrincipal('actions');
+    } else if (it.type === 'sous-sol') {
+      allerSousSol();
+    } else if (it.type === 'surface') {
+      remonterSurface();
+    } else if (it.type === 'vetement') {
+      joueur.vetementId = joueur.vetementId === it.objet.id ? null : it.objet.id;
+      montrerAction(joueur.vetementId ? '🧥 Tu mets « ' + it.objet.nom + ' »' : '🧥 Tu enlèves le vêtement');
+      message(joueur.vetementId
+        ? '🧥 Tu portes « ' + it.objet.nom + ' » : il te protège de la météo réelle.'
+        : '🧥 Vêtement enlevé. C’est toi qui décides comment t’habiller.');
+    } else if (it.type === 'livre-lire') {
+      await ouvrirLivre(it.objet.id, false);
+    } else if (it.type === 'livre-ecrire') {
+      await ouvrirLivre(it.objet.id, true);
+    } else if (it.type === 'pecher') {
+      await pecherDevant(it.objet);
+    } else if (it.type === 'activite') {
+      joueur.action = it.actionJoueur || 'joue';
+      joueur.actionJusqua = Date.now() + 3400;
+      montrerAction(it.label);
+      message(it.message || it.label, 6000);
+    } else if (it.type === 'creuser-outil') {
+      await creuserDevant(it.objet);
+    } else if (it.type === 'monter-vehicule') {
+      monterVehicule(it.objet);
+    } else if (it.type === 'descendre-vehicule') {
+      await descendreVehicule(true);
     } else if (it.type === 'taper') {
       taperJoueurProche(it.cible);
     } else if (it.type === 'calin-joueur') {
@@ -2929,10 +3973,7 @@ function descendreGrimpe() {
 setInterval(() => {
   // Besoins doux : ils baissent lentement, les actions les restaurent.
   besoins.faim -= .25; besoins.soif -= .35; if (!fatigueServeur) besoins.energie -= .2; besoins.hygiene -= .15;
-  museEtat.besoins.faim -= .2; museEtat.besoins.soif -= .3;
-  museEtat.besoins.energie -= .15; museEtat.besoins.hygiene -= .12;
   for (const k in besoins) besoins[k] = bornerBesoin(besoins[k]);
-  for (const k in museEtat.besoins) museEtat.besoins[k] = bornerBesoin(museEtat.besoins[k]);
   majBesoins();
   if (fatigueServeur && fatigueServeur.energie < 30 &&
       Date.now() - (window.__dernierMessageFatigue || 0) > 10 * 60 * 1000) {
@@ -2941,13 +3982,8 @@ setInterval(() => {
   }
 }, 5000);
 setInterval(() => {
-  // Muse vit aussi : elle répond à ses besoins et change parfois de tenue.
-  const b = museEtat.besoins;
-  if (b.soif < 45) museFait('boit');
-  else if (b.faim < 45) museFait('mange');
-  else if (b.energie < 42) museFait('se-repose', 5200);
-  else if (b.hygiene < 45) museFait('se-lave');
-  else if (Math.random() < .22) museFait(['se-coiffe','change-tenue','prie','assis','allonge'][Math.floor(Math.random() * 5)], 4200);
+  // Muse maître du jeu : gestes doux de présence, jamais un besoin.
+  if (Math.random() < .22) museFait(['prie','assis','allonge','calin'][Math.floor(Math.random() * 4)], 4200);
 }, 26000);
 majBesoins();
 
@@ -3034,9 +4070,13 @@ function appliquerCiel() {
   if (crepuscule) ciel.lerp(new THREE.Color(0xff9e5e), .45 * (1 - couverture * .5));
   if (m.temps === 'brouillard') ciel.lerp(new THREE.Color(0xc8d2d6), .55);
   scene.background.copy(ciel); scene.fog.color.copy(ciel);
+  // v17 : dégradé de ciel assorti à la météo réelle, jamais touchée.
+  cielDome.material.uniforms.bas.value.copy(ciel).lerp(new THREE.Color(0xffffff), .32);
+  cielDome.material.uniforms.haut.value.copy(ciel)
+    .lerp(new THREE.Color(nuit ? 0x060b1e : 0x2f7fc4), .55);
   const brouillard = m.temps === 'brouillard' ? 1 : m.temps === 'pluie' || m.temps === 'orage' ? .45 : couverture * .25;
-  scene.fog.near = 55 - brouillard * 38;
-  scene.fog.far = 130 - brouillard * 75;
+  scene.fog.near = (55 - brouillard * 38) * qualite.brouillard;
+  scene.fog.far = (150 - brouillard * 80) * qualite.brouillard;
   lumiereAmbiante.intensity = .18 + luminosite * 1.35;
   soleil.intensity = nuit ? .12 : .2 + luminosite * 2.2;
   soleil.color.set(crepuscule ? 0xffb37a : 0xfff2cf);
@@ -3044,9 +4084,15 @@ function appliquerCiel() {
   if (progression !== null && progression !== undefined) {
     const angle = Math.PI * progression; // lever à l'est, coucher à l'ouest
     soleil.position.set(Math.cos(angle) * 55, Math.max(5, Math.sin(angle) * 55), 22);
+    soleilDisque.position.copy(soleil.position).normalize().multiplyScalar(175);
+    soleilDisque.material.opacity = Math.max(0, (1 - couverture * .92)) *
+      Math.min(1, luminosite * 1.6);
+    soleilDisque.visible = soleilDisque.material.opacity > .02;
   } else {
     soleil.position.set(-30, 18, 22); // lumière lunaire douce
+    soleilDisque.visible = false;
   }
+  lumiereRemplissage.intensity = .08 + luminosite * .3;
   etoiles.material.opacity = nuit ? Math.max(0, .95 - couverture * .9) : crepuscule ? .25 * (1 - couverture) : 0;
   lune.visible = nuit || crepuscule;
   // Nuages réels : plus la couverture est forte, plus il y en a, plus ils
@@ -3082,9 +4128,15 @@ function appliquerEtatEphemere(d) {
   if (d.vie) majVie(d.vie);
   if (d.justice) majJustice(d.justice);
   if (d.fatigues && d.fatigues[pseudo]) appliquerFatigue(d.fatigues[pseudo]);
+  if (d.santes && d.santes[pseudo]) appliquerSante(d.santes[pseudo]);
   if (d.chantiers) { majChantiers(d.chantiers); majListeChantiers(); }
   if (d.compteurObjets) { monde.compteurObjets = d.compteurObjets; majCompteurCreation(); }
   if (Array.isArray(d.actionsCreees)) { monde.actionsCreees = d.actionsCreees; majActionsCreees(); }
+  if (Array.isArray(d.trous)) majTrous(d.trous);
+  if (Array.isArray(d.propositionsMonde)) monde.propositionsMonde = d.propositionsMonde;
+  if (Array.isArray(d.fonctionnalites)) monde.fonctionnalites = d.fonctionnalites;
+  if (d.mondeExtension) monde.mondeExtension = d.mondeExtension;
+  if (Array.isArray(d.vehicules)) majVehicules(d.vehicules);
   if (Array.isArray(d.chat)) d.chat.forEach(ajouterChat);
 }
 async function pollChangements() {
@@ -3107,6 +4159,7 @@ function demarrerTempsReel() {
     source.addEventListener('chat', e => ajouterChat(JSON.parse(e.data)));
     source.addEventListener('presence', e => majPresence(JSON.parse(e.data)));
     source.addEventListener('ballon', e => majBallon(JSON.parse(e.data), true));
+    source.addEventListener('vehicule', e => majVehicules([JSON.parse(e.data)]));
     source.addEventListener('meteo', e => majMeteo(JSON.parse(e.data)));
     source.addEventListener('demolition', e => {
       const d = JSON.parse(e.data);
@@ -3124,6 +4177,10 @@ function demarrerTempsReel() {
     });
     source.addEventListener('muse', e => majMuseServeur(JSON.parse(e.data)));
     source.addEventListener('justice', e => majJustice(JSON.parse(e.data)));
+    source.addEventListener('sante', e => {
+      const d = JSON.parse(e.data);
+      if (d.pseudo === pseudo) appliquerSante(d.sante);
+    });
     source.addEventListener('fatigue', e => {
       const d = JSON.parse(e.data);
       if (d.pseudo === pseudo) appliquerFatigue(d.fatigue);
@@ -3149,14 +4206,14 @@ function demarrerTempsReel() {
 // chat) : tout le monde la voit au même endroit. Le panneau 🌳 Vie du
 // parc montre la saison, l'événement du jour, le journal-caméra, les
 // reconstructions possibles et la justice douce avec ses seuils.
-let museServeur = null;      // {x,z,yaw,action,tenue,besoins} du serveur
+let museServeur = null;      // {x,z,yaw,action,tenue,maitreDuJeu} du serveur
 let vieServeur = null;       // {saison, evenement, animaux}
 let justiceServeur = null;   // {seuils, coinReflexion, prisonniers, bannis, dossiers}
 let prisonTeleportFait = false;
 function majMuseServeur(m) {
   if (!m) return;
   museServeur = m;
-  if (m.besoins) { museEtat.besoins = { ...m.besoins }; majBesoins(); }
+  if (m.maitreDuJeu) { museEtat.maitreDuJeu = m.maitreDuJeu; majMaitreDuJeu(); }
   if (m.action && m.action !== 'debout' && Date.now() >= museEtat.jusqua)
     museFait(m.action, 2600);
   if (Number.isInteger(m.tenue) && m.tenue !== museEtat.tenue) {
@@ -3191,8 +4248,10 @@ function majJustice(j) {
     banni.fin.slice(0, 16).replace('T', ' à ') + '. Reviens ensuite, sans rancune.', 9000);
 }
 function echapperHtml(s) {
-  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // v18 : tout texte venu d'un joueur ou du serveur est échappé
+  // avant d'entrer dans du HTML, attributs compris.
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 async function ouvrirPanneauVie() {
   $('panneauVie').style.display = 'block';
@@ -3217,9 +4276,9 @@ function afficherPanneauVie(camera) {
   const moi = (monde.joueurs || []).find(j => j.pseudo === pseudo);
   let html = '';
   if (vie.saison && vie.evenement) {
-    html += '<p><strong>' + vie.saison.icone + ' ' + echapperHtml(vie.saison.nom) + '</strong> — ' +
+    html += '<p><strong>' + echapperHtml(vie.saison.icone || '') + ' ' + echapperHtml(vie.saison.nom) + '</strong> — ' +
       echapperHtml(vie.saison.description) + '</p>';
-    html += '<p><strong>' + vie.evenement.icone + ' ' + echapperHtml(vie.evenement.titre) +
+    html += '<p><strong>' + echapperHtml(vie.evenement.icone || '') + ' ' + echapperHtml(vie.evenement.titre) +
       '</strong> — ' + echapperHtml(vie.evenement.description) + '</p>';
     html += '<p class="petit">🐦 Oiseaux au-dessus de la place · 🦋 papillons près des fleurs · ' +
       '🐱 le chat du parc se promène entre les clairières.</p>';
@@ -3256,9 +4315,9 @@ function afficherPanneauVie(camera) {
         '</span> 👍 ' + pour + ' · 👎 ' + contre +
         ' · encore ' + texteResteVote(o.vote.fin) + '</span>' +
         '<button class="btnPour' + (monVote === 'pour' ? ' monVote' : '') +
-        '" data-voter-objet="' + o.id + '" data-sens="pour">👍 Pour</button>' +
+        '" data-voter-objet="' + echapperHtml(o.id) + '" data-sens="pour">👍 Pour</button>' +
         '<button class="btnContre' + (monVote === 'contre' ? ' monVote' : '') +
-        '" data-voter-objet="' + o.id + '" data-sens="contre">👎 Contre</button></div>';
+        '" data-voter-objet="' + echapperHtml(o.id) + '" data-sens="contre">👎 Contre</button></div>';
     }).join('')
     : '<p class="petit">Aucun objet en vote en ce moment. Crée quelque chose, la communauté décidera. 🌳</p>';
   if (enVie.length)
@@ -3277,6 +4336,74 @@ function afficherPanneauVie(camera) {
     '🧍 Physique humaine seulement : voler, traverser les murs, changer la physique du monde sont refusés.</p>';
   html += actionsCreees.length ? actionsCreees.map(htmlLigneVoteAction).join('')
     : '<p class="petit">Aucune action créée pour le moment. Propose la première dans le menu 🧍 Actions. 🎭</p>';
+  // v16 : changements du paysage votés AVANT création, fonctionnalités
+  // attribuées actives pendant leur vote, météo intouchable.
+  const propositions = (camera.propositionsMonde || monde.propositionsMonde || [])
+    .filter(pr => pr.phase === 'vote');
+  html += '<h3>🏔️ Changements du paysage : vote avant création</h3>' +
+    '<p class="petit">Montagne, canyon, aplanissement, relief : ça change le monde de tout le monde, ' +
+    'donc <strong>majorité pour d’abord, création ensuite seulement</strong>. Égalité ou aucun vote : le paysage ne bouge pas. ' +
+    '🌦️ La météo, elle, est réelle et <strong>intouchable</strong>.</p>';
+  html += propositions.length ? propositions.map(pr => {
+      const pour = pr.vote.pour || 0, contre = pr.vote.contre || 0, total = pour + contre;
+      return '<div class="ligneVote"><span><strong>« ' + echapperHtml(pr.nom) + ' »</strong> proposé par ' +
+        echapperHtml(pr.par) + '<br><span class="barreVoteMini">' +
+        (total ? '<span class="pour" style="width:' + Math.round(pour / total * 100) + '%"></span>' +
+          '<span class="contre" style="width:' + Math.round(contre / total * 100) + '%"></span>' : '') +
+        '</span> 👍 ' + pour + ' · 👎 ' + contre + ' · encore ' + texteResteVote(pr.vote.fin) + '</span>' +
+        '<button class="btnPour" data-voter-proposition="' + echapperHtml(pr.id) + '" data-sens="pour">👍 Pour</button>' +
+        '<button class="btnContre" data-voter-proposition="' + echapperHtml(pr.id) + '" data-sens="contre">👎 Contre</button></div>';
+    }).join('')
+    : '<p class="petit">Aucun changement du paysage en vote. Décris une montagne dans Créer pour proposer.</p>';
+  const fonctionnalites = camera.fonctionnalites || monde.fonctionnalites || [];
+  html += '<h3>🛠️ Fonctionnalités des objets</h3>' +
+    '<p class="petit">Chaque élément créé a des fonctionnalités (une pelle creuse, un bateau flotte et se conduit, ' +
+    'un avion décolle). On peut en attribuer à un objet : <strong>active tout de suite</strong>, puis vote 24 h pour la garder ou la retirer.</p>';
+  html += fonctionnalites.length ? fonctionnalites.map(f => {
+      const pour = f.vote ? f.vote.pour || 0 : 0, contre = f.vote ? f.vote.contre || 0 : 0;
+      const enVote = f.vote && f.vote.phase === 'vote';
+      return '<div class="ligneVote"><span><strong>« ' + echapperHtml(f.nom) + ' »</strong> sur « ' +
+        echapperHtml(f.objetNom || '') + ' » par ' + echapperHtml(f.par) +
+        '<br>👍 ' + pour + ' · 👎 ' + contre +
+        (enVote ? ' · encore ' + texteResteVote(f.vote.fin) : ' · en vie prolongée') + '</span>' +
+        (enVote ? '<button class="btnPour" data-voter-fonctionnalite="' + echapperHtml(f.id) + '" data-sens="pour">👍 Pour</button>' +
+          '<button class="btnContre" data-voter-fonctionnalite="' + echapperHtml(f.id) + '" data-sens="contre">👎 Contre</button>' : '') +
+        '</div>';
+    }).join('')
+    : '<p class="petit">Aucune fonctionnalité attribuée pour le moment.</p>';
+  const objetsAttribuables = (monde.objets || []).filter(o => !o.protege && !o.piece);
+  html += '<div class="rangeeBoutons"><select id="objetFonctionnalite" aria-label="Objet">' +
+    objetsAttribuables.map(o => '<option value="' + echapperHtml(o.id) + '">' + echapperHtml(o.nom) + ' · ' + echapperHtml(o.par) + '</option>').join('') +
+    '</select><input id="nomFonctionnalite" maxlength="60" placeholder="Fonctionnalité, par exemple : creuser">' +
+    '<button id="attribuerFonctionnalite">🛠️ Attribuer</button></div>';
+  html += '<p class="petit">🌊 Mer tout autour · 🕳️ sous-sol et grotte au nord-ouest · ☁️ plateforme dans les nuages · ' +
+    '⛏️ ' + ((monde.trous || []).length) + ' trou(s) creusé(s), ni objet ni vote.</p>';
+  // v20 : livres partagés, pêche, et catalogue des activités.
+  const livres = monde.livres || camera.livres || [];
+  html += '<h3>📖 Livres du parc</h3>' +
+    '<p class="petit">Écris un livre page par page, lis ceux des autres, continue leurs histoires. ' +
+    'Approche-toi d’un livre et ouvre le menu radial (E) pour lire ou écrire. ' +
+    'Le livre reste dans le monde, sous le vote de la communauté.</p>';
+  html += livres.length ? livres.map(l =>
+      '<div class="ligneVote"><span><strong>📖 « ' +
+      echapperHtml(l.titre || l.nom) + ' »</strong> commencé par ' +
+      echapperHtml(l.auteur || '?') + '<br><span class="petit">' +
+      (l.nombrePages || 0) + ' page(s)' +
+      (l.dernierAuteur ? ' · dernière page par ' + echapperHtml(l.dernierAuteur) : '') +
+      '</span></span><button data-lire-livre="' + echapperHtml(l.objetId) +
+      '">📖 Lire / écrire</button></div>').join('')
+    : '<p class="petit">Aucun livre pour le moment : décris « un livre » dans le menu Créer, écris la première page. ✍️</p>';
+  const compteurVie = camera.compteurObjets || monde.compteurObjets || {};
+  html += '<h3>🎣 Pêche et activités : on peut tout faire</h3>' +
+    '<p class="petit">Crée une canne à pêche et un banc de poissons dans la mer, puis pêche près de l’eau (E) : ' +
+    'les poissons vivent, on les attrape puis on les relâche. En ce moment : ' +
+    (compteurVie.bancsPoissons || 0) + ' banc(s) de poissons · ' +
+    (compteurVie.poissonsPeches || 0) + ' poisson(s) pêché(s) et relâché(s).</p>' +
+    '<p class="petit">' + (monde.catalogueActivites || camera.catalogueActivites || [])
+      .map(a => echapperHtml(a.icone + ' ' + a.activite) + ' (' + echapperHtml(a.objet) + ')')
+      .join(' · ') + '</p>' +
+    '<p class="petit">Toute activité humaine possible dans la physique humaine peut naître par invite : ' +
+    'objet + fonctionnalités + action, votable par la communauté, active pendant le vote.</p>';
   const reconstructions = camera.reconstructionsPossibles || [];
   html += '<h3>🛡️ Reconstruire depuis le journal</h3>';
   html += reconstructions.length
@@ -3285,7 +4412,7 @@ function afficherPanneauVie(camera) {
         echapperHtml(r.createur || '?') + (r.raison === 'vote'
           ? ', parti après le vote de la communauté (il revotera)'
           : ', démoli par ' + echapperHtml(r.detruitPar)) + '</span>' +
-        '<button class="btnReconstruire" data-reconstruire="' + r.destructionSeq + '">Reconstruire</button></div>').join('')
+        '<button class="btnReconstruire" data-reconstruire="' + echapperHtml(r.destructionSeq) + '">Reconstruire</button></div>').join('')
     : '<p class="petit">Aucune création détruite en attente de reconstruction. Le parc va bien. 🌿</p>';
   html += '<h3>⚖️ Justice douce de la communauté</h3>' +
     '<p class="petit">Seuils clairs : <strong>' + seuils.avertissementsPourPrison +
@@ -3319,6 +4446,8 @@ function afficherPanneauVie(camera) {
       : '<p class="petit">Rien à signaler, le parc est calme.</p>') + '</div>';
   $('vieContenu').innerHTML = html;
   brancherBoutonsActions($('vieContenu'));
+  for (const b of $('vieContenu').querySelectorAll('[data-lire-livre]'))
+    b.addEventListener('click', () => { fermerMenuPrincipal(); ouvrirLivre(b.dataset.lireLivre, false); });
   for (const b of $('vieContenu').querySelectorAll('[data-voter-objet]'))
     b.addEventListener('click', async () => {
       b.disabled = true;
@@ -3327,6 +4456,35 @@ function afficherPanneauVie(camera) {
         ouvrirPanneauVie();
       } catch (e) { message('Vote : ' + e.message, 7000); b.disabled = false; }
     });
+  for (const b of $('vieContenu').querySelectorAll('[data-voter-proposition]'))
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        const r = await api('POST', '/api/proposition-monde/voter',
+          { pseudo, id: b.dataset.voterProposition, sens: b.dataset.sens });
+        message(r.message, 8000); ouvrirPanneauVie();
+      } catch (e) { message('Vote paysage : ' + e.message, 8000); b.disabled = false; }
+    });
+  for (const b of $('vieContenu').querySelectorAll('[data-voter-fonctionnalite]'))
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        const r = await api('POST', '/api/fonctionnalite/voter',
+          { pseudo, id: b.dataset.voterFonctionnalite, sens: b.dataset.sens });
+        message(r.message, 8000); ouvrirPanneauVie();
+      } catch (e) { message('Vote fonctionnalité : ' + e.message, 8000); b.disabled = false; }
+    });
+  const btnAttribuer = $('attribuerFonctionnalite');
+  if (btnAttribuer) btnAttribuer.addEventListener('click', async () => {
+    const objetId = $('objetFonctionnalite').value;
+    const description = $('nomFonctionnalite').value.trim();
+    if (!objetId || !description) { message('Choisis un objet et décris la fonctionnalité.'); return; }
+    btnAttribuer.disabled = true;
+    try {
+      const r = await api('POST', '/api/fonctionnalite/creer', { pseudo, objetId, description });
+      synchroniser(r.monde); message(r.message, 9000); ouvrirPanneauVie();
+    } catch (e) { message('Fonctionnalité : ' + e.message, 9000); btnAttribuer.disabled = false; }
+  });
   for (const b of $('vieContenu').querySelectorAll('[data-reconstruire]'))
     b.addEventListener('click', async () => {
       b.disabled = true;
@@ -3521,6 +4679,17 @@ function majAnimaux(t, dt) {
   }
   if (chatParc.userData.queue)
     chatParc.userData.queue.rotation.z = Math.sin(t * 2.4) * .35;
+  // v20 : les bancs de poissons vivent sous la surface.
+  for (const g of objets3D.values()) {
+    if (!g.userData.poissons) continue;
+    for (const p of g.userData.poissons) {
+      const a = t * p.vitesse + p.phase;
+      p.groupe.position.set(Math.cos(a) * p.rayon,
+        p.hauteur + Math.sin(t * 1.7 + p.phase) * .12, Math.sin(a) * p.rayon);
+      p.groupe.rotation.y = -a + Math.PI;
+      p.groupe.rotation.z = Math.sin(t * 6 + p.phase) * .14;
+    }
+  }
   // Particules de saison : pétales, feuilles ou flocons légers.
   if (particulesSaison.visible) {
     const pos = particulesSaison.geometry.attributes.position;
@@ -3697,6 +4866,7 @@ function fermerClavierManette() {
 function validerClavierManette() {
   fermerClavierManette();
   if (clavierCible === 'chatTexte') envoyerChat();
+  else if (clavierCible === 'livreTexte') ecrirePageLivre();
   else message('🎮 Texte prêt : A pour valider le bouton, B pour revenir.', 4200);
 }
 addEventListener('keydown', e => {
@@ -3762,7 +4932,7 @@ function lireManette(dt) {
   const boutons = gp.buttons.map(b => b.pressed || b.value > .5);
   const appuye = i => boutons[i] && !manettePrecedente[i];
   const dansParc = $('hud').style.display === 'block';
-  const saisie = document.activeElement && document.activeElement.tagName === 'INPUT';
+  const saisie = document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
 
   if (!dansParc) {
     // Écran d'entrée : A entre dans le parc, X va au pseudo.
@@ -3933,7 +5103,7 @@ function etapeAnimation() {
   if (touches.KeyD) cote += 1;
   // Flèches directionnelles : tourner la vue (pas se déplacer).
   if (!menuRadialOuvert && !clavierManetteOuvert &&
-      document.activeElement.tagName !== 'INPUT') {
+      !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
     if (touches.ArrowLeft) joueur.yaw += 1.9 * dt;
     if (touches.ArrowRight) joueur.yaw -= 1.9 * dt;
     if (touches.ArrowUp) joueur.pitch = Math.min(1.25, joueur.pitch + 1.4 * dt);
@@ -3952,7 +5122,10 @@ function etapeAnimation() {
   const court = !joueur.accroupi && (touches.ShiftLeft || touches.ShiftRight || manetteCourir);
   // Fatigue douce : fatigué, on avance plus lentement, sans blocage.
   const facteurFatigue = besoins.energie < 25 ? .55 : besoins.energie < 50 ? .78 : 1;
-  const vitesse = (court ? 10 : 5.2) * facteurFatigue * (joueur.accroupi ? .5 : 1);
+  const dansMer = !joueur.vehicule && joueur.zone === 'mer';
+  const vitesse = (joueur.vehiculeType === 'aerien' ? (court ? 24 : 15)
+    : joueur.vehiculeType === 'bateau' ? (court ? 11 : 7)
+    : court ? 10 : 5.2) * facteurFatigue * (joueur.accroupi ? .5 : 1) * (dansMer ? .55 : 1);
   const sin = Math.sin(joueur.yaw), cos = Math.cos(joueur.yaw);
   // Collisions : créations solides, arbres, bancs, lampadaires et
   // limites du parc. Le joueur glisse le long des murs.
@@ -3965,7 +5138,48 @@ function etapeAnimation() {
     joueur.posture = 'debout'; assis = false; $('assisBtn').textContent = 'S’asseoir';
     if (joueur.solY > .75) joueur.auSol = false; // on descend du banc en bougeant
   }
-  if (joueur.grimpe) {
+  if (joueur.vehicule) {
+    // v16 : bateau qui flotte et se conduit ; avion/hélicoptère qui
+    // décolle, monte (Espace/A), descend (V/appui stick droit), atterrit.
+    const objet = (monde.objets || []).find(o => o.id === joueur.vehicule);
+    const groupe = objets3D.get(joueur.vehicule);
+    if (!objet || !groupe) { joueur.vehicule = null; joueur.vehiculeType = null; }
+    else {
+      const dx = (-sin * avant + cos * cote) * vitesse * dt;
+      const dz = (-cos * avant - sin * cote) * vitesse * dt;
+      objet.x = Math.round((objet.x + dx) * 100) / 100;
+      objet.z = Math.round((objet.z + dz) * 100) / 100;
+      const r = Math.hypot(objet.x, objet.z);
+      const limite = joueur.zone === 'sous-sol' ? 46 : MONDE_V16.rayonMer;
+      if (r > limite) { objet.x *= limite / r; objet.z *= limite / r; }
+      if (joueur.vehiculeType === 'bateau') {
+        objet.altitude = 0; objet.zone = 'mer';
+        joueur.solY = .95 + Math.sin(t * 2.2) * .05;
+        joueur.zone = 'mer'; joueur.action = 'conduit';
+      } else {
+        const monte = (touches.Space || manetteSaut || sautTactile) ? 1 : 0;
+        const descend = (touches.KeyV || touches.ControlLeft || touches.ControlRight) ? 1 : 0;
+        let alt = (objet.altitude || 0) + (monte - descend) * 7.5 * dt;
+        // Avancer franchement fait décoller doucement, comme un vrai engin.
+        if (avant > .55 && alt < 3) alt += dt * 1.8;
+        const solDessous = Math.hypot(objet.x - MONDE_V16.plateformeNuages.x,
+            objet.z - MONDE_V16.plateformeNuages.z) <= MONDE_V16.plateformeNuages.rayon
+          ? MONDE_V16.cielY
+          : Math.hypot(objet.x, objet.z) > MONDE_V16.rayonTerre ? 0
+          : hauteurTerrain(objet.x, objet.z);
+        alt = Math.max(solDessous, Math.min(MONDE_V16.hauteurMax, alt));
+        objet.altitude = Math.round(alt * 100) / 100;
+        objet.zone = alt >= 15 ? 'ciel' : Math.hypot(objet.x, objet.z) > MONDE_V16.rayonTerre ? 'mer' : 'surface';
+        joueur.solY = alt + .75;
+        joueur.zone = objet.zone; joueur.action = 'pilote';
+      }
+      joueur.pos.x = objet.x; joueur.pos.z = objet.z;
+      joueur.auSol = true; joueur.vy = 0;
+      groupe.position.set(objet.x, objet.altitude || 0, objet.z);
+      if (bouge) groupe.rotation.y = Math.atan2(-(-sin * avant + cos * cote), -(-cos * avant - sin * cote)) + Math.PI / 2;
+      envoyerVehicule(false);
+    }
+  } else if (joueur.grimpe) {
     // Grimper : avant = monter, arrière = descendre, côté = longer la
     // surface. Arrivé en haut, on se tient sur le dessus si possible.
     const g = joueur.grimpe;
@@ -3996,7 +5210,7 @@ function etapeAnimation() {
     // Grimpe naturelle : avancer ou sauter contre une surface
     // grimpable accroche tout seul, sans invite. On regarde la
     // surface, on est tout contre, elle dépasse nos pieds.
-    if (avant > .3 && joueur.posture === 'debout' && !menuRadialOuvert && !clavierManetteOuvert) {
+    if (avant > .3 && joueur.zone === 'surface' && joueur.posture === 'debout' && !menuRadialOuvert && !clavierManetteOuvert) {
       const cible = cibleGrimpe(joueur.pos, solides, arbres);
       if (cible && cible.distance < .62 && cible.hauteur > joueur.solY + .35) {
         const dxC = cible.x - joueur.pos.x, dzC = cible.z - joueur.pos.z;
@@ -4011,7 +5225,7 @@ function etapeAnimation() {
       (-sin * avant + cos * cote) * vitesse * dt,
       (-cos * avant - sin * cote) * vitesse * dt, .38, joueur.solY, solides);
     if (!joueur.actionJusqua && joueur.posture === 'debout' && !joueur.grimpe)
-      joueur.action = !joueur.auSol ? 'saute' : joueur.accroupi ? 'accroupi'
+      joueur.action = dansMer ? 'nage' : !joueur.auSol ? 'saute' : joueur.accroupi ? 'accroupi'
         : bouge ? (court ? 'court' : 'marche') : 'debout';
     if ((touches.Space || manetteSaut || sautTactile) && joueur.auSol && joueur.posture === 'debout') {
       if (joueur.accroupi) joueur.accroupi = false; // sauter se relève d'abord
@@ -4026,12 +5240,26 @@ function etapeAnimation() {
         joueur.solY = support; joueur.vy = 0; joueur.auSol = true;
         if (support > .2) montrerAction('🦶 Atterrissage doux');
       }
-      if (joueur.solY < 0) { joueur.solY = 0; joueur.vy = 0; joueur.auSol = true; }
+      const plancher = joueur.zone === 'sous-sol' ? MONDE_V16.sousSolY
+        : Math.hypot(joueur.pos.x, joueur.pos.z) > MONDE_V16.rayonTerre ? -.55
+        : hauteurTerrain(joueur.pos.x, joueur.pos.z);
+      if (joueur.solY < plancher) { joueur.solY = plancher; joueur.vy = 0; joueur.auSol = true; }
     } else {
       // Marcher sur un support puis en sortir : petite chute douce.
       const support = hauteurSupport(joueur.pos.x, joueur.pos.z, solides);
       if (support < joueur.solY - .25) { joueur.auSol = false; joueur.vy = 0; }
       else if (support <= joueur.solY + .25) joueur.solY = support;
+    }
+  }
+  // v16 : zone selon la position réelle (surface, mer, sous-sol, ciel).
+  if (!joueur.vehicule) {
+    if (joueur.solY <= -3) joueur.zone = 'sous-sol';
+    else if (joueur.solY >= 15) joueur.zone = 'ciel';
+    else if (Math.hypot(joueur.pos.x, joueur.pos.z) > MONDE_V16.rayonTerre) joueur.zone = 'mer';
+    else joueur.zone = 'surface';
+    if (joueur.zone === 'sous-sol') {
+      const r = Math.hypot(joueur.pos.x, joueur.pos.z);
+      if (r > 46) { joueur.pos.x *= 46 / r; joueur.pos.z *= 46 / r; }
     }
   }
   // Prison du parc : coin réflexion temporaire, on y reste le temps
@@ -4041,7 +5269,7 @@ function etapeAnimation() {
     const dxCoin = joueur.pos.x - coin.x, dzCoin = joueur.pos.z - coin.z;
     const distCoin = Math.hypot(dxCoin, dzCoin);
     if (!prisonTeleportFait || distCoin > coin.rayon + 3) {
-      joueur.pos.x = coin.x; joueur.pos.z = coin.z; joueur.solY = 0;
+      joueur.pos.x = coin.x; joueur.pos.z = coin.z; joueur.solY = hauteurTerrain(coin.x, coin.z); joueur.zone = 'surface';
       prisonTeleportFait = true;
       message('🌿 Petit temps de réflexion au coin du parc. Discute dans le chat, Muse veille sur toi.', 8000);
     } else if (distCoin > coin.rayon) {
@@ -4098,11 +5326,11 @@ function etapeAnimation() {
       muse.rotation.y = Math.atan2(dx, dz);
     else if (distCible > .25) muse.rotation.y = Math.atan2(mx, mz);
     else if (Number.isFinite(museServeur.yaw)) muse.rotation.y = museServeur.yaw;
-    muse.position.y = (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) +
+    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) +
       Math.abs(Math.sin(t * (distCible > .4 ? 4.4 : 2))) * .055;
   } else if ($('hud').style.display === 'block' && distJoueur < 9) {
     muse.rotation.y = Math.atan2(dx, dz);
-    muse.position.y = (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 2)) * .05;
+    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 2)) * .05;
   } else {
     const a = t * .045;
     const cibleX = Math.cos(a) * 7.5, cibleZ = 4 + Math.sin(a * 1.7) * 5.5;
@@ -4110,7 +5338,7 @@ function etapeAnimation() {
     muse.position.x += mx * Math.min(1, dt * .35);
     muse.position.z += mz * Math.min(1, dt * .35);
     if (Math.hypot(mx, mz) > .4) muse.rotation.y = Math.atan2(mx, mz);
-    muse.position.y = (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 4.4)) * .06;
+    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 4.4)) * .06;
   }
   resoudreCollisions(muse.position, .38, 0, solides);
   if ($('hud').style.display === 'block' && Date.now() - derniereBulle > 45000 && distJoueur < 16)
@@ -4193,6 +5421,7 @@ function etapeAnimation() {
   }
 
   majAnimaux(t, dt);
+  proteger('eau', () => animerEau(t));
   // Ciel synchronisé + précipitations.
   appliquerCiel();
   if (pluie.visible) {

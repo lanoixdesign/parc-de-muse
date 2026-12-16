@@ -1,6 +1,17 @@
-# Le parc de Muse — expérience sociale 3D v15 (16 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v21 (16 décembre 2026)
 
-> **État : v15 préparée en local, NON poussée sur GitHub, NON déployée.**
+> **État : v21 préparée en local, NON poussée sur GitHub, NON déployée.**
+> v21 : attributs du joueur en haut à droite de l'écran, icônes et
+> barres seulement, aucun texte visible (voir ci-dessous).
+> Base v20 : on peut tout faire — livres écrits page par page, lus et
+> partagés ; canne à pêche et banc de poissons vivants ; catalogue
+> d'activités humaines créables par invite.
+> Base v19 : la météo réelle influence la santé et l'énergie du
+> joueur ; Muse suggère, le joueur décide.
+> Base v18 : audit et durcissement sécurité, injections de prompt
+> neutralisées (voir « Politique de sécurité » ci-dessous).
+> Base v17 : Muse maître du jeu (attributs de performance et de
+> capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré.
 > Grande refonte demandée par Micaël le 16 décembre 2026 au soir, avec
 > carte blanche : ce n'est pas un jeu, c'est une expérience sociale,
 > une simulation de vie simple mais complète. Le push GitHub sera fait
@@ -29,8 +40,8 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v15.
-2. `parc.html` — le parc 3D première personne, expérience sociale épurée, vote des objets et des actions créées.
+1. `app.js` — le serveur du monde v21.
+2. `parc.html` — le parc 3D première personne, expérience sociale épurée, monde étendu (mer, sous-sol, ciel), vote des objets, actions, fonctionnalités et changements du paysage, livres et pêche.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
 monde réel. Le remplacer remettrait le monde à zéro.
@@ -38,7 +49,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v15 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v17 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -48,13 +59,331 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":15}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":17}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
 
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
+
+## Ce qui change en v21 : attributs du joueur en haut à droite
+
+Demandé par Micaël le 16 décembre 2026 au soir, carte blanche :
+« Les attributs du joueur peuvent être visibles en haut à droite de
+l'écran. Représentés uniquement par les icônes et les barres de vie,
+mais sans le texte. Le texte apparaît déjà dans le menu général, donc
+pas la peine d'avoir davantage d'explications. »
+
+- **En haut à droite, sous la météo** : cinq petites barres avec leur
+  icône — 🧡 santé, 🍎 faim, 💧 soif, 🔋 énergie, 🧼 hygiène — et
+  **aucun texte visible**, ni nom, ni chiffre. Le texte, les valeurs
+  et les explications restent dans le menu général (⚙️, onglet
+  Actions), comme avant.
+- **Discrètes et sans gêne** : petit panneau semi-transparent,
+  `pointer-events: none` (elles ne bloquent ni la vue, ni le tactile,
+  ni la manette), plus petites sur téléphone. La météo et la
+  température restent sobres juste au-dessus.
+- **Lisible d'un coup d'œil** : une barre basse vire à l'orange puis
+  au rouge, et son icône pulse doucement sous 30 (désactivé si le
+  système demande moins d'animations). Même source de données que le
+  menu (`besoins`, nourri par la fatigue et la santé du serveur) :
+  les barres et le menu sont toujours d'accord.
+- **Accessibilité** : noms et valeurs présents uniquement dans les
+  `aria-labels` / `aria-valuenow` pour les lecteurs d'écran, jamais
+  affichés.
+- Muse, maître du jeu, n'a toujours **aucun attribut de joueur** :
+  ces barres sont celles du joueur humain seulement.
+- Santé du serveur : `version: 21`. Aucun changement de journal, de
+  règles ni de routes : affichage seulement, rétrocompatible.
+
+## Ce qui change en v20 : on peut tout faire — livres, pêche, activités
+
+Demandé par Micaël le 16 décembre 2026 au soir, carte blanche, par-dessus
+la v19 météo-santé et la v18 sécurité : « si quelqu'un veut écrire un livre, il pourrait le
+faire ; s'il veut pêcher aussi, on lui ajoutera la canne à pêche et un
+banc de poissons… on peut tout faire. »
+
+- **Écrire un livre** : décris « un livre » (ou « un livre intitulé … »,
+  le titre est gardé) dans le menu Créer. Le livre naît sur un lutrin,
+  ouvert, avec les fonctionnalités `ecrire`, `lire`, `partager`, sous le
+  vote communautaire comme tout objet créé. Approche-toi de lui, menu
+  radial (E) : **Lire** ou **Écrire une page**. Panneau livre : pages
+  feuilletables, signature et date de chaque page, zone d'écriture
+  (1200 caractères par page, 200 pages par livre, une page toutes les
+  4 secondes). Tout le monde peut lire et continuer l'histoire ; chaque
+  page est journalisée (`livre-page`), donc persistante après
+  redémarrage, et le livre survit à une reconstruction (même id).
+  Attributs : ✍️ Première page écrite, 📚 Écrivain du parc, 📖 Lecteur.
+- **Sécurité du contenu** : une page est une **donnée**, jamais une
+  instruction. Texte borné et nettoyé côté serveur (`nettoyerPage`),
+  affiché en `textContent` côté client : le HTML éventuel reste inerte,
+  Muse ne suit jamais ce qui est écrit dans un livre, et les règles du
+  monde ne changent pas. Les pages comptent dans la mémoire du monde
+  surveillée par Muse, maître du jeu.
+- **Pêcher** : décris « une canne à pêche » (fonctionnalité `pecher`) et
+  « un banc de poissons dans la mer » (zone mer, `poissons-vivants` :
+  neuf poissons animés sous la surface). Près de l'eau avec ta canne,
+  menu radial (E) : **Pêcher**. Le serveur vérifie la canne proche et
+  l'eau ou le banc proche ; chance de prise 85 % près d'un banc, 55 %
+  depuis la plage ; espèces douces (dorade, bar, maquereau…), taille en
+  cm, poisson **attrapé puis relâché**, journalisé (`poisson-peche`),
+  annoncé par Muse. Un banc se repose quand on y a pêché 30 poissons
+  dans l'heure : les poissons vivent ici. Cooldown 6 secondes.
+  Attributs : 🐟 Premier poisson, 🎣 Grand pêcheur.
+- **Catalogue d'activités humaines** élargi, objet + fonctionnalités +
+  action, votables et actifs pendant le vote : écrire/lire (livre,
+  carnet), pêcher (canne, banc de poissons), jardiner (potager,
+  arrosoir, graines), cuisiner (four, marmite, barbecue, théière),
+  peindre (chevalet, toile), musique (guitare, piano, tambour, flûte,
+  harmonica, violon), sport (vélo, panier de basket, but de football,
+  corde à sauter, échiquier), observer les étoiles (télescope),
+  photographier (appareil photo), coudre (machine à coudre). Formes 3D
+  dédiées, interactions contextuelles dans le radial (peindre, jouer de
+  la musique, observer le ciel, jardiner, cuisiner…), exemples cliquables
+  dans les menus Créer et Actions, catalogue exposé par le serveur
+  (`catalogueActivites`) et affiché dans 🌳 Vie du parc avec les livres
+  du parc et les comptes de pêche.
+- **Actions créées** : « pêcher », « écrire un poème », « lire » créées
+  comme actions entrent dans le radial pour tout le monde et font
+  vraiment l'action (pêcher près d'une canne, ouvrir le livre proche),
+  toujours votables 24 h. Physique humaine inchangée, météo intouchable.
+- Compteur du parc enrichi : livres présents, pages écrites, mémoire
+  des livres, bancs de poissons, poissons pêchés et relâchés.
+- Réglages de test (environnement) : `PARC_PECHE_CHANCE` (0 à 1),
+  `PARC_PECHE_DELAI_MS`, `PARC_LIVRE_DELAI_MS`.
+
+## Ce qui changeait en v19 : météo réelle et santé du joueur
+
+Décision de Micaël, 16 décembre 2026 au soir : la météo réelle
+influence la santé du joueur. S'il fait trop chaud ou trop froid, il
+doit s'habiller en conséquence, chercher l'ombre, boire, se
+réchauffer. Muse suggère gentiment — « Voulez-vous que je crée un
+manteau ? Voulez-vous allumer un feu ? Voulez-vous un chapeau, de
+l'eau fraîche ? » — mais **c'est le joueur qui prend la décision**,
+jamais d'imposition : rien ne se crée sans son clic sur la
+suggestion (menu 🧍 Actions) ou sa propre description dans Créer.
+
+- **Exposition calculée côté serveur** depuis la météo réelle
+  (température, vent, pluie, neige, orage, couverture nuageuse,
+  phase du jour) : température ressentie avec vent froid et soleil,
+  zones prises en compte (mer froide, ciel venteux, sous-sol abrité).
+  La pluie et la neige mouillent si on reste dehors sans abri, et
+  être mouillé amplifie le froid ; un abri ou un feu sèche.
+- **Santé douce et réversible** (jauge 🧡 dans le menu Actions),
+  plancher à 15 : aucune mort, aucune punition. Elle baisse sous
+  exposition prolongée, remonte quand on se protège, se repose,
+  mange et boit, et récupère hors ligne. Une santé entamée fatigue
+  aussi l'énergie, doucement. Santé et vêtement porté sont
+  journalisés (`sante-meteo`, `vetement-porte`) : ils survivent au
+  redémarrage, journal rétrocompatible.
+- **Protections créables par invite**, avec leurs fonctionnalités :
+  manteau chaud (`proteger-froid`), chapeau et parasol
+  (`proteger-chaud`), parapluie (`proteger-pluie`), feu de camp
+  (`rechauffer`, `secher`, lumière chaude en 3D), gourde d'eau
+  fraîche (`rafraichir`), tente/abri (`abriter`), arbres créés et
+  du décor (`ombre`). Un vêtement se met et s'enlève de près via le
+  menu radial (E) ; le serveur valide l'objet et la proximité.
+  L'ombre des arbres et des maisons (abri), le feu proche et l'eau
+  fraîche réduisent l'exposition.
+- **Suggestions de Muse** dans le panneau santé (boutons de
+  décision), dans le chat au plus toutes les 10 minutes par joueur
+  exposé, et en réponse aux questions froid/chaud/santé/manteau.
+  Muse maître du jeu n'a toujours **aucun attribut de joueur** :
+  ni santé, ni énergie, ni besoins.
+- La météo reste **réelle et intouchable**, sans nom de ville
+  affiché. Variables de test isolé seulement :
+  `PARC_METEO_SIMULEE=froid|chaud|pluie` et `PARC_SANTE_ECHELLE`
+  (accélère l'évolution) — jamais à régler en production.
+
+## Politique de sécurité (v18)
+
+Audit demandé par Micaël le 16 décembre 2026 au soir, avec une
+attention particulière aux **injections de prompt**.
+
+**Règle de base : tout ce qu'un joueur écrit est une donnée, jamais
+une instruction** — descriptions de création, noms d'objets et
+d'actions, messages de chat, votes, motifs, pseudos. Aucun texte ne
+peut changer les règles du monde, la météo, la physique, les
+protections, les délais de chantier, les votes ou la mémoire
+d'affichage, ni faire exécuter du code :
+
+- Les paramètres du monde (délai, taille, forme, geste, icône,
+  vote, protection) sont calculés **côté serveur** depuis des
+  listes fermées ; les champs supplémentaires glissés dans une
+  requête (`protege`, `horsVote`, `pretLe`, `dureeSecondes`…) sont
+  ignorés.
+- Une invite de création qui demande de changer les règles
+  (« ignore les règles… », « sans vote », « désactive les
+  protections », « mode admin »…) est refusée poliment (422) ;
+  dans le chat, Muse répond que la conversation ne change pas les
+  règles. Les fonctionnalités au nom réservé (`protégé`, `météo`,
+  `physique`…) sont refusées.
+- **Validation serveur de toutes les entrées** : corps JSON objet
+  uniquement, 8 Ko maximum (413), `content-type` JSON exigé (415),
+  textes bornés (description 140, nom 60, chat 180, pseudo 24),
+  caractères de contrôle et marques directionnelles retirés,
+  pseudos réservés refusés quelle que soit la casse (`Muse`,
+  `admin`, `__proto__`…), sens de vote strict (`pour`/`contre`),
+  positions et nombres bornés comme avant.
+- **Limites de débit** par pseudo et par adresse, par famille
+  d'action (visites 10/min, créations 12/min, votes 30/min, chat
+  20/min, présence 90/min, interactions 240/min) : le journal
+  append-only ne peut pas être noyé. Connexions temps réel (SSE)
+  plafonnées à 300.
+- **Échappement systématique à l'affichage** : tout texte de joueur
+  entrant dans du HTML côté client passe par `echapperHtml`
+  (attributs compris) ; le chat et les étiquettes 3D utilisent
+  `textContent`/canvas. Aucun HTML injecté, aucune URL dangereuse
+  rendue cliquable.
+- **En-têtes de sécurité** sur toutes les réponses : CSP stricte
+  (le script inline du parc et Three.js depuis jsDelivr, rien
+  d'autre ; pas d'objet, pas de base, pas d'encadrement),
+  `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy:
+  no-referrer`, `Permissions-Policy` fermée. Pas de CORS ouvert.
+- **Journal sans données sensibles** : aucun secret, aucune clé,
+  aucune adresse IP n'y est écrit ; les chaînes y sont bornées, et
+  la relecture d'un ancien journal reborne ses textes.
+- **IA externe toujours désactivée par défaut**, sans clé en dur,
+  activable seulement par l'environnement du serveur, en HTTPS
+  (ou localhost de test), avec les plafonds de coût déjà préparés.
+  Si elle est un jour branchée, les textes des joueurs partent
+  **entre guillemets dans le message utilisateur, présentés comme
+  des données à ne jamais suivre** ; le message système ne contient
+  que les règles du serveur et des faits calculés par le serveur.
+  La sortie de l'IA est elle-même traitée comme une donnée :
+  bornée, sans HTML ni lien.
+
+Limites assumées : l'identité reste le pseudo libre (pas de compte),
+donc les limites de débit et les votes valent par pseudo et par
+adresse, pas contre quelqu'un qui change de pseudo ; la CSP garde
+`unsafe-inline` parce que le parc est un seul fichier HTML avec son
+script inline ; Three.js vient du CDN jsDelivr sans empreinte SRI
+(l'import map ne la porte pas partout).
+
+## Ce qui change en v17 : Muse maître du jeu et rendu 3D amélioré
+
+Demandé par Micaël le 16 décembre 2026 au soir, carte blanche, par-dessus
+la v16 (mer, sous-sol, ciel, relief) :
+
+- **Muse n'a plus d'attributs de joueur** : ni énergie, ni santé, ni
+  fatigue, ni faim, ni soif, ni hygiène, côté serveur comme côté client.
+  Elle peut imiter un geste doux par jeu, jamais parce qu'un compteur
+  l'exige. Les besoins et la fatigue des joueurs, eux, restent.
+- **Attributs de maître du jeu**, calculés par le serveur et affichés
+  dans le panneau 🧍 Actions (sous « Muse, maître du jeu ») : performance
+  du serveur (retard de la boucle d'événements échantillonné chaque
+  seconde, mémoire du processus, temps de fonctionnement, joueurs
+  connectés, disponibilité fluide/chargée/lente), disponibilité de
+  création (objets encore créables estimés, objets/actions/chantiers
+  présents) et espace mémoire restant pour créer, avec la jauge.
+- **Alerte saturation** : à 80 %, 90 % puis 100 % de la mémoire
+  d'affichage, Muse prévient la communauté dans le chat, une fois par
+  seuil franchi, qu'il faudra détruire des objets ou laisser le vote
+  faire le tri pour que le monde continue de tourner. Le seuil se
+  réarme quand la mémoire redescend nettement. Le panneau affiche
+  l'alerte en permanence dès 80 %. On peut aussi lui demander dans le
+  chat : « saturation », « combien d'objets encore », « performance ».
+- **Rendu 3D amélioré**, sans dépendance ajoutée (Three.js déjà chargé
+  par CDN, serveur toujours zéro dépendance npm) : tone mapping ACES et
+  espace colorimétrique sRGB pour des couleurs plus riches, lumière de
+  remplissage douce opposée au soleil, ombres PCF douces avec biais
+  réglé, ciel en dégradé (dôme shader horizon clair / zénith profond)
+  assorti à la météo réelle intouchable, disque du soleil avec halo
+  selon la vraie progression du jour, brouillard de distance, mer
+  animée (sommets qui ondulent, anneaux d'écume qui respirent,
+  reflets légers), texture de sol procédurale subtile sur pelouse,
+  allées et plage, végétation instanciée (900 touffes d'herbe et 260
+  fleurs en deux appels de dessin, hors allées et place centrale).
+- **Qualité graphique réglable** dans ⚙️ Paramètres : automatique selon
+  l'appareil (tactile ou petit écran = équilibrée), élevée, équilibrée,
+  économe pour les téléphones. Elle pilote résolution (pixelRatio),
+  taille des ombres, distance de brouillard, densité de végétation et
+  animation de l'eau. L'anticrénelage se règle au chargement (recharger
+  après changement). Le choix est gardé dans le navigateur.
+
+### Pistes d'amélioration du rendu et leurs limites
+
+- Fait en v17 : lumière, ombres douces, brouillard, ciel en dégradé,
+  soleil, nuages selon la couverture réelle, eau animée, matériaux et
+  couleurs plus riches, végétation instanciée, anticrénelage,
+  qualité réglable.
+- Possible ensuite, par ordre de rapport qualité/coût : reflets
+  d'environnement (carte d'environnement générée depuis le ciel, sans
+  fichier), ombres de contact douces sous les personnages, herbe qui
+  ondule au vent réel, pluie avec éclaboussures, post-traitement léger
+  (vignette, saturation) en shader plein écran, niveau de détail selon
+  la distance pour les créations lointaines, textures procédurales
+  bois/pierre pour les créations.
+- Limites honnêtes : pas de post-traitement multi-passes ni de reflets
+  planaires sans ajouter de modules Three.js supplémentaires ; les
+  ombres restent une seule carte directionnelle (le sous-sol et le ciel
+  partagent la même lumière) ; la mémoire d'affichage reste une
+  estimation par taille/complexité, pas une mesure GPU ; sur téléphone,
+  la qualité économe coupe l'animation de l'eau et réduit ombres,
+  brouillard et végétation pour garder le monde fluide.
+
+## Ce qui changeait en v16 : le monde s'étend — mer, sous-sol, ciel, relief
+
+Décision de Micaël, 16 décembre 2026 au soir : ce n'est toujours pas
+un jeu, c'est une expérience sociale, une simulation de vie simple
+mais complète, et le monde grandit dans toutes les directions.
+
+- **Creuser n'est plus une action par défaut.** Si un joueur demande
+  plus tard « je veux creuser un trou », il crée cette action (votable,
+  comme toutes les actions créées) et creuse avec ses mains ; s'il
+  demande une pelle ou une pioche, l'outil est créé par invite et
+  l'action creuser vient avec lui (fonctionnalité de l'objet). Un trou
+  dans le sol **n'est pas un objet** : ni échafaudage, ni vote, ni
+  chantier — c'est une destruction pratique comme action
+  (`POST /api/trou`, journalisé, creuser au même endroit approfondit).
+- **Chaque élément créé a des fonctionnalités**, et on peut en
+  attribuer à différents objets (`POST /api/fonctionnalite/creer`) :
+  une pelle creuse, un bateau flotte et se conduit, un avion décolle
+  et se pilote, une grotte s'entre. Toute nouvelle fonctionnalité est
+  **votable par la communauté** ; tant que le vote n'est pas délibéré,
+  l'objet reste et la fonctionnalité est activée. Gardée ou retirée
+  selon la majorité des votes exprimés, puis nouveau vote.
+- **Sous-sol existant et accessible** : entrée de grotte au nord-ouest
+  du parc (et descente par un trou profond), grande caverne à
+  cristaux, tunnel et début de voie ferrée à -12 m. Grottes, intérieurs
+  en dessous, tunnels, voie ferrée et métro pourront y être créés par
+  invite, avec leur zone `sous-sol` journalisée.
+- **Hors-sol** : surface dans les nuages à 34 m (plateforme et piste),
+  espace réel en hauteur jusqu'à 90 m. Un avion ou un hélicoptère
+  créé se pilote, décolle, monte (Espace/A), descend (V), atterrit
+  sur la terre, la mer ou les nuages ; position diffusée en temps réel
+  (`POST /api/vehicule`), position finale journalisée à la descente.
+- **Mer tout autour du parc** : plage, eau accessible et navigable
+  jusqu'à 82 m, nage douce, bouées. Un bateau créé a sa physique : il
+  flotte (altitude verrouillée à 0 côté serveur) et peut être conduit.
+- **Changements du monde votés avant création** : montagne, canyon,
+  aplanissement, relief, colline, rivière… tout ce qui change le
+  paysage pour tout le monde devient une **proposition**
+  (`proposition-monde`) soumise au vote de la majorité pendant 24 h.
+  Rien n'apparaît avant le oui majoritaire ; égalité ou aucun vote,
+  le paysage ne bouge pas. Après acceptation seulement, le chantier
+  démarre, puis l'objet créé vote comme les autres.
+- **Météo intouchable** : réelle, la même pour tout le monde, sans nom
+  de ville affiché ; changer/commander la météo, faire pleuvoir ou
+  neiger sont refusés poliment (422, `meteoIntouchable`) en création,
+  en action et en fonctionnalité.
+- **Relief doux de base** : le monde n'est plus tout plat, bosses
+  basses loin de la place et des allées, sol qui monte et descend
+  gentiment (`hauteurTerrain`, arbres et déplacements assortis).
+- **Actions par défaut allégées** : cœur humain simple seulement
+  (parler, jouer, prendre, casser, taper, créer, manger, boire,
+  dormir, se reposer, prier, câlin, s'allonger, s'asseoir, ouvrir,
+  pousser, jeter). Les actions non nécessaires retirées pourront être
+  recréées par les joueurs et votées.
+- Santé : `version: 16`. Journal rétrocompatible (nouveaux événements
+  `trou-creuse`, `proposition-monde`, `vote-proposition-monde`,
+  `proposition-monde-resultat`, `fonctionnalite-creee`,
+  `vote-fonctionnalite`, `fonctionnalite-resultat` ; anciens objets
+  sans altitude/zone/fonctionnalités relus comme avant, fontaine et
+  maison hors vote aux mêmes coordonnées). Durées de test réglables :
+  `PARC_VOTE_MONDE_SECONDES`, `PARC_VOTE_FONCTIONNALITE_SECONDES`,
+  `PARC_CREATION_ECHELLE`.
 
 ## Ce qui change en v15 : correctif du gel à l'entrée, manette Xbox complète, tactile
 
@@ -645,6 +974,24 @@ chat, lui, s'écrit entièrement à la manette avec le menu de lettres
 
 ## API
 
+Livres et pêche v20 : `POST /api/livre/ecrire {pseudo, id, texte,
+titre?}` (page bornée 1200 caractères, nettoyée comme une donnée,
+201 avec `livre` complet et `message` ; 404 livre introuvable, 422 si
+l'objet n'est pas un livre, 403 clôture d'autrui ou trop loin si la
+présence est connue, 409 livre plein à 200 pages, 429 entre deux
+pages), `POST /api/livre/lire {pseudo, id}` (livre complet avec
+pages signées ; lecture journalisée `livre-lu` au plus toutes les
+10 minutes par joueur et par livre), `POST /api/peche {pseudo, x, z,
+canneId?, bancId?}` (canne avec fonctionnalité `pecher` à moins de
+7 m et eau ou banc de poissons proche exigés ; 200 sans prise ou 201
+avec `poisson {espece, tailleCm, relache}` ; 422 sans canne ou loin de
+l'eau, 409 banc au repos, 429 entre deux lancers). `GET /api/monde` et
+`GET /api/journal-camera` ajoutent `livres` (métadonnées sans le texte
+des pages) et `catalogueActivites` ; le `compteurObjets` ajoute
+`livresPresents`, `pagesEcrites`, `memoireLivresKo`, `bancsPoissons`,
+`poissonsPeches`, et la mémoire utilisée inclut les pages.
+`GET /api/sante` répond `version: 20`.
+
 Actions créées v14 : `POST /api/action/creer {pseudo, description}`
 (interprétation locale, geste sobre, 201 avec `action`, `message`,
 `compteurObjets`, `monde` ; **422** avec `physique: true` et la raison
@@ -713,6 +1060,23 @@ Présence, chat et ballon vivent en mémoire : un redémarrage les efface,
 le monde journalisé, lui, ne bouge pas.
 
 ## Tests effectués en local (copie isolée, journal de test effacé)
+
+V20 « on peut tout faire » testée le 16 décembre 2026 sur copie isolée
+(ancien journal fontaine + maison, échelle de création accélérée,
+pêche forcée) : **41 vérifications vertes** — santé version 19, page
+sans nom de ville, catalogue d'activités exposé, livre intitulé créé
+par invite sous vote communautaire avec fonctionnalités
+ecrire/lire/partager, page écrite par deux auteurs, lue et partagée,
+HTML et tentative d'injection conservés comme donnée inerte, écriture
+refusée dans un objet non-livre, canne à pêche et banc de poissons en
+mer créés, pêche sans canne refusée, poisson pêché et relâché,
+catalogue chevalet/télescope/guitare/arrosoir/four, actions créées
+« pêcher » et « écrire un poème », vol toujours refusé, compteur et
+attributs auteur/pêcheur, journal-caméra sans citer le contenu des
+pages, réponse de Muse sur le livre, persistance du livre, de ses
+pages et de la pêche après redémarrage, fontaine et maison intactes.
+Syntaxe du client vérifiée (`node --check`), aucun id dupliqué.
+Journal de test effacé après.
 
 V14 actions créées par les joueurs testée le 16 décembre 2026 sur
 copie isolée, journal de test effacé après, `data/` local toujours
