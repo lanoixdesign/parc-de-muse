@@ -59,7 +59,7 @@
   #aide{position:static;padding:0;font-size:.92rem;line-height:1.55;max-width:none;box-shadow:none;background:transparent;backdrop-filter:none}
   #joystick{position:absolute;left:22px;bottom:22px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);pointer-events:auto;touch-action:none;display:none}
   #stick{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-  #chat{position:absolute;left:12px;bottom:18px;z-index:34}width:min(330px,calc(100vw - 24px));padding:10px 12px;pointer-events:auto;display:none}
+  #chat{position:absolute;left:12px;bottom:18px;z-index:34;width:min(330px,calc(100vw - 24px));padding:10px 12px;pointer-events:auto;display:none}
   #chatMessages{max-height:26vh;overflow:auto;font-size:.9rem;line-height:1.4;margin-bottom:8px}
   #chatMessages p{margin:.25em 0;word-wrap:break-word}
   #chatLigne{display:flex;gap:7px}
@@ -129,7 +129,11 @@
   @keyframes apparait{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
   #manette{display:none!important}
   #aideManette{position:absolute;left:12px;bottom:18px;z-index:37;padding:11px 14px;font-size:.85rem;line-height:1.55;display:none;pointer-events:none;max-width:min(320px,calc(100vw - 24px))}
-  @media (pointer:coarse){#joystick{display:block}#aideManette{bottom:150px}}
+  /* v15 : boutons tactiles clairs, sans clavier : sauter, parler,
+     créer, prendre. Joystick à gauche, regarder au doigt à droite. */
+  #boutonsTactiles{position:absolute;right:12px;bottom:82px;display:none;flex-direction:column;gap:9px;z-index:35}
+  #boutonsTactiles button{width:54px;height:54px;border-radius:50%;padding:0;font-size:1.3rem;background:rgba(255,255,255,.94);color:#17301f;box-shadow:0 4px 16px rgba(20,60,35,.3);pointer-events:auto;touch-action:none}
+  @media (pointer:coarse){#joystick{display:block}#aideManette{bottom:150px}#boutonsTactiles{display:flex}}
   @media (max-width:560px){button{padding:10px 13px}.segmentRadial{width:88px;font-size:.68rem}}
 </style>
 <script type="importmap">
@@ -153,7 +157,7 @@
     Ordinateur : ZQSD pour marcher, clique dans le parc puis bouge la souris pour regarder, flèches pour tourner la vue.<br>
     E : menu radial de toutes les actions humaines · A : prendre · clic droit : viser, clic gauche : lancer.<br>
     Téléphone : joystick à gauche, glisser à droite pour regarder, ◎ pour les actions.<br>
-    🎮 Manette Xbox reconnue toute seule, menu de lettres pour écrire.<br>
+    🎮 Manette Xbox : sticks marcher/regarder, A sauter, X actions, Y écrire, Start menu.<br>
     ✨ Décris ce que tu veux créer : l'échafaudage se pose, et plus c'est grand, plus il faudra revenir plus tard.<br>
     🗳️ Chaque objet et chaque action créés ont 24 h pour recevoir le vote de la communauté, pour ou contre : ce qu'on aime reste, puis on revote.<br>
     🎭 Une action humaine à laquelle on n'a pas pensé ? Crée-la dans le menu Actions : elle entre dans le radial pour tout le monde. Physique humaine seulement : on ne vole pas, on ne traverse pas les murs.</p>
@@ -170,6 +174,12 @@
   <div id="bulleMuse"></div>
   <div id="actionEnCours"></div>
   <button id="interactionBtn" title="Toutes les actions humaines (E)" aria-label="Toutes les actions humaines">◎</button>
+  <div id="boutonsTactiles">
+    <button id="tactileSaut" title="Sauter" aria-label="Sauter">⬆️</button>
+    <button id="tactileParler" title="Parler" aria-label="Parler">💬</button>
+    <button id="tactileCreer" title="Créer en décrivant" aria-label="Créer en décrivant">✨</button>
+    <button id="tactilePrendre" title="Prendre le ballon" aria-label="Prendre le ballon">⚽</button>
+  </div>
   <div id="viseeInfo">🎯 Clic gauche : lancer · relâcher le clic droit : annuler</div>
   <div id="menuRadial"><div id="menuRadialCentre">◎<span>Actions humaines</span></div>
     <div id="menuRadialSegments"></div>
@@ -190,12 +200,15 @@
     <p class="petit">Stick ou croix : naviguer · <strong>A</strong> : choisir · <strong>X</strong> : espace · <strong>B</strong> : effacer · <strong>Y</strong> : valider et envoyer · <strong>Affichage</strong> : annuler</p></div>
   <div id="manette" class="panel">🎮 Manette connectée</div>
   <div id="aideManette" class="panel"><strong>🎮 Commandes manette Xbox</strong><br>
-  Stick gauche : se déplacer · Stick droit : regarder<br>
-  <strong>X</strong> : menu radial de toutes les actions (stick pour choisir, A pour valider)<br>
-  Avance contre un arbre ou un mur : tu grimpes tout seul.<br>
-  <strong>Y</strong> : écrire dans le chat (menu de lettres) · <strong>B maintenu</strong> : casser l’objet visé, sinon ballon<br>
-  <strong>LB</strong> : menu Actions · <strong>LT</strong> : menu Créer · <strong>RB</strong> : courir<br>
-  <strong>Menu</strong> : menu du parc · <strong>Affichage</strong> : cette aide</div>
+  Stick gauche : se déplacer · stick droit : regarder<br>
+  <strong>A</strong> : sauter / valider · <strong>B</strong> : retour, annuler (maintenu : casser l’objet visé)<br>
+  <strong>X</strong> : menu radial des actions · <strong>Y</strong> : écrire (menu de lettres)<br>
+  <strong>LT maintenu</strong> : viser la trajectoire · <strong>RT</strong> : lancer / poser<br>
+  <strong>LB / RB</strong> : onglet ou action précédente / suivante (RB maintenu dans le parc : courir)<br>
+  Appui stick gauche : courir · appui stick droit : s’accroupir / se relever<br>
+  Croix : ⬆ parler · ⬇ s’asseoir · ⬅ prendre le ballon · ➡ créer<br>
+  <strong>Start (Menu)</strong> : menu du parc · <strong>Select (Affichage)</strong> : vie du parc<br>
+  Avance contre un arbre ou un mur : tu grimpes tout seul.</div>
   <div id="menuPrincipal" class="panel">
     <h2>🌳 Le parc de Muse</h2>
     <div id="ongletsMenu">
@@ -283,7 +296,7 @@
       ✨ Créer : décris, l’échafaudage se pose, reviens plus tard selon la grandeur.<br>
       🗳️ Vote des objets et des actions créées : 24 h pour voter pour ou contre (menu 🌳 Vie du parc, ou E près de l’objet), majorité des votes exprimés, non-votes nuls, prolongation puis nouveau vote. Compteur et mémoire du parc (objets + actions) dans le même menu.<br>
       🎭 Créer une action : menu 🧍 Actions, décris le geste humain, il devient accessible à tout le monde dans le radial. Physique humaine non négociable : voler, s’élever dans le ciel, traverser les murs, se téléporter, devenir invisible, changer la gravité ou la météo… refusés poliment, c’est une simulation humaine.<br>
-      🎮 Manette Xbox : X actions, Y écrire avec le menu de lettres, Menu pour ce menu.</div>
+      🎮 Manette Xbox : sticks pour marcher et regarder, A sauter/valider, B retour, X menu radial, Y écrire (lettres), LT viser, RT lancer, LB/RB onglets, appui stick gauche courir, appui stick droit s’accroupir, croix actions rapides, Start menu, Select vie du parc. Au clavier, V : s’accroupir.</div>
     </section>
   </div>
   <div id="joystick"><div id="stick"></div></div>
@@ -1482,7 +1495,7 @@ function formePiece(piece) {
 
 // v7 : éléments de base laissés par une démolition, au sol.
 const joueur = { pos: new THREE.Vector3(0, 1.7, 13), yaw: Math.PI, pitch: 0, vy: 0, auSol: true,
-  solY: 0, action: 'debout', actionJusqua: 0, posture: 'debout', tenue: 0, porte: null, grimpe: null };
+  solY: 0, action: 'debout', actionJusqua: 0, posture: 'debout', tenue: 0, porte: null, grimpe: null, accroupi: false };
 const touches = {};
 let joy = { x: 0, y: 0 };
 addEventListener('keydown', e => {
@@ -1500,6 +1513,8 @@ let glisser = null;
 let sourisCapturee = false;
 let viseeActive = false;   // clic droit maintenu : courbe de trajectoire
 let viseeForcee = false;   // visée demandée depuis le menu radial
+let viseeManette = false;  // LT maintenu à la manette : courbe de trajectoire
+let sautTactile = false;   // bouton tactile ⬆️ maintenu
 document.addEventListener('pointerlockchange', () => {
   sourisCapturee = document.pointerLockElement === renderer.domElement;
   if (sourisCapturee) message('🖱️ Souris capturée : bouge-la pour regarder, Échap pour la libérer.', 3000);
@@ -2340,6 +2355,13 @@ async function actionBallon() {
 }
 $('ballonBtn').addEventListener('click', actionBallon);
 
+// --- S’accroupir (v15 : appui stick droit, ou touche V) ---
+function basculerAccroupi() {
+  if (joueur.grimpe || joueur.posture !== 'debout') return;
+  joueur.accroupi = !joueur.accroupi;
+  montrerAction(joueur.accroupi ? '🧎 Accroupi' : '🧍 Debout');
+}
+
 // --- S’asseoir ---
 function basculerAssis() {
   faireAction('assis');
@@ -2349,6 +2371,7 @@ $('assisBtn').addEventListener('click', basculerAssis);
 addEventListener('keydown', e => {
   if (document.activeElement.tagName === 'INPUT' || $('hud').style.display !== 'block') return;
   if (e.code === 'KeyC') basculerAssis();
+  if (e.code === 'KeyV' && !e.repeat) basculerAccroupi();
   if (e.code === 'KeyB') actionBallon();
   if (e.code === 'Enter') { $('chat').style.display = 'block'; $('chatTexte').focus(); }
 });
@@ -2581,7 +2604,7 @@ trajectoireAtterrissage.geometry.rotateX(-Math.PI / 2);
 trajectoireAtterrissage.visible = false;
 scene.add(trajectoireAtterrissage);
 function majTrajectoire() {
-  const active = (viseeActive || viseeForcee) && peutLancer() &&
+  const active = (viseeActive || viseeForcee || viseeManette) && peutLancer() &&
     $('hud').style.display === 'block' && !menuRadialOuvert;
   trajectoireLigne.visible = active;
   trajectoireBilles.visible = active;
@@ -2602,10 +2625,10 @@ function majTrajectoire() {
   trajectoireAtterrissage.position.set(
     joueur.pos.x + c.devant.x * c.distance, .06, joueur.pos.z + c.devant.z * c.distance);
   $('viseeInfo').textContent = '🎯 Atterrissage à ' + c.distance.toFixed(1).replace('.', ',') +
-    ' m · clic gauche : lancer · relâcher le clic droit : annuler';
+    ' m · clic gauche ou RT : lancer · relâcher le clic droit ou LT : annuler';
 }
 async function lancerObjetPorte() {
-  viseeActive = false; viseeForcee = false;
+  viseeActive = false; viseeForcee = false; viseeManette = false;
   if (!peutLancer()) { message('🎯 Tu ne portes pas le ballon. Prends-le avec A, près de lui.'); return; }
   const c = calculLancer();
   joueur.action = 'jeter'; joueur.actionJusqua = Date.now() + 1400;
@@ -2794,6 +2817,17 @@ $('menuRadial').addEventListener('click', e => {
   if (e.target === $('menuRadial')) fermerMenuRadial();
 });
 $('interactionBtn').addEventListener('click', ouvrirMenuRadial);
+// v15 : boutons tactiles, actions accessibles sans clavier.
+$('tactileSaut').addEventListener('pointerdown', e => { e.preventDefault(); sautTactile = true; });
+addEventListener('pointerup', () => { sautTactile = false; });
+addEventListener('pointercancel', () => { sautTactile = false; });
+$('tactileParler').addEventListener('click', () => {
+  const el = $('chat');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  if (el.style.display === 'block') $('chatTexte').focus();
+});
+$('tactileCreer').addEventListener('click', () => ouvrirMenuPrincipal('creer'));
+$('tactilePrendre').addEventListener('click', () => prendreObjetProche());
 // A : prendre directement le ballon proche.
 function prendreObjetProche() {
   const it = detecterInteractions().find(i =>
@@ -3571,7 +3605,7 @@ function manetteBranchee(gp) {
   badge.textContent = '🎮 Manette connectée : ' + nomManetteCourt(gp.id);
   badge.style.display = 'block';
   if ($('hud').style.display === 'block') {
-    toast('🎮 Manette connectée ! Bouton Affichage pour les commandes.');
+    toast('🎮 Manette connectée ! Start pour le menu, X pour les actions.');
     afficherAideManette(7000);
   }
   try { gp.vibrationActuator && gp.vibrationActuator.playEffect('dual-rumble', { duration: 120, strongMagnitude: .35, weakMagnitude: .2 }); } catch (e) {}
@@ -3598,6 +3632,7 @@ function basculerChat() {
 // l'écran, navigable au stick et à la croix, A choisit, X espace,
 // B efface, Y valide et envoie, Affichage annule.
 let clavierManetteOuvert = false;
+let clavierCible = 'chatTexte'; // champ rempli par le menu de lettres
 let clavierMaj = false;
 let clavierSelection = 0;
 let clavierDernierMouvement = 0;
@@ -3629,10 +3664,10 @@ function majSelectionClavier() {
     b.classList.toggle('selectionne', i === clavierSelection));
 }
 function majTexteClavier() {
-  $('clavierTexteAffiche').textContent = $('chatTexte').value || '…';
+  $('clavierTexteAffiche').textContent = $(clavierCible).value || '…';
 }
 function choisirToucheClavier(t) {
-  const champ = $('chatTexte');
+  const champ = $(clavierCible);
   if (t.valeur !== undefined) champ.value = (champ.value + t.valeur).slice(0, 180);
   else if (t.action === 'espace') champ.value = (champ.value + ' ').slice(0, 180);
   else if (t.action === 'effacer') champ.value = champ.value.slice(0, -1);
@@ -3645,14 +3680,15 @@ function toucheClavierSelectionnee() {
   const boutons = $('grilleLettres').children;
   if (boutons[clavierSelection]) boutons[clavierSelection].click();
 }
-function ouvrirClavierManette() {
+function ouvrirClavierManette(cible = 'chatTexte') {
   clavierManetteOuvert = true;
+  clavierCible = cible;
   clavierSelection = 0;
-  $('chat').style.display = 'block';
-  $('chatTexte').blur();
+  if (cible === 'chatTexte') $('chat').style.display = 'block';
+  if (document.activeElement) document.activeElement.blur();
   construireClavierManette();
   $('clavierManette').style.display = 'block';
-  message('🎮 Menu de lettres : stick pour naviguer, A pour choisir, Y pour envoyer.', 4200);
+  message('🎮 Menu de lettres : stick pour naviguer, A pour choisir, Y pour valider.', 4200);
 }
 function fermerClavierManette() {
   clavierManetteOuvert = false;
@@ -3660,7 +3696,8 @@ function fermerClavierManette() {
 }
 function validerClavierManette() {
   fermerClavierManette();
-  envoyerChat();
+  if (clavierCible === 'chatTexte') envoyerChat();
+  else message('🎮 Texte prêt : A pour valider le bouton, B pour revenir.', 4200);
 }
 addEventListener('keydown', e => {
   if (!clavierManetteOuvert) return;
@@ -3672,6 +3709,41 @@ addEventListener('keydown', e => {
 function interagirManette() {
   // X : menu radial de toutes les actions humaines.
   ouvrirMenuRadial();
+}
+// v15 : LB/RB changent d'onglet dans le menu du parc.
+const ONGLETS_MENU = ['actions', 'creer', 'joueurs', 'vie', 'parametres', 'aide'];
+function ongletActuelMenu() {
+  const b = document.querySelector('#ongletsMenu button.actif');
+  return b ? b.dataset.onglet : 'actions';
+}
+function changerOngletMenu(sens) {
+  const i = ONGLETS_MENU.indexOf(ongletActuelMenu());
+  ouvrirMenuPrincipal(ONGLETS_MENU[(i + sens + ONGLETS_MENU.length) % ONGLETS_MENU.length]);
+}
+// v15 : navigation au focus dans le menu, croix ou stick, A valide.
+let menuDernierMouvement = 0;
+function elementsMenuManette() {
+  const section = document.querySelector('.ongletMenu.actif');
+  const els = [...document.querySelectorAll('#ongletsMenu button')];
+  if (section) els.push(...section.querySelectorAll('button, input'));
+  return els.filter(el => !el.disabled && el.offsetParent !== null);
+}
+function deplacerFocusMenu(sens) {
+  const els = elementsMenuManette();
+  if (!els.length) return;
+  const i = els.indexOf(document.activeElement);
+  const suivant = els[(i + sens + els.length) % els.length] || els[0];
+  suivant.focus();
+  if (suivant.scrollIntoView) suivant.scrollIntoView({ block: 'nearest' });
+}
+function validerElementMenu() {
+  const el = document.activeElement;
+  if (!el || el === document.body) { deplacerFocusMenu(1); return; }
+  if (el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'range') {
+    ouvrirClavierManette(el.id || 'chatTexte');
+    return;
+  }
+  el.click();
 }
 
 // Lit la manette à chaque image ; les boutons agissent sur le front montant.
@@ -3722,62 +3794,135 @@ function lireManette(dt) {
     return;
   }
   if (menuRadialOuvert) {
-    // Roue d'interactions : stick pour désigner, A valide, B ferme.
+    // Roue d'interactions : stick pour désigner, croix ou LB/RB pour
+    // changer d'action, A valide, B ou X ferme, Start ouvre le menu.
     const ax = zoneMorte(gp.axes[0] || 0), ay = zoneMorte(gp.axes[1] || 0);
     if (Math.hypot(ax, ay) > .45) choisirSegmentRadial(Math.atan2(ay, ax));
-    if (appuye(14) || appuye(12)) { selectionRadiale = (selectionRadiale + interactionsRadiales.length - 1) % interactionsRadiales.length; majSelectionRadiale(); }
-    if (appuye(15) || appuye(13)) { selectionRadiale = (selectionRadiale + 1) % interactionsRadiales.length; majSelectionRadiale(); }
+    const n = interactionsRadiales.length || 1;
+    if (appuye(14) || appuye(12) || appuye(4)) { selectionRadiale = (selectionRadiale + n - 1) % n; majSelectionRadiale(); }
+    if (appuye(15) || appuye(13) || appuye(5)) { selectionRadiale = (selectionRadiale + 1) % n; majSelectionRadiale(); }
     if (appuye(0)) validerMenuRadial();
     if (appuye(1) || appuye(2)) fermerMenuRadial();
+    if (appuye(9)) { fermerMenuRadial(); ouvrirMenuPrincipal('actions'); }
+    manettePrecedente = boutons;
+    return;
+  }
+  if ($('menuPrincipal').style.display === 'block') {
+    // Menu du parc à la manette : LB/RB onglets, croix/stick focus,
+    // A valide (lettres si c'est un champ), B/Start retour, Y écrire,
+    // X actions radiales, Select vie du parc.
+    if (appuye(4)) changerOngletMenu(-1);
+    if (appuye(5)) changerOngletMenu(1);
+    if (appuye(1) || appuye(9)) { fermerMenuPrincipal(); manettePrecedente = boutons; return; }
+    if (appuye(8)) ouvrirMenuPrincipal('vie');
+    if (appuye(2)) { fermerMenuPrincipal(); ouvrirMenuRadial(); manettePrecedente = boutons; return; }
+    if (appuye(3)) {
+      const el = document.activeElement;
+      ouvrirClavierManette(el && el.tagName === 'INPUT' && el.id ? el.id : 'chatTexte');
+      manettePrecedente = boutons; return;
+    }
+    const ax = zoneMorte(gp.axes[0] || 0), ay = zoneMorte(gp.axes[1] || 0);
+    let sens = 0;
+    if (appuye(13) || appuye(15)) sens = 1;
+    if (appuye(12) || appuye(14)) sens = -1;
+    if (!sens && Math.abs(ay) > .6 && Date.now() - menuDernierMouvement > 220) sens = Math.sign(ay);
+    if (!sens && Math.abs(ax) > .6 && Date.now() - menuDernierMouvement > 220) sens = Math.sign(ax);
+    if (sens) {
+      const el = document.activeElement;
+      if (el && el.type === 'range' && (appuye(14) || appuye(15))) {
+        el.value = Number(el.value) + sens * 5;
+        el.dispatchEvent(new Event('input'));
+      } else deplacerFocusMenu(sens);
+      menuDernierMouvement = Date.now();
+    }
+    if (appuye(0)) validerElementMenu();
     manettePrecedente = boutons;
     return;
   }
   if (saisie) {
-    // Pendant l'écriture au clavier physique, B referme, Y envoie.
+    // Pendant l'écriture au clavier physique, B referme, Y envoie ou
+    // ouvre les lettres, X crée si on décrit un objet.
     if (appuye(1)) document.activeElement.blur();
-    if (appuye(3) && document.activeElement === $('chatTexte')) envoyerChat();
+    if (appuye(3)) {
+      if (document.activeElement === $('chatTexte')) envoyerChat();
+      else ouvrirClavierManette(document.activeElement.id || 'chatTexte');
+    }
     if (appuye(2) && document.activeElement === $('nom')) creerObjet();
     manettePrecedente = boutons;
     return;
   }
 
-  manetteAxes.x = zoneMorte(gp.axes[0] || 0);
+  // Dans le parc, comme un vrai jeu.
+  manetteAxes.x = zoneMorte(gp.axes[0] || 0);   // stick gauche : déplacer
   manetteAxes.y = zoneMorte(gp.axes[1] || 0);
-  manetteAxes.rx = zoneMorte(gp.axes[2] || 0);
+  manetteAxes.rx = zoneMorte(gp.axes[2] || 0);  // stick droit : regarder
   manetteAxes.ry = zoneMorte(gp.axes[3] || 0);
-  if (boutons[14]) manetteAxes.x -= 1;
-  if (boutons[15]) manetteAxes.x += 1;
-  if (boutons[12]) manetteAxes.y -= 1;
-  if (boutons[13]) manetteAxes.y += 1;
-  if (appuye(6)) ouvrirMenuPrincipal('creer'); // LT : créer en décrivant
-  // Stick droit : regard, vitesse douce et régulière.
-  joueur.yaw -= manetteAxes.rx * 2.6 * dt;
-  joueur.pitch = Math.max(-1.25, Math.min(1.25, joueur.pitch - manetteAxes.ry * 1.9 * dt));
-  if (appuye(11)) joueur.pitch = 0; // clic stick droit : regard recentré
-
-  manetteSaut = !!boutons[0];                       // A maintenu = sauter
-  manetteCourir = !!(boutons[5] || boutons[10] || boutons[7]); // RB, clic stick gauche ou RT
-  if (appuye(2)) interagirManette();                // X
-  if (appuye(3)) ouvrirClavierManette();            // Y : écrire (menu de lettres)
-  if (boutons[1] && cibleActuelle) {                // B maintenu : démolir lentement
+  joueur.yaw -= manetteAxes.rx * 2.6 * dt * reglagesParc.sensibilite;
+  joueur.pitch = Math.max(-1.25, Math.min(1.25,
+    joueur.pitch - manetteAxes.ry * 1.9 * dt * reglagesParc.sensibilite *
+      (reglagesParc.inverserRegard ? -1 : 1)));
+  manetteSaut = !!boutons[0];                   // A : sauter
+  manetteCourir = !!(boutons[5] || boutons[10]); // RB ou appui stick gauche : courir
+  if (appuye(11)) basculerAccroupi();           // appui stick droit : s'accroupir
+  if (appuye(2)) interagirManette();            // X : menu radial
+  if (appuye(3)) ouvrirClavierManette();        // Y : écrire (menu de lettres)
+  // LT maintenu : viser la trajectoire ; RT : lancer, sinon poser/prendre.
+  viseeManette = !!boutons[6] && peutLancer();
+  if (appuye(6) && !peutLancer())
+    message('🎯 Tu ne portes pas le ballon. Croix ⬅ près de lui pour le prendre, puis LT pour viser.');
+  if (appuye(7)) {                              // RT
+    if (viseeActive || viseeForcee || viseeManette) lancerObjetPorte();
+    else actionBallon();
+  }
+  if (boutons[1] && cibleActuelle) {            // B maintenu : casser lentement
     if (!demolitionEnCours) commencerDemolition('manette');
   } else {
     if (demolitionEnCours && demolitionEnCours.source === 'manette') relacherDemolition('manette');
-    if (appuye(1) && !cibleActuelle) actionBallon(); // B : sinon ballon
+    if (appuye(1)) {                            // B : retour / annuler
+      if (viseeForcee || viseeActive) { viseeForcee = false; viseeActive = false; }
+      else if ($('chat').style.display === 'block') $('chat').style.display = 'none';
+      else if (joueur.accroupi) basculerAccroupi();
+      else actionBallon();
+    }
   }
-  if (appuye(4)) basculerMenuPrincipal('actions'); // LB : actions de vie
-  if (appuye(9)) basculerMenuPrincipal('actions'); // Menu : menu du parc
-  if (appuye(8)) {                                  // Affichage : aide manette
-    const el = $('aideManette');
-    if (el.style.display === 'block') el.style.display = 'none'; else afficherAideManette(0);
-  }
+  if (appuye(4)) ouvrirMenuPrincipal('actions'); // LB : actions de vie
+  if (appuye(9)) ouvrirMenuPrincipal('actions'); // Start : menu du parc (Échap)
+  if (appuye(8)) ouvrirMenuPrincipal('vie');     // Select : vie du parc
+  // Croix directionnelle : actions rapides.
+  if (appuye(12)) ouvrirClavierManette();        // ⬆ parler
+  if (appuye(13)) basculerAssis();               // ⬇ s'asseoir / se relever
+  if (appuye(14)) prendreObjetProche();          // ⬅ prendre le ballon
+  if (appuye(15)) ouvrirMenuPrincipal('creer');  // ➡ créer en décrivant
   manettePrecedente = boutons;
 }
-
 // --- Boucle ---
+// v15, garde-fou anti-gel : chaque morceau fragile est isolé, et le
+// rendu a lieu quoi qu'il arrive. Une erreur d'animation, de manette
+// ou d'affichage ne doit jamais figer le déplacement ni l'écran.
+const erreursBoucle = new Set();
+function proteger(nom, fn) {
+  try { fn(); } catch (e) {
+    if (!erreursBoucle.has(nom)) {
+      erreursBoucle.add(nom);
+      console.error('Parc, morceau contourné (' + nom + ') :', e);
+      if ($('hud').style.display === 'block')
+        message('🌿 Petit souci d’affichage contourné, tu peux continuer à te promener.', 5000);
+    }
+  }
+}
 const horloge = new THREE.Clock();
 function animer() {
   requestAnimationFrame(animer);
+  try { etapeAnimation(); }
+  catch (e) {
+    if (!erreursBoucle.has('boucle')) {
+      erreursBoucle.add('boucle');
+      console.error('Parc, erreur de boucle contournée :', e);
+    }
+  }
+  try { renderer.render(scene, camera); } catch (e) { /* image suivante */ }
+}
+function etapeAnimation() {
   const dt = Math.min(horloge.getDelta(), .05);
   const t = horloge.elapsedTime;
 
@@ -3794,7 +3939,7 @@ function animer() {
     if (touches.ArrowUp) joueur.pitch = Math.min(1.25, joueur.pitch + 1.4 * dt);
     if (touches.ArrowDown) joueur.pitch = Math.max(-1.25, joueur.pitch - 1.4 * dt);
   }
-  lireManette(dt);
+  proteger('manette', () => lireManette(dt));
   avant += -joy.y; cote += joy.x;
   avant += -manetteAxes.y; cote += manetteAxes.x;
   // Roue d'interactions ou clavier de lettres ouverts : on reste sur place.
@@ -3804,10 +3949,10 @@ function animer() {
       (Math.abs(avant) > .2 || Math.abs(cote) > .2)) relacherDemolition('radial');
   const ampleur = Math.hypot(avant, cote);
   if (ampleur > 1) { avant /= ampleur; cote /= ampleur; }
-  const court = touches.ShiftLeft || touches.ShiftRight || manetteCourir;
+  const court = !joueur.accroupi && (touches.ShiftLeft || touches.ShiftRight || manetteCourir);
   // Fatigue douce : fatigué, on avance plus lentement, sans blocage.
   const facteurFatigue = besoins.energie < 25 ? .55 : besoins.energie < 50 ? .78 : 1;
-  const vitesse = (court ? 10 : 5.2) * facteurFatigue;
+  const vitesse = (court ? 10 : 5.2) * facteurFatigue * (joueur.accroupi ? .5 : 1);
   const sin = Math.sin(joueur.yaw), cos = Math.cos(joueur.yaw);
   // Collisions : créations solides, arbres, bancs, lampadaires et
   // limites du parc. Le joueur glisse le long des murs.
@@ -3843,7 +3988,7 @@ function animer() {
       montrerAction('🧗 Tu es en haut !');
       message('🧗 Tu es en haut de ' + g.nom + '. Saute ou avance pour redescendre en douceur.');
     }
-    if ((touches.Space || manetteSaut) && joueur.grimpe) {
+    if ((touches.Space || manetteSaut || sautTactile) && joueur.grimpe) {
       descendreGrimpe();
       joueur.vy = 2.6;
     }
@@ -3858,7 +4003,7 @@ function animer() {
         const dC = Math.hypot(dxC, dzC) || 1;
         const devantX = -Math.sin(joueur.yaw), devantZ = -Math.cos(joueur.yaw);
         if ((dxC / dC) * devantX + (dzC / dC) * devantZ > .45 &&
-            (joueur.auSol || touches.Space || manetteSaut))
+            (joueur.auSol || touches.Space || manetteSaut || sautTactile))
           tenterGrimpe(cible);
       }
     }
@@ -3866,9 +4011,11 @@ function animer() {
       (-sin * avant + cos * cote) * vitesse * dt,
       (-cos * avant - sin * cote) * vitesse * dt, .38, joueur.solY, solides);
     if (!joueur.actionJusqua && joueur.posture === 'debout' && !joueur.grimpe)
-      joueur.action = !joueur.auSol ? 'saute' : bouge ? (court ? 'court' : 'marche') : 'debout';
-    if ((touches.Space || manetteSaut) && joueur.auSol && joueur.posture === 'debout') {
-      joueur.vy = 4.6; joueur.auSol = false; joueur.action = 'saute';
+      joueur.action = !joueur.auSol ? 'saute' : joueur.accroupi ? 'accroupi'
+        : bouge ? (court ? 'court' : 'marche') : 'debout';
+    if ((touches.Space || manetteSaut || sautTactile) && joueur.auSol && joueur.posture === 'debout') {
+      if (joueur.accroupi) joueur.accroupi = false; // sauter se relève d'abord
+      else { joueur.vy = 4.6; joueur.auSol = false; joueur.action = 'saute'; }
     }
     if (!joueur.auSol) {
       const solAvant = joueur.solY;
@@ -3902,7 +4049,8 @@ function animer() {
       joueur.pos.z = coin.z + dzCoin / distCoin * coin.rayon;
     }
   }
-  const hauteurYeux = { assis: .95, allonge: .45, dort: .45, agenouille: 1.05,
+  const hauteurYeux = joueur.accroupi ? 1.05 :
+    { assis: .95, allonge: .45, dort: .45, agenouille: 1.05,
     prie: 1.05, 'se-repose': .8 }[joueur.posture] || 1.7;
   const bob = bouge && joueur.auSol && !joueur.grimpe ? Math.abs(Math.sin(t * (court ? 11 : 8))) * .055 : 0;
   const geste = joueur.actionJusqua ? Math.sin(t * 7) * .035 : 0;
@@ -3994,7 +4142,7 @@ function animer() {
     g.rotation.x = a.action === 'allonge' || a.action === 'dort' ? -1.25 :
       a.action === 'assis' ? .18 : a.action === 'agenouille' || a.action === 'prie' ? .3 :
       a.action === 'creuse' ? .45 + Math.sin(t * 8) * .12 : 0;
-    g.scale.y = a.action === 'assis' || a.action === 'agenouille' ? .78 : 1;
+    g.scale.y = a.action === 'assis' || a.action === 'agenouille' || a.action === 'accroupi' ? .78 : 1;
     // v14 : geste sobre d'une action créée par un joueur.
     if (typeof a.action === 'string' && a.action.startsWith('action-creee:')) {
       const ac = (monde.actionsCreees || []).find(x => 'action-creee:' + x.id === a.action);
@@ -4059,9 +4207,13 @@ function animer() {
     pluie.position.set(joueur.pos.x, 0, joueur.pos.z);
   }
 
-  if ($('hud').style.display === 'block') { majCible(); majInteraction(); majFantome(); majInterieur(t); majTrajectoire(); }
-  majEtiquettesDiscretes(dt);
-  renderer.render(scene, camera);
+  if ($('hud').style.display === 'block') {
+    proteger('cible', majCible);
+    proteger('interaction', majInteraction);
+    proteger('intérieur', () => majInterieur(t));
+    proteger('trajectoire', majTrajectoire);
+  }
+  proteger('étiquettes', () => majEtiquettesDiscretes(dt));
 }
 animer();
 

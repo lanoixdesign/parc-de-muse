@@ -1,6 +1,6 @@
-# Le parc de Muse — expérience sociale 3D v14 (16 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v15 (16 décembre 2026)
 
-> **État : v14 préparée en local, NON poussée sur GitHub, NON déployée.**
+> **État : v15 préparée en local, NON poussée sur GitHub, NON déployée.**
 > Grande refonte demandée par Micaël le 16 décembre 2026 au soir, avec
 > carte blanche : ce n'est pas un jeu, c'est une expérience sociale,
 > une simulation de vie simple mais complète. Le push GitHub sera fait
@@ -19,7 +19,7 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v14 est rétrocompatible : même journal
+journal à chaque démarrage. La v15 est rétrocompatible : même journal
 (les attributs, la justice douce et les reconstructions s'y ajoutent
 sans changer les anciens événements ; une ancienne destruction se
 reconstruit depuis sa création d'origine), mêmes routes d'origine,
@@ -29,7 +29,7 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v14.
+1. `app.js` — le serveur du monde v15.
 2. `parc.html` — le parc 3D première personne, expérience sociale épurée, vote des objets et des actions créées.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -38,7 +38,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v14 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v15 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -48,7 +48,7 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":14}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":15}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
@@ -56,7 +56,50 @@ apparaître chez l'autre presque aussitôt, et le chat doit passer.
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
-## Ce qui change en v14 : actions créées par les joueurs, physique humaine
+## Ce qui change en v15 : correctif du gel à l'entrée, manette Xbox complète, tactile
+
+Signalé par Micaël le 16 décembre 2026 au soir : en entrant dans le
+parc, tout s'arrêtait, impossible de bouger, seuls les menus
+s'ouvraient. **Cause trouvée** : la boucle d'animation appelait
+encore `majFantome()`, l'aperçu fantôme de la construction bloc par
+bloc, retirée en v12 mais dont l'appel était resté. Dès l'entrée,
+chaque image plantait avant le rendu : écran figé, menus DOM encore
+vivants. **Correctif** : appel retiré, et **garde-fou anti-gel** —
+chaque morceau fragile de la boucle (manette, cible, interaction,
+intérieur, trajectoire, étiquettes) est isolé, le rendu a lieu quoi
+qu'il arrive : une erreur d'animation ou d'affichage ne fige plus
+jamais le déplacement ni l'écran, elle est contournée avec un message
+doux, une seule fois.
+
+- **Manette Xbox exploitée entièrement, comme un vrai jeu** :
+  stick gauche se déplacer, stick droit regarder (sensibilité et
+  inversion des paramètres respectées), **A** sauter / valider,
+  **B** retour / annuler (maintenu : casser l'objet visé lentement),
+  **X** menu radial des actions, **Y** écrire avec le menu de
+  lettres, **LT maintenu** viser la trajectoire du ballon, **RT**
+  lancer (sinon poser/prendre), **LB/RB** onglet ou action
+  précédente/suivante dans les menus et le radial (RB maintenu dans
+  le parc : courir), **appui stick gauche** courir, **appui stick
+  droit** s'accroupir / se relever (aussi touche **V** au clavier,
+  visible par les autres, regard plus bas, pas plus lent),
+  **croix directionnelle** actions rapides (⬆ parler, ⬇ s'asseoir,
+  ⬅ prendre le ballon, ➡ créer), **Start** menu du parc (Échap),
+  **Select/Affichage** vie du parc. Dans le menu du parc, la manette
+  navigue au focus (croix/stick), A valide, et A ou Y sur un champ
+  ouvre le menu de lettres pour ce champ (chat, créer, action…).
+- **Menu tactile bien exploité** : joystick virtuel à gauche,
+  regarder au doigt à droite, ◎ actions, ⚙️ menu, et boutons
+  tactiles clairs **⬆️ sauter, 💬 parler, ✨ créer, ⚽ prendre**,
+  sans clavier.
+- Santé : `version: 15`. Tout le reste est conservé : journal
+  rétrocompatible, fontaine et maison hors vote, temps réel,
+  présence, chat, ballon, vue souris, météo réelle sans nom de
+  ville, interface épurée, radial complet, créer par invite, vote
+  communautaire des objets et des actions, destruction lente,
+  fatigue, étiquettes discrètes 1 m, clôtures, protections, Muse
+  vivante, attributs, justice douce.
+
+## Ce qui changeait en v14 : actions créées par les joueurs, physique humaine
 
 Décision de Micaël, 16 décembre 2026 au soir : il y a peut-être des
 **actions humaines auxquelles on n'a pas pensé**. Les joueurs peuvent

@@ -1698,7 +1698,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 14 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 15 });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -2104,7 +2104,7 @@ const server = http.createServer((req, res) => {
       const avant = presence.has(pseudo);
       const ACTIONS = ['debout','marche','court','assis','allonge','agenouille','saute','grimpe',
         'mange','boit','se-lave','se-coiffe','change-tenue','prie','caresse','embrasse','calin',
-        'dort','se-repose','creuse','porte','pousse','tape','parle','joue','casse','cree'];
+        'dort','se-repose','creuse','porte','pousse','tape','parle','joue','casse','cree','accroupi'];
       // v14 : une action créée par un joueur, si elle existe encore.
       const actionCreeeDemandee = typeof body.action === 'string' &&
         body.action.startsWith('action-creee:')
