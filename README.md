@@ -1,8 +1,20 @@
-# Le parc de Muse — expérience sociale 3D v22 (16 décembre 2026)
+# Le parc de Muse — expérience sociale 3D v24 (16 décembre 2026)
 
-> **État : v22 préparée en local, NON poussée sur GitHub, NON déployée.**
-> v22 : écran d'entrée court, explications en accordéon simple par
-> catégorie, jamais de texte coupé (voir ci-dessous).
+> **État : v24 préparée en local, NON poussée sur GitHub, NON déployée.**
+> v24 : proportions cohérentes à échelle humaine (joueur, Muse et
+> avatars de 1,75 m, yeux à 1,62 m ; porte 0,95 × 2,05 m, maison
+> 4,4 × 3,8 m, murs 2,6 m ; arbres plus grands que le joueur,
+> plantes à hauteur de cheville/genou, banc assise 0,45 m, ballon,
+> chat et oiseaux à leur taille ; marche 3,4 m/s, course 6,2 m/s,
+> interactions de près) et grimpe choisie, jamais automatique :
+> action « Grimper » du menu radial près d'un arbre, d'un rocher ou
+> d'un mur bas, ou saut maintenu contre la surface ; jamais devant
+> une porte, entrer chez soi passe toujours en premier.
+> Base v23 : interface élargie selon la plateforme (ordinateur,
+> téléphone, manette), barre de défilement design aux couleurs du
+> parc, menu radial avec souris visible pour choisir.
+> Base v22 : écran d'entrée court, explications en accordéon simple
+> par catégorie, jamais de texte coupé.
 > Base v21 : attributs du joueur en haut à droite de l'écran, icônes
 > et barres seulement, aucun texte visible.
 > Base v20 : on peut tout faire — livres écrits page par page, lus et
@@ -42,7 +54,7 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v22.
+1. `app.js` — le serveur du monde v24.
 2. `parc.html` — le parc 3D première personne, expérience sociale épurée, monde étendu (mer, sous-sol, ciel), vote des objets, actions, fonctionnalités et changements du paysage, livres et pêche.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -51,7 +63,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v22 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v23 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -61,13 +73,108 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":22}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":23}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
 
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
+
+## Ce qui change en v24 : proportions cohérentes, grimpe choisie
+
+Demande de Micaël, 16 décembre 2026 au soir : gérer la proportion
+du joueur par rapport au monde, avec cohérence entre objets, arbres,
+plantes et maisons ; et la grimpe automatique empêchait d'entrer
+dans sa maison, donc grimper ne doit plus être automatique.
+
+- **Échelle humaine de référence** (`ECHELLE_HUMAINE`, 1 unité =
+  1 mètre) : joueur, Muse et avatars mesurent **1,75 m**, yeux à
+  **1,62 m**, rayon de collision 0,32 m. Avant, les avatars
+  culminaient vers 2,8 m devant des portes de 1,15 m.
+- **Maison à échelle humaine** : 4,4 × 3,8 m au sol, murs de 2,6 m,
+  **porte de 0,95 × 2,05 m** avec poignée à hauteur de main, fenêtres
+  à hauteur de regard, toit vers 3,9 m. On entre debout, l'intérieur
+  est habitable. Collision et détection d'intérieur assorties.
+- **Nature recalée** : arbres du décor et créés culminant vers
+  5,5-6,5 m, tronc ~2,9 m ; plantes et fleurs à hauteur de cheville
+  ou de genou (0,3-0,6 m), herbe basse. Bancs : assise à 0,45 m,
+  dossier vers 0,88 m. Fontaine, lampadaires, clôture (1,12 m),
+  véhicules, ballon (Ø ~0,5 m), chat (~0,5 m) et oiseaux à leur
+  taille. Le sous-sol, la mer et la plateforme des nuages gardent
+  leurs dimensions, déjà cohérentes avec un humain.
+- **Vitesses humaines** : marche 3,4 m/s, course 6,2 m/s (avant
+  5,2 / 10), nage et fatigue inchangées en proportion. Interactions
+  de près (porte, banc, lit, portail, câlin : ~2,2-2,6 m) au lieu
+  de 3-4 m.
+- **Grimper se choisit, jamais tout seul** : avancer contre un mur
+  ou une porte fait simplement glisser le long, on entre chez soi
+  normalement. Deux façons de grimper, toutes deux volontaires :
+  l'action **« 🧗 Grimper sur … » du menu radial (E)** près d'un
+  arbre, d'un rocher, d'un mur bas, d'une clôture (loin du portail)
+  ou d'un bloc ; ou **saut maintenu en avançant** contre la surface
+  (~0,35 s). Jamais une maison, jamais une porte, jamais un banc
+  (on s'y assied) : près d'une porte ou d'un portail, la grimpe est
+  refusée, entrer passe toujours en premier. Le saut qui a servi à
+  s'accrocher doit être relâché avant de pouvoir lâcher prise.
+  Vitesse de grimpe humaine (~1 m/s).
+- Au passage, les interactions d'activités (livre, pêche, peindre,
+  musique, étoiles, jardiner, cuisiner), égarées dans le calcul de
+  support au sol, sont remises dans la détection d'interactions du
+  menu radial, à distance de près.
+- Santé du serveur : `version: 24`. Aucun changement de journal ni
+  de règles serveur : les créations existantes restent à leur place,
+  seule leur taille affichée devient cohérente.
+
+## Ce qui change en v23 : interface selon la plateforme, défilement design, radial à la souris
+
+Demandé par Micaël le 16 décembre 2026 au soir, carte blanche :
+« Élargi en fonction de la plateforme qu'on utilise. La scroll bar
+en la plus design avec le contexte. Menu radial montre la souris
+pour choisir. »
+
+- **Interface élargie selon la plateforme** : la plateforme
+  effective est posée sur la page (`data-plateforme`) et pilote
+  les tailles. **Ordinateur** : carte d'entrée jusqu'à 680 px
+  (760 px sur très grand écran), menu principal 640 px (720 px),
+  chat, livre et clavier de lettres élargis, grille d'actions en
+  trois colonnes, roue radiale 620 px. **Téléphone** : carte
+  d'entrée en pleine largeur et pleine hauteur, menu d'un bord à
+  l'autre, onglets et boutons d'au moins 48 px au doigt, champs en
+  16 px (pas de zoom forcé), chat et livre en pleine largeur,
+  roue bornée par la hauteur de l'écran. **Manette** : menus
+  720–760 px, textes et boutons plus grands, focus orange épais
+  très visible, roue radiale 680 px avec segments élargis, clavier
+  de lettres plus grand — lisible de loin. **Détection
+  automatique** selon l'écran et le dernier geste (souris/clavier,
+  tactile, manette Xbox branchée ou débranchée, redimensionnement),
+  et **réglage manuel** dans ⚙️ Paramètres (« Interface selon la
+  plateforme » : automatique, ordinateur, téléphone, manette),
+  gardé dans le navigateur ; à la manette, A fait défiler ce choix
+  comme les autres listes du menu.
+- **Barre de défilement design, dans le contexte du parc** : fine
+  et discrète au repos, piste crème/vert pâle comme les allées,
+  pouce feuillage arrondi qui vire à l'orange du parc au survol,
+  au focus ou au toucher. Elle s'applique à la carte d'entrée (et
+  donc à l'accordéon d'explications), au menu principal et à son
+  accordéon d'aide, aux messages du chat, au panneau livre et à
+  son champ d'écriture. Plus fine sur téléphone (6 px), plus
+  visible à la manette (14 px) ; Firefox (`scrollbar-color`) et
+  navigateurs WebKit/Blink (`::-webkit-scrollbar`) couverts.
+- **Menu radial : la souris se montre pour choisir** : ouvert à la
+  souris ou au clavier (E, ◎), le radial libère la souris capturée
+  pour montrer le curseur ; le **survol désigne** l'action (selon
+  la direction depuis le centre de la roue, même entre deux
+  segments, et au survol direct d'un segment), le **clic valide**.
+  Ensuite la **vue souris naturelle reprend** : nouvelle capture
+  automatique si aucun menu, chat ou livre ne prend la main, en
+  respectant le délai imposé par le navigateur après une
+  libération ; sinon un clic dans le parc recapture, comme avant.
+  Ouvert à la manette (X), le radial reste au stick et A valide,
+  sans toucher à la souris. Flèches, chiffres, Échap inchangés.
+- Santé du serveur : `version: 23`. Aucun changement de journal,
+  de règles ni de routes : affichage et contrôles seulement,
+  rétrocompatible.
 
 ## Ce qui change en v22 : écran d'entrée et explications en accordéon
 

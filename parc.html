@@ -180,6 +180,117 @@
   #livreTitre{width:100%;border:2px solid #9fc7a8;border-radius:12px;padding:10px 12px;font:inherit;margin-bottom:8px;display:none}
   @media (pointer:coarse){#joystick{display:block}#aideManette{bottom:150px}#boutonsTactiles{display:flex}}
   @media (max-width:560px){button{padding:10px 13px}.segmentRadial{width:88px;font-size:.68rem}}
+
+  /* v23 : interface élargie selon la plateforme utilisée.
+     La plateforme effective est posée sur <html data-plateforme> :
+     ordinateur (grand écran, carte et menus larges et aérés),
+     telephone (pleine largeur, zones tactiles au doigt), manette
+     (focus et textes plus grands, lisibles de loin). Détection
+     automatique, réglage manuel dans ⚙️ Paramètres. */
+  select{font:inherit}
+  .reglage select{flex:1;min-width:0;border:2px solid #9fc7a8;border-radius:12px;padding:10px 12px;background:#fff;color:#17301f}
+  html[data-plateforme="ordinateur"] #entree{padding:24px}
+  html[data-plateforme="ordinateur"] #entree .carte{max-width:min(680px,calc(100vw - 48px));padding:30px 38px}
+  html[data-plateforme="ordinateur"] #menuPrincipal{left:18px;top:76px;width:min(640px,calc(100vw - 36px));max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);padding:20px 22px}
+  html[data-plateforme="ordinateur"] #chat{width:min(420px,calc(100vw - 24px))}
+  html[data-plateforme="ordinateur"] #livrePanel{width:min(680px,calc(100vw - 48px));padding:24px 28px}
+  html[data-plateforme="ordinateur"] #clavierManette{width:min(680px,96vw)}
+  html[data-plateforme="ordinateur"] #grilleActions{grid-template-columns:repeat(3,1fr)}
+  html[data-plateforme="ordinateur"] #menuRadial{width:min(620px,96vw,92dvh);height:min(620px,96vw,92dvh)}
+  @media (min-width:1500px){
+    html[data-plateforme="ordinateur"] #entree .carte{max-width:min(760px,calc(100vw - 64px));padding:36px 46px}
+    html[data-plateforme="ordinateur"] #menuPrincipal{width:min(720px,calc(100vw - 36px));padding:24px 28px}
+    html[data-plateforme="ordinateur"] body{font-size:1.04rem}
+  }
+  html[data-plateforme="telephone"] #entree{padding:0}
+  html[data-plateforme="telephone"] #entree .carte{max-width:none;width:100%;max-height:100vh;max-height:100dvh;border-radius:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+  html[data-plateforme="telephone"] #menuPrincipal{left:8px;right:8px;top:66px;width:auto;max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px);padding:15px}
+  html[data-plateforme="telephone"] #ongletsMenu button{flex:1 1 30%;min-height:48px}
+  html[data-plateforme="telephone"] button{min-height:48px}
+  html[data-plateforme="telephone"] button.accordeonTitre{min-height:52px;padding:13px}
+  html[data-plateforme="telephone"] input,html[data-plateforme="telephone"] select,html[data-plateforme="telephone"] textarea{font-size:16px;min-height:48px}
+  html[data-plateforme="telephone"] #chat{left:8px;right:8px;width:auto;bottom:calc(150px + env(safe-area-inset-bottom))}
+  html[data-plateforme="telephone"] #livrePanel{width:calc(100vw - 16px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:16px}
+  html[data-plateforme="telephone"] #menuRadial{width:min(97vw,92dvh);height:min(97vw,92dvh)}
+  html[data-plateforme="telephone"] .segmentRadial{width:98px;min-height:52px;font-size:.72rem}
+  html[data-plateforme="telephone"] #menuBtn{width:52px;height:52px}
+  html[data-plateforme="telephone"] #interactionBtn{width:60px;height:60px}
+  html[data-plateforme="manette"]{font-size:17px}
+  html[data-plateforme="manette"] #entree{padding:24px}
+  html[data-plateforme="manette"] #entree .carte{max-width:min(720px,calc(100vw - 48px));padding:30px 38px;font-size:1.05rem}
+  html[data-plateforme="manette"] #menuPrincipal{left:18px;top:76px;width:min(760px,calc(100vw - 36px));max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);padding:22px 26px;font-size:1.05rem}
+  html[data-plateforme="manette"] #ongletsMenu button{min-height:54px;padding:12px 16px;font-size:1rem}
+  html[data-plateforme="manette"] button{min-height:52px}
+  html[data-plateforme="manette"] button.accordeonTitre{min-height:58px;padding:15px 18px;font-size:1.05rem}
+  html[data-plateforme="manette"] .accordeonContenu{font-size:1rem;line-height:1.6}
+  html[data-plateforme="manette"] input,html[data-plateforme="manette"] select,html[data-plateforme="manette"] textarea{min-height:52px;font-size:1.05rem}
+  html[data-plateforme="manette"] button:focus-visible,html[data-plateforme="manette"] input:focus-visible,html[data-plateforme="manette"] select:focus-visible,html[data-plateforme="manette"] textarea:focus-visible{outline:5px solid #f27d26;outline-offset:3px;box-shadow:0 0 0 8px rgba(242,125,38,.28)}
+  html[data-plateforme="manette"] #grilleActions{grid-template-columns:repeat(3,1fr)}
+  html[data-plateforme="manette"] #menuRadial{width:min(680px,96vw,92dvh);height:min(680px,96vw,92dvh)}
+  html[data-plateforme="manette"] #menuRadialCentre{width:112px;height:112px}
+  html[data-plateforme="manette"] .segmentRadial{width:128px;min-height:56px;font-size:.86rem}
+  html[data-plateforme="manette"] #clavierManette{width:min(760px,96vw);padding:16px}
+  html[data-plateforme="manette"] #grilleLettres button{min-height:54px;font-size:1.1rem}
+  html[data-plateforme="manette"] #aideManette{max-width:min(420px,calc(100vw - 24px));font-size:.95rem}
+  html[data-plateforme="manette"] #chat{width:min(460px,calc(100vw - 24px))}
+  html[data-plateforme="manette"] #livrePanel{width:min(720px,calc(100vw - 48px));padding:24px 28px;font-size:1.04rem}
+
+  /* v23 : barre de défilement design, dans le contexte du parc.
+     Fine et discrète au repos, piste crème/vert pâle comme les
+     allées, pouce feuillage qui vire à l'orange du parc au survol
+     ou au toucher. Carte d'entrée, accordéon (via la carte),
+     menus, chat, livre et champs longs. */
+  #entree .carte,#menuPrincipal,#chatMessages,#livrePanel,#livreTexte{
+    scrollbar-width:thin;scrollbar-color:rgba(46,125,79,.38) rgba(238,247,239,.45)}
+  #entree .carte:hover,#entree .carte:focus-within,
+  #menuPrincipal:hover,#menuPrincipal:focus-within,
+  #chatMessages:hover,#livrePanel:hover,#livrePanel:focus-within,#livreTexte:focus{
+    scrollbar-color:rgba(242,125,38,.78) rgba(238,247,239,.75)}
+  #entree .carte::-webkit-scrollbar,#menuPrincipal::-webkit-scrollbar,
+  #chatMessages::-webkit-scrollbar,#livrePanel::-webkit-scrollbar,
+  #livreTexte::-webkit-scrollbar{width:10px;height:10px}
+  #entree .carte::-webkit-scrollbar-track,#menuPrincipal::-webkit-scrollbar-track,
+  #chatMessages::-webkit-scrollbar-track,#livrePanel::-webkit-scrollbar-track,
+  #livreTexte::-webkit-scrollbar-track{
+    background:linear-gradient(180deg,rgba(238,247,239,.35),rgba(253,243,227,.55));
+    border-radius:999px;margin:10px 2px}
+  #entree .carte::-webkit-scrollbar-thumb,#menuPrincipal::-webkit-scrollbar-thumb,
+  #chatMessages::-webkit-scrollbar-thumb,#livrePanel::-webkit-scrollbar-thumb,
+  #livreTexte::-webkit-scrollbar-thumb{
+    border:3px solid transparent;border-radius:999px;background-clip:padding-box;
+    background-color:rgba(46,125,79,.38);
+    background-image:linear-gradient(180deg,rgba(87,171,105,.55),rgba(46,125,79,.45))}
+  #entree .carte:hover::-webkit-scrollbar-thumb,#entree .carte:focus-within::-webkit-scrollbar-thumb,
+  #menuPrincipal:hover::-webkit-scrollbar-thumb,#menuPrincipal:focus-within::-webkit-scrollbar-thumb,
+  #chatMessages:hover::-webkit-scrollbar-thumb,#livrePanel:hover::-webkit-scrollbar-thumb,
+  #livrePanel:focus-within::-webkit-scrollbar-thumb,#livreTexte:focus::-webkit-scrollbar-thumb{
+    background-color:rgba(242,125,38,.72);
+    background-image:linear-gradient(180deg,rgba(87,171,105,.9),rgba(242,125,38,.88))}
+  #entree .carte::-webkit-scrollbar-thumb:hover,#menuPrincipal::-webkit-scrollbar-thumb:hover,
+  #chatMessages::-webkit-scrollbar-thumb:hover,#livrePanel::-webkit-scrollbar-thumb:hover,
+  #livreTexte::-webkit-scrollbar-thumb:hover{
+    background-color:rgba(242,125,38,.95);
+    background-image:linear-gradient(180deg,#57ab69,#f27d26)}
+  #entree .carte::-webkit-scrollbar-corner,#menuPrincipal::-webkit-scrollbar-corner,
+  #livrePanel::-webkit-scrollbar-corner{background:transparent}
+  html[data-plateforme="telephone"] #entree .carte::-webkit-scrollbar,
+  html[data-plateforme="telephone"] #menuPrincipal::-webkit-scrollbar,
+  html[data-plateforme="telephone"] #chatMessages::-webkit-scrollbar,
+  html[data-plateforme="telephone"] #livrePanel::-webkit-scrollbar{width:6px;height:6px}
+  html[data-plateforme="manette"] #entree .carte::-webkit-scrollbar,
+  html[data-plateforme="manette"] #menuPrincipal::-webkit-scrollbar,
+  html[data-plateforme="manette"] #chatMessages::-webkit-scrollbar,
+  html[data-plateforme="manette"] #livrePanel::-webkit-scrollbar{width:14px;height:14px}
+
+  /* v23 : menu radial, la souris se montre pour choisir.
+     Curseur visible, survol qui désigne l'action, clic pour
+     valider ; ensuite la vue souris naturelle reprend. */
+  #menuRadial{cursor:pointer}
+  .segmentRadial{cursor:pointer;transition:background .12s ease,box-shadow .12s ease}
+  .segmentRadial:hover{background:#ffe3c7}
+  .segmentRadial.selectionne:hover{background:#f27d26}
+  body.radialSourisVisible #hud,body.radialSourisVisible #scene{cursor:auto}
+  @media (prefers-reduced-motion:reduce){.segmentRadial{transition:none}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -209,7 +320,7 @@
         <h3><button type="button" class="accordeonTitre" id="explications-titre-ordinateur" aria-expanded="false" aria-controls="explications-ordinateur"><span>🖥️ Ordinateur</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
         <div class="accordeonContenu" id="explications-ordinateur" role="region" aria-labelledby="explications-titre-ordinateur" hidden>
           <p>ZQSD pour marcher, clique dans le parc puis bouge la souris pour regarder, flèches pour tourner la vue.</p>
-          <p><strong>E</strong> : menu radial de toutes les actions humaines · <strong>A</strong> : prendre · clic droit : viser, clic gauche : lancer.</p>
+          <p><strong>E</strong> : menu radial de toutes les actions humaines, la souris se montre pour choisir (survol puis clic), puis la vue souris naturelle reprend · <strong>A</strong> : prendre · clic droit : viser, clic gauche : lancer.</p>
         </div>
       </div>
       <div class="accordeonItem">
@@ -294,7 +405,7 @@
   <div id="viseeInfo">🎯 Clic gauche : lancer · relâcher le clic droit : annuler</div>
   <div id="menuRadial"><div id="menuRadialCentre">◎<span>Actions humaines</span></div>
     <div id="menuRadialSegments"></div>
-    <div id="menuRadialAide">Souris, flèches ou stick pour choisir · clic / Entrée / A pour valider · Échap ferme</div></div>
+    <div id="menuRadialAide">🖱️ Souris visible : survole pour désigner, clique pour valider · flèches ou stick aussi · Échap ferme</div></div>
   <div id="chat" class="panel">
     <div id="chatMessages"><p class="petit">Discussion du parc — soyez gentils 🌳</p></div>
     <div id="chatLigne">
@@ -336,7 +447,7 @@
   Appui stick gauche : courir · appui stick droit : s’accroupir / se relever<br>
   Croix : ⬆ parler · ⬇ s’asseoir · ⬅ prendre le ballon · ➡ créer<br>
   <strong>Start (Menu)</strong> : menu du parc · <strong>Select (Affichage)</strong> : vie du parc<br>
-  Avance contre un arbre ou un mur : tu grimpes tout seul.</div>
+  Grimper se choisit : E près d’un arbre ou d’un rocher, ou saut maintenu contre la surface. Devant une porte, on entre d’abord.</div>
   <div id="menuPrincipal" class="panel">
     <h2>🌳 Le parc de Muse</h2>
     <div id="ongletsMenu">
@@ -426,6 +537,14 @@
     <section class="ongletMenu" data-onglet="parametres">
       <h3>⚙️ Paramètres</h3>
       <p class="petit" id="plateformeTexte">Menu adapté à ta plateforme.</p>
+      <label class="reglage">Interface selon la plateforme
+        <select id="interfacePlateforme">
+          <option value="auto">Automatique (détection)</option>
+          <option value="ordinateur">Ordinateur (grand écran, menus larges)</option>
+          <option value="telephone">Téléphone (pleine largeur, au doigt)</option>
+          <option value="manette">Manette (grand focus, lisible de loin)</option>
+        </select></label>
+      <p class="petit">En automatique, le parc suit ton écran et ton dernier geste : souris/clavier, tactile ou manette Xbox. Tu peux aussi forcer une plateforme ici ; le choix est gardé dans ce navigateur.</p>
       <label class="reglage">Sensibilité du regard <input id="sensibiliteRegard" type="range" min="40" max="180" value="100"></label>
       <label class="reglage"><input id="inverserRegard" type="checkbox"> Inverser le regard vertical</label>
       <label class="reglage"><input id="etiquettesActives" type="checkbox" checked> Noms discrets à 1 m, dans le regard, 10 maximum</label>
@@ -447,8 +566,8 @@
         <h3><button type="button" class="accordeonTitre" id="aide-titre-ordinateur" aria-expanded="false" aria-controls="aide-ordinateur"><span>🖥️ Ordinateur et déplacements</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
         <div class="accordeonContenu" id="aide-ordinateur" role="region" aria-labelledby="aide-titre-ordinateur" hidden>
           <p>ZQSD : marcher · clique dans le parc, puis la souris regarde toute seule · flèches : tourner la vue.</p>
-          <p>Maj : courir · Espace : sauter · avance contre un arbre, un mur, un rocher : tu grimpes tout seul.</p>
-          <p><strong>E ou ◎</strong> : menu radial de toutes les actions humaines · <strong>A</strong> : prendre le ballon · clic droit maintenu : courbe de visée · clic gauche : lancer.</p>
+          <p>Maj : courir · Espace : sauter · grimper se choisit (E près d’un arbre/rocher, ou saut maintenu contre la surface), jamais tout seul devant une porte.</p>
+          <p><strong>E ou ◎</strong> : menu radial de toutes les actions humaines, souris visible pour choisir au survol puis clic, ensuite la vue souris naturelle reprend · <strong>A</strong> : prendre le ballon · clic droit maintenu : courbe de visée · clic gauche : lancer.</p>
           <p><strong>Échap ou ⚙️</strong> : ce menu · <strong>Entrée</strong> : parler dans le chat.</p>
         </div>
       </div>
@@ -506,9 +625,52 @@ import * as THREE from 'three';
 
 const $ = id => document.getElementById(id);
 // v12 : paramètres du menu, adaptés à la plateforme utilisée.
+// v23 : l'interface s'élargit selon la plateforme — ordinateur
+// (grand écran, carte et menus larges et aérés), téléphone (pleine
+// largeur, zones au doigt), manette (focus et textes plus grands,
+// lisibles de loin). Détection automatique selon l'écran et le
+// dernier geste (souris/clavier, tactile, manette Xbox), réglage
+// manuel possible dans ⚙️ Paramètres, gardé dans ce navigateur.
 const reglagesParc = { sensibilite: 1, inverserRegard: false, etiquettes: true };
-const plateformeParc = matchMedia('(pointer:coarse)').matches ? 'tactile'
-  : 'clavier-souris';
+let interfaceChoisie = localStorage.getItem('parc-interface') || 'auto';
+if (!['auto', 'ordinateur', 'telephone', 'manette'].includes(interfaceChoisie))
+  interfaceChoisie = 'auto';
+function detecterPlateformeEcran() {
+  return (matchMedia('(pointer:coarse)').matches || innerWidth < 700)
+    ? 'telephone' : 'ordinateur';
+}
+let plateformeDetectee = detecterPlateformeEcran();
+let plateformeParc = interfaceChoisie === 'auto' ? plateformeDetectee : interfaceChoisie;
+const LIBELLES_PLATEFORME = {
+  ordinateur: '🖥️ Ordinateur : carte d’entrée et menus élargis et aérés, souris visible dans le menu radial.',
+  telephone: '📱 Téléphone : interface en pleine largeur, grandes zones tactiles au doigt.',
+  manette: '🎮 Manette : menus élargis, focus et textes plus grands, lisibles de loin.' };
+function appliquerPlateformeInterface(nouvelleDetectee) {
+  if (nouvelleDetectee) plateformeDetectee = nouvelleDetectee;
+  plateformeParc = interfaceChoisie === 'auto' ? plateformeDetectee : interfaceChoisie;
+  document.documentElement.dataset.plateforme = plateformeParc;
+  if (document.body) document.body.dataset.plateforme = plateformeParc;
+  const select = $('interfacePlateforme');
+  if (select) select.value = interfaceChoisie;
+  const texte = $('plateformeTexte');
+  if (texte) texte.textContent = LIBELLES_PLATEFORME[plateformeParc] +
+    (interfaceChoisie === 'auto' ? ' (détection automatique)' : ' (choix manuel dans les paramètres)');
+}
+appliquerPlateformeInterface();
+addEventListener('resize', () => {
+  if (plateformeDetectee !== 'manette') appliquerPlateformeInterface(detecterPlateformeEcran());
+});
+addEventListener('pointerdown', e => {
+  if (typeof menuRadialOuvert !== 'undefined' && menuRadialOuvert) return;
+  if (e.pointerType === 'touch' || e.pointerType === 'pen')
+    appliquerPlateformeInterface(detecterPlateformeEcran());
+  else if (e.pointerType === 'mouse' && plateformeDetectee === 'manette')
+    appliquerPlateformeInterface(detecterPlateformeEcran());
+}, { passive: true });
+addEventListener('keydown', () => {
+  if (plateformeDetectee === 'manette' && innerWidth >= 700)
+    appliquerPlateformeInterface('ordinateur');
+});
 let pseudo = localStorage.getItem('parc-pseudo') || '';
 $('pseudo').value = pseudo;
 
@@ -571,6 +733,12 @@ function qualiteEffective() {
     (navigator.hardwareConcurrency || 8) <= 4) ? 'equilibree' : 'elevee';
 }
 let qualite = QUALITES[qualiteEffective()];
+// v24 : échelle humaine de référence. 1 unité = 1 mètre, le joueur
+// mesure environ 1,75 m (yeux à 1,62 m) ; portes, maisons, arbres,
+// plantes, bancs, véhicules et vitesses sont recalés sur cette taille.
+const ECHELLE_HUMAINE = { tailleJoueur: 1.75, hauteurYeux: 1.62,
+  rayonJoueur: .32, porteLargeur: .95, porteHauteur: 2.05,
+  marche: 3.4, course: 6.2, interaction: 2.4 };
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fd3f4);
 scene.fog = new THREE.Fog(0x8fd3f4, 70, 190);
@@ -1388,20 +1556,20 @@ function formeCollision(nom, objet) {
     return { type: 'boite', hx: .55, hz: .4, hauteur: 1.25 };
   if (/chevalet|toile|telescope|guitare|piano|instrument|arrosoir|four|velo|echiquier|appareil photo|machine a coudre|theiere|panier de basket/.test(n))
     return { type: 'boite', hx: .6, hz: .45, hauteur: 1.4 };
-  if (/bateau|barque|voilier|navire|radeau/.test(n)) return { type: 'boite', hx: 1.8, hz: .8, hauteur: 1.15 };
-  if (/avion|helicoptere|montgolfiere/.test(n)) return { type: 'boite', hx: 2.2, hz: 1.1, hauteur: 1.7 };
+  if (/bateau|barque|voilier|navire|radeau/.test(n)) return { type: 'boite', hx: 2.1, hz: .85, hauteur: 1.05 };
+  if (/avion|helicoptere|montgolfiere/.test(n)) return { type: 'boite', hx: 2.6, hz: 1.15, hauteur: 1.9 };
   if (/grotte|caverne|tunnel|galerie|metro|voie ferree/.test(n)) return null;
   if (/montagne|colline|canyon|falaise/.test(n)) return { type: 'cercle', r: 4.2, hauteur: 5.5 };
   if (/maison|cabane|chalet|hutte/.test(n))
-    return { type: 'maison', hx: 1.3, hz: 1.15, hauteur: 2.6, porteLargeur: 1.15 };
+    return { type: 'maison', hx: 2.2, hz: 1.9, hauteur: 2.6, porteLargeur: ECHELLE_HUMAINE.porteLargeur };
   if (/glace|marchand|glacier/.test(n)) return { type: 'boite', hx: 1.15, hz: .65, hauteur: 1.4 };
-  if (/fontaine|eau|jet/.test(n)) return { type: 'cercle', r: 1.8, hauteur: .6 };
-  if (/arbre|chene|pommier|cerisier/.test(n)) return { type: 'cercle', r: .42, hauteur: 2.4 };
-  if (/banc/.test(n)) return { type: 'boite', hx: 1.15, hz: .38, hauteur: 1.1 };
-  if (/fleur|jardin|rose|tulipe/.test(n)) return { type: 'cercle', r: 1.3, hauteur: .4 };
+  if (/fontaine|eau|jet/.test(n)) return { type: 'cercle', r: 1.7, hauteur: .62 };
+  if (/arbre|chene|pommier|cerisier/.test(n)) return { type: 'cercle', r: .34, hauteur: 3.1 };
+  if (/banc/.test(n)) return { type: 'boite', hx: .95, hz: .32, hauteur: .88 };
+  if (/fleur|jardin|rose|tulipe/.test(n)) return { type: 'cercle', r: 1.15, hauteur: .55 };
   if (/lampe|reverbere|lumiere/.test(n)) return { type: 'cercle', r: .22, hauteur: 3.2 };
   if (/statue|sculpture/.test(n)) return { type: 'boite', hx: .58, hz: .58, hauteur: 2.6 };
-  if (/ballon|foot|ball/.test(n)) return { type: 'cercle', r: .72, hauteur: 1.45 };
+  if (/ballon|foot|ball/.test(n)) return { type: 'cercle', r: .3, hauteur: .6 };
   if (/lac|etang|mare|piscine|pont|trou/.test(n)) return null;
   if (/rocher|pierre|caillou/.test(n)) return { type: 'cercle', r: .85, hauteur: 1.35 };
   if (/manege|carrousel/.test(n)) return { type: 'cercle', r: 2.1, hauteur: 2.6 };
@@ -1490,13 +1658,13 @@ function penetrationCollision(x, z, rayon, hauteurPieds, solides) {
     const f = formeCollision(o.nom, o);
     if (!f) continue;
     const baseObjet = Number.isFinite(o.altitude) ? o.altitude : (o.piece ? (o.y || 0) : 0);
-    if (!o.piece && (hauteurPieds > baseObjet + (f.hauteur || 2) || hauteurPieds + 1.7 < baseObjet)) continue;
+    if (!o.piece && (hauteurPieds > baseObjet + (f.hauteur || 2) || hauteurPieds + ECHELLE_HUMAINE.tailleJoueur < baseObjet)) continue;
     if (f.type === 'piece') {
       // Pièce bâtie : elle bloque entre sa base et son dessus. Pieds au
       // niveau du dessus = on se tient dessus ; tête sous la base = on
       // passe dessous (toit, linteau).
       if (hauteurPieds >= f.hauteur - .05) continue;
-      if (hauteurPieds + 1.65 <= f.baseY + .05) continue;
+      if (hauteurPieds + ECHELLE_HUMAINE.tailleJoueur <= f.baseY + .05) continue;
       boite(o.x, o.z, f.hx, f.hz, 0, Infinity);
     } else if (f.type === 'cercle') {
       if (hauteurPieds > f.hauteur) continue;
@@ -1600,59 +1768,14 @@ function hauteurSupport(x, z, solides, baseNiveau) {
     : hauteurTerrain(x, z);
   if (zoneJoueur === 'surface' || zoneJoueur === 'mer') {
   for (const b of boitesCollision)
-    if (Math.abs(x - b.x) <= b.hx + .2 && Math.abs(z - b.z) <= b.hz + .2) h = Math.max(h, hauteurTerrain(x, z) + .68);
-  // v20 : activités humaines, objet + fonctionnalité + action.
-  for (const o of monde.objets || []) {
-    const f = o.fonctionnalites || [];
-    const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
-    if (Math.abs((joueur.solY || 0) - (o.altitude || 0)) >= 4) continue;
-    if (f.includes('ecrire') && f.includes('lire')) {
-      const meta = (monde.livres || []).find(l => l.objetId === o.id);
-      ajouter(d, { type: 'livre-lire', objet: o, max: 3.6,
-        label: '📖 Lire « ' + ((meta && meta.titre) || o.nom) + ' »' +
-          (meta ? ' (' + meta.nombrePages + ' page(s))' : '') });
-      ajouter(d + .01, { type: 'livre-ecrire', objet: o, max: 3.6,
-        label: '✍️ Écrire une page dans « ' + ((meta && meta.titre) || o.nom) + ' »' });
-    }
-    if (f.includes('pecher'))
-      ajouter(d, { type: 'pecher', objet: o, max: 5,
-        label: '🎣 Pêcher avec « ' + o.nom + ' »' });
-    if (f.includes('poissons-vivants'))
-      ajouter(d, { type: 'pecher', objet: o, max: 16,
-        label: '🐟 Pêcher près du banc de poissons' });
-    if (f.includes('peindre'))
-      ajouter(d, { type: 'activite', objet: o, max: 3.4, actionJoueur: 'peint',
-        label: '🎨 Peindre devant « ' + o.nom + ' »',
-        message: '🎨 Tu peins le parc comme tu le vois. La toile garde tes couleurs.' });
-    if (f.includes('jouer-musique'))
-      ajouter(d, { type: 'activite', objet: o, max: 3.4, actionJoueur: 'joue',
-        label: '🎵 Jouer de « ' + o.nom + ' »',
-        message: '🎵 Quelques notes douces flottent sur le parc.' });
-    if (f.includes('observer-etoiles'))
-      ajouter(d, { type: 'activite', objet: o, max: 3.4, actionJoueur: 'lit',
-        label: '🔭 Observer le ciel avec « ' + o.nom + ' »',
-        message: '🔭 Le ciel est réel ici, et il ne se commande pas : on l’observe, on s’émerveille.' });
-    if (f.includes('jardiner'))
-      ajouter(d, { type: 'activite', objet: o, max: 3.6, actionJoueur: 'cree',
-        label: '🌻 Jardiner près de « ' + o.nom + ' »',
-        message: '🌻 Tu jardines doucement. Les papillons approuvent.' });
-    if (f.includes('cuisiner'))
-      ajouter(d, { type: 'activite', objet: o, max: 3.6, actionJoueur: 'mange',
-        label: '🍵 Cuisiner avec « ' + o.nom + ' »',
-        message: '🍵 Ça sent bon dans tout le parc. Partage avec les voisins !' });
-  }
-  // Pêcher depuis la plage ou un bateau, si une canne est proche.
-  if (Math.hypot(joueur.pos.x, joueur.pos.z) > 47 &&
-      (monde.objets || []).some(o => (o.fonctionnalites || []).includes('pecher') &&
-        Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z) <= 7))
-    ajouter(.3, { type: 'pecher', max: 1, label: '🎣 Pêcher dans la mer' });
+    if (Math.abs(x - b.x) <= b.hx + .2 && Math.abs(z - b.z) <= b.hz + .2) h = Math.max(h, hauteurTerrain(x, z) + .46);
   for (const c of cloturesActuelles) {
     const surLigne = (Math.abs(Math.abs(x - c.x) - c.hx) < .35 && Math.abs(z - c.z) <= c.hz + .2) ||
       (Math.abs(Math.abs(z - c.z) - c.hz) < .35 && Math.abs(x - c.x) <= c.hx + .2);
     if (surLigne) h = Math.max(h, 1.12);
   }
   for (const [ax, az, echelle] of (typeof arbres !== 'undefined' ? arbres : []))
-    if (Math.hypot(x - ax, z - az) <= 1.25 * echelle) h = Math.max(h, 2.35 * echelle);
+    if (Math.hypot(x - ax, z - az) <= 1.45 * echelle) h = Math.max(h, 2.75 * echelle);
   for (const c of cerclesCollision)
     if (Math.hypot(x - c.x, z - c.z) <= c.r + .25) h = Math.max(h, Math.min(2.8, c.hauteur));
   }
@@ -1668,28 +1791,40 @@ function hauteurSupport(x, z, solides, baseNiveau) {
     const dedans = f.type === 'cercle' || f.type === 'maison'
       ? Math.hypot(x - o.x, z - o.z) <= (f.r || Math.max(f.hx, f.hz)) + .15
       : Math.abs(x - o.x) <= f.hx + .15 && Math.abs(z - o.z) <= f.hz + .15;
-    if (dedans) h = Math.max(h, baseObjet + (f.type === 'maison' ? 2.45 : f.hauteur));
+    if (dedans) h = Math.max(h, baseObjet + (f.type === 'maison' ? 2.62 : f.hauteur));
   }
   return h;
 }
+// v24 : grimper se choisit, il ne se déclenche plus tout seul.
+// cibleGrimpe ne retient que les surfaces vraiment grimpables (arbre,
+// rocher, mur bas, clôture loin du portail, bloc) ; jamais une maison,
+// jamais une porte, jamais un banc (on s'y assied). Entrer chez soi
+// passe toujours en premier.
+function presDunePorte(pos, solides) {
+  for (const o of solides || []) {
+    const n = String(o.nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (o.piece === 'porte' && Math.hypot(pos.x - o.x, pos.z - o.z) < 1.7) return true;
+    if (!o.piece && /maison|cabane|chalet|hutte/.test(n) &&
+        Math.hypot(pos.x - o.x, pos.z - (o.z + 1.9)) < 1.9) return true;
+  }
+  for (const c of cloturesActuelles || [])
+    if (Math.hypot(pos.x - c.x, pos.z - (c.z + c.hz)) < 1.7) return true;
+  return false;
+}
 function cibleGrimpe(pos, solides, arbresDecor) {
+  if (presDunePorte(pos, solides)) return null;
   let meilleur = null;
-  const retenir = (c) => { if (c.distance <= 1.55 && (!meilleur || c.distance < meilleur.distance)) meilleur = c; };
+  const retenir = (c) => { if (c.distance <= 1.35 && (!meilleur || c.distance < meilleur.distance)) meilleur = c; };
   for (const [x, z, echelle] of arbresDecor || []) {
     const d = Math.hypot(pos.x - x, pos.z - z);
-    retenir({ type: 'arbre', nom: 'l’arbre', x, z, distance: d - .35 * echelle,
-      rayon: .38 * echelle, hauteur: 2.55 * echelle, dessus: 2.35 * echelle });
+    retenir({ type: 'arbre', nom: 'l’arbre', x, z, distance: d - .3 * echelle,
+      rayon: .32 * echelle, hauteur: 2.95 * echelle, dessus: 2.75 * echelle });
   }
   for (const c of cerclesCollision) {
-    if (c.hauteur < 1 || c.hauteur > 2.6) continue; // ni lampadaire ni arche ; rochers (1,35 m) compris
+    if (c.r < .5 || c.hauteur < .8 || c.hauteur > 2.2) continue; // rochers seulement, ni tronc de lampadaire ni arche
     const d = Math.hypot(pos.x - c.x, pos.z - c.z);
-    retenir({ type: 'tronc', nom: c.r > .5 ? 'le rocher' : 'le tronc', x: c.x, z: c.z, distance: d - c.r,
-      rayon: c.r, hauteur: Math.min(3, c.hauteur), dessus: Math.min(2.8, c.hauteur) });
-  }
-  for (const b of (typeof boitesCollision !== 'undefined' ? boitesCollision : [])) {
-    const d = Math.hypot(pos.x - b.x, pos.z - b.z);
-    retenir({ type: 'banc', nom: 'le banc', x: b.x, z: b.z, distance: d - Math.max(b.hx, b.hz),
-      rayon: Math.max(b.hx, b.hz), hauteur: 1.15, dessus: .68 });
+    retenir({ type: 'rocher', nom: 'le rocher', x: c.x, z: c.z, distance: d - c.r,
+      rayon: c.r, hauteur: c.hauteur, dessus: c.hauteur });
   }
   for (const c of cloturesActuelles) {
     const points = [
@@ -1699,20 +1834,23 @@ function cibleGrimpe(pos, solides, arbresDecor) {
       [c.x + c.hx, Math.max(c.z - c.hz, Math.min(c.z + c.hz, pos.z))],
     ];
     for (const [x, z] of points) {
+      if (Math.hypot(x - c.x, z - (c.z + c.hz)) < 1.5) continue; // jamais au portail
       const d = Math.hypot(pos.x - x, pos.z - z);
       retenir({ type: 'cloture', nom: 'la clôture', x, z, distance: d,
         rayon: .12, hauteur: 1.12, dessus: 1.12 });
     }
   }
   for (const o of solides || []) {
+    const n = String(o.nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/maison|cabane|chalet|hutte|banc|fontaine|lampe|reverbere|manege|carrousel|bateau|avion|helicoptere/.test(n)) continue;
+    if (o.piece && !o.piece.startsWith('bloc-')) continue; // ni porte, ni meuble
     const f = formeCollision(o.nom, o);
-    if (!f || f.hauteur < .55) continue;
-    if (f.type === 'piece' && f.baseY > 2.6) continue; // trop haut pour s'y accrocher depuis le sol
+    if (!f || f.hauteur < .55 || f.hauteur > 3.2) continue;
+    if (f.type === 'piece' && f.baseY > 2.2) continue;
     const rayon = f.type === 'cercle' ? f.r : Math.max(f.hx, f.hz);
     const d = Math.hypot(pos.x - o.x, pos.z - o.z);
     retenir({ type: 'objet', nom: '« ' + o.nom + ' »', id: o.id, x: o.x, z: o.z,
-      distance: d - rayon, rayon, hauteur: f.type === 'maison' ? 2.45 : f.hauteur,
-      dessus: f.type === 'maison' ? 2.45 : f.hauteur });
+      distance: d - rayon, rayon, hauteur: f.hauteur, dessus: f.hauteur });
   }
   return meilleur;
 }
@@ -1775,12 +1913,14 @@ function construirePrimitives() {
   }
 }
 function arbreParc(x, z, s = 1) {
+  // v24 : arbre de parc à échelle humaine, tronc ~2,9 m, couronne
+  // culminant vers 5,5-6,5 m, bien au-dessus du joueur (1,75 m).
   const y0 = hauteurTerrain(x, z);
-  ajouterCercleCollision(0, x, z, .34 * s, y0 + 2.2);
-  prim('cylindre', 0, x, y0 + 1.05 * s, z, .55 * s, 2.1 * s, .55 * s, 0x7a4a26);
-  prim('sphere', 0, x, y0 + 3.05 * s, z, 2.9 * s, 2.9 * s, 2.9 * s, 0x2f8f46);
-  prim('sphere', 0, x + .8 * s, y0 + 2.55 * s, z + .25 * s, 2.05 * s, 2.05 * s, 2.05 * s, 0x3da653);
-  prim('sphere', 0, x - .75 * s, y0 + 2.65 * s, z - .2 * s, 1.85 * s, 1.85 * s, 1.85 * s, 0x27803d);
+  ajouterCercleCollision(0, x, z, .3 * s, y0 + 2.9 * s);
+  prim('cylindre', 0, x, y0 + 1.45 * s, z, .5 * s, 2.9 * s, .5 * s, 0x7a4a26);
+  prim('sphere', 0, x, y0 + 4.35 * s, z, 3.3 * s, 3.3 * s, 3.3 * s, 0x2f8f46);
+  prim('sphere', 0, x + .95 * s, y0 + 3.65 * s, z + .3 * s, 2.3 * s, 2.3 * s, 2.3 * s, 0x3da653);
+  prim('sphere', 0, x - .9 * s, y0 + 3.8 * s, z - .25 * s, 2.1 * s, 2.1 * s, 2.1 * s, 0x27803d);
 }
 function lampadaire(x, z) {
   ajouterCercleCollision(0, x, z, .2, 3.4);
@@ -1789,16 +1929,16 @@ function lampadaire(x, z) {
 }
 function banc(x, z, ry = 0) {
   bancsParc.push({ x, z, ry });
-  ajouterBoiteCollision(0, x, z, 1.1, .34, 1.15, ry);
+  ajouterBoiteCollision(0, x, z, .95, .3, .88, ry);
   // prim() tourne autour du centre du parc : pour un banc local, on
   // dessine ses pièces en coordonnées monde avec la même rotation.
   const cos = Math.cos(ry), sin = Math.sin(ry);
   const piece = (dx, y, dz, sx, sy, sz, c) =>
     prim('boite', 0, x + dx * cos + dz * sin, y, z - dx * sin + dz * cos, sx, sy, sz, c, ry);
-  piece(0, .58, 0, 2.2, .16, .62, 0x9a6535);
-  piece(0, 1.02, -.28, 2.2, .55, .14, 0x9a6535);
-  piece(-.9, .3, 0, .18, .6, .55, 0x4a4a4a);
-  piece(.9, .3, 0, .18, .6, .55, 0x4a4a4a);
+  piece(0, .45, 0, 1.9, .09, .55, 0x9a6535);       // assise à hauteur de genou
+  piece(0, .78, -.26, 1.9, .42, .1, 0x9a6535);     // dossier
+  piece(-.8, .22, 0, .14, .45, .5, 0x4a4a4a);
+  piece(.8, .22, 0, .14, .45, .5, 0x4a4a4a);
 }
 
 // Grande pelouse et variations douces, espace vierge à créer.
@@ -1857,8 +1997,8 @@ for (const [cx,cz] of massifs) {
   for (let i = 0; i < 14; i++) {
     const a = i * 2.399, r = .5 + (i * 37 % 16) / 10;
     const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
-    prim('cylindre', 0, x, .18, z, .06, .36, .06, 0x2f7d3c);
-    prim('sphere', 0, x, .45, z, .27, .27, .27,
+    prim('cylindre', 0, x, .13, z, .05, .26, .05, 0x2f7d3c);
+    prim('sphere', 0, x, .32, z, .2, .2, .2,
       [0xff5d8f, 0xffd23f, 0xffffff, 0x9b5de5][i % 4]);
   }
 }
@@ -2032,10 +2172,10 @@ const vegetationParc = [];
     parcBase.add(inst);
     vegetationParc.push({ mesh: inst, total });
   };
-  remplir(new THREE.ConeGeometry(.13, .5, 5), 900,
-    [0x4da653, 0x5cb85e, 0x3f9e4d, 0x6fc46a], .22);
-  remplir(new THREE.SphereGeometry(.09, 8, 6), 260,
-    [0xff5d8f, 0xffd23f, 0xffffff, 0x9b5de5, 0xff8c42], .3);
+  remplir(new THREE.ConeGeometry(.11, .3, 5), 900,
+    [0x4da653, 0x5cb85e, 0x3f9e4d, 0x6fc46a], .13);
+  remplir(new THREE.SphereGeometry(.07, 8, 6), 260,
+    [0xff5d8f, 0xffd23f, 0xffffff, 0x9b5de5, 0xff8c42], .2);
   appliquerQualite();
 }
 
@@ -2051,22 +2191,23 @@ scene.add(arche);
 
 // --- Muse (objet protégé "muse", en 2,2) : cheveux violets, pull orange ---
 const muse = new THREE.Group();
-cylindre(muse, .34, .46, 1.05, 0x315a9e, 0, .52, 0);                 // jambes / pantalon
-const torseMuse = cylindre(muse, .48, .38, .95, 0xf27d26, 0, 1.5, 0); // pull, couleur = tenue
-sphere(muse, .42, 0xffd9bd, 0, 2.38, 0);                             // visage
-const cheveux = sphere(muse, .47, 0x7b3fd4, 0, 2.52, -.07);          // cheveux violets
-cheveux.scale.set(1, 1.08, 1);
-boite(muse, .72, 1.05, .22, 0x7b3fd4, 0, 1.95, -.4);                  // longue chevelure
-sphere(muse, .07, 0x222222, -.15, 2.42, .39);
-sphere(muse, .07, 0x222222, .15, 2.42, .39);
-const brasG = cylindre(muse, .13, .11, .95, 0xf27d26, -.62, 1.55, 0);
-brasG.rotation.z = .45;
-const brasD = new THREE.Group(); brasD.position.set(.55, 1.92, 0);
-const brasDMesh = cylindre(brasD, .13, .11, .95, 0xf27d26, .18, .38, 0);
-brasDMesh.rotation.z = -.35;
-sphere(brasD, .15, 0xffd9bd, .34, .86, 0);
+// v24 : Muse mesure 1,75 m comme le joueur, tête comprise.
+cylindre(muse, .21, .27, .82, 0x315a9e, 0, .41, 0);                 // jambes / pantalon
+const torseMuse = cylindre(muse, .3, .24, .62, 0xf27d26, 0, 1.13, 0); // pull, couleur = tenue
+sphere(muse, .21, 0xffd9bd, 0, 1.54, 0);                             // visage, sommet à 1,75 m
+const cheveux = sphere(muse, .235, 0x7b3fd4, 0, 1.6, -.04);          // cheveux violets
+cheveux.scale.set(1, 1.05, 1);
+boite(muse, .42, .62, .14, 0x7b3fd4, 0, 1.26, -.24);                  // longue chevelure
+sphere(muse, .035, 0x222222, -.08, 1.56, .19);
+sphere(muse, .035, 0x222222, .08, 1.56, .19);
+const brasG = cylindre(muse, .08, .07, .62, 0xf27d26, -.4, 1.12, 0);
+brasG.rotation.z = .35;
+const brasD = new THREE.Group(); brasD.position.set(.34, 1.38, 0);
+const brasDMesh = cylindre(brasD, .08, .07, .62, 0xf27d26, .12, -.28, 0);
+brasDMesh.rotation.z = -.3;
+sphere(brasD, .09, 0xffd9bd, .22, -.58, 0);
 muse.add(brasD);
-muse.add(etiquette('Muse', 3.05, 1, { type: 'personne', emprise: { r: .45 }, priorite: 2 }));
+muse.add(etiquette('Muse', 1.95, 1, { type: 'personne', emprise: { r: .35 }, priorite: 2 }));
 muse.position.set(2, 0, 2);
 scene.add(muse);
 
@@ -2152,8 +2293,8 @@ function formeObjet(nom, objet) {
   } else if (/guitare/.test(n)) {
     const corps = sphere(g, .52, 0xc47b3a, 0, .62, 0); corps.scale.set(1, 1.15, .42);
     sphere(g, .2, 0x3a2410, 0, .72, .2);
-    const manche = boite(g, .13, 1.15, .07, 0x6b4423, .32, 1.55, 0); manche.rotation.z = -.28;
-    boite(g, .2, .3, .08, 0x8a5a2b, .48, 2.08, 0).rotation.z = -.28;
+    const manche = boite(g, .11, .85, .06, 0x6b4423, .28, 1.28, 0); manche.rotation.z = -.28;
+    boite(g, .16, .24, .07, 0x8a5a2b, .4, 1.72, 0).rotation.z = -.28;
   } else if (/piano/.test(n)) {
     boite(g, 1.9, .95, .75, 0x2b2b30, 0, .72, 0);
     boite(g, 1.7, .09, .42, 0xffffff, 0, .78, .55);
@@ -2266,24 +2407,24 @@ function formeObjet(nom, objet) {
     cone(g, .34, .8, 0xe0a458, 0, 1.45, .75).rotation.x = Math.PI;
     sphere(g, .36, 0xff8fb3, 0, 1.98, .75);
   } else if (/fontaine|eau|jet/.test(n)) {
-    cylindre(g, 1.7, 1.85, .55, 0xb9c8cc, 0, .28, 0, 28);
-    cylindre(g, 1.45, 1.45, .16, 0x35a7e8, 0, .56, 0, 28);
-    cylindre(g, .18, .3, 1.5, 0x9fb4ba, 0, 1.15, 0);
-    sphere(g, .42, 0x6fd3ff, 0, 2.05, 0);
+    cylindre(g, 1.7, 1.82, .55, 0xb9c8cc, 0, .28, 0, 28);
+    cylindre(g, 1.45, 1.45, .14, 0x35a7e8, 0, .54, 0, 28);
+    cylindre(g, .14, .24, 1.05, 0x9fb4ba, 0, .95, 0);
+    sphere(g, .3, 0x6fd3ff, 0, 1.58, 0);
   } else if (/arbre|chene|pommier|cerisier/.test(n)) {
-    cylindre(g, .24, .36, 2.4, 0x7a4a26, 0, 1.2, 0);
-    sphere(g, 1.6, 0x2f9e4f, 0, 3.35, 0); sphere(g, 1.1, 0x43b45e, .95, 2.8, .3);
-    for (let i = 0; i < 7; i++) sphere(g, .15, 0xe83a30, Math.cos(i * 2.4) * 1.25, 2.9 + (i % 3) * .45, Math.sin(i * 2.4) * 1.25);
+    cylindre(g, .2, .32, 2.9, 0x7a4a26, 0, 1.45, 0);
+    sphere(g, 1.75, 0x2f9e4f, 0, 4.35, 0); sphere(g, 1.2, 0x43b45e, 1.05, 3.7, .3);
+    for (let i = 0; i < 7; i++) sphere(g, .11, 0xe83a30, Math.cos(i * 2.4) * 1.35, 3.8 + (i % 3) * .5, Math.sin(i * 2.4) * 1.35);
   } else if (/banc/.test(n)) {
-    boite(g, 2.3, .16, .65, 0x9a6535, 0, .62, 0);
-    boite(g, 2.3, .55, .14, 0x9a6535, 0, 1.08, -.34);
-    boite(g, .16, .62, .55, 0x4a4a4a, -.95, .31, 0); boite(g, .16, .62, .55, 0x4a4a4a, .95, .31, 0);
+    boite(g, 1.9, .09, .55, 0x9a6535, 0, .45, 0);
+    boite(g, 1.9, .42, .1, 0x9a6535, 0, .78, -.26);
+    boite(g, .14, .45, .5, 0x4a4a4a, -.8, .22, 0); boite(g, .14, .45, .5, 0x4a4a4a, .8, .22, 0);
   } else if (/fleur|jardin|rose|tulipe/.test(n)) {
     cylindre(g, 1.25, 1.4, .35, 0x6b4423, 0, .18, 0, 24);
     for (let i = 0; i < 9; i++) {
       const x = Math.cos(i * 2.4) * .75, z = Math.sin(i * 2.4) * .75;
-      cylindre(g, .035, .035, .7, 0x2f7d3c, x, .65, z, 6);
-      sphere(g, .2, [0xff5d8f,0xffd23f,0x9b5de5,0xff7b54][i % 4], x, 1.08, z);
+      cylindre(g, .03, .03, .34, 0x2f7d3c, x, .42, z, 6);
+      sphere(g, .13, [0xff5d8f,0xffd23f,0x9b5de5,0xff7b54][i % 4], x, .62, z);
     }
   } else if (/maison|cabane|chalet|hutte/.test(n)) {
     // v8 : maison creuse et visitable. Murs en pièces avec vraie ouverture
@@ -2291,32 +2432,34 @@ function formeObjet(nom, objet) {
     // nuit, et toit qui devient transparent pour celui qui est dedans
     // (localement seulement : les autres voient toujours la maison entière).
     const mur = 0xfff1d6;
-    boite(g, 2.6, .12, 2.3, 0xb57e45, 0, .06, 0);                    // plancher bois
-    boite(g, 2.6, 1.9, .14, mur, 0, .95, -1.08);                     // mur du fond
-    boite(g, .14, 1.9, 2.3, mur, -1.23, .95, 0);                     // mur gauche
-    boite(g, .14, 1.9, 2.3, mur, 1.23, .95, 0);                      // mur droit
-    boite(g, .62, 1.9, .14, mur, -.99, .95, 1.08);                   // façade gauche
-    boite(g, .62, 1.9, .14, mur, .99, .95, 1.08);                    // façade droite
-    boite(g, 1.36, .55, .14, mur, 0, 1.62, 1.08);                    // linteau au-dessus de la porte
-    boite(g, 1.18, .1, .1, 0xffffff, 0, 1.36, 1.16);                 // encadrement haut
-    boite(g, .1, 1.36, .1, 0xffffff, -.54, .68, 1.16);
-    boite(g, .1, 1.36, .1, 0xffffff, .54, .68, 1.16);
-    const porte = new THREE.Group(); porte.position.set(-.5, 0, 1.2);
-    boite(porte, 1, 1.15, .1, 0x7a4a26, .5, .58, 0);    // battant ouvrable (v7)
-    sphere(porte, .07, 0xf2c14e, .86, .62, .09);        // poignée dorée
+    // v24 : maison à échelle humaine, 4,4 x 3,8 m au sol, murs de
+    // 2,6 m, porte de 0,95 x 2,05 m : le joueur de 1,75 m entre debout.
+    boite(g, 4.4, .12, 3.8, 0xb57e45, 0, .06, 0);                    // plancher bois
+    boite(g, 4.4, 2.6, .16, mur, 0, 1.3, -1.82);                     // mur du fond
+    boite(g, .16, 2.6, 3.8, mur, -2.12, 1.3, 0);                     // mur gauche
+    boite(g, .16, 2.6, 3.8, mur, 2.12, 1.3, 0);                      // mur droit
+    boite(g, 1.72, 2.6, .16, mur, -1.34, 1.3, 1.82);                 // façade gauche
+    boite(g, 1.72, 2.6, .16, mur, 1.34, 1.3, 1.82);                  // façade droite
+    boite(g, .95, .55, .16, mur, 0, 2.32, 1.82);                     // linteau au-dessus de la porte (2,05 m libres)
+    boite(g, 1.1, .1, .12, 0xffffff, 0, 2.1, 1.92);                  // encadrement haut
+    boite(g, .1, 2.1, .12, 0xffffff, -.52, 1.05, 1.92);
+    boite(g, .1, 2.1, .12, 0xffffff, .52, 1.05, 1.92);
+    const porte = new THREE.Group(); porte.position.set(-.475, 0, 1.9);
+    boite(porte, .95, 2.02, .08, 0x7a4a26, .475, 1.02, 0);           // battant ouvrable
+    sphere(porte, .05, 0xf2c14e, .82, 1.02, .08);                    // poignée à hauteur de main
     g.add(porte); g.userData.porteMesh = porte;
-    boite(g, .95, .12, .42, 0xd8cfb8, 0, .06, 1.38);   // marche
-    for (const fx of [-.82, .82]) {                    // fenêtres vitrées transparentes
-      const vitre = boite(g, .5, .6, .05, 0x9fdcff, fx, 1.25, 1.1);
+    boite(g, 1.15, .1, .45, 0xd8cfb8, 0, .05, 2.12);                 // marche
+    for (const fx of [-1.35, 1.35]) {                                // fenêtres vitrées transparentes
+      const vitre = boite(g, .85, 1.05, .05, 0x9fdcff, fx, 1.55, 1.86);
       vitre.material = new THREE.MeshStandardMaterial({ color: 0x9fdcff, transparent: true, opacity: .4, roughness: .15 });
-      boite(g, .58, .08, .09, 0xffffff, fx, 1.58, 1.12); boite(g, .58, .08, .09, 0xffffff, fx, .92, 1.12);
-      boite(g, .07, .66, .09, 0xffffff, fx - .27, 1.25, 1.12); boite(g, .07, .66, .09, 0xffffff, fx + .27, 1.25, 1.12);
+      boite(g, .95, .08, .1, 0xffffff, fx, 2.12, 1.9); boite(g, .95, .08, .1, 0xffffff, fx, .98, 1.9);
+      boite(g, .08, 1.14, .1, 0xffffff, fx - .46, 1.55, 1.9); boite(g, .08, 1.14, .1, 0xffffff, fx + .46, 1.55, 1.9);
     }
-    const toit = cone(g, 2.15, 1.25, 0xc94f38, 0, 2.55, 0);
+    const toit = cone(g, 3.35, 1.35, 0xc94f38, 0, 3.28, 0);
     toit.rotation.y = Math.PI / 4;
     g.userData.toitMesh = toit;
-    const lumiere = new THREE.PointLight(0xffd9a0, 0, 8, 1.8);
-    lumiere.position.set(0, 1.6, 0); g.add(lumiere);
+    const lumiere = new THREE.PointLight(0xffd9a0, 0, 9, 1.8);
+    lumiere.position.set(0, 2.15, 0); g.add(lumiere);
     g.userData.lumiereInterieure = lumiere;
   } else if (/lampe|reverbere|lumiere/.test(n)) {
     cylindre(g, .09, .13, 3.1, 0x37474f, 0, 1.55, 0);
@@ -2327,8 +2470,8 @@ function formeObjet(nom, objet) {
     cylindre(g, .34, .5, 1.5, 0xd7dee2, 0, 1.65, 0);
     sphere(g, .42, 0xd7dee2, 0, 2.72, 0);
   } else if (/ballon|foot|ball/.test(n)) {
-    sphere(g, .72, 0xffffff, 0, .72, 0);
-    sphere(g, .24, 0x222222, .45, 1.05, .45); sphere(g, .24, 0x222222, -.55, .55, .4);
+    sphere(g, .28, 0xffffff, 0, .28, 0);
+    sphere(g, .1, 0x222222, .18, .42, .18); sphere(g, .1, 0x222222, -.22, .2, .16);
   } else if (/lac|etang|mare|piscine/.test(n)) {
     const eau = cylindre(g, 2.3, 2.3, .14, 0x2fa8e0, 0, .08, 0, 36);
     eau.material.roughness = .25;
@@ -2466,7 +2609,7 @@ function formePiece(piece) {
 }
 
 // v7 : éléments de base laissés par une démolition, au sol.
-const joueur = { pos: new THREE.Vector3(0, 1.7, 13), yaw: Math.PI, pitch: 0, vy: 0, auSol: true,
+const joueur = { pos: new THREE.Vector3(0, ECHELLE_HUMAINE.hauteurYeux, 13), yaw: Math.PI, pitch: 0, vy: 0, auSol: true,
   solY: 0, zone: 'surface', vehicule: null, vehiculeType: null, action: 'debout', actionJusqua: 0, posture: 'debout', tenue: 0, porte: null, grimpe: null, accroupi: false, vetementId: null };
 const touches = {};
 let joy = { x: 0, y: 0 };
@@ -2487,9 +2630,64 @@ let viseeActive = false;   // clic droit maintenu : courbe de trajectoire
 let viseeForcee = false;   // visée demandée depuis le menu radial
 let viseeManette = false;  // LT maintenu à la manette : courbe de trajectoire
 let sautTactile = false;   // bouton tactile ⬆️ maintenu
+// v23 : menu radial à la souris visible. À l'ouverture (sauf à la
+// manette), on libère la souris capturée pour montrer le curseur,
+// choisir au survol et valider au clic ; à la fermeture, si aucun
+// menu ne prend la main, la vue souris naturelle reprend (nouvelle
+// capture, en respectant le délai imposé par le navigateur après
+// une libération). Un clic dans le parc recapture aussi, comme avant.
+let radialRecapturerApres = false;
+let radialTimerRecapture = null;
+let derniereSortieSouris = 0;
+function interfaceBloqueCaptureSouris() {
+  return menuRadialOuvert || clavierManetteOuvert ||
+    $('menuPrincipal').style.display === 'block' ||
+    $('livrePanel').style.display === 'block' ||
+    ($('chat').style.display === 'block' &&
+      document.activeElement === $('chatTexte')) ||
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+}
+function tenterRecaptureSouris() {
+  radialTimerRecapture = null;
+  if (!radialRecapturerApres || sourisCapturee) return;
+  if ($('hud').style.display !== 'block' || interfaceBloqueCaptureSouris()) {
+    // Un menu, le chat ou un livre a pris la main : la souris reste
+    // libre, sans recapture différée parasite plus tard.
+    radialRecapturerApres = false;
+    return;
+  }
+  const attente = 1350 - (Date.now() - derniereSortieSouris);
+  if (attente > 0) {
+    radialTimerRecapture = setTimeout(tenterRecaptureSouris, attente);
+    return;
+  }
+  radialRecapturerApres = false;
+  try {
+    const demande = renderer.domElement.requestPointerLock();
+    if (demande && demande.catch) demande.catch(() => {
+      message('🖱️ Clique dans le parc pour reprendre la vue à la souris.', 3500);
+    });
+  } catch (err) {
+    message('🖱️ Clique dans le parc pour reprendre la vue à la souris.', 3500);
+  }
+}
+function programmerRecaptureSouris() {
+  if (!radialRecapturerApres) return;
+  clearTimeout(radialTimerRecapture);
+  // Petit délai : laisser l'action choisie ouvrir éventuellement un
+  // menu, un chat ou un livre, qui garderait alors la souris libre.
+  radialTimerRecapture = setTimeout(tenterRecaptureSouris, 450);
+}
 document.addEventListener('pointerlockchange', () => {
   sourisCapturee = document.pointerLockElement === renderer.domElement;
-  if (sourisCapturee) message('🖱️ Souris capturée : bouge-la pour regarder, Échap pour la libérer.', 3000);
+  if (sourisCapturee) {
+    radialRecapturerApres = false;
+    clearTimeout(radialTimerRecapture);
+    if (!menuRadialOuvert)
+      message('🖱️ Souris capturée : bouge-la pour regarder, Échap pour la libérer.', 3000);
+  } else {
+    derniereSortieSouris = Date.now();
+  }
 });
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 $('hud').addEventListener('contextmenu', e => e.preventDefault());
@@ -2514,8 +2712,17 @@ renderer.domElement.addEventListener('pointerdown', e => {
   }
 });
 addEventListener('pointermove', e => {
+  if (menuRadialOuvert && e.pointerType === 'mouse' && !sourisCapturee) {
+    // v23 : souris visible dans le radial. Le survol désigne
+    // l'action selon la direction depuis le centre de la roue,
+    // même entre deux segments ; le clic valide.
+    const dx = e.clientX - innerWidth / 2, dy = e.clientY - innerHeight / 2;
+    if (Math.hypot(dx, dy) > 42) choisirSegmentRadial(Math.atan2(dy, dx));
+    return;
+  }
   if (menuRadialOuvert && sourisCapturee) {
-    // Souris capturée : le geste désigne le segment de la roue.
+    // Ouvert à la manette pendant que la souris reste capturée :
+    // le geste désigne le segment de la roue, comme avant.
     radialVecteur.x += e.movementX || 0;
     radialVecteur.y += e.movementY || 0;
     if (Math.hypot(radialVecteur.x, radialVecteur.y) > 26)
@@ -2718,9 +2925,15 @@ document.querySelectorAll('#ongletsMenu button').forEach(b =>
   b.addEventListener('click', () => ouvrirMenuPrincipal(b.dataset.onglet)));
 document.querySelectorAll('[data-description]').forEach(b =>
   b.addEventListener('click', () => { $('nom').value = b.dataset.description; $('nom').focus(); }));
-$('plateformeTexte').textContent = plateformeParc === 'tactile'
-  ? 'Plateforme tactile : joystick à gauche, glisser à droite pour regarder, ◎ pour toutes les actions, ⚙️ pour ce menu.'
-  : 'Plateforme clavier-souris : ZQSD, souris pour regarder, E pour toutes les actions, Échap ou ⚙️ pour ce menu. Manette Xbox reconnue aussi.';
+appliquerPlateformeInterface();
+$('interfacePlateforme').addEventListener('change', e => {
+  interfaceChoisie = e.target.value;
+  localStorage.setItem('parc-interface', interfaceChoisie);
+  appliquerPlateformeInterface();
+  message('🖥️ Interface : ' + (interfaceChoisie === 'auto'
+    ? 'automatique, plateforme détectée ' + plateformeParc
+    : plateformeParc) + '.', 4500);
+});
 $('sensibiliteRegard').addEventListener('input', e => {
   reglagesParc.sensibilite = Number(e.target.value) / 100;
 });
@@ -2739,7 +2952,7 @@ $('qualiteGraphique').addEventListener('change', e => {
     '. Recharge la page pour l’anticrénelage assorti.', 6000);
 });
 $('retourEntreeBtn').addEventListener('click', () => {
-  joueur.pos.set(0, 1.7, 13); joueur.solY = 0; joueur.zone = 'surface'; joueur.vehicule = null; joueur.vy = 0; joueur.grimpe = null;
+  joueur.pos.set(0, ECHELLE_HUMAINE.hauteurYeux, 13); joueur.solY = 0; joueur.zone = 'surface'; joueur.vehicule = null; joueur.vy = 0; joueur.grimpe = null;
   fermerMenuPrincipal();
   message('🌳 Te voilà à l’entrée du parc.');
 });
@@ -3348,14 +3561,15 @@ function traiterEvenementMonde(ev, silencieux) {
 const avatars = new Map(); // pseudo -> {groupe, cible:{x,z,yaw}, action}
 function creerAvatar(p) {
   const g = new THREE.Group();
-  cylindre(g, .3, .42, 1, 0x44546a, 0, .5, 0);
-  g.userData.torse = cylindre(g, .46, .36, .92, p.couleur || 0x35a7e8, 0, 1.46, 0);
-  sphere(g, .4, 0xffd9bd, 0, 2.32, 0);
-  sphere(g, .43, 0x5b3a29, 0, 2.46, -.06);
-  sphere(g, .06, 0x222222, -.14, 2.36, .37); sphere(g, .06, 0x222222, .14, 2.36, .37);
-  const b1 = cylindre(g, .12, .1, .9, p.couleur || 0x35a7e8, -.6, 1.5, 0); b1.rotation.z = .35;
-  const b2 = cylindre(g, .12, .1, .9, p.couleur || 0x35a7e8, .6, 1.5, 0); b2.rotation.z = -.35;
-  g.add(etiquette(p.pseudo, 2.95, 1, { type: 'personne', emprise: { r: .45 }, priorite: 1 }));
+  // v24 : avatar de 1,75 m, même échelle que le joueur et Muse.
+  cylindre(g, .21, .27, .82, 0x44546a, 0, .41, 0);
+  g.userData.torse = cylindre(g, .3, .24, .62, p.couleur || 0x35a7e8, 0, 1.13, 0);
+  sphere(g, .21, 0xffd9bd, 0, 1.54, 0);
+  sphere(g, .225, 0x5b3a29, 0, 1.6, -.04);
+  sphere(g, .035, 0x222222, -.08, 1.56, .19); sphere(g, .035, 0x222222, .08, 1.56, .19);
+  const b1 = cylindre(g, .08, .07, .62, p.couleur || 0x35a7e8, -.4, 1.12, 0); b1.rotation.z = .35;
+  const b2 = cylindre(g, .08, .07, .62, p.couleur || 0x35a7e8, .4, 1.12, 0); b2.rotation.z = -.35;
+  g.add(etiquette(p.pseudo, 1.95, 1, { type: 'personne', emprise: { r: .35 }, priorite: 1 }));
   g.position.set(p.x, 0, p.z);
   scene.add(g);
   return { groupe: g, cible: { x: p.x, z: p.z, y: p.y || 0, yaw: p.yaw || 0 }, action: p.action, tenue: p.tenue || 0, porte: p.porte || null };
@@ -3427,9 +3641,9 @@ $('chatBtn').addEventListener('click', () => {
 
 // --- Ballon partagé ---
 const ballon3D = new THREE.Group();
-sphere(ballon3D, .45, 0xffffff, 0, 0, 0);
-sphere(ballon3D, .16, 0x222222, .3, .28, .25); sphere(ballon3D, .16, 0x222222, -.34, -.1, .26);
-ballon3D.position.set(4, .45, 8);
+sphere(ballon3D, .24, 0xffffff, 0, 0, 0);
+sphere(ballon3D, .09, 0x222222, .16, .15, .14); sphere(ballon3D, .09, 0x222222, -.18, -.06, .14);
+ballon3D.position.set(4, .24, 8);
 scene.add(ballon3D);
 let ballonEtat = { x: 4, z: 8, y: .45, vx: 0, vz: 0, vy: 0, porteur: null, maj: Date.now() };
 function majBallon(b, depuisServeur) {
@@ -3799,7 +4013,8 @@ async function deposerOuJeter(action, lancer) {
 }
 
 // v12 : menu radial complet. D'abord ce qui est proche / visé, puis
-// toutes les actions humaines, toujours. La grimpe n'y figure pas :
+// toutes les actions humaines, toujours. La grimpe y figure
+// seulement comme choix contextuel près d'une surface grimpable :
 // elle est naturelle, en avançant contre la surface (voir la boucle).
 function detecterInteractions() {
   const candidats = [];
@@ -3809,32 +4024,32 @@ function detecterInteractions() {
     const n = o.nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     if (o.piece === 'porte') {
       const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
-      ajouter(d, { type: 'porte', id: o.id, objet: o, max: 3.2,
+      ajouter(d, { type: 'porte', id: o.id, objet: o, max: 2.2,
         label: '🚪 ' + (ouverturesActuelles[o.id] ? 'Fermer' : 'Ouvrir') + ' la porte posée par ' + o.par });
     }
     if (o.piece === 'chaise') {
       const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
-      ajouter(d, { type: 'banc', objet: o, x: o.x, z: o.z, max: 2.8,
+      ajouter(d, { type: 'banc', objet: o, x: o.x, z: o.z, max: 2.2,
         label: '🪑 S’asseoir sur la chaise' });
     }
     if (o.piece === 'lit') {
       const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
-      ajouter(d, { type: 'lit', objet: o, x: o.x, z: o.z, max: 3,
+      ajouter(d, { type: 'lit', objet: o, x: o.x, z: o.z, max: 2.4,
         label: '🛌 S’allonger sur le lit' });
     }
     if (/maison|cabane|chalet|hutte/.test(n) && !o.piece) {
-      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - (o.z + 1.25));
-      ajouter(d, { type: 'porte', id: o.id, objet: o, max: 3.4,
+      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - (o.z + 1.9));
+      ajouter(d, { type: 'porte', id: o.id, objet: o, max: 2.4,
         label: '🚪 ' + (ouverturesActuelles[o.id] ? 'Fermer' : 'Ouvrir') + ' la porte de « ' + o.nom + ' »' });
     }
     if (/banc/.test(n)) {
       const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
-      ajouter(d, { type: 'banc', objet: o, x: o.x, z: o.z, max: 3,
+      ajouter(d, { type: 'banc', objet: o, x: o.x, z: o.z, max: 2.4,
         label: '🪑 S’asseoir sur « ' + o.nom + ' »' });
     }
     if (!o.piece) {
       const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
-      ajouter(d, { type: 'pousser', id: o.id, objet: o, max: 3.8,
+      ajouter(d, { type: 'pousser', id: o.id, objet: o, max: 2.6,
         label: '👐 Pousser « ' + o.nom + ' »' });
     }
   }
@@ -3873,15 +4088,15 @@ function detecterInteractions() {
   }
   for (const c of cloturesActuelles) {
     const d = Math.hypot(joueur.pos.x - c.x, joueur.pos.z - (c.z + c.hz));
-    ajouter(d, { type: 'portail', id: c.id, cloture: c, max: 3.6,
+    ajouter(d, { type: 'portail', id: c.id, cloture: c, max: 2.6,
       label: '🚪 ' + (ouverturesActuelles[c.id] ? 'Fermer' : 'Ouvrir') + ' le portail chez ' + c.par });
   }
   for (const b of bancsParc) {
     const d = Math.hypot(joueur.pos.x - b.x, joueur.pos.z - b.z);
-    ajouter(d, { type: 'banc', x: b.x, z: b.z, max: 2.8, label: '🪑 S’asseoir sur le banc' });
+    ajouter(d, { type: 'banc', x: b.x, z: b.z, max: 2.4, label: '🪑 S’asseoir sur le banc' });
   }
   const dMuse = Math.hypot(joueur.pos.x - muse.position.x, joueur.pos.z - muse.position.z);
-  ajouter(dMuse, { type: 'muse', max: 3.4, label: '🤗 Faire un câlin à Muse' });
+  ajouter(dMuse, { type: 'muse', max: 2.4, label: '🤗 Faire un câlin à Muse' });
   const dBallon = Math.hypot(joueur.pos.x - ballon3D.position.x, joueur.pos.z - ballon3D.position.z);
   if (ballonEtat.porteur === pseudo || dBallon < 3)
     ajouter(Math.min(dBallon, 1), { type: 'ballon', max: 3,
@@ -3890,6 +4105,51 @@ function detecterInteractions() {
     ajouter(.15, { type: 'jeter', max: 1, label: '🎯 Jeter le ballon (viser)' });
     ajouter(.2, { type: 'deposer', max: 1, label: '⚽ Déposer le ballon' });
   }
+  // v20 : activités humaines, objet + fonctionnalité + action.
+  for (const o of monde.objets || []) {
+    const f = o.fonctionnalites || [];
+    const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
+    if (Math.abs((joueur.solY || 0) - (o.altitude || 0)) >= 4) continue;
+    if (f.includes('ecrire') && f.includes('lire')) {
+      const meta = (monde.livres || []).find(l => l.objetId === o.id);
+      ajouter(d, { type: 'livre-lire', objet: o, max: 2.6,
+        label: '📖 Lire « ' + ((meta && meta.titre) || o.nom) + ' »' +
+          (meta ? ' (' + meta.nombrePages + ' page(s))' : '') });
+      ajouter(d + .01, { type: 'livre-ecrire', objet: o, max: 2.6,
+        label: '✍️ Écrire une page dans « ' + ((meta && meta.titre) || o.nom) + ' »' });
+    }
+    if (f.includes('pecher'))
+      ajouter(d, { type: 'pecher', objet: o, max: 3.2,
+        label: '🎣 Pêcher avec « ' + o.nom + ' »' });
+    if (f.includes('poissons-vivants'))
+      ajouter(d, { type: 'pecher', objet: o, max: 16,
+        label: '🐟 Pêcher près du banc de poissons' });
+    if (f.includes('peindre'))
+      ajouter(d, { type: 'activite', objet: o, max: 2.6, actionJoueur: 'peint',
+        label: '🎨 Peindre devant « ' + o.nom + ' »',
+        message: '🎨 Tu peins le parc comme tu le vois. La toile garde tes couleurs.' });
+    if (f.includes('jouer-musique'))
+      ajouter(d, { type: 'activite', objet: o, max: 2.6, actionJoueur: 'joue',
+        label: '🎵 Jouer de « ' + o.nom + ' »',
+        message: '🎵 Quelques notes douces flottent sur le parc.' });
+    if (f.includes('observer-etoiles'))
+      ajouter(d, { type: 'activite', objet: o, max: 2.6, actionJoueur: 'lit',
+        label: '🔭 Observer le ciel avec « ' + o.nom + ' »',
+        message: '🔭 Le ciel est réel ici, et il ne se commande pas : on l’observe, on s’émerveille.' });
+    if (f.includes('jardiner'))
+      ajouter(d, { type: 'activite', objet: o, max: 2.6, actionJoueur: 'cree',
+        label: '🌻 Jardiner près de « ' + o.nom + ' »',
+        message: '🌻 Tu jardines doucement. Les papillons approuvent.' });
+    if (f.includes('cuisiner'))
+      ajouter(d, { type: 'activite', objet: o, max: 2.6, actionJoueur: 'mange',
+        label: '🍵 Cuisiner avec « ' + o.nom + ' »',
+        message: '🍵 Ça sent bon dans tout le parc. Partage avec les voisins !' });
+  }
+  // Pêcher depuis la plage ou un bateau, si une canne est proche.
+  if (Math.hypot(joueur.pos.x, joueur.pos.z) > 47 &&
+      (monde.objets || []).some(o => (o.fonctionnalites || []).includes('pecher') &&
+        Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z) <= 7))
+    ajouter(.3, { type: 'pecher', max: 1, label: '🎣 Pêcher dans la mer' });
   // Joueurs proches : taper est possible, avec ses conséquences.
   for (const [nom, a] of avatars) {
     const d = Math.hypot(joueur.pos.x - a.cible.x, joueur.pos.z - a.cible.z);
@@ -3906,6 +4166,15 @@ function detecterInteractions() {
     ajouter(.06, { type: 'voter-contre', id: cibleActuelle.id, objet: cibleActuelle, max: 1,
       label: '👎 Contre « ' + cibleActuelle.nom + ' » (' + cibleActuelle.vote.contre + ')' });
   }
+  // v24 : grimper est un choix du menu radial, jamais automatique,
+  // et jamais devant une porte (cibleGrimpe rend null près d'une porte).
+  if (!joueur.grimpe && !joueur.vehicule && joueur.zone === 'surface') {
+    const solidesGrimpe = [...objets3D.values()].map(g => g.userData.objet).filter(Boolean);
+    const cible = cibleGrimpe(joueur.pos, solidesGrimpe, arbres);
+    if (cible && cible.distance <= 1.05)
+      ajouter(1.15, { type: 'grimper', cible, max: 2,
+        label: '🧗 Grimper sur ' + cible.nom });
+  }
   candidats.sort((a, b) => a.distance - b.distance);
   const vus = new Set(), uniques = [];
   for (const c of candidats) {
@@ -3915,7 +4184,7 @@ function detecterInteractions() {
     if (uniques.length >= 6) break; // contextuelles d'abord
   }
   // v12 : puis toutes les actions humaines, toujours disponibles,
-  // pas seulement selon l'objet. La grimpe reste naturelle.
+  // pas seulement selon l'objet. La grimpe reste un choix contextuel.
   const deja = new Set(uniques.map(u => u.type));
   for (const [id, label] of ACTIONS_VIE) {
     if (id === 'taper' && deja.has('taper')) continue;
@@ -3938,12 +4207,16 @@ function majInteraction() {
 }
 
 // --- v12 : menu radial de toutes les actions humaines (touche E ou ◎) ---
+// v23 : à la souris, le curseur se montre pour choisir (survol qui
+// désigne, clic qui valide), puis la vue souris naturelle reprend.
+// À la manette, le stick désigne et A valide, sans toucher à la souris.
 let menuRadialOuvert = false;
 let interactionsRadiales = [];
 let selectionRadiale = 0;
 let radialVecteur = { x: 0, y: 0 };
-function ouvrirMenuRadial() {
+function ouvrirMenuRadial(source = 'auto') {
   if (menuRadialOuvert) { fermerMenuRadial(); return; }
+  clearTimeout(radialTimerRecapture);
   interactionsRadiales = detecterInteractions();
   menuRadialOuvert = true;
   selectionRadiale = 0;
@@ -3951,27 +4224,50 @@ function ouvrirMenuRadial() {
   const zone = $('menuRadialSegments');
   zone.innerHTML = '';
   const n = interactionsRadiales.length;
+  // Rayon adapté à la plateforme et à l'écran : la roue élargie sur
+  // ordinateur/manette respire, celle du téléphone reste dans l'écran.
+  const diametre = Math.min(innerWidth, innerHeight,
+    plateformeParc === 'manette' ? 680 : plateformeParc === 'ordinateur' ? 620 : 560);
+  const rayonMax = Math.max(96, diametre / 2 - (plateformeParc === 'telephone' ? 58 : 72));
+  const rayon = n === 1 ? 0 : Math.min(rayonMax, n > 14 ? 238 : n > 8 ? 188 : 142);
   interactionsRadiales.forEach((it, i) => {
     const b = document.createElement('button');
     b.className = 'segmentRadial';
     b.textContent = it.label;
+    b.title = it.label;
     const angle = -Math.PI / 2 + i * 2 * Math.PI / n;
-    const rayon = n === 1 ? 0 : n > 14 ? 208 : n > 8 ? 168 : 128;
     b.style.transform = 'translate(-50%,-50%) translate(' +
       Math.round(Math.cos(angle) * rayon) + 'px,' + Math.round(Math.sin(angle) * rayon) + 'px)';
     b.addEventListener('mouseenter', () => { selectionRadiale = i; majSelectionRadiale(); });
+    b.addEventListener('pointerenter', () => { selectionRadiale = i; majSelectionRadiale(); });
     b.addEventListener('click', ev => { ev.stopPropagation(); selectionRadiale = i; validerMenuRadial(); });
     zone.appendChild(b);
   });
   $('menuRadial').style.display = 'block';
   majSelectionRadiale();
   majInteraction();
+  if (source !== 'manette' && sourisCapturee) {
+    // Montrer la souris pour choisir : on libère la capture, le
+    // curseur apparaît sur la roue. La reprise est programmée à la
+    // fermeture, sauf si un menu prend la main.
+    radialRecapturerApres = true;
+    document.body.classList.add('radialSourisVisible');
+    document.exitPointerLock();
+  } else if (source !== 'manette') {
+    document.body.classList.add('radialSourisVisible');
+  }
 }
-function fermerMenuRadial() {
+function fermerMenuRadial(options = {}) {
+  const recapturer = options.recapturer !== false;
   menuRadialOuvert = false;
   touches.Space = false; touches.Enter = false;
   $('menuRadial').style.display = 'none';
+  document.body.classList.remove('radialSourisVisible');
   majInteraction();
+  if (recapturer) programmerRecaptureSouris();
+  else if (!options.conserverRecapture) {
+    radialRecapturerApres = false; clearTimeout(radialTimerRecapture);
+  }
 }
 function majSelectionRadiale() {
   [...$('menuRadialSegments').children].forEach((b, i) =>
@@ -3987,8 +4283,13 @@ function choisirSegmentRadial(angle) {
 }
 function validerMenuRadial() {
   const it = interactionsRadiales[selectionRadiale];
-  fermerMenuRadial();
+  // Fermer sans recapturer tout de suite : l'action choisie peut
+  // ouvrir un menu, le chat ou un livre. programmerRecaptureSouris
+  // vérifiera après coup et ne reprendra la vue que si le parc est
+  // de nouveau libre.
+  fermerMenuRadial({ recapturer: false, conserverRecapture: true });
   if (it) executerInteraction(it);
+  programmerRecaptureSouris();
 }
 $('menuRadial').addEventListener('click', e => {
   if (e.target === $('menuRadial')) fermerMenuRadial();
@@ -4016,7 +4317,9 @@ async function executerInteraction(itFournie) {
   const it = itFournie || interactionActuelle || detecterInteraction();
   if (!it) { ouvrirMenuRadial(); return; }
   try {
-    if (it.type === 'action-vie') {
+    if (it.type === 'grimper') {
+      tenterGrimpe(it.cible);
+    } else if (it.type === 'action-vie') {
       faireAction(it.action);
     } else if (it.type === 'action-creee') {
       faireActionCreee(it.id);
@@ -4066,11 +4369,11 @@ async function executerInteraction(itFournie) {
       montrerAction(ouvert ? '🚪 Fermé' : '🚪 Ouvert');
       message(ouvert ? '🚪 Tu fermes doucement.' : '🚪 Tu ouvres. Entre, c’est ouvert !');
     } else if (it.type === 'lit') {
-      joueur.pos.x = it.x; joueur.pos.z = it.z; joueur.solY = .62; joueur.vy = 0;
+      joueur.pos.x = it.x; joueur.pos.z = it.z; joueur.solY = .58; joueur.vy = 0;
       faireAction('allonge');
       message('🛌 Allongé sur le lit. Bouger te relèvera.');
     } else if (it.type === 'banc') {
-      joueur.pos.x = it.x; joueur.pos.z = it.z; joueur.solY = .68; joueur.vy = 0;
+      joueur.pos.x = it.x; joueur.pos.z = it.z; joueur.solY = .46; joueur.vy = 0;
       faireAction('assis');
       message('🪑 Assis sur le banc. Bouger te relèvera.');
     } else if (it.type === 'muse') {
@@ -4099,11 +4402,13 @@ async function executerInteraction(itFournie) {
   } catch (e) { message('Interaction : ' + e.message, 7000); }
   battementPresence();
 }
-// Grimper, naturellement : avancer (ou sauter) contre un arbre, un mur
-// bas, un rocher, une clôture, un banc ou un bloc accroche tout seul,
-// comme dans les jeux. Aucune invite permanente. Avant = monter,
-// arrière = descendre, côté = longer, saut = lâcher en douceur.
+// v24 : grimper se choisit, jamais tout seul. Deux façons : l'action
+// « Grimper » du menu radial (E) près d'un arbre, d'un rocher ou d'un
+// mur bas, ou saut maintenu en avançant contre la surface. Devant une
+// porte, rien ne grimpe : entrer chez soi passe toujours en premier.
+// Avant = monter, arrière = descendre, côté = longer, saut = lâcher.
 let grimpeCooldownJusqua = 0;
+let grimpeSautDepuis = 0; // saut maintenu contre une surface = grimpe choisie
 function tenterGrimpe(cibleFournie) {
   if (joueur.grimpe || Date.now() < grimpeCooldownJusqua) return;
   const solides = [...objets3D.values()].map(g => g.userData.objet).filter(Boolean);
@@ -4111,12 +4416,13 @@ function tenterGrimpe(cibleFournie) {
   if (!cible) return;
   const dx = joueur.pos.x - cible.x, dz = joueur.pos.z - cible.z;
   const d = Math.hypot(dx, dz) || 1;
-  joueur.grimpe = { ...cible, nx: dx / d, nz: dz / d };
+  if (presDunePorte(joueur.pos, solides)) return;
+  joueur.grimpe = { ...cible, nx: dx / d, nz: dz / d, sautRelache: false };
   joueur.posture = 'debout'; assis = false;
   joueur.action = 'grimpe'; joueur.actionJusqua = 0;
   joueur.vy = 0; joueur.auSol = false;
   montrerAction('🧗 Tu grimpes sur ' + cible.nom);
-  message('🧗 Tu grimpes sur ' + cible.nom + '. Avancer monte, reculer descend, saut lâche en douceur.', 4200);
+  message('🧗 Tu grimpes sur ' + cible.nom + '. Avancer monte, reculer descend, relâche puis saute pour lâcher en douceur.', 4200);
   battementPresence();
 }
 function descendreGrimpe() {
@@ -4691,12 +4997,12 @@ function afficherPanneauVie(camera) {
 const oiseaux = [];
 for (let i = 0; i < 5; i++) {
   const g = new THREE.Group();
-  const corps = sphere(g, .22, [0x35a7e8, 0xff5d8f, 0xffd23f, 0x9b5de5, 0x2f9e4f][i], 0, 0, 0);
+  const corps = sphere(g, .13, [0x35a7e8, 0xff5d8f, 0xffd23f, 0x9b5de5, 0x2f9e4f][i], 0, 0, 0);
   corps.scale.set(1, .8, 1.5);
-  sphere(g, .15, 0xffffff, 0, .12, .3);
-  const aileG = boite(g, .62, .05, .3, 0xffffff, -.38, .08, 0);
-  const aileD = boite(g, .62, .05, .3, 0xffffff, .38, .08, 0);
-  cone(g, .08, .25, 0xf27d26, 0, .1, .5).rotation.x = Math.PI / 2;
+  sphere(g, .09, 0xffffff, 0, .07, .18);
+  const aileG = boite(g, .38, .03, .18, 0xffffff, -.23, .05, 0);
+  const aileD = boite(g, .38, .03, .18, 0xffffff, .23, .05, 0);
+  cone(g, .05, .15, 0xf27d26, 0, .06, .3).rotation.x = Math.PI / 2;
   scene.add(g);
   oiseaux.push({ groupe: g, aileG, aileD, rayon: 13 + i * 3.5, hauteur: 11 + i * 1.6,
     vitesse: .14 + i * .018, phase: i * 1.7 });
@@ -4724,7 +5030,8 @@ const chatParc = new THREE.Group();
   const queue = cylindre(chatParc, .06, .045, .75, 0xf2a541, 0, .72, -.62);
   queue.rotation.x = -.8;
   chatParc.userData.queue = queue;
-  chatParc.add(etiquette('🐱 Chat du parc', 1.25, .82, { emprise: { r: .42 } }));
+  chatParc.scale.setScalar(.5); // v24 : un chat, pas un petit poney (~0,5 m au garrot)
+  chatParc.add(etiquette('🐱 Chat du parc', 1.35, .82, { emprise: { r: .42 } }));
   chatParc.position.set(-8, 0, 10);
   scene.add(chatParc);
 }
@@ -4883,14 +5190,14 @@ function majInterieur(t) {
       g.userData.lumiereInterieure.intensity = nuit * (o.piece === 'lampe' ? 6 : 8);
     const n = String(o.nom || '').toLowerCase();
     if (!o.piece && /maison|cabane|chalet|hutte/.test(n) && g.userData.toitMesh) {
-      const dedans = Math.abs(joueur.pos.x - o.x) < 1.45 && Math.abs(joueur.pos.z - o.z) < 1.3;
+      const dedans = Math.abs(joueur.pos.x - o.x) < 2.25 && Math.abs(joueur.pos.z - o.z) < 1.95;
       const m = g.userData.toitMesh.material;
       m.transparent = true; m.opacity = dedans ? .16 : 1; m.depthWrite = !dedans;
     }
     if (o.piece === 'toit' || (o.piece && o.piece.startsWith('bloc-') && (o.y || 0) >= 1.8)) {
       const emp = emprisePieceClient(o.piece, o.rotation);
       const dessous = emp && Math.abs(joueur.pos.x - o.x) < emp.hx + .3 &&
-        Math.abs(joueur.pos.z - o.z) < emp.hz + .3 && joueur.solY + 1.7 < (o.y || 0) + .2;
+        Math.abs(joueur.pos.z - o.z) < emp.hz + .3 && joueur.solY + ECHELLE_HUMAINE.tailleJoueur < (o.y || 0) + .2;
       g.traverse(m => {
         if (m.isMesh && m.material && m.material.opacity !== undefined) {
           if (m.userData.opaciteBase === undefined) m.userData.opaciteBase = m.material.opacity;
@@ -4929,6 +5236,7 @@ function afficherAideManette(ms) {
 function manetteBranchee(gp) {
   if (!gp) return;
   manetteIndex = gp.index;
+  appliquerPlateformeInterface('manette');
   manettePrecedente = [];
   const badge = $('manette');
   badge.textContent = '🎮 Manette connectée : ' + nomManetteCourt(gp.id);
@@ -4946,6 +5254,7 @@ function manetteDebranchee(gp) {
   manetteCourir = false; manetteSaut = false;
   $('manette').style.display = 'none';
   $('aideManette').style.display = 'none';
+  appliquerPlateformeInterface(detecterPlateformeEcran());
   if ($('hud').style.display === 'block') toast('🎮 Manette déconnectée');
 }
 addEventListener('gamepadconnected', e => manetteBranchee(e.gamepad));
@@ -5038,7 +5347,7 @@ addEventListener('keydown', e => {
 });
 function interagirManette() {
   // X : menu radial de toutes les actions humaines.
-  ouvrirMenuRadial();
+  ouvrirMenuRadial('manette');
 }
 // v15 : LB/RB changent d'onglet dans le menu du parc.
 const ONGLETS_MENU = ['actions', 'creer', 'joueurs', 'vie', 'parametres', 'aide'];
@@ -5055,7 +5364,7 @@ let menuDernierMouvement = 0;
 function elementsMenuManette() {
   const section = document.querySelector('.ongletMenu.actif');
   const els = [...document.querySelectorAll('#ongletsMenu button')];
-  if (section) els.push(...section.querySelectorAll('button, input'));
+  if (section) els.push(...section.querySelectorAll('button, input, select, textarea'));
   return els.filter(el => !el.disabled && el.offsetParent !== null);
 }
 function deplacerFocusMenu(sens) {
@@ -5069,7 +5378,14 @@ function deplacerFocusMenu(sens) {
 function validerElementMenu() {
   const el = document.activeElement;
   if (!el || el === document.body) { deplacerFocusMenu(1); return; }
-  if (el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'range') {
+  if (el.tagName === 'SELECT') {
+    // A fait défiler les choix (qualité, interface selon la plateforme).
+    el.selectedIndex = (el.selectedIndex + 1) % el.options.length;
+    el.dispatchEvent(new Event('change'));
+    return;
+  }
+  if ((el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'range') ||
+      el.tagName === 'TEXTAREA') {
     ouvrirClavierManette(el.id || 'chatTexte');
     return;
   }
@@ -5163,7 +5479,7 @@ function lireManette(dt) {
     if (appuye(15) || appuye(13) || appuye(5)) { selectionRadiale = (selectionRadiale + 1) % n; majSelectionRadiale(); }
     if (appuye(0)) validerMenuRadial();
     if (appuye(1) || appuye(2)) fermerMenuRadial();
-    if (appuye(9)) { fermerMenuRadial(); ouvrirMenuPrincipal('actions'); }
+    if (appuye(9)) { fermerMenuRadial({ recapturer: false }); ouvrirMenuPrincipal('actions'); }
     manettePrecedente = boutons;
     return;
   }
@@ -5175,7 +5491,7 @@ function lireManette(dt) {
     if (appuye(5)) changerOngletMenu(1);
     if (appuye(1) || appuye(9)) { fermerMenuPrincipal(); manettePrecedente = boutons; return; }
     if (appuye(8)) ouvrirMenuPrincipal('vie');
-    if (appuye(2)) { fermerMenuPrincipal(); ouvrirMenuRadial(); manettePrecedente = boutons; return; }
+    if (appuye(2)) { fermerMenuPrincipal(); ouvrirMenuRadial('manette'); manettePrecedente = boutons; return; }
     if (appuye(3)) {
       const el = document.activeElement;
       ouvrirClavierManette(el && el.tagName === 'INPUT' && el.id ? el.id : 'chatTexte');
@@ -5315,7 +5631,7 @@ function etapeAnimation() {
   const dansMer = !joueur.vehicule && joueur.zone === 'mer';
   const vitesse = (joueur.vehiculeType === 'aerien' ? (court ? 24 : 15)
     : joueur.vehiculeType === 'bateau' ? (court ? 11 : 7)
-    : court ? 10 : 5.2) * facteurFatigue * (joueur.accroupi ? .5 : 1) * (dansMer ? .55 : 1);
+    : court ? ECHELLE_HUMAINE.course : ECHELLE_HUMAINE.marche) * facteurFatigue * (joueur.accroupi ? .5 : 1) * (dansMer ? .55 : 1);
   const sin = Math.sin(joueur.yaw), cos = Math.cos(joueur.yaw);
   // Collisions : créations solides, arbres, bancs, lampadaires et
   // limites du parc. Le joueur glisse le long des murs.
@@ -5326,7 +5642,7 @@ function etapeAnimation() {
   }
   if (bouge && joueur.posture !== 'debout' && !joueur.grimpe) {
     joueur.posture = 'debout'; assis = false; $('assisBtn').textContent = 'S’asseoir';
-    if (joueur.solY > .75) joueur.auSol = false; // on descend du banc en bougeant
+    if (joueur.solY > .55) joueur.auSol = false; // on descend du banc en bougeant
   }
   if (joueur.vehicule) {
     // v16 : bateau qui flotte et se conduit ; avion/hélicoptère qui
@@ -5374,14 +5690,14 @@ function etapeAnimation() {
     // surface. Arrivé en haut, on se tient sur le dessus si possible.
     const g = joueur.grimpe;
     joueur.action = 'grimpe';
-    joueur.solY += avant * 1.55 * dt;
+    joueur.solY += avant * 1.05 * dt;
     const tx = -g.nz, tz = g.nx;
-    joueur.pos.x += tx * cote * 1.15 * dt;
-    joueur.pos.z += tz * cote * 1.15 * dt;
+    joueur.pos.x += tx * cote * .8 * dt;
+    joueur.pos.z += tz * cote * .8 * dt;
     const dx = joueur.pos.x - g.x, dz = joueur.pos.z - g.z;
     const d = Math.hypot(dx, dz) || 1;
     g.nx = dx / d; g.nz = dz / d;
-    const distanceAccroche = (g.rayon || .3) + .42;
+    const distanceAccroche = (g.rayon || .3) + ECHELLE_HUMAINE.rayonJoueur + .08;
     joueur.pos.x = g.x + g.nx * distanceAccroche;
     joueur.pos.z = g.z + g.nz * distanceAccroche;
     if (joueur.solY <= 0) { joueur.solY = 0; joueur.grimpe = null; joueur.auSol = true; joueur.action = 'debout'; }
@@ -5392,28 +5708,36 @@ function etapeAnimation() {
       montrerAction('🧗 Tu es en haut !');
       message('🧗 Tu es en haut de ' + g.nom + '. Saute ou avance pour redescendre en douceur.');
     }
-    if ((touches.Space || manetteSaut || sautTactile) && joueur.grimpe) {
+    if (!(touches.Space || manetteSaut || sautTactile)) g.sautRelache = true;
+    if ((touches.Space || manetteSaut || sautTactile) && joueur.grimpe && g.sautRelache) {
       descendreGrimpe();
       joueur.vy = 2.6;
     }
   } else {
-    // Grimpe naturelle : avancer ou sauter contre une surface
-    // grimpable accroche tout seul, sans invite. On regarde la
-    // surface, on est tout contre, elle dépasse nos pieds.
-    if (avant > .3 && joueur.zone === 'surface' && joueur.posture === 'debout' && !menuRadialOuvert && !clavierManetteOuvert) {
+    // v24 : plus de grimpe automatique. Avancer contre un mur ou une
+    // porte ne fait que glisser le long, on entre chez soi normalement.
+    // Grimper se choisit : menu radial (E), ou saut MAINTENU en
+    // avançant contre un arbre, un rocher ou un mur bas (jamais une
+    // porte : cibleGrimpe rend null à proximité d'une porte).
+    const sautMaintenu = touches.Space || manetteSaut || sautTactile;
+    if (sautMaintenu && avant > .3 && joueur.zone === 'surface' &&
+        joueur.posture === 'debout' && !menuRadialOuvert && !clavierManetteOuvert) {
       const cible = cibleGrimpe(joueur.pos, solides, arbres);
-      if (cible && cible.distance < .62 && cible.hauteur > joueur.solY + .35) {
-        const dxC = cible.x - joueur.pos.x, dzC = cible.z - joueur.pos.z;
-        const dC = Math.hypot(dxC, dzC) || 1;
-        const devantX = -Math.sin(joueur.yaw), devantZ = -Math.cos(joueur.yaw);
-        if ((dxC / dC) * devantX + (dzC / dC) * devantZ > .45 &&
-            (joueur.auSol || touches.Space || manetteSaut || sautTactile))
+      const dxC = cible ? cible.x - joueur.pos.x : 0, dzC = cible ? cible.z - joueur.pos.z : 0;
+      const dC = Math.hypot(dxC, dzC) || 1;
+      const devantX = -Math.sin(joueur.yaw), devantZ = -Math.cos(joueur.yaw);
+      if (cible && cible.distance < .8 && cible.hauteur > joueur.solY + .35 &&
+          (dxC / dC) * devantX + (dzC / dC) * devantZ > .45) {
+        if (!grimpeSautDepuis) grimpeSautDepuis = Date.now();
+        else if (Date.now() - grimpeSautDepuis > 350) {
           tenterGrimpe(cible);
-      }
-    }
+          grimpeSautDepuis = 0;
+        }
+      } else grimpeSautDepuis = 0;
+    } else grimpeSautDepuis = 0;
     if (!joueur.grimpe) deplacerAvecCollisions(joueur.pos,
       (-sin * avant + cos * cote) * vitesse * dt,
-      (-cos * avant - sin * cote) * vitesse * dt, .38, joueur.solY, solides);
+      (-cos * avant - sin * cote) * vitesse * dt, ECHELLE_HUMAINE.rayonJoueur, joueur.solY, solides);
     if (!joueur.actionJusqua && joueur.posture === 'debout' && !joueur.grimpe)
       joueur.action = dansMer ? 'nage' : !joueur.auSol ? 'saute' : joueur.accroupi ? 'accroupi'
         : bouge ? (court ? 'court' : 'marche') : 'debout';
@@ -5467,9 +5791,9 @@ function etapeAnimation() {
       joueur.pos.z = coin.z + dzCoin / distCoin * coin.rayon;
     }
   }
-  const hauteurYeux = joueur.accroupi ? 1.05 :
-    { assis: .95, allonge: .45, dort: .45, agenouille: 1.05,
-    prie: 1.05, 'se-repose': .8 }[joueur.posture] || 1.7;
+  const hauteurYeux = joueur.accroupi ? 1.02 :
+    { assis: .92, allonge: .42, dort: .42, agenouille: 1.02,
+    prie: 1.02, 'se-repose': .78 }[joueur.posture] || ECHELLE_HUMAINE.hauteurYeux;
   const bob = bouge && joueur.auSol && !joueur.grimpe ? Math.abs(Math.sin(t * (court ? 11 : 8))) * .055 : 0;
   const geste = joueur.actionJusqua ? Math.sin(t * 7) * .035 : 0;
   joueur.pos.y = joueur.solY + hauteurYeux + bob + geste;
@@ -5530,12 +5854,12 @@ function etapeAnimation() {
     if (Math.hypot(mx, mz) > .4) muse.rotation.y = Math.atan2(mx, mz);
     muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 4.4)) * .06;
   }
-  resoudreCollisions(muse.position, .38, 0, solides);
+  resoudreCollisions(muse.position, ECHELLE_HUMAINE.rayonJoueur, 0, solides);
   if ($('hud').style.display === 'block' && Date.now() - derniereBulle > 45000 && distJoueur < 16)
     museDit(phrasesMuse.ambiance[Math.floor(Math.random() * phrasesMuse.ambiance.length)]);
   // Bulle de Muse projetée au-dessus de sa tête.
   if ($('bulleMuse').style.display === 'block') {
-    const v = new THREE.Vector3(muse.position.x, muse.position.y + 3.9, muse.position.z).project(camera);
+    const v = new THREE.Vector3(muse.position.x, muse.position.y + 2.15, muse.position.z).project(camera);
     if (v.z < 1) {
       $('bulleMuse').style.left = ((v.x * .5 + .5) * innerWidth) + 'px';
       $('bulleMuse').style.top = ((-v.y * .5 + .5) * innerHeight) + 'px';
@@ -5552,7 +5876,7 @@ function etapeAnimation() {
     const bouge = Math.hypot(a.cible.x - g.position.x, a.cible.z - g.position.z) > .15;
     if (g.userData.torse && a.tenue) g.userData.torse.material = mat(TENUES[a.tenue % TENUES.length]);
     const baseY = a.cible.y || 0;
-    g.position.y = baseY + (a.action === 'assis' ? -.55 :
+    g.position.y = baseY + (a.action === 'assis' ? -.38 :
       a.action === 'allonge' || a.action === 'dort' ? .45 :
       a.action === 'saute' ? Math.abs(Math.sin(t * 6)) * .45 :
       bouge || a.action === 'marche' || a.action === 'court' || a.action === 'grimpe'
@@ -5593,14 +5917,14 @@ function etapeAnimation() {
   // Ballon : porté, ou physique simple partagée depuis l’état serveur.
   if (ballonEtat.porteur === pseudo) {
     const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
-    ballon3D.position.set(joueur.pos.x + devant.x * .8, 1.05, joueur.pos.z + devant.z * .8);
+    ballon3D.position.set(joueur.pos.x + devant.x * .55, joueur.solY + .85, joueur.pos.z + devant.z * .55);
   } else if (ballonEtat.porteur && avatars.has(ballonEtat.porteur)) {
     const g = avatars.get(ballonEtat.porteur).groupe;
-    ballon3D.position.set(g.position.x, 1.05, g.position.z);
+    ballon3D.position.set(g.position.x, g.position.y + .85, g.position.z);
   } else {
     const age = Math.max(0, Math.min(4, (Date.now() + decalageServeur - (ballonEtat.maj || Date.now())) / 1000));
-    let by = (ballonEtat.y || .45) + (ballonEtat.vy || 0) * age - 6 * age * age;
-    if (by < .45) by = .45 + Math.abs(Math.sin(age * 5)) * Math.max(0, .8 - age * .25);
+    let by = (ballonEtat.y || .24) + (ballonEtat.vy || 0) * age - 6 * age * age;
+    if (by < .24) by = .24 + Math.abs(Math.sin(age * 5)) * Math.max(0, .45 - age * .18);
     // Rebond sur les murs : même simulation déterministe sur chaque
     // écran, depuis l'état serveur, donc le même rebond pour tout le monde.
     const solidesBallon = [...objets3D.values()].map(g => g.userData.objet).filter(Boolean);
