@@ -265,17 +265,198 @@ function cone(g, r, h, c, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 22), mat(c));
   m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
 }
-function etiquette(texte, y = 3.2, echelle = 1) {
+// === ÉTIQUETTES DISCRÈTES (logique pure, testable sans Three.js) ===
+// v11 : le nom d'un objet ne s'affiche qu'à 1 m au plus de son bord,
+// dans le cône de regard, en petite étiquette sobre avec fondu doux.
+// Jamais plus de 10 étiquettes à la fois au total. Les noms des
+// joueurs et de Muse restent un peu plus visibles (8 m), mais sobres
+// et soumis au même plafond global.
+const REGLAGES_ETIQUETTES = {
+  maximum: 10,
+  objet: { distanceMax: 1, debutFonduDistance: .72, coneDegres: 40, opaciteMax: .82 },
+  personne: { distanceMax: 8, debutFonduDistance: 6.8, coneDegres: 55, opaciteMax: .86 },
+};
+function fonduEtiquette(valeur, debut, fin) {
+  if (valeur <= debut) return 1;
+  if (valeur >= fin) return 0;
+  const t = (valeur - debut) / (fin - debut);
+  return 1 - t * t * (3 - 2 * t); // smoothstep inversé
+}
+// Distance horizontale du joueur (dx,dz depuis le centre de l'objet)
+// jusqu'au bord de l'emprise, et direction du joueur vers le point le
+// plus proche. Emprise : {r} cercle, {hx,hz} rectangle, contour:true
+// pour une clôture (on mesure jusqu'au périmètre, pas l'intérieur).
+function distanceEtDirectionEtiquette(dx, dz, emprise = {}) {
+  let qx = 0, qz = 0, distance = null; // point visé, repère de l'objet
+  if (Number.isFinite(emprise.hx) && Number.isFinite(emprise.hz)) {
+    const hx = Math.max(0, emprise.hx), hz = Math.max(0, emprise.hz);
+    if (emprise.contour && Math.abs(dx) < hx && Math.abs(dz) < hz) {
+      // Dedans : le bord le plus proche du périmètre.
+      const bords = [
+        { d: hx - dx, x: hx, z: dz }, { d: hx + dx, x: -hx, z: dz },
+        { d: hz - dz, x: dx, z: hz }, { d: hz + dz, x: dx, z: -hz },
+      ].sort((a, b) => a.d - b.d);
+      qx = bords[0].x; qz = bords[0].z; distance = bords[0].d;
+    } else {
+      qx = Math.max(-hx, Math.min(hx, dx));
+      qz = Math.max(-hz, Math.min(hz, dz));
+      if (qx === dx && qz === dz) { qx = 0; qz = 0; distance = 0; } // dedans : viser le centre
+    }
+  } else {
+    const r = Math.max(0, emprise.r || 0), d = Math.hypot(dx, dz);
+    if (emprise.contour) {
+      if (d > 1e-9) { qx = dx / d * r; qz = dz / d * r; }
+      else qx = r;
+      distance = Math.abs(d - r);
+    } else if (d > r && d > 1e-9) { qx = dx / d * r; qz = dz / d * r; }
+    else distance = 0; // dedans : viser le centre
+  }
+  return { distance: distance === null ? Math.hypot(dx - qx, dz - qz) : distance,
+    versX: qx - dx, versZ: qz - dz };
+}
+function evaluerEtiquette(candidat, regard) {
+  const reglage = REGLAGES_ETIQUETTES[candidat.type] || REGLAGES_ETIQUETTES.objet;
+  const longueurRegard = Math.hypot(regard.x, regard.z) || 1;
+  const longueurDirection = Math.hypot(candidat.versX, candidat.versZ);
+  const cosAngle = longueurDirection < 1e-9 ? 1
+    : (regard.x * candidat.versX + regard.z * candidat.versZ) /
+      (longueurRegard * longueurDirection);
+  const angleDegres = Math.acos(Math.max(-1, Math.min(1, cosAngle))) * 180 / Math.PI;
+  const facteurDistance = fonduEtiquette(candidat.distance,
+    reglage.debutFonduDistance, reglage.distanceMax);
+  const facteurAngle = fonduEtiquette(angleDegres,
+    reglage.coneDegres * .7, reglage.coneDegres);
+  const facteur = facteurDistance * facteurAngle;
+  return { ...candidat, angleDegres, facteur,
+    opaciteCible: reglage.opaciteMax * facteur,
+    eligible: candidat.distance <= reglage.distanceMax &&
+      angleDegres <= reglage.coneDegres && facteur > .001 };
+}
+function selectionnerEtiquettes(candidats, regard) {
+  const evalues = candidats.map(c => evaluerEtiquette(c, regard)).filter(c => c.eligible);
+  const score = c => c.angleDegres / (REGLAGES_ETIQUETTES[c.type]?.coneDegres || 40) +
+    c.distance / (REGLAGES_ETIQUETTES[c.type]?.distanceMax || 1) -
+    (c.priorite || 0) * .05;
+  const trier = liste => liste.sort((a, b) => score(a) - score(b) || (a.ordre || 0) - (b.ordre || 0));
+  const personnes = trier(evalues.filter(c => c.type === 'personne'));
+  const objets = trier(evalues.filter(c => c.type !== 'personne'));
+  // Quelques noms de personnes d'abord, puis les objets, puis le reste
+  // des personnes s'il reste de la place : 10 étiquettes au total,
+  // donc jamais plus de 10 objets.
+  const selection = personnes.slice(0, 4);
+  selection.push(...objets.slice(0, REGLAGES_ETIQUETTES.maximum - selection.length));
+  if (selection.length < REGLAGES_ETIQUETTES.maximum)
+    selection.push(...personnes.slice(4, 4 + REGLAGES_ETIQUETTES.maximum - selection.length));
+  return selection;
+}
+// === FIN ÉTIQUETTES DISCRÈTES (logique pure) ===
+
+const etiquettesDiscretes = [];
+function etiquette(texte, y = 2.6, echelle = 1, options = {}) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 112;
   const x = c.getContext('2d');
-  x.fillStyle = 'rgba(255,255,255,.92)';
-  x.beginPath(); x.roundRect(8, 14, 496, 82, 38); x.fill();
-  x.fillStyle = '#17301f'; x.font = 'bold 40px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = 'rgba(20,38,28,.58)';
+  x.beginPath(); x.roundRect(10, 18, 492, 76, 36); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.94)';
+  x.font = '500 38px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const t = texte.length > 24 ? texte.slice(0, 23) + '…' : texte;
   x.fillText(t, 256, 57);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  s.scale.set(3.4 * echelle, .74 * echelle, 1); s.position.y = y;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false }));
+  const personne = options.type === 'personne';
+  s.scale.set((personne ? 1.28 : .92) * echelle, (personne ? .28 : .2) * echelle, 1);
+  s.position.y = y;
+  s.visible = false;
+  s.userData.etiquette = {
+    type: personne ? 'personne' : 'objet',
+    emprise: options.emprise || { r: .45 },
+    priorite: options.priorite || 0,
+    ordre: etiquettesDiscretes.length,
+    opacite: 0,
+  };
+  etiquettesDiscretes.push(s);
   return s;
+}
+// Emprise d'une création pour mesurer le mètre depuis son bord.
+function empriseEtiquetteObjet(o) {
+  if (o && o.piece && DIMENSIONS_PIECES[o.piece]) {
+    // Dimensions locales brutes : le groupe 3D porte déjà la rotation.
+    const emp = DIMENSIONS_PIECES[o.piece];
+    return { hx: emp.hx, hz: emp.hz };
+  }
+  const f = formeCollision(o && o.nom, o);
+  if (!f) return { r: 1.2 };
+  return f.type === 'cercle' ? { r: f.r } : { hx: f.hx, hz: f.hz };
+}
+function hauteurEtiquetteObjet(o) {
+  if (o && o.piece) return Math.min(3, (o.y || 0) + (DIMENSIONS_PIECES[o.piece]?.h || 1) + .32);
+  const f = formeCollision(o && o.nom, o);
+  return Math.min(3.05, Math.max(1.15, (f ? f.hauteur : 1.9) + .34));
+}
+const _posEtiquette = new THREE.Vector3();
+const _dirEtiquette = new THREE.Vector3();
+function majEtiquettesDiscretes(dt) {
+  const actif = $('hud').style.display === 'block';
+  const regard = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+  const candidats = [];
+  for (let i = etiquettesDiscretes.length - 1; i >= 0; i--) {
+    const s = etiquettesDiscretes[i];
+    let ancetre = s.parent, dansScene = false, visible = true;
+    while (ancetre) {
+      if (ancetre === scene) dansScene = true;
+      if (!ancetre.visible) visible = false;
+      ancetre = ancetre.parent;
+    }
+    if (!dansScene) { // objet retiré du monde : oublier l'étiquette
+      if (s.material.map) s.material.map.dispose();
+      s.material.dispose();
+      etiquettesDiscretes.splice(i, 1);
+      continue;
+    }
+    if (!actif || !visible) {
+      s.userData.etiquette.opacite = 0;
+      s.material.opacity = 0;
+      s.visible = false;
+      continue;
+    }
+    s.getWorldPosition(_posEtiquette);
+    // Orientation horizontale du parent, pour les emprises rectangulaires.
+    let yawParent = 0;
+    if (s.parent) {
+      s.parent.getWorldDirection(_dirEtiquette);
+      yawParent = Math.atan2(_dirEtiquette.x, _dirEtiquette.z);
+    }
+    const dxMonde = joueur.pos.x - _posEtiquette.x;
+    const dzMonde = joueur.pos.z - _posEtiquette.z;
+    const cos = Math.cos(yawParent), sin = Math.sin(yawParent);
+    const dxLocal = dxMonde * cos - dzMonde * sin;
+    const dzLocal = dxMonde * sin + dzMonde * cos;
+    const mesure = distanceEtDirectionEtiquette(dxLocal, dzLocal, s.userData.etiquette.emprise);
+    candidats.push({
+      sprite: s, type: s.userData.etiquette.type,
+      distance: mesure.distance,
+      versX: mesure.versX * cos + mesure.versZ * sin,
+      versZ: -mesure.versX * sin + mesure.versZ * cos,
+      priorite: s.userData.etiquette.priorite,
+      ordre: s.userData.etiquette.ordre,
+    });
+  }
+  const selection = new Map(selectionnerEtiquettes(candidats, regard).map(c => [c.sprite, c]));
+  for (const candidat of candidats) {
+    const s = candidat.sprite, etat = s.userData.etiquette;
+    const choisi = selection.get(s);
+    if (choisi) {
+      etat.opacite += (choisi.opaciteCible - etat.opacite) * Math.min(1, dt * 7);
+    } else if (!evaluerEtiquette(candidat, regard).eligible) {
+      etat.opacite = 0; // hors distance ou hors cône : rien, tout de suite
+    } else {
+      etat.opacite += (0 - etat.opacite) * Math.min(1, dt * 7); // plafond de 10 : fondu
+    }
+    if (etat.opacite < .015) etat.opacite = 0;
+    s.material.opacity = etat.opacite;
+    s.visible = etat.opacite > 0;
+  }
 }
 
 
@@ -803,7 +984,7 @@ const arche = new THREE.Group();
 cylindre(arche, .28, .34, 4.6, 0x8a5a2b, -2.4, 2.3, 0);
 cylindre(arche, .28, .34, 4.6, 0x8a5a2b, 2.4, 2.3, 0);
 boite(arche, 5.8, .55, .55, 0xf27d26, 0, 4.75, 0);
-arche.add(etiquette('Entrée du parc', 5.7));
+arche.add(etiquette('Entrée du parc', 5.35, 1, { emprise: { hx: 2.7, hz: .35 } }));
 scene.add(arche);
 
 // --- Muse (objet protégé "muse", en 2,2) : cheveux violets, pull orange ---
@@ -823,7 +1004,7 @@ const brasDMesh = cylindre(brasD, .13, .11, .95, 0xf27d26, .18, .38, 0);
 brasDMesh.rotation.z = -.35;
 sphere(brasD, .15, 0xffd9bd, .34, .86, 0);
 muse.add(brasD);
-muse.add(etiquette('Muse', 3.35));
+muse.add(etiquette('Muse', 3.05, 1, { type: 'personne', emprise: { r: .45 }, priorite: 2 }));
 muse.position.set(2, 0, 2);
 scene.add(muse);
 
@@ -1177,7 +1358,8 @@ function synchroniser(data) {
       g.rotation.y = (o.rotation || 0) * Math.PI / 2;
       // Pas d'étiquette sur chaque bloc : les murs resteraient lisibles.
       if (!o.piece || o.piece === 'porte')
-        g.add(etiquette(o.nom + ' · ' + o.par, o.piece ? 2.7 : 3.55));
+        g.add(etiquette(o.nom + ' · ' + o.par, hauteurEtiquetteObjet(o), 1,
+          { emprise: empriseEtiquetteObjet(o) }));
       g.userData.objet = o;
       g.userData.baseY = o.y || 0;
       g.traverse(m => m.userData.objetId = o.id);
@@ -1201,7 +1383,7 @@ function synchroniser(data) {
     if (!elements3D.has(el.id)) {
       const g = formeElement(el.type);
       g.position.set(el.x || 0, 0, el.z || 0);
-      g.add(etiquette('🧱 ' + (NOMS_ELEMENTS[el.type] || el.type), 1.05, .72));
+      g.add(etiquette('🧱 ' + (NOMS_ELEMENTS[el.type] || el.type), .78, .82, { emprise: { r: .38 } }));
       g.userData.element = el;
       scene.add(g); elements3D.set(el.id, g);
     }
@@ -1277,10 +1459,21 @@ function majCible() {
   cibleActuelle = id ? monde.objets.find(o => o.id === id) : null;
   const el = $('cible');
   if (cibleActuelle) {
-    const protege = cibleActuelle.par !== pseudo && createurActifClient(cibleActuelle.par);
-    el.textContent = (protege ? '🔒 ' : '') + cibleActuelle.nom + ' · par ' + cibleActuelle.par +
-      (protege ? ' · protégé (créateur actif)' : '');
-    el.style.display = 'block';
+    // v11 : même règle que les étiquettes, le bandeau de l'objet visé
+    // ne montre son nom qu'à 1 m au plus de son bord.
+    const dxMonde = joueur.pos.x - (cibleActuelle.x || 0);
+    const dzMonde = joueur.pos.z - (cibleActuelle.z || 0);
+    const yawObjet = (cibleActuelle.rotation || 0) * Math.PI / 2;
+    const cos = Math.cos(yawObjet), sin = Math.sin(yawObjet);
+    const distanceBord = distanceEtDirectionEtiquette(
+      dxMonde * cos - dzMonde * sin, dxMonde * sin + dzMonde * cos,
+      empriseEtiquetteObjet(cibleActuelle)).distance;
+    if (distanceBord <= REGLAGES_ETIQUETTES.objet.distanceMax) {
+      const protege = cibleActuelle.par !== pseudo && createurActifClient(cibleActuelle.par);
+      el.textContent = (protege ? '🔒 ' : '') + cibleActuelle.nom + ' · par ' + cibleActuelle.par +
+        (protege ? ' · protégé (créateur actif)' : '');
+      el.style.display = 'block';
+    } else el.style.display = 'none';
     $('detruire').disabled = false;
   } else {
     el.style.display = 'none';
@@ -1378,7 +1571,7 @@ function creerEchafaudage(d) {
   boite(g, 2.2, .22, .08, 0x333333, 0, h + .55, 0);
   const barre = boite(g, 2.1, .16, .1, 0xd94f3d, -1.05, h + .55, .02);
   barre.geometry.translate(.5, 0, 0); barre.scale.x = .01;
-  g.add(etiquette('🚧 ' + d.par + ' démolit…', h + 1.25, .85));
+  g.add(etiquette('🚧 ' + d.par + ' démolit…', h + .68, .9, { emprise: { hx: rx, hz: rz } }));
   g.position.set(d.x, d.y || 0, d.z);
   scene.add(g);
   return { groupe: g, barre };
@@ -1421,7 +1614,7 @@ function formeCloture(c) {
   boite(portail, 1.8, .11, .07, 0x7a4a26, .9, .42, 0);
   [.15, .65, 1.15, 1.65].forEach(x => boite(portail, .13, 1.05, .09, 0x8a5a2b, x, .55, 0));
   g.add(portail); g.userData.portailMesh = portail;
-  g.add(etiquette('🏡 Chez ' + c.par, 2.1));
+  g.add(etiquette('🏡 Chez ' + c.par, 1.5, 1, { emprise: { hx: c.hx, hz: c.hz, contour: true } }));
   g.position.set(c.x, 0, c.z);
   return g;
 }
@@ -1521,7 +1714,8 @@ function traiterEvenementMonde(ev, silencieux) {
       g.position.set(o.x || 0, o.y || 0, o.z || 0);
       g.rotation.y = (o.rotation || 0) * Math.PI / 2;
       if (!o.piece || o.piece === 'porte')
-        g.add(etiquette(o.nom + ' · ' + o.par, o.piece ? 2.7 : 3.55));
+        g.add(etiquette(o.nom + ' · ' + o.par, hauteurEtiquetteObjet(o), 1,
+          { emprise: empriseEtiquetteObjet(o) }));
       g.userData.objet = o;
       g.userData.baseY = o.y || 0;
       g.traverse(m => m.userData.objetId = o.id);
@@ -1592,7 +1786,7 @@ function creerAvatar(p) {
   sphere(g, .06, 0x222222, -.14, 2.36, .37); sphere(g, .06, 0x222222, .14, 2.36, .37);
   const b1 = cylindre(g, .12, .1, .9, p.couleur || 0x35a7e8, -.6, 1.5, 0); b1.rotation.z = .35;
   const b2 = cylindre(g, .12, .1, .9, p.couleur || 0x35a7e8, .6, 1.5, 0); b2.rotation.z = -.35;
-  g.add(etiquette(p.pseudo, 3.25));
+  g.add(etiquette(p.pseudo, 2.95, 1, { type: 'personne', emprise: { r: .45 }, priorite: 1 }));
   g.position.set(p.x, 0, p.z);
   scene.add(g);
   return { groupe: g, cible: { x: p.x, z: p.z, y: p.y || 0, yaw: p.yaw || 0 }, action: p.action, tenue: p.tenue || 0, porte: p.porte || null };
@@ -2610,7 +2804,7 @@ const chatParc = new THREE.Group();
   const queue = cylindre(chatParc, .06, .045, .75, 0xf2a541, 0, .72, -.62);
   queue.rotation.x = -.8;
   chatParc.userData.queue = queue;
-  chatParc.add(etiquette('🐱 Chat du parc', 1.55, .72));
+  chatParc.add(etiquette('🐱 Chat du parc', 1.25, .82, { emprise: { r: .42 } }));
   chatParc.position.set(-8, 0, 10);
   scene.add(chatParc);
 }
@@ -2643,8 +2837,8 @@ for (let i = 0; i < 3; i++) {
     boite(etal, .55, .35, .55, [0xb57e45, 0x9aa3a8, 0xc94f38, 0x7ac74f][j], -1.1 + j * .73, 1.22, 0);
   marcheElements.add(etal);
 }
-marcheElements.add(etiquette('🧺 Marché des éléments', 3.6));
-marcheElements.children[marcheElements.children.length - 1].position.set(0, 3.6, 17.5);
+marcheElements.add(etiquette('🧺 Marché des éléments', 3, 1, { emprise: { hx: 10.8, hz: 1.1 } }));
+marcheElements.children[marcheElements.children.length - 1].position.set(0, 3, 17.5);
 marcheElements.visible = false;
 scene.add(marcheElements);
 // Concours de construction doux (dimanche) : podium et bannière.
@@ -2655,8 +2849,8 @@ const concoursConstruction = new THREE.Group();
   boite(concoursConstruction, 1.8, .5, 2.2, 0xf27d26, 0, 1.25, -17);
   for (const x of [-3.4, 3.4]) cylindre(concoursConstruction, .09, .09, 4.4, 0x7a4a26, x, 2.2, -17);
   boite(concoursConstruction, 6.8, .9, .08, 0x9b5de5, 0, 3.9, -17);
-  const label = etiquette('🏆 Concours de construction doux', 5.1);
-  label.position.set(0, 5.1, -17);
+  const label = etiquette('🏆 Concours de construction doux', 4.55, 1, { emprise: { hx: 3.4, hz: 1.1 } });
+  label.position.set(0, 4.55, -17);
   concoursConstruction.add(label);
   concoursConstruction.visible = false;
   scene.add(concoursConstruction);
@@ -2673,8 +2867,8 @@ const coinReflexion3D = new THREE.Group();
       cx + Math.cos(a) * r, .52, cz + Math.sin(a) * r);
   }
   boite(coinReflexion3D, 1.9, .16, .55, 0x9a6535, cx, .55, cz);
-  const label = etiquette('🌿 Coin réflexion', 2.3, .85);
-  label.position.set(cx, 2.3, cz);
+  const label = etiquette('🌿 Coin réflexion', 1.55, .9, { emprise: { r: 4.5, contour: true } });
+  label.position.set(cx, 1.55, cz);
   coinReflexion3D.add(label);
   scene.add(coinReflexion3D);
 }
@@ -3450,6 +3644,7 @@ function animer() {
   }
 
   if ($('hud').style.display === 'block') { majCible(); majInteraction(); majFantome(); majInterieur(t); majTrajectoire(); }
+  majEtiquettesDiscretes(dt);
   renderer.render(scene, camera);
 }
 animer();

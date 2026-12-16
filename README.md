@@ -1,14 +1,12 @@
-# Le parc de Muse — bac à sable public 3D v10 (16 décembre 2026)
+# Le parc de Muse — bac à sable public 3D v11 (16 décembre 2026)
 
-> **État : v10 préparée en local, NON poussée sur GitHub, NON déployée.**
-> Refonte des contrôles demandée par Micaël le 16 décembre 2026 au
-> soir, avec carte blanche : panneaux latéraux qui ne bloquent plus la
-> vue, grimpe naturelle, menu radial d'interactions sur E, A pour
-> prendre, visée au clic droit et lancer au clic gauche, vue souris
-> naturelle, menu de lettres pour écrire à la manette. Le push
-> GitHub sera fait ensuite par l'agent principal, puis Micaël
-> déploiera par `git pull`. La production n'a pas été touchée par
-> cette préparation, ni son journal.
+> **État : v11 préparée en local, NON poussée sur GitHub, NON déployée.**
+> Réglage d'affichage demandé par Micaël le 16 décembre 2026 au soir,
+> avec carte blanche : noms des objets seulement à 1 m au plus,
+> discrètement, jamais plus de 10 étiquettes à la fois et uniquement
+> dans la direction du regard. Le push GitHub sera fait ensuite par
+> l'agent principal, puis Micaël déploiera par `git pull`. La
+> production n'a pas été touchée par cette préparation, ni son journal.
 
 Décision de Micaël, 16 décembre 2026 au soir : retour à l'idée de
 départ, le **bac à sable vierge et magique** où tout le monde vient
@@ -22,7 +20,7 @@ Serveur zéro dépendance (Node ≥ 18) pour la lune o2switch dédiée, via
 dans `process.env.PORT`). Le monde ne se remet jamais à zéro : chaque
 visite, création et destruction est ajoutée au journal append-only
 `data/journal.jsonl` sur la lune, et l'état est reconstruit depuis ce
-journal à chaque démarrage. La v10 est rétrocompatible : même journal
+journal à chaque démarrage. La v11 est rétrocompatible : même journal
 (les attributs, la justice douce et les reconstructions s'y ajoutent
 sans changer les anciens événements ; une ancienne destruction se
 reconstruit depuis sa création d'origine), mêmes routes d'origine,
@@ -32,7 +30,7 @@ créations existantes aux mêmes coordonnées.
 
 Exactement deux fichiers, côte à côte :
 
-1. `app.js` — le serveur du monde v10.
+1. `app.js` — le serveur du monde v11.
 2. `parc.html` — le parc 3D première personne, bac à sable vierge.
 
 Ne pas toucher au dossier `data/` de la lune : il contient le journal du
@@ -41,7 +39,7 @@ monde réel. Le remplacer remettrait le monde à zéro.
 ## Déploiement
 
 Le dépôt GitHub est `lanoixdesign/parc-de-muse`. Après push de cette
-v10 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
+v11 sur GitHub, le déploiement sur la lune se fait depuis le Terminal
 du cPanel ou en SSH depuis le Windows de Micaël, en une ligne :
 
 ```sh
@@ -51,13 +49,47 @@ ssh -i $HOME/.ssh/parc_lune sc5rlrp7010@sc5rlrp7010.universe.wf "cd parc && git 
 Ne jamais toucher au dossier `data/` de la lune : il contient le
 journal du monde réel, dont la fontaine et la maison déjà créées.
 Vérification rapide : `/api/sante` répond
-`{"ok":true,"seq":...,"version":10}`. Test à deux : ouvrir le parc dans
+`{"ok":true,"seq":...,"version":11}`. Test à deux : ouvrir le parc dans
 deux navigateurs (ou téléphone + ordinateur) avec deux pseudos
 différents ; chacun doit voir l'autre bouger, une création doit
 apparaître chez l'autre presque aussitôt, et le chat doit passer.
 
 Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
+
+## Ce qui change en v11 : étiquettes discrètes
+
+Demandé par Micaël après essai des contrôles v10 :
+
+- **Nom des objets à 1 m au plus** : créations, éléments de base,
+  porte posée, clôture de chez-soi, échafaudage de démolition, entrée,
+  chat du parc et panneaux d'événement ne montrent leur nom que si le
+  joueur est à **1 m au plus du bord de l'objet** (pour une fontaine ou
+  une maison, on mesure depuis le bord, pas depuis le centre). Le
+  bandeau de l'objet visé au centre suit la même règle. Au-delà, rien
+  ne s'affiche.
+- **Uniquement dans la direction du regard** : l'objet doit être dans
+  un **cône de regard de 40°** autour de la direction visée. Derrière,
+  sur le côté ou hors du cône, l'étiquette reste cachée.
+- **Jamais plus de 10 à la fois** : plafond global de **10 étiquettes
+  affichées simultanément**, noms de personnes compris, donc jamais
+  plus de 10 objets. Les plus proches et les mieux centrées dans le
+  regard passent d'abord.
+- **Discrètement** : petites étiquettes sombres semi-transparentes,
+  texte clair, **fondu doux** à l'approche de la limite de distance ou
+  du bord du cône, et disparition immédiate hors distance ou hors cône.
+- **Joueurs et Muse un peu plus visibles, mais sobres** : leurs noms
+  peuvent apparaître jusqu'à **8 m**, dans un cône de 55°, avec la même
+  petite étiquette sobre et le même plafond global de 10.
+- Tout le reste est conservé : journal rétrocompatible, fontaine et
+  maison aux coordonnées réelles, temps réel SSE + repli polling,
+  présence, chat, ballon, manette Xbox, actions et besoins, grimpe
+  naturelle, menu radial E, A pour prendre, lancer visé, vue souris,
+  lettres manette, bâtir bloc par bloc, météo réelle sans nom de ville
+  affiché, clôtures, protection par présence, démolition lente
+  laissant des éléments de base, Muse vivante, attributs, justice
+  douce, entrée et Muse protégées, zéro dépendance npm.
+  Santé : `version: 11`.
 
 ## Ce qui change en v10 : refonte des contrôles
 
@@ -105,7 +137,7 @@ Demandée par Micaël après essai de la v9, point par point :
   bloc par bloc, météo réelle sans nom de ville affiché, clôtures,
   protection par présence, démolition lente laissant des éléments de
   base, Muse vivante, attributs, justice douce, entrée et Muse
-  protégées, zéro dépendance npm. Santé : `version: 10`.
+  protégées, zéro dépendance npm. Santé : `version: 10` (remplacée par la v11).
 
 ## Ce qui changeait en v9 : Muse vivante et vie commune (étapes 4 et 5)
 
@@ -411,7 +443,7 @@ dans le chez-soi clôturé d'un autre sans invitation ; `materiau`
 consomme un élément de l'inventaire journalisé),
 `POST /api/destruction` (exige une démolition lente terminée et
 respecte protection par présence et clôtures), `GET /api/sante`
-(`version: 10`).
+(`version: 11`).
 Construction v8 : `POST /api/construction {pseudo, piece, x, z, y,
 rotation, px, pz, materiau?}` (pièce du catalogue bloc-bois/pierre/
 brique/verre, toit, porte, fenetre, lit, table, chaise, lampe, tapis,
@@ -446,6 +478,27 @@ Présence, chat et ballon vivent en mémoire : un redémarrage les efface,
 le monde journalisé, lui, ne bouge pas.
 
 ## Tests effectués en local (copie isolée, journal de test effacé)
+
+V11 étiquettes discrètes testée le 16 décembre 2026 sur copie isolée,
+journal de test effacé après : santé `version: 11`, page avec logique
+d'étiquettes (distance objet 1 m, cône 40°, maximum 10, noms de
+personnes sobres) et aucun nom de ville dans le client,
+rétrocompatibilité fontaine (-12,9 ; 4,5), maison (0,6 ; -23,2) et
+élément d'un ancien journal, création, puis persistance de la fontaine,
+de la maison, de la création et de l'élément après redémarrage.
+18 vérifications serveur vertes. Logique client extraite et testée :
+bord de fontaine et de maison à exactement 1 m, clôture mesurée au
+périmètre, objet à 0,99 m accepté et à 1,01 m refusé, cône de 40°
+(39° accepté, 41° et derrière refusés), fondus de distance et d'angle,
+personne acceptée à 7,5 m et refusée à 8,01 m, 15 objets réduits à 10,
+objets + personnes plafonnés à 10 au total ; registre simulé : 10
+étiquettes visibles au maximum, Muse visible à 7 m, objet lointain ou
+derrière invisible, disparition immédiate hors cône, nettoyage d'une
+étiquette retirée. 26 tests de logique pure et 8 tests de registre
+verts. Syntaxe serveur et client vérifiée, dossier `data/` local
+toujours vide. Limite honnête : le rendu 3D réel des petites
+étiquettes n'a pas été vu dans un vrai navigateur ici ; premier test
+visuel par Micaël après push GitHub et `git pull`.
 
 V10 refonte des contrôles testée le 16 décembre 2026 sur copie isolée,
 journal de test effacé après : santé `version: 10`, page avec menu

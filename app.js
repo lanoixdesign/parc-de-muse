@@ -1,4 +1,4 @@
-// Le parc public — serveur v10, refonte des contrôles (panneaux latéraux, grimpe naturelle, menu radial E, A pour prendre, visée au clic droit et lancer au clic gauche, vue souris naturelle, clavier de lettres manette), Muse vivante et vie commune, bâtir, corps/physique/interactions, protection, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v11, étiquettes discrètes (objets à 1 m, cône de regard, 10 maximum), refonte des contrôles (panneaux latéraux, grimpe naturelle, menu radial E, A pour prendre, visée au clic droit et lancer au clic gauche, vue souris naturelle, clavier de lettres manette), Muse vivante et vie commune, bâtir, corps/physique/interactions, protection, bac à sable, collisions, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -1061,7 +1061,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') return send(res, 200, snapshot());
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 10 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 11 });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera')
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
       reconstructionsPossibles: reconstructionsPossibles(), justice: etatJustice() });
