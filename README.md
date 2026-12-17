@@ -1,10 +1,26 @@
-# Le parc de Muse — v52, monde isométrique terrain vierge (17 décembre 2026)
+# Survival Social — monde isométrique (nom validé par Micaël le 17 décembre 2026)
 
 > **État : v52 intégrée en local, à pousser par le navigateur parent,
 > NON déployée.** Micaël a validé le 17 décembre 2026 : « Je valide,
 > intègre et pousse », puis plaine uniforme sans chemins, carte,
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
+
+## v59 — Survival Social : barrière, inventaire, lampe
+
+- **Nom du jeu : Survival Social** (validé par Micaël le 17 décembre
+  2026) : badge, titre de page et annonce d'accueil.
+- **Barrière d'exploration** : à chaque franchissement de la limite de
+  son niveau, la question d'augmenter est reposée en haut de l'écran,
+  refus jamais mémorisé ; refus = fatigue très rapide au-delà, retour
+  en zone autorisée arrête la pénalité, jamais de mort brutale.
+  Acceptation = apprentissage réel (30 s niveau 1, échelle douce).
+- **Inventaire** : sac avec limite de poids (mains 2 kg, sac 15 kg),
+  surcharge refusée et annoncée, stocks au sol persistants visibles de
+  tous, bibliothèque (livres) et coffre-fort au domicile seulement.
+- **Lampe de poche** dès l'exploration niveau 1 : allumable/éteignable,
+  cône de lumière la nuit dans la direction du personnage, les bêtes
+  sauvages dans le faisceau fuient, aucun effet de jour.
 
 ## v52 — Terrain vierge, on construit sa maison
 
