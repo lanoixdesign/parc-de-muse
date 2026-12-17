@@ -1,3 +1,37 @@
+# Le parc de Muse — expérience sociale v50, retrait de la vue isométrique (17 décembre 2026)
+
+> **État : v50 préparée en local, NON poussée sur GitHub, NON déployée.**
+> L'agent principal supprimera les fichiers iso sur GitHub et poussera
+> app.js/README.md, Micaël déploiera par `git pull`. Production et
+> journal intacts.
+
+## v50 — L'isométrique retiré après test réel
+
+Micaël a déployé la v49, testé `/iso` le 17 décembre 2026 et ordonné :
+« Supprime tout ce que tu as fait sur le Parc iso. Ce n'est pas beau »
+(nuages et soleil sous le sol, arbres d'ambiance qui bougent avec le
+personnage, tuiles non jointives en grillage espacé). Dont acte,
+entièrement :
+
+- **Supprimés** : `iso.html`, le dossier `sprites/` (8 WebP),
+  `CREDITS.md`, les routes `/iso`, `/iso.html` et `/sprites/` dans
+  `app.js`, et tout le code devenu mort (page de repli iso, liste
+  blanche de sprites). `/iso` et `/sprites/...` répondent désormais
+  404 propre. Aucun lien vers l'iso ne subsistait dans `parc.html`.
+- **Inchangés** : le parc 3D (`parc.html`), le monde, le journal de
+  production, et toutes les règles v46 et antérieures (événements
+  quotidiens, boutiques, registre, enchères, chronoscoin sécurisé,
+  objets fonctionnels, bâtiments à étages, apparence, radio, fée
+  Muse, photos, affiches, palette/graffiti, paintball, VR WebXR).
+  `/api/sante` répond `version: 50`.
+- **Pistes séparées, non intégrées** : la ville moderne Metro Blocks
+  choisie par Micaël et les sprites propres générés à la demande des
+  joueurs restent des prototypes/pistes hors du parc, rien n'en est
+  intégré ici. L'historique v47–v49 ci-dessous est conservé comme
+  trace, il ne décrit plus le parc déployé.
+
+---
+
 # Le parc de Muse — expérience sociale v49, sprites image isométriques (17 décembre 2026)
 
 > **État : v49 préparée en local, NON poussée sur GitHub, NON déployée.**
