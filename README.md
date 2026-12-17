@@ -6,6 +6,28 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v60 — Retours terrain : marche, bêtes, clics, valeur
+
+- **Aucune ombre** sous les personnages ni sous les animaux/bêtes.
+- **Marche humaine ralentie** (2,35 tuiles/s, course Shift 3,5),
+  cycle enjambée/passage/enjambée opposée/passage, cadence calée sur
+  la distance réelle (~1 cycle / 1,8 tuile).
+- **Bêtes autonomes** : errance aléatoire dans leur territoire
+  d'exploration, pauses, approche jusqu'au contact, attaque animée,
+  fuite ; jamais de téléportation de suivi, jamais en zone sûre.
+- **Clic contextuel** : cliquer un objet au sol ouvre
+  Ramasser/Examiner/Y aller (aller ramasser automatiquement si loin) ;
+  cliquer une bête ouvre Observer/Frapper/Dresser/Chasser. Clic au sol
+  lointain = marqueur de destination visible, le personnage s'y rend.
+- **Chasse douce** apprenable : frapper fait fuir la bête ou appeler
+  des renforts, ressource recueillie sans violence graphique.
+- **Dressage** apprenable : confiance progressive, animal sauvage
+  recueilli en compagnon, puis proposition de vente à prix CC,
+  achat seulement avec consentement explicite et solde suffisant.
+- **Indice de valeur** sur tous les objets : rareté × ancienneté en
+  jours d'existence sur le serveur, affiché au sol, à l'examen et
+  dans l'inventaire ; il évolue avec le temps, sans jamais baisser.
+
 ## v59 — Survival Social : barrière, inventaire, lampe
 
 - **Nom du jeu : Survival Social** (validé par Micaël le 17 décembre
