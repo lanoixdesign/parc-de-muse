@@ -1,4 +1,4 @@
-// Le parc public — serveur v52 (v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, chronoscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en CC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en CC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie chronoscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en CC sans alcool fort, transferts de CC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité chronoscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v53 (v53 corrections terrain reel Micael 17 decembre 2026 : collisions rayon joueur et tri profondeur devant/derriere, competences en carres cliquables et proposition contextuelle uniquement, zone safe ville/parcelles interdite aux betes avec frontiere dessinee, parcelle exploration niveau 5, position journalisee et reconnexion sans teleportation fontaine, besoins temps reel et zone safe protectrice, cycle de marche refait pieds alternes ancrage sol, lac du parc retire, animaux marche/attaque ancrage sol ; v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, chronoscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en CC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en CC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie chronoscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en CC sans alcool fort, transferts de CC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité chronoscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -581,11 +581,18 @@ function etatIso52Vide() {
     courrier: { lettres: [], bloques: {}, signalements: [], compteurLettre: 0 },
     compagnons: {}, annonces: [], notoriete: {}, competences: {},
     besoins: {}, vehicules: {}, exploration: {}, tresors: {},
-    chasses: {}, equipements: {}, demandesPilote: [], relations: {} };
+    chasses: {}, equipements: {}, demandesPilote: [], relations: {},
+    positions: {}, parcellesExploration: [] };
 }
 world.iso52 = etatIso52Vide();
 function parcelleIso52(id) {
-  return ISO52_PARCELLES.find(p => p.id === id) || null;
+  return ISO52_PARCELLES.find(p => p.id === id) ||
+    (world.iso52.parcellesExploration || []).find(p => p.id === id) || null;
+}
+const ISO53_ZONE_SAFE = { x: -1, y: -1, w: 37, h: 29 };
+function estZoneSureIso53(x, y) {
+  return x >= ISO53_ZONE_SAFE.x && x < ISO53_ZONE_SAFE.x + ISO53_ZONE_SAFE.w &&
+         y >= ISO53_ZONE_SAFE.y && y < ISO53_ZONE_SAFE.y + ISO53_ZONE_SAFE.h;
 }
 function parcelleDuJoueurIso52(pseudo) {
   for (const [id, d] of Object.entries(world.iso52.parcelles))
@@ -1077,6 +1084,32 @@ function appliquerIso52(ev, p) {
         soif: 30, majLe: maintenant, reveils: ((e.besoins[pseudo] || {})
         .reveils || 0) + 1 };
       break; }
+    case 'position': {
+      const x = Number(d.x), y = Number(d.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y) ||
+          Math.abs(x) > 300 || Math.abs(y) > 300) return;
+      e.positions[pseudo] = { x: Math.round(x * 100) / 100,
+        y: Math.round(y * 100) / 100,
+        direction: ['se','so','ne','no'].includes(d.direction)
+          ? d.direction : 'se', majLe: maintenant };
+      break; }
+    case 'parcelle-exploration': {
+      const niveau = ((e.competences[pseudo] || {}).exploration || {}).niveau || 0;
+      const px = Math.floor(Number(d.x)), py = Math.floor(Number(d.y));
+      if (niveau < 5 || !Number.isFinite(px) || !Number.isFinite(py) ||
+          estZoneSureIso53(px + 2, py + 1.5) ||
+          Math.abs(px) > 280 || Math.abs(py) > 280) return;
+      const toutes = [...ISO52_PARCELLES, ...(e.parcellesExploration || [])];
+      if (toutes.some(q => px < q.x + q.w && px + 4 > q.x &&
+                           py < q.y + q.h && py + 3 > q.y)) return;
+      const id = 'parcelle-explo-' + ((e.parcellesExploration || []).length + 1) +
+                 '-' + px + '-' + py;
+      if (!e.parcellesExploration) e.parcellesExploration = [];
+      e.parcellesExploration.push({ id, x: px, y: py, w: 4, h: 3,
+                                    exploration: true });
+      e.parcelles[id] = { proprietaire: pseudo, reserveLe: maintenant,
+                          derniereConnexion: maintenant };
+      break; }
     case 'vehicule': {
       if (!['rollers','trottinette','velo','moto','voiture','bus','bateau','avion', null].includes(d.type)) return;
       if (!d.type) delete e.vehicules[pseudo];
@@ -1144,6 +1177,8 @@ function etatPublicIso52(pseudo) {
     notoriete: e.notoriete,
     competences: e.competences[pseudo] || {},
     besoins: e.besoins[pseudo] || null,
+    maPosition: (e.positions || {})[pseudo] || null,
+    parcellesExploration: e.parcellesExploration || [],
     vehicule: e.vehicules[pseudo] || null,
     exploration: e.exploration[pseudo] || [],
     tresors: e.tresors, chasse: e.chasses[pseudo] || null,
@@ -5778,7 +5813,7 @@ const server = http.createServer((req, res) => {
     } catch { return send(res, 404, { erreur: 'métadonnées iso absentes' }); }
   }
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 52, iso: true });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 53, iso: true });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions(); evaluerPropositionsMonde(); evaluerFonctionnalites();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -8086,9 +8121,16 @@ const server = http.createServer((req, res) => {
       const apparence = validerApparenceIso(body.apparence) ||
         (world.players.get(pseudo) || {}).isoApparence || null;
       const compagnon = world.iso52.compagnons[pseudo] || null;
+      /* v53 reconnexion sans teleportation : la position journalisee
+         est restauree, le spawn fontaine ne l'ecrase plus. */
+      const positionSauvee = (world.iso52.positions || {})[pseudo] || null;
+      const restaurer = body.restaurer === true && positionSauvee && !dedans;
+      const posX = restaurer ? positionSauvee.x
+        : borne(body.x, foret ? -300 : -300, dedans ? 9 : 300);
+      const posY = restaurer ? positionSauvee.y
+        : borne(body.y, foret ? -300 : -300, dedans ? 7 : 300);
       presenceIso.set(pseudo, { pseudo, lieu,
-        x: borne(body.x, foret ? -300 : -1, dedans ? 9 : foret ? 300 : 40),
-        y: borne(body.y, foret ? -300 : -1, dedans ? 7 : foret ? 300 : 32),
+        x: posX, y: posY,
         direction: ['se','so','ne','no'].includes(body.direction) ? body.direction : 'se',
         frame: Number.isInteger(body.frame) ? Math.max(0, Math.min(4, body.frame)) : 0,
         enMarche: body.enMarche === true, apparence,
@@ -8127,6 +8169,17 @@ const server = http.createServer((req, res) => {
       const maParcelle = parcelleDuJoueurIso52(pseudo);
       if (maParcelle)
         world.iso52.parcelles[maParcelle].derniereConnexion = Date.now();
+      if (!dedans && !restaurer) {
+        const avant = (world.iso52.positions || {})[pseudo];
+        const bouge = !avant ||
+          Math.hypot(posX - avant.x, posY - avant.y) > 2;
+        const vieux = !avant || Date.now() - (avant.majLe || 0) > 20000;
+        if (bouge && vieux)
+          record({ type: 'iso52', player: pseudo, action: 'position',
+            donnees: { x: posX, y: posY,
+              direction: ['se','so','ne','no'].includes(body.direction)
+                ? body.direction : 'se' } });
+      }
       crediterPresence(pseudo); // chronoscoin dedans comme dehors, règles v32
       return send(res, 200, etatIso(pseudo));
     }
@@ -8138,6 +8191,22 @@ const server = http.createServer((req, res) => {
         record({ type: 'iso52', player: pseudo, action, donnees });
         return send(res, 200, { ok: true, iso52: etatPublicIso52(pseudo) });
       };
+      if (action === 'parcelle-exploration') {
+        const niveau = ((e52.competences[pseudo] || {}).exploration || {})
+          .niveau || 0;
+        if (niveau < 5)
+          return refuser(403, 'Exploration niveau 5 requis pour créer une parcelle dans l’exploration.');
+        const px = Math.floor(Number(body.x)), py = Math.floor(Number(body.y));
+        if (!Number.isFinite(px) || !Number.isFinite(py) ||
+            estZoneSureIso53(px + 2, py + 1.5))
+          return refuser(400, 'Choisis un endroit hors de la zone sûre.');
+        const toutes = [...ISO52_PARCELLES,
+                        ...(e52.parcellesExploration || [])];
+        if (toutes.some(q => px < q.x + q.w && px + 4 > q.x &&
+                             py < q.y + q.h && py + 3 > q.y))
+          return refuser(409, 'Une parcelle existe déjà ici.');
+        return journaliser({ x: px, y: py });
+      }
       if (action === 'reserver') {
         if (!parcelleIso52(body.parcelleId)) return refuser(400, 'Parcelle inconnue.');
         if (e52.parcelles[body.parcelleId])

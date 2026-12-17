@@ -72,6 +72,12 @@
   .panneau2 .lettre .meta{font-size:12px;color:#4a6076;font-weight:700}
   .panneau2 .lettre .texte{font-size:14px;white-space:pre-wrap;margin:5px 0}
   .panneau2 label{font-size:13px;font-weight:600}
+  .competences-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:10px 0}
+  .competence-carre{border:2px solid #cfdde8;background:#f7fbff;border-radius:14px;padding:12px 8px;cursor:pointer;font:inherit;color:#17324a;text-align:center}
+  .competence-carre b{display:block;font-size:13px;line-height:1.25}
+  .competence-carre span{display:block;margin-top:6px;font-size:12px;color:#4a6076;font-weight:700}
+  .competence-carre.ouvert{border-color:#f27d26;background:#fff1e6}
+  .competence-detail{border:2px solid #f27d26;background:#fff8f1;border-radius:14px;padding:12px;margin:8px 0}
   @media(max-width:640px){#aide{display:none}#chat{width:46vw}}
 </style>
 </head>
@@ -110,8 +116,7 @@
   <h2>🗺️ Carte — où tu es, ce que tu as exploré</h2>
   <p id="carte-resume"></p>
   <canvas id="carte-canvas" width="560" height="560"></canvas>
-  <p>Parc central et parcelles au milieu, ta maison en orange, le lac en
-     bleu. Le brouillard couvre la plaine et la forêt pas encore explorées :
+  <p>Parc central et parcelles au milieu, ta maison en orange. Le brouillard couvre la plaine et la forêt pas encore explorées :
      marche pour les révéler. ⭐ découvertes, ● ta position, N le nord.</p>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="carte-fermer" class="valider" type="button">✓ Fermer</button>
@@ -173,7 +178,7 @@
 </div>
 <div class="panneau2" id="panneau-actions" role="dialog" aria-label="Actions du joueur">
   <h2>✋ Que veux-tu faire ?</h2>
-  <p>Actions selon l'endroit : banc, table, lit, lac… Bouger te relève.</p>
+  <p>Actions selon l'endroit : banc, table, lit, rivière… Bouger te relève.</p>
   <div id="actions-liste" class="ligne"></div>
   <div class="ligne" style="justify-content:flex-end;margin-top:14px">
     <button id="actions-fermer" class="valider" type="button">✓ Fermer</button>
@@ -272,6 +277,14 @@ var CHEMINS_Y = [3, 7, 19, 23];     // aucun trace dessine : plaine uniforme
 /* Parc de la fontaine vraiment au centre (17,13), parcelles en grille
    reguliere tout autour, plaine uniforme sans chemins. */
 var PARC = { x: 13, y: 11, w: 9, h: 5 };
+/* Zone safe ville/parcelles (v53) : frontiere claire, les betes sauvages
+   n'y entrent jamais. Hors zone = exploration libre. */
+var ZONE_SAFE = { x: -1, y: -1, w: 37, h: 29 };
+function estZoneSure(x, y) {
+  return x >= ZONE_SAFE.x && x < ZONE_SAFE.x + ZONE_SAFE.w &&
+         y >= ZONE_SAFE.y && y < ZONE_SAFE.y + ZONE_SAFE.h;
+}
+function profondeurObjet(o) { return o.x + o.fw / 2 + o.y + o.fh; }
 
 function proj(x, y) { return [(x - y) * TW / 2, (x + y) * TH / 2]; }
 function cle(x, y) { return x + ',' + y; }
@@ -312,7 +325,7 @@ function creerEtatTerrain() {
   return { parcelles: {}, batiments: [], interieurs: {}, compteur: 0,
            courrier: { lettres: [], bloques: {}, signalements: [],
                        compteurLettre: 0 },
-           compagnons: {}, annonces: [] };
+           compagnons: {}, annonces: [], parcellesExploration: [] };
 }
 /* Compatibilite des etats sauvegardes avant le courrier. */
 function normaliserEtatTerrain(etat) {
@@ -326,6 +339,7 @@ function normaliserEtatTerrain(etat) {
   if (!etat.courrier.signalements) etat.courrier.signalements = [];
   if (!etat.compagnons) etat.compagnons = {};
   if (!etat.annonces) etat.annonces = [];
+  if (!etat.parcellesExploration) etat.parcellesExploration = [];
   return etat;
 }
 
@@ -333,7 +347,7 @@ function normaliserEtatTerrain(etat) {
    symetriques de part et d'autre du parc, rangees au nord et au sud,
    parcelles laterales a hauteur du parc. 48 parcelles, tailles variees
    mais grille claire sur la plaine uniforme. */
-function genererParcelles() {
+function genererParcelles(extra) {
   var colonnes = [[0, 4], [5, 4], [10, 3], [22, 3], [26, 4], [31, 4]];
   var rangees = [[0, 3], [4, 3], [8, 3], [16, 3], [20, 3], [24, 3]];
   var parcelles = [], n = 0;
@@ -350,7 +364,34 @@ function genererParcelles() {
       parcelles.push({ id: 'parcelle-' + n, x: c[0], y: r[0], w: c[1], h: r[1] });
     });
   });
+  (extra || []).forEach(function (p) {
+    if (p && p.id && isFinite(p.x) && isFinite(p.y))
+      parcelles.push({ id: p.id, x: p.x, y: p.y, w: p.w || 4, h: p.h || 3,
+                       exploration: true });
+  });
   return parcelles;
+}
+/* Exploration niveau 5 : creer une parcelle n'importe ou dans
+   l'exploration, hors zone safe, sans chevauchement. */
+function creerParcelleExploration(etat, competences, x, y, pseudo) {
+  normaliserEtatTerrain(etat);
+  if (niveauCompetence(competences, 'exploration') < 5)
+    return { ok: false, raison: 'Exploration niveau 5 requis pour créer une parcelle dans l’exploration.' };
+  var px = Math.floor(x) - 2, py = Math.floor(y) - 1;
+  if (estZoneSure(px + 2, py + 1.5))
+    return { ok: false, raison: 'Choisis un endroit hors de la zone sûre, dans l’exploration.' };
+  var existantes = genererParcelles(etat.parcellesExploration);
+  var chevauche = existantes.some(function (p) {
+    return px < p.x + p.w && px + 4 > p.x && py < p.y + p.h && py + 3 > p.y;
+  });
+  if (chevauche) return { ok: false, raison: 'Une parcelle existe déjà ici.' };
+  var id = 'parcelle-explo-' + (etat.parcellesExploration.length + 1) +
+           '-' + px + '-' + py;
+  var parcelle = { id: id, x: px, y: py, w: 4, h: 3, exploration: true };
+  etat.parcellesExploration.push(parcelle);
+  etat.parcelles[id] = { proprietaire: pseudo, reserveLe: Date.now(),
+                         derniereConnexion: Date.now() };
+  return { ok: true, parcelle: parcelle };
 }
 
 function parcelleAuPoint(parcelles, x, y) {
@@ -791,7 +832,6 @@ var CARTE = { min: -64, max: 96, cellule: 8 };
 CARTE.nb = Math.round((CARTE.max - CARTE.min) / CARTE.cellule); // 20x20
 var DECOUVERTES = [
   { id: 'fontaine', nom: 'Parc de la fontaine', x: 17, y: 13 },
-  { id: 'lac', nom: 'Petit lac', x: 20, y: 14.5 },
   { id: 'clairiere-ouest', nom: 'Clairière de l’ouest', x: -28, y: 10 },
   { id: 'riviere-nord', nom: 'Rivière du nord', x: 30, y: -34 },
   { id: 'foret-est', nom: 'Forêt de l’est', x: 58, y: 30 },
@@ -867,7 +907,7 @@ function dessinerCarte(ctx, vue) {
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     ctx.fillRect(px(p.x), py(p.y), p.w * echelle, 1.5);
   });
-  // Parc central, fontaine, lac
+  // Parc central, fontaine
   ctx.fillStyle = '#a8dd8e';
   ctx.fillRect(px(13), py(11), 9 * echelle, 5 * echelle);
   ctx.fillStyle = '#3a7bd5';
@@ -911,7 +951,7 @@ function dessinerCarte(ctx, vue) {
 function construireMonde(META, etat) {
   etat = etat || creerEtatTerrain();
   var chemins = {}, routes = {}, allees = {}, sol = {}, objets = [],
-      solides = {}, etiquettes = [];
+      solides = {}, etiquettes = [], solidesPonctuels = [];
   var x, y, i, j;
 
   // Plaine verdoyante completement uniforme (retouche Micael
@@ -927,7 +967,10 @@ function construireMonde(META, etat) {
     var o = { nom: nom, x: x, y: y, fw: m.footprint[0], fh: m.footprint[1] };
     if (extra) for (var k in extra) o[k] = extra[k];
     objets.push(o);
-    if (solide !== false)
+    if (solide === 'ponctuel')
+      solidesPonctuels.push({ x: x + m.footprint[0] / 2,
+                              y: y + m.footprint[1] / 2, r: 0.30, nom: nom });
+    else if (solide !== false)
       for (i = 0; i < m.footprint[0]; i++)
         for (j = 0; j < m.footprint[1]; j++) solides[cle(x + i, y + j)] = 1;
     return o;
@@ -937,17 +980,13 @@ function construireMonde(META, etat) {
   for (y = 0; y < H; y++) for (x = 0; x < W; x++) sol[cle(x, y)] = 'lawn';
 
   /* Parc de la fontaine vraiment au centre de la carte (centre 17,13) :
-     lieu de rencontre calme, fontaine au centre, petit lac integre au
-     coin sud-est du parc sans casser la grille, bancs, fleurs, arbres.
+     lieu de rencontre calme, fontaine au centre, bancs, fleurs, arbres.
+     Espace d'eau a cote du parc retire (v53, demande Micael).
      Pas de terrain de jeux a cote de la fontaine (2026-12-17). */
   for (y = PARC.y; y < PARC.y + PARC.h; y++)
     for (x = PARC.x; x < PARC.x + PARC.w; x++)
       poserSol(x, y, (x >= 15 && x <= 19 && y >= 12 && y <= 14)
         ? 'plaza' : 'lawn');
-  // Petit lac conserve, integre au parc
-  for (y = 14; y <= 15; y++) for (x = 19; x <= 21; x++) {
-    sol[cle(x, y)] = 'water'; solides[cle(x, y)] = 1;
-  }
   poser('fountain', 16, 12);
   poser('tree_round', 13, 11); poser('tree_round', 21, 11);
   poser('tree_street', 13, 15); poser('tree_round', 13, 13);
@@ -955,12 +994,12 @@ function construireMonde(META, etat) {
   poser('flowerbed', 14, 11); poser('flowerbed', 20, 11);
   poser('flowerbed', 14, 15);
   poser('hedge', 13, 12); poser('hedge', 21, 13);
-  poser('lamp', 15, 12, false); poser('lamp', 18, 14, false);
+  poser('lamp', 15, 12, 'ponctuel'); poser('lamp', 18, 14, 'ponctuel');
   poser('picnic_table', 14, 13);
   etiquettes.push({ x: 17, y: 16.4, texte: 'Parc de la fontaine' });
 
   // Parcelles libres en grille autour du parc, bordures douces au rendu
-  var parcelles = genererParcelles();
+  var parcelles = genererParcelles(etat.parcellesExploration);
   parcelles.forEach(function (p) {
     var droits = etat.parcelles[p.id];
     p.proprietaire = droits ? droits.proprietaire : null;
@@ -1033,8 +1072,8 @@ function construireMonde(META, etat) {
       var etape = prog < 0.34 ? 'cons_stage0' : prog < 0.72 ? 'cons_stage1'
                 : 'cons_stage2';
       poser(etape, b.x, b.y, true, { batiment: b, progression: prog });
-      if (p && p.w >= 4) poser('crane', p.x + p.w - 1, p.y, false);
-      if (p) poser('cones', p.x, p.y + p.h - 1, false);
+      if (p && p.w >= 4) poser('crane', p.x + p.w - 1, p.y, 'ponctuel');
+      if (p) poser('cones', p.x, p.y + p.h - 1, 'ponctuel');
     } else {
       poser(b.sprite, b.x, b.y, true,
             { batiment: b, echelle: (b.taille || 100) / 100 });
@@ -1059,7 +1098,7 @@ function construireMonde(META, etat) {
         for (var ci = 0; ci < coins.length; ci++) {
           var cn = coins[ci];
           if (!solides[cle(cn[0], cn[1])] && !allees[cle(cn[0], cn[1])]) {
-            poser('lamp', cn[0], cn[1], false, { batiment: b });
+            poser('lamp', cn[0], cn[1], 'ponctuel', { batiment: b });
             break;
           }
         }
@@ -1092,7 +1131,7 @@ function construireMonde(META, etat) {
     for (var ci = 0; ci < candidats.length; ci++) {
       var c = candidats[ci];
       if (solides[cle(c.x, c.y)] || allees[cle(c.x, c.y)]) continue;
-      var o = poser('mailbox', c.x, c.y, false, {
+      var o = poser('mailbox', c.x, c.y, 'ponctuel', {
         boiteLettres: true, parcelleId: p.id, proprietaire: p.proprietaire,
         nonLues: nonLuesPour(etat, p.proprietaire)
       });
@@ -1124,8 +1163,10 @@ function construireMonde(META, etat) {
     }
   });
 
+  solidesPonctuels.push({ x: 14.2, y: 16.4, r: 0.42, nom: 'tableau' });
   return { chemins: chemins, routes: routes, allees: allees, sol: sol,
            objets: objets, solides: solides,
+           solidesPonctuels: solidesPonctuels,
            etiquettes: etiquettes, portes: portes, parcelles: parcelles,
            boites: boites, tableau: { x: 14.2, y: 16.4 }, etat: etat };
 }
@@ -1301,6 +1342,48 @@ function dessiner(ctx, images, META, monde, vue) {
       : p.proprietaire ? 'rgba(214,150,40,0.55)' : 'rgba(255,255,255,0.32)',
       selectionnee ? 0.12 : 0.045);
   });
+  /* Frontiere de la zone safe : bordure claire + poteaux, les betes
+     sauvages restent dehors (v53). */
+  (function () {
+    var z = ZONE_SAFE;
+    var coins = [ecran(z.x, z.y), ecran(z.x + z.w, z.y),
+                 ecran(z.x + z.w, z.y + z.h), ecran(z.x, z.y + z.h)];
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = Math.max(3, 5 * zoom);
+    ctx.beginPath();
+    ctx.moveTo(coins[0][0], coins[0][1]);
+    for (var i = 1; i < 4; i++) ctx.lineTo(coins[i][0], coins[i][1]);
+    ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(46,160,80,0.9)';
+    ctx.lineWidth = Math.max(2, 2.8 * zoom);
+    ctx.stroke();
+    for (var px2 = z.x; px2 <= z.x + z.w; px2 += 4) {
+      [z.y, z.y + z.h].forEach(function (py2) {
+        var pp = ecran(px2, py2);
+        ctx.fillStyle = '#8a5a2b';
+        ctx.fillRect(pp[0] - 2.5 * zoom, pp[1] - 26 * zoom, 5 * zoom, 26 * zoom);
+        ctx.fillStyle = '#2ea050';
+        ctx.beginPath(); ctx.arc(pp[0], pp[1] - 30 * zoom, 6 * zoom, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    for (var py3 = z.y + 4; py3 < z.y + z.h; py3 += 4) {
+      [z.x, z.x + z.w].forEach(function (px3) {
+        var pp = ecran(px3, py3);
+        ctx.fillStyle = '#8a5a2b';
+        ctx.fillRect(pp[0] - 2.5 * zoom, pp[1] - 26 * zoom, 5 * zoom, 26 * zoom);
+        ctx.fillStyle = '#2ea050';
+        ctx.beginPath(); ctx.arc(pp[0], pp[1] - 30 * zoom, 6 * zoom, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    var ps = ecran(z.x + z.w / 2, z.y + z.h + 0.7);
+    ctx.font = '700 ' + Math.max(12, 15 * zoom) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    var ws = ctx.measureText('🛡️ Zone sûre — les bêtes restent dehors').width + 26;
+    ctx.fillStyle = 'rgba(18,60,36,0.88)';
+    ctx.beginPath(); ctx.ellipse(ps[0], ps[1], ws / 2, 16 * zoom + 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('🛡️ Zone sûre — les bêtes restent dehors', ps[0], ps[1] + 5 * zoom);
+  })();
   // Apercu fantome du batiment avant confirmation
   if (vue.apercuBatiment) {
     var ab = vue.apercuBatiment;
@@ -1331,26 +1414,23 @@ function dessiner(ctx, images, META, monde, vue) {
   ctx.fillText('du parc', ptab[0], ptab[1] - 34 * zoom);
   // Objets et joueur tries par profondeur monde (x+y), ancres au monde
   var file = monde.objets.filter(function (o) { return !o.sol; }).map(function (o) {
-    return { d: o.x + o.fw + o.y + o.fh, o: o };
+    return { d: profondeurObjet(o), o: o };
   });
-  file.push({ d: vue.joueur.x + vue.joueur.y + 0.15, joueur: vue.joueur });
+  file.push({ d: vue.joueur.x + vue.joueur.y, joueur: vue.joueur });
   (vue.autresJoueurs || []).forEach(function (j) {
-    file.push({ d: j.x + j.y + 0.15, joueur: j });
+    file.push({ d: j.x + j.y, joueur: j });
   });
   (vue.compagnons || []).forEach(function (c) {
-    file.push({ d: c.x + c.y + 0.12, compagnon: c });
-  });
-  (vue.compagnons || []).forEach(function (c) {
-    file.push({ d: c.x + c.y + 0.12, compagnon: c });
+    file.push({ d: c.x + c.y, compagnon: c });
   });
   (vue.betes || []).forEach(function (b) {
-    file.push({ d: b.x + b.y + 0.12, bete: b });
+    file.push({ d: b.x + b.y, bete: b });
   });
   (vue.vehicules || []).forEach(function (v) {
-    file.push({ d: v.x + v.y + 0.1, vehicule: v });
+    file.push({ d: v.x + v.y, vehicule: v });
   });
   if (vue.campement)
-    file.push({ d: vue.campement.x + vue.campement.y + 0.1, campement: vue.campement });
+    file.push({ d: vue.campement.x + vue.campement.y, campement: vue.campement });
   /* Arbres proceduraux des chunks visibles, hors village. */
   var ccx, ccy;
   for (ccy = Math.floor((vue.cy - 24) / 16); ccy <= Math.floor((vue.cy + 24) / 16); ccy++)
@@ -1358,7 +1438,7 @@ function dessiner(ctx, images, META, monde, vue) {
     genererChunk(ccx, ccy).arbres.forEach(function (a) {
       var pa = ecran(a.x, a.y);
       if (pa[0] < -180 || pa[0] > Wpx + 180 || pa[1] < -260 || pa[1] > Hpx + 80) return;
-      file.push({ d: a.x + a.y, arbreSauvage: a });
+      file.push({ d: a.x + a.y + 0.5, arbreSauvage: a });
     });
   }
   file.sort(function (a, b) { return a.d - b.d; });
@@ -1463,7 +1543,8 @@ function dessiner(ctx, images, META, monde, vue) {
   if (vue.besoins) dessinerJauges(ctx, vue.besoins, vue.boussole);
   if (vue.panneauCompetences)
     dessinerPanneauCompetences(ctx, Wpx, Hpx, vue.panneauCompetences.competences,
-                               vue.panneauCompetences.proposition);
+                               vue.panneauCompetences.proposition,
+                               vue.panneauCompetences.ouverte);
   if (vue.panneauSocial) dessinerPanneauSocial(ctx, Wpx, Hpx, vue.panneauSocial);
   if (vue.courrier) dessinerPanneauCourrier(ctx, Wpx, Hpx, vue.courrier);
   if (vue.fondu) {
@@ -1810,8 +1891,14 @@ function retirerMeuble(interieur, id) {
 }
 
 function estLibreInterieur(interieur, x, y) {
-  var tx = Math.floor(x), ty = Math.floor(y);
-  return tx >= 0 && ty >= 0 && tx < IW && ty < IH && !interieur.solides[cle(tx, ty)];
+  var r = 0.26;
+  var points = [[x, y], [x - r, y], [x + r, y], [x, y - r], [x, y + r]];
+  for (var i = 0; i < points.length; i++) {
+    var tx = Math.floor(points[i][0]), ty = Math.floor(points[i][1]);
+    if (tx < 0 || ty < 0 || tx >= IW || ty >= IH ||
+        interieur.solides[cle(tx, ty)]) return false;
+  }
+  return true;
 }
 
 function dessinerInterieur(ctx, images, META, interieur, vue) {
@@ -1915,18 +2002,18 @@ function dessinerInterieur(ctx, images, META, interieur, vue) {
 
   // Mobilier et joueurs tries par profondeur, ancres au sol de la piece
   var file = interieur.items.map(function (it) {
-    return { d: it.x + it.fw + it.y + it.fh, it: it };
+    return { d: profondeurObjet(it), it: it };
   });
   if (interieur.escalier)
     file.push({ d: interieur.escalier.x + interieur.escalier.y + 2, escalier: true });
   if (fantome && !fantome.tapis)
-    file.push({ d: fantome.x + fantome.fw + fantome.y + fantome.fh, fantome: true });
-  file.push({ d: vue.joueur.x + vue.joueur.y + 0.15, joueur: vue.joueur });
+    file.push({ d: profondeurObjet(fantome), fantome: true });
+  file.push({ d: vue.joueur.x + vue.joueur.y, joueur: vue.joueur });
   (vue.autresJoueurs || []).forEach(function (j) {
-    file.push({ d: j.x + j.y + 0.15, joueur: j });
+    file.push({ d: j.x + j.y, joueur: j });
   });
   (vue.compagnons || []).forEach(function (c) {
-    file.push({ d: c.x + c.y + 0.12, compagnon: c });
+    file.push({ d: c.x + c.y, compagnon: c });
   });
   file.sort(function (a, b) { return a.d - b.d; });
   file.forEach(function (e) {
@@ -2037,7 +2124,9 @@ function nomFramePose(apparence, pose, direction) {
   return a.genre + '-' + cheveux + '-pose-' + pose + '-' + dir;
 }
 function estDansEau(monde, x, y) {
-  return !!(monde && monde.sol[cle(Math.floor(x), Math.floor(y))] === 'water');
+  if (monde && monde.sol[cle(Math.floor(x), Math.floor(y))] === 'water')
+    return true;
+  return tuileSauvage(Math.floor(x), Math.floor(y)) === 'water';
 }
 /* Actions contextuelles selon l'endroit et l'objet proche. Physique humaine :
    assis sur assise ou sol, couche sur lit ou herbe/sol, manger a table,
@@ -2060,8 +2149,8 @@ function actionsDisponibles(contexte) {
   ajouter('prier', '🙏 Prier');
   ajouter('danser', '💃 Danser');
   ajouter('lire', '📖 Lire');
-  if (contexte.presLac) {
-    ajouter('pecher', '🎣 Pêcher au lac');
+  if (contexte.presEau) {
+    ajouter('pecher', '🎣 Pêcher dans la rivière');
     ajouter('eau', '🏊 Entrer dans l’eau', { entrerEau: true });
   }
   return actions;
@@ -2151,7 +2240,7 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   var hauteur = 112 * z, largeur = 66 * z;
   ctx.fillStyle = 'rgba(20,30,20,0.28)';
   ctx.beginPath();
-  ctx.ellipse(p[0], p[1] + 2 * z, 17 * z, 6.5 * z, 0, 0, Math.PI * 2);
+  ctx.ellipse(p[0], p[1] + 1 * z, 17 * z, 6.5 * z, 0, 0, Math.PI * 2);
   ctx.fill();
   var apparence = normaliserApparence(joueur.apparence);
   var direction = joueur.direction || 'se';
@@ -2168,8 +2257,10 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   var source = vue && vue.spriteJoueur
     ? vue.spriteJoueur(nom, apparence)
     : { joueur: nom, apparence: apparence };
+  /* Ancrage sol v53 : le bas du canvas sprite (pieds a 264/272) touche
+     exactement p, ombre de contact sous les pieds, plus de survol. */
   if (source) ctx.drawImage(source, p[0] - largeur / 2,
-    p[1] - hauteur - decalageY, largeur, hauteur);
+    p[1] - hauteur * (264 / 272) - decalageY, largeur, hauteur);
   var sommet = p[1] - hauteur - decalageY;
   if (pose === 'eau') {
     ctx.fillStyle = 'rgba(120,200,240,0.75)';
@@ -2292,7 +2383,7 @@ function dessinerAnimal(ctx, p, zoom, compagnon, echelleContexte, vue) {
     : { animal: nom, couleur: compagnon.couleur || null };
   var decalage = vol ? 34 * z : 0;
   if (source) ctx.drawImage(source, p[0] - largeur / 2,
-    p[1] - hauteur - decalage, largeur, hauteur);
+    p[1] - hauteur * (172 / 180) - decalage, largeur, hauteur);
   if (compagnon.nom) {
     ctx.font = '600 ' + Math.max(10, 12 * zoom) + 'px system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -2321,7 +2412,7 @@ function dessinerAnimal(ctx, p, zoom, compagnon, echelleContexte, vue) {
 function dessinerBete(ctx, p, zoom, bete, vue) {
   var z = zoom;
   ctx.fillStyle = 'rgba(20,30,20,0.28)';
-  ctx.beginPath(); ctx.ellipse(p[0], p[1] + 2 * z, 22 * z, 8 * z, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p[0], p[1] + 1 * z, 22 * z, 8 * z, 0, 0, Math.PI * 2); ctx.fill();
   var pose = bete.pose || (bete.enMarche
     ? 'marche' + (Math.floor(bete.frame || 0) % 4) : 'assis');
   var dir = bete.direction === 'so' || bete.direction === 'no' ? 'so' : 'se';
@@ -2329,7 +2420,12 @@ function dessinerBete(ctx, p, zoom, bete, vue) {
   var source = vue && vue.spriteBete ? vue.spriteBete(nom)
     : { bete: nom };
   var h = (bete.animal === 'ours' ? 104 : bete.animal === 'cerf' ? 118 : 88) * z;
-  if (source) ctx.drawImage(source, p[0] - h * 0.55, p[1] - h, h * 1.1, h);
+  /* Attaque : bond en avant lisible, pattes au sol (ancre 192/200). */
+  var bond = pose === 'action'
+    ? Math.abs(Math.sin((bete.frame || 0) * 2.2)) * 14 * z : 0;
+  var dirBond = dir === 'se' ? 1 : -1;
+  if (source) ctx.drawImage(source, p[0] - h * 0.55 + dirBond * bond,
+    p[1] - h * (192 / 200) - bond * 0.35, h * 1.1, h);
   if (bete.alerte) {
     ctx.font = '700 ' + Math.max(14, 20 * zoom) + 'px system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.fillStyle = '#c23b4e';
@@ -2368,42 +2464,86 @@ function dessinerJauges(ctx, besoins, boussole) {
                  boussole.distance + ' m', 26, 156);
   }
 }
-function dessinerPanneauCompetences(ctx, Wpx, Hpx, competences, proposition) {
+function dessinerPanneauCompetences(ctx, Wpx, Hpx, competences, proposition, ouverte) {
   ctx.fillStyle = 'rgba(8,14,28,0.45)';
   ctx.fillRect(0, 0, Wpx, Hpx);
-  var pw = Math.min(680, Wpx - 40), ph = 600;
+  var pw = Math.min(680, Wpx - 40);
+  var ph = proposition ? 330 : 560;
   var px = (Wpx - pw) / 2, py = (Hpx - ph) / 2, cx = Wpx / 2;
   ctx.fillStyle = 'rgba(255,255,255,0.98)';
   ctx.fillRect(px, py, pw, ph);
   ctx.fillStyle = '#f27d26'; ctx.fillRect(px, py, pw, 8);
   ctx.textAlign = 'center';
   ctx.font = '700 26px system-ui, sans-serif'; ctx.fillStyle = '#17324a';
-  ctx.fillText('Compétences — apprendre au bon moment', cx, py + 52);
-  ctx.font = '16px system-ui, sans-serif'; ctx.fillStyle = '#4a6076';
-  ctx.fillText('Oui ou non, jamais imposé. Avantage suivant toujours clair.',
-               cx, py + 80);
-  var y = py + 122;
-  Object.keys(COMPETENCES).slice(0, 7).forEach(function (id) {
-    var niveau = niveauCompetence(competences, id);
-    ctx.textAlign = 'left';
-    ctx.font = '700 17px system-ui, sans-serif'; ctx.fillStyle = '#17324a';
-    ctx.fillText(COMPETENCES[id].nom, px + 36, y);
-    ctx.textAlign = 'right';
-    ctx.fillText('Niv. ' + niveau + ' / 5', px + pw - 36, y);
-    ctx.textAlign = 'left';
-    ctx.font = '15px system-ui, sans-serif'; ctx.fillStyle = '#4a6076';
-    ctx.fillText(niveau >= 5 ? 'Maîtrisé — à enseigner aux autres'
-      : 'Prochain : ' + COMPETENCES[id].avantages[niveau] +
-        ' · ' + DUREES_NIVEAU[niveau] + ' min', px + 36, y + 22);
-    y += 56;
-  });
-  ctx.textAlign = 'center';
-  ctx.font = '600 16px system-ui, sans-serif'; ctx.fillStyle = '#17324a';
-  ctx.fillText('Chaîne bateau : nager + exploration → permis bateau → ' +
-               'conduire/créer un bateau', cx, y + 12);
+  ctx.fillText(proposition ? '🎓 Apprendre au bon moment'
+                           : '🎓 Compétences', cx, py + 52);
   if (proposition) {
-    ctx.font = '700 19px system-ui, sans-serif'; ctx.fillStyle = '#c23b4e';
-    ctx.fillText(proposition.question, cx, y + 48);
+    /* Contextuel uniquement : une seule question, pas de liste. */
+    ctx.font = '700 22px system-ui, sans-serif';
+    ctx.fillText(proposition.question, cx, py + 118);
+    ctx.font = '17px system-ui, sans-serif'; ctx.fillStyle = '#4a6076';
+    ctx.fillText('Niveau ' + proposition.prochainNiveau + ' : ' +
+                 proposition.avantage, cx, py + 152);
+    ctx.fillText('Durée : ' + (proposition.dureeMinutes < 1
+      ? Math.round(proposition.dureeMinutes * 60) + ' secondes'
+      : proposition.dureeMinutes + ' min') +
+      (proposition.possible ? ''
+        : ' · d’abord : ' + proposition.prerequisManquants.join(', ')),
+      cx, py + 182);
+    ctx.fillStyle = '#f27d26';
+    ctx.fillRect(cx - 220, py + 222, 200, 54);
+    ctx.fillStyle = '#e8eef4';
+    ctx.fillRect(cx + 20, py + 222, 200, 54);
+    ctx.font = '700 18px system-ui, sans-serif';
+    ctx.fillStyle = '#ffffff'; ctx.fillText('✓ Oui, apprendre', cx - 120, py + 256);
+    ctx.fillStyle = '#17324a'; ctx.fillText('Non merci', cx + 120, py + 256);
+    return;
+  }
+  ctx.font = '16px system-ui, sans-serif'; ctx.fillStyle = '#4a6076';
+  ctx.fillText('Clique un carré pour voir le détail. Rien d’imposé.',
+               cx, py + 80);
+  var ids = Object.keys(COMPETENCES), cols = 4, cw = (pw - 64) / cols;
+  ids.forEach(function (id, i) {
+    var niveau = niveauCompetence(competences, id);
+    var x = px + 24 + (i % cols) * (cw + 5);
+    var y = py + 104 + Math.floor(i / cols) * 92;
+    ctx.fillStyle = ouverte === id ? '#fff1e6' : '#f7fbff';
+    ctx.fillRect(x, y, cw, 82);
+    ctx.strokeStyle = ouverte === id ? '#f27d26' : '#cfdde8';
+    ctx.lineWidth = 2; ctx.strokeRect(x, y, cw, 82);
+    ctx.fillStyle = '#17324a';
+    ctx.font = '700 14px system-ui, sans-serif';
+    var mots = COMPETENCES[id].nom.split(' '), l1 = '', l2 = '';
+    mots.forEach(function (m) {
+      if ((l1 + ' ' + m).trim().length <= 16) l1 = (l1 + ' ' + m).trim();
+      else l2 = (l2 + ' ' + m).trim();
+    });
+    ctx.fillText(l1, x + cw / 2, y + 28);
+    if (l2) ctx.fillText(l2, x + cw / 2, y + 47);
+    ctx.font = '700 14px system-ui, sans-serif'; ctx.fillStyle = '#c65a12';
+    ctx.fillText('Niv. ' + niveau + ' / 5', x + cw / 2, y + 70);
+  });
+  var dy = py + 104 + Math.ceil(ids.length / cols) * 92 + 14;
+  if (ouverte && COMPETENCES[ouverte]) {
+    var niveau2 = niveauCompetence(competences, ouverte);
+    var manquants = prerequisManquants(competences, ouverte);
+    ctx.fillStyle = '#fff8f1'; ctx.fillRect(px + 24, dy, pw - 48, 92);
+    ctx.strokeStyle = '#f27d26'; ctx.strokeRect(px + 24, dy, pw - 48, 92);
+    ctx.fillStyle = '#17324a'; ctx.font = '700 18px system-ui, sans-serif';
+    ctx.fillText(COMPETENCES[ouverte].nom + ' · niveau ' + niveau2 + ' / 5',
+                 cx, dy + 32);
+    ctx.font = '16px system-ui, sans-serif'; ctx.fillStyle = '#4a6076';
+    ctx.fillText(niveau2 >= 5 ? 'Maîtrisé — à enseigner aux autres'
+      : 'Prochain : ' + COMPETENCES[ouverte].avantages[niveau2] +
+        ' · ' + (DUREES_NIVEAU[niveau2] < 1
+          ? Math.round(DUREES_NIVEAU[niveau2] * 60) + ' secondes'
+          : DUREES_NIVEAU[niveau2] + ' min') +
+        (manquants.length ? ' · d’abord ' + manquants.join(', ') : ''),
+      cx, dy + 60);
+  } else {
+    ctx.font = '15px system-ui, sans-serif'; ctx.fillStyle = '#4a6076';
+    ctx.fillText('Les propositions arrivent au bon moment : dans l’eau, ' +
+                 'en exploration…', cx, dy + 34);
   }
 }
 /* Planche des animaux : marche, assis, couche, dort, action. */
@@ -2575,6 +2715,19 @@ function comportementBete(animal, distance, contexte) {
 }
 function pasBete(bete, joueur, dt, contexte) {
   contexte = contexte || {};
+  /* Zone safe : une bete ne rentre jamais, meme en poursuivant. */
+  if (estZoneSure(bete.x, bete.y)) {
+    var sortieX = bete.x < 17 ? ZONE_SAFE.x - 1.5 : ZONE_SAFE.x + ZONE_SAFE.w + 1.5;
+    return Object.assign({}, bete, { enMarche: true, alerte: false,
+      comportement: 'fuite', attaque: false,
+      direction: sortieX > bete.x ? 'se' : 'so',
+      frame: (bete.frame || 0) + dt * 8,
+      x: bete.x + Math.sign(sortieX - bete.x) * 4 * dt, y: bete.y });
+  }
+  if (estZoneSure(joueur.x, joueur.y)) {
+    return Object.assign({}, bete, { enMarche: false, alerte: false,
+      comportement: 'observe', pose: 'assis', attaque: false });
+  }
   var dx = joueur.x - bete.x, dy = joueur.y - bete.y;
   var dist = Math.hypot(dx, dy) || 0.001;
   var c = COMPORTEMENT_BETE[bete.animal] || COMPORTEMENT_BETE.loup;
@@ -2603,6 +2756,19 @@ function pasBete(bete, joueur, dt, contexte) {
     pose: comportement === 'attaque' ? 'action' : 'assis',
     attaque: comportement === 'attaque' });
 }
+function bornerBeteHorsZoneSure(bete) {
+  if (!estZoneSure(bete.x, bete.y)) return bete;
+  var dxg = bete.x - ZONE_SAFE.x, dxd = ZONE_SAFE.x + ZONE_SAFE.w - bete.x;
+  var dyh = bete.y - ZONE_SAFE.y, dyb = ZONE_SAFE.y + ZONE_SAFE.h - bete.y;
+  var m = Math.min(dxg, dxd, dyh, dyb);
+  var r = Object.assign({}, bete);
+  if (m === dxg) r.x = ZONE_SAFE.x - 0.6;
+  else if (m === dxd) r.x = ZONE_SAFE.x + ZONE_SAFE.w + 0.6;
+  else if (m === dyh) r.y = ZONE_SAFE.y - 0.6;
+  else r.y = ZONE_SAFE.y + ZONE_SAFE.h + 0.6;
+  r.attaque = false;
+  return r;
+}
 function besoinsInitiaux() {
   return { sante: 100, fatigue: 10, froid: 0, faim: 15, soif: 15,
            objetsVoyage: ['pain', 'gourde'] };
@@ -2622,6 +2788,11 @@ function majBesoins(besoins, dt, contexte) {
              Math.min(Math.abs(froidCible - b.froid), minutes * 4);
   b.froid = Math.max(0, Math.min(100, b.froid));
   var danger = Math.max(b.fatigue, b.froid, b.faim, b.soif);
+  if (contexte.zoneSure) {
+    b.froid = Math.max(0, b.froid - minutes * 6);
+    b.sante = Math.min(100, b.sante + minutes * 3);
+    return b;
+  }
   if (danger > 92) b.sante = Math.max(0, b.sante - minutes * 3);
   if (contexte.attaque) b.sante = Math.max(0, b.sante - 6);
   if (danger < 60 && !contexte.attaque)
@@ -3147,11 +3318,32 @@ function pratiquerCompetence(competences, id, points) {
 }
 
 function estLibre(monde, x, y) {
-  var tx = Math.floor(x), ty = Math.floor(y);
-  if (tx >= 0 && ty >= 0 && tx < W && ty < H)
-    return !monde.solides[cle(tx, ty)];
-  /* Acces NON bloque : herbe et foret a perte de vue. */
-  return tuileSauvage(tx, ty) !== 'water';
+  /* Collision en cercle (rayon joueur) : on ne passe plus dedans les
+     objets, fontaine et arbres compris (v53). */
+  var r = 0.30;
+  var points = [[x, y], [x - r, y], [x + r, y], [x, y - r], [x, y + r],
+                [x - r * 0.7, y - r * 0.7], [x + r * 0.7, y - r * 0.7],
+                [x - r * 0.7, y + r * 0.7], [x + r * 0.7, y + r * 0.7]];
+  for (var i = 0; i < points.length; i++) {
+    var tx = Math.floor(points[i][0]), ty = Math.floor(points[i][1]);
+    if (tx >= 0 && ty >= 0 && tx < W && ty < H) {
+      if (monde.solides[cle(tx, ty)]) return false;
+    } else if (tuileSauvage(tx, ty) === 'water') return false;
+  }
+  var ponctuels = monde.solidesPonctuels || [];
+  for (var j = 0; j < ponctuels.length; j++) {
+    var o = ponctuels[j];
+    if (Math.hypot(x - o.x, y - o.y) < o.r + r * 0.7) return false;
+  }
+  if (!estZoneSure(x, y)) {
+    var cx = Math.floor(x / TAILLE_CHUNK), cy = Math.floor(y / TAILLE_CHUNK);
+    for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+      var arbres = genererChunk(cx + dx, cy + dy).arbres;
+      for (var k = 0; k < arbres.length; k++)
+        if (Math.hypot(x - arbres[k].x, y - arbres[k].y) < 0.48) return false;
+    }
+  }
+  return true;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -3177,6 +3369,11 @@ if (typeof module !== 'undefined' && module.exports) {
                      dessinerPlancheAnimaux: dessinerPlancheAnimaux,
                      dessinerPanneauSocial: dessinerPanneauSocial,
                      genererChunk: genererChunk, tuileSauvage: tuileSauvage,
+                     estZoneSure: estZoneSure, ZONE_SAFE: ZONE_SAFE,
+                     bornerBeteHorsZoneSure: bornerBeteHorsZoneSure,
+                     creerParcelleExploration: creerParcelleExploration,
+                     profondeurObjet: profondeurObjet,
+                     dessinerPanneauCompetences: dessinerPanneauCompetences,
                      pasBete: pasBete, besoinsInitiaux: besoinsInitiaux,
                      majBesoins: majBesoins, actionBesoins: actionBesoins,
                      mortDouce: mortDouce, utiliserVehicule: utiliserVehicule,
@@ -3278,12 +3475,23 @@ if (typeof document !== 'undefined') {
   }
   var apparenceSauvee = null;
   try { apparenceSauvee = JSON.parse(localStorage.getItem('parcIsoApparence')); } catch (e) {}
-  var joueur = { x: 17.5, y: 14.6, nom: 'mimi', direction: 'se', frame: 0,
+  var positionSauvee = null;
+  try { positionSauvee = JSON.parse(localStorage.getItem('parcIsoPosition')); } catch (e) {}
+  var joueur = { x: positionSauvee && isFinite(positionSauvee.x) ? positionSauvee.x : 17.5,
+                 y: positionSauvee && isFinite(positionSauvee.y) ? positionSauvee.y : 14.6,
+                 nom: 'mimi', direction: (positionSauvee && positionSauvee.direction) || 'se', frame: 0,
                  enMarche: false, phase: 0, bulle: null, bulleJusqua: 0,
                  pose: null, hauteurAssise: 0, poseTransition: 1,
                  apparence: normaliserApparence(apparenceSauvee) };
   var cible = null, zoom = 0.85, zoomDehors = 0.85, nuit = false, touches = {};
   var vue = { cx: joueur.x, cy: joueur.y };
+  function sauvegarderPosition() {
+    try { localStorage.setItem('parcIsoPosition', JSON.stringify(
+      { x: joueur.x, y: joueur.y, direction: joueur.direction,
+        lieu: mode })); } catch (e) {}
+  }
+  setInterval(function () { if (mode === 'dehors') sauvegarderPosition(); }, 2000);
+  addEventListener('beforeunload', sauvegarderPosition);
   var mode = 'dehors', interieur = null, porteActuelle = null, retour = null;
   var fondu = 0, transition = null;
   var boutonAction = document.getElementById('action');
@@ -3309,7 +3517,7 @@ if (typeof document !== 'undefined') {
         framesJoueur[nom] = im;
         if (--restant === 0 && fini) fini();
       };
-      im.src = '/iso-assets/joueurs/' + nom + '.webp';
+      im.src = 'assets-joueurs/' + nom + '.webp';
     });
     if (!noms.length && fini) fini();
   }
@@ -3388,8 +3596,8 @@ if (typeof document !== 'undefined') {
   addEventListener('resize', redim); redim();
 
   Promise.all([
-    fetch('/iso-meta/meta.json').then(function (r) { return r.json(); }),
-    fetch('/iso-meta/meta-interieur.json').then(function (r) { return r.json(); })
+    fetch('meta.json').then(function (r) { return r.json(); }),
+    fetch('meta-interieur.json').then(function (r) { return r.json(); })
   ]).then(function (metas) {
     META = Object.assign({}, metas[0], metas[1]);
     META_EXT = metas[0];
@@ -3403,7 +3611,7 @@ if (typeof document !== 'undefined') {
     noms.forEach(function (nom) {
       var im = new Image();
       im.onload = im.onerror = pret;
-      im.src = (metas[1][nom] ? '/iso-assets/assets-interieur/' : '/iso-assets/assets/') + nom + '.webp';
+      im.src = (metas[1][nom] ? 'assets-interieur/' : 'assets/') + nom + '.webp';
       images[nom] = im;
     });
     chargerFramesJoueur(joueur.apparence, pret);
@@ -3617,6 +3825,23 @@ if (typeof document !== 'undefined') {
           var parcelle = parcelleAuPoint(monde.parcelles, m[0], m[1]);
           parcelleSelectionnee = parcelle ? parcelle.id : null;
           majBarreParcelle();
+          if (!parcelle && !estZoneSure(m[0], m[1]) &&
+              niveauCompetence(etat.competences, 'exploration') >= 5 &&
+              Math.hypot(m[0] - joueur.x, m[1] - joueur.y) < 6) {
+            var cree = creerParcelleExploration(etat, etat.competences,
+                                                m[0], m[1], joueur.nom);
+            if (cree.ok) {
+              envoyerAction('parcelle-exploration',
+                { x: cree.parcelle.x, y: cree.parcelle.y });
+              reconstruireMonde();
+              parcelleSelectionnee = cree.parcelle.id;
+              majBarreParcelle();
+              joueur.bulle = '🌱 Ta parcelle d’exploration est créée !';
+              joueur.bulleJusqua = performance.now() + 6000;
+              glisse = null;
+              return;
+            }
+          }
         }
         cible = { x: m[0], y: m[1] };
       }
@@ -4005,7 +4230,7 @@ if (typeof document !== 'undefined') {
   /* Actions/poses contextuelles : assis, eau, couche, manger, boire, prier,
      danser, lire, pecher. Bouger releve, l'eau impose la pose immergee. */
   function contexteActions() {
-    var presAssise = false, presTable = false, presLit = false, presLac = false;
+    var presAssise = false, presTable = false, presLit = false, presEau = false;
     if (mode === 'dehors' && monde) {
       monde.objets.forEach(function (o) {
         var d = Math.hypot(o.x + o.fw / 2 - joueur.x, o.y + o.fh / 2 - joueur.y);
@@ -4016,7 +4241,7 @@ if (typeof document !== 'undefined') {
       for (var y = 0; y < H; y++) for (var x = 0; x < W; x++)
         if (monde.sol[cle(x, y)] === 'water' &&
             Math.hypot(x + 0.5 - joueur.x, y + 0.5 - joueur.y) < 2.2)
-          presLac = true;
+          presEau = true;
     } else if (interieur) {
       tousMeubles(interieur).forEach(function (it) {
         var d = Math.hypot(it.x + it.fw / 2 - joueur.x,
@@ -4028,7 +4253,7 @@ if (typeof document !== 'undefined') {
       });
     }
     return { dedans: mode === 'dedans', presAssise: presAssise,
-             presTable: presTable, presLit: presLit, presLac: presLac,
+             presTable: presTable, presLit: presLit, presEau: presEau,
              dansEau: mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) };
   }
   var panneauActions = document.getElementById('panneau-actions');
@@ -4040,7 +4265,7 @@ if (typeof document !== 'undefined') {
       b.type = 'button'; b.textContent = action.libelle;
       b.addEventListener('click', function () {
         panneauActions.style.display = 'none';
-        if (action.entrerEau) { cible = { x: 20.5, y: 15 }; return; }
+        if (action.entrerEau) { joueur.pose = 'eau'; return; }
         joueur.pose = action.pose;
         joueur.hauteurAssise = action.hauteurAssise || 0;
         joueur.poseTransition = 0;
@@ -4073,7 +4298,7 @@ if (typeof document !== 'undefined') {
         var nom = animal + '-' + pose + '-' + d;
         if (framesAnimal[nom]) return;
         var im = new Image();
-        im.src = '/iso-assets/animaux/' + nom + '.webp';
+        im.src = 'assets-animaux/' + nom + '.webp';
         framesAnimal[nom] = im;
       });
     });
@@ -4235,7 +4460,7 @@ if (typeof document !== 'undefined') {
         ['se', 'so'].forEach(function (d) {
           var nom = animal + '-' + pose + '-' + d;
           if (framesBete[nom]) return;
-          var im = new Image(); im.src = '/iso-assets/betes/' + nom + '.webp';
+          var im = new Image(); im.src = 'assets-betes/' + nom + '.webp';
           framesBete[nom] = im;
         });
       });
@@ -4243,7 +4468,7 @@ if (typeof document !== 'undefined') {
     ['velo', 'voiture', 'tente', 'feu', 'tresor', 'coffre'].forEach(function (nom0) {
       var nom = nom0 + '-se';
       if (framesBete[nom]) return;
-      var im = new Image(); im.src = '/iso-assets/betes/' + nom + '.webp';
+      var im = new Image(); im.src = 'assets-betes/' + nom + '.webp';
       framesBete[nom] = im;
     });
   }
@@ -4349,26 +4574,36 @@ if (typeof document !== 'undefined') {
   if (!etat.competences) etat.competences = {};
   var propositionRefusee = {};
   var panneauCompetences = document.getElementById('panneau-competences');
+  var competenceOuverte = null;
   function ouvrirCompetences(proposition) {
     var zoneProp = document.getElementById('competences-proposition');
-    zoneProp.innerHTML = '';
+    var liste = document.getElementById('competences-liste');
+    zoneProp.innerHTML = ''; liste.innerHTML = '';
     if (proposition) {
+      /* Contextuel uniquement : la question du moment, rien d'autre. */
       var p = document.createElement('p');
-      p.textContent = proposition.question + ' Prochain niveau ' +
-        proposition.prochainNiveau + ' : ' + proposition.avantage +
-        ' (' + proposition.dureeMinutes + ' min).' +
-        (proposition.possible ? ''
-          : ' D’abord : ' + proposition.prerequisManquants.join(', ') + '.');
+      p.style.fontSize = '17px'; p.style.fontWeight = '700';
+      p.textContent = proposition.question;
       zoneProp.appendChild(p);
+      var detail = document.createElement('p');
+      detail.textContent = 'Niveau ' + proposition.prochainNiveau + ' : ' +
+        proposition.avantage + ' · ' +
+        (proposition.dureeMinutes < 1
+          ? Math.round(proposition.dureeMinutes * 60) + ' secondes'
+          : proposition.dureeMinutes + ' min') +
+        (proposition.possible ? ''
+          : ' · d’abord : ' + proposition.prerequisManquants.join(', '));
+      zoneProp.appendChild(detail);
       var ligne = document.createElement('div');
       ligne.className = 'ligne';
       var oui = document.createElement('button');
-      oui.type = 'button'; oui.textContent = '✓ Oui, apprendre';
+      oui.type = 'button'; oui.className = 'valider';
+      oui.textContent = '✓ Oui, apprendre';
       oui.disabled = !proposition.possible;
       oui.addEventListener('click', function () {
         envoyerAction('competence-debut', { competence: proposition.competence });
         apprendreCompetence(etat.competences, proposition.competence);
-        sauvegarderEtat(); ouvrirCompetences(null);
+        sauvegarderEtat(); panneauCompetences.style.display = 'none';
       });
       var non = document.createElement('button');
       non.type = 'button'; non.textContent = 'Non merci';
@@ -4378,40 +4613,60 @@ if (typeof document !== 'undefined') {
       });
       ligne.appendChild(oui); ligne.appendChild(non);
       zoneProp.appendChild(ligne);
+      panneauCompetences.style.display = 'block';
+      return;
     }
-    var liste = document.getElementById('competences-liste');
-    liste.innerHTML = '';
+    /* Menu manuel : carres cliquables, un seul detail ouvert a la fois. */
+    var grille = document.createElement('div');
+    grille.className = 'competences-grille';
     Object.keys(COMPETENCES).forEach(function (id) {
       var niveau = niveauCompetence(etat.competences, id);
-      var manquants = prerequisManquants(etat.competences, id);
-      var ligne = document.createElement('div');
-      ligne.className = 'ligne';
-      var texte = document.createElement('span');
-      texte.style.flex = '1';
-      texte.textContent = COMPETENCES[id].nom + ' · niv. ' + niveau + '/5' +
-        (niveau >= 5 ? ' · maîtrisé'
-          : ' · prochain : ' + COMPETENCES[id].avantages[niveau] +
-            ' (' + DUREES_NIVEAU[niveau] + ' min)' +
-            (manquants.length ? ' · d’abord ' + manquants.join(', ') : ''));
+      var carre = document.createElement('button');
+      carre.type = 'button';
+      carre.className = 'competence-carre' +
+        (competenceOuverte === id ? ' ouvert' : '');
+      carre.innerHTML = '<b></b><span>Niv. ' + niveau + ' / 5</span>';
+      carre.querySelector('b').textContent = COMPETENCES[id].nom;
+      carre.addEventListener('click', function () {
+        competenceOuverte = competenceOuverte === id ? null : id;
+        ouvrirCompetences(null);
+      });
+      grille.appendChild(carre);
+    });
+    liste.appendChild(grille);
+    if (competenceOuverte && COMPETENCES[competenceOuverte]) {
+      var id2 = competenceOuverte;
+      var niveau2 = niveauCompetence(etat.competences, id2);
+      var manquants = prerequisManquants(etat.competences, id2);
+      var bloc = document.createElement('div');
+      bloc.className = 'competence-detail';
+      var titre = document.createElement('b');
+      titre.textContent = COMPETENCES[id2].nom + ' · niveau ' + niveau2 + ' / 5';
+      bloc.appendChild(titre);
+      var texte = document.createElement('p');
+      texte.textContent = niveau2 >= 5
+        ? 'Maîtrisé — à enseigner aux autres.'
+        : 'Prochain : ' + COMPETENCES[id2].avantages[niveau2] + ' · ' +
+          (DUREES_NIVEAU[niveau2] < 1
+            ? Math.round(DUREES_NIVEAU[niveau2] * 60) + ' secondes'
+            : DUREES_NIVEAU[niveau2] + ' min') +
+          (manquants.length ? ' · d’abord ' + manquants.join(', ') : '');
+      bloc.appendChild(texte);
       var b = document.createElement('button');
-      b.type = 'button'; b.textContent = 'Apprendre';
-      b.disabled = niveau >= 5 || manquants.length > 0;
+      b.type = 'button'; b.className = 'valider'; b.textContent = 'Apprendre';
+      b.disabled = niveau2 >= 5 || manquants.length > 0;
       b.addEventListener('click', function () {
-        envoyerAction('competence-debut', { competence: id });
-        apprendreCompetence(etat.competences, id);
+        envoyerAction('competence-debut', { competence: id2 });
+        apprendreCompetence(etat.competences, id2);
         sauvegarderEtat(); ouvrirCompetences(null);
       });
-      ligne.appendChild(texte); ligne.appendChild(b);
-      liste.appendChild(ligne);
-    });
+      bloc.appendChild(b);
+      liste.appendChild(bloc);
+    }
     panneauCompetences.style.display = 'block';
   }
   document.getElementById('competences-btn').addEventListener('click', function () {
-    ouvrirCompetences(proposerCompetence(etat.competences, {
-      dansEau: mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y),
-      loinVillage: mode === 'dehors' &&
-        Math.hypot(joueur.x - 17, joueur.y - 13) > 24
-    }));
+    competenceOuverte = null; ouvrirCompetences(null);
   });
   document.getElementById('competences-fermer').addEventListener('click', function () {
     panneauCompetences.style.display = 'none';
@@ -4532,6 +4787,7 @@ if (typeof document !== 'undefined') {
       etat.compteur = iso52.compteur || 0;
       etat.compagnons = iso52.compagnons || {};
       etat.annonces = iso52.annonces || [];
+      etat.parcellesExploration = iso52.parcellesExploration || [];
       etat.notoriete = iso52.notoriete || {};
       etat.competences = iso52.competences || {};
       etat.courrier = { lettres: (iso52.courrier.lettres || []).map(
@@ -4548,8 +4804,18 @@ if (typeof document !== 'undefined') {
       if (iso52.tresors) etat.tresors = iso52.tresors;
       if (iso52.chasse !== undefined) etat.chasse = iso52.chasse;
       if (iso52.equipement) etat.equipement = iso52.equipement;
-      if (iso52.besoins) besoins = Object.assign(besoinsInitiaux(),
-        iso52.besoins);
+      if (iso52.besoins && !appliquerEtatServeur.besoinsApplique) {
+        appliquerEtatServeur.besoinsApplique = true;
+        besoins = Object.assign(besoinsInitiaux(), iso52.besoins);
+      }
+      if (iso52.maPosition && !appliquerEtatServeur.positionAppliquee &&
+          mode === 'dehors') {
+        appliquerEtatServeur.positionAppliquee = true;
+        joueur.x = iso52.maPosition.x; joueur.y = iso52.maPosition.y;
+        joueur.direction = iso52.maPosition.direction || joueur.direction;
+        vue.cx = joueur.x; vue.cy = joueur.y; cible = null;
+        sauvegarderPosition();
+      }
       if (iso52.vehicule) vehiculeActif = iso52.vehicule;
       if (META_EXT) reconstruireMonde();
       var c = compagnonActuel();
@@ -4669,8 +4935,10 @@ if (typeof document !== 'undefined') {
       window.parcIsoApi('/api/visite', {})
         .then(function () {
           return window.parcIsoApi('/api/iso/presence', { lieu: 'dehors',
-            x: joueur.x, y: joueur.y, direction: 'se', frame: 0,
-            enMarche: false, apparence: joueur.apparence });
+            restaurer: true,
+            x: joueur.x, y: joueur.y, direction: joueur.direction, frame: 0,
+            enMarche: false, apparence: joueur.apparence })
+          .then(function (d) { appliquerEtatServeur(d.iso52); });
         }).then(function () {
           voile.remove(); entrerSync(p);
         }).catch(function (e) {
@@ -4775,7 +5043,7 @@ if (typeof document !== 'undefined') {
            : interieur.etage ? '⬇ Descendre' : '⬆ Monter à l’étage')
         : '🚪 Sortir';
     }
-    /* Besoins doux, betes sauvages, mort douce (prototype accelere x30). */
+    /* Besoins doux en temps reel, betes hors zone safe, mort douce. */
     var attaqueBete = false;
     if (mode === 'dehors') {
       var distVillage = Math.hypot(joueur.x - 17, joueur.y - 13);
@@ -4798,16 +5066,17 @@ if (typeof document !== 'undefined') {
           joueur.bulle = 'Ton compagnon alerte : une bête approche !';
           joueur.bulleJusqua = now + 3500;
         }
-        return pas;
+        return bornerBeteHorsZoneSure(pas);
       });
-      besoins = majBesoins(besoins, dt * 30, {
+      besoins = majBesoins(besoins, dt, { zoneSure: estZoneSure(joueur.x, joueur.y),
         distance: distVillage, nuit: nuit, temperature: nuit ? 4 : 12,
         attaque: attaqueBete,
         feu: campement && campement.feu &&
              Math.hypot(campement.x - joueur.x, campement.y - joueur.y) < 3,
         repos: joueur.pose === 'couche'
       });
-      var mort = mortDouce(besoins, !!parcelleDuJoueur(etat, joueur.nom));
+      var mort = estZoneSure(joueur.x, joueur.y) ? null
+        : mortDouce(besoins, !!parcelleDuJoueur(etat, joueur.nom));
       if (mort) {
         besoins = mort.besoins; vehiculeActif = null; campement = null;
         joueur.x = 17.5; joueur.y = 14.6; cible = null;
@@ -4832,8 +5101,9 @@ if (typeof document !== 'undefined') {
     /* Proposition contextuelle au bon moment, jamais imposee. */
     if (mode === 'dehors' && panneauCompetences.style.display !== 'block') {
       var prop = proposerCompetence(etat.competences, {
-        dansEau: estDansEau(monde, joueur.x, joueur.y),
-        loinVillage: Math.hypot(joueur.x - 17, joueur.y - 13) > 30
+        dansEau: estDansEau(monde, joueur.x, joueur.y) ||
+          tuileSauvage(Math.floor(joueur.x), Math.floor(joueur.y)) === 'water',
+        loinVillage: !estZoneSure(joueur.x, joueur.y)
       });
       if (prop && !propositionRefusee[prop.competence] &&
           now - (boucle.derniereProposition || 0) > 60000) {
