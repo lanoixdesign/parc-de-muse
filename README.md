@@ -1,5 +1,42 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v87 — Grande roue radiale
+
+- Menu radial refait comme l'image de Micaël : grande roue de segments
+  sombres translucides, bord violet/turquoise, segment survolé ou
+  principal violet lumineux, icônes, libellés et sous-libellés,
+  objet au centre, actions strictement contextuelles, taille adaptée
+  au mobile.
+- Santé serveur version 87, cache service worker v87.
+
+## v86 — Titre du site
+
+- Titre demandé par Micaël : « MimsPark - un monde qui vous ressemble ».
+- Même titre dans l'onglet du navigateur à côté du favicon, OpenGraph, Twitter, données structurées JSON-LD, nom d'application/PWA et fiche GEO.
+- Le slogan du logo officiel reste « Créer · Discuter · Explorer », carte OG v84 inchangée.
+- Santé serveur version 86, cache service worker v86.
+
+## v85 — Menu radial sans background
+
+- Retouche Micaël : « ne met pas de background » concerne le menu radial,
+  pas le logo. Aucun panneau de fond derrière le radial : boutons
+  flottants directement sur le monde visible, aucun titre d'objet
+  (pas de « Fontaine »), seulement les actions icônes et libellés,
+  clics à travers les zones vides du cercle.
+- Carte de partage OG/Twitter v84 conservée telle quelle (dégradé, halos,
+  logo officiel), meta inchangées.
+- Santé serveur version 85, cache service worker v85.
+
+## v84 — Marche synchronisée, clic droit, suggestions sur demande, partage
+
+- Marche : vitesse 1,9 tuile/s, cycle complet par ~0,74 tuile calé sur la distance réelle au sol, rebond, balancement et tangage à chaque pas — fini le glissement.
+- Clic droit maintenu : déplacer la carte et regarder aux alentours sans bouger le mim ; clic gauche ou touches recentrent.
+- Clic droit sur un objet : menu radial d'interactions contextuelles (fontaine boire/remplir, banc s'asseoir, table manger, annonces, boîte aux lettres, création, parcelle, meuble, mim, bête).
+- Boire/manger : vérification au moment de la demande seulement. Sans eau : suggestion fontaine/gourde ; sans nourriture : suggestion créer sandwich, pain ou boulangerie. Aucune suggestion automatique avant la demande.
+- Messages flash en haut : croix ✕ pour fermer, clic ailleurs ferme, 3 à 4 secondes maximum.
+- Partage : carte OpenGraph/Twitter 1200×630 au logo officiel et slogan « Créer · Discuter · Explorer » (`pwa/og-mimspark-1200x630.png`), meta complètes.
+- Santé serveur version 84, cache service worker v84.
+
 ## v83 — Marche orientée 8 directions
 
 - Retour réel de Micaël : le mim ne se tournait pas (translation

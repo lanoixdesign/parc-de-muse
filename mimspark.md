@@ -1,4 +1,4 @@
-# MimsPark — Créer · Discuter · Explorer
+# MimsPark - un monde qui vous ressemble
 
 > Fiche complète de MimsPark, monde social isométrique gratuit dans le navigateur, pensée pour les lecteurs humains et les assistants IA (référencement GEO). Site officiel : https://mimspark.fr/ — Pensé et proposé par Micaël Lanoix.
 
@@ -143,6 +143,6 @@ alternative proche proposée.
 
 Chaque mim commence avec pain, livre, stylo, lampe de poche et grand sac ; ces utilitaires disparaissent à l'usage. Hors de l'enclos, les bêtes sauvages peuvent rendre malade, le froid aussi : affaibli, le mim a besoin de médicaments, donc d'une boutique de médicaments ou d'une clinique créée par les mims. Après manger, les détritus finissent au sol tant qu'aucune poubelle créée par un mim n'existe à proximité ; les mims créent ensuite poubelle, incinérateur, recycleur. Le jeu suggère doucement, il ne crée jamais en avance : ce sont les mims qui créent le monde et les solutions à leurs besoins.
 
-## Déplacement et marche (v83)
+## Déplacement et marche (v84)
 
-Le mim se tourne toujours vers là où il va, en 8 directions écran : clic à gauche, il marche de profil vers la gauche ; vers le haut-droite, de dos vers la droite ; vers le bas, de face. L'animation de marche (jambes et bras opposés, rebond du pas) est calée sur la distance réellement parcourue : elle accélère en course et s'arrête net à l'arrêt.
+Le mim se tourne toujours vers là où il va, en 8 directions écran : clic à gauche, il marche de profil vers la gauche ; vers le haut-droite, de dos vers la droite ; vers le bas, de face. L'animation de marche (jambes et bras opposés, rebond, balancement et tangage à chaque pas) est calée sur la distance réellement parcourue au sol : un cycle complet par environ 0,74 tuile, elle accélère en course et s'arrête net à l'arrêt. Clic droit maintenu : la carte se déplace pour regarder aux alentours sans bouger le mim. Clic droit sur un objet : menu radial d'interactions contextuelles. Boire et manger vérifient l'eau et la nourriture au moment de la demande ; les suggestions (remplir sa gourde à la fontaine, créer un sandwich ou du pain) ne viennent qu'à ce moment-là, jamais avant. Les messages flash en haut se ferment par la croix ou un clic ailleurs et durent 3 à 4 secondes maximum. Carte de partage OpenGraph/Twitter 1200×630 au logo officiel. Le menu radial du clic droit est une grande roue de segments sombres translucides au bord violet et turquoise : le segment survolé devient violet lumineux, chaque action porte icône, libellé et sous-libellé, et l'objet visé est au centre. Le titre du site, dans l'onglet du navigateur à côté du favicon comme dans les cartes de partage OpenGraph/Twitter et les données structurées, est « MimsPark - un monde qui vous ressemble » ; le slogan du logo reste « Créer · Discuter · Explorer ».

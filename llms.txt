@@ -1,6 +1,6 @@
 # MimsPark
 
-> MimsPark — Créer · Discuter · Explorer. Un monde social isométrique gratuit dans le navigateur, où les joueurs sont des « mims » : ils bâtissent leur maison sur un terrain vierge, rencontrent les autres mims, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes, explorent une forêt, prennent soin de leur maison et s'entraident. Pensé et proposé par Micaël Lanoix.
+> MimsPark - un monde qui vous ressemble. Un monde social isométrique gratuit dans le navigateur, où les joueurs sont des « mims » : ils bâtissent leur maison sur un terrain vierge, rencontrent les autres mims, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes, explorent une forêt, prennent soin de leur maison et s'entraident. Pensé et proposé par Micaël Lanoix.
 
 MimsPark est une expérience sociale et une simulation de vie douce, à l'opposé des jeux de violence : aucune arme, aucun combat entre joueurs, aucune violence graphique. La notoriété se gagne par la bienveillance, le partage et le soin apporté à sa maison, jamais elle ne s'achète.
 
