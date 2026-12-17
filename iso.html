@@ -293,7 +293,28 @@ function estZoneSure(x, y) {
   return x >= ZONE_SAFE.x && x < ZONE_SAFE.x + ZONE_SAFE.w &&
          y >= ZONE_SAFE.y && y < ZONE_SAFE.y + ZONE_SAFE.h;
 }
-function profondeurObjet(o) { return o.x + o.fw / 2 + o.y + o.fh; }
+/* Tri d'affichage par ordre de position du carre/quadrillage du
+   sprite (regle Micael 2026-12-17), jamais par ordre d'arrivee :
+   profondeur = position grille de la derniere tuile du carre
+   d'empreinte, x+y+(fw-1)+(fh-1).
+   Personnages/animaux : leurs pieds (fw=fh=0). Departage
+   deterministe par (x-y) puis nom, identique a chaque frame. */
+function profondeurGrille(x, y, fw, fh) {
+  return x + y + Math.max(0, (fw || 1) - 1) + Math.max(0, (fh || 1) - 1);
+}
+function profondeurObjet(o) {
+  return profondeurGrille(o.x, o.y, o.fw, o.fh);
+}
+function trierProfondeur(file) {
+  file.sort(function (a, b) {
+    if (a.d !== b.d) return a.d - b.d;
+    var da = (a.gx || 0) - (a.gy || 0), db = (b.gx || 0) - (b.gy || 0);
+    if (da !== db) return da - db;
+    return String(a.nomTri || '') < String(b.nomTri || '') ? -1 :
+           String(a.nomTri || '') > String(b.nomTri || '') ? 1 : 0;
+  });
+  return file;
+}
 
 function proj(x, y) { return [(x - y) * TW / 2, (x + y) * TH / 2]; }
 function cle(x, y) { return x + ',' + y; }
@@ -1391,26 +1412,34 @@ function dessiner(ctx, images, META, monde, vue) {
   /* Herbe et foret a perte de vue autour du village, acces non bloque :
      sol procedural par chunks au-dela des limites, rivieres incluses. */
   var rayonVue = Math.ceil(26 / Math.max(0.35, zoom));
-  for (y = Math.floor(vue.cy) - rayonVue; y < vue.cy + rayonVue; y++)
-  for (x = Math.floor(vue.cx) - rayonVue; x < vue.cx + rayonVue; x++) {
+  /* v56 : plaine verdoyante en UN seul polygone. Dessiner tuile par
+     tuile creait un quadrillage de losanges par anticrenelage, tres
+     marque en capture reelle. Seules les tuiles d'eau lointaines et
+     la place de la fontaine se dessinent par-dessus. */
+  var x0 = Math.floor(vue.cx) - rayonVue, x1 = Math.ceil(vue.cx) + rayonVue;
+  var y0 = Math.floor(vue.cy) - rayonVue, y1 = Math.ceil(vue.cy) + rayonVue;
+  polygone([ecran(x0, y0), ecran(x1, y0), ecran(x1, y1), ecran(x0, y1)],
+    vue.nuit ? '#2f7049' : '#7fc463');
+  polygone([ecran(15, 12), ecran(20, 12), ecran(20, 15), ecran(15, 15)],
+    vue.nuit ? 'rgba(214,196,160,0.20)' : 'rgba(238,222,188,0.55)');
+  for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) {
+    if (x >= 0 && y >= 0 && x < W && y < H) continue;
+    if (tuileSauvage(x, y) !== 'water') continue;
     var p = ecran(x, y);
-    if (p[0] < -160 * zoom || p[0] > Wpx + 160 * zoom || p[1] < -120 * zoom || p[1] > Hpx + 120 * zoom) continue;
-    var typeSol = (x >= 0 && y >= 0 && x < W && y < H)
-      ? (monde.sol[cle(x, y)] || 'lawn')
-      : (tuileSauvage(x, y) === 'water' ? 'water' : 'lawn');
-    /* Plaine verdoyante uniforme demandee : pas de damier de tuiles. */
-    polygone([ecran(x,y), ecran(x+1,y), ecran(x+1,y+1), ecran(x,y+1)],
-      typeSol === 'water' ? (vue.nuit ? '#245a7a' : '#5db7d6')
-        : (vue.nuit ? '#2f7049' : '#7fc463'));
+    if (p[0] < -160 * zoom || p[0] > Wpx + 160 * zoom ||
+        p[1] < -120 * zoom || p[1] > Hpx + 120 * zoom) continue;
+    polygone([ecran(x - 0.03, y - 0.03), ecran(x + 1.03, y - 0.03),
+              ecran(x + 1.03, y + 1.03), ecran(x - 0.03, y + 1.03)],
+      vue.nuit ? '#245a7a' : '#5db7d6');
   }
   // Aucun chemin dessine : plaine verdoyante uniforme, parcelles
   // delimitees seulement par bordures discretes (retouche 2026-12-17).
   // Parcelles : teinte douce, libre / reservee / selectionnee
   (monde.parcelles || []).forEach(function (p) {
     var selectionnee = vue.parcelleSelectionnee === p.id;
-    var teinte = selectionnee ? 'rgba(242,125,38,0.20)'
-      : p.batiment ? 'rgba(255,255,255,0.05)'
-      : p.proprietaire ? 'rgba(242,178,52,0.16)' : 'rgba(120,220,140,0.13)';
+    var teinte = selectionnee ? 'rgba(242,125,38,0.18)'
+      : p.batiment ? 'rgba(255,255,255,0.03)'
+      : p.proprietaire ? 'rgba(242,178,52,0.10)' : 'rgba(255,255,255,0.045)';
     polygone([ecran(p.x, p.y), ecran(p.x + p.w, p.y),
               ecran(p.x + p.w, p.y + p.h), ecran(p.x, p.y + p.h)], teinte);
   });
@@ -1433,8 +1462,8 @@ function dessiner(ctx, images, META, monde, vue) {
   (monde.parcelles || []).forEach(function (p) {
     var selectionnee = vue.parcelleSelectionnee === p.id;
     bordureParcelle(p, selectionnee ? 'rgba(242,125,38,0.95)'
-      : p.proprietaire ? 'rgba(214,150,40,0.55)' : 'rgba(255,255,255,0.32)',
-      selectionnee ? 0.12 : 0.045);
+      : p.proprietaire ? 'rgba(214,150,40,0.28)' : 'rgba(255,255,255,0.09)',
+      selectionnee ? 0.12 : 0.03);
   });
   /* Frontiere de la zone safe : bordure claire + poteaux, les betes
      sauvages restent dehors (v53). */
@@ -1504,23 +1533,31 @@ function dessiner(ctx, images, META, monde, vue) {
   ctx.fillText('du parc', ptab[0], ptab[1] - 34 * zoom);
   // Objets et joueur tries par profondeur monde (x+y), ancres au monde
   var file = monde.objets.filter(function (o) { return !o.sol; }).map(function (o) {
-    return { d: profondeurObjet(o), o: o };
+    return { d: profondeurObjet(o), gx: o.x, gy: o.y, nomTri: o.nom, o: o };
   });
-  file.push({ d: vue.joueur.x + vue.joueur.y, joueur: vue.joueur });
+  file.push({ d: profondeurGrille(vue.joueur.x, vue.joueur.y),
+              gx: vue.joueur.x, gy: vue.joueur.y, nomTri: 'joueur',
+              joueur: vue.joueur });
   (vue.autresJoueurs || []).forEach(function (j) {
-    file.push({ d: j.x + j.y, joueur: j });
+    file.push({ d: profondeurGrille(j.x, j.y), gx: j.x, gy: j.y,
+                nomTri: 'joueur', joueur: j });
   });
   (vue.compagnons || []).forEach(function (c) {
-    file.push({ d: c.x + c.y, compagnon: c });
+    file.push({ d: profondeurGrille(c.x, c.y), gx: c.x, gy: c.y,
+                nomTri: 'compagnon', compagnon: c });
   });
   (vue.betes || []).forEach(function (b) {
-    file.push({ d: b.x + b.y, bete: b });
+    file.push({ d: profondeurGrille(b.x, b.y), gx: b.x, gy: b.y,
+                nomTri: 'bete', bete: b });
   });
   (vue.vehicules || []).forEach(function (v) {
-    file.push({ d: v.x + v.y, vehicule: v });
+    file.push({ d: profondeurGrille(v.x, v.y, 1, 1), gx: v.x, gy: v.y,
+                nomTri: 'vehicule', vehicule: v });
   });
   if (vue.campement)
-    file.push({ d: vue.campement.x + vue.campement.y, campement: vue.campement });
+    file.push({ d: profondeurGrille(vue.campement.x, vue.campement.y, 1, 1),
+                gx: vue.campement.x, gy: vue.campement.y,
+                nomTri: 'campement', campement: vue.campement });
   /* Arbres proceduraux des chunks visibles, hors village. */
   var ccx, ccy;
   for (ccy = Math.floor((vue.cy - 24) / 16); ccy <= Math.floor((vue.cy + 24) / 16); ccy++)
@@ -1528,10 +1565,12 @@ function dessiner(ctx, images, META, monde, vue) {
     genererChunk(ccx, ccy).arbres.forEach(function (a) {
       var pa = ecran(a.x, a.y);
       if (pa[0] < -180 || pa[0] > Wpx + 180 || pa[1] < -260 || pa[1] > Hpx + 80) return;
-      file.push({ d: a.x + a.y + 0.5, arbreSauvage: a });
+      file.push({ d: profondeurGrille(a.x - 1, a.y - 1, 2, 2),
+                  gx: a.x - 1, gy: a.y - 1, nomTri: a.nom,
+                  arbreSauvage: a });
     });
   }
-  file.sort(function (a, b) { return a.d - b.d; });
+  trierProfondeur(file);
   file.forEach(function (e) {
     if (e.arbreSauvage) sprite(e.arbreSauvage.nom, e.arbreSauvage.x - 1,
                                e.arbreSauvage.y - 1, 2, 2, 0.92);
@@ -1545,7 +1584,7 @@ function dessiner(ctx, images, META, monde, vue) {
                          zoom, { type: 'feu' }, vue);
     }
     else if (e.compagnon) dessinerAnimal(ctx, ecran(e.compagnon.x, e.compagnon.y), zoom, e.compagnon, 0.74, vue);
-    else if (e.joueur) dessinerJoueur(ctx, ecran(e.joueur.x, e.joueur.y), zoom, e.joueur, 0.74, vue);
+    else if (e.joueur) dessinerJoueur(ctx, ecran(e.joueur.x, e.joueur.y), zoom, e.joueur, 0.95, vue);
     else {
       sprite(e.o.nom, e.o.x, e.o.y, e.o.fw, e.o.fh, e.o.echelle);
       /* Indicateur discret de courrier non lu : proprietaire seulement,
@@ -2076,20 +2115,29 @@ function dessinerInterieur(ctx, images, META, interieur, vue) {
 
   // Mobilier et joueurs tries par profondeur, ancres au sol de la piece
   var file = interieur.items.map(function (it) {
-    return { d: profondeurObjet(it), it: it };
+    return { d: profondeurObjet(it), gx: it.x, gy: it.y,
+             nomTri: it.nom, it: it };
   });
   if (interieur.escalier)
-    file.push({ d: interieur.escalier.x + interieur.escalier.y + 2, escalier: true });
+    file.push({ d: profondeurGrille(interieur.escalier.x,
+                                     interieur.escalier.y, 1, 1),
+                gx: interieur.escalier.x, gy: interieur.escalier.y,
+                nomTri: 'escalier', escalier: true });
   if (fantome && !fantome.tapis)
-    file.push({ d: profondeurObjet(fantome), fantome: true });
-  file.push({ d: vue.joueur.x + vue.joueur.y, joueur: vue.joueur });
+    file.push({ d: profondeurObjet(fantome), gx: fantome.x, gy: fantome.y,
+                nomTri: fantome.nom, fantome: true });
+  file.push({ d: profondeurGrille(vue.joueur.x, vue.joueur.y),
+              gx: vue.joueur.x, gy: vue.joueur.y, nomTri: 'joueur',
+              joueur: vue.joueur });
   (vue.autresJoueurs || []).forEach(function (j) {
-    file.push({ d: j.x + j.y, joueur: j });
+    file.push({ d: profondeurGrille(j.x, j.y), gx: j.x, gy: j.y,
+                nomTri: 'joueur', joueur: j });
   });
   (vue.compagnons || []).forEach(function (c) {
-    file.push({ d: c.x + c.y, compagnon: c });
+    file.push({ d: profondeurGrille(c.x, c.y), gx: c.x, gy: c.y,
+                nomTri: 'compagnon', compagnon: c });
   });
-  file.sort(function (a, b) { return a.d - b.d; });
+  trierProfondeur(file);
   file.forEach(function (e) {
     if (e.compagnon) {
       dessinerAnimal(ctx, ecran(e.compagnon.x, e.compagnon.y), zoom, e.compagnon, 1.32, vue);
@@ -2708,10 +2756,20 @@ function genererChunk(cx, cy) {
 }
 function tuileSauvage(x, y) {
   if (x >= 0 && y >= 0 && x < W && y < H) return null;
+  /* v56 : aucune riviere pres de la zone safe (bandes bleues droites
+     vues en capture reelle), et lit sinueux au loin, jamais une
+     bande droite. */
+  if (x >= ZONE_SAFE.x - 7 && x < ZONE_SAFE.x + ZONE_SAFE.w + 7 &&
+      y >= ZONE_SAFE.y - 7 && y < ZONE_SAFE.y + ZONE_SAFE.h + 7)
+    return 'grass';
   var chunk = genererChunk(Math.floor(x / TAILLE_CHUNK),
                            Math.floor(y / TAILLE_CHUNK));
-  if (chunk.riviere >= 0 &&
-      Math.abs((x - chunk.cx * 16) - chunk.riviere) < 1) return 'water';
+  if (chunk.riviere >= 0) {
+    var centre = chunk.cx * 16 + chunk.riviere +
+      Math.sin(y * 0.32 + chunk.cx * 1.7 + chunk.cy) * 2.4 +
+      Math.sin(y * 0.11 + chunk.cy * 2.3) * 1.6;
+    if (Math.abs(x + 0.5 - centre) < 0.85) return 'water';
+  }
   return 'grass';
 }
 function distanceVillage(x, y) {
@@ -3375,11 +3433,33 @@ function estLibre(monde, x, y) {
   return true;
 }
 
+/* v56 anti-piege : position restauree dans un solide (fontaine, banc,
+   arbre) = collision axe par axe refusee dans toutes les directions,
+   joueur bloque pour toujours (retour reel Micael). On cherche la
+   position libre la plus proche en spirale. */
+function positionLibreProche(monde, x, y) {
+  if (!monde) return { x: x, y: y };
+  if (estLibre(monde, x, y)) return { x: x, y: y };
+  for (var r = 0.25; r <= 4; r += 0.25)
+    for (var a = 0; a < 16; a++) {
+      var nx = x + Math.cos(a / 16 * Math.PI * 2) * r;
+      var ny = y + Math.sin(a / 16 * Math.PI * 2) * r;
+      if (estLibre(monde, nx, ny)) return { x: nx, y: ny };
+    }
+  return { x: 17.5, y: 14.6 };
+}
+function positionValide(p) {
+  return p && isFinite(p.x) && isFinite(p.y) &&
+    p.x > -90 && p.x < 130 && p.y > -90 && p.y < 130;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { construireMonde: construireMonde, dessiner: dessiner,
                      construireInterieur: construireInterieur,
                      estLibreInterieur: estLibreInterieur,
                      tuileRoute: tuileRoute, estLibre: estLibre, proj: proj,
+                     positionLibreProche: positionLibreProche,
+                     positionValide: positionValide,
                      dessinerJoueur: dessinerJoueur,
                      dessinerBulleParole: dessinerBulleParole,
                      dessinerAnnonceHaut: dessinerAnnonceHaut,
@@ -3406,6 +3486,8 @@ if (typeof module !== 'undefined' && module.exports) {
                      bornerBeteHorsZoneSure: bornerBeteHorsZoneSure,
                      creerParcelleExploration: creerParcelleExploration,
                      profondeurObjet: profondeurObjet,
+                     profondeurGrille: profondeurGrille,
+                     trierProfondeur: trierProfondeur,
                      dessinerPanneauCompetences: dessinerPanneauCompetences,
                      pasBete: pasBete, besoinsInitiaux: besoinsInitiaux,
                      majBesoins: majBesoins, actionBesoins: actionBesoins,
@@ -3510,13 +3592,14 @@ if (typeof document !== 'undefined') {
   try { apparenceSauvee = JSON.parse(localStorage.getItem('parcIsoApparence')); } catch (e) {}
   var positionSauvee = null;
   try { positionSauvee = JSON.parse(localStorage.getItem('parcIsoPosition')); } catch (e) {}
-  var joueur = { x: positionSauvee && isFinite(positionSauvee.x) ? positionSauvee.x : 17.5,
-                 y: positionSauvee && isFinite(positionSauvee.y) ? positionSauvee.y : 14.6,
+  var joueur = { x: positionValide(positionSauvee) ? positionSauvee.x : 17.5,
+                 y: positionValide(positionSauvee) ? positionSauvee.y : 14.6,
                  nom: 'mimi', direction: (positionSauvee && positionSauvee.direction) || 'se', frame: 0,
                  enMarche: false, phase: 0, bulle: null, bulleJusqua: 0,
                  pose: null, hauteurAssise: 0, poseTransition: 1,
                  apparence: normaliserApparence(apparenceSauvee) };
-  var cible = null, zoom = 0.85, zoomDehors = 0.85, nuit = false, nuitManuelle = false, temperatureMeteo = null, touches = {};
+  var cible = null, zoom = Math.max(1.1, Math.min(1.55, innerWidth / 1050)),
+      zoomDehors = zoom, nuit = false, nuitManuelle = false, temperatureMeteo = null, touches = {};
   var vue = { cx: joueur.x, cy: joueur.y };
   function sauvegarderPosition() {
     try { localStorage.setItem('parcIsoPosition', JSON.stringify(
@@ -3659,13 +3742,19 @@ if (typeof document !== 'undefined') {
     etat = normaliserEtatTerrain(etat);
     avancerConstructions(etat, Date.now());
     monde = construireMonde(META_EXT, etat);
+    /* v56 : la boucle demarre immediatement. Avant, elle attendait les
+       299 images + frames joueur : une image lente/bloquee = monde
+       fige, personnage immobile malgre les clics. Les sprites
+       apparaissent au fur et a mesure de leur chargement. */
+    var libreSpawn = positionLibreProche(monde, joueur.x, joueur.y);
+    joueur.x = libreSpawn.x; joueur.y = libreSpawn.y;
+    vue.cx = joueur.x; vue.cy = joueur.y;
+    demarrerBoucle();
     var noms = Object.keys(META), restant = noms.length + 1, echecsAssets = 0;
     function pret() {
-      if (--restant === 0) {
-        if (echecsAssets) annoncer('⚠️ ' + echecsAssets +
+      if (--restant === 0 && echecsAssets)
+        annoncer('⚠️ ' + echecsAssets +
           ' images du monde non chargées — vérifie le bundle assets sur le serveur.', 9000);
-        requestAnimationFrame(boucle);
-      }
     }
     noms.forEach(function (nom) {
       var im = new Image();
@@ -3678,9 +3767,8 @@ if (typeof document !== 'undefined') {
   }).catch(function (e) {
     annoncer('⚠️ Métadonnées du monde non chargées : ' + e.message, 9000);
     monde = construireMonde({}, etat);
-    chargerFramesJoueur(joueur.apparence, function () {
-      requestAnimationFrame(boucle);
-    });
+    demarrerBoucle();
+    chargerFramesJoueur(joueur.apparence);
   });
 
   function porteProche() {
@@ -3849,8 +3937,8 @@ if (typeof document !== 'undefined') {
     }
   });
   canvas.addEventListener('pointerup', function (e) {
-    var clic = glisse && Date.now() - glisse.t < 600 &&
-      Math.hypot(e.clientX - glisse.x, e.clientY - glisse.y) < 8;
+    var clic = glisse && Date.now() - glisse.t < 1200 &&
+      Math.hypot(e.clientX - glisse.x, e.clientY - glisse.y) < 16;
     if (glisse && glisse.meuble) {
       /* Selection faite au pointerdown ; un glisser laisse l'apercu a valider. */
       glisserMeuble = null;
@@ -3908,7 +3996,8 @@ if (typeof document !== 'undefined') {
             }
           }
         }
-        cible = { x: m[0], y: m[1] };
+        cible = mode === 'dehors' && monde
+          ? positionLibreProche(monde, m[0], m[1]) : { x: m[0], y: m[1] };
       }
     }
     glisse = null;
@@ -3961,6 +4050,7 @@ if (typeof document !== 'undefined') {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA'))
       return;
     touches[e.key.toLowerCase()] = 1;
+    if (e.key.indexOf('Arrow') === 0) e.preventDefault();
     if (e.key.toLowerCase() === 'e' || e.key === 'Enter') {
       if (mode === 'dehors') entrer();
       else if (presEscalier()) escalier();
@@ -4877,10 +4967,12 @@ if (typeof document !== 'undefined') {
         appliquerEtatServeur.besoinsApplique = true;
         besoins = Object.assign(besoinsInitiaux(), iso52.besoins);
       }
-      if (iso52.maPosition && !appliquerEtatServeur.positionAppliquee &&
-          mode === 'dehors') {
+      if (positionValide(iso52.maPosition) &&
+          !appliquerEtatServeur.positionAppliquee && mode === 'dehors') {
         appliquerEtatServeur.positionAppliquee = true;
-        joueur.x = iso52.maPosition.x; joueur.y = iso52.maPosition.y;
+        var libreServeur = positionLibreProche(monde,
+          iso52.maPosition.x, iso52.maPosition.y);
+        joueur.x = libreServeur.x; joueur.y = libreServeur.y;
         joueur.direction = iso52.maPosition.direction || joueur.direction;
         vue.cx = joueur.x; vue.cy = joueur.y; cible = null;
         sauvegarderPosition();
@@ -5020,9 +5112,30 @@ if (typeof document !== 'undefined') {
     if (pseudoSync) validerEntree();
   }
 
-  var dernier = performance.now();
+  var dernier = performance.now(), boucleDemarree = false;
+  function demarrerBoucle() {
+    if (boucleDemarree) return;
+    boucleDemarree = true;
+    dernier = performance.now();
+    requestAnimationFrame(boucle);
+  }
   function boucle(now) {
+    try { boucleCorps(now); }
+    catch (e) {
+      if (!boucle.erreurAnnoncee) {
+        boucle.erreurAnnoncee = true;
+        annoncer('⚠️ Petit souci d’affichage, le monde continue : ' +
+          e.message, 7000);
+      }
+    }
+    requestAnimationFrame(boucle);
+  }
+  function boucleCorps(now) {
     var dt = Math.min(0.05, (now - dernier) / 1000); dernier = now;
+    if (!monde) { /* assets en cours de chargement, boucle deja vivante */
+      ctx.fillStyle = '#7fc463'; ctx.fillRect(0, 0, innerWidth, innerHeight);
+      return;
+    }
     var dx = 0, dy = 0, vitesse = mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) ? 1.6
       : mode === 'dehors' && vehiculeActif ? VEHICULES[vehiculeActif.type].vitesse : 4.2;
     if (touches['arrowup'] || touches['z']) { dx -= 0.707; dy -= 0.707; }
@@ -5040,8 +5153,20 @@ if (typeof document !== 'undefined') {
       var libre = mode === 'dedans'
         ? function (x, y) { return estLibreInterieur(interieur, x, y); }
         : function (x, y) { return estLibre(monde, x, y) || estDansEau(monde, x, y); };
-      if (libre(nx, joueur.y)) joueur.x = nx;
-      if (libre(joueur.x, ny)) joueur.y = ny;
+      if (mode === 'dehors' && monde && !libre(joueur.x, joueur.y)) {
+        /* Piege dans un solide : on se degage vers la position libre
+           la plus proche au lieu de rester bloque pour toujours. */
+        var degage = positionLibreProche(monde, joueur.x, joueur.y);
+        joueur.x = degage.x; joueur.y = degage.y;
+      } else {
+        if (libre(nx, joueur.y)) joueur.x = nx;
+        if (libre(joueur.x, ny)) joueur.y = ny;
+        /* Cible inatteignable collee a un obstacle : on s'arrete
+           proprement au lieu de pousser indefiniment. */
+        if (cible && Math.hypot(joueur.x - avantX, joueur.y - avantY) < 0.0005 &&
+            Math.hypot(cible.x - joueur.x, cible.y - joueur.y) < 0.85)
+          cible = null;
+      }
     }
     var bougeX = joueur.x - avantX, bougeY = joueur.y - avantY;
     var distance = Math.hypot(bougeX, bougeY);
@@ -5099,8 +5224,8 @@ if (typeof document !== 'undefined') {
       boutonAction.style.display = invite ? 'block' : 'none';
       if (invite) boutonAction.textContent =
         '🚪 Entrer · ' + NOMS_INTERIEUR[invite.type];
-      vue.cx += (joueur.x - vue.cx) * Math.min(1, dt * 5);
-      vue.cy += (joueur.y - vue.cy) * Math.min(1, dt * 5);
+      vue.cx += (joueur.x - vue.cx) * Math.min(1, dt * 9);
+      vue.cy += (joueur.y - vue.cy) * Math.min(1, dt * 9);
     } else {
       boutonAction.style.display = 'block';
       boutonAction.textContent = presEscalier()
@@ -5206,7 +5331,6 @@ if (typeof document !== 'undefined') {
       boussole: mode === 'dehors'
         ? boussoleMaison(joueur.x, joueur.y, null) : null
     });
-    requestAnimationFrame(boucle);
   }
 }
 </script>
