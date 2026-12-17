@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /data/
+Disallow: /iso-assets/
+
+Sitemap: https://mimspark.fr/sitemap.xml

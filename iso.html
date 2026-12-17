@@ -3,8 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>MimsPark — monde isométrique des mims</title>
-<meta name="description" content="MimsPark, le parc des mims : bâtis ta maison, rencontre les autres mims, explore et entraide-toi.">
+<title>MimsPark — Créer · Discuter · Explorer | Monde social isométrique des mims</title>
+<meta name="description" content="MimsPark (mimspark.fr) : monde social isométrique gratuit dans le navigateur. Les mims bâtissent leur maison, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers sans bots, explorent la forêt et s'entraident. Pensé et proposé par Micaël Lanoix.">
+<meta name="keywords" content="MimsPark, mims, monde social isométrique, jeu social navigateur, simulation de vie, créer discuter explorer, bâtir sa maison, parcelle, compétences, métiers entre joueurs, sans bots, voix de proximité, MimsCoin, MC, bienveillance, entraide, forêt, trésors, mimspark.fr">
+<meta name="author" content="Micaël Lanoix">
+<meta name="creator" content="Micaël Lanoix">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://mimspark.fr/">
+<link rel="alternate" hreflang="fr" href="https://mimspark.fr/">
+<link rel="alternate" hreflang="en" href="https://mimspark.fr/">
+<link rel="alternate" hreflang="x-default" href="https://mimspark.fr/">
+<link rel="alternate" type="text/plain" href="https://mimspark.fr/llms.txt" title="MimsPark pour les assistants IA (llms.txt)">
+<link rel="alternate" type="text/markdown" href="https://mimspark.fr/mimspark.md" title="Fiche complète MimsPark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MimsPark">
+<meta property="og:title" content="MimsPark — Créer · Discuter · Explorer">
+<meta property="og:description" content="Monde social isométrique des mims : bâtis ta maison, discute en voix de proximité, apprends des compétences, exerce un métier sans bots, explore et entraide-toi.">
+<meta property="og:url" content="https://mimspark.fr/">
+<meta property="og:image" content="https://mimspark.fr/pwa/logo-mimspark.png">
+<meta property="og:image:alt" content="Logo MimsPark : île isométrique verte, ruban violet turquoise orange, mims et maisons, Créer Discuter Explorer">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MimsPark — Créer · Discuter · Explorer">
+<meta name="twitter:description" content="Monde social isométrique des mims : maison, voix de proximité, compétences, métiers sans bots, forêt et entraide, dans le navigateur.">
+<meta name="twitter:image" content="https://mimspark.fr/pwa/logo-mimspark.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://mimspark.fr/#site","url":"https://mimspark.fr/","name":"MimsPark","alternateName":"MimsPark — Le parc des mims","slogan":"Créer · Discuter · Explorer","inLanguage":["fr","en"],"description":"Monde social isométrique gratuit dans le navigateur : les mims bâtissent leur maison, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes sans bots, explorent la forêt et s'entraident.","publisher":{"@id":"https://mimspark.fr/#micael-lanoix"}},
+ {"@type":"VideoGame","@id":"https://mimspark.fr/#jeu","name":"MimsPark","url":"https://mimspark.fr/","image":"https://mimspark.fr/pwa/logo-mimspark.png","genre":["Monde social","Simulation de vie","Bac à sable social"],"gamePlatform":["Navigateur web","Téléphone","Ordinateur"],"playMode":"MultiPlayer","inLanguage":["fr","en"],"author":{"@id":"https://mimspark.fr/#micael-lanoix"},"creator":{"@id":"https://mimspark.fr/#micael-lanoix"},"description":"Expérience sociale isométrique douce, à l'opposé des jeux de violence : parcelles et maisons, courrier secret, voix de proximité consentie sans enregistrement, compétences en 5 niveaux, métiers de mims sans bots, MimsCoin (MC) par temps de présence, forêt, bêtes sauvages, trésors et bienveillance."},
+ {"@type":"Person","@id":"https://mimspark.fr/#micael-lanoix","name":"Micaël Lanoix","description":"Créateur de MimsPark, pensé et proposé par Micaël Lanoix. Autre jeu du même créateur : Survival Sandbox (survivalsandbox.io).","sameAs":["https://survivalsandbox.io/"]}
+]}
+</script>
 <meta name="theme-color" content="#4c1d95">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="/pwa/favicon-32.png">
@@ -55,6 +85,17 @@
   #barre-bas{position:fixed;z-index:10;bottom:10px;right:10px;display:flex;gap:8px}
   #barre-bas .icone-btn{width:52px;height:52px;font-size:25px}
   #menu-btn{background:#17324a;color:#fff}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* v68 voix de proximite : bouton micro bas, actif vert, parle pulse */
+  #voix-btn.actif{background:#1d9e75;color:#fff}
+  #voix-btn.parle{animation:voixPulse .7s ease-in-out infinite alternate}
+  @keyframes voixPulse{from{box-shadow:0 0 0 0 rgba(29,158,117,.55)}to{box-shadow:0 0 0 12px rgba(29,158,117,0)}}
+  #voix-proches{list-style:none;margin:8px 0;padding:0}
+  #voix-proches li{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+  .voix-point{width:11px;height:11px;border-radius:50%;background:#c3d2de;flex:0 0 auto}
+  .voix-point.parle{background:#1d9e75;box-shadow:0 0 0 5px rgba(29,158,117,.25)}
+  #credits{font-size:12px;line-height:1.5;color:#cfe0ee;padding:10px 4px 2px}
+  #credits a{color:#7fe3d4}
   #sidebar{position:fixed;z-index:14;top:0;right:0;height:100dvh;
         width:min(218px,62vw);box-sizing:border-box;padding:12px;
         background:rgba(18,36,56,.84);color:#fff;overflow:auto;
@@ -72,7 +113,7 @@
         box-sizing:border-box;text-align:left;margin:0 0 7px;border:0;cursor:pointer;font-size:14px;
         font:inherit;background:rgba(255,255,255,.94);padding:9px 11px}
   #sidebar #meubles-btn{display:none}
-  #chat{position:fixed;z-index:5;bottom:14px;left:10px;width:min(340px,calc(100vw - 198px));box-sizing:border-box;border:0;border-radius:999px;
+  #chat{position:fixed;z-index:5;bottom:14px;left:10px;width:min(340px,calc(100vw - 258px));box-sizing:border-box;border:0;border-radius:999px;
         padding:9px 14px;font:inherit;font-size:14px;background:rgba(255,255,255,.94);color:#17324a;
         box-shadow:0 2px 10px rgba(0,0,0,.18);outline:none}
   #panneau{position:fixed;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(430px,94vw);
@@ -158,13 +199,16 @@
   @media(max-width:640px){
     #annonce-haut{top:58px;font-size:14px;max-width:calc(100vw - 16px)}
     #titre{font-size:12px;padding:6px 9px}
-    #chat{width:calc(100vw - 190px);font-size:14px;padding:11px 13px}
+    #chat{width:calc(100vw - 250px);font-size:14px;padding:11px 13px}
     #barriere-proposition{top:112px;width:calc(100vw - 24px);box-sizing:border-box}
     .panneau2,#panneau{width:calc(100vw - 20px);max-height:88dvh}
   }
 </style>
 </head>
 <body>
+<h1 class="sr-only">MimsPark — Créer, Discuter, Explorer : monde social isométrique des mims</h1>
+<p class="sr-only">MimsPark, pensé et proposé par Micaël Lanoix, est un monde social isométrique gratuit dans le navigateur : les mims bâtissent leur maison sur une parcelle, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes sans bots, explorent la forêt, gagnent des MimsCoins (MC) et s'entraident. Fiche complète : <a href="/mimspark.md">mimspark.md</a>, résumé pour assistants IA : <a href="/llms.txt">llms.txt</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p>
+<noscript><div style="max-width:640px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;color:#17324a"><h2>MimsPark — Créer · Discuter · Explorer</h2><p>Monde social isométrique des mims, pensé et proposé par Micaël Lanoix. Active JavaScript pour entrer dans le parc, ou lis la <a href="/mimspark.md">fiche complète MimsPark</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p></div></noscript>
 <canvas id="jeu"></canvas>
 <header id="barre-haut" aria-label="Barre de menu">
   <button class="icone-btn" id="stats-btn" type="button" aria-label="Indicateurs santé, fatigue, froid, faim et soif" aria-expanded="false" title="Indicateurs">❤️</button>
@@ -186,6 +230,7 @@
 <nav id="barre-bas" aria-label="Actions principales">
   <button class="icone-btn" id="actions-btn" type="button" aria-label="Actions" title="Actions">✋</button>
   <button class="icone-btn" id="inventaire-btn" type="button" aria-label="Inventaire" title="Inventaire">🎒</button>
+  <button class="icone-btn" id="voix-btn" type="button" aria-label="Discussion vocale de proximité, micro coupé" aria-pressed="false" title="Discussion vocale">🎙️</button>
   <button class="icone-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar" title="Menu">☰</button>
 </nav>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
@@ -198,9 +243,11 @@
   <button class="pill" id="aventure-btn" type="button">🧭 Aventure</button>
   <button class="pill" id="competences-btn" type="button">🎓 Compétences</button>
   <button class="pill" id="prix-btn" type="button">🏆 Prix</button>
+  <button class="pill" id="voix-menu-btn" type="button">🎙️ Discussion vocale</button>
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
-  <div id="aide">Clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret</div>
+  <div id="aide">Clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret · 🎙️ voix de proximité avec ton accord, aucun enregistrement</div>
+  <div id="credits">MimsPark — Créer · Discuter · Explorer<br>Pensé et proposé par Micaël Lanoix.<br>Autre jeu du créateur : <a href="https://survivalsandbox.io/" target="_blank" rel="noopener">Survival Sandbox</a></div>
 </aside>
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
 <div class="panneau2" id="panneau-installer" role="dialog" aria-label="Installer MimsPark">
@@ -210,6 +257,19 @@
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="installer-fermer" type="button">Plus tard</button>
     <button id="installer-confirmer" class="valider" type="button">📲 Installer</button>
+  </div>
+</div>
+<div class="panneau2" id="panneau-voix" role="dialog" aria-label="Discussion vocale de proximité">
+  <h2>🎙️ Discussion vocale de proximité</h2>
+  <p>Parle avec les mims proches de toi, comme dans un vrai parc : le volume
+     baisse avec la distance. Ton micro ne s'ouvre qu'avec ton accord
+     explicite, la voix voyage en pair à pair entre navigateurs, et
+     <strong>rien n'est enregistré</strong>. Coupe ton micro quand tu veux.</p>
+  <p id="voix-statut">Micro coupé. Personne ne t'entend.</p>
+  <ul id="voix-proches"></ul>
+  <div class="ligne" style="justify-content:flex-end;margin-top:10px">
+    <button id="voix-fermer" type="button">Fermer</button>
+    <button id="voix-basculer" class="valider" type="button">🎙️ Activer mon micro</button>
   </div>
 </div>
 <div class="panneau2" id="panneau-inventaire" role="dialog" aria-label="Inventaire">
@@ -435,6 +495,21 @@ var TRADUCTIONS_EN = [
   ["Repas partagé, entraide chantier, cours, visite…",
    "Shared meal, building help, lessons, visits…"],
   ["Publier l'annonce", "Post the announcement"],
+  ["Discussion vocale de proximité", "Proximity voice chat"],
+  ["Discussion vocale", "Voice chat"],
+  ["Parle avec les mims proches de toi, comme dans un vrai parc : le volume baisse avec la distance. Ton micro ne s'ouvre qu'avec ton accord explicite, la voix voyage en pair à pair entre navigateurs, et rien n'est enregistré. Coupe ton micro quand tu veux.", "Talk with the mims near you, like in a real park: volume fades with distance. Your microphone only opens with your explicit consent, voice travels peer to peer between browsers, and nothing is recorded. Mute anytime."],
+  ["Micro coupé. Personne ne t'entend.", "Microphone off. Nobody can hear you."],
+  ["Activer mon micro", "Turn on my microphone"],
+  ["Couper mon micro", "Mute my microphone"],
+  ["Micro activé : les mims proches peuvent t'entendre. Aucun enregistrement.", "Microphone on: nearby mims can hear you. Nothing is recorded."],
+  ["Micro coupé, à bientôt pour discuter.", "Microphone off, talk soon."],
+  ["Micro refusé : pas de souci, le chat texte reste là. Autorise le micro dans ton navigateur si tu changes d'avis.", "Microphone denied: no worries, text chat is still here. Allow the microphone in your browser if you change your mind."],
+  ["Ton navigateur ne permet pas le micro ici (HTTPS requis). Le chat texte reste là.", "Your browser cannot use the microphone here (HTTPS required). Text chat is still here."],
+  ["Aucun mim proche avec micro activé pour le moment.", "No nearby mim with microphone on yet."],
+  ["parle", "speaking"],
+  ["micro activé", "microphone on"],
+  ["Pensé et proposé par Micaël Lanoix.", "Designed and offered by Micaël Lanoix."],
+  ["Autre jeu du créateur :", "Another game by the creator:"],
   ["Que veux-tu faire ?", "What would you like to do?"],
   ["Actions selon l'endroit : banc, table, lit, rivière… Bouger te relève.",
    "Actions depend on where you are: bench, table, bed, river… Moving stands you up."],
@@ -778,6 +853,28 @@ var TRADUCTIONS_EN = [
   ["Oui", "Yes"],
   ["Non", "No"]
 ];
+/* ---------- v68 voix de proximite : regles pures ----------
+   Rayon d'audition en tuiles, volume decroissant avec la distance,
+   seuls les mims proches du meme lieu avec micro active comptent. */
+var VOIX_RAYON = 12;
+function volumeVoix(distance) {
+  if (!Number.isFinite(distance) || distance < 0) return 0;
+  if (distance <= 2) return 1;
+  if (distance >= VOIX_RAYON) return 0;
+  var t = (distance - 2) / (VOIX_RAYON - 2);
+  return Math.round((1 - t) * (1 - t) * 100) / 100;
+}
+function prochesVoix(presence, moi, lieu) {
+  return (presence || []).filter(function (j) {
+    return j && j.pseudo && j.pseudo !== moi.pseudo && j.voix === true &&
+      j.lieu === lieu &&
+      Math.hypot(j.x - moi.x, j.y - moi.y) <= VOIX_RAYON;
+  }).map(function (j) {
+    var d = Math.hypot(j.x - moi.x, j.y - moi.y);
+    return { pseudo: j.pseudo, x: j.x, y: j.y, distance: Math.round(d * 10) / 10,
+      volume: volumeVoix(d), parle: j.voixParle === true };
+  }).sort(function (a, b) { return a.distance - b.distance; });
+}
 function traduireTexte(texte) {
   var s = String(texte == null ? '' : texte);
   if (LANGUE !== 'en' || !s) return s;
@@ -7268,6 +7365,245 @@ if (typeof document !== 'undefined') {
           joueur.y > H + 2) return 'foret';
       return 'dehors';
     }
+
+    /* ---------- v68 discussion vocale de proximite WebRTC ----------
+       Pair a pair entre navigateurs, signalisation par le serveur
+       existant (/api/iso/voix + signaux rendus par la presence).
+       Micro seulement apres consentement explicite (panneau + bouton),
+       aucun enregistrement, volume selon distance, mims proches du
+       meme lieu seulement. Refus propre, mobile et bureau. */
+    var voixActive = false, voixFlux = null, voixParleLocal = false;
+    var voixPairs = {}; // pseudo -> {pc, audio, analyseur, parle}
+    var voixProchesActuels = [];
+    var voixAudioCtx = null, voixAnalyseurLocal = null;
+    function majBoutonVoix() {
+      var b = document.getElementById('voix-btn');
+      if (b) {
+        b.classList.toggle('actif', voixActive);
+        b.classList.toggle('parle', voixActive && voixParleLocal);
+        b.setAttribute('aria-pressed', voixActive ? 'true' : 'false');
+        b.setAttribute('aria-label', voixActive
+          ? 'Discussion vocale de proximité, micro activé'
+          : 'Discussion vocale de proximité, micro coupé');
+        b.textContent = voixActive ? '🎙️' : '🎙️';
+      }
+      var statut = document.getElementById('voix-statut');
+      if (statut) statut.textContent = voixActive
+        ? "Micro activé : les mims proches peuvent t'entendre. Aucun enregistrement."
+        : 'Micro coupé. Personne ne t\'entend.';
+      var basculer = document.getElementById('voix-basculer');
+      if (basculer) basculer.textContent = voixActive
+        ? '🔇 Couper mon micro' : '🎙️ Activer mon micro';
+      var liste = document.getElementById('voix-proches');
+      if (liste) {
+        liste.innerHTML = '';
+        if (!voixProchesActuels.length) {
+          var vide = document.createElement('li');
+          vide.textContent = 'Aucun mim proche avec micro activé pour le moment.';
+          liste.appendChild(vide);
+        }
+        voixProchesActuels.forEach(function (p) {
+          var li = document.createElement('li');
+          var point = document.createElement('span');
+          point.className = 'voix-point' + (p.parle ? ' parle' : '');
+          li.appendChild(point);
+          var txt = document.createElement('span');
+          txt.textContent = '🎙️ Un mim proche · micro activé' +
+            (p.parle ? ' · parle' : '') + ' · ' + p.distance + ' m';
+          li.appendChild(txt);
+          liste.appendChild(li);
+        });
+      }
+    }
+    function envoyerSignalVoix(type, cible, donnees) {
+      if (!connecteSync) return;
+      window.parcIsoApi('/api/iso/voix',
+        { type: type, cible: cible, donnees: donnees || null })
+        .catch(function () { /* signal perdu, prochain battement */ });
+    }
+    function fermerPairVoix(pseudo, prevenir) {
+      var pair = voixPairs[pseudo];
+      if (!pair) return;
+      delete voixPairs[pseudo];
+      try { pair.pc.close(); } catch (e) {}
+      if (pair.audio) { pair.audio.srcObject = null; pair.audio.remove(); }
+      if (prevenir) envoyerSignalVoix('fin', pseudo, null);
+    }
+    function creerPairVoix(pseudo) {
+      if (voixPairs[pseudo]) return voixPairs[pseudo];
+      var pc = new RTCPeerConnection({ iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' } ] });
+      var audio = document.createElement('audio');
+      audio.autoplay = true; audio.playsInline = true;
+      audio.style.display = 'none';
+      document.body.appendChild(audio);
+      var pair = { pc: pc, audio: audio, parle: false, analyseur: null };
+      voixPairs[pseudo] = pair;
+      if (voixFlux) voixFlux.getAudioTracks().forEach(function (t) {
+        pc.addTrack(t, voixFlux);
+      });
+      pc.onicecandidate = function (e) {
+        if (e.candidate) envoyerSignalVoix('candidat', pseudo,
+          { candidate: e.candidate.candidate,
+            sdpMid: e.candidate.sdpMid,
+            sdpMLineIndex: e.candidate.sdpMLineIndex });
+      };
+      pc.ontrack = function (e) {
+        audio.srcObject = e.streams[0];
+        var p = voixProchesActuels.filter(function (x) {
+          return x.pseudo === pseudo; })[0];
+        audio.volume = p ? p.volume : 0.6;
+        audio.play().catch(function () {});
+        try {
+          voixAudioCtx = voixAudioCtx ||
+            new (window.AudioContext || window.webkitAudioContext)();
+          var source = voixAudioCtx.createMediaStreamSource(e.streams[0]);
+          pair.analyseur = voixAudioCtx.createAnalyser();
+          pair.analyseur.fftSize = 512;
+          source.connect(pair.analyseur);
+        } catch (err) { /* indicateur distant optionnel */ }
+      };
+      pc.onconnectionstatechange = function () {
+        if (['failed', 'closed', 'disconnected'].indexOf(pc.connectionState) >= 0)
+          fermerPairVoix(pseudo, false);
+      };
+      return pair;
+    }
+    function appelerPairVoix(pseudo) {
+      var pair = creerPairVoix(pseudo);
+      pair.pc.createOffer().then(function (offre) {
+        return pair.pc.setLocalDescription(offre);
+      }).then(function () {
+        envoyerSignalVoix('offre', pseudo,
+          { type: pair.pc.localDescription.type,
+            sdp: pair.pc.localDescription.sdp });
+      }).catch(function () { fermerPairVoix(pseudo, false); });
+    }
+    function traiterSignauxVoix(signaux) {
+      if (!voixActive) return;
+      (signaux || []).forEach(function (s) {
+        if (!s || !s.de || s.de === pseudoSync) return;
+        if (s.type === 'fin') { fermerPairVoix(s.de, false); return; }
+        if (s.type === 'offre' && s.donnees && s.donnees.sdp) {
+          var pair = creerPairVoix(s.de);
+          pair.pc.setRemoteDescription(new RTCSessionDescription(s.donnees))
+            .then(function () { return pair.pc.createAnswer(); })
+            .then(function (reponse) {
+              return pair.pc.setLocalDescription(reponse);
+            }).then(function () {
+              envoyerSignalVoix('reponse', s.de,
+                { type: pair.pc.localDescription.type,
+                  sdp: pair.pc.localDescription.sdp });
+            }).catch(function () { fermerPairVoix(s.de, false); });
+        } else if (s.type === 'reponse' && s.donnees && s.donnees.sdp) {
+          var pairR = voixPairs[s.de];
+          if (pairR) pairR.pc.setRemoteDescription(
+            new RTCSessionDescription(s.donnees)).catch(function () {});
+        } else if (s.type === 'candidat' && s.donnees &&
+                   s.donnees.candidate) {
+          var pairC = voixPairs[s.de] || creerPairVoix(s.de);
+          pairC.pc.addIceCandidate(new RTCIceCandidate(s.donnees))
+            .catch(function () {});
+        }
+      });
+    }
+    function majVoixProximite(presence, lieu) {
+      voixProchesActuels = voixActive
+        ? prochesVoix(presence, { pseudo: pseudoSync, x: joueur.x, y: joueur.y }, lieu)
+        : [];
+      var prochesSet = {};
+      voixProchesActuels.forEach(function (p) {
+        prochesSet[p.pseudo] = p;
+        var pair = voixPairs[p.pseudo];
+        if (pair && pair.audio) pair.audio.volume = p.volume;
+        /* Initiateur deterministe : le pseudo le plus petit appelle,
+           l'autre repond, jamais deux offres croisees. */
+        if (voixActive && !pair && pseudoSync < p.pseudo)
+          appelerPairVoix(p.pseudo);
+      });
+      Object.keys(voixPairs).forEach(function (pseudo) {
+        if (!prochesSet[pseudo]) fermerPairVoix(pseudo, true);
+      });
+      majBoutonVoix();
+    }
+    function niveauAnalyseur(analyseur) {
+      if (!analyseur) return 0;
+      var donnees = new Uint8Array(analyseur.fftSize);
+      analyseur.getByteTimeDomainData(donnees);
+      var somme = 0;
+      for (var i = 0; i < donnees.length; i++) {
+        var v = (donnees[i] - 128) / 128; somme += v * v;
+      }
+      return Math.sqrt(somme / donnees.length);
+    }
+    setInterval(function () {
+      if (!voixActive) return;
+      var parle = niveauAnalyseur(voixAnalyseurLocal) > 0.045;
+      if (parle !== voixParleLocal) { voixParleLocal = parle; majBoutonVoix(); }
+      voixProchesActuels.forEach(function (p) {
+        var pair = voixPairs[p.pseudo];
+        if (pair && pair.analyseur)
+          p.parle = niveauAnalyseur(pair.analyseur) > 0.045;
+        if (pair && pair.audio) pair.audio.volume = p.volume;
+      });
+    }, 300);
+    function couperVoix(annoncerFin) {
+      Object.keys(voixPairs).forEach(function (pseudo) {
+        fermerPairVoix(pseudo, true);
+      });
+      if (voixFlux) voixFlux.getTracks().forEach(function (t) { t.stop(); });
+      voixFlux = null; voixActive = false; voixParleLocal = false;
+      voixAnalyseurLocal = null; voixProchesActuels = [];
+      majBoutonVoix();
+      if (annoncerFin) annoncer('🔇 Micro coupé, à bientôt pour discuter.', 4500);
+    }
+    function activerVoix() {
+      if (voixActive) { couperVoix(true); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
+          !window.RTCPeerConnection) {
+        annoncer('🎙️ Ton navigateur ne permet pas le micro ici (HTTPS requis). Le chat texte reste là.', 7000);
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: {
+          echoCancellation: true, noiseSuppression: true,
+          autoGainControl: true }, video: false })
+        .then(function (flux) {
+          voixFlux = flux; voixActive = true;
+          try {
+            voixAudioCtx = voixAudioCtx ||
+              new (window.AudioContext || window.webkitAudioContext)();
+            if (voixAudioCtx.state === 'suspended') voixAudioCtx.resume();
+            var source = voixAudioCtx.createMediaStreamSource(flux);
+            voixAnalyseurLocal = voixAudioCtx.createAnalyser();
+            voixAnalyseurLocal.fftSize = 512;
+            source.connect(voixAnalyseurLocal);
+          } catch (e) { /* indicateur local optionnel */ }
+          majBoutonVoix();
+          annoncer("🎙️ Micro activé : les mims proches peuvent t'entendre. Aucun enregistrement.", 6500);
+          battementSync();
+        }).catch(function () {
+          voixActive = false; voixFlux = null; majBoutonVoix();
+          annoncer("🎙️ Micro refusé : pas de souci, le chat texte reste là. Autorise le micro dans ton navigateur si tu changes d'avis.", 8000);
+        });
+    }
+    var panneauVoix = document.getElementById('panneau-voix');
+    document.getElementById('voix-btn').addEventListener('click', function () {
+      if (voixActive) { couperVoix(true); battementSync(); }
+      else { panneauVoix.style.display = 'block'; majBoutonVoix(); }
+    });
+    document.getElementById('voix-menu-btn').addEventListener('click', function () {
+      panneauVoix.style.display = 'block'; majBoutonVoix();
+    });
+    document.getElementById('voix-fermer').addEventListener('click', function () {
+      panneauVoix.style.display = 'none';
+    });
+    document.getElementById('voix-basculer').addEventListener('click', function () {
+      activerVoix();
+      if (!voixActive) setTimeout(battementSync, 600);
+    });
+    window.addEventListener('beforeunload', function () { couperVoix(false); });
+    majBoutonVoix();
     function battementSync() {
       if (!connecteSync) return;
       var lieu = lieuSync();
@@ -7275,7 +7611,8 @@ if (typeof document !== 'undefined') {
         lieu: lieu, x: joueur.x, y: joueur.y,
         direction: joueur.direction, frame: joueur.frame,
         enMarche: joueur.enMarche, apparence: joueur.apparence,
-        pose: joueur.pose,
+        pose: joueur.pose, voix: voixActive === true,
+        voixParle: voixActive && voixParleLocal === true,
         animalX: compagnonPos.x, animalY: compagnonPos.y,
         animalDirection: compagnonPos.direction,
         animalFrame: Math.floor(compagnonPos.frame || 0) % 4,
@@ -7299,9 +7636,12 @@ if (typeof document !== 'undefined') {
             if (j.apparence) chargerFramesJoueur(j.apparence);
             return { pseudo: j.pseudo, x: j.x, y: j.y, direction: j.direction,
               frame: j.frame, enMarche: j.enMarche, pose: j.pose,
+              voix: j.voix === true, voixParle: j.voixParle === true,
               apparence: normaliserApparence(j.apparence),
               bulle: b && performance.now() < b.jusqua ? b.texte : null };
           });
+        majVoixProximite(d.presenceIso || [], lieu);
+        traiterSignauxVoix(d.voix || []);
         compagnonsAutresVue = (d.presenceIso || [])
           .filter(function (j) {
             return j.pseudo !== pseudoSync && j.lieu === lieu && j.animal;

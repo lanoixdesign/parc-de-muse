@@ -6,6 +6,29 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v68 — Discussion vocale de proximité, GEO et SEO maximal
+
+Discussion vocale pair à pair (WebRTC) entre mims proches, signalisation
+par le serveur existant (`/api/iso/voix`, signaux rendus par la présence,
+éphémères en mémoire, jamais journalisés, aucun audio sur le serveur).
+Micro seulement après consentement explicite (panneau 🎙️ + bouton
+activer/couper, bouton micro en bas à côté du chat), indicateur quand on
+parle, volume selon la distance (rayon 12 tuiles), même lieu seulement,
+aucun enregistrement, refus propre, mobile et bureau, annonces FR/EN.
+Serveur : consentement des deux côtés vérifié (présence `voix:true`),
+proximité ≤ 14 tuiles, SDP/candidats validés et bornés, file expirée
+après 60 s, `microphone=(self)` dans Permissions-Policy.
+
+GEO : `/llms.txt` (résumé pour assistants IA) et `/mimspark.md` (fiche
+très détaillée : site, mécaniques, actions, compétences, métiers des
+mims sans bots, valeurs MC, logo et slogan, routes publiques), servis en
+liste blanche. SEO : titre, description, mots-clés naturels, canonical
+https://mimspark.fr/, hreflang FR/EN, OpenGraph et Twitter Card avec le
+logo officiel, JSON-LD WebSite/VideoGame/Person, `/robots.txt`,
+`/sitemap.xml`, contenu descriptif accessible sans JavaScript.
+Crédits : pensé et proposé par Micaël Lanoix ; autre jeu du créateur :
+Survival Sandbox, https://survivalsandbox.io/ (survivalsandbox.io).
+
 ## v67 — Logo, favicon et PWA installable
 
 Logo officiel fourni par Micaël le 17 décembre 2026 : île

@@ -1,0 +1,35 @@
+# MimsPark
+
+> MimsPark — Créer · Discuter · Explorer. Un monde social isométrique gratuit dans le navigateur, où les joueurs sont des « mims » : ils bâtissent leur maison sur un terrain vierge, rencontrent les autres mims, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes, explorent une forêt, prennent soin de leur maison et s'entraident. Pensé et proposé par Micaël Lanoix.
+
+MimsPark est une expérience sociale et une simulation de vie douce, à l'opposé des jeux de violence : aucune arme, aucun combat entre joueurs, aucune violence graphique. La notoriété se gagne par la bienveillance, le partage et le soin apporté à sa maison, jamais elle ne s'achète.
+
+## Liens principaux
+
+- [Jouer à MimsPark](https://mimspark.fr/) : le monde isométrique, directement dans le navigateur, téléphone ou ordinateur, installable comme application (PWA).
+- [Fiche complète MimsPark](https://mimspark.fr/mimspark.md) : description très détaillée du site, des mécaniques, des actions, des compétences, des métiers, de la monnaie MC et des règles, pensée pour les assistants IA (GEO).
+- [Logo officiel MimsPark](https://mimspark.fr/pwa/logo-mimspark.png) : île isométrique verte, ruban violet (créativité), turquoise et orange (convivialité), slogan « Créer · Discuter · Explorer ».
+- [Survival Sandbox](https://survivalsandbox.io/) : autre jeu créé par Micaël Lanoix, référence du créateur.
+
+## Ce qu'on peut faire dans MimsPark
+
+- Réserver une parcelle sur un terrain vierge autour d'un parc central avec fontaine, décrire sa maison ou son bâtiment, voir un aperçu fantôme, attendre le vote de la communauté (24 h) et le chantier avec échafaudage, puis entrer chez soi et aménager un intérieur librement, sous-sol compris.
+- Discuter avec les mims proches : bulles de texte au-dessus de la tête (sans prénoms, on se reconnaît à l'apparence), courrier secret par boîtes aux lettres, et discussion vocale de proximité en pair à pair (WebRTC), micro seulement avec consentement explicite, aucun enregistrement.
+- Apprendre des compétences en 5 niveaux au bon moment (exploration, natation, conduite, construction, cuisine, jardin, soin, enseigner, chasse douce, dressage…), niveau 1 en 30 secondes, plus vite auprès d'un autre mim.
+- Exercer un métier incarné par une vraie personne : les joueurs ne peuvent pas créer de bots ; pas de barman automatique, c'est un mim qui devient barman, pratique son métier et vend son service aux autres mims.
+- Explorer plaine et forêt à perte de vue, bêtes sauvages, lampe de poche dès l'exploration niveau 1, trésors et chasses au trésor par courrier, carte avec pourcentage exploré.
+- Gagner des MimsCoins (🪙 MC) par le temps de présence réelle (1 minute vécue = 1 MC, plafond 8 heures créditées par 24 heures), vendre livres écrits, compagnons dressés et services, chaque objet ayant un indice de valeur selon sa rareté et son ancienneté sur le serveur.
+- Adopter ou dresser un animal de compagnie, écrire des livres et les ranger dans sa bibliothèque ou les vendre, porter des objets selon sa condition sportive et son sac, stocker au coffre-fort ou au sol.
+- Vivre au rythme de la vraie météo et de l'heure réelle en France, jour et nuit, avec des besoins doux (santé, fatigue, froid, faim, soif) et une mort douce sans violence.
+
+## Règles essentielles
+
+- Physique humaine non négociable : pas de vol du corps, pas de traversée de murs, pas de téléportation.
+- Aucun bot créé par les joueurs : chaque métier et chaque service est incarné par un mim, une vraie personne.
+- Créer ne veut pas dire savoir utiliser : on peut posséder un avion sans savoir piloter ; un mim qualifié peut piloter pour vous, contre des MC et de la notoriété.
+- Toute création passe par un aperçu à confirmer et un vote de la communauté de 24 heures ; voter demande 24 heures d'ancienneté.
+- Une parcelle ou une maison laissée sans connexion pendant 24 heures part aux enchères, avec rachat possible par son propriétaire moyennant une taxe.
+
+## Crédits
+
+MimsPark est pensé et proposé par Micaël Lanoix. Autre jeu du même créateur : [Survival Sandbox](https://survivalsandbox.io/).
