@@ -1,4 +1,4 @@
-// Le parc public — serveur v32, sécurité chronoscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v46 (v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en CC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en CC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie chronoscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en CC sans alcool fort, transferts de CC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité chronoscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -32,7 +32,7 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   // v20 : livres écrits page par page (clé = id de l'objet livre,
   // pages journalisées, donc persistantes et partageables) et pêches
   // (poissons attrapés puis relâchés, bancs qui vivent et se reposent).
-  livres: new Map(), peches: [], totalPagesEcrites: 0, totalPoissonsPeches: 0,
+  livres: new Map(), peches: [], photos: new Map(), affiches: new Map(), graffitis: new Map(), partiesPaintball: new Map(), totalPagesEcrites: 0, totalPoissonsPeches: 0,
   // v25 : pseudo unique couplé à une machine. Clé = pseudo normalisé
   // (casse et accents ignorés) ; seules des empreintes SHA-256 sont
   // gardées, jamais l'identifiant de machine brut, jamais l'adresse IP.
@@ -43,7 +43,21 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   regleAncienneteVoteDepuis: null,
   // v27 : alertes de prolifération suspecte, reconstruites du journal
   // (sans adresse IP ni donnée sensible : juste le constat).
-  alertesProliferation: [] };
+  alertesProliferation: [],
+  // v33 : opérations CC déjà journalisées (empreinte d'idempotence ->
+  // résumé), reconstruites du journal ; participations aux
+  // événements du jour (date Paris -> ensemble de pseudos).
+  operationsCC: new Map(), participationsEvenement: new Map(),
+  // v34 : registre de provenance (empreinte -> auteur, décisionnaire,
+  // exemplaires, historique), boutiques de marché, articles en
+  // vente (objetId -> article), autorisations de création accordées
+  // par le décisionnaire (empreinte -> ensemble de bénéficiaires).
+  registreObjets: new Map(), boutiques: new Map(),
+  articlesBoutique: new Map(), autorisationsCreation: new Map(),
+  // v35 : enchères (id -> lot), entrée en vigueur de la règle.
+  encheres: new Map(), regleEncheresDepuis: null,
+  // v38 : efforts de déplacement collectif en cours (éphémère).
+  deplacementsCollectifs: new Map() };
 // v2 : derniers événements du journal, pour le temps réel et le rattrapage.
 const recentEvents = [];
 // v2 éphémère, mémoire seulement (jamais journalisé) : présence, chat, ballon.
@@ -92,10 +106,411 @@ function chronoscoinCrediteFenetre(p, instantMs) {
       total += Math.max(0, e.secondes);
   return total;
 }
+
+// ================= v33 : économie chronoscoin ====================
+// Décision de Micaël, 17 décembre 2026 : les CC s'échangent entre
+// joueurs, et certaines choses au bar coûtent des minutes de vie,
+// d'autres sont gratuites. Règles de sécurité, prolongement v32 :
+// - Le solde dépensable ne vient que de CC entiers déjà crédités
+//   et journalisés (minutes vécues entières), plus les transferts
+//   reçus, moins les transferts envoyés et les achats au bar. Les
+//   secondes en cours non journalisées ne se dépensent pas.
+// - Un transfert est UN événement journalisé, débit et crédit
+//   atomiques au replay comme en direct ; le total des CC est
+//   conservé. Un achat au bar détruit les CC dépensés.
+// - Clé d'idempotence par opération : rejouer la même requête ne
+//   débite jamais deux fois (registre reconstruit du journal).
+// - Montants entiers bornés, plafond de transfert par jour,
+//   présence réelle requise, confirmation explicite, prix et
+//   solde toujours décidés côté serveur : aucun champ client ne
+//   fixe un prix, un solde ou un montant autre que celui demandé
+//   et vérifié. Le serveur traite les requêtes en séquence et
+//   revérifie le solde au moment de l'écriture : deux dépenses
+//   simultanées dépassant le solde ne peuvent pas passer toutes
+//   les deux, le solde ne devient jamais négatif.
+const ECONOMIE_CC = {
+  transfertMin: 1,
+  transfertMax: 200,        // CC par transfert
+  transfertMaxJour: 500,    // CC envoyés par jour (date de Paris)
+  gratuitsMaxJour: 6,       // articles gratuits par jour et par joueur
+  gratuitParArticleJour: 3, // ... et par article
+};
+// Bar du parc : boissons festives SANS alcool fort, ambiance
+// familiale. Prix modestes en minutes de vie, décidés ici, côté
+// serveur. dispo : 'toujours' (stand simple les jours ordinaires),
+// 'fete' (grandes fêtes et semaine du compte à rebours), 'hiver'
+// (mois froids). effet doux sur les besoins, appliqué côté client.
+const BAR_CATALOGUE = [
+  { id: 'eau', nom: 'Verre d’eau fraîche', icone: '💧', prix: 0, dispo: 'toujours',
+    action: 'boit', effet: { soif: 32, sante: 2 } },
+  { id: 'jus-pomme', nom: 'Jus de pomme', icone: '🧃', prix: 0, dispo: 'toujours',
+    action: 'boit', effet: { soif: 26, faim: 6 } },
+  { id: 'chocolat-chaud', nom: 'Chocolat chaud', icone: '☕', prix: 0, dispo: 'hiver',
+    action: 'boit', effet: { soif: 18, faim: 10, energie: 6 } },
+  { id: 'limonade', nom: 'Limonade artisanale', icone: '🍋', prix: 5, dispo: 'toujours',
+    action: 'boit', effet: { soif: 34, energie: 4 } },
+  { id: 'gateau', nom: 'Part de gâteau du parc', icone: '🍰', prix: 8, dispo: 'toujours',
+    action: 'mange', effet: { faim: 34, energie: 6 } },
+  { id: 'boisson-speciale', nom: 'Boisson spéciale du parc', icone: '🍹', prix: 10, dispo: 'fete',
+    action: 'boit', effet: { soif: 36, energie: 8 } },
+  { id: 'bouteille-festive', nom: 'Bouteille festive sans alcool', icone: '🍾', prix: 15, dispo: 'fete',
+    action: 'boit', effet: { soif: 30, energie: 10 } },
+  { id: 'panier-pique-nique', nom: 'Panier pique-nique à partager', icone: '🧺', prix: 25, dispo: 'fete',
+    action: 'mange', effet: { faim: 45, soif: 20, energie: 10 } },
+];
+function articleBar(id) {
+  return BAR_CATALOGUE.find(a => a.id === id) || null;
+}
+// Champs économiques d'un joueur, normalisés (anciens journaux :
+// compteurs à zéro, le solde de départ est les minutes déjà
+// créditées, exactement comme avant la v33).
+function normaliserEconomie(p) {
+  for (const cle of ['ccRecus', 'ccEnvoyes', 'ccDepenses'])
+    if (!Number.isFinite(p[cle]) || p[cle] < 0) p[cle] = 0;
+  if (!Array.isArray(p.ccHistorique)) p.ccHistorique = [];
+  if (!p.ccTransfertsJour || typeof p.ccTransfertsJour !== 'object')
+    p.ccTransfertsJour = { jour: '', montant: 0 };
+  if (!p.ccGratuitsJour || typeof p.ccGratuitsJour !== 'object')
+    p.ccGratuitsJour = { jour: '', total: 0, parArticle: {} };
+  if (!p.ccGratuitsJour.parArticle || typeof p.ccGratuitsJour.parArticle !== 'object')
+    p.ccGratuitsJour.parArticle = {};
+  return p;
+}
+// Solde CC dépensable, entier, jamais négatif par construction.
+function soldeCCJoueur(p) {
+  if (!p) return 0;
+  normaliserEconomie(p);
+  const minutesJournalisees = Math.floor(
+    Math.max(0, Number(p.chronoscoinSecondes) || 0) / 60);
+  return minutesJournalisees + p.ccRecus - p.ccEnvoyes - p.ccDepenses;
+}
+function pousserHistoriqueCC(p, entree) {
+  normaliserEconomie(p);
+  p.ccHistorique.push(entree);
+  if (p.ccHistorique.length > 60)
+    p.ccHistorique.splice(0, p.ccHistorique.length - 60);
+}
+// Clé d'idempotence du client : forme bornée, seule son empreinte
+// (liée au pseudo) entre au journal.
+function cleIdempotenceValide(v) {
+  return typeof v === 'string' && /^[A-Za-z0-9_-]{8,80}$/.test(v);
+}
+function empreinteOperationCC(pseudo, cle) {
+  return empreinteParc('operation-cc:' + pseudo + ':' + cle);
+}
+
+// ================= v34 : unicité, boutiques, registre =============
+// Règle de Micaël, 17 décembre 2026, signalée aux joueurs : on ne
+// peut pas créer deux fois exactement le même objet qu'un autre
+// joueur. Si quelqu'un a créé des fourchettes et qu'un autre en a
+// besoin, il demande au créateur de les lui vendre, prêter, donner
+// ou d'en créer pour lui ; sinon il crée sa propre variante
+// réellement différente (fourchette en bois, en métal...). Le
+// créateur reste décisionnaire des droits de création de son
+// objet ; il peut vendre ou donner sa création (transfert des
+// droits journalisé). Tout est enregistré dans le registre, comme
+// une chaîne de provenance : auteur, nombre d'exemplaires, à qui
+// donnés/vendus/prêtés, propriétaires successifs, heures des
+// transactions. Le registre est reconstruit depuis le journal
+// append-only existant : aucun fichier séparé à perdre.
+// Empreinte du doublon exact : nom canonique + matière/forme/
+// couleur/usage quand ils sont dits, insensible à la casse, aux
+// accents, aux articles et au pluriel simple. La taille seule
+// (petit/grand) ne fait pas une variante. Limite honnête : la
+// similarité est jugée sur ces mots normalisés, ce n'est pas une
+// preuve juridique ; les cas limites se tranchent en communauté.
+const MOTS_VIDES_EMPREINTE = new Set(('un une des le la les de du d en a au aux ' +
+  'pour avec sur sous dans chez et ou mon ma mes ton ta tes son sa ses ' +
+  'petit petite grand grande gros grosse minuscule immense enorme ' +
+  'tres plus moins nouveau nouvelle beau belle joli jolie').split(' '));
+function empreinteObjetTexte(texte) {
+  let m = sansAccentsNom(String(texte || ''));
+  // Retirer un éventuel segment de lieu (« dans ma maison »...).
+  m = m.replace(/\b(?:pour\s+)?(?:dans|sur|a cote de|pres de|devant|derriere|sous|au bord de|au milieu de)\s+(?:ma\s+|mon\s+|mes\s+|la\s+|le\s+|les\s+|un\s+|une\s+|des\s+)?(?:maison|cabane|chalet|hutte|jardin|potager|mer|plage|lac|etang|grotte|caverne|sous-sol|nuages?|ciel|arbre|montagne|colline|parc|place centrale|entree|cuisine|chambre|salon|terrasse|balcon)\b.*$/, '');
+  const jetons = m.split(/[^a-z0-9]+/).filter(Boolean)
+    .filter(t => !MOTS_VIDES_EMPREINTE.has(t))
+    .map(t => {
+      if (t.length > 4 && t.endsWith('aux')) return t.slice(0, -3) + 'al';
+      if (t.length > 3 && (t.endsWith('s') || t.endsWith('x'))) return t.slice(0, -1);
+      return t;
+    });
+  return [...new Set(jetons)].sort().join(' ');
+}
+function empreinteObjet(o) {
+  if (!o) return '';
+  if (o.empreinteObjet) return o.empreinteObjet;
+  return empreinteObjetTexte(o.description || o.nom || '');
+}
+function registrePour(empreinte, nom, auteur) {
+  let reg = world.registreObjets.get(empreinte);
+  if (!reg) {
+    reg = { empreinte, nom: nom || empreinte, auteurOrigine: auteur,
+      decisionnaire: auteur, exemplaires: 0, premierObjetId: null,
+      creeLe: null, doublonsHistoriques: [], historique: [] };
+    world.registreObjets.set(empreinte, reg);
+  }
+  return reg;
+}
+function historiqueRegistre(reg, entree) {
+  reg.historique.push(entree);
+  if (reg.historique.length > 200)
+    reg.historique.splice(0, reg.historique.length - 200);
+}
+function registreResume(reg) {
+  return { empreinte: reg.empreinte, nom: reg.nom,
+    auteurOrigine: reg.auteurOrigine, decisionnaire: reg.decisionnaire,
+    exemplaires: reg.exemplaires, creeLe: reg.creeLe,
+    doublonsHistoriques: reg.doublonsHistoriques };
+}
+function boutiquesPubliques() {
+  return [...world.boutiques.values()].map(b => ({ ...b,
+    articles: [...world.articlesBoutique.values()]
+      .filter(a => a.boutiqueId === b.id)
+      .map(a => { const o = world.objects.get(a.objetId);
+        return { ...a, nom: o ? o.nom : a.nom, auteur: o ? (o.auteur || o.par) : null }; }) }));
+}
+
+// Conflit de doublon exact pour un joueur : registre d'abord,
+// chantiers en cours ensuite (la place est réservée dès
+// l'échafaudage). Le décisionnaire et les joueurs autorisés par
+// lui peuvent créer ; tout autre est refusé avant aperçu.
+function conflitDoublon(pseudo, empreinte) {
+  if (!empreinte) return null;
+  const reg = world.registreObjets.get(empreinte);
+  if (reg && reg.decisionnaire && reg.decisionnaire !== pseudo &&
+      !(world.autorisationsCreation.get(empreinte) || new Set()).has(pseudo))
+    return { nom: reg.nom, createur: reg.decisionnaire,
+      auteurOrigine: reg.auteurOrigine, exemplaires: reg.exemplaires,
+      enChantier: false };
+  for (const ch of world.chantiers.values()) {
+    if (ch.modification || ch.par === pseudo) continue;
+    const empCh = ch.empreinteObjet ||
+      empreinteObjetTexte(ch.description || ch.nom);
+    if (empCh === empreinte &&
+        !(world.autorisationsCreation.get(empreinte) || new Set()).has(pseudo))
+      return { nom: ch.nom, createur: ch.par, auteurOrigine: ch.par,
+        exemplaires: 0, enChantier: true };
+  }
+  return null;
+}
+function messageDoublon(conflit) {
+  return '🌿 Règle du parc : on ne peut pas créer deux fois exactement le même objet qu’un autre joueur. « ' +
+    conflit.nom + ' » a déjà été créé par ' + conflit.createur +
+    (conflit.enChantier ? ' (chantier en cours)' : '') +
+    ', qui reste décisionnaire de sa création. Demande-lui de t’en vendre, prêter ou donner un exemplaire, ' +
+    'de t’en créer un pour toi, ou de t’autoriser — ou crée ta propre variante réellement différente ' +
+    '(matière, forme, couleur ou usage : par exemple en bois, en métal, plus ronde...). ' +
+    'Regarde aussi sa boutique dans 🌳 Vie du parc.';
+}
+
+// ================= v35 : droits perdus après 24 h + enchères =====
+// Règle de Micaël, 17 décembre 2026 : « un utilisateur qui ne se
+// connecte pas pendant 24 heures perd ses droits. Et ensuite
+// c'est mis aux enchères. S'il revient et que sa maison est aux
+// enchères, il a le droit de rachat sans faire l'enchère mais il
+// doit payer une taxe. » Paramètres : enchère de 24 h, prix de
+// départ selon la taille, taxe de communauté de 10 % (sur la
+// vente comme sur le rachat, minimum 1 CC), produit net à
+// l'ancien propriétaire. Sans enchère : droits libérés pour la
+// communauté, objet conservé et reprenable par le premier venu.
+// Rétrocompatibilité juste : la règle court à partir de son
+// entrée en vigueur journalisée ; chaque joueur a 24 h après sa
+// dernière connexion OU après l'entrée en vigueur, le plus tard
+// des deux — personne ne perd tout au premier démarrage.
+const ENCHERES = {
+  absenceMs: 24 * 3600 * 1000,
+  dureeMs: 24 * 3600 * 1000,
+  taxePourcent: 10,
+  prixDepart: { petit: 5, moyen: 15, grand: 40, 'tres-grand': 100 },
+  // Échelle de test isolé seulement (jamais activable par un joueur).
+  echelle: Math.max(0.00001, Number(process.env.PARC_ENCHERE_ECHELLE) || 1),
+};
+function taxeEnchere(montant) {
+  return Math.max(1, Math.ceil(montant * ENCHERES.taxePourcent / 100));
+}
+function encheresPubliques() {
+  return [...world.encheres.values()]
+    .filter(e => e.statut === 'ouverte')
+    .sort((a, b) => String(a.fin).localeCompare(String(b.fin)))
+    .map(e => ({ ...e }));
+}
+function prixDepartLot(objets) {
+  let prix = 0;
+  for (const o of objets)
+    prix += ENCHERES.prixDepart[o.taille] || 15;
+  return Math.max(5, prix);
+}
+// Lots d'un absent : par création dont il est décisionnaire
+// (objets + droits ensemble), sinon objet par objet.
+function lotsDuJoueur(pseudo) {
+  const lots = new Map();
+  for (const o of world.objects.values()) {
+    if (o.par !== pseudo || o.protege || o.piece) continue;
+    const emp = empreinteObjet(o);
+    const reg = world.registreObjets.get(emp);
+    const avecDroits = !!(reg && reg.decisionnaire === pseudo);
+    const cle = avecDroits ? 'emp:' + emp : 'obj:' + o.id;
+    if (!lots.has(cle)) lots.set(cle, { empreinte: avecDroits ? emp : null,
+      nom: o.nom, objets: [] });
+    lots.get(cle).objets.push(o);
+  }
+  // Droits sans objet présent : lot de droits seul.
+  for (const reg of world.registreObjets.values()) {
+    if (reg.decisionnaire !== pseudo) continue;
+    if (!lots.has('emp:' + reg.empreinte))
+      lots.set('emp:' + reg.empreinte, { empreinte: reg.empreinte,
+        nom: reg.nom, objets: [] });
+  }
+  return [...lots.values()];
+}
+let evaluationEncheresEnCours = false;
+function evaluerEncheres() {
+  if (evaluationEncheresEnCours || !world.regleEncheresDepuis) return;
+  evaluationEncheresEnCours = true;
+  try {
+    const maintenant = Date.now();
+    // Clôtures d'abord.
+    for (const e of [...world.encheres.values()]) {
+      if (e.statut !== 'ouverte' || Date.parse(e.fin) > maintenant) continue;
+      if (e.meilleurEncherisseur && e.enchereActuelle > 0) {
+        const taxe = taxeEnchere(e.enchereActuelle);
+        record({ type: 'enchere-cloture', player: e.meilleurEncherisseur,
+          cible: e.vendeur, enchereId: e.id, nom: e.nom,
+          empreinte: e.empreinte, objetIds: e.objetIds,
+          prix: e.enchereActuelle, taxe, net: e.enchereActuelle - taxe });
+        publierChatMuse('🔨 Enchère terminée : « ' + e.nom + ' » de ' + e.vendeur +
+          ' part chez ' + e.meilleurEncherisseur + ' pour ' + e.enchereActuelle +
+          ' CC (taxe de communauté ' + taxe + ' CC, net ' +
+          (e.enchereActuelle - taxe) + ' CC à ' + e.vendeur +
+          '). L’auteur d’origine reste au registre. 📜');
+      } else {
+        record({ type: 'enchere-sans-offre', player: 'Muse', cible: e.vendeur,
+          enchereId: e.id, nom: e.nom, empreinte: e.empreinte,
+          objetIds: e.objetIds });
+        publierChatMuse('🌿 Aucune enchère pour « ' + e.nom + ' » de ' + e.vendeur +
+          ' : les droits sont libérés pour la communauté, l’objet est conservé ' +
+          'et reprenable par le premier venu (🌳 Vie du parc). Rien n’est supprimé.');
+      }
+    }
+    // Ouvertures : 24 h sans connexion journalisée.
+    for (const joueur of [...world.players.values()]) {
+      const pseudo = joueur.pseudo;
+      if (!pseudo || pseudo === 'Muse') continue;
+      const derniere = Date.parse(joueur.derniereConnexion || '') || 0;
+      const reference = Math.max(derniere,
+        Date.parse(world.regleEncheresDepuis) || 0);
+      if (maintenant - reference < ENCHERES.absenceMs * ENCHERES.echelle) continue;
+      const lots = lotsDuJoueur(pseudo).filter(lot =>
+        ![...world.encheres.values()].some(e => e.statut === 'ouverte' &&
+          e.vendeur === pseudo &&
+          ((lot.empreinte && e.empreinte === lot.empreinte) ||
+           lot.objets.some(o => e.objetIds.includes(o.id)))));
+      for (const lot of lots) {
+        const prixDepart = prixDepartLot(lot.objets.length ? lot.objets
+          : [{ taille: 'moyen' }]);
+        const fin = new Date(maintenant +
+          ENCHERES.dureeMs * ENCHERES.echelle).toISOString();
+        record({ type: 'enchere-ouverte', player: 'Muse', cible: pseudo,
+          enchereId: crypto.randomUUID(), nom: lot.nom,
+          empreinte: lot.empreinte,
+          objetIds: lot.objets.map(o => o.id), prixDepart, fin });
+        publierChatMuse('🔨 ' + pseudo + ' ne s’est pas connecté depuis 24 heures : ' +
+          '« ' + lot.nom + ' » passe aux enchères pour 24 heures, départ ' +
+          prixDepart + ' CC. Si ' + pseudo + ' revient, droit de rachat immédiat ' +
+          'en payant la taxe de 10 %. Enchérissez dans 🌳 Vie du parc !');
+      }
+    }
+  } finally { evaluationEncheresEnCours = false; }
+}
+
+// ================= v38 : poids des objets =========================
+// Poids estimé côté serveur selon le type, la matière dite et la
+// taille : affiché dans l'aperçu et la fiche. Léger = seul,
+// lourd = à plusieurs, avec corde/chaîne, ou tracté en véhicule.
+function poidsObjetKg(o) {
+  const n = sansAccentsNom((o.nom || '') + ' ' + (o.description || ''));
+  let base = 8;
+  if (/fourchette|cuillere|couteau|gourde|livre|corde|interrupteur|bouton/.test(n)) base = 1;
+  else if (/chaise|lampe|radio|ventilateur|television|ecran|miroir|tableau|chaine/.test(n)) base = 6;
+  else if (/banc|table|canape|armoire|commode|etagere|bureau|lit/.test(n)) base = 45;
+  else if (/piano/.test(n)) base = 260;
+  else if (/rocher|pierre|statue/.test(n)) base = 220;
+  else if (/voiture|automobile/.test(n)) base = 950;
+  else if (/bateau|barque/.test(n)) base = 420;
+  else if (/maison|cabane|immeuble|batiment|chateau|tour/.test(n)) base = 8000;
+  else if (/arbre/.test(n)) base = 600;
+  else if (/fontaine/.test(n)) base = 350;
+  if (/metal|fer|acier/.test(n)) base *= 2;
+  if (/pierre|marbre|beton/.test(n)) base *= 2.5;
+  if (/bois/.test(n)) base *= .7;
+  if (/plastique|tissu|papier/.test(n)) base *= .4;
+  const facteurTaille = { petit: .6, moyen: 1, grand: 2.6, 'tres-grand': 7 }[o.taille] || 1;
+  const ech = Number.isFinite(o.echelleTaille) ? o.echelleTaille : 1;
+  return Math.max(1, Math.round(base * facteurTaille * ech * ech * ech));
+}
+const FORCE = { seulKg: 40, parJoueurKg: 40, maxJoueurs: 4,
+  cordeBonusKg: 60, vehiculeKg: 900, pasMaxM: 2 };
+// ================= v37 : bâtiments et lieu de création ============
+function infosBatiment(o) {
+  const n = sansAccentsNom(o.nom || '');
+  if (/immeuble|batiment/.test(n))
+    return { type: 'immeuble', hx: 3.2, hz: 2.8, etages: 3,
+      hauteurEtage: 2.8, toit: 8.4 };
+  if (/maison|cabane|chalet|hutte/.test(n))
+    return { type: 'maison', hx: 2.2, hz: 1.9, etages: 1,
+      hauteurEtage: 2.6, toit: 3.95 };
+  return null;
+}
+function batimentContenant(x, z) {
+  for (const o of world.objects.values()) {
+    const infos = infosBatiment(o);
+    if (!infos || o.piece) continue;
+    const ech = Number.isFinite(o.echelleTaille) ? o.echelleTaille : 1;
+    if (Math.abs(x - o.x) <= infos.hx * ech &&
+        Math.abs(z - o.z) <= infos.hz * ech)
+      return { objet: o, infos, echelle: ech };
+  }
+  return null;
+}
+// ================= v39 : apparence ================================
+const APPARENCE = {
+  sexes: ['homme', 'femme'],
+  peaux: ['#ffe0c2', '#f7cfa5', '#e8b088', '#c98a5e', '#9c6642', '#6f452a'],
+  cheveuxStyles: ['aucun', 'courts', 'longs', 'boucles', 'chignon', 'crete'],
+  cheveuxCouleurs: ['#2b2118', '#5b3a29', '#8a5a2b', '#d9a441', '#e8e0d0', '#b03a2e', '#3a6ea5'],
+  vetements: ['tshirt', 'robe', 'veste', 'pull', 'salopette'],
+  vetementCouleurs: ['#35a7e8', '#f27d26', '#ff5d8f', '#2f9e4f', '#9b5de5', '#ffd23f', '#e83a30', '#37474f'],
+};
+function validerApparence(a) {
+  if (!a || typeof a !== 'object') return null;
+  if (!APPARENCE.sexes.includes(a.sexe)) return null;
+  const choix = (v, liste, defaut) => liste.includes(v) ? v : defaut;
+  return { sexe: a.sexe,
+    peau: choix(a.peau, APPARENCE.peaux, APPARENCE.peaux[1]),
+    cheveux: choix(a.cheveux, APPARENCE.cheveuxStyles, 'courts'),
+    cheveuxCouleur: choix(a.cheveuxCouleur, APPARENCE.cheveuxCouleurs, APPARENCE.cheveuxCouleurs[1]),
+    vetement: choix(a.vetement, APPARENCE.vetements, a.sexe === 'femme' ? 'robe' : 'tshirt'),
+    vetementCouleur: choix(a.vetementCouleur, APPARENCE.vetementCouleurs, APPARENCE.vetementCouleurs[0]) };
+}
+const BOUTIQUE = { prixMin: 1, prixMax: 500, articlesMaxParBoutique: 30 };
+const PRET = { dureesHeures: [24, 168],
+  // Échelle de test isolé seulement, comme les chantiers.
+  echelle: Math.max(0.0001, Number(process.env.PARC_PRET_ECHELLE) || 1) };
+// Retour automatique des prêts échus, journalisé. Appelé à chaque
+// snapshot : un prêt ne peut pas rester coincé chez l'emprunteur.
+function evaluerPrets() {
+  const maintenant = Date.now();
+  for (const o of [...world.objects.values()]) {
+    if (o.pret && Date.parse(o.pret.fin) <= maintenant)
+      record({ type: 'objet-retour-pret', player: o.par, id: o.id,
+        nom: o.nom, de: o.pret.a, a: o.par, automatique: true });
+  }
+}
 const ballon = { x: 4, z: 8, y: .45, vx: 0, vz: 0, vy: 0, porteur: null, maj: Date.now() };
 const sseClients = new Set();
 // v6 éphémère : démolitions en cours (échafaudages visibles par tous).
 // Jamais journalisées : seule la destruction finale entre au journal.
+const basculesOnOff = new Map(); // v36 anti-spam interrupteur
 const demolitions = new Map(); // id objet -> {id,nom,x,z,par,debut,dernierBattement,effortMs,dureeMs}
 // v7 éphémère : portes de maisons, portes posées (v8) et portails ouverts/fermés, diffusés à tous.
 // L'état par défaut est fermé ; un redémarrage referme tout, sans danger.
@@ -184,6 +599,16 @@ function suggestionsPseudo(pseudo) {
 // le temps réel, ni dans le rattrapage, ni dans le journal-caméra.
 function copiePubliqueEvenement(ev) {
   const { empreinteMachine, empreinteRecuperation, ...reste } = ev;
+  // v33 : le journal-caméra et le temps réel publics ne montrent ni
+  // montant, ni prix, ni destinataire d'une opération CC, ni la clé
+  // d'idempotence (même hachée). L'historique détaillé est privé,
+  // visible par le seul joueur concerné (POST /api/cc/historique).
+  if (ev.type === 'boutique-vente' || ev.type === 'droits-transferes')
+    delete reste.idempotence;
+  if (ev.type === 'cc-transfert' || ev.type === 'cc-achat') {
+    delete reste.montant; delete reste.prix; delete reste.cible;
+    delete reste.idempotence;
+  }
   return reste;
 }
 
@@ -427,7 +852,16 @@ function fonctionnalitesPour(nom, description) {
   if (/tableau|affiche|photo encadree/.test(n)) ajoute('decorer', 'regarder');
   if (/tapis|rideau/.test(n)) ajoute('decorer', 'se-reposer');
   if (/horloge|pendule/.test(n)) ajoute('lire-heure');
-  if (/television|ecran/.test(n)) ajoute('regarder');
+  if (/television|ecran/.test(n)) ajoute('regarder', 'onoff', 'ecran-lumineux');
+  if (/lampe|lumiere|reverbere|lampadaire|ampoule/.test(n)) ajoute('onoff', 'eclairer');
+  if (/radio/.test(n)) ajoute('onoff', 'jouer-musique');
+  if (/lanceur de peinture|paintball|pistolet a peinture|fusil a peinture/.test(n))
+    ajoute('tirer-peinture');
+  if (/ventilateur/.test(n)) ajoute('onoff', 'rafraichir');
+  if (/interrupteur|bouton on|bouton d.allumage/.test(n)) ajoute('interrupteur', 'onoff');
+  if (/corde|chaine/.test(n) && !/corde a sauter/.test(n)) ajoute('attacher', 'tirer', 'porter');
+  if (/voiture|automobile|camion/.test(n)) ajoute('conduire', 'embarquer', 'tracter');
+  if (/immeuble|batiment/.test(n)) ajoute('entrer', 'habiter', 'etages');
   if (/douche|baignoire|lavabo/.test(n)) ajoute('se-laver');
   if (/banc|chaise|fauteuil/.test(n)) ajoute('s-asseoir');
   if (/lit|hamac/.test(n)) ajoute('dormir');
@@ -824,6 +1258,84 @@ function compteurObjets() {
   };
 }
 
+// v40 : radio en streaming YouTube. Catalogue FERMÉ de stations
+// vérifiées le 2026-12-17 (identifiant existant et lecteur intégrable
+// vu sur des pages tierces récentes). Streaming uniquement : aucun
+// fichier audio/vidéo sur le serveur, seuls ces identifiants sont
+// stockés. Aucun joueur ne peut injecter d'URL : proposer une
+// station est une fonctionnalité votable. Disponibilité décidée
+// par YouTube et les ayants droit : une station peut disparaître.
+const STATIONS_RADIO = [
+  { id: 'lofi', nom: 'Lofi douce', genre: 'lofi / détente', youtubeId: 'jfKfPfyJRdk', live: true, source: 'Lofi Girl — lofi hip hop radio, beats to relax/study to (live)' },
+  { id: 'lofi-nuit', nom: 'Lofi de nuit', genre: 'lofi / sommeil', youtubeId: 'DWcJFNfaw9c', live: true, source: 'Lofi Girl — lofi hip hop radio, beats to sleep/chill to (live)' },
+  { id: 'chillhop', nom: 'Chillhop', genre: 'lofi jazz', youtubeId: '7NOSDKb0HlU', live: true, source: 'Chillhop Music — lofi hip hop radio (live)' },
+  { id: 'jazz-cafe', nom: 'Jazz café', genre: 'jazz / bossa', youtubeId: 'XyWxb6e3aAk', live: true, source: 'Cafe Music BGM channel (BGMC) — Coffee Jazz Lounge Radio (live)' },
+  { id: 'classique', nom: 'Classique', genre: 'musique classique', youtubeId: 'mIYzp5rcTvU', live: false, source: 'HALIDONMUSIC — Classical Music for Reading (Mozart, Chopin, Debussy, Tchaikovsky)' },
+  { id: 'piano-nature', nom: 'Piano et nature', genre: 'piano / eau', youtubeId: '77ZozI0rw7w', live: false, source: 'Soothing Relaxation (Peder B. Helland) — piano et sons d’eau' },
+  { id: 'relaxation', nom: 'Relaxation', genre: 'ambiance calme', youtubeId: 'w9S5ID3nfOc', live: true, source: 'Soothing Relaxation — live piano, flûte et nature' },
+  { id: 'louange', nom: 'Louange au piano', genre: 'louange / gospel doux', youtubeId: 'X-DfYTreuz8', live: true, source: 'DappyTKeys Piano Worship — piano de louange (live)' },
+  { id: 'france-inter', nom: 'France Inter', genre: 'radio publique', youtubeId: 'AL9R3GSsfEI', live: true, source: 'France Inter — direct officiel (radio publique française)' },
+];
+const stationRadioParId = id => STATIONS_RADIO.find(s => s.id === id) || null;
+
+
+// ================= v42 : photos, album, mur =======================
+// Images dans data/photos/ (hors GitHub, jamais écrasées au
+// déploiement, comme le journal) ; métadonnées journalisées.
+// JPEG uniquement, bornes strictes, aucun fichier exécutable.
+const DOSSIER_PHOTOS = path.join(DATA, 'photos');
+fs.mkdirSync(DOSSIER_PHOTOS, { recursive: true });
+const PHOTOS = { maxParJoueur: 60, maxOctets: 180 * 1024 };
+function cheminPhoto(id) {
+  return /^[a-z0-9-]{8,60}$/.test(String(id || ''))
+    ? path.join(DOSSIER_PHOTOS, id + '.jpg') : null;
+}
+function photoPublique(ph) {
+  return { id: ph.id, auteur: ph.auteur, proprietaire: ph.proprietaire,
+    legende: ph.legende, lieu: ph.lieu, at: ph.at,
+    accrochee: ph.accrochee || null, tailleMur: ph.tailleMur || 1 };
+}
+// ================= v43 : affiches et publicités ===================
+// Panneau public près de la place : 10 CC pour 7 jours. Sur son
+// mur ou sa boutique : gratuit. Aucun lien externe cliquable ni
+// QR code en v1 ; textes échappés à l'affichage, anti-spam.
+const AFFICHES = { dureeJours: 7, coutPanneauCC: 10, maxParJoueur: 5,
+  couleurs: ['orange', 'bleu', 'vert', 'rose', 'jaune', 'violet'],
+  echelleTest: Math.max(0, Number(process.env.PARC_AFFICHE_ECHELLE) || 1) };
+function afficheActive(a, maintenant = Date.now()) {
+  return a && !a.retiree && Date.parse(a.expire) > maintenant;
+}
+function affichesPubliques() {
+  return [...world.affiches.values()].filter(a => afficheActive(a))
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+    .map(a => ({ id: a.id, auteur: a.auteur, titre: a.titre,
+      texte: a.texte, couleur: a.couleur, emplacement: a.emplacement,
+      batimentId: a.batimentId || null, photoId: a.photoId || null,
+      at: a.at, expire: a.expire, signalements: (a.signalements || []).length }));
+}
+
+
+// ================= v44 : palette, peinture, graffitis =============
+// Couleurs validées serveur au format strict #rrggbb. Pots de
+// peinture en inventaire (10 unités, 8 CC, couleur au choix) ;
+// repeindre son objet à la palette coûte 3 CC, délai quasi nul
+// (plus court qu'une création) ; graffiti consomme la peinture
+// selon le tracé, sur le mur d'expression du parc ou son propre
+// mur, jamais chez un autre, jamais sur joueurs/Muse/ciel/météo.
+const PEINTURE = { coutPotCC: 8, unitesPot: 10, coutRepeindreCC: 3,
+  parties: ['murs', 'toit', 'porte', 'objet'] };
+const couleurValide = c => /^#[0-9a-f]{6}$/i.test(String(c || ''))
+  ? String(c).toLowerCase() : null;
+function graffitisPublics() {
+  const maintenant = Date.now();
+  return [...world.graffitis.values()]
+    .filter(g => !g.efface && Date.parse(g.expire) > maintenant)
+    .map(g => ({ id: g.id, auteur: g.auteur, cible: g.cible,
+      batimentId: g.batimentId || null, couleur: g.couleur,
+      brosse: g.brosse, traits: g.traits, at: g.at, expire: g.expire,
+      signalements: (g.signalements || []).length }));
+}
+
 function apply(ev) {
   world.seq = Math.max(world.seq, ev.seq || 0);
   const defauts = {
@@ -838,6 +1350,12 @@ function apply(ev) {
     tempsParJour: {}, energieJour: {}, coupsDonnes: 0, coupsRecus: 0,
     chronoscoinSecondes: 0, // v30 : minutes de vie créditées, en secondes (solde total)
     chronoscoinHistorique: [], // v32 : [{at, secondes}] créditées, pour la fenêtre glissante de 24 h
+    // v33 : économie CC (transferts reçus/envoyés, achats au bar,
+    // historique privé borné, compteurs du jour). Le solde de
+    // départ d'un ancien joueur est ses minutes déjà créditées.
+    ccRecus: 0, ccEnvoyes: 0, ccDepenses: 0, ccHistorique: [],
+    ccTransfertsJour: { jour: '', montant: 0 },
+    ccGratuitsJour: { jour: '', total: 0, parArticle: {} },
     // v19 : santé influencée par la météo réelle, journalisée.
     sante: 90, mouille: 0, vetementId: null, santeMaj: null,
   };
@@ -848,7 +1366,13 @@ function apply(ev) {
   if (!p.energieJour || typeof p.energieJour !== 'object') p.energieJour = {};
   if (!Number.isFinite(p.chronoscoinSecondes)) p.chronoscoinSecondes = 0;
   if (!Array.isArray(p.chronoscoinHistorique)) p.chronoscoinHistorique = [];
+  normaliserEconomie(p);
   p.dernierJour = ev.at;
+  if (ev.type === 'visite' || ev.type === 'presence-temps' ||
+      ev.type === 'pseudo-lie') {
+    if (!p.derniereConnexion || String(ev.at) > String(p.derniereConnexion))
+      p.derniereConnexion = ev.at;
+  }
   if (ev.type === 'visite') p.visites++;
   if (ev.type === 'exploration' && ev.zone && !p.zones.includes(ev.zone)) p.zones.push(ev.zone);
   if (ev.type === 'amitie-muse') p.amitieMuse++;
@@ -896,6 +1420,539 @@ function apply(ev) {
     if (Number.isFinite(instant))
       p.chronoscoinHistorique = p.chronoscoinHistorique
         .filter(e => e.at > instant - 2 * CHRONOSCOIN.fenetreMs);
+  }
+  // v33 : transfert de CC entre joueurs. UN événement, débit et
+  // crédit atomiques, déterministe au replay. Validation complète
+  // ici aussi : même un journal retouché ne peut ni créer de CC,
+  // ni passer un solde en négatif, ni rejouer une idempotence.
+  if (ev.type === 'cc-transfert') {
+    const montant = ev.montant;
+    const destinataire = typeof ev.cible === 'string'
+      ? world.players.get(ev.cible) : null;
+    const jour = /^\d{4}-\d{2}-\d{2}$/.test(String(ev.jour || '')) ? ev.jour : '';
+    const dejaJour = p.ccTransfertsJour.jour === jour
+      ? p.ccTransfertsJour.montant : 0;
+    if (Number.isInteger(montant) &&
+        montant >= ECONOMIE_CC.transfertMin &&
+        montant <= ECONOMIE_CC.transfertMax &&
+        destinataire && ev.cible !== ev.player && jour &&
+        typeof ev.idempotence === 'string' && ev.idempotence &&
+        !world.operationsCC.has(ev.idempotence) &&
+        dejaJour + montant <= ECONOMIE_CC.transfertMaxJour &&
+        soldeCCJoueur(p) >= montant) {
+      normaliserEconomie(destinataire);
+      p.ccEnvoyes += montant;
+      p.ccTransfertsJour = { jour, montant: dejaJour + montant };
+      destinataire.ccRecus += montant;
+      pousserHistoriqueCC(p, { type: 'transfert-envoye', at: ev.at,
+        autre: ev.cible, montant, soldeApres: soldeCCJoueur(p) });
+      pousserHistoriqueCC(destinataire, { type: 'transfert-recu', at: ev.at,
+        autre: ev.player, montant, soldeApres: soldeCCJoueur(destinataire) });
+      world.players.set(ev.cible, destinataire);
+      world.operationsCC.set(ev.idempotence, { type: 'cc-transfert',
+        player: ev.player, cible: ev.cible, montant, jour,
+        seq: ev.seq || 0, at: ev.at });
+    }
+  }
+  // v34 : boutiques, dons, prêts, droits. Chaque transaction est
+  // UN événement journalisé, validé au replay : propriété, prix et
+  // soldes toujours serveur, jamais de double effet.
+  if (ev.type === 'boutique-creee') {
+    const existante = [...world.boutiques.values()].find(b => b.par === ev.player);
+    if (!existante)
+      world.boutiques.set(ev.id, { id: ev.id, nom: ev.nom, par: ev.player, at: ev.at });
+  }
+  if (ev.type === 'boutique-article') {
+    const o = world.objects.get(ev.objetId);
+    if (o && o.par === ev.player && !o.pret &&
+        Number.isInteger(ev.prix) && ev.prix >= BOUTIQUE.prixMin &&
+        ev.prix <= BOUTIQUE.prixMax &&
+        [...world.boutiques.values()].some(b => b.id === ev.boutiqueId && b.par === ev.player))
+      world.articlesBoutique.set(ev.objetId, { objetId: ev.objetId,
+        boutiqueId: ev.boutiqueId, vendeur: ev.player, prix: ev.prix,
+        nom: o.nom, at: ev.at });
+  }
+  if (ev.type === 'boutique-article-retire') {
+    const a = world.articlesBoutique.get(ev.objetId);
+    if (a && a.vendeur === ev.player) world.articlesBoutique.delete(ev.objetId);
+  }
+  if (ev.type === 'boutique-vente') {
+    const a = world.articlesBoutique.get(ev.objetId);
+    const o = world.objects.get(ev.objetId);
+    const acheteur = p; // copie de travail d'apply(), reposée en fin d'événement
+    const vendeur = world.players.get(ev.cible);
+    const cleOp = typeof ev.idempotence === 'string' && ev.idempotence
+      ? ev.idempotence : null;
+    if (a && o && acheteur && vendeur && o.par === ev.cible && !o.pret &&
+        ev.player !== ev.cible && a.prix === ev.prix &&
+        Number.isInteger(ev.prix) && soldeCCJoueur(acheteur) >= ev.prix &&
+        !(cleOp && world.operationsCC.has(cleOp))) {
+      acheteur.ccEnvoyes += ev.prix;
+      vendeur.ccRecus += ev.prix;
+      o.par = ev.player;
+      world.articlesBoutique.delete(ev.objetId);
+      pousserHistoriqueCC(acheteur, { type: 'boutique-achat', at: ev.at,
+        objet: o.nom, autre: ev.cible, montant: ev.prix,
+        soldeApres: soldeCCJoueur(acheteur) });
+      pousserHistoriqueCC(vendeur, { type: 'boutique-vente', at: ev.at,
+        objet: o.nom, autre: ev.player, montant: ev.prix,
+        soldeApres: soldeCCJoueur(vendeur) });
+      if (cleOp) world.operationsCC.set(cleOp, { type: 'boutique-vente',
+        objetId: ev.objetId, prix: ev.prix, at: ev.at });
+      const reg = world.registreObjets.get(empreinteObjet(o));
+      if (reg) historiqueRegistre(reg, { type: 'vente', at: ev.at,
+        objetId: o.id, de: ev.cible, a: ev.player, prix: ev.prix });
+    }
+  }
+  if (ev.type === 'objet-don') {
+    const o = world.objects.get(ev.objetId);
+    if (o && o.par === ev.player && !o.pret && ev.cible &&
+        ev.cible !== ev.player && world.players.has(ev.cible)) {
+      o.par = ev.cible;
+      world.articlesBoutique.delete(ev.objetId);
+      const reg = world.registreObjets.get(empreinteObjet(o));
+      if (reg) historiqueRegistre(reg, { type: 'don', at: ev.at,
+        objetId: o.id, de: ev.player, a: ev.cible });
+    }
+  }
+  if (ev.type === 'objet-pret') {
+    const o = world.objects.get(ev.objetId);
+    if (o && o.par === ev.player && !o.pret && ev.cible &&
+        ev.cible !== ev.player && world.players.has(ev.cible) &&
+        Date.parse(ev.fin) > Date.parse(ev.at)) {
+      o.pret = { de: ev.player, a: ev.cible, debut: ev.at, fin: ev.fin };
+      world.articlesBoutique.delete(ev.objetId);
+      const reg = world.registreObjets.get(empreinteObjet(o));
+      if (reg) historiqueRegistre(reg, { type: 'pret', at: ev.at,
+        objetId: o.id, de: ev.player, a: ev.cible, fin: ev.fin });
+    }
+  }
+  if (ev.type === 'objet-retour-pret') {
+    const o = world.objects.get(ev.id);
+    if (o && o.pret) {
+      const reg = world.registreObjets.get(empreinteObjet(o));
+      if (reg) historiqueRegistre(reg, { type: 'retour-pret', at: ev.at,
+        objetId: o.id, de: o.pret.a, a: o.par,
+        automatique: !!ev.automatique });
+      o.pret = null;
+    }
+  }
+  if (ev.type === 'creation-autorisee') {
+    const reg = world.registreObjets.get(ev.empreinte);
+    if (reg && reg.decisionnaire === ev.player && ev.cible &&
+        ev.cible !== ev.player) {
+      if (!world.autorisationsCreation.has(ev.empreinte))
+        world.autorisationsCreation.set(ev.empreinte, new Set());
+      world.autorisationsCreation.get(ev.empreinte).add(ev.cible);
+      historiqueRegistre(reg, { type: 'autorisation', at: ev.at,
+        par: ev.player, a: ev.cible });
+    }
+  }
+  if (ev.type === 'droits-transferes') {
+    const reg = world.registreObjets.get(ev.empreinte);
+    const ancien = p; // copie de travail d'apply(), reposée en fin d'événement
+    const nouveau = world.players.get(ev.cible);
+    const prix = Number.isInteger(ev.prix) ? ev.prix : 0;
+    const cleOp = typeof ev.idempotence === 'string' && ev.idempotence
+      ? ev.idempotence : null;
+    if (reg && ancien && nouveau && reg.decisionnaire === ev.player &&
+        ev.cible !== ev.player && prix >= 0 && prix <= BOUTIQUE.prixMax &&
+        soldeCCJoueur(nouveau) >= prix &&
+        !(cleOp && world.operationsCC.has(cleOp))) {
+      if (prix > 0) {
+        nouveau.ccEnvoyes += prix;
+        ancien.ccRecus += prix;
+        pousserHistoriqueCC(nouveau, { type: 'droits-achat', at: ev.at,
+          objet: reg.nom, autre: ev.player, montant: prix,
+          soldeApres: soldeCCJoueur(nouveau) });
+        pousserHistoriqueCC(ancien, { type: 'droits-vente', at: ev.at,
+          objet: reg.nom, autre: ev.cible, montant: prix,
+          soldeApres: soldeCCJoueur(ancien) });
+      }
+      reg.decisionnaire = ev.cible;
+      for (const o of world.objects.values())
+        if (empreinteObjet(o) === ev.empreinte) o.decisionnaire = ev.cible;
+      if (cleOp) world.operationsCC.set(cleOp, { type: 'droits-transferes',
+        empreinte: ev.empreinte, prix, at: ev.at });
+      historiqueRegistre(reg, { type: 'droits-transferes', at: ev.at,
+        de: ev.player, a: ev.cible, prix });
+    }
+  }
+  // v35 : enchères après 24 h d'absence. Offres en séquestre :
+  // l'enchérisseur paie dans le séquestre (ccEnvoyes), le
+  // précédent est remboursé, à la clôture le vendeur reçoit le
+  // net et la taxe de 10 % est détruite pour la communauté.
+  if (ev.type === 'regle-encheres' && ev.at && !world.regleEncheresDepuis)
+    world.regleEncheresDepuis = ev.at;
+  if (ev.type === 'enchere-ouverte' && ev.enchereId &&
+      !world.encheres.has(ev.enchereId)) {
+    world.encheres.set(ev.enchereId, { id: ev.enchereId, vendeur: ev.cible,
+      nom: ev.nom, empreinte: ev.empreinte || null,
+      objetIds: Array.isArray(ev.objetIds) ? ev.objetIds : [],
+      prixDepart: ev.prixDepart || 5, enchereActuelle: 0,
+      meilleurEncherisseur: null, debut: ev.at, fin: ev.fin,
+      statut: 'ouverte' });
+    for (const id of (ev.objetIds || []))
+      world.articlesBoutique.delete(id);
+    const reg = ev.empreinte && world.registreObjets.get(ev.empreinte);
+    if (reg) historiqueRegistre(reg, { type: 'enchere-ouverte', at: ev.at,
+      de: ev.cible, prixDepart: ev.prixDepart });
+  }
+  if (ev.type === 'enchere-offre') {
+    const e = world.encheres.get(ev.enchereId);
+    const cleOp = typeof ev.idempotence === 'string' && ev.idempotence
+      ? ev.idempotence : null;
+    if (e && e.statut === 'ouverte' && ev.player !== e.vendeur &&
+        Number.isInteger(ev.montant) &&
+        ev.montant >= e.prixDepart && ev.montant > e.enchereActuelle &&
+        ev.montant <= 5000 && soldeCCJoueur(p) >= ev.montant &&
+        !(cleOp && world.operationsCC.has(cleOp))) {
+      if (e.meilleurEncherisseur) {
+        const precedent = world.players.get(e.meilleurEncherisseur);
+        if (precedent) {
+          normaliserEconomie(precedent);
+          precedent.ccRecus += e.enchereActuelle;
+          pousserHistoriqueCC(precedent, { type: 'enchere-remboursement',
+            at: ev.at, objet: e.nom, autre: ev.player,
+            montant: e.enchereActuelle, soldeApres: soldeCCJoueur(precedent) });
+          world.players.set(e.meilleurEncherisseur, precedent);
+        }
+      }
+      p.ccEnvoyes += ev.montant;
+      pousserHistoriqueCC(p, { type: 'enchere-offre', at: ev.at,
+        objet: e.nom, autre: e.vendeur, montant: ev.montant,
+        soldeApres: soldeCCJoueur(p) });
+      e.enchereActuelle = ev.montant;
+      e.meilleurEncherisseur = ev.player;
+      if (cleOp) world.operationsCC.set(cleOp, { type: 'enchere-offre',
+        enchereId: e.id, montant: ev.montant, at: ev.at });
+    }
+  }
+  if (ev.type === 'enchere-rachat') {
+    const e = world.encheres.get(ev.enchereId);
+    const cleOp = typeof ev.idempotence === 'string' && ev.idempotence
+      ? ev.idempotence : null;
+    const taxe = taxeEnchere(Math.max(e ? e.prixDepart : 0,
+      e ? e.enchereActuelle : 0));
+    if (e && e.statut === 'ouverte' && ev.player === e.vendeur &&
+        ev.taxe === taxe && soldeCCJoueur(p) >= taxe &&
+        !(cleOp && world.operationsCC.has(cleOp))) {
+      p.ccDepenses += taxe;
+      pousserHistoriqueCC(p, { type: 'enchere-rachat-taxe', at: ev.at,
+        objet: e.nom, autre: 'communauté', montant: taxe,
+        soldeApres: soldeCCJoueur(p) });
+      if (e.meilleurEncherisseur && e.enchereActuelle > 0) {
+        const rembourse = world.players.get(e.meilleurEncherisseur);
+        if (rembourse) {
+          normaliserEconomie(rembourse);
+          rembourse.ccRecus += e.enchereActuelle;
+          pousserHistoriqueCC(rembourse, { type: 'enchere-remboursement',
+            at: ev.at, objet: e.nom, autre: ev.player,
+            montant: e.enchereActuelle, soldeApres: soldeCCJoueur(rembourse) });
+          world.players.set(e.meilleurEncherisseur, rembourse);
+        }
+      }
+      e.statut = 'rachetee';
+      if (cleOp) world.operationsCC.set(cleOp, { type: 'enchere-rachat',
+        enchereId: e.id, taxe, at: ev.at });
+      const reg = e.empreinte && world.registreObjets.get(e.empreinte);
+      if (reg) historiqueRegistre(reg, { type: 'enchere-rachat', at: ev.at,
+        par: ev.player, prix: taxe });
+    }
+  }
+  if (ev.type === 'enchere-cloture') {
+    const e = world.encheres.get(ev.enchereId);
+    if (e && e.statut === 'ouverte' &&
+        e.meilleurEncherisseur === ev.player &&
+        e.enchereActuelle === ev.prix) {
+      const vendeur = world.players.get(ev.cible);
+      if (vendeur) {
+        normaliserEconomie(vendeur);
+        vendeur.ccRecus += ev.net;
+        pousserHistoriqueCC(vendeur, { type: 'enchere-vente', at: ev.at,
+          objet: e.nom, autre: ev.player, montant: ev.net,
+          soldeApres: soldeCCJoueur(vendeur) });
+        world.players.set(ev.cible, vendeur);
+      }
+      for (const id of e.objetIds) {
+        const o = world.objects.get(id);
+        if (o && o.par === e.vendeur) { o.par = ev.player; o.pret = null; }
+      }
+      const reg = e.empreinte && world.registreObjets.get(e.empreinte);
+      if (reg) {
+        reg.decisionnaire = ev.player;
+        for (const o of world.objects.values())
+          if (empreinteObjet(o) === e.empreinte) o.decisionnaire = ev.player;
+        historiqueRegistre(reg, { type: 'enchere-vente', at: ev.at,
+          de: e.vendeur, a: ev.player, prix: ev.prix, taxe: ev.taxe });
+      }
+      e.statut = 'vendue';
+    }
+  }
+  if (ev.type === 'enchere-sans-offre') {
+    const e = world.encheres.get(ev.enchereId);
+    if (e && e.statut === 'ouverte' && !e.meilleurEncherisseur) {
+      for (const id of e.objetIds) {
+        const o = world.objects.get(id);
+        if (o && o.par === e.vendeur) { o.par = 'communauté'; o.pret = null; }
+      }
+      const reg = e.empreinte && world.registreObjets.get(e.empreinte);
+      if (reg) {
+        reg.decisionnaire = null; // droits libérés pour la communauté
+        historiqueRegistre(reg, { type: 'droits-liberes', at: ev.at,
+          de: e.vendeur });
+      }
+      e.statut = 'sans-offre';
+    }
+  }
+  if (ev.type === 'objet-repris-communaute') {
+    const o = world.objects.get(ev.objetId);
+    if (o && o.par === 'communauté') {
+      o.par = ev.player;
+      const reg = world.registreObjets.get(empreinteObjet(o));
+      if (reg) historiqueRegistre(reg, { type: 'reprise-communaute',
+        at: ev.at, objetId: o.id, a: ev.player });
+    }
+  }
+  // v36 : état ON/OFF journalisé sobrement.
+  if (ev.type === 'objet-onoff') {
+    const o = world.objects.get(ev.id);
+    if (o && (o.fonctionnalites || []).includes('onoff')) {
+      o.etatOnOff = !!ev.etat;
+      // v40 : une radio allumée a toujours une station du catalogue
+      // et un point de départ serveur pour écouter ensemble.
+      if ((o.fonctionnalites || []).includes('jouer-musique')) {
+        if (!stationRadioParId(o.stationRadio)) o.stationRadio = STATIONS_RADIO[0].id;
+        if (ev.etat) o.radioDepuis = ev.at;
+      }
+    }
+  }
+  // v40 : station de radio choisie (catalogue fermé, jamais d'URL).
+  if (ev.type === 'radio-station') {
+    const o = world.objects.get(ev.id);
+    if (o && stationRadioParId(ev.stationId)) {
+      o.stationRadio = ev.stationId;
+      o.radioDepuis = ev.at;
+    }
+  }
+
+  // v42 : photos (métadonnées ; l'image vit dans data/photos/).
+  if (ev.type === 'photo-ajoutee' && cheminPhoto(ev.id)) {
+    world.photos.set(ev.id, { id: ev.id, auteur: ev.auteur || ev.player,
+      proprietaire: ev.player, legende: String(ev.legende || '').slice(0, 120),
+      lieu: String(ev.lieu || '').slice(0, 80), at: ev.at,
+      accrochee: null, tailleMur: 1, supprimee: false });
+  }
+  if (ev.type === 'photo-legende') {
+    const ph = world.photos.get(ev.id);
+    if (ph && ph.proprietaire === ev.player)
+      ph.legende = String(ev.legende || '').slice(0, 120);
+  }
+  if (ev.type === 'photo-accrochee') {
+    const ph = world.photos.get(ev.id);
+    if (ph && ph.proprietaire === ev.player) {
+      ph.accrochee = ev.batimentId || null;
+      ph.tailleMur = [0.7, 1, 1.4].includes(ev.tailleMur) ? ev.tailleMur : 1;
+    }
+  }
+  if (ev.type === 'photo-supprimee') {
+    const ph = world.photos.get(ev.id);
+    if (ph && ph.proprietaire === ev.player) {
+      ph.supprimee = true; ph.accrochee = null;
+    }
+  }
+  // v43 : affiches ; le coût panneau débite en CC dans le même
+  // événement (atomique, rejoué à l'identique).
+  if (ev.type === 'affiche-posee') {
+    world.affiches.set(ev.id, { id: ev.id, auteur: ev.player,
+      titre: String(ev.titre || '').slice(0, 60),
+      texte: String(ev.texte || '').slice(0, 240),
+      couleur: AFFICHES.couleurs.includes(ev.couleur) ? ev.couleur : 'orange',
+      emplacement: ev.emplacement, batimentId: ev.batimentId || null,
+      photoId: ev.photoId || null, at: ev.at, expire: ev.expire,
+      retiree: false, signalements: [] });
+    const cout = Number.isInteger(ev.cout) ? Math.max(0, Math.min(100, ev.cout)) : 0;
+    if (cout > 0) {
+      p.ccDepenses = (p.ccDepenses || 0) + cout;
+      pousserHistoriqueCC(p, { at: ev.at, type: 'affiche', montant: -cout,
+        detail: 'Affiche au panneau public' });
+    }
+  }
+  if (ev.type === 'affiche-signalee') {
+    const a = world.affiches.get(ev.id);
+    if (a && !a.signalements.includes(ev.player)) {
+      a.signalements.push(ev.player);
+      if (a.signalements.length >= 3) a.retiree = true;
+    }
+  }
+  if (ev.type === 'affiche-retiree') {
+    const a = world.affiches.get(ev.id);
+    if (a && (a.auteur === ev.player || ev.player === 'Muse')) a.retiree = true;
+  }
+  // v44 : repeinture, pots, graffitis.
+  if (ev.type === 'objet-repeint') {
+    const o = world.objects.get(ev.id);
+    const couleur = couleurValide(ev.couleur);
+    if (o && o.par === ev.player && couleur &&
+        PEINTURE.parties.includes(ev.partie)) {
+      o.couleurs = { ...(o.couleurs || {}), [ev.partie]: couleur };
+      const cout = Number.isInteger(ev.cout) ? Math.max(0, Math.min(20, ev.cout)) : 0;
+      if (cout > 0) { p.ccDepenses = (p.ccDepenses || 0) + cout;
+        pousserHistoriqueCC(p, { at: ev.at, type: 'peinture', montant: -cout,
+          detail: 'Repeindre « ' + o.nom + ' »' }); }
+    }
+  }
+  if (ev.type === 'peinture-pot') {
+    const couleur = couleurValide(ev.couleur);
+    const quantite = Number.isInteger(ev.quantite)
+      ? Math.max(0, Math.min(50, ev.quantite)) : 0;
+    const cout = Number.isInteger(ev.cout) ? Math.max(0, Math.min(50, ev.cout)) : 0;
+    if (couleur && quantite > 0 && soldeCCJoueur(p) >= cout) {
+      if (!p.inventaire) p.inventaire = {};
+      const cle = 'peinture:' + couleur;
+      p.inventaire[cle] = (p.inventaire[cle] || 0) + quantite;
+      p.ccDepenses = (p.ccDepenses || 0) + cout;
+      pousserHistoriqueCC(p, { at: ev.at, type: 'peinture', montant: -cout,
+        detail: 'Pot de peinture ' + couleur });
+    }
+  }
+  if (ev.type === 'graffiti-dessine') {
+    const couleur = couleurValide(ev.couleur);
+    const traits = Array.isArray(ev.traits) ? ev.traits.slice(0, 200)
+      .filter(t => Array.isArray(t) && t.length === 2 &&
+        t.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) : [];
+    const unites = Number.isInteger(ev.unites)
+      ? Math.max(0, Math.min(20, ev.unites)) : 0;
+    if (couleur && traits.length >= 2) {
+      if (!p.inventaire) p.inventaire = {};
+      const cle = 'peinture:' + couleur;
+      if ((p.inventaire[cle] || 0) >= unites) {
+        p.inventaire[cle] -= unites;
+        world.graffitis.set(ev.id, { id: ev.id, auteur: ev.player,
+          cible: ev.cible, batimentId: ev.batimentId || null, couleur,
+          brosse: [1,2,3,4,5].includes(ev.brosse) ? ev.brosse : 3,
+          traits, at: ev.at, expire: ev.expire, efface: false,
+          signalements: [] });
+      }
+    }
+  }
+  if (ev.type === 'graffiti-signale') {
+    const g = world.graffitis.get(ev.id);
+    if (g && !g.signalements.includes(ev.player)) {
+      g.signalements.push(ev.player);
+      if (g.signalements.length >= 3) g.efface = true;
+    }
+  }
+  if (ev.type === 'graffiti-efface') {
+    const g = world.graffitis.get(ev.id);
+    if (g && (g.auteur === ev.player || ev.player === 'Muse' ||
+        (g.batimentId && (world.objects.get(g.batimentId) || {}).par === ev.player)))
+      g.efface = true;
+  }
+  // v45 : paintball, jamais de vraies balles. Partie consentie
+  // journalisée ; impact = tache lavable, petit coût d'énergie
+  // doux seulement si tireur et cible sont dans la même partie.
+  if (ev.type === 'paintball-partie') {
+    let partie = world.partiesPaintball.get(ev.id);
+    if (!partie) { partie = { id: ev.id, createur: ev.player,
+      participants: new Set(), scores: {}, at: ev.at };
+      world.partiesPaintball.set(ev.id, partie); }
+    if (ev.action === 'rejoindre') partie.participants.add(ev.player);
+    if (ev.action === 'quitter') partie.participants.delete(ev.player);
+  }
+  if (ev.type === 'paintball-impact') {
+    const couleur = couleurValide(ev.couleur);
+    if (couleur) {
+      if (!p.inventaire) p.inventaire = {};
+      const cle = 'peinture:' + couleur;
+      if ((p.inventaire[cle] || 0) >= 1) {
+        p.inventaire[cle] -= 1;
+        const cible = ev.cible ? world.players.get(ev.cible) : null;
+        if (cible) {
+          if (!Array.isArray(cible.tachesPeinture)) cible.tachesPeinture = [];
+          cible.tachesPeinture.push({ couleur, par: ev.player, at: ev.at,
+            partie: !!ev.partie });
+          cible.tachesPeinture = cible.tachesPeinture.slice(-12);
+          if (ev.partie && ev.jour) {
+            if (!cible.energieJour) cible.energieJour = {};
+            cible.energieJour[ev.jour] =
+              Math.max(-30, (cible.energieJour[ev.jour] || 0) - 2);
+            const partie = world.partiesPaintball.get(ev.partieId);
+            if (partie) partie.scores[ev.player] =
+              (partie.scores[ev.player] || 0) + 1;
+          }
+          world.players.set(ev.cible, cible);
+        }
+      }
+    }
+  }
+  if (ev.type === 'peinture-lavage') {
+    p.tachesPeinture = [];
+  }
+  // v38 : déplacement d'objet journalisé (pas de téléportation :
+  // le pas est borné dans la route, positions serveur).
+  if (ev.type === 'objet-deplace') {
+    const o = world.objects.get(ev.id);
+    if (o && Number.isFinite(ev.x) && Number.isFinite(ev.z)) {
+      o.x = ev.x; o.z = ev.z;
+    }
+  }
+  // v39 : apparence choisie à l'accueil, persistée par pseudo.
+  if (ev.type === 'apparence') {
+    const a = validerApparence(ev.apparence);
+    if (a) p.apparence = a;
+  }
+  // v33 : achat au bar. Le prix journalisé est celui du catalogue
+  // serveur au moment de l'achat ; il est revérifié borné, le
+  // solde aussi, et les gratuits sont comptés par jour. Les CC
+  // dépensés sont détruits (ils ne vont à aucun joueur).
+  if (ev.type === 'cc-achat') {
+    const article = articleBar(ev.articleId);
+    const prix = ev.prix;
+    const jour = /^\d{4}-\d{2}-\d{2}$/.test(String(ev.jour || '')) ? ev.jour : '';
+    const gratuits = p.ccGratuitsJour.jour === jour
+      ? p.ccGratuitsJour : { jour, total: 0, parArticle: {} };
+    if (article && Number.isInteger(prix) && prix >= 0 && prix <= 30 && jour &&
+        typeof ev.idempotence === 'string' && ev.idempotence &&
+        !world.operationsCC.has(ev.idempotence) &&
+        soldeCCJoueur(p) >= prix &&
+        (prix > 0 || (gratuits.total < ECONOMIE_CC.gratuitsMaxJour &&
+          (gratuits.parArticle[article.id] || 0) <
+            ECONOMIE_CC.gratuitParArticleJour))) {
+      p.ccDepenses += prix;
+      if (prix === 0) {
+        gratuits.total++;
+        gratuits.parArticle[article.id] =
+          (gratuits.parArticle[article.id] || 0) + 1;
+        p.ccGratuitsJour = gratuits;
+      }
+      if (!p.inventaire) p.inventaire = {};
+      const cleInv = 'bar:' + article.id;
+      p.inventaire[cleInv] = (p.inventaire[cleInv] || 0) + 1;
+      pousserHistoriqueCC(p, { type: 'achat-bar', at: ev.at,
+        articleId: article.id, article: article.nom, prix,
+        soldeApres: soldeCCJoueur(p) });
+      world.operationsCC.set(ev.idempotence, { type: 'cc-achat',
+        player: ev.player, articleId: article.id, prix, jour,
+        seq: ev.seq || 0, at: ev.at });
+    }
+  }
+  // v33 : participation à l'événement du jour. Un joueur, une fois
+  // par jour ; aucun CC gagné autrement que par la présence normale.
+  if (ev.type === 'evenement-participation') {
+    const jour = /^\d{4}-\d{2}-\d{2}$/.test(String(ev.jour || '')) ? ev.jour : '';
+    if (jour && typeof ev.evenementId === 'string' && ev.evenementId) {
+      let ensemble = world.participationsEvenement.get(jour);
+      if (!ensemble) {
+        ensemble = new Set();
+        world.participationsEvenement.set(jour, ensemble);
+        // Mémoire bornée : on ne garde que les derniers jours.
+        for (const ancien of [...world.participationsEvenement.keys()])
+          if (ancien < jour && world.participationsEvenement.size > 8)
+            world.participationsEvenement.delete(ancien);
+      }
+      ensemble.add(ev.player);
+    }
   }
   if (ev.type === 'coup') {
     p.coupsDonnes++;
@@ -973,7 +2030,12 @@ function apply(ev) {
     // sont des créations comme les autres, avec en plus leur type de
     // pièce, leur hauteur de base (empilement) et leur rotation. Les
     // anciens événements sans ces champs se relisent comme avant.
-    const objetCree = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z, par: ev.player, at: ev.at, protege: false,
+    const objetCree = { id: ev.id, nom: ev.nom, x: ev.x, z: ev.z,
+      // v34 : par = propriétaire actuel (compatibilité), auteur =
+      // créateur d'origine, empreinte = doublon exact du registre.
+      par: ev.proprietaire || ev.player, auteur: ev.auteurOrigine || ev.player,
+      empreinteObjet: ev.empreinteObjet || empreinteObjetTexte(ev.description || ev.nom),
+      pret: null, etatOnOff: false, at: ev.at, protege: false,
       seq: ev.seq || 0,
       // v13 : forme/taille/complexité du chantier, pour la durée de vie
       // prolongée et la mémoire d'affichage. Les anciens événements sans
@@ -1002,6 +2064,25 @@ function apply(ev) {
     }
     world.objects.set(ev.id, objetCree);
     world.historiqueCreations.set(ev.id, { ...objetCree });
+    // v34 : registre de provenance. Premier auteur connu garde les
+    // droits (grand-père : aucun objet historique supprimé, les
+    // doublons d'avant la règle sont signalés honnêtement).
+    if (objetCree.empreinteObjet && !ev.piece) {
+      const reg = registrePour(objetCree.empreinteObjet, ev.nom, objetCree.auteur);
+      if (!reg.premierObjetId) {
+        reg.premierObjetId = ev.id; reg.creeLe = ev.at; reg.nom = ev.nom;
+      } else if (objetCree.auteur !== reg.auteurOrigine &&
+                 objetCree.auteur !== reg.decisionnaire &&
+                 !reg.doublonsHistoriques.includes(objetCree.auteur) &&
+                 !(ev.autorisationUtilisee))
+        reg.doublonsHistoriques.push(objetCree.auteur);
+      reg.exemplaires++;
+      if (!reg.decisionnaire) reg.decisionnaire = objetCree.auteur;
+      objetCree.decisionnaire = reg.decisionnaire;
+      historiqueRegistre(reg, { type: 'creation', at: ev.at, objetId: ev.id,
+        par: objetCree.auteur, proprietaire: objetCree.par,
+        exemplaire: reg.exemplaires });
+    }
     // v20 : un livre naît avec son titre et son auteur, pages vides
     // prêtes à écrire. Il reste sous le vote communautaire comme
     // tout objet créé ; ses pages vivent dans le journal.
@@ -1025,6 +2106,10 @@ function apply(ev) {
         : fonctionnalitesPour(ev.nom, ev.description),
       par: ev.player, at: ev.at, pretLe: ev.pretLe,
       dureeSecondes: ev.dureeSecondes || 0, seq: ev.seq || 0,
+      // v34 : exemplaire créé pour un bénéficiaire désigné.
+      beneficiaire: ev.beneficiaire || null,
+      empreinteObjet: ev.empreinteObjet || null,
+      autorisationUtilisee: !!ev.autorisationUtilisee,
       // v31 : travaux sur un objet existant. Le chantier réserve
       // seulement la mémoire supplémentaire, jamais l'objet entier.
       ...(ev.type === 'modification-en-cours' ? { modification: true,
@@ -1032,6 +2117,10 @@ function apply(ev) {
         echelleAvant: Number.isFinite(ev.echelleAvant) ? ev.echelleAvant : 1,
         finitionAvant: ev.finitionAvant || 'normal',
         memoireReserveeKo: Math.max(0, Number(ev.memoireReserveeKo) || 0) } : {}) });
+  }
+  if (ev.type === 'creation-en-cours' && ev.autorisationUtilisee && ev.empreinteObjet) {
+    const autorises = world.autorisationsCreation.get(ev.empreinteObjet);
+    if (autorises) autorises.delete(ev.player);
   }
   if (ev.type === 'creation-annulee' || ev.type === 'modification-annulee') {
     const ch = world.chantiers.get(ev.id);
@@ -1615,16 +2704,21 @@ function etatChronoscoin(pseudo, maintenantMs = Date.now()) {
   const enCoursCredite = Math.max(0, Math.min(enCours, plafondSecondes - crediteFenetre));
   const minutes24h = Math.floor(Math.min(plafondSecondes, crediteFenetre + enCoursCredite) / 60);
   const chronoscoin = Math.floor((secondesJournal + enCoursCredite) / 60);
+  // v33 : distinguer les minutes vécues totales (affichage, session
+  // en cours comprise) du solde CC disponible, qui ne compte que
+  // les CC entiers déjà journalisés, reçus, envoyés et dépensés.
+  const soldeCC = soldeCCJoueur(world.players.get(pseudo) || p);
   const plafondAtteint = crediteFenetre + enCoursCredite >= plafondSecondes;
   // minutesAujourdhui/plafondMinutesJour : anciens noms gardés pour
   // les clients déjà ouverts ; ils désignent désormais la fenêtre
   // glissante de 24 h, comme minutes24h/plafondMinutes24h.
-  return { chronoscoin, minutesAujourdhui: minutes24h, minutes24h,
+  return { chronoscoin, minutesVecues: chronoscoin, soldeCC,
+    ccDisponible: soldeCC, minutesAujourdhui: minutes24h, minutes24h,
     plafondMinutesJour: CHRONOSCOIN.plafondMinutes24h,
     plafondMinutes24h: CHRONOSCOIN.plafondMinutes24h, plafondAtteint,
     message: plafondAtteint
       ? 'Tu as vécu tes 8 heures de parc sur les dernières 24 heures : tes chronoscoins sont au complet pour le moment, reviens un peu plus tard. 🌙'
-      : 'Chaque minute vécue ici devient 1 chronoscoin, jusqu’à 8 heures par 24 heures. 🪙' };
+      : 'Chaque minute vécue ici devient 1 chronoscoin, jusqu’à 8 heures par 24 heures. Au bar, certaines choses sont gratuites, d’autres coûtent des CC, et tu peux offrir des CC à un autre joueur (menu 🌳 Vie du parc). 🪙' };
 }
 
 
@@ -1824,6 +2918,8 @@ function attributs(p) {
 }
 
 function snapshot() {
+  evaluerPrets();
+  evaluerEncheres();
   evaluerVotesObjets();
   evaluerVotesActions();
   evaluerPropositionsMonde();
@@ -1831,7 +2927,8 @@ function snapshot() {
   return {
     objets: [...world.objects.values()].map(o => {
       const { vote, voteEnAttente, ...reste } = o;
-      return { ...reste, vote: votePublic(o) };
+      return { ...reste, vote: votePublic(o), poidsKg: poidsObjetKg(o),
+        etatOnOff: !!o.etatOnOff };
     }),
     compteurObjets: compteurObjets(),
     actionsCreees: actionsPubliques(),
@@ -1842,10 +2939,25 @@ function snapshot() {
     elements: [], // v12 : plus de matériaux au sol
     chantiers: [...world.chantiers.values()],
     clotures: [...world.clotures.values()],
-    joueurs: [...world.players.values()].map(p => { const { inventaire, chronoscoinHistorique, ...reste } = p; return { ...reste, attributs: attributs(p), droitVote: droitVote(p.pseudo), fatigue: etatFatigue(p.pseudo), sante: etatSante(p.pseudo), chronoscoin: etatChronoscoin(p.pseudo) }; }),
+    joueurs: [...world.players.values()].map(p => { const { inventaire, chronoscoinHistorique, ccHistorique, ccRecus, ccEnvoyes, ccDepenses, ccTransfertsJour, ccGratuitsJour, ...reste } = p; return { ...reste, attributs: attributs(p), droitVote: droitVote(p.pseudo), fatigue: etatFatigue(p.pseudo), sante: etatSante(p.pseudo), chronoscoin: etatChronoscoin(p.pseudo) }; }),
     seq: world.seq,
     journalCamera: journalCamera(30),
     reconstructionsPossibles: reconstructionsPossibles(),
+    stationsRadio: STATIONS_RADIO,
+    photosMur: [...world.photos.values()]
+      .filter(ph => !ph.supprimee && ph.accrochee).map(photoPublique),
+    affiches: affichesPubliques(), graffitis: graffitisPublics(),
+    partiesPaintball: [...world.partiesPaintball.values()]
+      .filter(pt => pt.participants.size > 0)
+      .map(pt => ({ id: pt.id, createur: pt.createur,
+        participants: [...pt.participants], scores: pt.scores })),
+    boutiques: boutiquesPubliques(),
+    encheres: encheresPubliques(),
+    regleEncheres: { depuis: world.regleEncheresDepuis,
+      absenceHeures: 24, dureeHeures: 24, taxePourcent: ENCHERES.taxePourcent },
+    registre: [...world.registreObjets.values()]
+      .sort((a, b) => String(b.creeLe || '').localeCompare(String(a.creeLe || '')))
+      .slice(0, 60).map(registreResume),
     ...etatEphemere(),
   };
 }
@@ -2062,6 +3174,104 @@ function reponseMuse(message, pseudo) {
   const joueur = world.players.get(pseudo);
   const recente = creationRecente();
   const temp = ciel.temperature !== null && ciel.temperature !== undefined ? ciel.temperature + ' °C' : null;
+  if (/enchere|24 heures|24 h|perdre.*droits|rachat|taxe/.test(m)) {
+    const ouvertes = encheresPubliques();
+    return [`🔨 Règle du parc, ${pseudo} : connecte-toi au moins une fois par 24 heures pour garder tes droits. ` +
+      `Après 24 h sans connexion, tes objets et droits de création passent aux enchères publiques pendant 24 h. ` +
+      `Si tu reviens pendant l’enchère, tu peux racheter immédiatement hors enchère en payant une taxe de 10 %. ` +
+      `Après la vente, c’est trop tard : il faudra négocier avec le nouveau propriétaire. ` +
+      (ouvertes.length ? 'Enchères en cours : ' + ouvertes.map(e => '« ' + e.nom + ' » de ' +
+        e.vendeur + ' (départ ' + e.prixDepart + ' CC' +
+        (e.enchereActuelle ? ', offre ' + e.enchereActuelle + ' CC' : '') + ')').join(', ') + '.'
+        : 'Aucune enchère en cours pour le moment.') +
+      ' Tout se passe dans 🌳 Vie du parc.'];
+  }
+  if (/radio|musique|station|ecouter/.test(m)) {
+    return ['📻 Crée une radio, allume-la près d’elle (menu E) : le lecteur YouTube officiel s’ouvre pour toi, jamais de son imposé aux autres — chacun clique « Écouter ». Stations du catalogue : ' +
+      STATIONS_RADIO.map(s => s.nom).join(', ') + '. Streaming uniquement, rien n’est gardé sur le serveur.'];
+  }
+  if (/television|allumer|eteindre|interrupteur|lampe|ventilateur|on.off/.test(m)) {
+    return [`💡 Crée une télévision, une lampe, une radio ou un ventilateur, ${pseudo} : ` +
+      `près de l’objet, le menu radial (E) propose Allumer/Éteindre, l’écran ou la lumière réagit en vrai. ` +
+      `Un interrupteur ON/OFF créé commande l’objet fonctionnel le plus proche. ` +
+      `Tout le monde présent peut actionner ces objets du quotidien, sans danger.`];
+  }
+  if (/poids|lourd|deplacer|corde|chaine|tracter/.test(m)) {
+    return [`🧱 Chaque objet a un poids estimé, ${pseudo} : léger, tu le déplaces seul ; ` +
+      `lourd, il faut être 2 à 4 présents près de lui (Déplacer à plusieurs), ` +
+      `une corde ou une chaîne créée donne un bonus, et une voiture peut tracter ce qui était impossible à pied. ` +
+      `Le poids est affiché dans l’aperçu avant chantier et dans 🌳 Vie du parc.`];
+  }
+  if (/apparence|homme|femme|cheveux|vetement|peau/.test(m)) {
+    return [`🪞 Ton apparence se choisit à l’écran d’accueil, ${pseudo} : homme ou femme, ` +
+      `couleur de peau, cheveux ou pas, vêtements et couleurs. Modifiable ensuite dans ⚙️ Paramètres, ` +
+      `et visible par les autres joueurs.`];
+  }
+  // v34 : unicité des créations, boutiques, registre, prêts.
+  if (/boutique|vendre|marche|article en vente/.test(m)) {
+    const boutiques = boutiquesPubliques();
+    const articles = boutiques.flatMap(b => b.articles.map(a =>
+      '« ' + a.nom + ' » de ' + a.vendeur + ' (' + a.prix + ' CC)'));
+    return [`🏪 Les boutiques sont au marché du parc, ${pseudo}. ` +
+      (articles.length ? 'En vente en ce moment : ' + articles.slice(0, 6).join(', ') + '. '
+        : 'Rien en vente pour le moment. ') +
+      `Ouvre la tienne dans 🌳 Vie du parc, mets tes objets en vente au prix en CC que tu choisis ` +
+      `(aucune commission), et achète ceux des autres avec confirmation. ` +
+      `Chaque vente met le registre à jour : auteur, propriétaire, heure. 📜`];
+  }
+  if (/registre|auteur|proprietaire|exemplaire|meme objet|doublon|copie|fourchette|droits de creation/.test(m)) {
+    return [`📜 Règle du parc, ${pseudo} : on ne peut pas créer deux fois exactement le même objet qu’un autre joueur. ` +
+      `Si quelqu’un a créé des fourchettes et qu’il t’en faut, demande-lui de te les vendre, prêter ou donner, ` +
+      `de t’en créer pour toi, ou de t’autoriser — sinon crée ta propre variante réellement différente ` +
+      `(en bois, en métal, autre forme ou usage). Le créateur reste décisionnaire des droits de sa création ; ` +
+      `il peut aussi vendre ou donner ses droits. Tout est au registre dans 🌳 Vie du parc : auteur, ` +
+      `nombre d’exemplaires, propriétaires successifs et heures des transactions, comme une chaîne de provenance.`];
+  }
+  if (/preter|pret|emprunter|donner un objet|donner.*objet/.test(m)) {
+    return [`🤝 Tu peux donner ou prêter tes objets, ${pseudo} : menu 🌳 Vie du parc, section Boutiques et registre. ` +
+      `Un prêt dure 24 heures ou 7 jours, retour automatique à l’échéance, et l’emprunteur ne peut ni vendre, ` +
+      `ni donner, ni modifier l’objet prêté. Dons, prêts et retours sont journalisés au registre. 📜`];
+  }
+  // v33 : événement du jour, compte à rebours, bar, échanges de CC.
+  if (/evenement|fete|nouvel an|compte a rebours|feux d.artifice|feu d.artifice|calendrier|demain.*parc/.test(m)) {
+    const etat = etatEvenementJour();
+    const ev = etat.evenement;
+    let texte = `${ev.icone} Aujourd’hui dans le parc : ${ev.titre}. ${ev.description} ` +
+      `Rendez-vous sur la place centrale, menu 🌳 Vie du parc pour participer` +
+      (ev.participants ? ` (${ev.participants} participant(s) aujourd’hui)` : '') +
+      `. Demain : ${etat.demain.icone} ${etat.demain.titre}.`;
+    if (etat.compteARebours.actif) {
+      const r = etat.compteARebours.restantSecondes;
+      texte += ` 🎆 Le compte à rebours du nouvel an brille dans le ciel : encore ` +
+        `${Math.floor(r / 86400)} jour(s), ${Math.floor(r % 86400 / 3600)} h ` +
+        `${String(Math.floor(r % 3600 / 60)).padStart(2, '0')} avant le 1er janvier. ` +
+        `Le 31 au soir : bar, piste de danse et feux d’artifice !`;
+    }
+    if (etat.feuxArtifice)
+      texte += ' 🎆 Les feux d’artifice illuminent le ciel du parc en ce moment !';
+    return [texte];
+  }
+  if (/bar|bouteille|commander|acheter|boisson|chocolat chaud|gateau|gratuit/.test(m)) {
+    const etat = etatEvenementJour();
+    const gratuits = etat.bar.catalogue.filter(a => a.disponible && a.gratuit)
+      .map(a => a.icone + ' ' + a.nom.toLowerCase()).join(', ');
+    const payants = etat.bar.catalogue.filter(a => a.disponible && !a.gratuit)
+      .map(a => a.icone + ' ' + a.nom.toLowerCase() + ' (' + a.prix + ' CC)').join(', ');
+    return [`🍹 Le bar est sur la place centrale, ${pseudo}. Gratuit aujourd’hui : ${gratuits || 'rien pour le moment'}. ` +
+      (payants ? `En chronoscoins : ${payants}. ` : '') +
+      `Boissons festives sans alcool, prix affichés avant achat, confirmation avant de payer. ` +
+      `Approche-toi du bar et ouvre le menu 🌳 Vie du parc pour commander.`];
+  }
+  if (/offrir|transfer|echang|donner.*(cc|chronoscoin)|envoyer.*(cc|chronoscoin)/.test(m)) {
+    const c = etatChronoscoin(pseudo);
+    return [`🪙 Tu peux offrir des chronoscoins à un autre joueur, ${pseudo} : menu 🌳 Vie du parc, ` +
+      `section Chronoscoins, choisis le joueur et le montant, puis confirme. ` +
+      `Ton solde disponible : ${c.soldeCC} CC (minutes vécues totales : ${c.minutesVecues}). ` +
+      `Entre ${ECONOMIE_CC.transfertMin} et ${ECONOMIE_CC.transfertMax} CC par transfert, ` +
+      `${ECONOMIE_CC.transfertMaxJour} CC par jour maximum, et aucun CC ne se crée en route : ` +
+      `ce que tu offres, l’autre le reçoit, exactement.`];
+  }
+
   if (/meteo|temps qu|quel temps|temperature|il fait|pleut|soleil|neige|vent/.test(m))
     return choisirPhrase([
       `Ici, il est ${ciel.heure} : ${ciel.libelle.toLowerCase()}${temp ? ', ' + temp : ''}${ciel.vent !== null && ciel.vent !== undefined ? ', vent de ' + ciel.vent + ' km/h' : ''}. Le ciel du parc est le vrai ciel, je l’aime comme il est. 🌤️`,
@@ -2122,7 +3332,7 @@ function reponseMuse(message, pseudo) {
   if (/chronoscoin|minutes de vie|monnaie|coin/.test(m)) {
     const c = etatChronoscoin(pseudo);
     return choisirPhrase([
-      `🪙 Tu as ${c.chronoscoin} chronoscoin(s), ${pseudo} : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par 24 heures, comme la fatigue. Sur les dernières 24 heures : ${c.minutes24h} minute(s). À quoi ça servira ? Échanges, remerciements, projets communs… on le décidera ensemble, et par vote si ça change les règles. 🌳`,
+      `🪙 Tu as vécu ${c.minutesVecues} minute(s) dans le parc, ${pseudo}, et ton solde disponible est de ${c.soldeCC} chronoscoin(s) : chaque minute vécue en présence réelle devient 1 CC, jusqu’à 8 heures créditées par 24 heures. Sur les dernières 24 heures : ${c.minutes24h} minute(s). Au bar, certaines choses sont gratuites, d’autres coûtent des CC, et tu peux en offrir à un autre joueur (menu 🌳 Vie du parc). 🌳`,
     ]);
   }
   if (/saturation|plein|place.*(reste|encore)|combien.*(objet|place|memoire)|performance|serveur|maitre du jeu|disponibilite/.test(m)) {
@@ -2341,10 +3551,251 @@ function museAccueille(pseudo, premiereVisite) {
   }, 1400).unref();
 }
 
+
+// ================= v33 : événements quotidiens programmés =========
+// Décision de Micaël, 17 décembre 2026 : chaque jour un événement
+// particulier, préparé et programmé à l'avance, en fonction du
+// calendrier. Rotation déterministe côté serveur (date Europe/Paris,
+// jamais l'horloge du joueur) : 16 événements qui tournent, jamais
+// deux jours de suite le même, et les dates spéciales priment sur
+// la rotation. Le décor est temporaire, rendu côté client sur la
+// place centrale : il disparaît le lendemain, ne devient pas un
+// objet permanent, ne contourne pas les votes et ne bloque pas les
+// créations. Participer ne rapporte aucun CC : seule la présence
+// normale crédite, comme toujours (v32).
+// Compte à rebours dans le ciel : du 26 décembre au 1er janvier
+// 00:00 (Paris), purement visuel, calculé depuis l'heure serveur.
+// Feux d'artifice et grande fête : 31 décembre dès 18 h et
+// 1er janvier (00 h-02 h puis dès 18 h), bar et piste de danse.
+// PARC_DATE_SIMULEE (ISO) ne sert qu'aux tests isolés : elle décale
+// l'horloge du calendrier, aucun joueur ne peut l'activer.
+const DATE_SIMULEE_MS = (() => {
+  const v = Date.parse(String(process.env.PARC_DATE_SIMULEE || ''));
+  return Number.isFinite(v) ? v : null;
+})();
+const DEBUT_REEL_SIMULATION = Date.now();
+function maintenantParc() {
+  return DATE_SIMULEE_MS === null ? Date.now()
+    : DATE_SIMULEE_MS + (Date.now() - DEBUT_REEL_SIMULATION);
+}
+function partiesParis(ms) {
+  const parties = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: PESSAC.fuseau, year: 'numeric', month: '2-digit',
+    day: '2-digit', hour: '2-digit', minute: '2-digit',
+    second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(ms));
+  const v = {};
+  for (const part of parties) v[part.type] = Number(part.value);
+  return { annee: v.year, mois: v.month, jour: v.day, heure: v.hour,
+    minute: v.minute, seconde: v.second,
+    minutes: v.hour * 60 + v.minute,
+    date: v.year + '-' + String(v.month).padStart(2, '0') + '-' +
+      String(v.day).padStart(2, '0') };
+}
+// Instant UTC correspondant à une heure murale de Paris (minuit du
+// nouvel an, par exemple), décalage du fuseau calculé sans librairie.
+function instantParis(annee, mois, jour, heure = 0, minute = 0) {
+  let guess = Date.UTC(annee, mois - 1, jour, heure, minute, 0);
+  for (let i = 0; i < 3; i++) {
+    const p = partiesParis(guess);
+    const ecart = Date.UTC(annee, mois - 1, jour, heure, minute, 0) -
+      Date.UTC(p.annee, p.mois - 1, p.jour, p.heure, p.minute, p.seconde);
+    if (!ecart) break;
+    guess += ecart;
+  }
+  return guess;
+}
+function ajouterJoursDate(dateStr, jours) {
+  const [a, m, j] = dateStr.split('-').map(Number);
+  const d = new Date(Date.UTC(a, m - 1, j + jours));
+  return d.toISOString().slice(0, 10);
+}
+const LIEU_EVENEMENT = { x: 0, z: 0, nom: 'la place centrale', rayon: 16 };
+const LIEU_BAR = { x: 7, z: 7, nom: 'le bar de la place', rayon: 18 };
+// Rotation quotidienne : 16 événements humains et variés.
+const EVENEMENTS_ROTATION = [
+  { id: 'marche-createurs', titre: 'Marché des créateurs', icone: '🧺', decor: ['etals', 'banderoles'],
+    action: 'joue', description: 'Les étals sont sur la place : on y montre ses créations, on échange des idées et des projets.' },
+  { id: 'concours-peche', titre: 'Concours de pêche douce', icone: '🎣', decor: ['banderoles'],
+    action: 'joue', description: 'Canne à pêche et banc de poissons dans la mer : on attrape, on admire, on relâche.' },
+  { id: 'soiree-contes', titre: 'Soirée contes et livres', icone: '📖', decor: ['kiosque', 'lumieres'],
+    action: 'lit', description: 'On se retrouve au kiosque pour lire, écrire une page et raconter des histoires.' },
+  { id: 'jardinage-collectif', titre: 'Jardinage collectif', icone: '🌻', decor: ['jardin', 'banderoles'],
+    action: 'cree', description: 'Plantons des fleurs et des arbres ensemble : les jardiniers du parc sont à l’honneur.' },
+  { id: 'musique-kiosque', titre: 'Musique au kiosque', icone: '🎵', decor: ['kiosque', 'notes'],
+    action: 'joue', description: 'Guitares, chants doux et notes qui flottent : le kiosque fait sa musique.' },
+  { id: 'observation-etoiles', titre: 'Observation des étoiles', icone: '🔭', decor: ['lumieres'],
+    action: 'lit', description: 'Le ciel est réel ici : on l’observe, on s’émerveille, on ne le commande pas.' },
+  { id: 'sport-ballon', titre: 'Sport et ballon', icone: '⚽', decor: ['banderoles'],
+    action: 'joue', description: 'Ballon sur la pelouse, petites courses et jeux d’équipe tout doux.' },
+  { id: 'atelier-peinture', titre: 'Atelier peinture', icone: '🎨', decor: ['chevalets', 'banderoles'],
+    action: 'peint', description: 'Chevalets sur la place : peins le parc comme tu le vois, les couleurs restent.' },
+  { id: 'pique-nique', titre: 'Pique-nique sur la pelouse', icone: '🧺', decor: ['tapis', 'bar'],
+    action: 'mange', description: 'Nappes sur l’herbe et goûter partagé : le bar sert de quoi boire, gratuit ou en CC.' },
+  { id: 'chasse-tresor', titre: 'Chasse au trésor douce', icone: '🗺️', decor: ['banderoles', 'lumieres'],
+    action: 'joue', description: 'Explore les clairières et la place : le trésor, c’est ce que tu découvriras en chemin.' },
+  { id: 'nettoyage-parc', titre: 'Nettoyage du parc', icone: '🌿', decor: ['jardin'],
+    action: 'cree', description: 'On prend soin du parc ensemble : on range, on vote pour ce qui ne sert plus, on respire.' },
+  { id: 'club-lecture', titre: 'Club de lecture', icone: '📚', decor: ['kiosque'],
+    action: 'lit', description: 'Un livre, un banc, des amis : lecture partagée et pages écrites à plusieurs.' },
+  { id: 'danse-place', titre: 'Danse sur la place', icone: '💃', decor: ['piste-danse', 'notes', 'lumieres'],
+    action: 'joue', description: 'La piste de danse est ouverte : musique visuelle, lumières et pas de danse pour tout le monde.' },
+  { id: 'photographie-ciel', titre: 'Photographie du ciel réel', icone: '📷', decor: ['lumieres'],
+    action: 'lit', description: 'Le vrai ciel du parc, tel qu’il est aujourd’hui : regarde-le, décris-le, garde-le en mémoire.' },
+  { id: 'concours-creation', titre: 'Concours de création doux', icone: '🏆', decor: ['podium', 'banderoles'],
+    action: 'cree', description: 'Décris ce que tu imagines, laisse le chantier avancer : tout le monde gagne, le parc grandit.' },
+  { id: 'paintball-doux', titre: 'Paintball de peinture', icone: '🎨', decor: ['banderoles', 'podium'],
+    action: 'joue', description: 'Partie consentie de paintball : des billes de peinture lavable, jamais de vraies balles, équipes et éclaboussures de couleur.' },
+  { id: 'journee-douce', titre: 'Journée douce au parc', icone: '🌿', decor: ['tapis'],
+    action: 'assis', description: 'Promenade, discussion, ballon et créations libres, au rythme du ciel réel.' },
+];
+// Dates spéciales du calendrier : elles priment sur la rotation.
+const EVENEMENTS_SPECIAUX = {
+  '01-01': { id: 'nouvel-an', titre: 'Fête du nouvel an', icone: '🎆', fete: true, feux: true,
+    decor: ['bar', 'piste-danse', 'notes', 'lumieres', 'banderoles'], action: 'joue',
+    description: 'Bonne année ! Bar, piste de danse, musique et feux d’artifice : le parc fait la fête.' },
+  '02-14': { id: 'saint-valentin', titre: 'Journée des cœurs', icone: '🧡', fete: true,
+    decor: ['lumieres', 'tapis', 'bar'], action: 'calin',
+    description: 'Des cœurs, des câlins et des mots doux : la journée de l’amitié et de l’amour.' },
+  '03-20': { id: 'printemps', titre: 'Fête du printemps', icone: '🌸',
+    decor: ['jardin', 'banderoles'], action: 'cree',
+    description: 'Le printemps arrive : fleurs, papillons et nouvelles pousses dans tout le parc.' },
+  '04-01': { id: 'poisson-avril', titre: 'Poisson d’avril tout doux', icone: '🐟',
+    decor: ['banderoles'], action: 'joue',
+    description: 'Petites blagues gentilles et poissons en papier : on rit sans jamais se moquer.' },
+  '05-01': { id: 'fete-travail', titre: 'Journée des mains et des métiers', icone: '🛠️',
+    decor: ['etals', 'banderoles'], action: 'cree',
+    description: 'Artisans, jardiniers, créateurs : on célèbre les mains qui font et qui aident.' },
+  '06-21': { id: 'fete-musique', titre: 'Fête de la musique et de l’été', icone: '🎶', fete: true,
+    decor: ['kiosque', 'piste-danse', 'notes', 'bar', 'lumieres'], action: 'joue',
+    description: 'Le jour le plus long : musique partout, danse sur la place et bar ouvert tard.' },
+  '07-14': { id: 'fete-ete', titre: 'Grande fête d’été', icone: '🎉', fete: true, feux: true,
+    decor: ['bar', 'piste-danse', 'notes', 'lumieres', 'banderoles'], action: 'joue',
+    description: 'Fête d’été au parc : bar, piste de danse, lumières et feux d’artifice le soir.' },
+  '09-22': { id: 'automne', titre: 'Fête de l’automne', icone: '🍂',
+    decor: ['tapis', 'jardin'], action: 'mange',
+    description: 'Les feuilles dorent : goûter d’automne, histoires et promenades sous les arbres.' },
+  '10-31': { id: 'soiree-lanternes', titre: 'Soirée des lanternes', icone: '🏮',
+    decor: ['lumieres', 'kiosque'], action: 'lit',
+    description: 'Lanternes douces et contes du soir, sans faire peur : la nuit du parc est bienveillante.' },
+  '12-24': { id: 'veille-douce', titre: 'Veillée douce de décembre', icone: '🕯️', fete: true,
+    decor: ['sapin', 'lumieres', 'bar'], action: 'prie',
+    description: 'Sapin illuminé, chocolat chaud au bar et veillée tranquille sous les lumières.' },
+  '12-25': { id: 'jour-lumieres', titre: 'Jour des lumières', icone: '🎄', fete: true,
+    decor: ['sapin', 'lumieres', 'bar', 'tapis'], action: 'calin',
+    description: 'Ambiance douce, sapin et lumières, chocolat chaud offert : on se souhaite le meilleur.' },
+  '12-31': { id: 'soiree-nouvel-an', titre: 'Soirée du nouvel an', icone: '🥂', fete: true, feux: true,
+    decor: ['bar', 'piste-danse', 'notes', 'lumieres', 'banderoles'], action: 'joue',
+    description: 'Ce soir, c’est la fête : bar, piste de danse, compte à rebours dans le ciel et feux d’artifice à minuit.' },
+};
+function evenementPourDate(dateStr) {
+  const special = EVENEMENTS_SPECIAUX[dateStr.slice(5)];
+  if (special) return { ...special, special: true, date: dateStr,
+    lieu: LIEU_EVENEMENT };
+  const [a, m, j] = dateStr.split('-').map(Number);
+  const jours = Math.floor(Date.UTC(a, m - 1, j) / 86400000);
+  const ev = EVENEMENTS_ROTATION[
+    ((jours % EVENEMENTS_ROTATION.length) + EVENEMENTS_ROTATION.length) %
+      EVENEMENTS_ROTATION.length];
+  return { ...ev, special: false, date: dateStr, lieu: LIEU_EVENEMENT };
+}
+function catalogueBarPublic(contexte) {
+  return BAR_CATALOGUE.map(a => {
+    const disponible = a.dispo === 'toujours' ||
+      (a.dispo === 'fete' && contexte.feteOuCompteARebours) ||
+      (a.dispo === 'hiver' && contexte.hiver);
+    return { id: a.id, nom: a.nom, icone: a.icone, prix: a.prix,
+      gratuit: a.prix === 0, disponible,
+      raison: disponible ? '' : a.dispo === 'fete'
+        ? 'seulement pendant les fêtes' : 'seulement pendant les mois froids' };
+  });
+}
+// État complet de l'événement du jour, du compte à rebours, des
+// feux d'artifice et du bar, calculé côté serveur.
+function etatEvenementJour(ms = maintenantParc()) {
+  const paris = partiesParis(ms);
+  const aujourdhui = evenementPourDate(paris.date);
+  const demain = evenementPourDate(ajouterJoursDate(paris.date, 1));
+  // Prochains rendez-vous spéciaux du calendrier (5, sur 370 jours).
+  const prochains = [];
+  for (let i = 1; i <= 370 && prochains.length < 5; i++) {
+    const d = ajouterJoursDate(paris.date, i);
+    const special = EVENEMENTS_SPECIAUX[d.slice(5)];
+    if (special) prochains.push({ date: d, id: special.id,
+      titre: special.titre, icone: special.icone });
+  }
+  // Compte à rebours : du 26 décembre au 1er janvier 00:00 Paris.
+  let compteARebours = { actif: false };
+  if (paris.mois === 12 && paris.jour >= 26) {
+    const cible = instantParis(paris.annee + 1, 1, 1, 0, 0);
+    compteARebours = { actif: ms < cible, cible: new Date(cible).toISOString(),
+      cibleMs: cible, restantSecondes: Math.max(0, Math.floor((cible - ms) / 1000)),
+      texte: 'Nouvel an dans le ciel du parc' };
+  }
+  // Feux d'artifice : 31 décembre dès 18 h, 1er janvier 00 h-02 h
+  // et dès 18 h, 14 juillet dès 21 h. Particules côté client.
+  const feuxArtifice =
+    (paris.mois === 12 && paris.jour === 31 && paris.minutes >= 18 * 60) ||
+    (paris.mois === 1 && paris.jour === 1 &&
+      (paris.minutes < 2 * 60 || paris.minutes >= 18 * 60)) ||
+    (paris.mois === 7 && paris.jour === 14 && paris.minutes >= 21 * 60);
+  const fete = !!aujourdhui.fete;
+  const hiver = paris.mois === 12 || paris.mois <= 2;
+  const participants = world.participationsEvenement.get(paris.date);
+  return {
+    date: paris.date, serveurMaintenant: new Date(ms).toISOString(),
+    serveurMaintenantMs: ms,
+    evenement: { ...aujourdhui,
+      participants: participants ? participants.size : 0 },
+    demain: { date: demain.date, id: demain.id, titre: demain.titre,
+      icone: demain.icone, special: demain.special },
+    prochains, compteARebours, feuxArtifice, fete,
+    bar: { lieu: LIEU_BAR,
+      catalogue: catalogueBarPublic({
+        feteOuCompteARebours: fete || compteARebours.actif, hiver }),
+      regles: 'Certaines choses sont gratuites (bornées par jour), ' +
+        'd’autres coûtent des chronoscoins, minutes de vie. ' +
+        'Boissons festives sans alcool, prix affichés avant achat.' },
+    reglesCC: { transfertMin: ECONOMIE_CC.transfertMin,
+      transfertMax: ECONOMIE_CC.transfertMax,
+      transfertMaxJour: ECONOMIE_CC.transfertMaxJour,
+      gratuitsMaxJour: ECONOMIE_CC.gratuitsMaxJour },
+  };
+}
+// Annonces de Muse : l'événement du jour une fois par jour quand
+// quelqu'un est présent, et la bonne année à minuit le 1er janvier
+// si des joueurs sont là. Éphémère, rien n'est journalisé.
+let dernierJourAnnonceEvenement = '';
+let derniereBonneAnnee = 0;
+function verifierAnnoncesEvenement() {
+  if (!presenceFraiche().length) return;
+  const ms = maintenantParc();
+  const paris = partiesParis(ms);
+  const etat = etatEvenementJour(ms);
+  if (paris.mois === 1 && paris.jour === 1 &&
+      derniereBonneAnnee !== paris.annee) {
+    derniereBonneAnnee = paris.annee;
+    dernierJourAnnonceEvenement = paris.date;
+    publierChatMuse('🎆 Bonne année ' + paris.annee + ' ! Le parc fait la fête : ' +
+      'bar, piste de danse et feux d’artifice. Que cette année vous apporte ' +
+      'de belles créations et de bons moments ensemble. 🧡');
+    return;
+  }
+  if (dernierJourAnnonceEvenement !== paris.date) {
+    dernierJourAnnonceEvenement = paris.date;
+    const ev = etat.evenement;
+    publierChatMuse(ev.icone + ' Événement du jour : ' + ev.titre + '. ' +
+      ev.description + ' Rendez-vous sur la place centrale, ' +
+      'menu 🌳 Vie du parc pour participer.' +
+      (etat.compteARebours.actif
+        ? ' 🎆 Le compte à rebours du nouvel an brille dans le ciel !' : ''));
+  }
+}
+
 // --- Vie du parc : saisons selon la date, petits événements, animaux.
 function vieParc() {
-  const paris = heureParis();
-  const mois = paris.mois;
+  const etat = etatEvenementJour();
+  const mois = Number(etat.date.slice(5, 7));
   const saison = mois === 12 || mois <= 2
     ? { id: 'hiver', nom: 'Hiver', icone: '❄️', description: 'l’air est frais, les lampes brillent tôt, on se réchauffe près des maisons.' }
     : mois <= 5
@@ -2352,27 +3803,19 @@ function vieParc() {
     : mois <= 8
     ? { id: 'ete', nom: 'Été', icone: '☀️', description: 'les journées sont longues, la pelouse invite au pique-nique et au ballon.' }
     : { id: 'automne', nom: 'Automne', icone: '🍂', description: 'les feuilles dorent et tombent doucement, le parc sent la terre et le bois.' };
-  // Jour de semaine à Paris, sans nom de lieu affiché.
-  const jourSemaine = new Intl.DateTimeFormat('fr-FR', { timeZone: PESSAC.fuseau, weekday: 'short' })
-    .format(new Date());
-  const evenement = jourSemaine.startsWith('sam')
-    ? { id: 'marche', titre: 'Marché du parc', icone: '🧺',
-        description: 'Les étals sont installés près de la place : on y échange des idées, des histoires et des projets de création.' }
-    : jourSemaine.startsWith('dim')
-    ? { id: 'concours', titre: 'Concours de création doux', icone: '🏆',
-        description: 'Décris ce que tu imagines, laisse le chantier avancer : tout le monde gagne, le parc grandit.' }
-    : jourSemaine.startsWith('mer')
-    ? { id: 'jardin', titre: 'Journée du jardin', icone: '🌻',
-        description: 'Plantons des fleurs et des arbres : les jardiniers du parc sont à l’honneur.' }
-    : { id: 'douce', titre: 'Journée douce au parc', icone: '🌿',
-        description: 'Promenade, discussion, ballon et créations libres, au rythme du ciel réel.' };
-  return { saison, evenement,
+  const ev = etat.evenement;
+  return { saison,
+    // Compatibilité : l'événement du jour au format historique.
+    evenement: { id: ev.id, titre: ev.titre, icone: ev.icone,
+      description: ev.description },
+    // v33 : calendrier complet, compte à rebours, feux, bar.
+    evenementJour: etat,
     animaux: [
       { type: 'oiseaux', nombre: 5, description: 'ils tournent au-dessus de la place' },
       { type: 'papillons', nombre: 8, description: 'ils dansent près des fleurs' },
       { type: 'chat', nombre: 1, description: 'le chat du parc se promène entre les clairières' },
     ],
-    date: paris.date };
+    date: etat.date };
 }
 
 // --- Justice communautaire douce : seuils clairs, aucun abus possible
@@ -2520,6 +3963,34 @@ function decrireEvenement(ev) {
     case 'bannissement': return { texte: `🌳 ${ev.cible} prend une pause hors du parc (vote de la communauté)`, quand };
     case 'exploration': return { texte: `🧭 ${ev.player} a exploré une nouvelle clairière`, quand };
     case 'amitie-muse': return { texte: `🧡 ${ev.player} a discuté avec Muse`, quand };
+    case 'evenement-participation': return { texte: `🎉 ${ev.player} participe à l’événement du jour sur la place`, quand };
+    case 'cc-achat': return { texte: `🍹 ${ev.player} a commandé au bar du parc`, quand };
+    case 'cc-transfert': return { texte: `🪙 ${ev.player} a offert des chronoscoins à un autre joueur`, quand };
+    case 'boutique-creee': return { texte: `🏪 ${ev.player} a ouvert sa boutique « ${ev.nom} » au marché`, quand };
+    case 'boutique-article': return { texte: `🏷️ ${ev.player} met « ${ev.nom || 'un objet'} » en vente à ${ev.prix} CC`, quand };
+    case 'boutique-vente': return { texte: `🛍️ ${ev.player} a acheté « ${ev.nom || 'un objet'} » à ${ev.cible} pour ${ev.prix} CC (registre à jour)`, quand };
+    case 'objet-don': return { texte: `🎁 ${ev.player} a donné « ${ev.nom || 'un objet'} » à ${ev.cible} (registre à jour)`, quand };
+    case 'objet-pret': return { texte: `🤝 ${ev.player} prête « ${ev.nom || 'un objet'} » à ${ev.cible}`, quand };
+    case 'objet-retour-pret': return { texte: `↩️ « ${ev.nom || 'Un objet'} » est revenu à ${ev.player} après son prêt`, quand };
+    case 'droits-transferes': return { texte: `📜 Les droits de création de « ${ev.nom || 'une création'} » passent de ${ev.player} à ${ev.cible}`, quand };
+    case 'enchere-ouverte': return { texte: `🔨 « ${ev.nom} » de ${ev.cible} passe aux enchères (24 h sans connexion), départ ${ev.prixDepart} CC`, quand };
+    case 'enchere-offre': return { texte: `🔨 ${ev.player} enchérit ${ev.montant} CC sur « ${ev.nom} »`, quand };
+    case 'enchere-rachat': return { texte: `↩️ ${ev.player} rachète ses droits sur « ${ev.nom} » en payant la taxe de ${ev.taxe} CC`, quand };
+    case 'enchere-cloture': return { texte: `🔨 « ${ev.nom} » vendu aux enchères à ${ev.player} pour ${ev.prix} CC (taxe ${ev.taxe} CC)`, quand };
+    case 'enchere-sans-offre': return { texte: `🌿 Aucune enchère pour « ${ev.nom} » : droits libérés pour la communauté`, quand };
+    case 'paintball-impact': return { texte: ev.cible
+      ? `🎨 ${ev.player} éclabousse ${ev.cible} de peinture lavable`
+      : `🎨 ${ev.player} tire une bille de peinture`, quand };
+    case 'objet-repeint': return { texte: `🎨 ${ev.player} repeint « ${ev.nom} »`, quand };
+    case 'graffiti-dessine': return { texte: `🎨 ${ev.player} dessine un graffiti signé`, quand };
+    case 'photo-ajoutee': return { texte: `📷 ${ev.player} prend une photo`, quand };
+    case 'photo-accrochee': return { texte: ev.batimentId ? `🖼️ ${ev.player} accroche une photo au mur` : `🖼️ ${ev.player} décroche une photo`, quand };
+    case 'affiche-posee': return { texte: `📌 ${ev.player} pose une affiche « ${ev.titre} »`, quand };
+    case 'affiche-retiree': return { texte: `📌 Une affiche est retirée`, quand };
+    case 'radio-station': return { texte: `📻 ${ev.player} règle « ${ev.nom} » sur ${ev.stationNom || ev.stationId}`, quand };
+    case 'objet-onoff': return { texte: `${ev.etat ? '💡' : '🌙'} ${ev.player} ${ev.etat ? 'allume' : 'éteint'} « ${ev.nom} »`, quand };
+    case 'objet-deplace': return { texte: `🧱 ${ev.player} déplace « ${ev.nom} »${ev.participants > 1 ? ' à ' + ev.participants : ''}`, quand };
+    case 'creation-autorisee': return { texte: `✅ ${ev.player} autorise ${ev.cible} à créer un exemplaire de « ${ev.nom || 'sa création'} »`, quand };
     default: return null;
   }
 }
@@ -2693,7 +4164,14 @@ const FORMES_CREATION = [
   [/chateau|palais/, 'un château', 24 * 3600, 'tres-grand'],
   [/tour|phare|observatoire/, 'une tour d’observation', 12 * 3600, 'tres-grand'],
   [/manege|carrousel|grande roue/, 'un manège', 8 * 3600, 'grand'],
+  [/immeuble|batiment.*etages?/, 'un immeuble de 3 étages', 12 * 3600, 'tres-grand'],
   [/maison|villa|chalet/, 'une maison', 4 * 3600, 'grand'],
+  [/radio/, 'une radio', 10 * 60, 'petit'],
+  [/ventilateur/, 'un ventilateur', 10 * 60, 'petit'],
+  [/interrupteur|bouton on|bouton d.allumage/, 'un interrupteur ON/OFF', 2 * 60, 'petit'],
+  [/corde/, 'une corde', 2 * 60, 'petit'],
+  [/chaine/, 'une chaîne', 5 * 60, 'petit'],
+  [/voiture|automobile/, 'une voiture', 3 * 3600, 'grand'],
   [/cabane|hutte|cabine/, 'une cabane', 90 * 60, 'moyen'],
   [/cafe|restaurant|boulangerie|boutique|magasin/, 'un café', 3 * 3600, 'grand'],
   [/bibliotheque/, 'une bibliothèque', 3 * 3600, 'grand'],
@@ -2881,6 +4359,7 @@ function dimensionsApercu(interpretation) {
   const n = sansAccentsNom(interpretation.nom || '');
   let d;
   if (/miroir|tableau/.test(n)) d = { largeur: .8, hauteur: 1.4, profondeur: .12 };
+  else if (/immeuble|batiment/.test(n)) d = { largeur: 6.4, hauteur: 8.4, profondeur: 5.6 };
   else if (/maison|cabane|chalet|hutte/.test(n)) d = { largeur: 4.4, hauteur: 3.9, profondeur: 3.8 };
   else if (/arbre/.test(n)) d = { largeur: 3.5, hauteur: 6.5, profondeur: 3.5 };
   else if (/bateau|avion|helicoptere/.test(n)) d = { largeur: 5, hauteur: 3, profondeur: 3 };
@@ -2978,6 +4457,11 @@ function preparerApercuModification(pseudo, body) {
   if (!objet) return { statut: 404, erreur: 'objet introuvable : il a peut-être disparu du parc' };
   if (objet.id === 'entree' || objet.id === 'muse')
     return { statut: 403, erreur: 'l’entrée du parc et Muse ne se modifient pas : ce sont les fondations du parc' };
+  if (objet.pret)
+    return { statut: 403, erreur: '« ' + objet.nom + ' » est prêté à ' + objet.pret.a +
+      ' : l’emprunteur ne peut ni le modifier, ni le vendre, ni le donner, et le propriétaire attend le retour automatique.' };
+  if (world.articlesBoutique.has(objet.id))
+    return { statut: 403, erreur: '« ' + objet.nom + ' » est en vente dans ta boutique : retire-le de la vente avant de le modifier.' };
   if (objet.par !== pseudo)
     return { statut: 403, erreur: '« ' + objet.nom + ' » appartient à ' + objet.par +
       ' : on ne modifie jamais l’objet d’un autre sans son accord. Demande-lui de le modifier lui-même, ou crée le tien.' };
@@ -3033,6 +4517,13 @@ function preparerApercuModification(pseudo, body) {
 
 // Un chantier terminé devient une vraie création, journalisée comme
 // avant : le monde ne se remet jamais à zéro, même hors ligne.
+// v35 : entrée en vigueur de la règle des 24 h, journalisée une
+// seule fois au premier démarrage de cette version.
+function assurerRegleEncheres() {
+  if (!world.regleEncheresDepuis)
+    record({ type: 'regle-encheres', player: 'Muse', heures: 24,
+      taxePourcent: ENCHERES.taxePourcent });
+}
 function materialiserChantiers() {
   const maintenant = Date.now();
   let fait = 0;
@@ -3065,8 +4556,15 @@ function materialiserChantiers() {
         taille: ch.taille || 'moyen', complexite: ch.complexite || 1,
         echelleTaille: ch.echelleTaille || 1, finition: ch.finition || 'normal',
         lieu: ch.lieu || null,
+        proprietaire: ch.beneficiaire || ch.par,
+        auteurOrigine: ch.par, empreinteObjet: ch.empreinteObjet || undefined,
+        autorisationUtilisee: !!ch.autorisationUtilisee,
         description: ch.description || ch.nom, voteVersion: 13 });
       publierChatMuse('✨ Le chantier de ' + ch.par + ' est terminé : « ' + ch.nom +
+        ' »' + (ch.beneficiaire && ch.beneficiaire !== ch.par
+          ? ', exemplaire créé pour ' + ch.beneficiaire + ' (propriétaire), ' +
+            ch.par + ' reste l’auteur au registre' : '') + '. ' +
+        '« ' + ch.nom +
         ' » est là. Il a ' + texteDuree(VOTE_OBJET.secondes) +
         ' pour recevoir le vote de la communauté : barre au-dessus de l’objet, pour ou contre, dans le menu 🌳 Vie du parc. 🗳️');
       fait++;
@@ -3280,6 +4778,10 @@ function refusInteraction(pseudo, x, z) {
 // Renvoie un message d'erreur en français, ou null si c'est permis.
 function refusDestruction(pseudo, obj) {
   if (obj.protege) return 'cet objet est protégé';
+  if (obj.pret) return '« ' + obj.nom + ' » est prêté à ' + obj.pret.a +
+    ' jusqu’au retour automatique : on ne détruit pas un objet prêté';
+  if (world.articlesBoutique.has(obj.id)) return '« ' + obj.nom +
+    ' » est en vente dans une boutique : retire-le de la vente avant de le détruire';
   const c = clotureContenant(obj.x, obj.z);
   if (c && obj.par !== pseudo && !peutDansCloture(pseudo, c))
     return `« ${obj.nom} » est dans le chez-soi clôturé de ${c.par} : seuls ${c.par} et ses invités peuvent y détruire quelque chose`;
@@ -3372,7 +4874,8 @@ function debitOk(cle, maxParMinute) {
 }
 const DEBITS = { // requêtes par minute et par pseudo, par famille (v27 : renforcés)
   visite: 6, creation: 8, apercu: 60, vote: 12, chat: 20, presence: 90,
-  interaction: 240, justice: 8, recuperation: 5, defaut: 60,
+  interaction: 240, justice: 8, recuperation: 5, economie: 30,
+  participation: 12, defaut: 60,
 };
 function familleDebit(chemin, body) {
   // v28 : demander, ajuster ou annuler un aperçu ne crée rien et ne
@@ -3388,6 +4891,14 @@ function familleDebit(chemin, body) {
        '/api/creation/annuler', '/api/creation/apercu/annuler', '/api/modification', '/api/modification/apercu/annuler', '/api/livre/ecrire'].includes(chemin)) return 'creation';
   if (chemin.endsWith('/voter')) return 'vote';
   if (chemin === '/api/chat') return 'chat';
+  if (['/api/bar/acheter', '/api/cc/transfert', '/api/boutique/creer',
+       '/api/boutique/article', '/api/boutique/retirer', '/api/boutique/acheter',
+       '/api/objet/donner', '/api/objet/preter', '/api/objet/retour',
+       '/api/registre/autoriser', '/api/registre/transferer-droits',
+       '/api/enchere/offrir', '/api/enchere/rachat', '/api/enchere/reprendre',
+       '/api/objet/onoff', '/api/objet/deplacer', '/api/apparence'].includes(chemin)) return 'economie';
+  if (chemin === '/api/cc/historique') return 'apercu'; // lecture privée, quota séparé
+  if (chemin === '/api/evenement/participer') return 'participation';
   if (chemin === '/api/presence') return 'presence';
   if (['/api/interaction', '/api/ballon', '/api/vehicule', '/api/peche',
        '/api/livre/lire', '/api/demolition', '/api/destruction'].includes(chemin)) return 'interaction';
@@ -3401,7 +4912,7 @@ function familleDebit(chemin, body) {
 const ENTETES_SECURITE = {
   'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
     "style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; " +
-    "font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    "font-src 'self' data:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
   'referrer-policy': 'no-referrer',
@@ -3447,7 +4958,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 32 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 46 });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions(); evaluerPropositionsMonde(); evaluerFonctionnalites();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -3462,7 +4973,65 @@ const server = http.createServer((req, res) => {
     return send(res, 200, { muse: etatMuse(), vie: vieParc(),
       ia: { active: IA_MUSE.actif, maxJour: IA_MUSE.maxJour,
         maxParJoueurHeure: IA_MUSE.maxParJoueurHeure } });
+  if (req.method === 'GET' && url.pathname === '/api/photo/image') {
+    const ph = world.photos.get(String(url.searchParams.get('id') || ''));
+    const demandeur = cleanPseudo(url.searchParams.get('pseudo') || '');
+    if (!ph || ph.supprimee) return send(res, 404, { erreur: 'photo introuvable' });
+    if (!ph.accrochee && demandeur !== ph.proprietaire)
+      return send(res, 403, { erreur: 'cette photo est dans l’album de ' + ph.proprietaire });
+    const chemin = cheminPhoto(ph.id);
+    if (!chemin || !fs.existsSync(chemin))
+      return send(res, 404, { erreur: 'image absente du serveur' });
+    res.writeHead(200, { 'content-type': 'image/jpeg',
+      'cache-control': 'private, max-age=3600',
+      'content-disposition': 'inline; filename="photo-parc.jpg"',
+      ...ENTETES_SECURITE });
+    return res.end(fs.readFileSync(chemin));
+  }
+  if (req.method === 'GET' && url.pathname === '/api/photos') {
+    const demandeur = cleanPseudo(url.searchParams.get('pseudo') || '');
+    if (!demandeur) return send(res, 400, { erreur: 'pseudo requis' });
+    const album = [...world.photos.values()]
+      .filter(ph => !ph.supprimee && ph.proprietaire === demandeur)
+      .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+      .map(photoPublique);
+    return send(res, 200, { album, maxParJoueur: PHOTOS.maxParJoueur });
+  }
   if (req.method === 'GET' && url.pathname === '/api/meteo') return send(res, 200, meteo());
+  if (req.method === 'GET' && url.pathname === '/api/registre') {
+    // Registre public de provenance : auteur, décisionnaire,
+    // exemplaires, propriétaires successifs avec heures. Aucune
+    // donnée sensible, seulement la vie des objets du parc.
+    evaluerPrets();
+    const objetId = url.searchParams.get('objetId');
+    const empreinteQ = url.searchParams.get('empreinte');
+    let reg = null;
+    if (objetId) {
+      const o = world.objects.get(objetId) || world.historiqueCreations.get(objetId);
+      if (o) reg = world.registreObjets.get(empreinteObjet(o));
+    } else if (empreinteQ) reg = world.registreObjets.get(empreinteQ);
+    if (objetId || empreinteQ) {
+      if (!reg) return send(res, 404, { erreur: 'création introuvable au registre' });
+      const objets = [...world.objects.values()]
+        .filter(o => empreinteObjet(o) === reg.empreinte)
+        .map(o => ({ id: o.id, nom: o.nom, proprietaire: o.par,
+          auteur: o.auteur || o.par, creeLe: o.at,
+          pret: o.pret || null,
+          enVente: world.articlesBoutique.has(o.id)
+            ? world.articlesBoutique.get(o.id).prix : null }));
+      return send(res, 200, { registre: { ...registreResume(reg),
+        historique: reg.historique }, objets });
+    }
+    return send(res, 200, { registre: [...world.registreObjets.values()]
+      .sort((a, b) => String(b.creeLe || '').localeCompare(String(a.creeLe || '')))
+      .slice(0, 100).map(registreResume),
+      boutiques: boutiquesPubliques(),
+      regle: 'On ne peut pas créer deux fois exactement le même objet qu’un autre joueur. ' +
+        'Le créateur reste décisionnaire : demande-lui un exemplaire (vente, don, prêt, création pour toi, autorisation) ' +
+        'ou crée une variante réellement différente.' });
+  }
+  if (req.method === 'GET' && url.pathname === '/api/evenement-jour')
+    return send(res, 200, etatEvenementJour());
   if (req.method === 'GET' && url.pathname === '/api/changements') {
     materialiserChantiers();
     // Repli si SSE est bloqué par l'hébergeur : ne renvoie que le nouveau.
@@ -3498,7 +5067,8 @@ const server = http.createServer((req, res) => {
   const morceaux = []; let taille = 0, tropGros = false;
   req.on('data', c => {
     taille += c.length;
-    if (taille > 8192) { tropGros = true; return; } // on draine sans stocker
+    const limiteCorps = url.pathname === '/api/photo/ajouter' ? 300000 : 8192;
+    if (taille > limiteCorps) { tropGros = true; return; } // on draine sans stocker
     morceaux.push(c);
   });
   req.on('end', () => {
@@ -3598,6 +5168,12 @@ const server = http.createServer((req, res) => {
     const prison = prisonActive(pseudo);
     if (prison && ['/api/creation', '/api/creation/annuler', '/api/creation/apercu/annuler', '/api/modification', '/api/modification/apercu/annuler', '/api/construction', '/api/action/creer',
         '/api/demolition', '/api/destruction', '/api/cloture', '/api/trou', '/api/peche',
+        '/api/bar/acheter', '/api/cc/transfert', '/api/evenement/participer',
+        '/api/boutique/creer', '/api/boutique/article', '/api/boutique/retirer',
+        '/api/boutique/acheter', '/api/objet/donner', '/api/objet/preter',
+        '/api/objet/retour', '/api/registre/autoriser', '/api/registre/transferer-droits',
+        '/api/enchere/offrir', '/api/enchere/rachat', '/api/enchere/reprendre',
+        '/api/objet/deplacer',
         '/api/livre/ecrire', '/api/fonctionnalite/creer', '/api/proposition-monde/voter'].includes(url.pathname))
       return send(res, 403, { erreur: '🌿 petit temps de réflexion au coin du parc jusqu’à ' +
         prison.fin.slice(11, 16) + ' : tu peux discuter, puis tu reviens créer avec nous',
@@ -3948,6 +5524,22 @@ const server = http.createServer((req, res) => {
       if (refusObjet) return send(res, 422, { erreur: refusObjet, physique: true,
         refusPhysique: REFUS_PHYSIQUE_LISTE });
       const interpretation = interpreterDescription(description, body);
+      // v34 : exemplaire pour un bénéficiaire désigné (le créateur
+      // reste auteur au registre, le bénéficiaire devient
+      // propriétaire) et refus du doublon exact AVANT l'aperçu.
+      const beneficiaireBrut = body.beneficiaire
+        ? cleanPseudo(String(body.beneficiaire)) : null;
+      if (beneficiaireBrut && (beneficiaireBrut === pseudo ||
+          PSEUDOS_RESERVES.includes(sansAccentsNom(beneficiaireBrut)) ||
+          !world.players.has(beneficiaireBrut)))
+        return send(res, 400, { erreur: 'bénéficiaire inconnu : choisis un joueur qui existe déjà dans le parc' });
+      const beneficiaire = beneficiaireBrut || null;
+      const empreinte = empreinteObjetTexte(interpretation.texteObjet || interpretation.nom);
+      if (!interpretation.clarification && !estChangementMonde(description)) {
+        const conflit = conflitDoublon(pseudo, empreinte);
+        if (conflit) return send(res, 409, { erreur: messageDoublon(conflit),
+          doublonExact: true, objetExistant: conflit });
+      }
       // v13 : mémoire d'affichage comptabilisée ; pleine = on invite à
       // voter et à retirer ce qui ne sert à rien avant de créer plus.
       const compteur = compteurObjets();
@@ -3973,6 +5565,37 @@ const server = http.createServer((req, res) => {
           altitudeFinale = maison.altitude || 0;
         }
       }
+      // v37 : le lieu de création suit le joueur. Dedans (maison ou
+      // immeuble, à son étage) l'objet naît dedans ; trop grand
+      // pour rentrer, il naît sur le toit, annoncé dans l'aperçu.
+      let lieuRetenu = 'extérieur, dans le parc';
+      {
+        const jx = Number(body.joueurX), jz = Number(body.joueurZ);
+        const jy = Number(body.joueurY) || 0;
+        const dedans = Number.isFinite(jx) && Number.isFinite(jz)
+          ? batimentContenant(jx, jz) : batimentContenant(xFinal, zFinal);
+        const estBatiment = !!infosBatiment({ nom: interpretation.nom });
+        if (dedans && !estBatiment) {
+          const dims = dimensionsApercu(interpretation);
+          const { objet: bat, infos } = dedans;
+          if (dims.hauteur <= 2.5 && dims.largeur <= infos.hx * 2 - .4) {
+            const etage = Math.max(0, Math.min(infos.etages - 1,
+              Math.round(jy / infos.hauteurEtage)));
+            altitudeFinale = Math.round(etage * infos.hauteurEtage * 10) / 10;
+            xFinal = Math.round((bat.x + Math.max(-infos.hx + .8,
+              Math.min(infos.hx - .8, xFinal - bat.x))) * 10) / 10;
+            zFinal = Math.round((bat.z + Math.max(-infos.hz + .8,
+              Math.min(infos.hz - .8, zFinal - bat.z))) * 10) / 10;
+            lieuRetenu = 'intérieur de « ' + bat.nom + ' », ' +
+              (etage === 0 ? 'rez-de-chaussée' : 'étage ' + etage);
+          } else {
+            altitudeFinale = infos.toit;
+            xFinal = bat.x; zFinal = bat.z;
+            lieuRetenu = 'sur le toit de « ' + bat.nom +
+              ' » (trop grand pour rentrer dedans)';
+          }
+        }
+      }
       if (!apercuConfirme) {
         if (interpretation.clarification)
           return send(res, 200, { clarification: interpretation.clarification,
@@ -3988,6 +5611,7 @@ const server = http.createServer((req, res) => {
           finition: interpretation.finition,
           finitionLibelle: FINITIONS_CREATION[interpretation.finition].libelle,
           fonctionnalites, x: xFinal, z: zFinal, altitude: altitudeFinale, zone,
+          beneficiaire, empreinteObjet: empreinte,
           delaiSecondes: interpretation.dureeReelleSecondes,
           delaiTexte: texteDuree(interpretation.dureeReelleSecondes),
           voteTexte: paysage
@@ -3995,9 +5619,13 @@ const server = http.createServer((req, res) => {
             : 'vote de la communauté pendant ' + texteDuree(VOTE_OBJET.secondes) + ' après la création',
           changementMonde: paysage,
           dimensions: dimensionsApercu(interpretation),
+          lieuRetenu, poidsKg: poidsObjetKg({ nom: interpretation.nom,
+            description, taille: interpretation.taille,
+            echelleTaille: interpretation.echelleTaille }),
           memoireKo: cout, memoireRestanteKo: compteur.memoireRestanteKo,
           memoireSuffisante: compteur.memoireUtiliseeKo + cout <= compteur.memoireLimiteKo,
-          demande: { description, x, z, altitude, zone,
+          demande: { description, x, z, altitude, zone, beneficiaire,
+            joueurX: body.joueurX, joueurZ: body.joueurZ, joueurY: body.joueurY,
             taillePourcent: Math.round(interpretation.echelleTaille * 100),
             echelleTaille: interpretation.echelleTaille,
             finition: interpretation.finition } };
@@ -4006,7 +5634,10 @@ const server = http.createServer((req, res) => {
           confirmationRequise: true, interpretation,
           message: '👁️ Aperçu : ' + apercu.nom +
             (apercu.lieu ? ' (' + apercu.lieu + ')' : '') +
-            ', taille ' + apercu.taillePourcent + ' % (' + apercu.taille + '), chantier ' + apercu.delaiTexte +
+            ', taille ' + apercu.taillePourcent + ' % (' + apercu.taille + ')' +
+            (beneficiaire ? ', exemplaire pour ' + beneficiaire + ' (propriétaire), tu restes l’auteur au registre' : '') +
+            ', lieu : ' + lieuRetenu + ', environ ' + apercu.poidsKg + ' kg' +
+            ', chantier ' + apercu.delaiTexte +
             ', ' + apercu.voteTexte + '. Confirme, modifie ou annule — rien n’est encore créé.' });
       }
       apercusCreation.delete(apercuConfirme.id);
@@ -4040,7 +5671,11 @@ const server = http.createServer((req, res) => {
         echelleTaille: interpretation.echelleTaille, finition: interpretation.finition,
         lieu: interpretation.lieu,
         dureeSecondes: interpretation.dureeSecondes, pretLe, x: xFinal, z: zFinal,
-        altitude: altitudeFinale, zone, fonctionnalites });
+        altitude: altitudeFinale, zone, fonctionnalites,
+        beneficiaire, empreinteObjet: empreinte,
+        autorisationUtilisee: !!((world.autorisationsCreation.get(empreinte) || new Set()).has(pseudo) &&
+          world.registreObjets.has(empreinte) &&
+          world.registreObjets.get(empreinte).decisionnaire !== pseudo) });
       const chantier = world.chantiers.get(ev.id);
       // Petit objet quasi immédiat : si le délai est déjà écoulé à
       // l'échelle de test, il se matérialise tout de suite.
@@ -4497,6 +6132,7 @@ const server = http.createServer((req, res) => {
         tenue: Number.isInteger(body.tenue) ? Math.max(0, Math.min(7, body.tenue)) : 0,
         porte: typeof body.porte === 'string' ? cleanNom(body.porte).slice(0, 24) : null,
         couleur: couleurPseudo(pseudo), vu: Date.now(),
+        apparence: (world.players.get(pseudo) || {}).apparence || null,
       };
       presence.set(pseudo, entree);
       // v19 : vêtement porté, validé serveur (objet existant avec une
@@ -4571,6 +6207,7 @@ const server = http.createServer((req, res) => {
         }
       }
       if (!avant) diffuser('arrivee', { pseudo });
+      verifierAnnoncesEvenement(); // v33 : une fois par jour, sans spam
       diffuser('presence', presenceFraiche());
       return send(res, 200, etatEphemere());
     }
@@ -4667,6 +6304,958 @@ const server = http.createServer((req, res) => {
       }
       return send(res, 400, { erreur: 'interaction inconnue' });
     }
+
+    // ================= v33 : événement, bar, échanges CC ==========
+    // Toutes ces routes passent déjà par la vérification pseudo <->
+    // machine ci-dessus. Prix, solde, date et catalogue sont
+    // décidés côté serveur ; les champs forgés du client (prix,
+    // solde, date) ne sont jamais lus.
+    if (url.pathname === '/api/evenement/participer') {
+      if (!presenceReelle(pseudo))
+        return send(res, 403, { erreur: 'sois présent dans le parc pour participer à l’événement du jour 🌳', presenceRequise: true });
+      const etat = etatEvenementJour();
+      const pres = presence.get(pseudo);
+      const lieu = etat.evenement.lieu;
+      if (!pres || Math.hypot(pres.x - lieu.x, pres.z - lieu.z) > lieu.rayon)
+        return send(res, 403, { erreur: 'rendez-vous sur ' + lieu.nom + ' pour participer à « ' + etat.evenement.titre + ' » ' + etat.evenement.icone });
+      const ensemble = world.participationsEvenement.get(etat.date);
+      const deja = !!(ensemble && ensemble.has(pseudo));
+      if (!deja)
+        record({ type: 'evenement-participation', player: pseudo,
+          jour: etat.date, evenementId: etat.evenement.id });
+      const participants = (world.participationsEvenement.get(etat.date) || new Set()).size;
+      if (!deja)
+        publierChatMuse(etat.evenement.icone + ' ' + pseudo + ' participe à « ' +
+          etat.evenement.titre + ' » sur la place. Bienvenue dans la fête ! 🎉');
+      return send(res, 200, { ok: true, dejaParticipe: deja, participants,
+        evenement: { id: etat.evenement.id, titre: etat.evenement.titre,
+          icone: etat.evenement.icone, action: etat.evenement.action },
+        message: deja
+          ? 'Tu participes déjà à « ' + etat.evenement.titre + ' » aujourd’hui ' + etat.evenement.icone
+          : etat.evenement.icone + ' Te voilà dans « ' + etat.evenement.titre + ' » ! ' +
+            participants + ' participant(s) aujourd’hui. Aucun CC gagné ici : ' +
+            'seule ta présence normale compte, comme toujours.' });
+    }
+    if (url.pathname === '/api/bar/acheter') {
+      if (!presenceReelle(pseudo))
+        return send(res, 403, { erreur: 'sois présent dans le parc pour commander au bar 🍹', presenceRequise: true });
+      const etat = etatEvenementJour();
+      const pres = presence.get(pseudo);
+      if (!pres || Math.hypot(pres.x - LIEU_BAR.x, pres.z - LIEU_BAR.z) > LIEU_BAR.rayon)
+        return send(res, 403, { erreur: 'approche-toi du bar de la place centrale pour commander 🍹' });
+      const article = articleBar(String(body.articleId || ''));
+      if (!article)
+        return send(res, 404, { erreur: 'cet article n’existe pas au bar du parc' });
+      const auCatalogue = etat.bar.catalogue.find(a => a.id === article.id);
+      if (!auCatalogue || !auCatalogue.disponible)
+        return send(res, 403, { erreur: article.icone + ' ' + article.nom +
+          ' : ' + ((auCatalogue && auCatalogue.raison) || 'pas disponible aujourd’hui') });
+      if (!cleIdempotenceValide(body.idempotence))
+        return send(res, 400, { erreur: 'commande sans clé d’idempotence : recharge le parc et réessaie' });
+      const empreinte = empreinteOperationCC(pseudo, body.idempotence);
+      const deja = world.operationsCC.get(empreinte);
+      if (deja) {
+        if (deja.type !== 'cc-achat' || deja.articleId !== article.id)
+          return send(res, 409, { erreur: 'cette clé de commande a déjà servi pour autre chose' });
+        return send(res, 200, { ok: true, dejaTraite: true, article: auCatalogue,
+          chronoscoin: etatChronoscoin(pseudo),
+          message: 'Commande déjà traitée, rien n’a été débité deux fois. 🍹' });
+      }
+      // Confirmation explicite pour tout article payant.
+      if (article.prix > 0 && body.confirme !== true)
+        return send(res, 400, { erreur: 'confirme d’abord : ' + article.nom +
+          ' coûte ' + article.prix + ' CC (minutes de vie).', confirmationRequise: true,
+          prix: article.prix, soldeCC: soldeCCJoueur(world.players.get(pseudo)) });
+      const joueur = world.players.get(pseudo);
+      const solde = soldeCCJoueur(joueur);
+      if (solde < article.prix)
+        return send(res, 402, { erreur: 'solde insuffisant : ' + article.nom +
+          ' coûte ' + article.prix + ' CC, ton solde disponible est de ' + solde +
+          ' CC. Rien n’a été débité. Reste un peu dans le parc, tes minutes vécues comptent. 🪙',
+          prix: article.prix, soldeCC: solde });
+      if (article.prix === 0) {
+        const g = joueur.ccGratuitsJour.jour === etat.date
+          ? joueur.ccGratuitsJour : { total: 0, parArticle: {} };
+        if (g.total >= ECONOMIE_CC.gratuitsMaxJour ||
+            (g.parArticle[article.id] || 0) >= ECONOMIE_CC.gratuitParArticleJour)
+          return send(res, 429, { erreur: 'les articles gratuits sont bornés pour éviter le spam : ' +
+            ECONOMIE_CC.gratuitsMaxJour + ' par jour, ' + ECONOMIE_CC.gratuitParArticleJour +
+            ' par article. Reviens demain, ou choisis un article en CC. 🌿' });
+      }
+      // Écriture synchrone : vérification et débit sont atomiques,
+      // une dépense simultanée ne peut pas passer entre les deux.
+      record({ type: 'cc-achat', player: pseudo, articleId: article.id,
+        prix: article.prix, jour: etat.date, idempotence: empreinte });
+      const apres = world.players.get(pseudo);
+      return send(res, 200, { ok: true, dejaTraite: false,
+        article: { ...auCatalogue, action: article.action, effet: article.effet },
+        chronoscoin: etatChronoscoin(pseudo),
+        inventaireBar: Object.fromEntries(Object.entries(apres.inventaire || {})
+          .filter(([k]) => k.startsWith('bar:'))
+          .map(([k, v]) => [k.slice(4), v])),
+        message: article.prix === 0
+          ? article.icone + ' ' + article.nom + ' offert par le bar. Santé !'
+          : article.icone + ' ' + article.nom + ' : ' + article.prix +
+            ' CC débités, solde ' + soldeCCJoueur(apres) + ' CC. Santé !' });
+    }
+    if (url.pathname === '/api/cc/transfert') {
+      if (!presenceReelle(pseudo))
+        return send(res, 403, { erreur: 'sois présent dans le parc pour offrir des chronoscoins 🪙', presenceRequise: true });
+      const montant = body.montant;
+      if (!Number.isInteger(montant) ||
+          montant < ECONOMIE_CC.transfertMin ||
+          montant > ECONOMIE_CC.transfertMax)
+        return send(res, 400, { erreur: 'montant entier entre ' +
+          ECONOMIE_CC.transfertMin + ' et ' + ECONOMIE_CC.transfertMax +
+          ' CC, s’il te plaît.' });
+      const destinataireBrut = cleanPseudo(body.destinataire || body.cible || '');
+      if (!destinataireBrut || estPseudoReserve(destinataireBrut))
+        return send(res, 400, { erreur: 'destinataire inconnu ou réservé' });
+      const destinataire = pseudoExistant(destinataireBrut);
+      if (!destinataire || !world.players.has(destinataire))
+        return send(res, 404, { erreur: 'le joueur « ' + destinataireBrut +
+          ' » n’existe pas encore dans le parc' });
+      if (clePseudo(destinataire) === clePseudo(pseudo))
+        return send(res, 400, { erreur: 'on ne peut pas s’offrir des CC à soi-même 🌿' });
+      if (!cleIdempotenceValide(body.idempotence))
+        return send(res, 400, { erreur: 'transfert sans clé d’idempotence : recharge le parc et réessaie' });
+      const empreinte = empreinteOperationCC(pseudo, body.idempotence);
+      const deja = world.operationsCC.get(empreinte);
+      if (deja) {
+        if (deja.type !== 'cc-transfert' || deja.cible !== destinataire ||
+            deja.montant !== montant)
+          return send(res, 409, { erreur: 'cette clé de transfert a déjà servi pour autre chose' });
+        return send(res, 200, { ok: true, dejaTraite: true,
+          chronoscoin: etatChronoscoin(pseudo),
+          message: 'Transfert déjà traité, rien n’a été débité deux fois. 🪙' });
+      }
+      if (body.confirme !== true)
+        return send(res, 400, { erreur: 'confirme d’abord : offrir ' + montant +
+          ' CC à ' + destinataire + ' ?', confirmationRequise: true,
+          montant, destinataire,
+          soldeCC: soldeCCJoueur(world.players.get(pseudo)) });
+      const etat = etatEvenementJour();
+      const joueur = world.players.get(pseudo);
+      const dejaJour = joueur.ccTransfertsJour.jour === etat.date
+        ? joueur.ccTransfertsJour.montant : 0;
+      if (dejaJour + montant > ECONOMIE_CC.transfertMaxJour)
+        return send(res, 429, { erreur: 'plafond du jour atteint : ' +
+          ECONOMIE_CC.transfertMaxJour + ' CC envoyés par jour maximum ' +
+          '(déjà ' + dejaJour + ' CC aujourd’hui). Reviens demain. 🌿' });
+      const solde = soldeCCJoueur(joueur);
+      if (solde < montant)
+        return send(res, 402, { erreur: 'solde insuffisant : tu as ' + solde +
+          ' CC disponibles, impossible d’en offrir ' + montant +
+          '. Rien n’a été débité. 🪙', soldeCC: solde });
+      record({ type: 'cc-transfert', player: pseudo, cible: destinataire,
+        montant, jour: etat.date, idempotence: empreinte });
+      const apres = world.players.get(pseudo);
+      publierChatMuse('🪙 ' + pseudo + ' a offert des chronoscoins à ' +
+        destinataire + '. La générosité fait vivre le parc. 🧡');
+      return send(res, 200, { ok: true, dejaTraite: false, montant,
+        destinataire, chronoscoin: etatChronoscoin(pseudo),
+        message: '🪙 ' + montant + ' CC offerts à ' + destinataire +
+          '. Ton solde : ' + soldeCCJoueur(apres) + ' CC.' });
+    }
+    if (url.pathname === '/api/cc/historique') {
+      // Historique privé : le pseudo est déjà vérifié lié à cette
+      // machine, on ne renvoie que ses propres opérations.
+      const joueur = world.players.get(pseudo) || {};
+      normaliserEconomie(joueur);
+      return send(res, 200, { ok: true, chronoscoin: etatChronoscoin(pseudo),
+        historique: [...joueur.ccHistorique].reverse().slice(0, 30),
+        inventairePeinture: Object.fromEntries(Object.entries(joueur.inventaire || {})
+          .filter(([k]) => k.startsWith('peinture:'))),
+        inventaireBar: Object.fromEntries(Object.entries(joueur.inventaire || {})
+          .filter(([k]) => k.startsWith('bar:'))
+          .map(([k, v]) => [k.slice(4), v])) });
+    }
+    // ================= v34 : boutiques et registre =================
+    if (url.pathname.startsWith('/api/boutique/') ||
+        (url.pathname.startsWith('/api/objet/') &&
+         url.pathname !== '/api/objet/onoff' &&
+         url.pathname !== '/api/objet/deplacer' &&
+         url.pathname !== '/api/objet/repeindre') ||
+        url.pathname.startsWith('/api/registre/')) {
+      evaluerPrets();
+      const joueurMoi = world.players.get(pseudo);
+      if (!joueurMoi) return send(res, 404, { erreur: 'joueur inconnu' });
+      normaliserEconomie(joueurMoi);
+      const objetCible = () => world.objects.get(String(body.objetId || body.id || ''));
+      const destinataireValide = () => {
+        const d = cleanPseudo(String(body.destinataire || body.cible || ''));
+        if (!d || d === pseudo || PSEUDOS_RESERVES.includes(sansAccentsNom(d)) ||
+            !world.players.has(d)) return null;
+        return d;
+      };
+      if (url.pathname === '/api/boutique/creer') {
+        // Emplacement de marché : un stand au marché du parc, sans
+        // objet permanent ni contournement des votes. Une boutique
+        // par joueur ; les articles invendus restent au vendeur.
+        const existante = [...world.boutiques.values()].find(b => b.par === pseudo);
+        if (existante) return send(res, 200, { boutique: existante,
+          message: '🏪 Ta boutique « ' + existante.nom + ' » est déjà ouverte au marché.' });
+        const nom = nettoyerTexte(body.nom || ('Boutique de ' + pseudo), 48)
+          .replace(/[<>]/g, '') || ('Boutique de ' + pseudo);
+        const ev = record({ type: 'boutique-creee', player: pseudo,
+          id: crypto.randomUUID(), nom });
+        publierChatMuse('🏪 ' + pseudo + ' a ouvert sa boutique « ' + nom +
+          ' » au marché du parc. On y achète en chronoscoins, registre à jour à chaque vente. 🪙');
+        return send(res, 201, { boutique: world.boutiques.get(ev.id),
+          message: '🏪 Boutique « ' + nom + ' » ouverte au marché ! Mets tes objets en vente depuis 🌳 Vie du parc. Aucune commission : tu reçois tout le prix.' });
+      }
+      if (url.pathname === '/api/boutique/article') {
+        const o = objetCible();
+        if (!o) return send(res, 404, { erreur: 'objet introuvable' });
+        if (o.par !== pseudo) return send(res, 403, { erreur: '« ' + o.nom +
+          ' » appartient à ' + o.par + ' : on ne vend que ses propres objets' });
+        const boutique = [...world.boutiques.values()].find(b => b.par === pseudo);
+        if (!boutique) return send(res, 404, { erreur: 'ouvre d’abord ta boutique au marché (🌳 Vie du parc)' });
+        if (o.pret) return send(res, 403, { erreur: '« ' + o.nom + ' » est prêté à ' +
+          o.pret.a + ' : un objet prêté ne se vend pas, attends son retour' });
+        if (o.protege) return send(res, 403, { erreur: 'les fondations du parc ne se vendent pas' });
+        const prix = body.prix;
+        if (!Number.isInteger(prix) || prix < BOUTIQUE.prixMin || prix > BOUTIQUE.prixMax)
+          return send(res, 400, { erreur: 'prix entier entre ' + BOUTIQUE.prixMin +
+            ' et ' + BOUTIQUE.prixMax + ' CC, s’il te plaît' });
+        const mesArticles = [...world.articlesBoutique.values()]
+          .filter(a => a.vendeur === pseudo);
+        if (!world.articlesBoutique.has(o.id) &&
+            mesArticles.length >= BOUTIQUE.articlesMaxParBoutique)
+          return send(res, 429, { erreur: 'ta boutique est pleine (' +
+            BOUTIQUE.articlesMaxParBoutique + ' articles) : retire un article avant d’en ajouter' });
+        record({ type: 'boutique-article', player: pseudo, objetId: o.id,
+          boutiqueId: boutique.id, nom: o.nom, prix });
+        return send(res, 201, { article: world.articlesBoutique.get(o.id),
+          message: '🏷️ « ' + o.nom + ' » est en vente dans ta boutique pour ' + prix +
+            ' CC. Tu peux le retirer quand tu veux ; invendu, il reste à toi.' });
+      }
+      if (url.pathname === '/api/boutique/retirer') {
+        const o = objetCible();
+        const a = o && world.articlesBoutique.get(o.id);
+        if (!a || a.vendeur !== pseudo)
+          return send(res, 404, { erreur: 'cet article n’est pas en vente dans ta boutique' });
+        record({ type: 'boutique-article-retire', player: pseudo,
+          objetId: o.id, nom: o.nom });
+        return send(res, 200, { message: '🏷️ « ' + o.nom + ' » est retiré de la vente : il reste à toi.' });
+      }
+      if (url.pathname === '/api/boutique/acheter') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc pour acheter 🌿' });
+        const o = objetCible();
+        // Rejeu idempotent d'abord : l'article vendu a disparu de
+        // la boutique, mais la même requête ne doit pas re-débiter.
+        const idem0 = String(body.idempotence || '');
+        if (/^[A-Za-z0-9._-]{8,80}$/.test(idem0)) {
+          const deja0 = world.operationsCC.get(empreinteOperationCC(pseudo, idem0));
+          if (deja0 && deja0.type === 'boutique-vente' &&
+              deja0.objetId === String(body.objetId || body.id || ''))
+            return send(res, 200, { ok: true, dejaTraite: true,
+              chronoscoin: etatChronoscoin(pseudo),
+              message: '🛍️ Achat déjà enregistré : aucun double débit.' });
+        }
+        const a = o && world.articlesBoutique.get(o.id);
+        if (!o || !a) return send(res, 404, { erreur: 'cet article n’est plus en vente (déjà vendu ou retiré)' });
+        if (a.vendeur === pseudo)
+          return send(res, 400, { erreur: 'on ne peut pas acheter son propre article 🌿' });
+        if (body.confirme !== true)
+          return send(res, 400, { erreur: 'confirmation requise : « ' + o.nom + ' » coûte ' +
+            a.prix + ' CC, ton solde passerait de ' + soldeCCJoueur(joueurMoi) +
+            ' à ' + (soldeCCJoueur(joueurMoi) - a.prix) + ' CC',
+            confirmationRequise: true, prix: a.prix });
+        const idem = String(body.idempotence || '');
+        if (!/^[A-Za-z0-9._-]{8,80}$/.test(idem))
+          return send(res, 400, { erreur: 'clé d’idempotence requise pour un achat sûr' });
+        const deja = world.operationsCC.get(empreinteOperationCC(pseudo, idem));
+        if (deja) {
+          if (deja.objetId !== o.id)
+            return send(res, 409, { erreur: 'cette clé a déjà servi pour un autre achat' });
+          return send(res, 200, { ok: true, dejaTraite: true,
+            chronoscoin: etatChronoscoin(pseudo),
+            message: '🛍️ Achat déjà enregistré : aucun double débit.' });
+        }
+        if (soldeCCJoueur(joueurMoi) < a.prix)
+          return send(res, 402, { erreur: 'solde insuffisant : « ' + o.nom + ' » coûte ' +
+            a.prix + ' CC, ton solde disponible est de ' + soldeCCJoueur(joueurMoi) +
+            ' CC. Aucun débit. Vis des minutes dans le parc pour gagner des CC 🌿' });
+        // Prix du serveur (celui de l'article) : tout prix forgé par
+        // le client est ignoré. Un seul événement : débit, crédit,
+        // propriété et registre ensemble ; vendu une seule fois.
+        const vendeur = a.vendeur, prix = a.prix;
+        record({ type: 'boutique-vente', player: pseudo, cible: vendeur,
+          objetId: o.id, nom: o.nom, prix, idempotence: empreinteOperationCC(pseudo, idem) });
+        publierChatMuse('🛍️ ' + pseudo + ' a acheté « ' + o.nom + ' » à ' + vendeur +
+          ' pour ' + prix + ' CC. Le registre garde la trace, comme toujours. 📜');
+        return send(res, 200, { ok: true, objet: world.objects.get(o.id),
+          chronoscoin: etatChronoscoin(pseudo),
+          message: '🛍️ « ' + o.nom + ' » est à toi ! ' + prix + ' CC versés à ' + vendeur +
+            ', solde ' + soldeCCJoueur(joueurMoi) + ' CC. L’auteur reste au registre.' });
+      }
+      if (url.pathname === '/api/objet/donner') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc pour donner 🌿' });
+        const o = objetCible();
+        if (!o) return send(res, 404, { erreur: 'objet introuvable' });
+        if (o.par !== pseudo) return send(res, 403, { erreur: '« ' + o.nom +
+          ' » appartient à ' + o.par + ' : on ne donne que ses propres objets' });
+        if (o.pret) return send(res, 403, { erreur: '« ' + o.nom + ' » est prêté à ' +
+          o.pret.a + ' : attends son retour avant de le donner' });
+        if (o.protege) return send(res, 403, { erreur: 'les fondations du parc ne se donnent pas' });
+        const d = destinataireValide();
+        if (!d) return send(res, 400, { erreur: 'destinataire inconnu, réservé, ou toi-même' });
+        if (body.confirme !== true)
+          return send(res, 400, { erreur: 'confirmation requise pour donner « ' + o.nom + ' » à ' + d,
+            confirmationRequise: true });
+        record({ type: 'objet-don', player: pseudo, cible: d, objetId: o.id, nom: o.nom });
+        publierChatMuse('🎁 ' + pseudo + ' a donné « ' + o.nom + ' » à ' + d +
+          '. Le registre garde la chaîne des propriétaires. 📜');
+        return send(res, 200, { ok: true,
+          message: '🎁 « ' + o.nom + ' » est maintenant à ' + d + '. L’auteur reste au registre.' });
+      }
+      if (url.pathname === '/api/objet/preter') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc pour prêter 🌿' });
+        const o = objetCible();
+        if (!o) return send(res, 404, { erreur: 'objet introuvable' });
+        if (o.par !== pseudo) return send(res, 403, { erreur: '« ' + o.nom +
+          ' » appartient à ' + o.par + ' : on ne prête que ses propres objets' });
+        if (o.pret) return send(res, 409, { erreur: '« ' + o.nom + ' » est déjà prêté à ' + o.pret.a });
+        if (o.protege) return send(res, 403, { erreur: 'les fondations du parc ne se prêtent pas' });
+        const d = destinataireValide();
+        if (!d) return send(res, 400, { erreur: 'destinataire inconnu, réservé, ou toi-même' });
+        const heures = PRET.dureesHeures.includes(body.dureeHeures)
+          ? body.dureeHeures : 24;
+        const fin = new Date(Date.now() + heures * 3600 * 1000 * PRET.echelle).toISOString();
+        record({ type: 'objet-pret', player: pseudo, cible: d, objetId: o.id,
+          nom: o.nom, fin, dureeHeures: heures });
+        return send(res, 200, { ok: true, pret: world.objects.get(o.id).pret,
+          message: '🤝 « ' + o.nom + ' » est prêté à ' + d + ' pour ' +
+            (heures === 168 ? '7 jours' : '24 heures') +
+            '. Retour automatique à l’échéance ; l’emprunteur ne peut ni le vendre, ni le donner, ni le modifier.' });
+      }
+      if (url.pathname === '/api/objet/retour') {
+        const o = objetCible();
+        if (!o || !o.pret) return send(res, 404, { erreur: 'cet objet n’est pas en prêt' });
+        if (pseudo !== o.par && pseudo !== o.pret.a)
+          return send(res, 403, { erreur: 'seuls le propriétaire et l’emprunteur peuvent rendre cet objet' });
+        record({ type: 'objet-retour-pret', player: o.par, id: o.id,
+          nom: o.nom, de: o.pret.a, a: o.par, automatique: false });
+        return send(res, 200, { ok: true,
+          message: '↩️ « ' + o.nom + ' » est revenu à ' + o.par + '. Merci !' });
+      }
+      if (url.pathname === '/api/registre/autoriser') {
+        const o = objetCible();
+        const empreinte = o ? empreinteObjet(o)
+          : String(body.empreinte || '');
+        const reg = world.registreObjets.get(empreinte);
+        if (!reg) return send(res, 404, { erreur: 'création introuvable au registre' });
+        if (reg.decisionnaire !== pseudo)
+          return send(res, 403, { erreur: 'seul le décisionnaire de « ' + reg.nom +
+            ' » (' + reg.decisionnaire + ') peut autoriser un exemplaire' });
+        const d = destinataireValide();
+        if (!d) return send(res, 400, { erreur: 'destinataire inconnu, réservé, ou toi-même' });
+        record({ type: 'creation-autorisee', player: pseudo, cible: d,
+          empreinte, nom: reg.nom });
+        return send(res, 200, { ok: true,
+          message: '✅ ' + d + ' peut maintenant créer un exemplaire de « ' + reg.nom +
+            ' » (autorisation pour une création, journalisée au registre).' });
+      }
+      if (url.pathname === '/api/registre/transferer-droits') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc pour transférer tes droits 🌿' });
+        const o = objetCible();
+        const empreinte = o ? empreinteObjet(o)
+          : String(body.empreinte || '');
+        const reg = world.registreObjets.get(empreinte);
+        if (!reg) return send(res, 404, { erreur: 'création introuvable au registre' });
+        if (reg.decisionnaire !== pseudo)
+          return send(res, 403, { erreur: 'les droits de « ' + reg.nom +
+            ' » appartiennent à ' + reg.decisionnaire + ' : seul le décisionnaire peut les vendre ou les donner' });
+        const d = destinataireValide();
+        if (!d) return send(res, 400, { erreur: 'destinataire inconnu, réservé, ou toi-même' });
+        const prix = body.prix === undefined ? 0 : body.prix;
+        if (!Number.isInteger(prix) || prix < 0 || prix > BOUTIQUE.prixMax)
+          return send(res, 400, { erreur: 'prix entier entre 0 (don) et ' + BOUTIQUE.prixMax + ' CC' });
+        if (body.confirme !== true)
+          return send(res, 400, { erreur: 'confirmation requise : les droits de création de « ' +
+            reg.nom + ' » passeront à ' + d +
+            (prix ? ' contre ' + prix + ' CC versés par ' + d : ' gratuitement') +
+            '. ' + d + ' deviendra décisionnaire des exemplaires.',
+            confirmationRequise: true, prix });
+        const idem = String(body.idempotence || '');
+        if (!/^[A-Za-z0-9._-]{8,80}$/.test(idem))
+          return send(res, 400, { erreur: 'clé d’idempotence requise pour un transfert sûr' });
+        const deja = world.operationsCC.get(empreinteOperationCC(d, idem));
+        if (deja) return send(res, 200, { ok: true, dejaTraite: true,
+          message: '📜 Transfert de droits déjà enregistré : aucun double effet.' });
+        const nouveau = world.players.get(d);
+        normaliserEconomie(nouveau);
+        if (soldeCCJoueur(nouveau) < prix)
+          return send(res, 402, { erreur: d + ' n’a pas ' + prix +
+            ' CC disponibles pour acheter ces droits : aucun transfert, aucun débit.' });
+        record({ type: 'droits-transferes', player: pseudo, cible: d,
+          empreinte, nom: reg.nom, prix, idempotence: empreinteOperationCC(d, idem) });
+        publierChatMuse('📜 Les droits de création de « ' + reg.nom + ' » passent de ' +
+          pseudo + ' à ' + d + (prix ? ' contre ' + prix + ' CC' : ' en don') +
+          '. L’auteur d’origine reste au registre pour toujours. 🌳');
+        return send(res, 200, { ok: true,
+          message: '📜 ' + d + ' est maintenant décisionnaire de « ' + reg.nom +
+            ' »' + (prix ? ' (' + prix + ' CC reçus)' : '') +
+            '. Tu restes l’auteur d’origine au registre.' });
+      }
+      return send(res, 404, { erreur: 'route boutique/registre inconnue' });
+    }
+    // ===== v35 enchères / v36 ON-OFF / v38 poids / v39 apparence =====
+    if (url.pathname.startsWith('/api/enchere/') ||
+        url.pathname === '/api/objet/onoff' ||
+        url.pathname === '/api/objet/deplacer' ||
+        url.pathname.startsWith('/api/radio/') ||
+        url.pathname.startsWith('/api/photo/') ||
+        url.pathname.startsWith('/api/affiche/') ||
+        url.pathname.startsWith('/api/peinture/') ||
+        url.pathname.startsWith('/api/graffiti/') ||
+        url.pathname.startsWith('/api/paintball/') ||
+        url.pathname === '/api/objet/repeindre' ||
+        url.pathname === '/api/apparence') {
+      evaluerEncheres();
+      const joueurMoi = world.players.get(pseudo);
+      if (!joueurMoi) return send(res, 404, { erreur: 'joueur inconnu' });
+      normaliserEconomie(joueurMoi);
+      const maPresence = presence.get(pseudo);
+      const presDe = (o, rayon) => maPresence &&
+        Math.hypot(maPresence.x - o.x, maPresence.z - o.z) <= rayon;
+      if (url.pathname === '/api/apparence') {
+        const a = validerApparence(body.apparence || body);
+        if (!a) return send(res, 400, { erreur: 'choisis homme ou femme, puis tes couleurs 🌿' });
+        record({ type: 'apparence', player: pseudo, apparence: a });
+        return send(res, 200, { ok: true, apparence: a,
+          message: '🪞 Apparence enregistrée : les autres joueurs te verront ainsi.' });
+      }
+      if (url.pathname === '/api/enchere/offrir') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc pour enchérir 🌿' });
+        const e = world.encheres.get(String(body.enchereId || ''));
+        if (!e || e.statut !== 'ouverte')
+          return send(res, 404, { erreur: 'cette enchère est terminée ou introuvable' });
+        if (e.vendeur === pseudo)
+          return send(res, 400, { erreur: 'tu es le propriétaire revenu : utilise le droit de rachat avec la taxe, pas l’enchère' });
+        const idemRejeu = String(body.idempotence || '');
+        if (/^[A-Za-z0-9._-]{8,80}$/.test(idemRejeu) &&
+            world.operationsCC.has(empreinteOperationCC(pseudo, idemRejeu)))
+          return send(res, 200, { ok: true, dejaTraite: true,
+            message: '🔨 Enchère déjà enregistrée : aucun double séquestre.' });
+        const montant = body.montant;
+        const minimum = Math.max(e.prixDepart, e.enchereActuelle + 1);
+        if (!Number.isInteger(montant) || montant < minimum || montant > 5000)
+          return send(res, 400, { erreur: 'enchère entière d’au moins ' + minimum + ' CC' });
+        if (body.confirme !== true)
+          return send(res, 400, { erreur: 'confirmation requise : enchérir ' + montant +
+            ' CC sur « ' + e.nom + ' » (séquestre, remboursé si on surenchérit)',
+            confirmationRequise: true });
+        const idem = String(body.idempotence || '');
+        if (!/^[A-Za-z0-9._-]{8,80}$/.test(idem))
+          return send(res, 400, { erreur: 'clé d’idempotence requise' });
+        if (world.operationsCC.has(empreinteOperationCC(pseudo, idem)))
+          return send(res, 200, { ok: true, dejaTraite: true,
+            message: '🔨 Enchère déjà enregistrée : aucun double séquestre.' });
+        if (soldeCCJoueur(joueurMoi) < montant)
+          return send(res, 402, { erreur: 'solde insuffisant pour enchérir ' + montant +
+            ' CC (disponible : ' + soldeCCJoueur(joueurMoi) + ' CC)' });
+        record({ type: 'enchere-offre', player: pseudo, enchereId: e.id,
+          nom: e.nom, montant, idempotence: empreinteOperationCC(pseudo, idem) });
+        return send(res, 200, { ok: true, enchere: world.encheres.get(e.id),
+          chronoscoin: etatChronoscoin(pseudo),
+          message: '🔨 Tu mènes l’enchère sur « ' + e.nom + ' » à ' + montant +
+            ' CC (en séquestre, remboursé si quelqu’un surenchérit). Clôture : ' +
+            e.fin.slice(0, 16).replace('T', ' à ') + '.' });
+      }
+      if (url.pathname === '/api/enchere/rachat') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc pour racheter 🌿' });
+        const e = world.encheres.get(String(body.enchereId || ''));
+        if (!e || e.statut !== 'ouverte')
+          return send(res, 404, { erreur: 'trop tard : cette enchère est terminée. Négocie avec le nouveau propriétaire 🌿' });
+        if (e.vendeur !== pseudo)
+          return send(res, 403, { erreur: 'seul le propriétaire revenu peut racheter hors enchère' });
+        const taxe = taxeEnchere(Math.max(e.prixDepart, e.enchereActuelle));
+        if (body.confirme !== true)
+          return send(res, 400, { erreur: 'confirmation requise : racheter « ' + e.nom +
+            ' » hors enchère en payant la taxe de ' + taxe + ' CC (10 %)',
+            confirmationRequise: true, taxe });
+        const idem = String(body.idempotence || '');
+        if (!/^[A-Za-z0-9._-]{8,80}$/.test(idem))
+          return send(res, 400, { erreur: 'clé d’idempotence requise' });
+        if (world.operationsCC.has(empreinteOperationCC(pseudo, idem)))
+          return send(res, 200, { ok: true, dejaTraite: true,
+            message: '↩️ Rachat déjà enregistré.' });
+        if (soldeCCJoueur(joueurMoi) < taxe)
+          return send(res, 402, { erreur: 'il te faut ' + taxe +
+            ' CC de taxe pour racheter (disponible : ' + soldeCCJoueur(joueurMoi) + ' CC)' });
+        record({ type: 'enchere-rachat', player: pseudo, enchereId: e.id,
+          nom: e.nom, taxe, idempotence: empreinteOperationCC(pseudo, idem) });
+        publierChatMuse('↩️ ' + pseudo + ' est revenu et rachète « ' + e.nom +
+          ' » hors enchère en payant la taxe de ' + taxe + ' CC. Droits restaurés ! 🌳');
+        return send(res, 200, { ok: true, chronoscoin: etatChronoscoin(pseudo),
+          message: '↩️ « ' + e.nom + ' » est de nouveau à toi, droits restaurés, ' +
+            'taxe de ' + taxe + ' CC payée à la communauté. Connecte-toi au moins ' +
+            'une fois par 24 h pour garder tes droits 🌿' });
+      }
+      if (url.pathname === '/api/enchere/reprendre') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc pour reprendre 🌿' });
+        const o = world.objects.get(String(body.objetId || ''));
+        if (!o || o.par !== 'communauté')
+          return send(res, 404, { erreur: 'cet objet n’est pas libre pour la communauté' });
+        record({ type: 'objet-repris-communaute', player: pseudo,
+          objetId: o.id, nom: o.nom });
+        return send(res, 200, { ok: true,
+          message: '🌿 « ' + o.nom + ' » est maintenant à toi (repris à la communauté, registre à jour).' });
+      }
+      if (url.pathname === '/api/objet/onoff') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        let o = world.objects.get(String(body.objetId || ''));
+        if (!o) return send(res, 404, { erreur: 'objet introuvable' });
+        const f = o.fonctionnalites || [];
+        if (!f.includes('onoff'))
+          return send(res, 422, { erreur: '« ' + o.nom + ' » ne s’allume pas : crée une télévision, une lampe, une radio, un ventilateur ou un interrupteur' });
+        if (!presDe(o, 6))
+          return send(res, 403, { erreur: 'approche-toi de « ' + o.nom + ' » pour l’actionner' });
+        // Interrupteur : il commande l'objet fonctionnel le plus
+        // proche (hors interrupteurs) dans les 15 m, sinon lui-même.
+        let cible = o;
+        if (f.includes('interrupteur')) {
+          const proches = [...world.objects.values()]
+            .filter(x => x.id !== o.id && (x.fonctionnalites || []).includes('onoff') &&
+              !(x.fonctionnalites || []).includes('interrupteur'))
+            .sort((a, b) => Math.hypot(a.x - o.x, a.z - o.z) -
+              Math.hypot(b.x - o.x, b.z - o.z));
+          if (proches.length && Math.hypot(proches[0].x - o.x, proches[0].z - o.z) <= 15)
+            cible = proches[0];
+        }
+        const cleSpam = pseudo + ':' + cible.id;
+        const dernier = basculesOnOff.get(cleSpam) || 0;
+        if (Date.now() - dernier < 800)
+          return send(res, 429, { erreur: 'doucement avec l’interrupteur 🌿' });
+        basculesOnOff.set(cleSpam, Date.now());
+        const etat = !cible.etatOnOff;
+        record({ type: 'objet-onoff', player: pseudo, id: cible.id,
+          nom: cible.nom, etat, viaInterrupteur: cible.id !== o.id ? o.id : undefined });
+        return send(res, 200, { ok: true, objetId: cible.id, etat,
+          message: (etat ? '💡 « ' : '🌙 « ') + cible.nom + ' » ' +
+            (etat ? 'allumé' : 'éteint') +
+            (cible.id !== o.id ? ' (via l’interrupteur)' : '') + '.' });
+      }
+
+      if (url.pathname === '/api/photo/ajouter') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const miennes = [...world.photos.values()]
+          .filter(ph => !ph.supprimee && ph.proprietaire === pseudo).length;
+        if (miennes >= PHOTOS.maxParJoueur)
+          return send(res, 422, { erreur: 'album plein (' + PHOTOS.maxParJoueur + ' photos) : supprime-en une pour en prendre une nouvelle' });
+        const brut = String(body.image || '');
+        const base64 = brut.startsWith('data:image/jpeg;base64,')
+          ? brut.slice('data:image/jpeg;base64,'.length) : brut;
+        if (!/^[A-Za-z0-9+/=]+$/.test(base64) || base64.length < 100)
+          return send(res, 422, { erreur: 'image JPEG attendue' });
+        const octets = Buffer.from(base64, 'base64');
+        if (octets.length > PHOTOS.maxOctets)
+          return send(res, 413, { erreur: 'photo trop lourde (max ' + Math.round(PHOTOS.maxOctets / 1024) + ' Ko après réduction)' });
+        if (!(octets[0] === 0xff && octets[1] === 0xd8 &&
+              octets[octets.length - 2] === 0xff && octets[octets.length - 1] === 0xd9))
+          return send(res, 422, { erreur: 'format refusé : JPEG uniquement' });
+        const id = 'photo-' + require('crypto').randomBytes(8).toString('hex');
+        const chemin = cheminPhoto(id);
+        fs.writeFileSync(chemin + '.tmp', octets);
+        fs.renameSync(chemin + '.tmp', chemin);
+        record({ type: 'photo-ajoutee', player: pseudo, id,
+          auteur: pseudo,
+          legende: String(body.legende || '').slice(0, 120),
+          lieu: String(body.lieu || '').slice(0, 80),
+          taille: octets.length });
+        return send(res, 200, { ok: true, id,
+          message: '📷 Photo ajoutée à ton album (' + (miennes + 1) + '/' + PHOTOS.maxParJoueur + ').' });
+      }
+      if (url.pathname === '/api/photo/legende' ||
+          url.pathname === '/api/photo/supprimer' ||
+          url.pathname === '/api/photo/accrocher' ||
+          url.pathname === '/api/photo/partager') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const ph = world.photos.get(String(body.photoId || ''));
+        if (!ph || ph.supprimee) return send(res, 404, { erreur: 'photo introuvable' });
+        if (ph.proprietaire !== pseudo)
+          return send(res, 403, { erreur: 'cette photo appartient à ' + ph.proprietaire });
+        if (url.pathname === '/api/photo/legende') {
+          record({ type: 'photo-legende', player: pseudo, id: ph.id,
+            legende: String(body.legende || '').slice(0, 120) });
+          return send(res, 200, { ok: true, message: '✏️ Légende enregistrée.' });
+        }
+        if (url.pathname === '/api/photo/supprimer') {
+          record({ type: 'photo-supprimee', player: pseudo, id: ph.id });
+          const chemin = cheminPhoto(ph.id);
+          if (chemin && fs.existsSync(chemin)) fs.unlinkSync(chemin);
+          return send(res, 200, { ok: true, message: '🗑️ Photo supprimée de ton album.' });
+        }
+        if (url.pathname === '/api/photo/partager') {
+          const dest = cleanPseudo(body.destinataire || '');
+          if (!dest || dest === pseudo || !world.players.has(dest))
+            return send(res, 422, { erreur: 'destinataire inconnu' });
+          const source = cheminPhoto(ph.id);
+          if (!source || !fs.existsSync(source))
+            return send(res, 404, { erreur: 'image absente du serveur' });
+          const id = 'photo-' + require('crypto').randomBytes(8).toString('hex');
+          fs.copyFileSync(source, cheminPhoto(id));
+          record({ type: 'photo-ajoutee', player: dest, id,
+            auteur: ph.auteur, legende: ph.legende,
+            lieu: 'offerte par ' + pseudo });
+          return send(res, 200, { ok: true,
+            message: '🎁 Copie offerte à ' + dest + ' (auteur d’origine : ' + ph.auteur + ').' });
+        }
+        // accrocher / décrocher
+        if (!body.batimentId) {
+          record({ type: 'photo-accrochee', player: pseudo, id: ph.id,
+            batimentId: null });
+          return send(res, 200, { ok: true, message: '🖼️ Photo décrochée, rangée dans ton album.' });
+        }
+        const bat = world.objects.get(String(body.batimentId));
+        if (!bat || !infosBatiment(bat))
+          return send(res, 404, { erreur: 'maison ou immeuble introuvable' });
+        if (bat.par !== pseudo)
+          return send(res, 403, { erreur: 'c’est le mur de ' + bat.par + ' : on n’accroche pas chez un autre sans son accord' });
+        if (!presDe(bat, 14))
+          return send(res, 403, { erreur: 'approche-toi de ta maison pour accrocher la photo' });
+        const tailleMur = [0.7, 1, 1.4].includes(Number(body.tailleMur))
+          ? Number(body.tailleMur) : 1;
+        record({ type: 'photo-accrochee', player: pseudo, id: ph.id,
+          batimentId: bat.id, tailleMur });
+        return send(res, 200, { ok: true,
+          message: '🖼️ Photo accrochée au mur de « ' + bat.nom + ' », visible par tes visiteurs.' });
+      }
+      if (url.pathname === '/api/affiche/poser') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const titre = String(body.titre || '').trim().slice(0, 60);
+        const texte = String(body.texte || '').trim().slice(0, 240);
+        if (titre.length < 3 || texte.length < 3)
+          return send(res, 422, { erreur: 'titre (60 max) et texte court (240 max) requis' });
+        if (/https?:\/\/|www\.|<|>|javascript:/i.test(titre + ' ' + texte))
+          return send(res, 422, { erreur: 'pas de lien externe ni de code dans une affiche : nomme ta boutique ou ton événement du parc' });
+        const miennes = [...world.affiches.values()]
+          .filter(a => a.auteur === pseudo && afficheActive(a)).length;
+        if (miennes >= AFFICHES.maxParJoueur)
+          return send(res, 422, { erreur: 'tu as déjà ' + AFFICHES.maxParJoueur + ' affiches actives' });
+        const emplacement = ['panneau', 'mur', 'boutique'].includes(body.emplacement)
+          ? body.emplacement : 'panneau';
+        let batimentId = null, cout = 0;
+        if (emplacement === 'panneau') {
+          cout = AFFICHES.coutPanneauCC;
+          if (soldeCCJoueur(joueurMoi) < cout)
+            return send(res, 402, { erreur: 'le panneau public coûte ' + cout + ' CC pour ' + AFFICHES.dureeJours + ' jours ; sur ton mur ou ta boutique, c’est gratuit' });
+        } else if (emplacement === 'mur') {
+          const bat = world.objects.get(String(body.batimentId || ''));
+          if (!bat || !infosBatiment(bat))
+            return send(res, 404, { erreur: 'maison ou immeuble introuvable' });
+          if (bat.par !== pseudo)
+            return send(res, 403, { erreur: 'c’est le mur de ' + bat.par + ' : pas d’affiche chez un autre sans son accord' });
+          batimentId = bat.id;
+        } else {
+          const boutique = [...world.boutiques.values()].find(b => b.par === pseudo);
+          if (!boutique)
+            return send(res, 422, { erreur: 'crée d’abord ta boutique pour y poser une affiche gratuite' });
+        }
+        let photoId = null;
+        if (body.photoId) {
+          const ph = world.photos.get(String(body.photoId));
+          if (!ph || ph.supprimee || ph.proprietaire !== pseudo)
+            return send(res, 403, { erreur: 'image : choisis une photo de ton album' });
+          photoId = ph.id;
+        }
+        const id = 'affiche-' + require('crypto').randomBytes(6).toString('hex');
+        const expire = new Date(Date.now() +
+          AFFICHES.dureeJours * 86400000 * AFFICHES.echelleTest).toISOString();
+        record({ type: 'affiche-posee', player: pseudo, id, titre, texte,
+          couleur: AFFICHES.couleurs.includes(body.couleur) ? body.couleur : 'orange',
+          emplacement, batimentId, photoId, expire, cout });
+        if (emplacement === 'panneau')
+          publierChatMuse('📌 Nouvelle affiche au panneau : « ' + titre + ' » de ' + pseudo + '.');
+        return send(res, 200, { ok: true, id, cout, expire,
+          message: '📌 Affiche « ' + titre + ' » posée pour ' + AFFICHES.dureeJours +
+            ' jours' + (cout ? ' (' + cout + ' CC)' : ' (gratuit)') + '.' });
+      }
+      if (url.pathname === '/api/affiche/retirer' ||
+          url.pathname === '/api/affiche/signaler') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const a = world.affiches.get(String(body.afficheId || ''));
+        if (!a || !afficheActive(a)) return send(res, 404, { erreur: 'affiche introuvable ou expirée' });
+        if (url.pathname === '/api/affiche/retirer') {
+          if (a.auteur !== pseudo)
+            return send(res, 403, { erreur: 'seul l’auteur retire son affiche ; signale-la si elle pose problème' });
+          record({ type: 'affiche-retiree', player: pseudo, id: a.id });
+          return send(res, 200, { ok: true, message: '📌 Affiche retirée.' });
+        }
+        if (a.auteur === pseudo)
+          return send(res, 422, { erreur: 'c’est ta propre affiche : retire-la directement' });
+        record({ type: 'affiche-signalee', player: pseudo, id: a.id });
+        const n = world.affiches.get(a.id).signalements.length;
+        return send(res, 200, { ok: true, signalements: n,
+          message: n >= 3 ? '📌 Trois signalements : la communauté retire l’affiche.'
+            : '📌 Signalement noté (' + n + '/3).' });
+      }
+
+      if (url.pathname === '/api/peinture/pot') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const couleur = couleurValide(body.couleur);
+        if (!couleur)
+          return send(res, 422, { erreur: 'couleur au format #rrggbb attendue (palette du parc)' });
+        if (soldeCCJoueur(joueurMoi) < PEINTURE.coutPotCC)
+          return send(res, 402, { erreur: 'un pot coûte ' + PEINTURE.coutPotCC + ' CC' });
+        record({ type: 'peinture-pot', player: pseudo, couleur,
+          quantite: PEINTURE.unitesPot, cout: PEINTURE.coutPotCC });
+        const reste = ((world.players.get(pseudo) || {}).inventaire || {})['peinture:' + couleur] || 0;
+        return send(res, 200, { ok: true, couleur, unites: reste,
+          message: '🎨 Pot de peinture ' + couleur + ' en poche : ' + reste + ' unités.' });
+      }
+      if (url.pathname === '/api/objet/repeindre') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const o = world.objects.get(String(body.objetId || ''));
+        if (!o) return send(res, 404, { erreur: 'objet introuvable' });
+        if (o.par !== pseudo)
+          return send(res, 403, { erreur: '« ' + o.nom + ' » appartient à ' + o.par + ' : on ne repeint pas chez un autre sans son accord' });
+        const couleur = couleurValide(body.couleur);
+        const partie = PEINTURE.parties.includes(body.partie) ? body.partie : 'objet';
+        if (!couleur)
+          return send(res, 422, { erreur: 'couleur au format #rrggbb attendue' });
+        if (!presDe(o, 14))
+          return send(res, 403, { erreur: 'approche-toi de « ' + o.nom + ' » pour le repeindre' });
+        if (soldeCCJoueur(joueurMoi) < PEINTURE.coutRepeindreCC)
+          return send(res, 402, { erreur: 'repeindre coûte ' + PEINTURE.coutRepeindreCC + ' CC' });
+        record({ type: 'objet-repeint', player: pseudo, id: o.id, nom: o.nom,
+          partie, couleur, cout: PEINTURE.coutRepeindreCC });
+        return send(res, 200, { ok: true,
+          message: '🎨 « ' + o.nom + ' » repeint (' + partie + ' ' + couleur + ', ' +
+            PEINTURE.coutRepeindreCC + ' CC). Historique et vote conservés.' });
+      }
+      if (url.pathname === '/api/graffiti/dessiner') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const couleur = couleurValide(body.couleur);
+        if (!couleur)
+          return send(res, 422, { erreur: 'couleur au format #rrggbb attendue' });
+        const traitsBruts = Array.isArray(body.traits) ? body.traits : [];
+        if (traitsBruts.length < 2 || traitsBruts.length > 200 ||
+            !traitsBruts.every(t => Array.isArray(t) && t.length === 2 &&
+              t.every(v => Number.isFinite(v) && v >= 0 && v <= 1)))
+          return send(res, 422, { erreur: 'tracé borné : 2 à 200 points dans le cadre' });
+        const cible = body.cible === 'mur' ? 'mur' : 'expression';
+        let batimentId = null;
+        if (cible === 'mur') {
+          const bat = world.objects.get(String(body.batimentId || ''));
+          if (!bat || !infosBatiment(bat))
+            return send(res, 404, { erreur: 'maison ou immeuble introuvable' });
+          if (bat.par !== pseudo)
+            return send(res, 403, { erreur: 'c’est le mur de ' + bat.par + ' : graffiti seulement sur ton mur ou le mur d’expression du parc' });
+          if (!presDe(bat, 14))
+            return send(res, 403, { erreur: 'approche-toi de ton mur pour dessiner' });
+          batimentId = bat.id;
+        }
+        const unites = Math.max(1, Math.ceil(traitsBruts.length / 50));
+        const stock = ((joueurMoi.inventaire || {})['peinture:' + couleur] || 0);
+        if (stock < unites)
+          return send(res, 402, { erreur: stock === 0
+            ? 'pot vide ou absent pour ' + couleur + ' : achète un pot de cette couleur (8 CC)'
+            : 'pas assez de peinture ' + couleur + ' : ' + unites + ' unités pour ce tracé, tu en as ' + stock });
+        const id = 'graffiti-' + require('crypto').randomBytes(6).toString('hex');
+        const expire = new Date(Date.now() + 7 * 86400000 *
+          AFFICHES.echelleTest).toISOString();
+        record({ type: 'graffiti-dessine', player: pseudo, id, cible,
+          batimentId, couleur, brosse: [1,2,3,4,5].includes(body.brosse) ? body.brosse : 3,
+          traits: traitsBruts.map(t => [Math.round(t[0] * 1000) / 1000,
+            Math.round(t[1] * 1000) / 1000]), unites, expire });
+        const reste = ((world.players.get(pseudo) || {}).inventaire || {})['peinture:' + couleur] || 0;
+        return send(res, 200, { ok: true, id, unites, reste,
+          message: '🎨 Graffiti signé ' + pseudo + ' (' + unites +
+            ' unité(s) de peinture, reste ' + reste + '). Visible 7 jours.' });
+      }
+      if (url.pathname === '/api/graffiti/effacer' ||
+          url.pathname === '/api/graffiti/signaler') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const g = world.graffitis.get(String(body.graffitiId || ''));
+        if (!g || g.efface) return send(res, 404, { erreur: 'graffiti introuvable' });
+        if (url.pathname === '/api/graffiti/signaler') {
+          if (g.auteur === pseudo)
+            return send(res, 422, { erreur: 'c’est ton graffiti : efface-le directement' });
+          record({ type: 'graffiti-signale', player: pseudo, id: g.id });
+          const n = world.graffitis.get(g.id).signalements.length;
+          return send(res, 200, { ok: true, signalements: n,
+            message: n >= 3 ? '🎨 Trois signalements : le graffiti est effacé.'
+              : '🎨 Signalement noté (' + n + '/3).' });
+        }
+        const proprietaireMur = g.batimentId &&
+          (world.objects.get(g.batimentId) || {}).par === pseudo;
+        if (g.auteur !== pseudo && !proprietaireMur)
+          return send(res, 403, { erreur: 'seul l’auteur ou le propriétaire du mur efface ce graffiti' });
+        record({ type: 'graffiti-efface', player: pseudo, id: g.id });
+        return send(res, 200, { ok: true, message: '🎨 Graffiti effacé, mur propre.' });
+      }
+
+      if (url.pathname === '/api/paintball/partie') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const action = ['creer', 'rejoindre', 'quitter'].includes(body.action)
+          ? body.action : 'creer';
+        let id = String(body.partieId || '');
+        if (action === 'creer') {
+          id = 'partie-' + require('crypto').randomBytes(5).toString('hex');
+          record({ type: 'paintball-partie', player: pseudo, id, action: 'rejoindre' });
+          publierChatMuse('🎨 ' + pseudo + ' ouvre une partie de paintball consentie : ' +
+            'billes de peinture lavable, jamais de vraies balles. Rejoignez-la dans Vie du parc !');
+          return send(res, 200, { ok: true, partieId: id,
+            message: '🎨 Partie paintball ouverte : invite tes amis à la rejoindre (consentement).' });
+        }
+        const partie = world.partiesPaintball.get(id);
+        if (!partie) return send(res, 404, { erreur: 'partie introuvable' });
+        record({ type: 'paintball-partie', player: pseudo, id, action });
+        return send(res, 200, { ok: true, partieId: id,
+          message: action === 'rejoindre'
+            ? '🎨 Tu rejoins la partie : éclaboussures lavables, petit coût d’énergie doux quand on te touche.'
+            : '🎨 Tu quittes la partie paintball.' });
+      }
+      if (url.pathname === '/api/paintball/tirer') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const couleur = couleurValide(body.couleur);
+        if (!couleur)
+          return send(res, 422, { erreur: 'couleur de bille au format #rrggbb attendue' });
+        const stock = ((joueurMoi.inventaire || {})['peinture:' + couleur] || 0);
+        if (stock < 1)
+          return send(res, 402, { erreur: 'plus de billes ' + couleur + ' : recharge avec un pot de peinture (8 CC)' });
+        const cibleNom = body.cible ? cleanPseudo(body.cible) : null;
+        if (cibleNom === 'Muse' || (body.cible && !cibleNom))
+          return send(res, 403, { erreur: 'jamais sur Muse la fée 🧚' });
+        let partieCommune = null;
+        if (cibleNom) {
+          if (cibleNom === pseudo)
+            return send(res, 422, { erreur: 'pas sur toi-même 🌿' });
+          const posCible = presence.get(cibleNom);
+          if (!posCible || !presenceReelle(cibleNom))
+            return send(res, 404, { erreur: cibleNom + ' n’est pas présent dans le parc' });
+          const dist = Math.hypot(maPresence.x - posCible.x, maPresence.z - posCible.z);
+          if (dist > 25)
+            return send(res, 422, { erreur: 'trop loin : portée paintball 25 m' });
+          partieCommune = [...world.partiesPaintball.values()].find(pt =>
+            pt.participants.has(pseudo) && pt.participants.has(cibleNom)) || null;
+        }
+        record({ type: 'paintball-impact', player: pseudo, couleur,
+          cible: cibleNom, partie: !!partieCommune,
+          partieId: partieCommune ? partieCommune.id : null,
+          jour: heureParis().date });
+        const reste = ((world.players.get(pseudo) || {}).inventaire || {})['peinture:' + couleur] || 0;
+        return send(res, 200, { ok: true, reste, partie: !!partieCommune,
+          message: cibleNom
+            ? (partieCommune
+              ? '🎨 Touché ! ' + cibleNom + ' est éclaboussé de ' + couleur + ' (lavable, -2 énergie douce). Billes restantes : ' + reste
+              : '🎨 Éclaboussure lavable sur ' + cibleNom + ', sans perte d’énergie hors partie consentie. Billes restantes : ' + reste)
+            : '🎨 Bille de peinture ' + couleur + ' tirée. Restantes : ' + reste });
+      }
+      if (url.pathname === '/api/paintball/laver') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        record({ type: 'peinture-lavage', player: pseudo });
+        return send(res, 200, { ok: true,
+          message: '🚿 Tenue lavée : plus une tache de peinture.' });
+      }
+      if (url.pathname === '/api/radio/station') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const o = world.objects.get(String(body.objetId || ''));
+        if (!o) return send(res, 404, { erreur: 'radio introuvable' });
+        if (!(o.fonctionnalites || []).includes('jouer-musique'))
+          return send(res, 422, { erreur: '« ' + o.nom + ' » n’est pas une radio' });
+        if (!presDe(o, 6))
+          return send(res, 403, { erreur: 'approche-toi de la radio pour changer de station' });
+        const station = stationRadioParId(String(body.stationId || ''));
+        if (!station)
+          return send(res, 422, { erreur: 'station inconnue : choisis dans le catalogue du parc (aucun lien libre, pour la sécurité et les droits)' });
+        record({ type: 'radio-station', player: pseudo, id: o.id,
+          nom: o.nom, stationId: station.id, stationNom: station.nom });
+        return send(res, 200, { ok: true, stationId: station.id,
+          message: '📻 Station : ' + station.nom + ' (' + station.genre + ').' });
+      }
+      if (url.pathname === '/api/objet/deplacer') {
+        if (!presenceReelle(pseudo))
+          return send(res, 403, { erreur: 'sois présent dans le parc 🌿' });
+        const o = world.objects.get(String(body.objetId || ''));
+        if (!o) return send(res, 404, { erreur: 'objet introuvable' });
+        if (o.protege || infosBatiment(o))
+          return send(res, 403, { erreur: '« ' + o.nom + ' » est un bâtiment : il ne se déplace pas à bras' });
+        if (o.pret) return send(res, 403, { erreur: '« ' + o.nom + ' » est prêté : on ne déplace pas un objet prêté' });
+        if (!presDe(o, 7))
+          return send(res, 403, { erreur: 'approche-toi de « ' + o.nom + ' » pour le déplacer' });
+        const poids = poidsObjetKg(o);
+        // Effort collectif éphémère : chacun présent près de
+        // l'objet qui rejoint additionne sa force (max 4).
+        let effort = world.deplacementsCollectifs.get(o.id);
+        if (!effort || Date.now() - effort.maj > 30000) {
+          effort = { participants: new Set(), maj: Date.now() };
+          world.deplacementsCollectifs.set(o.id, effort);
+        }
+        effort.participants.add(pseudo);
+        effort.maj = Date.now();
+        // Participants encore présents et proches seulement.
+        for (const nom of [...effort.participants]) {
+          const pr = presence.get(nom);
+          if (!pr || Date.now() - pr.vu > 60000 ||
+              Math.hypot(pr.x - o.x, pr.z - o.z) > 7)
+            effort.participants.delete(nom);
+        }
+        const nb = Math.min(FORCE.maxJoueurs, effort.participants.size);
+        // Corde ou chaîne possédée par un participant : bonus.
+        const avecCorde = [...world.objects.values()].some(x =>
+          (x.fonctionnalites || []).includes('attacher') &&
+          effort.participants.has(x.par));
+        // Véhicule tracteur désigné et proche : grande force.
+        let forceVehicule = 0;
+        if (body.vehiculeId) {
+          const v = world.objects.get(String(body.vehiculeId));
+          if (v && (v.fonctionnalites || []).includes('tracter') &&
+              Math.hypot(v.x - o.x, v.z - o.z) <= 12)
+            forceVehicule = FORCE.vehiculeKg;
+        }
+        const force = nb * FORCE.parJoueurKg +
+          (avecCorde ? FORCE.cordeBonusKg : 0) + forceVehicule;
+        if (force < poids)
+          return send(res, 422, { erreur: '🧱 « ' + o.nom + ' » pèse environ ' +
+            poids + ' kg : trop lourd pour ' +
+            (nb === 1 ? 'toi seul' : 'vous ' + nb) + ' (' + force +
+            ' kg de force). Demande de l’aide (Déplacer à plusieurs), ' +
+            'une corde ou une chaîne, ou tracte-le en voiture.',
+            poidsKg: poids, forceKg: force, participants: nb,
+            enAttenteAide: true });
+        let dx = Number(body.dx) || 0, dz = Number(body.dz) || 0;
+        const norme = Math.hypot(dx, dz);
+        if (!norme) return send(res, 400, { erreur: 'indique une direction de déplacement' });
+        const pas = Math.min(FORCE.pasMaxM, norme);
+        dx = dx / norme * pas; dz = dz / norme * pas;
+        const nx = Math.round((o.x + dx) * 10) / 10;
+        const nz = Math.round((o.z + dz) * 10) / 10;
+        record({ type: 'objet-deplace', player: pseudo, id: o.id, nom: o.nom,
+          x: nx, z: nz, participants: nb, poidsKg: poids,
+          avecCorde, vehicule: !!forceVehicule });
+        return send(res, 200, { ok: true, objet: world.objects.get(o.id),
+          poidsKg: poids, forceKg: force, participants: nb,
+          message: '🧱 « ' + o.nom + ' » (' + poids + ' kg) déplacé de ' +
+            pas + ' m' + (nb > 1 ? ' à ' + nb : '') +
+            (avecCorde ? ' avec corde/chaîne' : '') +
+            (forceVehicule ? ' tracté en véhicule' : '') + '.' });
+      }
+      return send(res, 404, { erreur: 'route inconnue' });
+    }
     if (url.pathname === '/api/chat') {
       const message = filtrer(nettoyerTexte(body.message, 180).replace(/[<>]/g, ''));
       if (!message) return send(res, 400, { erreur: 'message vide' });
@@ -4700,6 +7289,7 @@ const server = http.createServer((req, res) => {
 });
 
 initialiserAncienneteVote();
+assurerRegleEncheres(); // v35, une seule fois, journalisée
 initialiserVotesObjets();
 evaluerVotesObjets();
 evaluerVotesActions();

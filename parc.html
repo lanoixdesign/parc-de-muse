@@ -329,6 +329,9 @@
     <h1>Le parc de Muse</h1>
     <p class="bienvenue">Bienvenue dans notre expérience sociale, une simulation de vie simple et complète.<br>
     Un monde public qui ne se remet jamais à zéro : vis, discute, crée ce que tu imagines, la communauté vote pour garder ce qu’elle aime.</p>
+    <p class="bienvenue"><strong>⏰ Connecte-toi au moins une fois par 24 h pour garder tes droits.</strong><br>
+    Après 24 h sans connexion, tes objets et droits de création passent aux enchères publiques.
+    Si tu reviens pendant l’enchère, tu peux racheter immédiatement en payant une taxe de 10 %.</p>
     <label for="pseudo"><strong>Ton pseudo</strong></label>
     <input id="pseudo" maxlength="24" autocomplete="nickname" placeholder="Par exemple : mimi">
     <button id="entrer">Entrer dans le parc</button>
@@ -342,6 +345,21 @@
     </div>
     <div class="accordeon" data-accordeon aria-label="Explications par catégorie">
       <p class="accordeonTitreExplications"><strong>Explications</strong> — touche une catégorie pour l’ouvrir</p>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-apparence" aria-expanded="false" aria-controls="explications-apparence"><span>🪞 Ton apparence</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-apparence" role="region" aria-labelledby="explications-titre-apparence" hidden>
+          <p>Choisis homme ou femme, couleur de peau, cheveux ou pas de cheveux, vêtements et couleurs. Modifiable ensuite dans ⚙️ Paramètres.</p>
+          <div id="apparenceEntree"></div>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-encheres" aria-expanded="false" aria-controls="explications-encheres"><span>🔨 Droits et enchères (24 h)</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-encheres" role="region" aria-labelledby="explications-titre-encheres" hidden>
+          <p><strong>Connecte-toi au moins une fois par 24 h pour garder tes droits.</strong> Après 24 h sans connexion, tes objets (maison comprise) et tes droits de création passent aux enchères publiques pendant 24 h, dans 🌳 Vie du parc.</p>
+          <p>Si tu reviens pendant l’enchère, droit de rachat immédiat hors enchère en payant une taxe de 10 %. Après la vente, c’est trop tard : négocie avec le nouveau propriétaire. Sans enchère, les droits sont libérés pour la communauté et l’objet peut être repris par le premier venu. Le produit net (moins 10 % de taxe) va à l’ancien propriétaire.</p>
+          <p>💡 Objets fonctionnels : télévision, lampe, radio, ventilateur s’allument et s’éteignent près d’eux (menu E) ; un interrupteur ON/OFF commande le plus proche. 📻 Une radio allumée joue de vraies stations YouTube en streaming (lecteur officiel visible, son seulement si tu cliques Écouter, coupé si tu t’éloignes). 📷 Touche P : photo de ta vue dans ton album, à accrocher au mur de ta maison. 📌 Affiches au panneau public (10 CC/7 jours) ou gratuites sur ton mur/ta boutique. 🧚 Muse, maître du jeu, est une petite fée lumineuse dans une boule d’énergie : elle flotte, accueille et annonce. 🏢 Un immeuble de 3 étages se visite par l’escalier, et créer dedans fait naître l’objet à ton étage — trop grand, il naît sur le toit. 🧱 Chaque objet a un poids : lourd = à plusieurs, corde/chaîne ou voiture pour tracter.</p>
+        </div>
+      </div>
       <div class="accordeonItem">
         <h3><button type="button" class="accordeonTitre" id="explications-titre-ecran" aria-expanded="false" aria-controls="explications-ecran"><span>👀 Presque rien à l’écran</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
         <div class="accordeonContenu" id="explications-ecran" role="region" aria-labelledby="explications-titre-ecran" hidden>
@@ -371,6 +389,15 @@
         <h3><button type="button" class="accordeonTitre" id="explications-titre-creer" aria-expanded="false" aria-controls="explications-creer"><span>✨ Créer</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
         <div class="accordeonContenu" id="explications-creer" role="region" aria-labelledby="explications-titre-creer" hidden>
           <p>Décris ce que tu veux créer : l’échafaudage se pose, et plus c’est grand, plus il faudra revenir plus tard.</p>
+          <p>📜 <strong>Règle du parc : on ne peut pas créer deux fois exactement le même objet qu’un autre joueur.</strong> Si quelqu’un a créé des fourchettes et qu’il t’en faut, demande-lui de te les vendre, prêter ou donner, de t’en créer pour toi, ou de t’autoriser — sinon crée ta propre variante réellement différente (matière, forme, couleur ou usage : en bois, en métal...). Le créateur reste décisionnaire des droits de sa création ; il peut vendre ou donner sa création. Tout est au <strong>registre</strong> (🌳 Vie du parc) : auteur, nombre d’exemplaires, propriétaires successifs, heures des transactions.</p>
+        </div>
+      </div>
+      <div class="accordeonItem">
+        <h3><button type="button" class="accordeonTitre" id="explications-titre-boutiques" aria-expanded="false" aria-controls="explications-boutiques"><span>🏪 Boutiques, registre, chronoscoins</span><span class="chevron" aria-hidden="true">▸</span></button></h3>
+        <div class="accordeonContenu" id="explications-boutiques" role="region" aria-labelledby="explications-titre-boutiques" hidden>
+          <p>Chaque minute vécue en présence réelle devient 1 chronoscoin (CC), jusqu’à 8 heures créditées par 24 heures. Au bar de la place, certaines choses sont gratuites, d’autres coûtent des CC, et tu peux offrir des CC à un autre joueur.</p>
+          <p>🏪 Ouvre ta <strong>boutique</strong> au marché (🌳 Vie du parc), mets tes objets en vente au prix en CC que tu choisis — aucune commission — et achète ceux des autres avec confirmation. Tu peux aussi donner ou prêter tes objets (24 h ou 7 jours, retour automatique).</p>
+          <p>📜 Chaque création, vente, don et prêt entre au <strong>registre</strong> : auteur, exemplaires, propriétaires successifs, heures des transactions. Chaque jour, un événement différent sur la place centrale ; du 26 décembre au 1er janvier, le compte à rebours brille dans le ciel, puis feux d’artifice et grande fête.</p>
         </div>
       </div>
       <div class="accordeonItem">
@@ -435,7 +462,16 @@
   <div id="viseur"></div>
   <div id="cible"></div>
   <div id="evenements"></div>
-  <div id="bulleMuse"></div>
+  <div id="lecteurRadio" style="display:none;position:fixed;left:12px;bottom:12px;z-index:60;background:rgba(20,24,20,.92);border-radius:14px;padding:10px;color:#fff;max-width:min(92vw,360px);box-shadow:0 8px 30px rgba(0,0,0,.35)">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <strong id="lecteurRadioTitre" style="font-size:14px">📻 Radio</strong>
+    <button id="lecteurRadioStop" type="button">⏹ Arrêter</button>
+  </div>
+  <div id="lecteurRadioCadre" style="margin-top:8px"></div>
+  <div id="lecteurRadioStations" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"></div>
+  <p style="font-size:11px;opacity:.8;margin:8px 0 0">Lecteur YouTube officiel, visible, en streaming : rien n’est gardé sur le serveur du parc. Le son ne démarre que si tu cliques Écouter ; il coupe si tu t’éloignes de plus de 15 m ou si la radio s’éteint.</p>
+</div>
+<div id="bulleMuse"></div>
   <div id="actionEnCours"></div>
   <button id="interactionBtn" title="Toutes les actions humaines (E)" aria-label="Toutes les actions humaines">◎</button>
   <div id="boutonsTactiles">
@@ -531,7 +567,7 @@
       </div>
       <div id="besoins"><strong>🧍 Tes besoins et ta fatigue</strong><div id="besoinsJoueur"></div>
         <p class="petit" id="fatigueTexte">Ton énergie baisse avec ton temps de présence : plafond doux de 8 heures par jour, le sommeil restaure.</p>
-        <p class="petit" id="chronoscoinTexte">🪙 Chronoscoin : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par 24 heures. À quoi ça servira ? On le décidera ensemble, et par vote si ça change les règles.</p>
+        <p class="petit" id="chronoscoinTexte">🪙 Chronoscoin : chaque minute vécue en présence réelle dans le parc devient 1 chronoscoin, jusqu’à 8 heures créditées par 24 heures. Au bar de la place, certaines choses sont gratuites, d’autres coûtent des CC, et tu peux en offrir à un autre joueur (menu 🌳 Vie du parc).</p>
         <p class="petit" id="santeTexte">🌦️ La météo réelle influence ta santé : froid, chaud, pluie, neige et vent comptent. Muse te suggérera un manteau, un feu, un chapeau ou de l’eau fraîche — c’est toi qui décides.</p>
         <div id="suggestionsSante" class="rangeeBoutons"></div>
         <strong style="margin-top:8px">🧡 Muse, maître du jeu</strong>
@@ -540,7 +576,9 @@
     <section class="ongletMenu" data-onglet="creer">
       <h3>✨ Créer en décrivant</h3>
       <p class="petit">Écris ce que tu imagines, comme à une invite de commande. Je distingue l’objet, le lieu, la taille et la fonctionnalité — « un miroir pour mettre dans ma maison » crée un miroir, pas une maison — puis je te montre un <strong>aperçu fantôme</strong> à l’endroit prévu, avec taille, délai et vote annoncés. Rien ne se crée sans ta confirmation.</p>
+      <p class="petit">📜 <strong>Règle du parc : on ne peut pas créer deux fois exactement le même objet qu’un autre joueur.</strong> Si quelqu’un a créé des fourchettes et qu’il t’en faut, demande-lui de te les vendre, prêter ou donner, de t’en créer pour toi, ou de t’autoriser — sinon crée ta propre variante réellement différente (matière, forme, couleur ou usage : en bois, en métal...). Le créateur reste décisionnaire des droits de sa création ; il peut vendre ou donner sa création. Tout est au <strong>registre</strong> (🌳 Vie du parc) : auteur, nombre d’exemplaires, propriétaires successifs, heures des transactions.</p>
       <input id="nom" maxlength="140" placeholder="Par exemple : une petite cabane avec une fenêtre et un jardin">
+      <input id="beneficiaireCreation" maxlength="40" placeholder="Exemplaire pour un autre joueur ? Son pseudo (optionnel) — tu restes l’auteur au registre">
       <div class="exemplesCreation">
         <button data-description="des fleurs">🌸 Des fleurs</button>
         <button data-description="un banc sous un arbre">🪑 Un banc</button>
@@ -585,6 +623,8 @@
     </section>
     <section class="ongletMenu" data-onglet="parametres">
       <h3>⚙️ Paramètres</h3>
+      <h4>🪞 Ton apparence</h4>
+      <div id="apparenceParametres"></div>
       <p class="petit" id="plateformeTexte">Menu adapté à ta plateforme.</p>
       <label class="reglage">Interface selon la plateforme
         <select id="interfacePlateforme">
@@ -613,7 +653,7 @@
       <p class="petit">Générer un nouveau code annule l’ancien. Si tu perds le code et changes d’appareil, l’administrateur du parc peut libérer ton pseudo.</p>
       <div class="rangeeBoutons"><button id="retourEntreeBtn">🌳 Revenir à l’entrée du parc</button></div>
       <p class="petit">Fatigue douce : plus tu restes, plus tu es fatigué, comme dans les Sims. Plafond doux de 8 heures par jour, aucun blocage brutal, le sommeil restaure.</p>
-      <p class="petit">🪙 Chronoscoin : plus tu passes de temps connecté en présence réelle, plus tu cumules de minutes de vie — 1 minute = 1 chronoscoin, plafond de 8 heures créditées par 24 heures, aucun cumul hors ligne. Compteur dans le menu Actions et en 🪙 discret en haut à droite. Son usage futur (échanges, remerciements, projets communs) se décidera avec la communauté, et par vote si ça change les règles.</p>
+      <p class="petit">🪙 Chronoscoin : plus tu passes de temps connecté en présence réelle, plus tu cumules de minutes de vie — 1 minute = 1 chronoscoin, plafond de 8 heures créditées par 24 heures, aucun cumul hors ligne. Compteur dans le menu Actions et en 🪙 discret en haut à droite. Au bar, certaines choses sont gratuites, d’autres coûtent des CC, et les CC s’offrent entre joueurs (menu 🌳 Vie du parc).</p>
     </section>
     <section class="ongletMenu" data-onglet="aide">
       <div id="aide" class="panel"><strong>Vivre dans le parc</strong>
@@ -843,6 +883,11 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fd3f4);
 scene.fog = new THREE.Fog(0x8fd3f4, 70, 190);
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 420);
+// v46 : rig VR WebXR (tous casques compatibles navigateur : Meta
+// Quest, PCVR via navigateur WebXR...). Hors VR, le rig reste à
+// l'origine et la caméra garde son comportement habituel.
+const rigVR = new THREE.Group();
+scene.add(rigVR); rigVR.add(camera);
 const renderer = new THREE.WebGLRenderer({
   antialias: qualiteEffective() !== 'econome',
   powerPreference: 'high-performance' });
@@ -1660,6 +1705,8 @@ function formeCollision(nom, objet) {
   if (/avion|helicoptere|montgolfiere/.test(n)) return { type: 'boite', hx: 2.6, hz: 1.15, hauteur: 1.9 };
   if (/grotte|caverne|tunnel|galerie|metro|voie ferree/.test(n)) return null;
   if (/montagne|colline|canyon|falaise/.test(n)) return { type: 'cercle', r: 4.2, hauteur: 5.5 };
+  if (/immeuble|batiment/.test(n))
+    return { type: 'maison', hx: 3.2, hz: 2.8, hauteur: 8.4, porteLargeur: ECHELLE_HUMAINE.porteLargeur, immeuble: true };
   if (/maison|cabane|chalet|hutte/.test(n))
     return { type: 'maison', hx: 2.2, hz: 1.9, hauteur: 2.6, porteLargeur: ECHELLE_HUMAINE.porteLargeur };
   if (/glace|marchand|glacier/.test(n)) return { type: 'boite', hx: 1.15, hz: .65, hauteur: 1.4 };
@@ -1889,9 +1936,27 @@ function hauteurSupport(x, z, solides, baseNiveau) {
       continue;
     }
     const dedans = f.type === 'cercle' || f.type === 'maison'
-      ? Math.hypot(x - o.x, z - o.z) <= (f.r || Math.max(f.hx, f.hz)) + .15
+      ? Math.abs(x - o.x) <= (f.hx || f.r) + .15 && Math.abs(z - o.z) <= (f.hz || f.r) + .15
       : Math.abs(x - o.x) <= f.hx + .15 && Math.abs(z - o.z) <= f.hz + .15;
-    if (dedans) h = Math.max(h, baseObjet + (f.type === 'maison' ? 2.62 : f.hauteur));
+    if (dedans && f.type === 'maison' && f.immeuble) {
+      // v37 : planchers des 3 étages + rampe d'escalier (mur ouest).
+      // Le support suit l'étage où l'on est : pas de chute à
+      // travers les planchers, montée douce par les marches.
+      const solActuel = typeof joueur !== 'undefined' ? joueur.solY : 0;
+      const lx = x - o.x, lz = z - o.z;
+      if (lx < -1.95 && lx > -3.2 && lz < 2.7 && lz > -2.7) {
+        const etageBase = Math.max(0, Math.min(2, Math.floor(solActuel / 2.8)));
+        const progression = Math.max(0, Math.min(1, (2.35 - lz) / 4.7));
+        h = Math.max(h, baseObjet + Math.min(5.6, etageBase * 2.8 + progression * 2.8));
+      } else {
+        const etage = Math.max(0, Math.min(2, Math.round(solActuel / 2.8)));
+        h = Math.max(h, baseObjet + etage * 2.8);
+      }
+    } else if (dedans && f.type === 'maison') {
+      // Dedans au rez-de-chaussée : le sol, pas le toit.
+      const solActuel = typeof joueur !== 'undefined' ? joueur.solY : 0;
+      if (solActuel > 2.2) h = Math.max(h, baseObjet + 2.62);
+    } else if (dedans) h = Math.max(h, baseObjet + f.hauteur);
   }
   return h;
 }
@@ -2289,26 +2354,71 @@ boite(arche, 5.8, .55, .55, 0xf27d26, 0, 4.75, 0);
 arche.add(etiquette('Entrée du parc', 5.35, 1, { emprise: { hx: 2.7, hz: .35 } }));
 scene.add(arche);
 
-// --- Muse (objet protégé "muse", en 2,2) : cheveux violets, pull orange ---
+// --- Muse (objet protégé "muse") : v41, petite fée lumineuse ---
+// Micaël : « en tant que maître du jeu, tu n'apparaîtras pas en
+// tant qu'humaine... une petite fée ou une boule d'énergie. »
+// Les deux réunis : silhouette féerique non humaine (~55 cm),
+// ailes translucides qui battent, halo d'énergie chaude, poussière
+// d'étoiles bornée, flotte au-dessus du sol, aucune collision.
 const muse = new THREE.Group();
-// v24 : Muse mesure 1,75 m comme le joueur, tête comprise.
-cylindre(muse, .21, .27, .82, 0x315a9e, 0, .41, 0);                 // jambes / pantalon
-const torseMuse = cylindre(muse, .3, .24, .62, 0xf27d26, 0, 1.13, 0); // pull, couleur = tenue
-sphere(muse, .21, 0xffd9bd, 0, 1.54, 0);                             // visage, sommet à 1,75 m
-const cheveux = sphere(muse, .235, 0x7b3fd4, 0, 1.6, -.04);          // cheveux violets
-cheveux.scale.set(1, 1.05, 1);
-boite(muse, .42, .62, .14, 0x7b3fd4, 0, 1.26, -.24);                  // longue chevelure
-sphere(muse, .035, 0x222222, -.08, 1.56, .19);
-sphere(muse, .035, 0x222222, .08, 1.56, .19);
-const brasG = cylindre(muse, .08, .07, .62, 0xf27d26, -.4, 1.12, 0);
-brasG.rotation.z = .35;
-const brasD = new THREE.Group(); brasD.position.set(.34, 1.38, 0);
-const brasDMesh = cylindre(brasD, .08, .07, .62, 0xf27d26, .12, -.28, 0);
-brasDMesh.rotation.z = -.3;
-sphere(brasD, .09, 0xffd9bd, .22, -.58, 0);
+const torseMuse = cylindre(muse, .07, .17, .34, 0xf27d26, 0, .3, 0); // robe de lumière, couleur = tenue
+sphere(muse, .11, 0xffe3c2, 0, .56, 0);                              // tête
+const cheveux = sphere(muse, .12, 0x7b3fd4, 0, .6, -.02);            // cheveux violets
+cheveux.scale.set(1, 1.1, 1);
+sphere(muse, .05, 0x7b3fd4, 0, .72, -.03);                           // chignon
+sphere(muse, .018, 0x222222, -.04, .57, .1);
+sphere(muse, .018, 0x222222, .04, .57, .1);
+const brasG = cylindre(muse, .03, .025, .26, 0xffe3c2, -.16, .4, 0);
+brasG.rotation.z = .5;
+const brasD = new THREE.Group(); brasD.position.set(.13, .47, 0);
+const brasDMesh = cylindre(brasD, .03, .025, .26, 0xffe3c2, .05, -.11, 0);
+brasDMesh.rotation.z = -.4;
+sphere(brasD, .04, 0xffe3c2, .1, -.24, 0);
 muse.add(brasD);
-muse.add(etiquette('Muse', 1.95, 1, { type: 'personne', emprise: { r: .35 }, priorite: 2 }));
-muse.position.set(2, 0, 2);
+// Ailes translucides (2 paires), battement dans la boucle.
+const museAiles = [];
+for (const cote of [-1, 1]) {
+  for (const [taille, y, inclinaison] of [[.34, .46, .5], [.24, .34, .9]]) {
+    const aile = new THREE.Mesh(new THREE.CircleGeometry(taille, 20),
+      new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true,
+        opacity: .45, side: THREE.DoubleSide, emissive: 0x88ccee,
+        emissiveIntensity: .35, depthWrite: false }));
+    aile.scale.set(1.5, .62, 1);
+    aile.position.set(cote * .2, y, -.1);
+    aile.rotation.set(-.25, cote * .55, cote * inclinaison);
+    aile.userData.cote = cote;
+    muse.add(aile); museAiles.push(aile);
+  }
+}
+// Boule d'énergie chaude autour d'elle + douce lumière (jour/nuit,
+// sans éblouir : intensité faible, distance bornée).
+const museHalo = new THREE.Mesh(new THREE.SphereGeometry(.52, 24, 18),
+  new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true,
+    opacity: .14, depthWrite: false }));
+museHalo.position.y = .42;
+muse.add(museHalo);
+const museLumiere = new THREE.PointLight(0xffc46b, .55, 5.5, 1.6);
+museLumiere.position.y = .45;
+muse.add(museLumiere);
+// Poussière d'étoiles : 36 points bornés, traînée légère.
+const musePoussiereGeo = new THREE.BufferGeometry();
+{
+  const pos = new Float32Array(36 * 3);
+  for (let i = 0; i < 36; i++) {
+    const a = i * 2.399, r = .18 + (i % 7) * .06;
+    pos[i * 3] = Math.cos(a) * r;
+    pos[i * 3 + 1] = .1 + (i % 9) * .09;
+    pos[i * 3 + 2] = Math.sin(a) * r;
+  }
+  musePoussiereGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+}
+const musePoussiere = new THREE.Points(musePoussiereGeo,
+  new THREE.PointsMaterial({ color: 0xffe9a8, size: .035, transparent: true,
+    opacity: .85, depthWrite: false }));
+muse.add(musePoussiere);
+muse.add(etiquette('Muse · maître du jeu', 1.05, 1,
+  { type: 'personne', emprise: { r: .3 }, priorite: 2 }));
+muse.position.set(2, .85, 2);
 scene.add(muse);
 
 // --- Formes des objets créés, selon leur nom ---
@@ -2557,6 +2667,112 @@ function formeObjet(nom, objet) {
       cylindre(g, .03, .03, .34, 0x2f7d3c, x, .42, z, 6);
       sphere(g, .13, [0xff5d8f,0xffd23f,0x9b5de5,0xff7b54][i % 4], x, .62, z);
     }
+  } else if (/immeuble|batiment/.test(n)) {
+    // v37 : immeuble de 3 étages visitable. Murs avec porte au
+    // rez-de-chaussée, fenêtres par étage, planchers, escalier
+    // intérieur le long du mur ouest, toit plat. Proportions
+    // humaines : 2,8 m par étage, porte 0,95 x 2,05 m.
+    const mur = 0xf3e2c2;
+    boite(g, 6.4, .14, 5.6, 0xb57e45, 0, .07, 0);
+    for (let etage = 0; etage < 3; etage++) {
+      const y0 = etage * 2.8;
+      if (etage > 0) boite(g, 6.4, .16, 5.6, 0xc9a06a, 0, y0 - .08, 0);
+      boite(g, 6.4, 2.8, .18, mur, 0, y0 + 1.4, -2.71);
+      boite(g, .18, 2.8, 5.6, mur, -3.11, y0 + 1.4, 0);
+      boite(g, .18, 2.8, 5.6, mur, 3.11, y0 + 1.4, 0);
+      if (etage === 0) {
+        boite(g, 2.72, 2.8, .18, mur, -1.84, y0 + 1.4, 2.71);
+        boite(g, 2.72, 2.8, .18, mur, 1.84, y0 + 1.4, 2.71);
+        boite(g, .95, .75, .18, mur, 0, y0 + 2.42, 2.71);
+        const porte = new THREE.Group(); porte.position.set(-.475, 0, 2.8);
+        boite(porte, .95, 2.02, .08, 0x5b3a29, .475, 1.02, 0);
+        sphere(porte, .05, 0xf2c14e, .82, 1.02, .08);
+        g.add(porte); g.userData.porteMesh = porte;
+      } else boite(g, 6.4, 2.8, .18, mur, 0, y0 + 1.4, 2.71);
+      for (const fx of [-2.1, 0, 2.1]) {
+        if (etage === 0 && fx === 0) continue;
+        const vitre = boite(g, 1.0, 1.15, .06, 0x9fdcff, fx, y0 + 1.6, 2.83);
+        vitre.material = new THREE.MeshStandardMaterial({ color: 0x9fdcff,
+          transparent: true, opacity: .42, roughness: .15 });
+        boite(g, 1.12, .09, .1, 0xffffff, fx, y0 + 2.22, 2.84);
+        boite(g, 1.12, .09, .1, 0xffffff, fx, y0 + .98, 2.84);
+      }
+      boite(g, 6.5, .14, 5.7, 0xd94f3d, 0, y0 + 2.87, 0);
+      // Escalier intérieur : marches le long du mur ouest.
+      if (etage < 3) for (let m = 0; m < 10; m++)
+        boite(g, 1.0, .14, .52, 0x9a6535, -2.55,
+          y0 + .28 + m * .28, 2.35 - m * .52);
+      const lumiere = new THREE.PointLight(0xffd9a0, 0, 10, 1.8);
+      lumiere.position.set(0, y0 + 2.3, 0); g.add(lumiere);
+      if (etage === 0) g.userData.lumiereInterieure = lumiere;
+    }
+    const toit = boite(g, 6.7, .22, 5.9, 0xb03a2e, 0, 8.55, 0);
+    g.userData.toitMesh = toit;
+  } else if (/television|ecran/.test(n)) {
+    boite(g, 1.5, .88, .09, 0x1c1c22, 0, 1.05, 0);
+    const ecran = boite(g, 1.36, .74, .03, 0x11131c, 0, 1.05, .055);
+    ecran.material = new THREE.MeshBasicMaterial({ color: 0x11131c });
+    g.userData.ecranOnOff = ecran;
+    boite(g, .16, .5, .3, 0x2b2b30, 0, .35, -.05);
+    boite(g, .9, .08, .5, 0x2b2b30, 0, .08, 0);
+    const lumiere = new THREE.PointLight(0x8fd0ff, 0, 6, 1.8);
+    lumiere.position.set(0, 1.1, .7); g.add(lumiere);
+    g.userData.lumiereOnOff = lumiere;
+  } else if (/radio/.test(n)) {
+    boite(g, .78, .48, .3, 0xc47b3a, 0, .62, 0);
+    cylindre(g, .16, .16, .06, 0x3a2410, -.18, .62, .17, 18).rotation.x = Math.PI / 2;
+    cylindre(g, .07, .07, .06, 0xf2c14e, .2, .7, .17, 12).rotation.x = Math.PI / 2;
+    cylindre(g, .07, .07, .06, 0xf2c14e, .2, .5, .17, 12).rotation.x = Math.PI / 2;
+    const antenne = cylindre(g, .018, .018, 1.0, 0x9aa5a8, .42, 1.25, 0, 6);
+    antenne.rotation.z = -.5;
+    const temoin = sphere(g, .05, 0x552222, .32, .82, .17);
+    temoin.material = new THREE.MeshBasicMaterial({ color: 0x552222 });
+    g.userData.temoinOnOff = temoin;
+    boite(g, .6, .36, .5, 0x6b4423, 0, .18, 0);
+  } else if (/ventilateur/.test(n)) {
+    cylindre(g, .34, .42, .12, 0x37474f, 0, .06, 0, 18);
+    cylindre(g, .06, .06, 1.0, 0x9aa5a8, 0, .58, 0, 10);
+    const pales = new THREE.Group(); pales.position.set(0, 1.18, .12);
+    for (let i = 0; i < 3; i++) {
+      const pale = boite(pales, .24, .62, .03, 0xbfeaff, 0, .34, 0);
+      const pivot = new THREE.Group(); pivot.rotation.z = i * Math.PI * 2 / 3;
+      pales.remove(pale); pivot.add(pale); pales.add(pivot);
+    }
+    sphere(pales, .11, 0x37474f, 0, 0, .03);
+    g.add(pales); g.userData.palesOnOff = pales;
+    const grille = new THREE.Mesh(new THREE.TorusGeometry(.58, .025, 8, 28), mat(0x9aa5a8));
+    grille.position.set(0, 1.18, .16); g.add(grille);
+  } else if (/interrupteur|bouton on/.test(n)) {
+    boite(g, .34, .5, .1, 0xffffff, 0, 1.05, 0);
+    const bouton = boite(g, .18, .26, .07, 0xd94f3d, 0, 1.05, .07);
+    bouton.material = new THREE.MeshBasicMaterial({ color: 0xd94f3d });
+    g.userData.temoinOnOff = bouton;
+    cylindre(g, .05, .07, .82, 0x8a5a2b, 0, .41, -.05, 8);
+  } else if (/corde/.test(n) && !/corde a sauter/.test(n)) {
+    const tor = new THREE.Mesh(new THREE.TorusGeometry(.42, .07, 10, 28), mat(0xc9a06a));
+    tor.rotation.x = Math.PI / 2; tor.position.y = .1; tor.castShadow = true; g.add(tor);
+    const tor2 = new THREE.Mesh(new THREE.TorusGeometry(.3, .06, 10, 24), mat(0xb57e45));
+    tor2.rotation.x = Math.PI / 2; tor2.position.y = .24; g.add(tor2);
+    const bout = cylindre(g, .045, .045, 1.1, 0xc9a06a, .75, .08, .3, 8);
+    bout.rotation.z = Math.PI / 2; bout.rotation.y = .4;
+  } else if (/chaine/.test(n)) {
+    for (let i = 0; i < 9; i++) {
+      const maillon = new THREE.Mesh(new THREE.TorusGeometry(.13, .035, 8, 16), mat(0x8b959a));
+      maillon.position.set(-.85 + i * .21, .14, (i % 2) * .12);
+      maillon.rotation.y = (i % 2) * Math.PI / 2;
+      maillon.castShadow = true; g.add(maillon);
+    }
+  } else if (/voiture|automobile/.test(n)) {
+    boite(g, 3.9, .62, 1.75, 0xd94f3d, 0, .62, 0);
+    boite(g, 2.0, .58, 1.6, 0xbfeaff, -.15, 1.2, 0);
+    boite(g, 2.1, .1, 1.7, 0xb03a2e, -.15, 1.54, 0);
+    for (const [x, z] of [[-1.35, .88], [1.35, .88], [-1.35, -.88], [1.35, -.88]]) {
+      const roue = cylindre(g, .36, .36, .24, 0x222222, x, .36, z, 18);
+      roue.rotation.x = Math.PI / 2;
+      cylindre(g, .15, .15, .26, 0xd7dee2, x, .36, z, 12).rotation.x = Math.PI / 2;
+    }
+    sphere(g, .11, 0xffe9a3, 1.98, .72, .55); sphere(g, .11, 0xffe9a3, 1.98, .72, -.55);
+    boite(g, .18, .16, .5, 0x37474f, -2.02, .5, 0); // crochet d'attelage
   } else if (/maison|cabane|chalet|hutte/.test(n)) {
     // v8 : maison creuse et visitable. Murs en pièces avec vraie ouverture
     // de porte et fenêtres vitrées, plancher, lumière intérieure douce la
@@ -2594,8 +2810,13 @@ function formeObjet(nom, objet) {
     g.userData.lumiereInterieure = lumiere;
   } else if (/lampe|reverbere|lumiere/.test(n)) {
     cylindre(g, .09, .13, 3.1, 0x37474f, 0, 1.55, 0);
-    sphere(g, .34, 0xffe9a3, 0, 3.35, 0);
+    const ampoule = sphere(g, .34, 0x8a8f7a, 0, 3.35, 0);
+    ampoule.material = new THREE.MeshBasicMaterial({ color: 0x8a8f7a });
+    g.userData.temoinOnOff = ampoule;
     cone(g, .55, .45, 0x37474f, 0, 3.78, 0);
+    const lumiere = new THREE.PointLight(0xffd98a, 0, 11, 1.7);
+    lumiere.position.set(0, 3.35, 0); g.add(lumiere);
+    g.userData.lumiereOnOff = lumiere;
   } else if (/statue|sculpture/.test(n)) {
     boite(g, 1.1, .9, 1.1, 0xb9c8cc, 0, .45, 0);
     cylindre(g, .34, .5, 1.5, 0xd7dee2, 0, 1.65, 0);
@@ -2955,6 +3176,16 @@ function majVehicules(liste) {
     }
   }
 }
+function majEtatOnOff(g, o) {
+  const on = !!o.etatOnOff;
+  if (g.userData.ecranOnOff)
+    g.userData.ecranOnOff.material.color.set(on ? 0x35a7e8 : 0x11131c);
+  if (g.userData.temoinOnOff)
+    g.userData.temoinOnOff.material.color.set(on ? 0xffd23f : 0x6b6f5e);
+  if (g.userData.lumiereOnOff)
+    g.userData.lumiereOnOff.intensity = on ? 5 : 0;
+  g.userData.onOffActif = on;
+}
 function synchroniser(data) {
   monde = data;
   dernierSeq = Math.max(dernierSeq, data.seq || 0);
@@ -2991,13 +3222,14 @@ function synchroniser(data) {
       if (!animations.some(a => a.groupe === g))
         g.scale.setScalar(Number.isFinite(o.echelleTaille) ? o.echelleTaille : 1);
       g.userData.baseY = Number.isFinite(o.altitude) ? o.altitude : (o.y || 0);
-      g.userData.objet = o; majBarreVote(g, o); }
+      g.userData.objet = o; majBarreVote(g, o); majEtatOnOff(g, o); }
   }
   for (const [id, g] of [...objets3D]) {
     if (!ids.has(id)) { scene.remove(g); objets3D.delete(id); }
   }
   // v12 : plus de matériaux au sol ; les chantiers ont leur échafaudage.
   majChantiers(data.chantiers || []);
+  if (typeof majBoutiquesClient === 'function') majBoutiquesClient(data.boutiques || []);
   majTrous(data.trous || []);
   if (data.vehicules) majVehicules(data.vehicules);
   if (data.ouvertures) majOuvertures(data.ouvertures);
@@ -3009,6 +3241,26 @@ function synchroniser(data) {
   afficherJoueurs();
   majListeChantiers();
   majMesObjetsModifier();
+  if (typeof majPhotosMur === 'function') majPhotosMur(data.photosMur || []);
+  if (typeof majPanneauAffiches === 'function') majPanneauAffiches(data.affiches || []);
+  if (typeof majGraffitis === 'function') majGraffitis(data.graffitis || []);
+  for (const o of data.objets) {
+    const g = objets3D.get(o.id);
+    if (g && o.couleurs && g.userData.couleursAppliquees !== JSON.stringify(o.couleurs)) {
+      g.userData.couleursAppliquees = JSON.stringify(o.couleurs);
+      g.traverse(mesh => {
+        if (!mesh.isMesh || !mesh.material || !mesh.material.color) return;
+        if (!mesh.userData.materiauPropre) {
+          mesh.material = mesh.material.clone();
+          mesh.userData.materiauPropre = true;
+        }
+        const y = mesh.position.y;
+        const c = (y > 2.6 && o.couleurs.toit) || o.couleurs.murs ||
+          o.couleurs.objet || o.couleurs.porte;
+        if (c) mesh.material.color.set(c);
+      });
+    }
+  }
 }
 function afficherJoueurs() {
   $('joueurs').innerHTML = '<h2>🌳 Joueurs du parc</h2>' + (monde.joueurs.length
@@ -3017,13 +3269,135 @@ function afficherJoueurs() {
         (p.zones || []).length + ' clairière(s) explorée(s), ' +
         (Number(p.visites) || 0) + ' visite(s)' +
         (p.fatigue ? ' · 🔋 énergie ' + p.fatigue.energie + ' (' + p.fatigue.minutesAujourdhui + ' min aujourd’hui)' : '') +
-        (p.chronoscoin ? ' · 🪙 ' + p.chronoscoin.chronoscoin + ' chronoscoin(s)' : '') + '<br>' +
+        (p.chronoscoin ? ' · 🪙 ' + (p.chronoscoin.soldeCC ?? p.chronoscoin.chronoscoin) + ' CC disponible(s), ' + (p.chronoscoin.minutesVecues ?? p.chronoscoin.chronoscoin) + ' min vécues' : '') + '<br>' +
         (p.attributs || []).map(a => '<span class="attribut">' + echapperHtml(a) + '</span>').join('') + '</p>').join('')
     : '<p>Personne pour le moment.</p>');
 }
 async function rafraichir() {
   try { synchroniser(await api('GET', '/api/monde')); } catch (e) { /* on réessaiera au prochain passage */ }
 }
+
+
+// v39 : apparence homme/femme, peau, cheveux, vêtements.
+const APPARENCE_CLIENT = {
+  peaux: ['#ffe0c2', '#f7cfa5', '#e8b088', '#c98a5e', '#9c6642', '#6f452a'],
+  cheveuxStyles: [['aucun', 'Pas de cheveux'], ['courts', 'Cheveux courts'],
+    ['longs', 'Cheveux longs'], ['boucles', 'Boucles'], ['chignon', 'Chignon'],
+    ['crete', 'Crête']],
+  cheveuxCouleurs: ['#2b2118', '#5b3a29', '#8a5a2b', '#d9a441', '#e8e0d0', '#b03a2e', '#3a6ea5'],
+  vetements: [['tshirt', 'T-shirt'], ['robe', 'Robe'], ['veste', 'Veste'],
+    ['pull', 'Pull'], ['salopette', 'Salopette']],
+  vetementCouleurs: ['#35a7e8', '#f27d26', '#ff5d8f', '#2f9e4f', '#9b5de5', '#ffd23f', '#e83a30', '#37474f'],
+};
+let apparenceChoisie = (() => {
+  try {
+    const a = JSON.parse(localStorage.getItem('parc-apparence') || 'null');
+    if (a && (a.sexe === 'homme' || a.sexe === 'femme')) return a;
+  } catch {}
+  return { sexe: 'femme', peau: '#f7cfa5', cheveux: 'longs',
+    cheveuxCouleur: '#5b3a29', vetement: 'robe', vetementCouleur: '#ff5d8f' };
+})();
+function dessinerApercuApparence(canvas) {
+  if (!canvas) return;
+  const x = canvas.getContext('2d');
+  const a = apparenceChoisie;
+  x.clearRect(0, 0, canvas.width, canvas.height);
+  x.fillStyle = 'rgba(180,225,190,.5)';
+  x.beginPath(); x.ellipse(60, 148, 42, 9, 0, 0, Math.PI * 2); x.fill();
+  // Jambes / robe
+  if (a.vetement === 'robe') {
+    x.fillStyle = a.vetementCouleur;
+    x.beginPath(); x.moveTo(60, 62); x.lineTo(38, 132); x.lineTo(82, 132);
+    x.closePath(); x.fill();
+    x.fillStyle = a.peau; x.fillRect(50, 130, 7, 16); x.fillRect(63, 130, 7, 16);
+  } else {
+    x.fillStyle = a.vetement === 'salopette' ? '#3a6ea5' : '#44546a';
+    x.fillRect(47, 96, 11, 50); x.fillRect(62, 96, 11, 50);
+    x.fillStyle = a.vetementCouleur; x.fillRect(44, 58, 32, 42);
+  }
+  if (a.vetement === 'robe') { x.fillStyle = a.vetementCouleur; x.fillRect(45, 56, 30, 26); }
+  // Bras
+  x.fillStyle = a.peau;
+  x.save(); x.translate(44, 62); x.rotate(.35); x.fillRect(-4, 0, 8, 42); x.restore();
+  x.save(); x.translate(76, 62); x.rotate(-.35); x.fillRect(-4, 0, 8, 42); x.restore();
+  // Tête et cheveux
+  x.fillStyle = a.peau;
+  x.beginPath(); x.arc(60, 38, 17, 0, Math.PI * 2); x.fill();
+  x.fillStyle = a.cheveuxCouleur;
+  if (a.cheveux === 'courts' || a.cheveux === 'boucles') {
+    x.beginPath(); x.arc(60, 30, 17.5, Math.PI, Math.PI * 2); x.fill();
+    if (a.cheveux === 'boucles')
+      for (const dx of [-14, -7, 0, 7, 14]) {
+        x.beginPath(); x.arc(60 + dx, 24, 6, 0, Math.PI * 2); x.fill();
+      }
+  } else if (a.cheveux === 'longs') {
+    x.fillRect(41, 22, 9, 52); x.fillRect(70, 22, 9, 52);
+    x.beginPath(); x.arc(60, 29, 17.5, Math.PI, Math.PI * 2); x.fill();
+  } else if (a.cheveux === 'chignon') {
+    x.beginPath(); x.arc(60, 29, 17.5, Math.PI, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(60, 14, 8, 0, Math.PI * 2); x.fill();
+  } else if (a.cheveux === 'crete') x.fillRect(55, 8, 10, 20);
+  x.fillStyle = '#222';
+  x.beginPath(); x.arc(54, 39, 2, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.arc(66, 39, 2, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = '#a05a3a'; x.lineWidth = 2;
+  x.beginPath(); x.arc(60, 45, 6, .15 * Math.PI, .85 * Math.PI); x.stroke();
+}
+function construireControlesApparence(zone, avecBouton) {
+  if (!zone) return;
+  const a = apparenceChoisie;
+  const pastilles = (champ, couleurs) => couleurs.map(c =>
+    '<button type="button" data-apparence="' + champ + '" data-valeur="' + c +
+    '" aria-label="' + champ + ' ' + c + '" style="width:34px;height:34px;' +
+    'border-radius:50%;background:' + c + ';border:3px solid ' +
+    (a[champ] === c ? '#17301f' : 'rgba(0,0,0,.18)') + '"></button>').join(' ');
+  zone.innerHTML =
+    '<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">' +
+    '<canvas width="120" height="160" aria-label="Aperçu de ton avatar" ' +
+    'style="background:rgba(255,255,255,.45);border-radius:14px"></canvas>' +
+    '<div style="flex:1;min-width:210px">' +
+    '<div class="rangeeBoutons">' +
+    '<button type="button" data-apparence="sexe" data-valeur="homme"' +
+    (a.sexe === 'homme' ? ' style="outline:3px solid #17301f"' : '') + '>👨 Homme</button>' +
+    '<button type="button" data-apparence="sexe" data-valeur="femme"' +
+    (a.sexe === 'femme' ? ' style="outline:3px solid #17301f"' : '') + '>👩 Femme</button></div>' +
+    '<p class="petit">Couleur de peau<br>' + pastilles('peau', APPARENCE_CLIENT.peaux) + '</p>' +
+    '<label class="reglage">Cheveux <select data-apparence-select="cheveux">' +
+    APPARENCE_CLIENT.cheveuxStyles.map(([v, l]) => '<option value="' + v + '"' +
+      (a.cheveux === v ? ' selected' : '') + '>' + l + '</option>').join('') +
+    '</select></label>' +
+    '<p class="petit">Couleur des cheveux<br>' + pastilles('cheveuxCouleur', APPARENCE_CLIENT.cheveuxCouleurs) + '</p>' +
+    '<label class="reglage">Vêtement <select data-apparence-select="vetement">' +
+    APPARENCE_CLIENT.vetements.map(([v, l]) => '<option value="' + v + '"' +
+      (a.vetement === v ? ' selected' : '') + '>' + l + '</option>').join('') +
+    '</select></label>' +
+    '<p class="petit">Couleur du vêtement<br>' + pastilles('vetementCouleur', APPARENCE_CLIENT.vetementCouleurs) + '</p>' +
+    (avecBouton ? '<div class="rangeeBoutons"><button type="button" data-apparence-enregistrer>🪞 Enregistrer mon apparence</button></div>' : '') +
+    '</div></div>';
+  dessinerApercuApparence(zone.querySelector('canvas'));
+  const maj = () => {
+    localStorage.setItem('parc-apparence', JSON.stringify(apparenceChoisie));
+    construireControlesApparence($('apparenceEntree'), false);
+    construireControlesApparence($('apparenceParametres'), true);
+  };
+  zone.querySelectorAll('[data-apparence]').forEach(b =>
+    b.addEventListener('click', () => {
+      apparenceChoisie[b.dataset.apparence] = b.dataset.valeur; maj();
+    }));
+  zone.querySelectorAll('[data-apparence-select]').forEach(sel =>
+    sel.addEventListener('change', () => {
+      apparenceChoisie[sel.dataset.apparenceSelect] = sel.value; maj();
+    }));
+  const enregistrer = zone.querySelector('[data-apparence-enregistrer]');
+  if (enregistrer) enregistrer.addEventListener('click', async () => {
+    try {
+      const r = await api('POST', '/api/apparence', { pseudo, apparence: apparenceChoisie });
+      message(r.message, 6000);
+    } catch (e) { message('🌿 ' + e.message, 6000); }
+  });
+}
+construireControlesApparence($('apparenceEntree'), false);
+construireControlesApparence($('apparenceParametres'), true);
 
 function afficherErreurEntree(e) {
   const zone = $('erreurEntree');
@@ -3078,6 +3452,8 @@ $('entrer').addEventListener('click', async () => {
       stockageParc('parc-code-recuperation', data.identite.codeRecuperation);
     majIdentiteParametres();
     synchroniser(data);
+    api('POST', '/api/apparence', { pseudo, apparence: apparenceChoisie })
+      .catch(() => {});
     $('entree').style.display = 'none';
     $('hud').style.display = 'block';
     const infoVote = data.identite && data.identite.vote && !data.identite.vote.peutVoter
@@ -3500,7 +3876,7 @@ function majMesObjetsModifier() {
   zone.innerHTML = miens.map(o => {
     const travaux = (monde.chantiers || []).some(ch => ch.modification && ch.objetId === o.id);
     const pct = Math.round((Number.isFinite(o.echelleTaille) ? o.echelleTaille : 1) * 100);
-    return '<div class="chantier"><strong>« ' + echapperHtml(o.nom) + ' »</strong> · ' + pct + ' %' +
+    return '<div class="chantier"><strong>« ' + echapperHtml(o.nom) + ' »</strong> · ' + pct + ' % · ' + (o.poidsKg || '?') + ' kg' +
       (o.horsVote ? ' · hors vote' : '') +
       (travaux ? '<br>🛠️ Travaux en cours, échafaudage posé…'
         : ' <button data-modifier-objet="' + echapperHtml(o.id) + '">🛠️ Modifier / agrandir</button>') +
@@ -3517,7 +3893,12 @@ async function creerObjet() {
   const z = Math.round((joueur.pos.z + devant.z * 5) * 10) / 10;
   $('creer').disabled = true;
   try {
+    const beneficiaire = $('beneficiaireCreation').value.trim();
     const r = await api('POST', '/api/creation', { pseudo, description, x, z,
+      joueurX: Math.round(joueur.pos.x * 10) / 10,
+      joueurZ: Math.round(joueur.pos.z * 10) / 10,
+      joueurY: Math.round((joueur.solY || 0) * 10) / 10,
+      ...(beneficiaire ? { beneficiaire } : {}),
       altitude: Math.round((joueur.solY || 0) * 10) / 10, zone: joueur.zone });
     afficherApercuCreation(r);
     message(r.message || '👁️ Voici l’aperçu : confirme, modifie ou annule.', 8000);
@@ -3865,22 +4246,122 @@ function appliquerChronoscoin(c) {
   if (!c) return;
   chronoscoinServeur = c;
   const hud = $('chronoscoinHud');
+  const solde = Number(c.soldeCC ?? c.ccDisponible ?? c.chronoscoin) || 0;
   if (hud) {
-    hud.textContent = '🪙 ' + (Number(c.chronoscoin) || 0);
-    hud.setAttribute('aria-label', 'Chronoscoins, minutes de vie cumulées : ' +
-      (Number(c.chronoscoin) || 0));
+    hud.textContent = '🪙 ' + solde;
+    hud.setAttribute('aria-label', 'Chronoscoins disponibles : ' + solde +
+      ', minutes de vie vécues au total : ' + (Number(c.minutesVecues ?? c.chronoscoin) || 0));
   }
   const el = $('chronoscoinTexte');
-  if (el) el.textContent = '🪙 Chronoscoin : ' + (Number(c.chronoscoin) || 0) +
-    ' minute(s) de vie cumulée(s), dont ' + (Number(c.minutes24h ?? c.minutesAujourdhui) || 0) +
+  if (el) el.textContent = '🪙 Chronoscoin : solde disponible ' + solde + ' CC · ' +
+    (Number(c.minutesVecues ?? c.chronoscoin) || 0) + ' minute(s) de vie vécue(s) au total, dont ' +
+    (Number(c.minutes24h ?? c.minutesAujourdhui) || 0) +
     ' sur les dernières 24 heures (plafond ' + Math.round((c.plafondMinutes24h ?? c.plafondMinutesJour ?? 480) / 60) +
-    ' h créditées par 24 heures). ' + (c.message || '') +
-    ' Son usage futur se décidera avec la communauté, et par vote si ça change les règles.';
+    ' h créditées par 24 heures). ' + (c.message || '');
 }
 function majChronoscoinDepuisMonde() {
   const moi = (monde.joueurs || []).find(j => j.pseudo === pseudo);
   if (moi && moi.chronoscoin) appliquerChronoscoin(moi.chronoscoin);
 }
+// v33 : bar, transferts de CC, participation à l'événement du jour.
+// Le client ne fixe ni prix ni solde : il demande, confirme, et le
+// serveur décide. Chaque opération porte une clé d'idempotence :
+// un double clic ou un rejeu ne débite jamais deux fois.
+function cleIdempotenceClient() {
+  try {
+    if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+  } catch {}
+  return 'cc' + Date.now().toString(36) +
+    Math.floor(Math.random() * 1e9).toString(36);
+}
+async function participerEvenement() {
+  try {
+    const r = await api('POST', '/api/evenement/participer', { pseudo });
+    message(r.message, 8000);
+    montrerAction(r.evenement.icone + ' ' + r.evenement.titre);
+    const action = r.evenement.action;
+    if (ACTIONS_VIE.some(([id]) => id === action)) faireAction(action);
+    else { joueur.action = action || 'joue'; joueur.actionJusqua = Date.now() + 3400; }
+    if (vieServeur && vieServeur.evenementJour)
+      vieServeur.evenementJour.evenement.participants = r.participants;
+    battementPresence();
+    return r;
+  } catch (e) { message('🎉 ' + e.message, 8000); return null; }
+}
+async function acheterAuBar(article) {
+  const prix = Number(article.prix) || 0;
+  const solde = chronoscoinServeur
+    ? (Number(chronoscoinServeur.soldeCC ?? chronoscoinServeur.chronoscoin) || 0) : 0;
+  if (prix > 0 && !confirm(article.icone + ' ' + article.nom + ' coûte ' + prix +
+      ' CC (minutes de vie).\nTon solde : ' + solde + ' CC → ' + (solde - prix) +
+      ' CC après achat.\nConfirmer ?')) return null;
+  try {
+    const r = await api('POST', '/api/bar/acheter', { pseudo,
+      articleId: article.id, confirme: prix > 0,
+      idempotence: cleIdempotenceClient() });
+    if (r.chronoscoin) appliquerChronoscoin(r.chronoscoin);
+    const effet = (r.article && r.article.effet) || {};
+    for (const [cle, v] of Object.entries(effet))
+      if (cle in besoins) besoins[cle] = bornerBesoin(besoins[cle] + v);
+    majBesoins();
+    const action = (r.article && r.article.action) || 'boit';
+    joueur.action = action; joueur.actionJusqua = Date.now() + 3000;
+    montrerAction(article.icone + ' ' + article.nom);
+    message(r.message, 8000);
+    battementPresence();
+    return r;
+  } catch (e) { message('🍹 ' + e.message, 9000); return null; }
+}
+async function offrirCC(destinataire, montant) {
+  const solde = chronoscoinServeur
+    ? (Number(chronoscoinServeur.soldeCC ?? chronoscoinServeur.chronoscoin) || 0) : 0;
+  if (!confirm('🪙 Offrir ' + montant + ' CC à ' + destinataire + ' ?\n' +
+      'Ton solde : ' + solde + ' CC → ' + (solde - montant) + ' CC après l’envoi.\n' +
+      'Aucun CC ne se crée en route : ce que tu offres, ' + destinataire + ' le reçoit.'))
+    return null;
+  try {
+    const r = await api('POST', '/api/cc/transfert', { pseudo, destinataire,
+      montant, confirme: true, idempotence: cleIdempotenceClient() });
+    if (r.chronoscoin) appliquerChronoscoin(r.chronoscoin);
+    message(r.message, 9000);
+    battementPresence();
+    return r;
+  } catch (e) { message('🪙 ' + e.message, 9000); return null; }
+}
+let historiqueCC = null;
+async function chargerHistoriqueCC() {
+  try {
+    const r = await api('POST', '/api/cc/historique', { pseudo });
+    historiqueCC = r.historique || [];
+    if (r.chronoscoin) appliquerChronoscoin(r.chronoscoin);
+    return r;
+  } catch { return null; }
+}
+function texteHistoriqueCC() {
+  if (!historiqueCC) return '<p class="petit">Ton historique privé arrive…</p>';
+  if (!historiqueCC.length)
+    return '<p class="petit">Aucun achat ni transfert pour le moment. Ton historique privé apparaîtra ici.</p>';
+  return historiqueCC.slice(0, 12).map(h => {
+    const quand = String(h.at || '').slice(0, 16).replace('T', ' à ');
+    const quoi = h.type === 'achat-bar'
+      ? '🍹 ' + echapperHtml(h.article || 'Article du bar') + ' : ' +
+        (h.prix ? '-' + h.prix + ' CC' : 'gratuit')
+      : h.type === 'boutique-achat'
+      ? '🛍️ Acheté « ' + echapperHtml(h.objet || '') + ' » à ' + echapperHtml(h.autre || '') + ' : -' + h.montant + ' CC'
+      : h.type === 'boutique-vente'
+      ? '🏪 Vendu « ' + echapperHtml(h.objet || '') + ' » à ' + echapperHtml(h.autre || '') + ' : +' + h.montant + ' CC'
+      : h.type === 'droits-achat'
+      ? '📜 Droits de « ' + echapperHtml(h.objet || '') + ' » achetés à ' + echapperHtml(h.autre || '') + ' : -' + h.montant + ' CC'
+      : h.type === 'droits-vente'
+      ? '📜 Droits de « ' + echapperHtml(h.objet || '') + ' » vendus à ' + echapperHtml(h.autre || '') + ' : +' + h.montant + ' CC'
+      : h.type === 'transfert-envoye'
+      ? '🪙 Offert à ' + echapperHtml(h.autre || '') + ' : -' + h.montant + ' CC'
+      : '🪙 Reçu de ' + echapperHtml(h.autre || '') + ' : +' + h.montant + ' CC';
+    return '<p class="petit">' + quoi + ' · solde après : ' + h.soldeApres +
+      ' CC · ' + echapperHtml(quand) + '</p>';
+  }).join('');
+}
+
 let santeServeur = null;
 function appliquerSante(s) {
   if (!s) return;
@@ -4168,14 +4649,41 @@ function traiterEvenementMonde(ev, silencieux) {
 const avatars = new Map(); // pseudo -> {groupe, cible:{x,z,yaw}, action}
 function creerAvatar(p) {
   const g = new THREE.Group();
-  // v24 : avatar de 1,75 m, même échelle que le joueur et Muse.
-  cylindre(g, .21, .27, .82, 0x44546a, 0, .41, 0);
-  g.userData.torse = cylindre(g, .3, .24, .62, p.couleur || 0x35a7e8, 0, 1.13, 0);
-  sphere(g, .21, 0xffd9bd, 0, 1.54, 0);
-  sphere(g, .225, 0x5b3a29, 0, 1.6, -.04);
+  // v24 : avatar de 1,75 m. v39 : apparence choisie (homme/femme,
+  // peau, cheveux, vêtements), visible par les autres joueurs.
+  const a = p.apparence || {};
+  const peau = a.peau ? parseInt(a.peau.slice(1), 16) : 0xffd9bd;
+  const cheveuxC = a.cheveuxCouleur ? parseInt(a.cheveuxCouleur.slice(1), 16) : 0x5b3a29;
+  const vetC = a.vetementCouleur ? parseInt(a.vetementCouleur.slice(1), 16)
+    : (p.couleur || 0x35a7e8);
+  if (a.vetement === 'robe') {
+    cone(g, .42, .95, vetC, 0, .62, 0, 18);
+    cylindre(g, .09, .09, .3, peau, -.13, .15, 0);
+    cylindre(g, .09, .09, .3, peau, .13, .15, 0);
+  } else {
+    cylindre(g, .21, .27, .82, a.vetement === 'salopette' ? 0x3a6ea5 : 0x44546a, 0, .41, 0);
+  }
+  g.userData.torse = cylindre(g, a.sexe === 'femme' ? .27 : .3, .24, .62, vetC, 0, 1.13, 0);
+  sphere(g, .21, peau, 0, 1.54, 0);
+  const style = a.cheveux || 'courts';
+  if (style === 'courts' || style === 'boucles') {
+    const h = sphere(g, .225, cheveuxC, 0, 1.62, -.04); h.scale.y = .82;
+    if (style === 'boucles')
+      for (const dx of [-.16, -.08, 0, .08, .16])
+        sphere(g, .085, cheveuxC, dx, 1.72, -.02);
+  } else if (style === 'longs') {
+    const h = sphere(g, .23, cheveuxC, 0, 1.6, -.05); h.scale.y = .9;
+    boite(g, .16, .62, .1, cheveuxC, -.2, 1.28, -.08);
+    boite(g, .16, .62, .1, cheveuxC, .2, 1.28, -.08);
+    boite(g, .42, .62, .09, cheveuxC, 0, 1.3, -.17);
+  } else if (style === 'chignon') {
+    const h = sphere(g, .225, cheveuxC, 0, 1.62, -.04); h.scale.y = .82;
+    sphere(g, .11, cheveuxC, 0, 1.82, -.06);
+  } else if (style === 'crete') boite(g, .09, .3, .34, cheveuxC, 0, 1.82, 0);
   sphere(g, .035, 0x222222, -.08, 1.56, .19); sphere(g, .035, 0x222222, .08, 1.56, .19);
-  const b1 = cylindre(g, .08, .07, .62, p.couleur || 0x35a7e8, -.4, 1.12, 0); b1.rotation.z = .35;
-  const b2 = cylindre(g, .08, .07, .62, p.couleur || 0x35a7e8, .4, 1.12, 0); b2.rotation.z = -.35;
+  const b1 = cylindre(g, .08, .07, .62, vetC, -.4, 1.12, 0); b1.rotation.z = .35;
+  const b2 = cylindre(g, .08, .07, .62, vetC, .4, 1.12, 0); b2.rotation.z = -.35;
+  sphere(g, .075, peau, -.5, .84, 0); sphere(g, .075, peau, .5, .84, 0);
   g.add(etiquette(p.pseudo, 1.95, 1, { type: 'personne', emprise: { r: .35 }, priorite: 1 }));
   g.position.set(p.x, 0, p.z);
   scene.add(g);
@@ -4187,7 +4695,14 @@ function majPresence(liste) {
   for (const p of liste) {
     if (p.pseudo === pseudo) continue;
     vus.add(p.pseudo);
-    if (!avatars.has(p.pseudo)) avatars.set(p.pseudo, creerAvatar(p));
+    const cleApp = JSON.stringify(p.apparence || null);
+    if (avatars.has(p.pseudo) && avatars.get(p.pseudo).cleApparence !== cleApp) {
+      scene.remove(avatars.get(p.pseudo).groupe); avatars.delete(p.pseudo);
+    }
+    if (!avatars.has(p.pseudo)) {
+      avatars.set(p.pseudo, creerAvatar(p));
+      avatars.get(p.pseudo).cleApparence = cleApp;
+    }
     const a = avatars.get(p.pseudo);
     a.cible = { x: p.x, z: p.z, y: p.y || 0, yaw: p.yaw || 0 }; a.action = p.action; a.tenue = p.tenue || 0; a.porte = p.porte || null;
   }
@@ -4645,8 +5160,8 @@ function detecterInteractions() {
       ajouter(d, { type: 'lit', objet: o, x: o.x, z: o.z, max: 2.4,
         label: '🛌 S’allonger sur le lit' });
     }
-    if (/maison|cabane|chalet|hutte/.test(n) && !o.piece) {
-      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - (o.z + 1.9));
+    if (/maison|cabane|chalet|hutte|immeuble|batiment/.test(n) && !o.piece) {
+      const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - (o.z + (/immeuble/.test(n) ? 2.8 : 1.9)));
       ajouter(d, { type: 'porte', id: o.id, objet: o, max: 2.4,
         label: '🚪 ' + (ouverturesActuelles[o.id] ? 'Fermer' : 'Ouvrir') + ' la porte de « ' + o.nom + ' »' });
     }
@@ -4659,6 +5174,18 @@ function detecterInteractions() {
       const d = Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z);
       ajouter(d, { type: 'pousser', id: o.id, objet: o, max: 2.6,
         label: '👐 Pousser « ' + o.nom + ' »' });
+      // v36 : allumer/éteindre près d'un objet fonctionnel.
+      if ((o.fonctionnalites || []).includes('onoff'))
+        ajouter(d, { type: 'onoff', id: o.id, objet: o, max: 5,
+          label: (o.etatOnOff ? '🌙 Éteindre « ' : '💡 Allumer « ') + o.nom + ' »' });
+        if ((o.fonctionnalites || []).includes('jouer-musique') && o.etatOnOff)
+          ajouter(d, { type: 'ecouter-radio', id: o.id, objet: o, max: 6,
+            label: '📻 Écouter « ' + o.nom + ' » (' +
+              ((stationParId(o.stationRadio) || {}).nom || 'station') + ')' });
+      // v38 : déplacer selon le poids (seul, à plusieurs, corde, voiture).
+      if (!/maison|cabane|immeuble|batiment/.test(n))
+        ajouter(d, { type: 'deplacer-objet', id: o.id, objet: o, max: 5,
+          label: '🧱 Déplacer « ' + o.nom + ' » (' + (o.poidsKg || '?') + ' kg)' });
       // v31 : modifier son propre objet, aperçu et curseur ensuite.
       if (o.par === pseudo &&
           !(monde.chantiers || []).some(ch => ch.modification && ch.objetId === o.id))
@@ -4708,6 +5235,18 @@ function detecterInteractions() {
   for (const b of bancsParc) {
     const d = Math.hypot(joueur.pos.x - b.x, joueur.pos.z - b.z);
     ajouter(d, { type: 'banc', x: b.x, z: b.z, max: 2.4, label: '🪑 S’asseoir sur le banc' });
+  }
+  // v33 : événement du jour et bar, sur la place centrale.
+  const etatEv = vieServeur && vieServeur.evenementJour;
+  if (etatEv && etatEv.evenement) {
+    const lieu = etatEv.evenement.lieu || { x: 0, z: 0, rayon: 16 };
+    const dEv = Math.hypot(joueur.pos.x - lieu.x, joueur.pos.z - lieu.z);
+    ajouter(dEv, { type: 'evenement-participer', max: lieu.rayon || 16,
+      label: etatEv.evenement.icone + ' Participer : ' + etatEv.evenement.titre });
+    const bar = (etatEv.bar && etatEv.bar.lieu) || { x: 7, z: 7 };
+    const dBar = Math.hypot(joueur.pos.x - bar.x, joueur.pos.z - bar.z);
+    ajouter(dBar, { type: 'bar-ouvrir', max: 7,
+      label: '🍹 Commander au bar (gratuit et CC)' });
   }
   const dMuse = Math.hypot(joueur.pos.x - muse.position.x, joueur.pos.z - muse.position.z);
   ajouter(dMuse, { type: 'muse', max: 2.4, label: '🤗 Faire un câlin à Muse' });
@@ -4825,6 +5364,50 @@ function majInteraction() {
 // désigne, clic qui valide), puis la vue souris naturelle reprend.
 // À la manette, le stick désigne et A valide, sans toucher à la souris.
 let menuRadialOuvert = false;
+
+// v34 : boutiques, dons, prêts, droits, registre.
+async function actionBoutique(chemin, corps, confirmation) {
+  if (confirmation && !window.confirm(confirmation)) return null;
+  try {
+    const r = await api('POST', chemin, { pseudo, ...corps });
+    message(r.message || '✅ C’est fait.', 8000);
+    await rafraichir();
+    return r;
+  } catch (e) { message('🌿 ' + e.message, 8000); return null; }
+}
+async function chargerFicheRegistre(objetId) {
+  const zone = $('ficheRegistre');
+  if (!zone || !objetId) return;
+  try {
+    const r = await api('GET', '/api/registre?objetId=' + encodeURIComponent(objetId));
+    const reg = r.registre;
+    const libelles = { creation: '✨ créé', vente: '🛍️ vendu', don: '🎁 donné',
+      pret: '🤝 prêté', 'retour-pret': '↩️ retour de prêt',
+      autorisation: '✅ autorisation de créer',
+      'droits-transferes': '📜 droits transférés' };
+    zone.innerHTML = '<p><strong>« ' + echapperHtml(reg.nom) + ' »</strong> · auteur : ' +
+      echapperHtml(reg.auteurOrigine) + ' · décisionnaire : ' +
+      echapperHtml(reg.decisionnaire) + ' · ' + reg.exemplaires +
+      ' exemplaire(s) créé(s)' +
+      (reg.doublonsHistoriques && reg.doublonsHistoriques.length
+        ? '<br><span class="petit">Doublons d’avant la règle, conservés : ' +
+          reg.doublonsHistoriques.map(echapperHtml).join(', ') + '</span>' : '') +
+      '</p><p class="petit">' + (r.objets || []).map(o =>
+        'Propriétaire actuel : ' + echapperHtml(o.proprietaire) +
+        (o.pret ? ' (prêté à ' + echapperHtml(o.pret.a) + ')' : '') +
+        (o.enVente ? ' · en vente ' + o.enVente + ' CC' : '')).join('<br>') +
+      '</p>' + (reg.historique || []).slice().reverse().map(h =>
+        '<div class="chantier">' + echapperHtml(libelles[h.type] || h.type) +
+        ' · ' + echapperHtml(String(h.at || '').slice(0, 16).replace('T', ' à ')) +
+        (h.de ? ' · de ' + echapperHtml(h.de) : '') +
+        (h.par ? ' · par ' + echapperHtml(h.par) : '') +
+        (h.a ? ' · à ' + echapperHtml(h.a) : '') +
+        (h.proprietaire && h.proprietaire !== h.par
+          ? ' · propriétaire ' + echapperHtml(h.proprietaire) : '') +
+        (Number.isInteger(h.prix) && h.prix > 0 ? ' · ' + h.prix + ' CC' : '') +
+        '</div>').join('');
+  } catch (e) { zone.innerHTML = '<p class="petit">🌿 ' + echapperHtml(e.message) + '</p>'; }
+}
 let interactionsRadiales = [];
 let selectionRadiale = 0;
 let radialVecteur = { x: 0, y: 0 };
@@ -4937,6 +5520,33 @@ async function executerInteraction(itFournie) {
       faireAction(it.action);
     } else if (it.type === 'action-creee') {
       faireActionCreee(it.id);
+    } else if (it.type === 'evenement-participer') {
+      await participerEvenement();
+    } else if (it.type === 'bar-ouvrir') {
+      ouvrirMenuPrincipal('vie');
+    } else if (it.type === 'ecouter-radio') {
+      demarrerEcouteRadio(it.objet);
+      message('📻 Tu écoutes « ' + it.objet.nom + ' ». Les autres joueurs cliquent Écouter s’ils veulent : le son n’est jamais imposé.', 6000);
+    } else if (it.type === 'onoff') {
+      const r = await api('POST', '/api/objet/onoff', { pseudo, objetId: it.id });
+      message(r.message, 5000); await rafraichir();
+      const cible = (monde.objets || []).find(o => o.id === r.objetId);
+      if (cible && (cible.fonctionnalites || []).includes('jouer-musique')) {
+        if (r.etat) demarrerEcouteRadio(cible);
+        else if (ecouteRadio && ecouteRadio.objetId === cible.id)
+          arreterEcouteRadio('📻 Radio éteinte.');
+      }
+    } else if (it.type === 'deplacer-objet') {
+      const devant = { x: -Math.sin(joueur.yaw), z: -Math.cos(joueur.yaw) };
+      const vehicule = (monde.objets || []).find(o =>
+        (o.fonctionnalites || []).includes('tracter') &&
+        Math.hypot(o.x - it.objet.x, o.z - it.objet.z) <= 12);
+      try {
+        const r = await api('POST', '/api/objet/deplacer', { pseudo,
+          objetId: it.id, dx: devant.x * 2, dz: devant.z * 2,
+          ...(vehicule ? { vehiculeId: vehicule.id } : {}) });
+        message(r.message, 7000); await rafraichir();
+      } catch (e) { message(e.message, 9000); }
     } else if (it.type === 'modifier-objet') {
       await demanderModification(it.id);
     } else if (it.type === 'menu') {
@@ -5284,6 +5894,504 @@ function demarrerTempsReel() {
 
 
 
+
+
+// ================= v42/v43 : photos, album, affiches ==============
+// Capture depuis la vue du joueur, réduite à ~800 px JPEG avant
+// envoi (borne serveur 180 Ko). Album personnel dans Vie du parc,
+// photo encadrée au mur de sa maison, panneau d'affichage public.
+let groupePhotosMur = null, signaturePhotosMur = '';
+let groupePanneau = null, signatureAffiches = '';
+const COULEURS_AFFICHES = { orange: '#f27d26', bleu: '#35a7e8',
+  vert: '#4da653', rose: '#ff5d8f', jaune: '#f2c14e', violet: '#9b5de5' };
+async function photographier() {
+  try {
+    renderer.render(scene, camera);
+    const source = renderer.domElement;
+    const echelle = Math.min(1, 800 / source.width);
+    const c = document.createElement('canvas');
+    c.width = Math.round(source.width * echelle);
+    c.height = Math.round(source.height * echelle);
+    c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+    const image = c.toDataURL('image/jpeg', .72);
+    const flash = document.createElement('div');
+    flash.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:.85;z-index:90;pointer-events:none;transition:opacity .35s';
+    document.body.appendChild(flash);
+    requestAnimationFrame(() => { flash.style.opacity = '0';
+      setTimeout(() => flash.remove(), 400); });
+    const lieu = (vieServeur && vieServeur.evenementJour &&
+      vieServeur.evenementJour.evenement.titre) || 'Dans le parc';
+    const r = await api('POST', '/api/photo/ajouter',
+      { image, lieu, legende: '' });
+    toast(r.message + ' Retrouve-la dans 🌳 Vie du parc → Album photo.');
+  } catch (e) { toast(e.message); }
+}
+addEventListener('keydown', e => {
+  if ((e.key === 'p' || e.key === 'P') && !e.repeat &&
+      $('hud').style.display === 'block' &&
+      !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))
+    photographier();
+});
+function urlPhoto(id) {
+  return '/api/photo/image?id=' + encodeURIComponent(id) +
+    '&pseudo=' + encodeURIComponent(pseudo || '');
+}
+function majPhotosMur(photos) {
+  const sig = JSON.stringify(photos || []);
+  if (sig === signaturePhotosMur) return;
+  signaturePhotosMur = sig;
+  if (groupePhotosMur) { scene.remove(groupePhotosMur); }
+  groupePhotosMur = new THREE.Group();
+  const parBatiment = {};
+  for (const ph of photos || []) {
+    const bat = (monde.objets || []).find(o => o.id === ph.accrochee);
+    if (!bat) continue;
+    const rang = parBatiment[bat.id] = (parBatiment[bat.id] || 0) + 1;
+    const immeuble = /immeuble|batiment/i.test(bat.nom);
+    const hz = immeuble ? 2.8 : 1.9;
+    const taille = ph.tailleMur || 1;
+    const cadre = new THREE.Group();
+    const fond = new THREE.Mesh(new THREE.BoxGeometry(1.06 * taille, .8 * taille, .05),
+      new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: .8 }));
+    cadre.add(fond);
+    const tex = new THREE.TextureLoader().load(urlPhoto(ph.id));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const img = new THREE.Mesh(new THREE.PlaneGeometry(.94 * taille, .68 * taille),
+      new THREE.MeshBasicMaterial({ map: tex }));
+    img.position.z = .03;
+    cadre.add(img);
+    cadre.position.set(bat.x + (rang - 1) * 1.25 - .6, 1.65, bat.z + hz + .08);
+    groupePhotosMur.add(cadre);
+  }
+  scene.add(groupePhotosMur);
+}
+function textureAffiche(a) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320;
+  const g = c.getContext('2d');
+  g.fillStyle = COULEURS_AFFICHES[a.couleur] || '#f27d26';
+  g.fillRect(0, 0, 256, 320);
+  g.fillStyle = '#fffdf7'; g.fillRect(14, 14, 228, 292);
+  g.fillStyle = '#222'; g.textAlign = 'center';
+  g.font = 'bold 26px sans-serif';
+  const mots = String(a.titre).split(' '); let ligne = '', y = 58;
+  for (const mot of mots) {
+    if ((ligne + ' ' + mot).length > 16) { g.fillText(ligne, 128, y); y += 30; ligne = mot; }
+    else ligne = ligne ? ligne + ' ' + mot : mot;
+  }
+  g.fillText(ligne, 128, y); y += 42;
+  g.font = '19px sans-serif';
+  const mots2 = String(a.texte).split(' '); ligne = '';
+  for (const mot of mots2) {
+    if ((ligne + ' ' + mot).length > 22) { g.fillText(ligne, 128, y); y += 25; ligne = mot; if (y > 260) break; }
+    else ligne = ligne ? ligne + ' ' + mot : mot;
+  }
+  if (y <= 260) g.fillText(ligne, 128, y);
+  g.font = '15px sans-serif'; g.fillStyle = '#666';
+  g.fillText('— ' + a.auteur, 128, 292);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function majPanneauAffiches(affiches) {
+  const sig = JSON.stringify(affiches || []);
+  if (sig === signatureAffiches) return;
+  signatureAffiches = sig;
+  if (groupePanneau) scene.remove(groupePanneau);
+  groupePanneau = new THREE.Group();
+  // Panneau public près de la place (6,-6), traversable, proportions humaines.
+  for (const dx of [-1.5, 1.5]) {
+    const poteau = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 2.3, 10),
+      new THREE.MeshStandardMaterial({ color: 0x8a5a2b }));
+    poteau.position.set(6 + dx, 1.15, -6); groupePanneau.add(poteau);
+  }
+  const fond = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.9, .08),
+    new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: .9 }));
+  fond.position.set(6, 1.55, -6); groupePanneau.add(fond);
+  groupePanneau.add(etiquette('📌 Panneau du parc', 2.75, 1,
+    { emprise: { hx: 1.7, hz: .2 } }));
+  groupePanneau.children[groupePanneau.children.length - 1].position.set(6, 0, -6);
+  const publiques = (affiches || []).filter(a => a.emplacement === 'panneau').slice(0, 6);
+  publiques.forEach((a, i) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(.95, 1.2),
+      new THREE.MeshBasicMaterial({ map: textureAffiche(a) }));
+    p.position.set(6 + (i % 3 - 1) * 1.1, 1.95 - Math.floor(i / 3) * .85, -5.94);
+    p.scale.setScalar(.68);
+    groupePanneau.add(p);
+  });
+  // Affiches sur les murs des maisons.
+  const parBatiment = {};
+  for (const a of (affiches || []).filter(x => x.emplacement === 'mur')) {
+    const bat = (monde.objets || []).find(o => o.id === a.batimentId);
+    if (!bat) continue;
+    const rang = parBatiment[bat.id] = (parBatiment[bat.id] || 0) + 1;
+    const hz = /immeuble|batiment/i.test(bat.nom) ? 2.8 : 1.9;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1),
+      new THREE.MeshBasicMaterial({ map: textureAffiche(a) }));
+    p.position.set(bat.x + 1.1 + (rang - 1) * .9, 1.6, bat.z + hz + .07);
+    groupePanneau.add(p);
+  }
+  scene.add(groupePanneau);
+}
+async function brancherPhotosAffiches() {
+  const zone = $('albumPhotos');
+  if (zone) {
+    try {
+      const r = await api('GET', '/api/photos?pseudo=' + encodeURIComponent(pseudo));
+      zone.innerHTML = r.album.length ? r.album.map(ph =>
+        '<figure style="display:inline-block;margin:6px;vertical-align:top;width:150px">' +
+        '<a href="' + urlPhoto(ph.id) + '" target="_blank" rel="noopener">' +
+        '<img src="' + urlPhoto(ph.id) + '" alt="Photo du parc" style="width:150px;border-radius:8px"></a>' +
+        '<figcaption class="petit">' + echapperHtml(ph.legende || 'Sans légende') +
+        '<br>' + echapperHtml(String(ph.at).slice(0, 16).replace('T', ' à ')) +
+        ' · ' + echapperHtml(ph.lieu || '') +
+        (ph.auteur !== pseudo ? '<br>📷 ' + echapperHtml(ph.auteur) : '') +
+        (ph.accrochee ? '<br>🖼️ Au mur' : '') + '</figcaption>' +
+        '<button data-photo-legende="' + ph.id + '">✏️ Légende</button> ' +
+        '<button data-photo-mur="' + ph.id + '">' + (ph.accrochee ? 'Décrocher' : '🖼️ Au mur') + '</button> ' +
+        '<button data-photo-partager="' + ph.id + '">🎁 Offrir</button> ' +
+        '<button data-photo-supprimer="' + ph.id + '">🗑️</button></figure>').join('')
+        : '<p class="petit">Aucune photo pour le moment : touche P dans le parc.</p>';
+      const agir = async (route, corps) => {
+        try { const rep = await api('POST', route, corps); toast(rep.message);
+          await rafraichir(); ouvrirPanneauVie(); }
+        catch (e) { toast(e.message); }
+      };
+      for (const b of zone.querySelectorAll('[data-photo-legende]'))
+        b.onclick = () => { const l = prompt('Légende de la photo (120 caractères max) :');
+          if (l !== null) agir('/api/photo/legende', { photoId: b.dataset.photoLegende, legende: l }); };
+      for (const b of zone.querySelectorAll('[data-photo-supprimer]'))
+        b.onclick = () => { if (confirm('Supprimer cette photo de ton album ?'))
+          agir('/api/photo/supprimer', { photoId: b.dataset.photoSupprimer }); };
+      for (const b of zone.querySelectorAll('[data-photo-partager]'))
+        b.onclick = () => { const d = prompt('Offrir une copie à quel pseudo ?');
+          if (d) agir('/api/photo/partager', { photoId: b.dataset.photoPartager, destinataire: d }); };
+      for (const b of zone.querySelectorAll('[data-photo-mur]'))
+        b.onclick = () => {
+          const ph = r.album.find(x => x.id === b.dataset.photoMur);
+          if (ph && ph.accrochee)
+            return agir('/api/photo/accrocher', { photoId: ph.id, batimentId: null });
+          const bat = (monde.objets || []).find(o => o.par === pseudo &&
+            /maison|cabane|chalet|hutte|immeuble|batiment/i.test(o.nom));
+          if (!bat) return toast('Crée d’abord ta maison pour y accrocher des photos.');
+          agir('/api/photo/accrocher', { photoId: b.dataset.photoMur,
+            batimentId: bat.id, tailleMur: 1 });
+        };
+    } catch (e) { zone.innerHTML = '<p class="petit">' + echapperHtml(e.message) + '</p>'; }
+  }
+  const btnPhoto = $('prendrePhoto');
+  if (btnPhoto) btnPhoto.onclick = photographier;
+  const btnAffiche = $('poserAffiche');
+  if (btnAffiche) btnAffiche.onclick = async () => {
+    const emplacement = $('afficheEmplacement').value;
+    const bat = (monde.objets || []).find(o => o.par === pseudo &&
+      /maison|cabane|chalet|hutte|immeuble|batiment/i.test(o.nom));
+    try {
+      const r = await api('POST', '/api/affiche/poser', {
+        titre: $('afficheTitre').value, texte: $('afficheTexte').value,
+        couleur: $('afficheCouleur').value, emplacement,
+        batimentId: emplacement === 'mur' && bat ? bat.id : undefined });
+      toast(r.message); await rafraichir(); ouvrirPanneauVie();
+    } catch (e) { toast(e.message); }
+  };
+  for (const b of $('vieContenu').querySelectorAll('[data-affiche-retirer]'))
+    b.onclick = async () => { try {
+      const r = await api('POST', '/api/affiche/retirer', { afficheId: b.dataset.afficheRetirer });
+      toast(r.message); await rafraichir(); ouvrirPanneauVie();
+    } catch (e) { toast(e.message); } };
+  for (const b of $('vieContenu').querySelectorAll('[data-affiche-signaler]'))
+    b.onclick = async () => { try {
+      const r = await api('POST', '/api/affiche/signaler', { afficheId: b.dataset.afficheSignaler });
+      toast(r.message); await rafraichir(); ouvrirPanneauVie();
+    } catch (e) { toast(e.message); } };
+}
+
+
+let groupeGraffitis = null, signatureGraffitis = '';
+function textureGraffiti(g) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 192;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 192);
+  ctx.strokeStyle = g.couleur; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 2 + (g.brosse || 3) * 2;
+  ctx.beginPath();
+  g.traits.forEach((t, i) => {
+    const x = t[0] * 256, y = t[1] * 192;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = g.couleur;
+  ctx.fillText('— ' + g.auteur, 10, 182);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+function majGraffitis(graffitis) {
+  const sig = JSON.stringify(graffitis || []);
+  if (sig === signatureGraffitis) return;
+  signatureGraffitis = sig;
+  if (groupeGraffitis) scene.remove(groupeGraffitis);
+  groupeGraffitis = new THREE.Group();
+  // Mur d'expression du parc (-6,-6), prévu pour les graffitis.
+  const mur = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, .18),
+    new THREE.MeshStandardMaterial({ color: 0xe8e0d0, roughness: .95 }));
+  mur.position.set(-6, 1.1, -6); groupeGraffitis.add(mur);
+  const etiq = etiquette('🎨 Mur d’expression', 2.5, 1, { emprise: { hx: 2.2, hz: .2 } });
+  etiq.position.set(-6, 0, -6); groupeGraffitis.add(etiq);
+  let rangExpression = 0; const parBatiment = {};
+  for (const g of graffitis || []) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.12),
+      new THREE.MeshBasicMaterial({ map: textureGraffiti(g), transparent: true }));
+    if (g.cible === 'mur' && g.batimentId) {
+      const bat = (monde.objets || []).find(o => o.id === g.batimentId);
+      if (!bat) continue;
+      const rang = parBatiment[bat.id] = (parBatiment[bat.id] || 0) + 1;
+      const hz = /immeuble|batiment/i.test(bat.nom) ? 2.8 : 1.9;
+      p.position.set(bat.x - 1.2 + (rang - 1) * 1.6, 1.45, bat.z + hz + .07);
+    } else {
+      const i = rangExpression++;
+      p.position.set(-6 + (i % 3 - 1) * 1.45, 1.55 - Math.floor(i / 3) * .9, -5.89);
+      p.scale.setScalar(.9);
+    }
+    groupeGraffitis.add(p);
+  }
+  scene.add(groupeGraffitis);
+}
+let traitsGraffiti = [];
+function brancherPeinture() {
+  const btnPot = $('acheterPot');
+  if (btnPot) btnPot.onclick = async () => {
+    try { const r = await api('POST', '/api/peinture/pot',
+      { couleur: $('paletteCouleur').value }); toast(r.message); }
+    catch (e) { toast(e.message); }
+  };
+  const btnRepeindre = $('repeindreObjet');
+  if (btnRepeindre) btnRepeindre.onclick = async () => {
+    const objetId = $('repeindreCible').value;
+    if (!objetId) return toast('Choisis un de tes objets.');
+    try { const r = await api('POST', '/api/objet/repeindre',
+      { objetId, partie: $('repeindrePartie').value,
+        couleur: $('paletteCouleur').value });
+      toast(r.message); await rafraichir(); }
+    catch (e) { toast(e.message); }
+  };
+  const toile = $('toileGraffiti');
+  if (toile) {
+    const ctx = toile.getContext('2d');
+    ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, toile.width, toile.height);
+    let dessine = false;
+    const point = e => {
+      const r = toile.getBoundingClientRect();
+      const src = e.touches ? e.touches[0] : e;
+      return [Math.min(1, Math.max(0, (src.clientX - r.left) / r.width)),
+              Math.min(1, Math.max(0, (src.clientY - r.top) / r.height))];
+    };
+    const tracer = e => {
+      if (!dessine) return;
+      const p = point(e);
+      if (traitsGraffiti.length >= 200) return;
+      const avant = traitsGraffiti[traitsGraffiti.length - 1];
+      traitsGraffiti.push(p);
+      ctx.strokeStyle = $('paletteCouleur').value;
+      ctx.lineWidth = 2 + Number($('graffitiBrosse').value) * 2;
+      ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.moveTo(avant[0] * toile.width, avant[1] * toile.height);
+      ctx.lineTo(p[0] * toile.width, p[1] * toile.height); ctx.stroke();
+      e.preventDefault();
+    };
+    toile.onmousedown = toile.ontouchstart = e => {
+      dessine = true; traitsGraffiti = [point(e)]; e.preventDefault(); };
+    toile.onmousemove = toile.ontouchmove = tracer;
+    addEventListener('mouseup', () => dessine = false);
+    toile.ontouchend = () => dessine = false;
+  }
+  const btnGraffiti = $('poserGraffiti');
+  if (btnGraffiti) btnGraffiti.onclick = async () => {
+    const cible = $('graffitiCible').value;
+    const bat = (monde.objets || []).find(o => o.par === pseudo &&
+      /maison|cabane|chalet|hutte|immeuble|batiment/i.test(o.nom));
+    try { const r = await api('POST', '/api/graffiti/dessiner', {
+      cible, batimentId: cible === 'mur' && bat ? bat.id : undefined,
+      couleur: $('paletteCouleur').value,
+      brosse: Number($('graffitiBrosse').value), traits: traitsGraffiti });
+      toast(r.message); traitsGraffiti = [];
+      await rafraichir(); ouvrirPanneauVie(); }
+    catch (e) { toast(e.message); }
+  };
+  for (const b of $('vieContenu').querySelectorAll('[data-graffiti-effacer]'))
+    b.onclick = async () => { try {
+      const r = await api('POST', '/api/graffiti/effacer', { graffitiId: b.dataset.graffitiEffacer });
+      toast(r.message); await rafraichir(); ouvrirPanneauVie();
+    } catch (e) { toast(e.message); } };
+  for (const b of $('vieContenu').querySelectorAll('[data-graffiti-signaler]'))
+    b.onclick = async () => { try {
+      const r = await api('POST', '/api/graffiti/signaler', { graffitiId: b.dataset.graffitiSignaler });
+      toast(r.message); await rafraichir(); ouvrirPanneauVie();
+    } catch (e) { toast(e.message); } };
+}
+
+
+function brancherPaintball() {
+  const agir = async (route, corps) => {
+    try { const r = await api('POST', route, corps); toast(r.message);
+      await rafraichir(); ouvrirPanneauVie(); }
+    catch (e) { toast(e.message); }
+  };
+  const b = $('creerPartiePaintball');
+  if (b) b.onclick = () => agir('/api/paintball/partie', { action: 'creer' });
+  for (const x of $('vieContenu').querySelectorAll('[data-partie-rejoindre]'))
+    x.onclick = () => agir('/api/paintball/partie',
+      { action: 'rejoindre', partieId: x.dataset.partieRejoindre });
+  for (const x of $('vieContenu').querySelectorAll('[data-partie-quitter]'))
+    x.onclick = () => agir('/api/paintball/partie',
+      { action: 'quitter', partieId: x.dataset.partieQuitter });
+  const t = $('tirerPaintball');
+  if (t) t.onclick = () => agir('/api/paintball/tirer', {
+    cible: $('paintballCible').value || undefined,
+    couleur: ($('paletteCouleur') || {}).value || '#f27d26' });
+  const l = $('laverPeinture');
+  if (l) l.onclick = () => agir('/api/paintball/laver', {});
+}
+
+
+// ================= v46 : VR WebXR, tous casques compatibles =======
+// Bouton visible seulement si le navigateur supporte immersive-vr.
+// Même monde, même pseudo, présence partagée avec les non-VR.
+// Menus 2D non affichés dans le casque en v1 : on se promène,
+// on vise/sélectionne aux manettes, les menus restent sur l'écran
+// miroir ; sortie propre sans perdre la session. Test réel sur
+// casque encore à faire par Micaël (aucun casque ici).
+async function initVR() {
+  const btn = document.createElement('button');
+  btn.id = 'btnVR'; btn.type = 'button';
+  btn.textContent = '🥽 Entrer en VR';
+  btn.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:65;display:none;padding:12px 16px;border-radius:14px;font-size:16px';
+  document.body.appendChild(btn);
+  if (!navigator.xr || !renderer.xr) return;
+  renderer.xr.enabled = true;
+  renderer.xr.setReferenceSpaceType('local-floor');
+  let supporte = false;
+  try { supporte = await navigator.xr.isSessionSupported('immersive-vr'); }
+  catch (e) { supporte = false; }
+  if (!supporte) return;
+  btn.style.display = 'block';
+  btn.onclick = async () => {
+    try {
+      const session = await navigator.xr.requestSession('immersive-vr',
+        { optionalFeatures: ['local-floor', 'bounded-floor'] });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      await renderer.xr.setSession(session);
+      btn.textContent = '🥽 VR active — retire le casque pour sortir';
+      session.addEventListener('end', () => {
+        btn.textContent = '🥽 Entrer en VR';
+        toast('🥽 Sortie VR : tu es toujours dans le parc, même pseudo.');
+      });
+    } catch (e) { toast('VR indisponible : ' + e.message); }
+  };
+  for (let i = 0; i < 2; i++) {
+    const manette = renderer.xr.getController(i);
+    const ligne = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(
+        [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -3)]),
+      new THREE.LineBasicMaterial({ color: 0xf27d26 }));
+    manette.add(ligne);
+    manette.addEventListener('selectstart', () => {
+      // Gâchette : interaction contextuelle (comme E).
+      if (typeof executerInteraction === 'function') executerInteraction();
+    });
+    manette.addEventListener('squeezestart', () => {
+      if (typeof ouvrirMenuRadial === 'function') ouvrirMenuRadial();
+    });
+    rigVR.add(manette);
+  }
+}
+initVR();
+function majVR(dt) {
+  if (!renderer.xr || !renderer.xr.isPresenting) return;
+  const session = renderer.xr.getSession();
+  if (!session) return;
+  for (const source of session.inputSources) {
+    const gp = source.gamepad;
+    if (!gp || !gp.axes || gp.axes.length < 4) continue;
+    const x = gp.axes[2], y = gp.axes[3];
+    if (source.handedness === 'left' && Math.hypot(x, y) > .25) {
+      // Déplacement doux au stick, direction du regard du joueur.
+      const vitesse = 2.2 * dt;
+      joueur.pos.x += (-Math.sin(joueur.yaw) * -y + Math.cos(joueur.yaw) * x) * vitesse;
+      joueur.pos.z += (-Math.cos(joueur.yaw) * -y - Math.sin(joueur.yaw) * x) * vitesse;
+    }
+    if (source.handedness === 'right' && Math.abs(x) > .7 &&
+        !majVR.cran) {
+      joueur.yaw -= Math.sign(x) * Math.PI / 6; // rotation par crans 30°
+      majVR.cran = true;
+      setTimeout(() => majVR.cran = false, 350);
+    }
+  }
+}
+
+// ================= v40 : radio en streaming YouTube ===============
+// Catalogue fermé venu du serveur ; l'URL du lecteur officiel est
+// construite ici à partir du seul identifiant du catalogue, jamais
+// d'un texte de joueur. Son jamais imposé : l'iframe n'existe
+// qu'après un clic Écouter (ou l'allumage par le joueur lui-même).
+let ecouteRadio = null; // {objetId, stationId}
+function stationsRadio() { return (monde && monde.stationsRadio) || []; }
+function stationParId(id) { return stationsRadio().find(s => s.id === id) || stationsRadio()[0] || null; }
+function arreterEcouteRadio(messageStop) {
+  ecouteRadio = null;
+  const p = document.getElementById('lecteurRadio');
+  if (p) p.style.display = 'none';
+  const c = document.getElementById('lecteurRadioCadre');
+  if (c) c.innerHTML = '';
+  if (messageStop) toast(messageStop);
+}
+function demarrerEcouteRadio(objet) {
+  const station = stationParId(objet.stationRadio);
+  if (!station || !/^[A-Za-z0-9_-]{11}$/.test(station.youtubeId)) return;
+  ecouteRadio = { objetId: objet.id, stationId: station.id };
+  const p = document.getElementById('lecteurRadio');
+  document.getElementById('lecteurRadioTitre').textContent =
+    '📻 ' + station.nom + ' · ' + station.genre;
+  let src = 'https://www.youtube-nocookie.com/embed/' + station.youtubeId +
+    '?autoplay=1&rel=0&playsinline=1';
+  if (!station.live && objet.radioDepuis) {
+    const ecoule = Math.floor((Date.now() - Date.parse(objet.radioDepuis)) / 1000);
+    if (ecoule > 5 && ecoule < 6 * 3600) src += '&start=' + ecoule;
+  }
+  document.getElementById('lecteurRadioCadre').innerHTML =
+    '<iframe width="320" height="180" style="max-width:100%;border:0;border-radius:10px" ' +
+    'src="' + src + '" title="Lecteur YouTube — ' + echapperHtml(station.nom) + '" ' +
+    'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  const zone = document.getElementById('lecteurRadioStations');
+  zone.innerHTML = '';
+  for (const s of stationsRadio()) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = (s.id === station.id ? '▶ ' : '') + s.nom;
+    b.onclick = async () => {
+      try {
+        await api('POST', '/api/radio/station',
+          { objetId: objet.id, stationId: s.id });
+        objet.stationRadio = s.id; objet.radioDepuis = new Date().toISOString();
+        demarrerEcouteRadio(objet);
+      } catch (e) { toast(e.message); }
+    };
+    zone.appendChild(b);
+  }
+  p.style.display = 'block';
+}
+document.getElementById('lecteurRadioStop').onclick =
+  () => arreterEcouteRadio('📻 Écoute arrêtée.');
+function verifierEcouteRadio() {
+  if (!ecouteRadio) return;
+  const o = (monde.objets || []).find(x => x.id === ecouteRadio.objetId);
+  if (!o || !o.etatOnOff) return arreterEcouteRadio('📻 La radio s’est éteinte.');
+  if (Math.hypot(joueur.pos.x - o.x, joueur.pos.z - o.z) > 15)
+    return arreterEcouteRadio('📻 Tu t’éloignes : la musique s’arrête.');
+  if (o.stationRadio && o.stationRadio !== ecouteRadio.stationId)
+    demarrerEcouteRadio(o);
+}
+setInterval(verifierEcouteRadio, 1500);
+
 // ================= v9 : Muse vivante, vie commune, justice douce =====
 // Muse est pilotée par le serveur (promenade, besoins, réponses dans le
 // chat) : tout le monde la voit au même endroit. Le panneau 🌳 Vie du
@@ -5310,9 +6418,14 @@ function majVie(v) {
   const avant = vieServeur && vieServeur.evenement && vieServeur.evenement.id;
   vieServeur = v;
   if (typeof marcheElements !== 'undefined')
-    marcheElements.visible = v.evenement && v.evenement.id === 'marche';
+    marcheElements.visible = !!(v.evenement &&
+      (v.evenement.id === 'marche' || v.evenement.id === 'marche-createurs' ||
+       v.evenement.id === 'fete-travail'));
   if (typeof concoursConstruction !== 'undefined')
-    concoursConstruction.visible = v.evenement && v.evenement.id === 'concours';
+    concoursConstruction.visible = !!(v.evenement &&
+      (v.evenement.id === 'concours' || v.evenement.id === 'concours-creation'));
+  if (typeof majEvenementJourClient === 'function' && v.evenementJour)
+    majEvenementJourClient(v.evenementJour);
   if (typeof particulesSaison !== 'undefined' && v.saison) {
     const couleurs = { printemps: 0xffb7d5, ete: 0xffe89a, automne: 0xe08a3c, hiver: 0xffffff };
     particulesSaison.material.color.set(couleurs[v.saison.id] || 0xffffff);
@@ -5365,6 +6478,182 @@ function afficherPanneauVie(camera) {
       '</strong> — ' + echapperHtml(vie.evenement.description) + '</p>';
     html += '<p class="petit">🐦 Oiseaux au-dessus de la place · 🦋 papillons près des fleurs · ' +
       '🐱 le chat du parc se promène entre les clairières.</p>';
+  }
+  // v33 : événement du jour, compte à rebours, bar, CC entre joueurs.
+  const etatEv = vie.evenementJour || null;
+  if (etatEv && etatEv.evenement) {
+    const ev = etatEv.evenement;
+    html += '<h3>' + echapperHtml(ev.icone) + ' Événement du jour : ' +
+      echapperHtml(ev.titre) + '</h3>' +
+      '<p>' + echapperHtml(ev.description) + '</p>' +
+      '<p class="petit">📍 Sur la place centrale · ' + (ev.participants || 0) +
+      ' participant(s) aujourd’hui · demain : ' + echapperHtml(etatEv.demain.icone) +
+      ' ' + echapperHtml(etatEv.demain.titre) + '</p>' +
+      '<div class="rangeeBoutons"><button id="participerEvenement">' +
+      echapperHtml(ev.icone) + ' Participer à l’événement</button></div>';
+    if (etatEv.compteARebours && etatEv.compteARebours.actif) {
+      const r = etatEv.compteARebours.restantSecondes || 0;
+      html += '<p>🎆 <strong>Compte à rebours du nouvel an</strong> dans le ciel du parc : encore ' +
+        Math.floor(r / 86400) + ' jour(s), ' + Math.floor(r % 86400 / 3600) + ' h ' +
+        String(Math.floor(r % 3600 / 60)).padStart(2, '0') +
+        ' avant le 1er janvier à minuit. Le 31 au soir : bar, piste de danse, feux d’artifice !</p>';
+    }
+    if (etatEv.feuxArtifice)
+      html += '<p>🎆 <strong>Feux d’artifice</strong> dans le ciel du parc en ce moment !</p>';
+    html += '<p class="petit">📅 Prochains rendez-vous : ' +
+      (etatEv.prochains || []).map(pr => echapperHtml(pr.icone + ' ' + pr.titre) +
+        ' (' + echapperHtml(pr.date.slice(8, 10) + '/' + pr.date.slice(5, 7)) + ')')
+        .join(' · ') + '</p>';
+    // Bar du parc : gratuit borné, payant en CC, prix du serveur.
+    const solde = chronoscoinServeur
+      ? (Number(chronoscoinServeur.soldeCC ?? chronoscoinServeur.chronoscoin) || 0) : 0;
+    html += '<h3>🍹 Bar de la place</h3>' +
+      '<p class="petit">' + echapperHtml(etatEv.bar.regles || '') +
+      ' Ton solde : <strong>' + solde + ' CC</strong>. Approche-toi du bar sur la place pour commander.</p>' +
+      '<div class="rangeeBoutons">' +
+      (etatEv.bar.catalogue || []).map(a =>
+        '<button data-acheter-bar="' + echapperHtml(a.id) + '"' +
+        (a.disponible ? '' : ' disabled title="' + echapperHtml(a.raison || '') + '"') + '>' +
+        echapperHtml(a.icone + ' ' + a.nom) + ' — ' +
+        (a.gratuit ? 'gratuit' : a.prix + ' CC') +
+        (a.disponible ? '' : ' (' + echapperHtml(a.raison || 'indisponible') + ')') +
+        '</button>').join('') + '</div>';
+    // Offrir des CC + historique privé.
+    const autresJoueurs = (monde.joueurs || []).filter(j => j.pseudo !== pseudo);
+    html += '<h3>🪙 Chronoscoins entre joueurs</h3>' +
+      '<p class="petit">Chaque minute vécue en présence réelle devient 1 CC ' +
+      '(plafond 8 h créditées par 24 heures). Solde disponible : <strong>' + solde +
+      ' CC</strong>. Offre-en à un autre joueur : aucun CC ne se crée en route, ' +
+      'confirmation avant envoi, ' + (etatEv.reglesCC ? etatEv.reglesCC.transfertMax : 200) +
+      ' CC maximum par transfert.</p>';
+    if (autresJoueurs.length)
+      html += '<div class="rangeeBoutons"><select id="destinataireCC" aria-label="Joueur à qui offrir des CC">' +
+        autresJoueurs.map(j => '<option value="' + echapperHtml(j.pseudo) + '">' +
+          echapperHtml(j.pseudo) + '</option>').join('') + '</select>' +
+        '<input id="montantCC" type="number" min="1" max="200" step="1" value="5" ' +
+        'aria-label="Montant en CC" style="width:90px">' +
+        '<button id="offrirCC">🪙 Offrir ces CC</button></div>';
+    else
+      html += '<p class="petit">Aucun autre joueur pour le moment : invite quelqu’un dans le parc pour lui offrir des CC.</p>';
+    html += '<h4>Ton historique privé</h4><div id="historiqueCC">' +
+      texteHistoriqueCC() + '</div>' +
+      '<p class="petit">Le journal-caméra public ne montre ni montant ni destinataire : ' +
+      'ton historique détaillé n’est visible que par toi.</p>';
+  }
+  // v35 : enchères après 24 h d'absence.
+  {
+    const encheres = monde.encheres || [];
+    const libres = (monde.objets || []).filter(o => o.par === 'communauté');
+    html += '<h3>🔨 Enchères du parc</h3>' +
+      '<p class="petit"><strong>⏰ Connecte-toi au moins une fois par 24 h pour ' +
+      'garder tes droits.</strong> Après 24 h sans connexion, objets et droits ' +
+      'passent aux enchères 24 h. Retour pendant l’enchère : rachat immédiat ' +
+      'avec taxe de 10 %. Après la vente, trop tard.</p>';
+    if (encheres.length)
+      html += encheres.map(e => '<div class="chantier">🔨 <strong>« ' +
+        echapperHtml(e.nom) + ' »</strong> de ' + echapperHtml(e.vendeur) +
+        ' · départ ' + e.prixDepart + ' CC' +
+        (e.enchereActuelle ? ' · offre ' + e.enchereActuelle + ' CC par ' +
+          echapperHtml(e.meilleurEncherisseur) : ' · aucune offre') +
+        ' · clôture ' + echapperHtml(String(e.fin).slice(0, 16).replace('T', ' à ')) +
+        (e.vendeur === pseudo
+          ? ' <button data-rachat="' + echapperHtml(e.id) + '" data-nom="' +
+            echapperHtml(e.nom) + '" data-base="' +
+            Math.max(e.prixDepart, e.enchereActuelle) +
+            '">↩️ Racheter (taxe 10 %)</button>'
+          : ' <input type="number" min="' +
+            Math.max(e.prixDepart, e.enchereActuelle + 1) +
+            '" step="1" value="' + Math.max(e.prixDepart, e.enchereActuelle + 1) +
+            '" id="offre-' + echapperHtml(e.id) + '" style="width:90px" ' +
+            'aria-label="Ton enchère en CC">' +
+            ' <button data-encherir="' + echapperHtml(e.id) + '" data-nom="' +
+            echapperHtml(e.nom) + '">🔨 Enchérir (CC)</button>') +
+        '</div>').join('');
+    else html += '<p class="petit">Aucune enchère en cours. Tout le monde est venu récemment 🌳</p>';
+    if (libres.length)
+      html += '<h4>🌿 Objets libres pour la communauté</h4>' + libres.map(o =>
+        '<div class="chantier">« ' + echapperHtml(o.nom) + ' » (' +
+        (o.poidsKg || '?') + ' kg) <button data-reprendre="' +
+        echapperHtml(o.id) + '">Reprendre</button></div>').join('');
+  }
+  // v34 : boutiques du marché, registre de provenance, dons/prêts.
+  {
+    const boutiques = monde.boutiques || [];
+    const maBoutique = boutiques.find(b => b.par === pseudo);
+    const articles = boutiques.flatMap(b => (b.articles || [])
+      .map(a => ({ ...a, boutiqueNom: b.nom })));
+    const mesObjets = (monde.objets || []).filter(o => o.par === pseudo &&
+      o.id !== 'entree' && o.id !== 'muse' && !o.piece);
+    const autres = (monde.joueurs || []).filter(j => j.pseudo !== pseudo);
+    html += '<h3>🏪 Boutiques du marché</h3>' +
+      '<p class="petit">📜 Règle du parc : <strong>on ne peut pas créer deux fois ' +
+      'exactement le même objet qu’un autre joueur</strong>. Demande au créateur un ' +
+      'exemplaire (vente, don, prêt, création pour toi, autorisation) ou crée une ' +
+      'variante réellement différente. Aucune commission : le vendeur reçoit tout le prix.</p>';
+    if (articles.length)
+      html += articles.map(a => '<div class="chantier">🏷️ <strong>« ' +
+        echapperHtml(a.nom) + ' »</strong> · ' + echapperHtml(a.boutiqueNom) +
+        ' (' + echapperHtml(a.vendeur) + ') · <strong>' + a.prix + ' CC</strong>' +
+        (a.vendeur === pseudo
+          ? ' <button data-retirer-article="' + echapperHtml(a.objetId) + '">Retirer de la vente</button>'
+          : ' <button data-acheter-article="' + echapperHtml(a.objetId) +
+            '" data-prix="' + a.prix + '" data-nom="' + echapperHtml(a.nom) +
+            '" data-vendeur="' + echapperHtml(a.vendeur) + '">🛍️ Acheter</button>') +
+        '</div>').join('');
+    else html += '<p class="petit">Rien en vente pour le moment au marché.</p>';
+    if (!maBoutique)
+      html += '<div class="rangeeBoutons"><input id="nomBoutique" maxlength="48" ' +
+        'placeholder="Nom de ta boutique (optionnel)">' +
+        '<button id="creerBoutique">🏪 Ouvrir ma boutique au marché</button></div>';
+    else html += '<p class="petit">Ta boutique : <strong>« ' +
+      echapperHtml(maBoutique.nom) + ' »</strong> · ' +
+      (maBoutique.articles || []).length + ' article(s) en vente. Tes ventes ' +
+      'arrivent dans ton historique privé ci-dessus.</p>';
+    if (maBoutique && mesObjets.length)
+      html += '<div class="rangeeBoutons"><select id="objetAVendre" aria-label="Objet à mettre en vente">' +
+        mesObjets.map(o => '<option value="' + echapperHtml(o.id) + '">' +
+          echapperHtml(o.nom) + (o.pret ? ' (prêté)' : '') + '</option>').join('') +
+        '</select><input id="prixVente" type="number" min="1" max="500" step="1" value="20" ' +
+        'aria-label="Prix en CC" style="width:90px">' +
+        '<button id="mettreEnVente">🏷️ Mettre en vente (CC)</button></div>';
+    // Dons, prêts, autorisations, droits sur mes objets.
+    if (mesObjets.length && autres.length)
+      html += '<h4>🎁 Donner, prêter, autoriser, transmettre les droits</h4>' +
+        '<div class="rangeeBoutons"><select id="objetGestion" aria-label="Mon objet">' +
+        mesObjets.map(o => '<option value="' + echapperHtml(o.id) + '">' +
+          echapperHtml(o.nom) + (o.pret ? ' (prêté à ' + echapperHtml(o.pret.a) + ')' : '') +
+          '</option>').join('') + '</select>' +
+        '<select id="joueurGestion" aria-label="Joueur concerné">' +
+        autres.map(j => '<option value="' + echapperHtml(j.pseudo) + '">' +
+          echapperHtml(j.pseudo) + '</option>').join('') + '</select></div>' +
+        '<div class="rangeeBoutons">' +
+        '<button id="donnerObjet">🎁 Donner</button>' +
+        '<button id="preter24">🤝 Prêter 24 h</button>' +
+        '<button id="preter7j">🤝 Prêter 7 jours</button>' +
+        '<button id="retourObjet">↩️ Retour de prêt</button>' +
+        '<button id="autoriserCreation">✅ Autoriser à créer le même</button>' +
+        '<button id="transfererDroits">📜 Vendre/donner mes droits</button></div>' +
+        '<p class="petit">Prêt : retour automatique, l’emprunteur ne peut ni vendre, ' +
+        'ni donner, ni modifier. Droits : le nouveau décisionnaire pourra autoriser ' +
+        'des exemplaires ; tu restes l’auteur d’origine au registre.</p>';
+    // Registre public.
+    const registre = monde.registre || [];
+    html += '<h3>📜 Registre des créations</h3>' +
+      '<p class="petit">Auteur, décisionnaire, exemplaires et chaîne complète des ' +
+      'propriétaires avec les heures des transactions.</p>';
+    if (registre.length)
+      html += registre.slice(0, 20).map(reg =>
+        '<div class="chantier">« ' + echapperHtml(reg.nom) + ' » · auteur ' +
+        echapperHtml(reg.auteurOrigine) + ' · décisionnaire ' +
+        echapperHtml(reg.decisionnaire) + ' · ' + reg.exemplaires + ' exemplaire(s)</div>')
+        .join('') +
+        '<div class="rangeeBoutons"><select id="objetRegistre" aria-label="Objet du registre">' +
+        (monde.objets || []).filter(o => o.id !== 'entree' && o.id !== 'muse' && !o.piece)
+          .map(o => '<option value="' + echapperHtml(o.id) + '">' +
+            echapperHtml(o.nom) + ' · ' + echapperHtml(o.par) + '</option>').join('') +
+        '</select><button id="voirRegistre">📜 Voir la fiche complète</button></div>' +
+        '<div id="ficheRegistre"></div>';
+    else html += '<p class="petit">Le registre se remplira dès les prochaines créations.</p>';
   }
   if (moi) {
     html += '<h3>🌟 Tes attributs</h3><p>' +
@@ -5536,6 +6825,89 @@ function afficherPanneauVie(camera) {
   if (bannis.length)
     html += '<p>🌳 En pause hors du parc : ' + bannis.map(b =>
       echapperHtml(b.pseudo) + ' (jusqu’à ' + b.fin.slice(0, 16).replace('T', ' à ') + ')').join(', ') + '</p>';
+  html += '<h3>📷 Album photo</h3>' +
+    '<p class="petit">Touche <strong>P</strong> dans le parc pour photographier ta vue. ' +
+    '60 photos max, réduites automatiquement. Accroche-les au mur de ta maison, offre des copies.</p>' +
+    '<button id="prendrePhoto">📷 Photographier maintenant</button>' +
+    '<div id="albumPhotos"><p class="petit">Chargement de l’album…</p></div>';
+  const affiches = monde.affiches || [];
+  html += '<h3>📌 Affiches et publicités</h3>' +
+    '<p class="petit">Panneau public près de la place : 10 CC pour 7 jours. ' +
+    'Sur ton mur ou ta boutique : gratuit. Pas de lien externe ; ' +
+    'trois signalements retirent une affiche abusive.</p>' +
+    (affiches.length ? affiches.map(a =>
+      '<p>📌 <strong>' + echapperHtml(a.titre) + '</strong> — ' + echapperHtml(a.texte) +
+      '<br><span class="petit">' + echapperHtml(a.auteur) + ' · ' +
+      echapperHtml(a.emplacement) + ' · jusqu’au ' +
+      echapperHtml(String(a.expire).slice(0, 10)) + '</span> ' +
+      (a.auteur === pseudo
+        ? '<button data-affiche-retirer="' + a.id + '">Retirer</button>'
+        : '<button data-affiche-signaler="' + a.id + '">Signaler</button>') + '</p>').join('')
+      : '<p class="petit">Aucune affiche pour le moment.</p>') +
+    '<p><input id="afficheTitre" maxlength="60" placeholder="Titre de l’affiche" style="width:90%"></p>' +
+    '<p><textarea id="afficheTexte" maxlength="240" rows="3" placeholder="Texte court : ta boutique, un événement, un objet à vendre…" style="width:90%"></textarea></p>' +
+    '<p><select id="afficheEmplacement">' +
+    '<option value="panneau">Panneau public (10 CC, 7 jours)</option>' +
+    '<option value="mur">Mon mur (gratuit)</option>' +
+    '<option value="boutique">Ma boutique (gratuit)</option></select> ' +
+    '<select id="afficheCouleur">' +
+    ['orange','bleu','vert','rose','jaune','violet'].map(c =>
+      '<option value="' + c + '">' + c + '</option>').join('') + '</select> ' +
+    '<button id="poserAffiche">📌 Poser l’affiche</button></p>';
+  const mesObjets = (monde.objets || []).filter(o => o.par === pseudo && !o.piece);
+  const graffitis = monde.graffitis || [];
+  html += '<h3>🎨 Palette, peinture et graffitis</h3>' +
+    '<p class="petit">Repeins tes objets à la palette (3 CC, historique conservé). ' +
+    'Pot de peinture : 8 CC les 10 unités, couleur au choix. Graffiti signé sur le ' +
+    'mur d’expression du parc ou ton mur, 7 jours, peinture consommée selon le tracé.</p>' +
+    '<p><label>Couleur <input type="color" id="paletteCouleur" value="#f27d26"></label> ' +
+    '<button id="acheterPot">🎨 Acheter un pot (8 CC)</button></p>' +
+    '<p><select id="repeindreCible">' +
+    (mesObjets.length ? mesObjets.map(o => '<option value="' + o.id + '">' +
+      echapperHtml(o.nom) + '</option>').join('')
+      : '<option value="">Aucun objet à toi</option>') + '</select> ' +
+    '<select id="repeindrePartie"><option value="murs">Murs</option>' +
+    '<option value="toit">Toit</option><option value="porte">Porte</option>' +
+    '<option value="objet">Objet entier</option></select> ' +
+    '<button id="repeindreObjet">Repeindre (3 CC)</button></p>' +
+    '<p><canvas id="toileGraffiti" width="300" height="200" ' +
+    'style="border:2px solid #ccc;border-radius:10px;touch-action:none;max-width:100%"></canvas></p>' +
+    '<p><select id="graffitiCible"><option value="expression">Mur d’expression du parc</option>' +
+    '<option value="mur">Mon mur</option></select> ' +
+    '<label>Brosse <input type="range" id="graffitiBrosse" min="1" max="5" value="3"></label> ' +
+    '<button id="poserGraffiti">🎨 Dessiner le graffiti</button></p>' +
+    (graffitis.length ? graffitis.map(g =>
+      '<p>🎨 Graffiti de ' + echapperHtml(g.auteur) + ' (' +
+      echapperHtml(g.cible === 'mur' ? 'mur de maison' : 'mur d’expression') +
+      ', jusqu’au ' + echapperHtml(String(g.expire).slice(0, 10)) + ') ' +
+      (g.auteur === pseudo
+        ? '<button data-graffiti-effacer="' + g.id + '">Effacer</button>'
+        : '<button data-graffiti-signaler="' + g.id + '">Signaler</button>') + '</p>').join('')
+      : '<p class="petit">Aucun graffiti pour le moment.</p>');
+  const parties = monde.partiesPaintball || [];
+  const moiJoueur = (monde.joueurs || []).find(j => j.pseudo === pseudo);
+  const taches = (moiJoueur && moiJoueur.tachesPeinture) || [];
+  html += '<h3>🎨 Paintball de peinture</h3>' +
+    '<p class="petit">Jamais de vraies balles : des billes de peinture lavable. ' +
+    'Partie consentie = petit coût d’énergie doux quand on te touche ; hors partie, ' +
+    'simple éclaboussure lavable. Jamais sur Muse la fée. Billes = ta peinture en poche.</p>' +
+    (taches.length ? '<p>👕 Tenue tachée : ' + taches.map(t =>
+      '<span style="color:' + echapperHtml(t.couleur) + '">●</span>').join(' ') +
+      ' <button id="laverPeinture">🚿 Se laver</button></p>' : '') +
+    '<p><button id="creerPartiePaintball">🎨 Ouvrir une partie consentie</button></p>' +
+    (parties.length ? parties.map(pt =>
+      '<p>🎨 Partie de ' + echapperHtml(pt.createur) + ' : ' +
+      pt.participants.map(echapperHtml).join(', ') +
+      (Object.keys(pt.scores || {}).length ? ' · scores ' +
+        Object.entries(pt.scores).map(([n, s]) => echapperHtml(n) + ' ' + s).join(', ') : '') +
+      (pt.participants.includes(pseudo)
+        ? ' <button data-partie-quitter="' + pt.id + '">Quitter</button>'
+        : ' <button data-partie-rejoindre="' + pt.id + '">Rejoindre (je consens)</button>') +
+      '</p>').join('') : '<p class="petit">Aucune partie ouverte.</p>') +
+    '<p><select id="paintballCible">' +
+    (monde.joueurs || []).filter(j => j.pseudo !== pseudo).map(j =>
+      '<option value="' + echapperHtml(j.pseudo) + '">' + echapperHtml(j.pseudo) + '</option>').join('') +
+    '</select> <button id="tirerPaintball">🎨 Tirer une bille (couleur de la palette)</button></p>';
   html += '<h3>📹 Journal-caméra du parc</h3><div id="journalCamera">' +
     ((camera.evenements || []).length
       ? camera.evenements.map(ev => '<p>' + echapperHtml(ev.texte) +
@@ -5543,6 +6915,161 @@ function afficherPanneauVie(camera) {
       : '<p class="petit">Rien à signaler, le parc est calme.</p>') + '</div>';
   $('vieContenu').innerHTML = html;
   brancherBoutonsActions($('vieContenu'));
+  if (typeof brancherPhotosAffiches === 'function') brancherPhotosAffiches();
+  if (typeof brancherPeinture === 'function') brancherPeinture();
+  if (typeof brancherPaintball === 'function') brancherPaintball();
+  // v33 : boutons événement, bar, transfert CC.
+  const btnParticiper = $('participerEvenement');
+  if (btnParticiper) btnParticiper.addEventListener('click', async () => {
+    btnParticiper.disabled = true;
+    const r = await participerEvenement();
+    if (r) ouvrirPanneauVie(); else btnParticiper.disabled = false;
+  });
+  for (const b of $('vieContenu').querySelectorAll('[data-acheter-bar]'))
+    b.addEventListener('click', async () => {
+      const catalogue = (vieServeur && vieServeur.evenementJour &&
+        vieServeur.evenementJour.bar.catalogue) || [];
+      const article = catalogue.find(a => a.id === b.dataset.acheterBar);
+      if (!article) return;
+      b.disabled = true;
+      const r = await acheterAuBar(article);
+      if (r) { await chargerHistoriqueCC(); ouvrirPanneauVie(); }
+      else b.disabled = false;
+    });
+  const btnOffrir = $('offrirCC');
+  if (btnOffrir) btnOffrir.addEventListener('click', async () => {
+    const destinataire = $('destinataireCC').value;
+    const montant = Number($('montantCC').value);
+    if (!destinataire || !Number.isInteger(montant) || montant < 1) {
+      message('🪙 Choisis un joueur et un montant entier de CC.'); return;
+    }
+    btnOffrir.disabled = true;
+    const r = await offrirCC(destinataire, montant);
+    if (r) { await chargerHistoriqueCC(); ouvrirPanneauVie(); }
+    else btnOffrir.disabled = false;
+  });
+  // v35 : handlers enchères.
+  for (const b of $('vieContenu').querySelectorAll('[data-encherir]'))
+    b.addEventListener('click', async () => {
+      const montant = Number($('offre-' + b.dataset.encherir).value);
+      if (!Number.isInteger(montant) || montant < 1) {
+        message('🔨 Enchère entière en CC.'); return;
+      }
+      const r = await actionBoutique('/api/enchere/offrir',
+        { enchereId: b.dataset.encherir, montant, confirme: true,
+          idempotence: cleIdempotenceClient() },
+        '🔨 Enchérir ' + montant + ' CC sur « ' + b.dataset.nom +
+        ' » ? Le montant part en séquestre, remboursé si on surenchérit.');
+      if (r) { await chargerHistoriqueCC(); ouvrirPanneauVie(); }
+    });
+  for (const b of $('vieContenu').querySelectorAll('[data-rachat]'))
+    b.addEventListener('click', async () => {
+      const taxe = Math.max(1, Math.ceil(Number(b.dataset.base) * .1));
+      const r = await actionBoutique('/api/enchere/rachat',
+        { enchereId: b.dataset.rachat, confirme: true,
+          idempotence: cleIdempotenceClient() },
+        '↩️ Racheter « ' + b.dataset.nom + ' » hors enchère en payant la taxe de ' +
+        taxe + ' CC (10 %) ? Tes droits seront restaurés.');
+      if (r) { await chargerHistoriqueCC(); ouvrirPanneauVie(); }
+    });
+  for (const b of $('vieContenu').querySelectorAll('[data-reprendre]'))
+    b.addEventListener('click', async () => {
+      const r = await actionBoutique('/api/enchere/reprendre',
+        { objetId: b.dataset.reprendre });
+      if (r) ouvrirPanneauVie();
+    });
+  // v34 : handlers boutiques / registre / dons / prêts / droits.
+  const vieZone = $('vieContenu');
+  const btnBoutique = $('creerBoutique');
+  if (btnBoutique) btnBoutique.addEventListener('click', async () => {
+    const r = await actionBoutique('/api/boutique/creer',
+      { nom: $('nomBoutique').value.trim() });
+    if (r) ouvrirPanneauVie();
+  });
+  const btnVente = $('mettreEnVente');
+  if (btnVente) btnVente.addEventListener('click', async () => {
+    const prix = Number($('prixVente').value);
+    if (!Number.isInteger(prix) || prix < 1 || prix > 500) {
+      message('🏷️ Prix entier entre 1 et 500 CC.'); return;
+    }
+    const r = await actionBoutique('/api/boutique/article',
+      { objetId: $('objetAVendre').value, prix });
+    if (r) ouvrirPanneauVie();
+  });
+  for (const b of vieZone.querySelectorAll('[data-acheter-article]'))
+    b.addEventListener('click', async () => {
+      const solde = chronoscoinServeur
+        ? (Number(chronoscoinServeur.soldeCC ?? chronoscoinServeur.chronoscoin) || 0) : 0;
+      const prix = Number(b.dataset.prix);
+      const r = await actionBoutique('/api/boutique/acheter',
+        { objetId: b.dataset.acheterArticle, confirme: true,
+          idempotence: cleIdempotenceClient() },
+        '🛍️ Acheter « ' + b.dataset.nom + ' » à ' + b.dataset.vendeur +
+        ' pour ' + prix + ' CC ?\nTon solde : ' + solde + ' → ' + (solde - prix) +
+        ' CC. L’auteur reste au registre.');
+      if (r) { await chargerHistoriqueCC(); ouvrirPanneauVie(); }
+    });
+  for (const b of vieZone.querySelectorAll('[data-retirer-article]'))
+    b.addEventListener('click', async () => {
+      const r = await actionBoutique('/api/boutique/retirer',
+        { objetId: b.dataset.retirerArticle });
+      if (r) ouvrirPanneauVie();
+    });
+  const gestion = () => ({ objetId: $('objetGestion').value,
+    destinataire: $('joueurGestion').value });
+  const brancher = (id, fn) => { const b = $(id);
+    if (b) b.addEventListener('click', fn); };
+  brancher('donnerObjet', async () => {
+    const g = gestion();
+    const r = await actionBoutique('/api/objet/donner',
+      { ...g, confirme: true },
+      '🎁 Donner cet objet à ' + g.destinataire + ' ? Le registre gardera la trace.');
+    if (r) ouvrirPanneauVie();
+  });
+  brancher('preter24', async () => {
+    const r = await actionBoutique('/api/objet/preter',
+      { ...gestion(), dureeHeures: 24 });
+    if (r) ouvrirPanneauVie();
+  });
+  brancher('preter7j', async () => {
+    const r = await actionBoutique('/api/objet/preter',
+      { ...gestion(), dureeHeures: 168 });
+    if (r) ouvrirPanneauVie();
+  });
+  brancher('retourObjet', async () => {
+    const r = await actionBoutique('/api/objet/retour',
+      { objetId: $('objetGestion').value });
+    if (r) ouvrirPanneauVie();
+  });
+  brancher('autoriserCreation', async () => {
+    const g = gestion();
+    const r = await actionBoutique('/api/registre/autoriser', g,
+      '✅ Autoriser ' + g.destinataire + ' à créer un exemplaire exactement ' +
+      'identique de ta création ?');
+    if (r) ouvrirPanneauVie();
+  });
+  brancher('transfererDroits', async () => {
+    const g = gestion();
+    const saisie = window.prompt(
+      '📜 Prix en CC pour tes droits de création (0 = don) : ' + g.destinataire +
+      ' paiera ce montant et deviendra décisionnaire.', '0');
+    if (saisie === null) return;
+    const prix = Number(saisie);
+    if (!Number.isInteger(prix) || prix < 0 || prix > 500) {
+      message('📜 Prix entier entre 0 et 500 CC.'); return;
+    }
+    const r = await actionBoutique('/api/registre/transferer-droits',
+      { ...g, prix, confirme: true, idempotence: cleIdempotenceClient() },
+      '📜 Transférer tes droits de création à ' + g.destinataire +
+      (prix ? ' contre ' + prix + ' CC' : ' gratuitement') +
+      ' ? Tu restes l’auteur d’origine au registre.');
+    if (r) { await chargerHistoriqueCC(); ouvrirPanneauVie(); }
+  });
+  brancher('voirRegistre', () => chargerFicheRegistre($('objetRegistre').value));
+  if (!historiqueCC) chargerHistoriqueCC().then(r => {
+    const zone = $('historiqueCC');
+    if (r && zone) zone.innerHTML = texteHistoriqueCC();
+  });
   for (const b of $('vieContenu').querySelectorAll('[data-lire-livre]'))
     b.addEventListener('click', () => { fermerMenuPrincipal(); ouvrirLivre(b.dataset.lireLivre, false); });
   for (const b of $('vieContenu').querySelectorAll('[data-voter-objet]'))
@@ -5713,6 +7240,390 @@ const concoursConstruction = new THREE.Group();
   concoursConstruction.visible = false;
   scene.add(concoursConstruction);
 }
+
+// ================= v33 : décor de l'événement du jour ============
+// Décor temporaire sur la place centrale, reconstruit quand
+// l'événement change, libéré proprement (géométries, matériaux,
+// textures) : il disparaît le lendemain, ne devient pas un objet
+// permanent, ne bloque ni les créations ni le passage (traversable
+// assumé, proportions humaines). Le bar est là chaque jour en
+// stand simple, plus grand les jours de fête. Compte à rebours
+// dans le ciel du 26 décembre au 1er janvier, feux d'artifice en
+// particules bornées selon la qualité graphique.
+let decorEvenementGroupe = null;
+let decorEvenementAnimes = [];
+let decorEvenementCle = '';
+let etatEvenementClient = null;
+let decalageHorlogeServeur = 0; // serveurMaintenantMs - Date.now()
+function panneauTexte(texte, largeur = 3.4) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = 'rgba(20,38,28,.72)';
+  x.beginPath(); x.roundRect(8, 18, 496, 92, 40); x.fill();
+  x.strokeStyle = 'rgba(255,217,138,.8)'; x.lineWidth = 3; x.stroke();
+  x.fillStyle = '#fff7e0'; x.font = '700 44px system-ui';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(texte.length > 24 ? texte.slice(0, 23) + '…' : texte, 256, 66);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  sp.scale.set(largeur, largeur / 4, 1);
+  return sp;
+}
+function disposerGroupeEvenement(g) {
+  if (!g) return;
+  g.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) { if (m.map) m.map.dispose(); m.dispose(); }
+    }
+  });
+  scene.remove(g);
+}
+const COULEURS_FETE = [0xf27d26, 0xffd23f, 0xff5d8f, 0x35a7e8, 0x2f9e4f, 0x9b5de5];
+function decorBanderoles(g) {
+  const poteaux = [];
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + .26;
+    const x = Math.cos(a) * 8.2, z = Math.sin(a) * 8.2;
+    cylindre(g, .06, .06, 3.3, 0x7a4a26, x, 1.65, z);
+    sphere(g, .13, 0xffd98a, x, 3.38, z);
+    poteaux.push([x, z]);
+  }
+  for (let i = 0; i < poteaux.length; i++) {
+    const [x1, z1] = poteaux[i], [x2, z2] = poteaux[(i + 1) % poteaux.length];
+    for (let j = 1; j < 7; j++) {
+      const f = j / 7, chute = Math.sin(f * Math.PI) * .42;
+      const drapeau = boite(g, .34, .42, .03,
+        COULEURS_FETE[(i * 7 + j) % COULEURS_FETE.length],
+        x1 + (x2 - x1) * f, 3.22 - chute, z1 + (z2 - z1) * f);
+      drapeau.rotation.y = Math.atan2(x2 - x1, z2 - z1);
+    }
+  }
+}
+function decorLumieres(g) {
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2;
+    const ampoule = sphere(g, .11, COULEURS_FETE[i % COULEURS_FETE.length],
+      Math.cos(a) * 8.2, 3.05 - Math.abs(Math.sin(a * 3)) * .3, Math.sin(a) * 8.2);
+    ampoule.material = new THREE.MeshBasicMaterial({
+      color: COULEURS_FETE[i % COULEURS_FETE.length] });
+    ampoule.userData.ampouleFete = i;
+  }
+}
+function decorBar(g, grand) {
+  const bx = 7, bz = 7;
+  boite(g, 3.6, 1.05, 1.1, 0x9a6535, bx, .53, bz);              // comptoir
+  boite(g, 3.8, .09, 1.3, 0x6e4525, bx, 1.1, bz);               // dessus
+  boite(g, 3.6, 2.0, .35, 0x7a4a26, bx, 1.0, bz + 1.15);        // étagère fond
+  for (let i = 0; i < 8; i++) {                                  // bouteilles
+    const x = bx - 1.5 + i * .43;
+    cylindre(g, .09, .11, .52, COULEURS_FETE[i % COULEURS_FETE.length],
+      x, 1.42, bz + 1.15);
+    cylindre(g, .035, .05, .22, 0xd9f4ff, x, 1.78, bz + 1.15);
+  }
+  for (const dx of [-1.3, -.45, .45, 1.3])                       // tabourets
+    cylindre(g, .24, .24, .62, 0xc94f38, bx + dx, .31, bz - 1.05);
+  const toit = boite(g, 4.3, .1, 2.9, grand ? 0xf27d26 : 0x2f9e4f, bx, 2.75, bz + .35);
+  toit.rotation.z = .07;
+  for (const [dx, dz] of [[-1.95, -.95], [1.95, -.95], [-1.95, 1.55], [1.95, 1.55]])
+    boite(g, .13, 2.75, .13, 0x7a4a26, bx + dx, 1.38, bz + dz);
+  const enseigne = panneauTexte('🍹 Bar du parc', 3.2);
+  enseigne.position.set(bx, 3.25, bz - .4);
+  g.add(enseigne);
+}
+function decorPisteDanse(g) {
+  const cx = -3.6, cz = 3.6;
+  cylindre(g, 3.5, 3.5, .07, 0x3b2d5c, cx, .04, cz, 36);
+  for (let ix = -3; ix <= 3; ix++) for (let iz = -3; iz <= 3; iz++) {
+    if (ix * ix + iz * iz > 11) continue;
+    const dalle = boite(g, .86, .03, .86,
+      COULEURS_FETE[Math.abs(ix * 3 + iz * 7) % COULEURS_FETE.length],
+      cx + ix * .92, .09, cz + iz * .92);
+    dalle.material = new THREE.MeshBasicMaterial({
+      color: COULEURS_FETE[Math.abs(ix * 3 + iz * 7) % COULEURS_FETE.length],
+      transparent: true, opacity: .55 });
+    dalle.userData.dalleDanse = ix * 7 + iz;
+  }
+}
+function decorKiosque(g) {
+  const cx = -5.2, cz = -5.2;
+  cylindre(g, 2.3, 2.45, .28, 0xe2c98f, cx, .14, cz, 28);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    cylindre(g, .07, .07, 2.5, 0x7a4a26,
+      cx + Math.cos(a) * 2.0, 1.5, cz + Math.sin(a) * 2.0);
+  }
+  cone(g, 2.95, 1.25, 0xc94f38, cx, 3.35, cz);
+  sphere(g, .17, 0xffd23f, cx, 4.08, cz);
+}
+function decorSapin(g) {
+  const cx = 5.4, cz = -6.2;
+  cylindre(g, .22, .3, .9, 0x6e4525, cx, .45, cz);
+  cone(g, 1.85, 2.3, 0x1f6e3c, cx, 1.95, cz);
+  cone(g, 1.45, 2.0, 0x27803d, cx, 3.25, cz);
+  cone(g, 1.0, 1.7, 0x2f9e4f, cx, 4.45, cz);
+  const etoile = sphere(g, .24, 0xffd23f, cx, 5.5, cz);
+  etoile.material = new THREE.MeshBasicMaterial({ color: 0xffe89a });
+  for (let i = 0; i < 30; i++) {
+    const f = i / 30, a = f * Math.PI * 7;
+    const r = 1.75 * (1 - f * .78);
+    const boule = sphere(g, .09, COULEURS_FETE[i % COULEURS_FETE.length],
+      cx + Math.cos(a) * r, 1.15 + f * 4.0, cz + Math.sin(a) * r);
+    boule.material = new THREE.MeshBasicMaterial({
+      color: COULEURS_FETE[i % COULEURS_FETE.length] });
+    boule.userData.ampouleFete = i;
+  }
+}
+function decorEtals(g) {
+  for (const [cx, cz, couleur] of [[-7.4, 3.4, 0xf27d26], [-7.4, -3.4, 0x35a7e8]]) {
+    boite(g, 1.4, .16, 3.1, 0x9a6535, cx, .95, cz);
+    for (const [dx, dz] of [[-.6, -1.4], [.6, -1.4], [-.6, 1.4], [.6, 1.4]])
+      boite(g, .13, 2.3, .13, 0x7a4a26, cx + dx, 1.15, cz + dz);
+    const toit = boite(g, 2.0, .09, 3.6, couleur, cx, 2.42, cz);
+    toit.rotation.z = .09;
+    for (let j = 0; j < 4; j++)
+      boite(g, .52, .34, .52, COULEURS_FETE[j % COULEURS_FETE.length],
+        cx, 1.2, cz - 1.05 + j * .7);
+  }
+}
+function decorSimple(g, type) {
+  if (type === 'tapis') {
+    for (const [cx, cz, c] of [[-3.4, -3.8, 0xff5d8f], [3.8, 3.2, 0x35a7e8], [-.4, 6.4, 0xffd23f]]) {
+      boite(g, 2.6, .05, 2.0, c, cx, .05, cz);
+      cylindre(g, .34, .4, .42, 0xb57e45, cx + .7, .26, cz + .4);
+      sphere(g, .2, 0xffffff, cx - .6, .16, cz - .3);
+    }
+  } else if (type === 'jardin') {
+    for (let i = 0; i < 22; i++) {
+      const a = i * 2.4, r = 5.6 + (i % 5) * .55;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      cylindre(g, .035, .035, .4, 0x2f7d3c, x, .2, z);
+      sphere(g, .15, COULEURS_FETE[i % COULEURS_FETE.length], x, .48, z);
+    }
+  } else if (type === 'chevalets') {
+    for (const [cx, cz, ry] of [[-6.4, .6, .5], [-5.4, -2.6, .9], [4.8, -3.4, -.6]]) {
+      const chevalet = new THREE.Group();
+      chevalet.position.set(cx, 0, cz); chevalet.rotation.y = ry;
+      boite(chevalet, 1.05, 1.3, .07, 0xfff7e0, 0, 1.25, 0);
+      boite(chevalet, .8, .55, .04, COULEURS_FETE[Math.abs(cx * 10 | 0) % 6], 0, 1.35, .06);
+      for (const dx of [-.45, .45]) {
+        const pied = boite(chevalet, .08, 1.9, .08, 0x7a4a26, dx, .95, -.12);
+        pied.rotation.x = .16;
+      }
+      g.add(chevalet);
+    }
+  } else if (type === 'podium') {
+    boite(g, 4.4, .45, 2.0, 0xffd23f, 0, .23, -7.6);
+    boite(g, 3.0, .45, 2.0, 0xf2a541, 0, .68, -7.6);
+    boite(g, 1.7, .45, 2.0, 0xf27d26, 0, 1.13, -7.6);
+  } else if (type === 'notes') {
+    for (let i = 0; i < 7; i++) {
+      const note = panneauTexte(i % 2 ? '🎶' : '🎵', 1.15);
+      const a = i / 7 * Math.PI * 2;
+      note.position.set(Math.cos(a) * 5.6, 3.1 + (i % 3) * .55, Math.sin(a) * 5.6);
+      note.userData.noteMusique = i;
+      g.add(note);
+    }
+  }
+}
+function construireDecorEvenement(etat) {
+  const ev = etat.evenement;
+  const cle = etat.date + ':' + ev.id + ':' + (etat.fete ? 'fete' : 'ordinaire');
+  if (cle === decorEvenementCle && decorEvenementGroupe) return;
+  decorEvenementCle = cle;
+  disposerGroupeEvenement(decorEvenementGroupe);
+  const g = new THREE.Group();
+  const decor = new Set(ev.decor || []);
+  decorBar(g, !!etat.fete); // stand simple chaque jour, grand en fête
+  if (decor.has('banderoles')) decorBanderoles(g);
+  if (decor.has('lumieres')) decorLumieres(g);
+  if (decor.has('piste-danse')) decorPisteDanse(g);
+  if (decor.has('kiosque')) decorKiosque(g);
+  if (decor.has('sapin')) decorSapin(g);
+  if (decor.has('etals')) decorEtals(g);
+  for (const type of ['tapis', 'jardin', 'chevalets', 'podium', 'notes'])
+    if (decor.has(type)) decorSimple(g, type);
+  const enseigne = panneauTexte(ev.icone + ' ' + ev.titre, 4.6);
+  enseigne.position.set(0, 4.15, -8.4);
+  g.add(enseigne);
+  decorEvenementGroupe = g;
+  decorEvenementAnimes = [];
+  g.traverse(o => {
+    if (o.userData.ampouleFete !== undefined ||
+        o.userData.dalleDanse !== undefined ||
+        o.userData.noteMusique !== undefined)
+      decorEvenementAnimes.push(o);
+  });
+  scene.add(g);
+}
+// Compte à rebours dans le ciel : sprite lisible, mis à jour chaque
+// seconde depuis l'heure serveur (décalage mesuré à la réception).
+const compteAReboursCiel = (() => {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+  const texture = new THREE.CanvasTexture(c);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: texture, transparent: true, depthWrite: false, fog: false }));
+  sp.scale.set(56, 14, 1);
+  sp.position.set(0, 40, -78);
+  sp.visible = false;
+  scene.add(sp);
+  return { sprite: sp, canvas: c, texture, dernierTexte: '' };
+})();
+function dessinerCompteARebours(texte, sousTexte) {
+  if (texte === compteAReboursCiel.dernierTexte) return;
+  compteAReboursCiel.dernierTexte = texte;
+  const x = compteAReboursCiel.canvas.getContext('2d');
+  x.clearRect(0, 0, 1024, 256);
+  x.fillStyle = 'rgba(18,24,54,.55)';
+  x.beginPath(); x.roundRect(32, 28, 960, 200, 56); x.fill();
+  x.strokeStyle = 'rgba(255,217,138,.9)'; x.lineWidth = 5; x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#ffe9a8'; x.font = '800 76px system-ui';
+  x.fillText(texte, 512, 104);
+  x.fillStyle = 'rgba(255,247,224,.92)'; x.font = '600 44px system-ui';
+  x.fillText(sousTexte, 512, 182);
+  compteAReboursCiel.texture.needsUpdate = true;
+}
+// Feux d'artifice : réservoir de particules borné, salves
+// périodiques, nombre selon la qualité graphique.
+const FEUX_MAX = 900;
+const feuxArtifice = (() => {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(FEUX_MAX * 3);
+  const coul = new Float32Array(FEUX_MAX * 3);
+  for (let i = 0; i < FEUX_MAX; i++) pos[i * 3 + 1] = -50;
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(coul, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: .55, vertexColors: true, transparent: true, opacity: .95,
+    depthWrite: false, fog: false }));
+  pts.visible = false;
+  scene.add(pts);
+  return { pts, pos, coul, vel: new Float32Array(FEUX_MAX * 3),
+    vie: new Float32Array(FEUX_MAX), curseur: 0, prochaineSalve: 0 };
+})();
+function salveFeuArtifice() {
+  const qualiteNom = qualiteEffective();
+  const nombre = qualiteNom === 'econome' ? 55
+    : qualiteNom === 'equilibree' ? 95 : 140;
+  const cx = (Math.random() - .5) * 55, cy = 30 + Math.random() * 14,
+    cz = -35 - Math.random() * 35;
+  const couleur = new THREE.Color(
+    COULEURS_FETE[Math.floor(Math.random() * COULEURS_FETE.length)]);
+  for (let n = 0; n < nombre; n++) {
+    const i = feuxArtifice.curseur;
+    feuxArtifice.curseur = (feuxArtifice.curseur + 1) % FEUX_MAX;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const vitesse = 5.5 + Math.random() * 4.5;
+    feuxArtifice.pos.set([cx, cy, cz], i * 3);
+    feuxArtifice.vel.set([
+      Math.sin(phi) * Math.cos(theta) * vitesse,
+      Math.cos(phi) * vitesse,
+      Math.sin(phi) * Math.sin(theta) * vitesse], i * 3);
+    feuxArtifice.coul.set([couleur.r, couleur.g, couleur.b], i * 3);
+    feuxArtifice.vie[i] = 1.6 + Math.random() * 1.1;
+  }
+  feuxArtifice.pts.geometry.attributes.color.needsUpdate = true;
+}
+function majEvenementJourClient(etat) {
+  if (!etat || !etat.evenement) return;
+  etatEvenementClient = etat;
+  if (Number.isFinite(etat.serveurMaintenantMs))
+    decalageHorlogeServeur = etat.serveurMaintenantMs - Date.now();
+  construireDecorEvenement(etat);
+}
+function majEvenementAnimation(t, dt) {
+  const etat = etatEvenementClient;
+  if (!etat) return;
+  // Lumières et piste de danse qui respirent doucement.
+  if (decorEvenementGroupe) {
+    for (const o of decorEvenementAnimes) {
+      if (o.userData.ampouleFete !== undefined && o.material && o.material.color) {
+        const f = .72 + .28 * Math.sin(t * 2.6 + o.userData.ampouleFete * 1.3);
+        o.scale.setScalar(f);
+      }
+      if (o.userData.dalleDanse !== undefined && o.material)
+        o.material.opacity = .38 + .3 * (0.5 + 0.5 *
+          Math.sin(t * 3.2 + o.userData.dalleDanse));
+      if (o.userData.noteMusique !== undefined)
+        o.position.y += Math.sin(t * 1.8 + o.userData.noteMusique * 2.1) * dt * .35;
+    }
+  }
+  // Compte à rebours / bonne année dans le ciel.
+  const maintenantServeur = Date.now() + decalageHorlogeServeur;
+  const c = etat.compteARebours || {};
+  if (c.actif && c.cibleMs && maintenantServeur < c.cibleMs) {
+    const r = Math.floor((c.cibleMs - maintenantServeur) / 1000);
+    const jours = Math.floor(r / 86400);
+    const hms = [Math.floor(r % 86400 / 3600), Math.floor(r % 3600 / 60), r % 60]
+      .map(v => String(v).padStart(2, '0')).join(':');
+    dessinerCompteARebours('🎆 ' + (jours ? jours + ' j ' : '') + hms,
+      'avant le nouvel an, dans le parc');
+    compteAReboursCiel.sprite.visible = true;
+  } else if (etat.evenement.id === 'nouvel-an') {
+    dessinerCompteARebours('🎆 Bonne année !', 'le parc fait la fête');
+    compteAReboursCiel.sprite.visible = true;
+  } else compteAReboursCiel.sprite.visible = false;
+  // Feux d'artifice périodiques quand le serveur les annonce.
+  feuxArtifice.pts.visible = !!etat.feuxArtifice;
+  if (etat.feuxArtifice) {
+    if (t >= feuxArtifice.prochaineSalve) {
+      salveFeuArtifice();
+      feuxArtifice.prochaineSalve = t +
+        (qualiteEffective() === 'econome' ? 4.2 : 2.6);
+    }
+    let bouge = false;
+    for (let i = 0; i < FEUX_MAX; i++) {
+      if (feuxArtifice.vie[i] <= 0) continue;
+      bouge = true;
+      feuxArtifice.vie[i] -= dt;
+      feuxArtifice.vel[i * 3 + 1] -= 3.4 * dt;
+      feuxArtifice.pos[i * 3] += feuxArtifice.vel[i * 3] * dt;
+      feuxArtifice.pos[i * 3 + 1] += feuxArtifice.vel[i * 3 + 1] * dt;
+      feuxArtifice.pos[i * 3 + 2] += feuxArtifice.vel[i * 3 + 2] * dt;
+      if (feuxArtifice.vie[i] <= 0) feuxArtifice.pos[i * 3 + 1] = -50;
+    }
+    if (bouge) feuxArtifice.pts.geometry.attributes.position.needsUpdate = true;
+  }
+}
+
+
+// v34 : stands des boutiques au marché (rangée au sud de la place,
+// proportions humaines, traversables). Reconstruits seulement quand
+// la liste des boutiques/articles change, disposés proprement.
+let boutiquesGroupe = null;
+let boutiquesSignature = '';
+function majBoutiquesClient(boutiques) {
+  const signature = boutiques.map(b => b.id + ':' + b.nom + ':' +
+    (b.articles || []).length).join('|');
+  if (signature === boutiquesSignature) return;
+  boutiquesSignature = signature;
+  disposerGroupeEvenement(boutiquesGroupe);
+  boutiquesGroupe = null;
+  if (!boutiques.length) return;
+  const g = new THREE.Group();
+  boutiques.slice(0, 12).forEach((b, i) => {
+    const cx = -16.5 + i * 3.4, cz = 21;
+    boite(g, 2.6, .95, 1.1, 0x9a6535, cx, .48, cz);
+    boite(g, 2.8, .08, 1.3, 0x6e4525, cx, 1.0, cz);
+    for (const [dx, dz] of [[-1.25, -.55], [1.25, -.55], [-1.25, .75], [1.25, .75]])
+      boite(g, .12, 2.45, .12, 0x7a4a26, cx + dx, 1.23, cz + dz);
+    const toit = boite(g, 3.1, .09, 2.0,
+      COULEURS_FETE[i % COULEURS_FETE.length], cx, 2.55, cz + .1);
+    toit.rotation.z = .06;
+    for (let j = 0; j < Math.min(4, (b.articles || []).length); j++)
+      boite(g, .42, .34, .42, COULEURS_FETE[(i + j) % COULEURS_FETE.length],
+        cx - .85 + j * .57, 1.22, cz);
+    const enseigne = panneauTexte('🏪 ' + b.nom, 3.0);
+    enseigne.position.set(cx, 3.15, cz - .3);
+    g.add(enseigne);
+  });
+  boutiquesGroupe = g;
+  scene.add(g);
+}
+
 // Coin réflexion (prison du parc) : petite clôture douce dans un coin,
 // panneau bienveillant, jamais une vraie prison.
 const coinReflexion3D = new THREE.Group();
@@ -5788,6 +7699,13 @@ function majAnimaux(t, dt) {
       p.groupe.rotation.z = Math.sin(t * 6 + p.phase) * .14;
     }
   }
+  // v36 : écrans allumés qui vivent, ventilateurs qui tournent.
+  for (const g of objets3D.values()) {
+    if (!g.userData.onOffActif) continue;
+    if (g.userData.ecranOnOff)
+      g.userData.ecranOnOff.material.color.setHSL((t * .07) % 1, .75, .55);
+    if (g.userData.palesOnOff) g.userData.palesOnOff.rotation.z -= dt * 14;
+  }
   // Particules de saison : pétales, feuilles ou flocons légers.
   if (particulesSaison.visible) {
     const pos = particulesSaison.geometry.attributes.position;
@@ -5820,8 +7738,8 @@ function majInterieur(t) {
     if (g.userData.lumiereInterieure)
       g.userData.lumiereInterieure.intensity = nuit * (o.piece === 'lampe' ? 6 : 8);
     const n = String(o.nom || '').toLowerCase();
-    if (!o.piece && /maison|cabane|chalet|hutte/.test(n) && g.userData.toitMesh) {
-      const dedans = Math.abs(joueur.pos.x - o.x) < 2.25 && Math.abs(joueur.pos.z - o.z) < 1.95;
+    if (!o.piece && /maison|cabane|chalet|hutte|immeuble|batiment/.test(n) && g.userData.toitMesh) {
+      const dedans = Math.abs(joueur.pos.x - o.x) < (/immeuble/.test(n) ? 3.25 : 2.25) && Math.abs(joueur.pos.z - o.z) < (/immeuble/.test(n) ? 2.85 : 1.95);
       const m = g.userData.toitMesh.material;
       m.transparent = true; m.opacity = dedans ? .16 : 1; m.depthWrite = !dedans;
     }
@@ -6228,7 +8146,7 @@ function proteger(nom, fn) {
 }
 const horloge = new THREE.Clock();
 function animer() {
-  requestAnimationFrame(animer);
+  // v46 : setAnimationLoop est requis par WebXR (stéréoscopie).
   try { etapeAnimation(); }
   catch (e) {
     if (!erreursBoucle.has('boucle')) {
@@ -6240,6 +8158,7 @@ function animer() {
 }
 function etapeAnimation() {
   const dt = Math.min(horloge.getDelta(), .05);
+  if (typeof majVR === 'function') majVR(dt);
   const t = horloge.elapsedTime;
 
   let avant = 0, cote = 0;
@@ -6438,7 +8357,15 @@ function etapeAnimation() {
   const geste = joueur.actionJusqua ? Math.sin(t * 7) * .035 : 0;
   joueur.pos.y = joueur.solY + hauteurYeux + bob + geste;
 
-  camera.position.copy(joueur.pos);
+  if (renderer.xr && renderer.xr.isPresenting) {
+    // Échelle humaine 1:1 : le rig suit le joueur au sol, la tête
+    // du casque donne la vue. Stick = avancer, rotation par crans.
+    rigVR.position.set(joueur.pos.x, joueur.solY, joueur.pos.z);
+    rigVR.rotation.y = joueur.yaw + Math.PI;
+  } else {
+    rigVR.position.set(0, 0, 0); rigVR.rotation.y = 0;
+    camera.position.copy(joueur.pos);
+  }
   camera.rotation.order = 'YXZ';
   camera.rotation.y = joueur.yaw;
   camera.rotation.x = joueur.pitch + (joueur.action === 'prie' || joueur.action === 'agenouille' ? -.18 :
@@ -6462,7 +8389,12 @@ function etapeAnimation() {
   brasG.rotation.z = actionMuse === 'prie' ? 2.4 : actionMuse === 'calin' ? 1.5 : .45;
   muse.rotation.x = actionMuse === 'allonge' || actionMuse === 'dort' ? -1.25 :
     actionMuse === 'agenouille' || actionMuse === 'prie' ? .28 : actionMuse === 'assis' ? .16 : 0;
-  muse.scale.y = actionMuse === 'assis' || actionMuse === 'agenouille' ? .78 : 1;
+  muse.scale.y = 1;
+  // v41 : ailes qui battent, halo qui respire, poussière qui tourne.
+  for (const aile of museAiles)
+    aile.rotation.y = aile.userData.cote * (.55 + Math.sin(t * 14) * .38);
+  museHalo.scale.setScalar(1 + Math.sin(t * 2.2) * .07);
+  musePoussiere.rotation.y = t * .7;
   const dx = joueur.pos.x - muse.position.x, dz = joueur.pos.z - muse.position.z;
   const distJoueur = Math.hypot(dx, dz);
   // v9 : Muse est pilotée par le serveur (même promenade pour tout le
@@ -6480,11 +8412,11 @@ function etapeAnimation() {
       muse.rotation.y = Math.atan2(dx, dz);
     else if (distCible > .25) muse.rotation.y = Math.atan2(mx, mz);
     else if (Number.isFinite(museServeur.yaw)) muse.rotation.y = museServeur.yaw;
-    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) +
-      Math.abs(Math.sin(t * (distCible > .4 ? 4.4 : 2))) * .055;
+    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + .85 +
+      Math.sin(t * 2.1) * .07; // v41 : elle flotte, elle ne marche pas
   } else if ($('hud').style.display === 'block' && distJoueur < 9) {
     muse.rotation.y = Math.atan2(dx, dz);
-    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 2)) * .05;
+    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + .85 + Math.sin(t * 2.1) * .07;
   } else {
     const a = t * .045;
     const cibleX = Math.cos(a) * 7.5, cibleZ = 4 + Math.sin(a * 1.7) * 5.5;
@@ -6492,14 +8424,14 @@ function etapeAnimation() {
     muse.position.x += mx * Math.min(1, dt * .35);
     muse.position.z += mz * Math.min(1, dt * .35);
     if (Math.hypot(mx, mz) > .4) muse.rotation.y = Math.atan2(mx, mz);
-    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + (actionMuse === 'allonge' || actionMuse === 'dort' ? .45 : actionMuse === 'assis' ? -.35 : 0) + Math.abs(Math.sin(t * 4.4)) * .06;
+    muse.position.y = hauteurTerrain(muse.position.x, muse.position.z) + .85 + Math.sin(t * 2.4) * .08;
   }
-  resoudreCollisions(muse.position, ECHELLE_HUMAINE.rayonJoueur, 0, solides);
+  // v41 : aucune collision pour la fée, elle passe en douceur.
   if ($('hud').style.display === 'block' && Date.now() - derniereBulle > 45000 && distJoueur < 16)
     museDit(phrasesMuse.ambiance[Math.floor(Math.random() * phrasesMuse.ambiance.length)]);
   // Bulle de Muse projetée au-dessus de sa tête.
   if ($('bulleMuse').style.display === 'block') {
-    const v = new THREE.Vector3(muse.position.x, muse.position.y + 2.15, muse.position.z).project(camera);
+    const v = new THREE.Vector3(muse.position.x, muse.position.y + 1.25, muse.position.z).project(camera);
     if (v.z < 1) {
       $('bulleMuse').style.left = ((v.x * .5 + .5) * innerWidth) + 'px';
       $('bulleMuse').style.top = ((-v.y * .5 + .5) * innerHeight) + 'px';
@@ -6577,6 +8509,7 @@ function etapeAnimation() {
   }
 
   majAnimaux(t, dt);
+  if (typeof majEvenementAnimation === 'function') majEvenementAnimation(t, dt);
   proteger('eau', () => animerEau(t));
   // Ciel synchronisé + précipitations.
   appliquerCiel();
@@ -6600,7 +8533,7 @@ function etapeAnimation() {
   }
   proteger('étiquettes', () => majEtiquettesDiscretes(dt));
 }
-animer();
+renderer.setAnimationLoop(animer);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;

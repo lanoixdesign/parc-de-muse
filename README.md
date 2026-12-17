@@ -1,3 +1,209 @@
+# Le parc de Muse — expérience sociale 3D v46 (17 décembre 2026)
+
+> **État : v33→v46 préparées en local, NON poussées sur GitHub, NON
+> déployées.** L'agent principal poussera, Micaël déploiera par
+> `git pull`. Production et journal de production intacts.
+> ⚠️ **Règle des 24 h (v35)** : au premier démarrage v35+, la règle
+> entre en vigueur (journalisée) ; chaque joueur absent a alors
+> 24 h pour se reconnecter avant que ses objets/droits partent aux
+> enchères. Micaël doit entrer rapidement avec son pseudo
+> historique après déploiement, puis au moins une fois par 24 h.
+
+## v33 — Événements quotidiens, nouvel an, bar, échanges de CC
+
+- **Événement du jour** déterministe (date Europe/Paris), rotation
+  de 17 événements jamais deux jours de suite le même : marché des
+  créateurs, pêche douce, contes et livres, jardinage collectif,
+  musique au kiosque, étoiles, sport et ballon, atelier peinture,
+  pique-nique, chasse au trésor douce, nettoyage, club de lecture,
+  danse sur la place, photographie du ciel réel, concours de
+  création doux, paintball de peinture (v45), journée douce.
+- **Dates spéciales prioritaires** : 1er janv. fête + feux, 14 fév.,
+  20 mars, 1er avril doux, 1er mai, 21 juin musique/été, 14 juil.
+  feux, 22 sept., 31 oct. lanternes, 24-25 déc. sapin/lumières,
+  31 déc. soirée du nouvel an. Décor temporaire sur la place,
+  traversable, jamais un objet permanent, aucun contournement des
+  votes. Participation près de la place, une fois par jour, aucun
+  gain de CC autre que la présence.
+- **Compte à rebours dans le ciel** du 26 décembre au 1er janvier
+  00:00 Paris (heure serveur), « Bonne année » le 1er janvier,
+  **feux d'artifice** 31 déc. dès 18 h, 1er janv. 0 h-2 h et dès
+  18 h, 14 juil. dès 21 h (particules bornées selon la qualité).
+- **Bar** (place, plus grand en fête), sans alcool fort : gratuits
+  bornés 6/jour et 3/article (eau, jus de pomme, chocolat chaud en
+  hiver), payants en CC prix serveur affichés et confirmés :
+  limonade 5, gâteau 8, boisson spéciale 10, bouteille festive
+  sans alcool 15, panier pique-nique 25. CC dépensés détruits.
+- **Transferts de CC entre joueurs** : 1 à 200 CC, 500/jour,
+  présence réelle, confirmation, un seul événement journalisé
+  atomique, idempotence, jamais de solde négatif ni de création
+  de monnaie, prix/solde forgés ignorés. Historique privé pour le
+  joueur ; journal-caméra public sans montant ni destinataire.
+
+## v34 — Unicité des créations, boutiques, registre
+
+- **Règle obligatoire, signalée partout : on ne peut pas créer
+  deux fois exactement le même objet qu'un autre joueur.**
+  Empreinte normalisée serveur (nom/matière/forme/usage, insensible
+  casse/accents/pluriel simple ; petit/grand ne fait pas variante).
+  Doublon exact refusé avant aperçu, créateur nommé, voies
+  proposées : vente, don, prêt, exemplaire créé pour toi,
+  autorisation, ou variante réellement différente (bois, métal…).
+  Objets historiques grand-père, doublons historiques signalés.
+- **Exemplaires et droits** : le créateur crée un exemplaire pour
+  un bénéficiaire (propriétaire), donne, prête (24 h ou 7 jours,
+  retour automatique, emprunteur ne peut ni vendre ni modifier),
+  autorise une création, vend/donne ses droits de création
+  (0-500 CC) ; l'auteur d'origine reste au registre pour toujours.
+- **Boutiques de marché** : un stand par joueur, articles 1-500 CC,
+  aucune commission, achat présent confirmé idempotent atomique,
+  vendu une seule fois même en achats simultanés.
+- **Registre de provenance** (journal append-only + vue Vie du
+  parc) : auteur, décisionnaire, exemplaires, propriétaires
+  successifs, prix et heures de transaction. Limite honnête :
+  similarité jugée sur les mots normalisés, pas une preuve
+  juridique ; les cas limites relèvent de la communauté.
+
+## v35 — Droits perdus après 24 h d'absence, enchères
+
+- **« Connecte-toi au moins une fois par 24 h pour garder tes
+  droits »**, signalé à l'entrée et dans l'aide. Après 24 h sans
+  connexion : enchères publiques de 24 h (objets + droits groupés
+  par création), prix de départ selon taille (5/15/40/100 CC),
+  enchères en CC avec séquestre et remboursement du précédent,
+  taxe de communauté 10 % détruite, vendeur reçoit le reste.
+- **Rachat du propriétaire revenu** pendant l'enchère, hors
+  enchère, en payant la taxe (10 % du max prix de départ/enchère
+  en cours, min 1 CC) : enchère annulée, enchérisseur remboursé.
+  Après la vente, trop tard : négocier avec le nouveau propriétaire.
+- Aucune enchère : objets à la communauté, conservés, reprenables
+  par le premier présent ; droits de création libérés.
+- Rétrocompatibilité : la règle court depuis son entrée en
+  vigueur journalisée, personne ne perd tout au premier démarrage.
+
+## v36-v39 — Fonctionnels, étages, poids, apparence
+
+- **ON/OFF** : télévision (écran animé), lampe, radio, ventilateur,
+  interrupteur qui commande le fonctionnel le plus proche
+  (lumière de l'exemple de Micaël), état journalisé, anti-spam.
+- **Immeuble de 3 étages visitable** (escalier, planchers, toit
+  transparent de l'intérieur) ; création à l'étage où se trouve le
+  joueur dans un bâtiment, objet trop grand créé sur le toit,
+  lieu annoncé dans l'aperçu. Physique d'escalier simple, à
+  éprouver au ressenti.
+- **Poids estimé serveur** affiché (aperçu, radial, fiche) ;
+  40 kg de force par joueur présent proche (max 4), corde/chaîne
+  +60 kg, voiture +900 kg, pas de 2 m journalisé, jamais de
+  téléportation d'objet lourd. Corde et chaîne créables.
+- **Apparence à l'accueil** : homme ou femme (pas de neutre),
+  6 teintes de peau, cheveux (aucun/courts/longs/boucles/chignon/
+  crête) et couleurs, vêtements et couleurs, aperçu, modifiable
+  dans Paramètres, visible par les autres.
+
+## v40 — Radio en streaming YouTube
+
+Streaming uniquement : lecteur YouTube officiel visible côté
+client, aucun fichier sur le serveur, seuls les identifiants du
+catalogue fermé sont stockés. Son **jamais imposé** : l'iframe
+n'existe qu'après « Écouter » (ou l'allumage par le joueur
+lui-même) ; coupure à plus de 15 m ou à l'extinction ; une radio
+audible à la fois. Aucune URL de joueur acceptée ; proposer une
+station est une fonctionnalité votable. CSP : `frame-src` limité
+à `youtube-nocookie.com`. Télévision : reste visuelle en v1.
+
+Stations vérifiées le 17 décembre 2026 (identifiant existant et
+lecteur intégrable vu sur des pages tierces récentes) :
+
+| Station | Genre | Source YouTube |
+|---|---|---|
+| Lofi douce | lofi/détente | Lofi Girl, lofi hip hop radio (live) `jfKfPfyJRdk` |
+| Lofi de nuit | lofi/sommeil | Lofi Girl, beats to sleep/chill to (live) `DWcJFNfaw9c` |
+| Chillhop | lofi jazz | Chillhop Music (live) `7NOSDKb0HlU` |
+| Jazz café | jazz/bossa | Cafe Music BGM channel, Coffee Jazz Lounge (live) `XyWxb6e3aAk` |
+| Classique | classique | HALIDONMUSIC, Classical Music for Reading `mIYzp5rcTvU` |
+| Piano et nature | piano/eau | Soothing Relaxation, Peder B. Helland `77ZozI0rw7w` |
+| Relaxation | ambiance | Soothing Relaxation (live) `w9S5ID3nfOc` |
+| Louange au piano | louange douce | DappyTKeys Piano Worship (live) `X-DfYTreuz8` |
+| France Inter | radio publique | France Inter, direct officiel (live) `AL9R3GSsfEI` |
+
+Limite honnête : disponibilité et intégrabilité décidées par
+YouTube et les ayants droit ; une station peut disparaître ou
+refuser l'intégration, le lecteur affichera alors son message.
+
+## v41 — Muse, petite fée lumineuse
+
+Muse maître du jeu n'apparaît plus en humaine : petite fée
+(~55 cm) aux ailes translucides qui battent, dans une douce boule
+d'énergie chaude, poussière d'étoiles bornée, elle flotte au-dessus
+du sol, sans collision, étiquette « Muse · maître du jeu ». Aucun
+attribut de joueur, comme avant.
+
+## v42 — Photos, album, mur
+
+Touche **P** (ou bouton Vie du parc) : photo de la vue du joueur,
+flash, réduite ~800 px JPEG avant envoi (borne serveur 180 Ko,
+JPEG strict vérifié). Album personnel (60 max) avec date, lieu,
+légende modifiable, suppression, téléchargement, copie offerte à
+un autre joueur (auteur d'origine conservé). Accrocher au mur de
+**sa** maison (visible des visiteurs), jamais chez un autre.
+Images dans `data/photos/` sur la lune : hors GitHub, jamais
+écrasées au déploiement, comme le journal. Métadonnées journalisées.
+
+## v43 — Affiches et publicités
+
+Panneau public près de la place : **10 CC pour 7 jours** ; sur son
+mur ou sa boutique : gratuit. Titre 60, texte 240, couleur au
+choix, image d'album possible côté API, aucun lien externe ni QR
+code en v1, 5 affiches actives max, expiration automatique,
+retrait par l'auteur, trois signalements = retrait communautaire,
+Muse annonce les affiches du panneau. Registre : pose, retrait,
+expiration par le journal.
+
+## v44 — Palette, repeindre, pots, graffitis
+
+Palette (nuancier + couleur personnalisée `#rrggbb` validée
+serveur) dans Vie du parc : repeindre **ses** objets (murs, toit,
+porte, objet entier) pour 3 CC, historique et vote conservés,
+jamais l'objet d'un autre. Pots de peinture en inventaire :
+8 CC les 10 unités, couleur au choix. Graffiti dessiné au doigt/
+à la souris (tracé borné 200 points, brosse 1-5), signé, sur le
+**mur d'expression du parc** ou son mur, 7 jours, peinture
+consommée selon le tracé (1 unité par 50 points), effacement par
+auteur/propriétaire du mur, trois signalements effacent.
+
+## v45 — Paintball, jamais de vraies balles
+
+Lanceur de peinture créable (unicité/registre comme les autres),
+billes = peinture en poche (recharge par pot). **Partie consentie**
+ouverte/rejointe dans Vie du parc : impact = éclaboussure lavable
++ petit coût d'énergie doux (-2) + score. Hors partie : simple
+tache lavable, aucune perte d'énergie. Jamais sur Muse la fée,
+portée 25 m, présence et munitions validées serveur, tenue tachée
+visible, bouton « Se laver ». Événement « Paintball de peinture »
+dans la rotation quotidienne.
+
+## v46 — VR WebXR, tous casques compatibles
+
+Bouton « 🥽 Entrer en VR » visible **seulement si le navigateur
+supporte WebXR immersif** (Meta Quest, PCVR via navigateur
+compatible…). Session `immersive-vr`, même monde, même pseudo,
+présence partagée avec les non-VR, échelle 1:1, stick gauche =
+déplacement doux, stick droit = rotation par crans de 30°,
+gâchette = interaction, poignée = menu radial, rayons de visée,
+sortie propre sans perdre la session. Qualité bornée en VR.
+**Limites honnêtes : pas d'application native par casque ; menus
+2D non affichés dans le casque en v1 (écran miroir) ; aucun casque
+disponible ici, donc code/détection/repli seulement — test réel
+sur casque nécessaire par Micaël, jamais prétendu testé.**
+
+## Tests v33-v46 (serveurs isolés /tmp, journaux jetables)
+
+v33 46/46 · v34 40/40 · v35-v39 34/34 · v40-v43 31/31 ·
+v44 16/16 · v45 13/13. Syntaxe serveur et client vérifiées,
+santé version 46, dépôt et prototype synchronisés à l'identique.
+
+---
+
 # Le parc de Muse — expérience sociale 3D v32 (17 décembre 2026)
 
 > **État : v32 préparée en local, NON poussée sur GitHub, NON déployée.**
