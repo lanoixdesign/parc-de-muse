@@ -6,6 +6,85 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v66 — Sidebar réduite, objets au sol sans étiquette
+
+- **Émoticônes/icônes conservées** partout (barre haut, bas droite,
+  sidebar), demande Micaël 2026-12-17.
+- **Sidebar nettement réduite** : 218 px max / 62 vw sur téléphone
+  (avant 300 px / 84 vw), fond semi-transparent flouté conservé,
+  boutons plus compacts.
+- **Objets au sol sans nom ni indice affichés** : seulement l'icône
+  de l'objet (et quantité si pile), fenêtre plus vide. Nom, rareté,
+  indice de valeur et actions uniquement au clic sur l'objet.
+- Captures : `capture-v66-mobile-vide.png` (390×844),
+  `capture-v66-mobile-sidebar.png`. Tests : `test-v66.js`.
+  Rien poussé/déployé avant validation des captures par Micaël.
+
+## v65 — Menu réorganisé téléphone vertical, monnaie MC (MimsCoin)
+
+- **Fenêtre presque vide** (demande Micaël 2026-12-17) : téléphone
+  vertical prioritaire, plaisir de jouer, tout à portée de main.
+- **Barre compacte tout en haut, icônes seulement** : ❤️ indicateurs,
+  badge discret MimsPark · solde MC au centre, 🗺️ carte, 🔦 lampe si
+  débloquée, 🌙/☀️ jour-nuit + température. Annonce système une ligne
+  juste dessous, sans chevauchement.
+- **Bas à droite, à côté de la fenêtre texte** : ✋ Actions,
+  🎒 Inventaire, ☰ Menu.
+- **Sidebar droite semi-transparente** (fond flouté, fermeture ✕,
+  Échap, ou choix d'un bouton) : apparence, meubles (dedans),
+  compagnon, maison & cœur, aventure, compétences, prix, **FR | EN**
+  et l'aide. Plus aucune colonne de boutons sur le monde.
+- **Indicateurs rétractables à gauche** : santé, fatigue, froid, faim,
+  soif + boussole, cachés par défaut, ouverts/fermés par le ❤️.
+- **Monnaie MC, MimsCoin** : remplace ChronosCoin/CC dans interface,
+  annonces, inventaire, indice de valeur, ventes et README, FR et EN.
+  Format partout : **🪙 montant MC** (ex. 🪙 100 MC), icône pièces,
+  montant, puis MC à droite du montant.
+  Soldes existants conservés au même montant en MC, journal et
+  identifiants internes inchangés, aucune référence ChronosCoin
+  visible des joueurs.
+- Captures : `capture-v65-mobile-vide.png` (390×844),
+  `capture-v65-mobile-sidebar.png`, `capture-v65-mobile-stats.png`,
+  `capture-v65-desktop.png`. Tests : `test-v65.js`.
+  Rien poussé/déployé avant validation des captures par Micaël.
+
+## v64 — Bibliothèque livres seulement, livres des mims, condition sportive
+
+- **Bibliothèque : livres seulement** (correction Micaël 2026-12-17) :
+  aucun bouton bibliothèque pour les autres objets, refus client et
+  serveur, coffre-fort pour le reste, sinon stock au sol.
+- **Écrire des livres** : titre + contenu, auteur mim, consomme un
+  livre vierge, lire, ranger en bibliothèque au domicile, reprendre,
+  vendre à d'autres mims en MC avec consentement explicite, solde et
+  capacité de l'acheteur revérifiés serveur, auteur conservé, indice
+  de valeur rareté + ancienneté.
+- **Exercice / condition sportive** : marcher beaucoup augmente le
+  niveau (seuils 120 / 350 / 800 / 1600 / 3000 tuiles), capacité du
+  corps sans sac 2 → 4 → 7 → 11 → 16 → 22 kg. Distance dérivée des
+  présences serveur, bornée par le temps écoulé, journalisée par
+  paquets. Pas d'apprentissage en cours : seulement en marchant.
+- **Créer un sac** : petit sac +6 kg (1 bois), sac +13 kg
+  (2 bois + 1 corde), grand sac +28 kg (3 bois + 2 cordes), capacité
+  supplémentaire affichée corps + sac dans l'inventaire, surcharge
+  refusée sans perte. Départ sans sac, sacs existants conservés.
+- Captures : `capture-v64-inventaire-exercice.png`,
+  `capture-v64-livre-bibliotheque.png`. Tests : `test-v64.js` 37/37.
+  Rien poussé/déployé avant validation des captures par Micaël.
+
+## v63 — MimsPark à la racine, 3D archivée
+
+- **Racine `/` = MimsPark isométrique**, monde principal de
+  **mimspark.fr** (domaine de Micaël, redirection en attente au
+  17 décembre 2026). Synchronisation serveur active à la racine.
+- **`/iso` et `/iso/` redirigent (302) vers `/`** : anciens liens
+  conservés.
+- **Ancien monde 3D archivé** : copie locale
+  `workspace/parc-3d-archive/parc.html` + README d'archive, et route
+  de consultation **`/archive-3d`**. Aucune suppression : journal
+  de production, données, photos, assets iso et droits inchangés ;
+  `parc.html` reste à côté d'`app.js` pour qu'un déploiement ne
+  détruise rien.
+
 ## v62 — Version anglophone (English version)
 
 Sélecteur **FR | EN** visible en bas à droite, choix mémorisé dans le
@@ -40,7 +119,7 @@ ce sont leurs mots.
 - **Chasse douce** apprenable : frapper fait fuir la bête ou appeler
   des renforts, ressource recueillie sans violence graphique.
 - **Dressage** apprenable : confiance progressive, animal sauvage
-  recueilli en compagnon, puis proposition de vente à prix CC,
+  recueilli en compagnon, puis proposition de vente à prix MC,
   achat seulement avec consentement explicite et solde suffisant.
 - **Indice de valeur** sur tous les objets : rareté × ancienneté en
   jours d'existence sur le serveur, affiché au sol, à l'examen et
@@ -67,7 +146,7 @@ ce sont leurs mots.
 - **Route `/iso`** à côté du parc 3D (`parc.html`, inchangé) : même
   pseudo lié à la machine, récupération, présence multijoueur
   extérieur/intérieurs/forêt, apparence/pose/animal partagés, bulles
-  de chat **sans prénoms** (on apprend à se reconnaître), chronoscoin
+  de chat **sans prénoms** (on apprend à se reconnaître), mimscoin
   et météo réelle partagés.
 - **Plaine verdoyante complètement uniforme** : aucun chemin imposé,
   parc de la fontaine vraiment central, 48 parcelles en grille
@@ -96,7 +175,7 @@ ce sont leurs mots.
   équipement, exploration niveau 2, coopération, récompense partagée).
 - **Créer ≠ utiliser** : tout créer reste possible, utiliser exige
   la compétence et l'équipement. Avion sans pilotage = à toi mais
-  inutilisable par toi : engage un joueur qualifié (20 CC et
+  inutilisable par toi : engage un joueur qualifié (20 MC et
   notoriété pour le pilote). Idem bateau, voiture, machines.
 - **Compétences** : 5 niveaux, proposition contextuelle oui/non,
   durées très rapides validées (30 s, 2, 5, 15, 40 min maximum),
@@ -119,7 +198,7 @@ ce sont leurs mots.
   personnage dans le monde.
 - **Coupes et médailles** : classifications par catégories (plus de
   compétences, plus d'amis, plus d'interactions, carte découverte,
-  chronoscoins, créations, plus belle maison/parcelle/intérieur,
+  mimscoins, créations, plus belle maison/parcelle/intérieur,
   bienveillance, meilleur enseignant, plus grand explorateur,
   trésors…), autant de prix que voulu, décernés chaque semaine,
   vitrine au parc central et médailles au profil. Gagnants seulement,
@@ -162,7 +241,7 @@ entièrement :
   404 propre. Aucun lien vers l'iso ne subsistait dans `parc.html`.
 - **Inchangés** : le parc 3D (`parc.html`), le monde, le journal de
   production, et toutes les règles v46 et antérieures (événements
-  quotidiens, boutiques, registre, enchères, chronoscoin sécurisé,
+  quotidiens, boutiques, registre, enchères, mimscoin sécurisé,
   objets fonctionnels, bâtiments à étages, apparence, radio, fée
   Muse, photos, affiches, palette/graffiti, paintball, VR WebXR).
   `/api/sante` répond `version: 50`.
@@ -301,7 +380,7 @@ assez attirante ; plutôt qu'un univers photoréaliste Unreal/Unity, une
 - **Même serveur, même journal, mêmes règles** : identité pseudo +
   machine (mêmes clés navigateur que la 3D), présence, chat,
   créations avec aperçu obligatoire, votes, droits, boutiques,
-  registre, événements, chronoscoin, météo réelle et jour/nuit —
+  registre, événements, mimscoin, météo réelle et jour/nuit —
   rien n'est dupliqué côté règles, le client iso ne fait que
   dessiner le monde autrement via les API existantes
   (`/api/visite`, `/api/monde`, `/api/presence`, `/api/chat`,
@@ -318,7 +397,7 @@ assez attirante ; plutôt qu'un univers photoréaliste Unreal/Unity, une
 - **Contrôles** : clic/toucher pour marcher, flèches/ZQSD, joystick
   tactile, zoom molette et pincement, caméra qui suit le joueur,
   chat simple, création simple par prompt avec aperçu
-  confirmer/annuler, compteur chronoscoin, météo en pastille.
+  confirmer/annuler, compteur mimscoin, météo en pastille.
 - **Limites honnêtes du prototype** : pas d'intérieurs (les maisons
   se voient de l'extérieur, toit fermé), pas de boutiques/votes
   détaillés/photos/radio/paintball/VR dans l'iso pour l'instant —
@@ -344,7 +423,7 @@ assez attirante ; plutôt qu'un univers photoréaliste Unreal/Unity, une
 > enchères. Micaël doit entrer rapidement avec son pseudo
 > historique après déploiement, puis au moins une fois par 24 h.
 
-## v33 — Événements quotidiens, nouvel an, bar, échanges de CC
+## v33 — Événements quotidiens, nouvel an, bar, échanges de MC
 
 - **Événement du jour** déterministe (date Europe/Paris), rotation
   de 17 événements jamais deux jours de suite le même : marché des
@@ -359,17 +438,17 @@ assez attirante ; plutôt qu'un univers photoréaliste Unreal/Unity, une
   31 déc. soirée du nouvel an. Décor temporaire sur la place,
   traversable, jamais un objet permanent, aucun contournement des
   votes. Participation près de la place, une fois par jour, aucun
-  gain de CC autre que la présence.
+  gain de MC autre que la présence.
 - **Compte à rebours dans le ciel** du 26 décembre au 1er janvier
   00:00 Paris (heure serveur), « Bonne année » le 1er janvier,
   **feux d'artifice** 31 déc. dès 18 h, 1er janv. 0 h-2 h et dès
   18 h, 14 juil. dès 21 h (particules bornées selon la qualité).
 - **Bar** (place, plus grand en fête), sans alcool fort : gratuits
   bornés 6/jour et 3/article (eau, jus de pomme, chocolat chaud en
-  hiver), payants en CC prix serveur affichés et confirmés :
+  hiver), payants en MC prix serveur affichés et confirmés :
   limonade 5, gâteau 8, boisson spéciale 10, bouteille festive
-  sans alcool 15, panier pique-nique 25. CC dépensés détruits.
-- **Transferts de CC entre joueurs** : 1 à 200 CC, 500/jour,
+  sans alcool 15, panier pique-nique 25. MC dépensés détruits.
+- **Transferts de MC entre joueurs** : 1 à 200 MC, 500/jour,
   présence réelle, confirmation, un seul événement journalisé
   atomique, idempotence, jamais de solde négatif ni de création
   de monnaie, prix/solde forgés ignorés. Historique privé pour le
@@ -389,8 +468,8 @@ assez attirante ; plutôt qu'un univers photoréaliste Unreal/Unity, une
   un bénéficiaire (propriétaire), donne, prête (24 h ou 7 jours,
   retour automatique, emprunteur ne peut ni vendre ni modifier),
   autorise une création, vend/donne ses droits de création
-  (0-500 CC) ; l'auteur d'origine reste au registre pour toujours.
-- **Boutiques de marché** : un stand par joueur, articles 1-500 CC,
+  (0-500 MC) ; l'auteur d'origine reste au registre pour toujours.
+- **Boutiques de marché** : un stand par joueur, articles 1-500 MC,
   aucune commission, achat présent confirmé idempotent atomique,
   vendu une seule fois même en achats simultanés.
 - **Registre de provenance** (journal append-only + vue Vie du
@@ -404,12 +483,12 @@ assez attirante ; plutôt qu'un univers photoréaliste Unreal/Unity, une
 - **« Connecte-toi au moins une fois par 24 h pour garder tes
   droits »**, signalé à l'entrée et dans l'aide. Après 24 h sans
   connexion : enchères publiques de 24 h (objets + droits groupés
-  par création), prix de départ selon taille (5/15/40/100 CC),
-  enchères en CC avec séquestre et remboursement du précédent,
+  par création), prix de départ selon taille (5/15/40/100 MC),
+  enchères en MC avec séquestre et remboursement du précédent,
   taxe de communauté 10 % détruite, vendeur reçoit le reste.
 - **Rachat du propriétaire revenu** pendant l'enchère, hors
   enchère, en payant la taxe (10 % du max prix de départ/enchère
-  en cours, min 1 CC) : enchère annulée, enchérisseur remboursé.
+  en cours, min 1 MC) : enchère annulée, enchérisseur remboursé.
   Après la vente, trop tard : négocier avec le nouveau propriétaire.
 - Aucune enchère : objets à la communauté, conservés, reprenables
   par le premier présent ; droits de création libérés.
@@ -486,7 +565,7 @@ Images dans `data/photos/` sur la lune : hors GitHub, jamais
 
 ## v43 — Affiches et publicités
 
-Panneau public près de la place : **10 CC pour 7 jours** ; sur son
+Panneau public près de la place : **10 MC pour 7 jours** ; sur son
 mur ou sa boutique : gratuit. Titre 60, texte 240, couleur au
 choix, image d'album possible côté API, aucun lien externe ni QR
 code en v1, 5 affiches actives max, expiration automatique,
@@ -498,9 +577,9 @@ expiration par le journal.
 
 Palette (nuancier + couleur personnalisée `#rrggbb` validée
 serveur) dans Vie du parc : repeindre **ses** objets (murs, toit,
-porte, objet entier) pour 3 CC, historique et vote conservés,
+porte, objet entier) pour 3 MC, historique et vote conservés,
 jamais l'objet d'un autre. Pots de peinture en inventaire :
-8 CC les 10 unités, couleur au choix. Graffiti dessiné au doigt/
+8 MC les 10 unités, couleur au choix. Graffiti dessiné au doigt/
 à la souris (tracé borné 200 points, brosse 1-5), signé, sur le
 **mur d'expression du parc** ou son mur, 7 jours, peinture
 consommée selon le tracé (1 unité par 50 points), effacement par
@@ -542,7 +621,7 @@ santé version 46, dépôt et prototype synchronisés à l'identique.
 # Le parc de Muse — expérience sociale 3D v32 (17 décembre 2026)
 
 > **État : v32 préparée en local, NON poussée sur GitHub, NON déployée.**
-> v32 : sécurité du chronoscoin. Impossible de gagner plus vite
+> v32 : sécurité du mimscoin. Impossible de gagner plus vite
 > que le temps réel : crédit mesuré côté serveur en horloge
 > monotone, écart entre battements borné à 10 s (cadence client
 > ~1,8 s), aucun champ du client ne fixe secondes, solde, date ou
@@ -550,8 +629,8 @@ santé version 46, dépôt et prototype synchronisés à l'identique.
 > crédit, plafond de 8 heures créditées par 24 heures glissantes
 > (plus de doublement au changement de jour), anciens soldes
 > conservés tels que la v31 les avait crédités, flush en plancher
-> avec report du reste. Le chronoscoin du parc reste indépendant
-> du ChronosCoin en ligne de Micaël.
+> avec report du reste. Le mimscoin du parc reste indépendant
+> du MimsCoin en ligne de Micaël.
 > Base v31 : modifier un objet existant qui nous appartient déjà, par
 > exemple agrandir sa maison. Aperçu fantôme avec curseur de taille
 > et finition, délai recalculé proportionnel au changement et
@@ -559,9 +638,9 @@ santé version 46, dépôt et prototype synchronisés à l'identique.
 > échafaudage pendant les travaux, objet conservé avec son
 > historique et son vote. Propriétaire uniquement : jamais l'objet
 > d'un autre sans son accord.
-> Base v30 : chronoscoin, minutes de vie cumulées. Plus on passe du
+> Base v30 : mimscoin, minutes de vie cumulées. Plus on passe du
 > temps connecté en présence réelle, plus on cumule de minutes de
-> vie : 1 minute = 1 chronoscoin, plafond doux de 8 heures
+> vie : 1 minute = 1 mimscoin, plafond doux de 8 heures
 > créditées par 24 heures comme la fatigue, aucun cumul hors ligne.
 > Compteur journalisé et persistant, dans le menu Actions et en
 > 🪙 discret en haut à droite. Usage futur à décider avec la
@@ -682,14 +761,14 @@ Si `parc.html` est absent, `app.js` sert une page de repli qui
 l'indique, et l'API continue de fonctionner.
 
 
-## Ce qui change en v32 : sécurité du chronoscoin
+## Ce qui change en v32 : sécurité du mimscoin
 
 Demande de Micaël, 17 décembre 2026 : s'assurer que les joueurs
-ne peuvent pas augmenter leurs chronoscoins par hack. Le parc
-reste indépendant du ChronosCoin en ligne
-(https://www.chronoscoin.tech/) : ici, on gagne simplement de la
+ne peuvent pas augmenter leurs mimscoins par hack. Le parc
+reste indépendant du MimsCoin en ligne
+(https://www.mimscoin.tech/) : ici, on gagne simplement de la
 monnaie virtuelle par sa présence, 1 minute vécue = 1
-chronoscoin, et un lien éventuel avec la crypto viendra plus
+mimscoin, et un lien éventuel avec la crypto viendra plus
 tard, si Micaël le décide.
 
 - **Jamais plus vite que le temps réel.** Le crédit vient
@@ -735,7 +814,7 @@ tard, si Micaël le décide.
   (3 nouveaux pseudos par origine et par heure, un pseudo par
   machine, vote seulement après 24 h d'ancienneté), sans captcha
   ni pénalité pour les familles qui partagent une connexion.
-  Si le chronoscoin devait un jour être relié à une vraie
+  Si le mimscoin devait un jour être relié à une vraie
   crypto, il faudrait une preuve d'identité plus forte avant
   tout retrait.
 
@@ -803,13 +882,13 @@ règle lisible, pas une simulation de chantier ; modifier l'objet
 d'un autre avec son accord délégué n'existe pas encore — seul le
 propriétaire peut lancer les travaux.
 
-## Ce qui change en v30 : chronoscoin, minutes de vie cumulées
+## Ce qui change en v30 : mimscoin, minutes de vie cumulées
 
 Demande de Micaël, 17 décembre 2026 : plus on passe du temps
 connecté dans le parc, plus on cumule des minutes de vie, appelées
-**chronoscoin**.
+**mimscoin**.
 
-- **1 minute vécue = 1 chronoscoin.** Le crédit vient des
+- **1 minute vécue = 1 mimscoin.** Le crédit vient des
   battements de présence réels du client (toutes les ~2 secondes,
   pseudo couplé à sa machine) : seuls les battements rapprochés
   comptent. Aucun cumul hors ligne, aucun cumul par simple visite
@@ -817,7 +896,7 @@ connecté dans le parc, plus on cumule des minutes de vie, appelées
 - **Plafond doux de 8 heures créditées par 24 heures** (fenêtre
   glissante depuis la v32), comme la
   fatigue, pour rester humain : au-delà, on peut rester, mais les
-  chronoscoins des dernières 24 heures sont au complet et le
+  mimscoins des dernières 24 heures sont au complet et le
   corps demande du
   repos.
 - **Journalisé et persistant** : le compteur est calculé depuis
@@ -829,7 +908,7 @@ connecté dans le parc, plus on cumule des minutes de vie, appelées
   dernières 24 heures,
   plafond), en 🪙 discret sous les barres en haut à droite, et
   dans la liste des joueurs. Muse explique le compteur dans le
-  chat si on lui demande « chronoscoin ».
+  chat si on lui demande « mimscoin ».
 - **Usage futur préparé, non imposé** : échanges, remerciements,
   projets communs… à décider avec la communauté, et par vote si
   ça change les règles du monde. Pour l'instant, c'est un compteur
@@ -2478,7 +2557,7 @@ Intégration réelle : même pseudo lié à la machine et code de
 récupération que la 3D, présence multijoueur temps réel dehors et
 par intérieur/étage (position, direction, frame de marche,
 apparence partagée, bulles de chat), chat commun avec la 3D,
-chronoscoin serveur compté dedans comme dehors (règles v32
+mimscoin serveur compté dedans comme dehors (règles v32
 inchangées), météo réelle et jour/nuit du serveur, mobilier
 déplaçable persisté au journal par intérieur (intérieurs partagés :
 qui est présent peut réaménager, déplacement signé au journal,
@@ -2490,7 +2569,7 @@ statut dans le monde Metro ; pas encore de sprite fée iso.
 Objets du journal : les créations restent dans le monde 3D avec
 leurs droits, votes, enchères et registre inchangés ; le monde
 Metro affiche le nombre de joueurs et partage identité, chat,
-chronoscoin et météo. Mapper chaque création du journal en sprite
+mimscoin et météo. Mapper chaque création du journal en sprite
 Metro reste à faire.
 
 **Licences, critique** : Metro Blocks, Sunny Rooms et ThirdAngle

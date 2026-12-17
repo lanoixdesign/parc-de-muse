@@ -9,25 +9,59 @@
   #jeu{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
   .pill{position:fixed;z-index:5;background:rgba(255,255,255,.92);color:#17324a;border-radius:999px;
         padding:8px 14px;font-size:14px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-  /* v58 : badge titre deplace hors du panneau stats (haut gauche) :
-     haut centre, sous la ligne d'annonce, stats entierement lisibles. */
-  #titre{top:64px;left:50%;transform:translateX(-50%);white-space:nowrap;
-        pointer-events:none}
+  /* v65 : fenetre presque vide, telephone vertical prioritaire.
+     Barre compacte tout en haut, icones seulement, badge discret au
+     centre ; annonce une ligne juste dessous, sans chevauchement. */
+  #barre-haut{position:fixed;z-index:10;top:8px;left:8px;right:8px;height:44px;
+        display:flex;align-items:center;gap:8px;pointer-events:none}
+  #barre-haut>*{pointer-events:auto}
+  #barre-haut .espace{flex:1}
+  .icone-btn{width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;
+        background:rgba(255,255,255,.9);color:#17324a;font-size:21px;line-height:1;
+        box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;
+        justify-content:center;padding:0;flex:0 0 auto}
+  .icone-btn[aria-expanded="true"]{background:#f27d26;color:#fff}
+  #titre{position:static;transform:none;white-space:nowrap;pointer-events:none;
+        font-size:13px;padding:7px 12px;flex:0 1 auto;min-width:0;overflow:hidden;
+        text-overflow:ellipsis;background:rgba(255,255,255,.82)}
   /* v54 : informations/annonces du systeme en une seule ligne en haut,
      jamais en bulle au-dessus du joueur. */
-  #annonce-haut{position:fixed;z-index:9;top:12px;left:50%;transform:translateX(-50%);
+  #annonce-haut{position:fixed;z-index:9;top:58px;left:50%;transform:translateX(-50%);
         max-width:min(680px,calc(100vw - 24px));box-sizing:border-box;display:none;
         background:rgba(18,36,56,.94);color:#fff;border-radius:14px;
         padding:10px 18px;font-size:15px;font-weight:600;text-align:center;
         white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
         box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
-  #aide{bottom:12px;left:50%;transform:translateX(-50%);font-weight:500;white-space:nowrap}
-  #nuit{top:12px;right:12px;border:0;cursor:pointer;font:inherit}
-  #langue-btn{bottom:12px;right:12px;border:0;cursor:pointer;font:inherit;z-index:10}
-  #action{bottom:56px;left:50%;transform:translateX(-50%);border:0;cursor:pointer;font:inherit;
+  #aide{position:static;transform:none;font-weight:500;white-space:normal;
+        background:transparent;box-shadow:none;color:#dbeaf6;font-size:13px;
+        line-height:1.45;padding:10px 4px 2px}
+  #nuit{font-size:15px;font-weight:700;width:auto;min-width:44px;
+        border-radius:999px;padding:0 10px}
+  #action{bottom:76px;right:12px;left:auto;transform:none;border:0;cursor:pointer;font:inherit;
           background:#f27d26;color:#fff;font-size:16px;padding:12px 22px;display:none}
-  #apparence-btn{top:56px;right:12px;border:0;cursor:pointer;font:inherit}
-  #chat{position:fixed;z-index:5;bottom:12px;left:12px;width:min(260px,42vw);border:0;border-radius:999px;
+  /* Bas a droite, a cote de la fenetre texte : main Actions, Inventaire,
+     Menu. Tout le reste vit dans la sidebar semi-transparente. */
+  #barre-bas{position:fixed;z-index:10;bottom:10px;right:10px;display:flex;gap:8px}
+  #barre-bas .icone-btn{width:52px;height:52px;font-size:25px}
+  #menu-btn{background:#17324a;color:#fff}
+  #sidebar{position:fixed;z-index:14;top:0;right:0;height:100dvh;
+        width:min(218px,62vw);box-sizing:border-box;padding:12px;
+        background:rgba(18,36,56,.84);color:#fff;overflow:auto;
+        backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+        box-shadow:-12px 0 44px rgba(0,0,0,.32);
+        transform:translateX(105%);transition:transform .24s ease;
+        visibility:hidden}
+  #sidebar.ouverte{transform:translateX(0);visibility:visible}
+  #sidebar-entete{display:flex;align-items:center;justify-content:space-between;
+        margin:2px 0 10px}
+  #sidebar-entete h2{margin:0;font-size:18px}
+  #sidebar-fermer{width:38px;height:38px;border:0;border-radius:50%;
+        background:rgba(255,255,255,.16);color:#fff;font-size:20px;cursor:pointer}
+  #sidebar .pill{position:static;transform:none;display:block;width:100%;
+        box-sizing:border-box;text-align:left;margin:0 0 7px;border:0;cursor:pointer;font-size:14px;
+        font:inherit;background:rgba(255,255,255,.94);padding:9px 11px}
+  #sidebar #meubles-btn{display:none}
+  #chat{position:fixed;z-index:5;bottom:14px;left:10px;width:min(340px,calc(100vw - 198px));box-sizing:border-box;border:0;border-radius:999px;
         padding:9px 14px;font:inherit;font-size:14px;background:rgba(255,255,255,.94);color:#17324a;
         box-shadow:0 2px 10px rgba(0,0,0,.18);outline:none}
   #panneau{position:fixed;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(430px,94vw);
@@ -43,7 +77,7 @@
   #panneau .pastille{width:26px;height:26px;padding:0;border-radius:50%}
   #apercu-wrap{text-align:center;background:linear-gradient(#cfe7f7,#eef6e9);border-radius:14px;padding:4px}
   #panneau .valider{background:#f27d26;color:#fff;border-color:#f27d26;font-weight:700;padding:9px 18px}
-  #meuble-barre{position:fixed;z-index:7;bottom:104px;left:50%;transform:translateX(-50%);display:none;
+  #meuble-barre{position:fixed;z-index:7;bottom:76px;left:50%;transform:translateX(-50%);display:none;
                 align-items:center;gap:8px;background:rgba(18,36,56,.94);color:#fff;border-radius:999px;
                 padding:8px 12px;box-shadow:0 4px 18px rgba(0,0,0,.3);max-width:96vw;flex-wrap:wrap;justify-content:center}
   #meuble-barre button{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;
@@ -51,7 +85,7 @@
   #meuble-barre button.principal{background:#f27d26;color:#fff}
   #meuble-barre button:disabled{opacity:.45;cursor:default}
   #meuble-info{font-size:13px;font-weight:600}
-  #parcelle-barre{position:fixed;z-index:7;bottom:104px;left:50%;transform:translateX(-50%);display:none;
+  #parcelle-barre{position:fixed;z-index:7;bottom:76px;left:50%;transform:translateX(-50%);display:none;
                 align-items:center;gap:8px;background:rgba(18,36,56,.94);color:#fff;border-radius:999px;
                 padding:8px 12px;box-shadow:0 4px 18px rgba(0,0,0,.3);max-width:96vw;flex-wrap:wrap;justify-content:center}
   #parcelle-barre button{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;
@@ -71,16 +105,8 @@
   .panneau2 button.actif{border-color:#f27d26;background:#fff1e6;font-weight:700}
   .panneau2 .valider{background:#f27d26;color:#fff;border-color:#f27d26;font-weight:700;padding:9px 18px}
   .panneau2 .ligne{display:flex;align-items:center;gap:8px;margin:9px 0;flex-wrap:wrap}
-  #meubles-btn{top:100px;right:12px;border:0;cursor:pointer;font:inherit;display:none}
-  #actions-btn{top:144px;right:12px;border:0;cursor:pointer;font:inherit}
-  #compagnon-btn{top:188px;right:12px;border:0;cursor:pointer;font:inherit}
-  #social-btn{top:232px;right:12px;border:0;cursor:pointer;font:inherit}
-  #aventure-btn{top:276px;right:12px;border:0;cursor:pointer;font:inherit}
-  #competences-btn{top:320px;right:12px;border:0;cursor:pointer;font:inherit}
-  #carte-btn{top:364px;right:12px;border:0;cursor:pointer;font:inherit}
-  #inventaire-btn{top:408px;right:12px;border:0;cursor:pointer;font:inherit}
-  #lampe-btn{top:452px;right:12px;border:0;cursor:pointer;font:inherit;display:none}
-  #lampe-btn.allumee{background:#ffe9a8;color:#17324a;font-weight:700}
+  #lampe-btn{display:none}
+  #lampe-btn.allumee{background:#ffe9a8;color:#17324a}
   .inv-ligne{display:flex;align-items:center;gap:6px;padding:7px 9px;margin:5px 0;
              background:#f7fbff;border:1px solid #e3edf4;border-radius:12px;flex-wrap:wrap}
   .inv-ligne .nom{flex:1;font-weight:700;font-size:14px}
@@ -99,7 +125,7 @@
   .competence-carre span{display:block;margin-top:6px;font-size:12px;color:#4a6076;font-weight:700}
   .competence-carre.ouvert{border-color:#f27d26;background:#fff1e6}
   .competence-detail{border:2px solid #f27d26;background:#fff8f1;border-radius:14px;padding:12px;margin:8px 0}
-  #barriere-proposition{position:fixed;z-index:9;top:114px;left:50%;transform:translateX(-50%);display:none;
+  #barriere-proposition{position:fixed;z-index:9;top:108px;left:50%;transform:translateX(-50%);display:none;
                 align-items:center;gap:10px;background:rgba(18,36,56,.96);color:#fff;border-radius:18px;
                 padding:12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.35);max-width:min(760px,94vw);
                 flex-wrap:wrap;justify-content:center;text-align:center}
@@ -118,12 +144,26 @@
                 cursor:pointer;background:#eef6fb;color:#17324a}
   #menu-contextuel button.principal{background:#f27d26;color:#fff}
   #menu-contextuel button:disabled{opacity:.45;cursor:default}
-  @media(max-width:640px){#aide{display:none}#chat{width:46vw}#annonce-haut{top:56px;font-size:14px}#titre{top:108px;font-size:12px;padding:6px 10px;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}#barriere-proposition{top:158px}}
+  @media(max-width:640px){
+    #annonce-haut{top:58px;font-size:14px;max-width:calc(100vw - 16px)}
+    #titre{font-size:12px;padding:6px 9px}
+    #chat{width:calc(100vw - 190px);font-size:14px;padding:11px 13px}
+    #barriere-proposition{top:112px;width:calc(100vw - 24px);box-sizing:border-box}
+    .panneau2,#panneau{width:calc(100vw - 20px);max-height:88dvh}
+  }
 </style>
 </head>
 <body>
 <canvas id="jeu"></canvas>
-<div class="pill" id="titre">🌻 MimsPark</div>
+<header id="barre-haut" aria-label="Barre de menu">
+  <button class="icone-btn" id="stats-btn" type="button" aria-label="Indicateurs santé, fatigue, froid, faim et soif" aria-expanded="false" title="Indicateurs">❤️</button>
+  <span class="espace"></span>
+  <div class="pill" id="titre">🌻 MimsPark</div>
+  <span class="espace"></span>
+  <button class="icone-btn" id="carte-btn" type="button" aria-label="Carte" title="Carte">🗺️</button>
+  <button class="icone-btn" id="lampe-btn" type="button" aria-label="Lampe éteinte" title="Lampe éteinte">🔦</button>
+  <button class="icone-btn" id="nuit" type="button" aria-label="Jour ou nuit, affichage personnel" title="Jour / nuit">🌙</button>
+</header>
 <div id="annonce-haut" role="status" aria-live="polite"></div>
 <div id="barriere-proposition" role="dialog" aria-label="Barrière d'exploration">
   <span class="texte" id="barriere-texte"></span>
@@ -131,26 +171,31 @@
   <button class="principal" id="barriere-oui" type="button">✓ Oui, apprendre</button>
   <button id="barriere-non" type="button">Non merci</button>
 </div>
-<button class="pill" id="nuit" type="button">🌙 Nuit</button>
-<button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
 <button class="pill" id="action" type="button">🚪 Entrer</button>
-<button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
-<button class="pill" id="meubles-btn" type="button">🛋️ Meubles</button>
-<button class="pill" id="actions-btn" type="button">✋ Actions</button>
-<button class="pill" id="compagnon-btn" type="button">🐾 Compagnon</button>
-<button class="pill" id="social-btn" type="button">🌻 Maison &amp; cœur</button>
-<button class="pill" id="aventure-btn" type="button">🧭 Aventure</button>
-<button class="pill" id="competences-btn" type="button">🎓 Compétences</button>
-<button class="pill" id="carte-btn" type="button">🗺️ Carte</button>
-<button class="pill" id="inventaire-btn" type="button">🎒 Inventaire</button>
-<button class="pill" id="lampe-btn" type="button">🔦 Lampe éteinte</button>
-<button class="pill" id="prix-btn" type="button">🏆 Prix</button>
+<nav id="barre-bas" aria-label="Actions principales">
+  <button class="icone-btn" id="actions-btn" type="button" aria-label="Actions" title="Actions">✋</button>
+  <button class="icone-btn" id="inventaire-btn" type="button" aria-label="Inventaire" title="Inventaire">🎒</button>
+  <button class="icone-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar" title="Menu">☰</button>
+</nav>
+<aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
+  <div id="sidebar-entete"><h2>☰ Menu</h2>
+    <button id="sidebar-fermer" type="button" aria-label="Fermer le menu">✕</button></div>
+  <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
+  <button class="pill" id="meubles-btn" type="button">🛋️ Meubles</button>
+  <button class="pill" id="compagnon-btn" type="button">🐾 Compagnon</button>
+  <button class="pill" id="social-btn" type="button">🌻 Maison &amp; cœur</button>
+  <button class="pill" id="aventure-btn" type="button">🧭 Aventure</button>
+  <button class="pill" id="competences-btn" type="button">🎓 Compétences</button>
+  <button class="pill" id="prix-btn" type="button">🏆 Prix</button>
+  <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
+  <div id="aide">Clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret</div>
+</aside>
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
 <div class="panneau2" id="panneau-inventaire" role="dialog" aria-label="Inventaire">
   <h2>🎒 Inventaire</h2>
-  <p>Avec un sac, tu portes jusqu’à sa limite de poids. Sans sac, seulement
-     ce que tes mains tiennent. Le reste : bibliothèque ou coffre-fort chez
-     toi, sinon stock au sol, persistant pour tout le monde.</p>
+  <p>Marcher augmente ta condition sportive : ton corps porte de plus en
+     plus, même sans sac. Un sac créé ajoute sa capacité. Bibliothèque :
+     livres seulement. Coffre-fort : les autres objets. Sinon, stock au sol.</p>
   <div id="inventaire-contenu"></div>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="inventaire-fermer" class="valider" type="button">✓ Fermer</button>
@@ -246,7 +291,6 @@
   </div>
 </div>
 <input id="chat" type="text" maxlength="90" placeholder="💬 Dire quelque chose…" autocomplete="off">
-<div class="pill" id="aide">Clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret</div>
 <div id="parcelle-barre">
   <span id="parcelle-info"></span>
   <button id="parcelle-action" class="principal" type="button">Réserver</button>
@@ -536,6 +580,12 @@ var TRADUCTIONS_EN = [
   ["Accepter", "Accept"],
   ["Annuler", "Cancel"],
   ["Fermer", "Close"],
+  ["Fermer le menu", "Close menu"],
+  ["Indicateurs santé, fatigue, froid, faim et soif", "Health, tiredness, cold, hunger and thirst indicators"],
+  ["Indicateurs", "Indicators"],
+  ["Jour ou nuit, affichage personnel", "Day or night, personal display"],
+  ["Actions principales", "Main actions"],
+  ["Barre de menu", "Menu bar"],
   ["Valider", "Confirm"],
   ["Réserver", "Reserve"],
   ["Déplacer", "Move"],
@@ -653,8 +703,14 @@ var TRADUCTIONS_EN = [
   ["ouest", "west"],
   ["est", "east"],
   ["Taille", "Size"],
-  ["Avec un sac, tu portes jusqu'à sa limite de poids. Sans sac, seulement ce que tes mains tiennent. Le reste : bibliothèque ou coffre-fort chez toi, sinon stock au sol, persistant pour tout le monde.",
-   "With a bag, you carry up to its weight limit. Without a bag, only what your hands hold. The rest goes in your library or safe at home, or in ground stocks that persist for everyone."],
+  ["Marcher augmente ta condition sportive : ton corps porte de plus en plus, même sans sac. Un sac créé ajoute sa capacité. Bibliothèque : livres seulement. Coffre-fort : les autres objets. Sinon, stock au sol.",
+   "Walking improves your fitness: your body carries more and more, even without a bag. A crafted bag adds its capacity. Library: books only. Safe: other items. Otherwise, ground stocks."],
+  ["Condition sportive", "Fitness"], ["Exercice / condition sportive", "Exercise / fitness"],
+  ["Écrire un livre", "Write a book"], ["Titre du livre", "Book title"],
+  ["Contenu du livre", "Book content"], ["Mes livres écrits", "My written books"],
+  ["Lire", "Read"], ["Vendre", "Sell"], ["Acheter", "Buy"],
+  ["Créer un sac", "Craft a bag"], ["Sans sac", "No bag"],
+  ["corps", "body"], ["Bibliothèque : livres seulement", "Library: books only"],
   ["Coupes et médailles du parc", "Park cups and medals"],
   ["Coupes et médailles", "Cups and medals"],
   ["Décernés chaque semaine, vitrine au parc central. On célèbre les gagnants de chaque catégorie, sans classement global.",
@@ -989,8 +1045,8 @@ function valeurObjetTexte(type, creeLe, maintenant) {
   var def = OBJETS_INVENTAIRE[type];
   if (!def) return '';
   var jours = joursExistence(creeLe, maintenant);
-  return 'indice ' + indiceValeurObjet(type, creeLe, maintenant) +
-    ' CC · ' + def.rarete + ' · ' + jours + ' j';
+  return 'indice 🪙 ' + indiceValeurObjet(type, creeLe, maintenant) +
+    ' MC · ' + def.rarete + ' · ' + jours + ' j';
 }
 function assurerAgesObjets(conteneur) {
   if (!conteneur.ages) conteneur.ages = {};
@@ -1006,19 +1062,74 @@ function ageObjet(conteneur, type) {
   return (conteneur && conteneur.ages && conteneur.ages[type]) ||
     OBJETS_NES_LE;
 }
-var SACS = { aucun: { nom: 'Mains seulement', capacite: 2 },
-             'petit-sac': { nom: 'Petit sac', capacite: 8 },
-             sac: { nom: 'Sac', capacite: 15 },
-             'grand-sac': { nom: 'Grand sac', capacite: 30 } };
+/* v64 condition sportive : marcher beaucoup augmente le niveau
+   d'exercice ; la capacite du corps monte sans sac, un sac cree
+   ajoute ensuite sa propre capacite. Seuils en tuiles marchees. */
+var EXERCICE_SEUILS = [0, 120, 350, 800, 1600, 3000];
+var CAPACITES_CORPS = [2, 4, 7, 11, 16, 22];
+var SACS = { aucun: { nom: 'Sans sac', capacite: 0, cout: {} },
+             'petit-sac': { nom: 'Petit sac', capacite: 6,
+                            cout: { bois: 1 } },
+             sac: { nom: 'Sac', capacite: 13,
+                    cout: { bois: 2, corde: 1 } },
+             'grand-sac': { nom: 'Grand sac', capacite: 28,
+                            cout: { bois: 3, corde: 2 } } };
 var RANGEMENTS_DOMICILE = {
   bibliotheque: { nom: 'Bibliothèque', icone: '📚', capacite: 60,
                   types: ['livre'] },
   coffre: { nom: 'Coffre-fort', icone: '🔐', capacite: 200, types: null }
 };
+function niveauExercice(distance) {
+  var d = Math.max(0, Number(distance) || 0), niveau = 0;
+  EXERCICE_SEUILS.forEach(function (seuil, i) {
+    if (d >= seuil) niveau = i; });
+  return niveau;
+}
+function assurerInventaire(inventaire) {
+  if (!inventaire.objets) inventaire.objets = {};
+  if (!inventaire.ages) inventaire.ages = {};
+  if (!inventaire.sac || !SACS[inventaire.sac]) inventaire.sac = 'aucun';
+  if (!inventaire.exercice) inventaire.exercice = { distance: 0, niveau: 0 };
+  inventaire.exercice.distance =
+    Math.max(0, Number(inventaire.exercice.distance) || 0);
+  inventaire.exercice.niveau = niveauExercice(inventaire.exercice.distance);
+  if (!Array.isArray(inventaire.livresEcrits)) inventaire.livresEcrits = [];
+  return inventaire;
+}
+function etatExercice(inventaire) {
+  assurerInventaire(inventaire);
+  var niveau = inventaire.exercice.niveau;
+  return { distance: Math.round(inventaire.exercice.distance * 10) / 10,
+           niveau: niveau,
+           prochainSeuil: niveau < 5 ? EXERCICE_SEUILS[niveau + 1] : null,
+           capaciteCorps: CAPACITES_CORPS[niveau] };
+}
+function enregistrerMarche(inventaire, distance) {
+  assurerInventaire(inventaire);
+  var avant = inventaire.exercice.niveau;
+  var pas = Math.max(0, Math.min(10, Number(distance) || 0));
+  inventaire.exercice.distance += pas;
+  inventaire.exercice.niveau = niveauExercice(inventaire.exercice.distance);
+  return { distance: inventaire.exercice.distance,
+           niveauAvant: avant, niveau: inventaire.exercice.niveau,
+           niveauGagne: inventaire.exercice.niveau > avant,
+           capaciteCorps: CAPACITES_CORPS[inventaire.exercice.niveau] };
+}
+function capaciteCorps(inventaire) {
+  return etatExercice(inventaire).capaciteCorps;
+}
+function capaciteSac(sac) {
+  return (SACS[sac] || SACS.aucun).capacite;
+}
+function capacitePortage(inventaire) {
+  assurerInventaire(inventaire);
+  return capaciteCorps(inventaire) + capaciteSac(inventaire.sac);
+}
 function inventaireInitial() {
-  return { sac: 'sac', objets: { pain: 1, gourde: 1, livre: 1 },
+  return { sac: 'aucun', objets: { pain: 1, gourde: 1, livre: 1 },
            ages: { pain: OBJETS_NES_LE, gourde: OBJETS_NES_LE,
-                   livre: OBJETS_NES_LE } };
+                   livre: OBJETS_NES_LE },
+           exercice: { distance: 0, niveau: 0 }, livresEcrits: [] };
 }
 function rangementsInitiaux() {
   return { bibliotheque: {}, coffre: {},
@@ -1038,8 +1149,11 @@ function poidsObjets(objets) {
     return total + (def ? def.poids * (objets[type] || 0) : 0);
   }, 0);
 }
-function capaciteSac(sac) {
-  return (SACS[sac] || SACS.aucun).capacite;
+function poidsInventaire(inventaire) {
+  assurerInventaire(inventaire);
+  return poidsObjets(inventaire.objets) +
+    inventaire.livresEcrits.filter(function (l) {
+      return l.lieu === 'sac'; }).length * OBJETS_INVENTAIRE.livre.poids;
 }
 function formatPoids(kg) {
   return (Math.round(kg * 10) / 10).toString().replace('.', ',') + ' kg';
@@ -1047,23 +1161,150 @@ function formatPoids(kg) {
 function peutPorter(inventaire, type, quantite) {
   var def = OBJETS_INVENTAIRE[type];
   if (!def) return { ok: false, raison: 'Objet inconnu.' };
-  var actuel = poidsObjets(inventaire.objets);
-  var capacite = capaciteSac(inventaire.sac);
+  assurerInventaire(inventaire);
+  var actuel = poidsInventaire(inventaire);
+  var capacite = capacitePortage(inventaire);
   var ajout = def.poids * (quantite || 1);
   if (actuel + ajout > capacite + 1e-9)
     return { ok: false, surcharge: true,
              raison: '🎒 Surcharge : ' + formatPoids(actuel + ajout) +
-               ' dépasserait ton ' +
-               (SACS[inventaire.sac] || SACS.aucun).nom.toLowerCase() +
-               ' (' + formatPoids(capacite) + ' max). Dépose, range chez ' +
-               'toi ou laisse au sol.' };
-  return { ok: true, poids: actuel + ajout, capacite: capacite };
+               ' dépasserait ton portage corps ' +
+               formatPoids(capaciteCorps(inventaire)) + ' + sac ' +
+               formatPoids(capaciteSac(inventaire.sac)) + ' = ' +
+               formatPoids(capacite) + ' max. Marche pour augmenter ' +
+               'ta condition sportive, crée un sac, dépose ou range.' };
+  return { ok: true, poids: actuel + ajout, capacite: capacite,
+           capaciteCorps: capaciteCorps(inventaire),
+           capaciteSac: capaciteSac(inventaire.sac) };
 }
 function ajouterInventaire(inventaire, type, quantite) {
   var test = peutPorter(inventaire, type, quantite || 1);
   if (!test.ok) return test;
   inventaire.objets[type] = (inventaire.objets[type] || 0) + (quantite || 1);
-  return { ok: true, poids: poidsObjets(inventaire.objets) };
+  return { ok: true, poids: poidsInventaire(inventaire) };
+}
+function coutSacTexte(type) {
+  var cout = (SACS[type] || {}).cout || {};
+  return Object.keys(cout).map(function (t) {
+    return cout[t] + ' ' + OBJETS_INVENTAIRE[t].nom.toLowerCase();
+  }).join(' + ') || 'rien';
+}
+function creerSac(inventaire, type) {
+  assurerInventaire(inventaire);
+  var def = SACS[type];
+  if (!def || type === 'aucun') return { ok: false, raison: 'Sac inconnu.' };
+  if (capaciteSac(inventaire.sac) >= def.capacite)
+    return { ok: false, raison: 'Tu as déjà un sac aussi grand.' };
+  var manquant = Object.keys(def.cout).filter(function (t) {
+    return (inventaire.objets[t] || 0) < def.cout[t]; });
+  if (manquant.length)
+    return { ok: false, raison: 'Pour créer ' + def.nom.toLowerCase() +
+      ', il faut ' + coutSacTexte(type) + '.' };
+  Object.keys(def.cout).forEach(function (t) {
+    inventaire.objets[t] -= def.cout[t];
+    if (!inventaire.objets[t]) delete inventaire.objets[t];
+  });
+  inventaire.sac = type;
+  return { ok: true, sac: type, capaciteSac: def.capacite,
+           capacite: capacitePortage(inventaire) };
+}
+/* Livres ecrits par les mims : titre, contenu, auteur, proprietaire,
+   lieu sac/bibliotheque, valeur rarete + anciennete comme les objets. */
+function valeurLivreEcrit(livre, maintenant) {
+  return indiceValeurObjet('livre', livre && livre.creeLe, maintenant);
+}
+function ecrireLivre(inventaire, donnees) {
+  assurerInventaire(inventaire);
+  donnees = donnees || {};
+  var titre = String(donnees.titre || '').trim().slice(0, 80);
+  var contenu = String(donnees.contenu || '').trim().slice(0, 1200);
+  if (!titre || !contenu)
+    return { ok: false, raison: 'Donne un titre et un contenu à ton livre.' };
+  if ((inventaire.objets.livre || 0) < 1)
+    return { ok: false, raison: 'Il te faut un livre vierge pour écrire.' };
+  inventaire.objets.livre -= 1;
+  if (!inventaire.objets.livre) delete inventaire.objets.livre;
+  var livre = { id: donnees.id || ('livre-ecrit-' + Date.now() + '-' +
+                Math.floor(Math.random() * 100000)),
+    titre: titre, contenu: contenu,
+    auteur: String(donnees.auteur || 'mim').slice(0, 24),
+    proprietaire: String(donnees.auteur || 'mim').slice(0, 24),
+    lieu: 'sac', creeLe: Number(donnees.maintenant) || Date.now(),
+    rarete: OBJETS_INVENTAIRE.livre.rarete };
+  inventaire.livresEcrits.push(livre);
+  return { ok: true, livre: livre };
+}
+function poidsBibliotheque(stock) {
+  assurerInventaire(stock.inventaire);
+  return poidsObjets(stock.rangements.bibliotheque) +
+    stock.inventaire.livresEcrits.filter(function (l) {
+      return l.lieu === 'bibliotheque'; }).length *
+      OBJETS_INVENTAIRE.livre.poids;
+}
+function rangerLivreEcrit(stock, livreId, auDomicile) {
+  assurerInventaire(stock.inventaire);
+  if (!auDomicile)
+    return { ok: false, raison: '📚 Bibliothèque : seulement chez toi.' };
+  var livre = stock.inventaire.livresEcrits.filter(function (l) {
+    return l.id === livreId; })[0];
+  if (!livre || livre.lieu !== 'sac')
+    return { ok: false, raison: 'Ce livre écrit n’est pas dans ton sac.' };
+  if (poidsBibliotheque(stock) + OBJETS_INVENTAIRE.livre.poids >
+      RANGEMENTS_DOMICILE.bibliotheque.capacite + 1e-9)
+    return { ok: false, surcharge: true,
+             raison: '📚 Bibliothèque pleine : 60 kg max.' };
+  livre.lieu = 'bibliotheque';
+  return { ok: true, livre: livre };
+}
+function reprendreLivreEcrit(stock, livreId, auDomicile) {
+  assurerInventaire(stock.inventaire);
+  if (!auDomicile)
+    return { ok: false, raison: '📚 Bibliothèque : seulement chez toi.' };
+  var livre = stock.inventaire.livresEcrits.filter(function (l) {
+    return l.id === livreId; })[0];
+  if (!livre || livre.lieu !== 'bibliotheque')
+    return { ok: false, raison: 'Ce livre écrit n’est pas en bibliothèque.' };
+  var test = peutPorter(stock.inventaire, 'livre', 1);
+  if (!test.ok) return test;
+  livre.lieu = 'sac';
+  return { ok: true, livre: livre };
+}
+function proposerVenteLivre(inventaire, livreId, prixCC) {
+  assurerInventaire(inventaire);
+  var livre = inventaire.livresEcrits.filter(function (l) {
+    return l.id === livreId; })[0];
+  prixCC = Math.floor(Number(prixCC) || 0);
+  if (!livre || livre.lieu !== 'sac')
+    return { ok: false, raison: 'Le livre à vendre doit être dans ton sac.' };
+  if (prixCC < 1 || prixCC > 2000)
+    return { ok: false, raison: 'Prix entre 🪙 1 MC et 🪙 2000 MC.' };
+  return { ok: true, offre: { livreId: livre.id, titre: livre.titre,
+    auteur: livre.auteur, vendeur: livre.proprietaire, prixCC: prixCC,
+    creeLe: livre.creeLe, rarete: livre.rarete,
+    indiceValeur: valeurLivreEcrit(livre), statut: 'ouverte' } };
+}
+function accepterVenteLivre(offre, inventaireVendeur, inventaireAcheteur,
+                            acheteur, soldeCC, consentement) {
+  if (!consentement)
+    return { ok: false, raison: 'Consentement explicite requis.' };
+  if (!offre || offre.statut !== 'ouverte' || offre.vendeur === acheteur)
+    return { ok: false, raison: 'Offre de livre fermée ou à toi.' };
+  if ((Number(soldeCC) || 0) < offre.prixCC)
+    return { ok: false, raison: 'Pas assez de mimscoins.' };
+  assurerInventaire(inventaireVendeur); assurerInventaire(inventaireAcheteur);
+  var livre = inventaireVendeur.livresEcrits.filter(function (l) {
+    return l.id === offre.livreId; })[0];
+  if (!livre || livre.lieu !== 'sac')
+    return { ok: false, raison: 'Le livre n’est plus dans le sac du vendeur.' };
+  var test = peutPorter(inventaireAcheteur, 'livre', 1);
+  if (!test.ok) return test;
+  inventaireVendeur.livresEcrits =
+    inventaireVendeur.livresEcrits.filter(function (l) {
+      return l.id !== livre.id; });
+  livre.proprietaire = acheteur; livre.lieu = 'sac';
+  inventaireAcheteur.livresEcrits.push(livre);
+  offre.statut = 'vendue'; offre.acheteur = acheteur;
+  return { ok: true, livre: livre, prixCC: offre.prixCC };
 }
 function retirerInventaire(inventaire, type, quantite) {
   quantite = quantite || 1;
@@ -1118,7 +1359,8 @@ function rangerDomicile(stock, lieu, type, quantite, auDomicile) {
   if (def.types && def.types.indexOf(type) < 0)
     return { ok: false, raison: def.icone + ' La bibliothèque range ' +
       'les livres ; pour le reste, le coffre-fort ou le sol.' };
-  var actuel = poidsObjets(stock.rangements[lieu]);
+  var actuel = lieu === 'bibliotheque' ? poidsBibliotheque(stock)
+               : poidsObjets(stock.rangements[lieu]);
   var ajout = (OBJETS_INVENTAIRE[type] || {}).poids * quantite;
   if (actuel + ajout > def.capacite + 1e-9)
     return { ok: false, surcharge: true, raison: def.icone + ' ' +
@@ -1412,7 +1654,7 @@ function publierAnnonce(etat, pseudo, texte, maintenant) {
    parcelle, le plus beau interieur ; etre bienveillant, partager le savoir
    et les choses fait gagner en notoriete. Entretien doux sans punition
    brutale, appreciation communautaire sans classement toxique, notoriete
-   jamais achetable en chronoscoins, anti-farming par diversite des
+   jamais achetable en mimscoins, anti-farming par diversite des
    personnes aidees et limites quotidiennes. */
 function entretienMaison(etat, parcelleId, action, maintenant) {
   normaliserEtatTerrain(etat);
@@ -2045,7 +2287,7 @@ function dessinerAnnonceHaut(ctx, vue) {
          ctx.measureText(affiche).width + 36 > maxW)
     affiche = affiche.slice(0, -2).trim() + '…';
   var w = Math.min(maxW, ctx.measureText(affiche).width + 36);
-  var h = 42, x = (vue.w - w) / 2, y = vue.w <= 640 ? 56 : 12;
+  var h = 42, x = (vue.w - w) / 2, y = 58; // v65 sous barre icones
   ctx.fillStyle = 'rgba(18,36,56,0.94)';
   cheminRectangleArrondi(ctx, x, y, w, h, 14);
   ctx.fill();
@@ -2059,7 +2301,7 @@ function dessinerPropositionBarriere(ctx, vue) {
   var prop = vue && vue.propositionBarriere;
   if (!prop) return null;
   var w = Math.min(760, vue.w - 24), h = 96;
-  var x = (vue.w - w) / 2, y = vue.w <= 640 ? 158 : 114;
+  var x = (vue.w - w) / 2, y = 108; // v65 sous annonce
   ctx.fillStyle = 'rgba(18,36,56,0.96)';
   cheminRectangleArrondi(ctx, x, y, w, h, 18); ctx.fill();
   ctx.textAlign = 'center';
@@ -2443,7 +2685,8 @@ function dessiner(ctx, images, META, monde, vue) {
     dessinerEtiquette(ctx, p[0], p[1], e.texte, zoom * 0.92,
                       'rgba(18,36,56,0.78)');
   });
-  if (vue.besoins) dessinerJauges(ctx, vue.besoins, vue.boussole);
+  if (vue.besoins && vue.statsOuvertes)
+    dessinerJauges(ctx, vue.besoins, vue.boussole);
   if (vue.panneauCompetences)
     dessinerPanneauCompetences(ctx, Wpx, Hpx, vue.panneauCompetences.competences,
                                vue.panneauCompetences.proposition,
@@ -2467,7 +2710,7 @@ function dessiner(ctx, images, META, monde, vue) {
    Sunny Rooms (dotPLAYS, maison) et ThirdAngle starters (police, clinique,
    bureaux, pompiers, boutique), licences archivees, assets lune seulement.
    Branchement futur prevu : interieur partage multijoueur (meme pseudo,
-   chronoscoin, chat), objets crees par les joueurs dans leur interieur. */
+   mimscoin, chat), objets crees par les joueurs dans leur interieur. */
 var TYPES_BATIMENT = {
   house: 'maison', house_b: 'maison', apartment: 'appartement', tower: 'appartement',
   shop: 'boutique', gas_station: 'boutique', clinic: 'clinique', police: 'police',
@@ -3354,9 +3597,8 @@ function dessinerObjetSol(ctx, p, zoom, pile) {
   ctx.font = Math.max(14, 20 * zoom) + 'px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(def.icone, p[0], p[1] - 7 * zoom);
-  dessinerEtiquette(ctx, p[0], p[1] + 24 * zoom,
-    valeurObjetTexte(pile.type, pile.creeLe), zoom * 0.72,
-    'rgba(18,36,56,0.82)');
+  /* v66 : aucun nom ni indice sur les objets au sol, trop visuel.
+     Nom, valeur et actions seulement au clic sur l'objet. */
   if (pile.quantite > 1) {
     ctx.font = '700 ' + Math.max(11, 13 * zoom) + 'px system-ui, sans-serif';
     ctx.fillStyle = '#17324a';
@@ -3433,60 +3675,91 @@ function actionsBete(bete, competences) {
 }
 function dessinerPanneauInventaire(ctx, Wpx, Hpx, stock, auDomicile) {
   ctx.fillStyle = 'rgba(8,14,28,0.45)'; ctx.fillRect(0, 0, Wpx, Hpx);
-  var pw = Math.min(780, Wpx - 40), ph = 640;
-  var px = (Wpx - pw) / 2, py = Math.max(24, (Hpx - ph) / 2);
+  var pw = Math.min(820, Wpx - 40), ph = Math.min(720, Hpx - 40);
+  var px = (Wpx - pw) / 2, py = Math.max(20, (Hpx - ph) / 2);
   ctx.fillStyle = 'rgba(255,255,255,0.98)';
   cheminRectangleArrondi(ctx, px, py, pw, ph, 20); ctx.fill();
-  var cx = Wpx / 2, y = py + 44;
+  var cx = Wpx / 2, y = py + 40;
   ctx.textAlign = 'center'; ctx.fillStyle = '#17324a';
   ctx.font = '700 24px system-ui, sans-serif';
-  ctx.fillText('🎒 Inventaire', cx, y); y += 34;
-  var inv = stock.inventaire;
-  var poids = poidsObjets(inv.objets), capacite = capaciteSac(inv.sac);
+  ctx.fillText('🎒 Inventaire', cx, y); y += 30;
+  var inv = assurerInventaire(stock.inventaire);
+  var exo = etatExercice(inv);
+  var poids = poidsInventaire(inv), capacite = capacitePortage(inv);
   ctx.font = '700 16px system-ui, sans-serif';
-  ctx.fillText((SACS[inv.sac] || SACS.aucun).nom + ' : ' +
-    formatPoids(poids) + ' / ' + formatPoids(capacite), cx, y); y += 14;
+  ctx.fillText('🏃 Condition sportive niveau ' + exo.niveau + ' / 5 · ' +
+    Math.round(exo.distance) + ' tuiles marchées' +
+    (exo.prochainSeuil ? ' · prochain niveau à ' + exo.prochainSeuil : ''),
+    cx, y); y += 24;
+  ctx.fillText('Portage : corps ' + formatPoids(exo.capaciteCorps) +
+    ' + sac ' + formatPoids(capaciteSac(inv.sac)) + ' = ' +
+    formatPoids(poids) + ' / ' + formatPoids(capacite) +
+    ' · ' + (SACS[inv.sac] || SACS.aucun).nom, cx, y); y += 12;
   ctx.fillStyle = '#e3edf4';
   cheminRectangleArrondi(ctx, px + 40, y, pw - 80, 14, 7); ctx.fill();
   ctx.fillStyle = poids > capacite * 0.85 ? '#c23b4e' : '#f27d26';
   cheminRectangleArrondi(ctx, px + 40, y,
     Math.max(14, (pw - 80) * Math.min(1, poids / capacite)), 14, 7);
-  ctx.fill(); y += 42;
+  ctx.fill(); y += 34;
+  function ligne(texte, detail) {
+    y += 27;
+    ctx.fillStyle = '#f7fbff';
+    cheminRectangleArrondi(ctx, px + 32, y - 20, pw - 64, 31, 10); ctx.fill();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#17324a';
+    ctx.font = '700 14px system-ui, sans-serif';
+    ctx.fillText(texte, px + 46, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#4a6076';
+    ctx.font = '600 13px system-ui, sans-serif';
+    ctx.fillText(detail || '', px + pw - 46, y);
+    ctx.textAlign = 'left';
+  }
   function section(titre, objets, action, ages) {
+    y += 12;
     ctx.textAlign = 'left'; ctx.fillStyle = '#17324a';
     ctx.font = '700 17px system-ui, sans-serif';
-    ctx.fillText(titre, px + 40, y); y += 8;
+    ctx.fillText(titre, px + 40, y); y += 4;
     var types = Object.keys(objets || {});
-    if (!types.length) {
-      ctx.font = '600 14px system-ui, sans-serif'; ctx.fillStyle = '#4a6076';
-      ctx.fillText('Rien pour le moment.', px + 40, y + 20); y += 38;
-      return;
-    }
+    if (!types.length) { ligne('Rien pour le moment.', ''); y += 12; return; }
     types.forEach(function (type) {
       var def = OBJETS_INVENTAIRE[type];
-      y += 30;
-      ctx.fillStyle = '#f7fbff';
-      cheminRectangleArrondi(ctx, px + 32, y - 22, pw - 64, 34, 10); ctx.fill();
-      ctx.font = '700 14px system-ui, sans-serif'; ctx.fillStyle = '#17324a';
-      ctx.fillText(def.icone + ' ' + def.nom + ' ×' + objets[type],
-        px + 46, y);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#4a6076';
-      ctx.fillText(formatPoids(def.poids * objets[type]) + ' · ' +
+      ligne(def.icone + ' ' + def.nom + ' ×' + objets[type],
+        formatPoids(def.poids * objets[type]) + ' · ' +
         valeurObjetTexte(type, ages && ages[type]) +
-        (action ? ' · ' + action : ''), px + pw - 46, y);
-      ctx.textAlign = 'left';
+        (action ? ' · ' + action : ''));
     });
-    y += 22;
+    y += 16;
   }
-  section('Dans ton sac', inv.objets, 'Déposer · Ranger', inv.ages);
+  section('Porté sur toi', inv.objets, 'Déposer · Coffre-fort', inv.ages);
+  var livresSac = inv.livresEcrits.filter(function (l) {
+    return l.lieu === 'sac'; });
+  ctx.textAlign = 'left'; ctx.fillStyle = '#17324a';
+  ctx.font = '700 17px system-ui, sans-serif';
+  y += 14;
+  ctx.fillText('✍️ Mes livres écrits · Écrire un livre : titre + contenu',
+    px + 40, y); y += 4;
+  if (!livresSac.length) ligne('Aucun livre écrit porté.', 'Livre vierge requis');
+  livresSac.slice(0, 3).forEach(function (l) {
+    ligne('📖 « ' + l.titre + ' » · ' + l.auteur,
+      'indice 🪙 ' + valeurLivreEcrit(l) + ' MC · ' + l.rarete +
+      ' · Lire · Bibliothèque · Vendre');
+  });
+  y += 16;
   var solProche = {};
   (stock.objetsSol || []).forEach(function (o) {
     solProche[o.type] = (solProche[o.type] || 0) + o.quantite; });
   section('Stocks au sol (persistants)', solProche, 'Ramasser');
-  section('📚 Bibliothèque chez toi' + (auDomicile ? '' : ' (à ton domicile)'),
+  section('📚 Bibliothèque chez toi — livres seulement' +
+    (auDomicile ? '' : ' (à ton domicile)'),
     stock.rangements.bibliotheque, 'Reprendre',
     stock.rangements.ages && stock.rangements.ages.bibliotheque);
-  section('🔐 Coffre-fort chez toi' + (auDomicile ? '' : ' (à ton domicile)'),
+  inv.livresEcrits.filter(function (l) {
+    return l.lieu === 'bibliotheque'; }).slice(0, 2).forEach(function (l) {
+      ligne('📖 « ' + l.titre + ' » · ' + l.auteur,
+        'indice 🪙 ' + valeurLivreEcrit(l) + ' MC · Lire · Reprendre');
+    });
+  y += 18;
+  section('🔐 Coffre-fort chez toi — autres objets' +
+    (auDomicile ? '' : ' (à ton domicile)'),
     stock.rangements.coffre, 'Reprendre',
     stock.rangements.ages && stock.rangements.ages.coffre);
   return { x: px, y: py, w: pw, h: ph };
@@ -3497,22 +3770,22 @@ function dessinerJauges(ctx, besoins, boussole) {
                 ['Froid', besoins.froid, '#3a7bd5'],
                 ['Faim', besoins.faim, '#e86a4e'],
                 ['Soif', besoins.soif, '#2aa7b8']];
-  ctx.fillStyle = 'rgba(18,36,56,0.88)';
-  ctx.fillRect(14, 14, 218, 148);
+  ctx.fillStyle = 'rgba(18,36,56,0.84)';
+  ctx.fillRect(10, 108, 218, 148);
   ctx.textAlign = 'left';
   jauges.forEach(function (j, i) {
-    var y = 36 + i * 24;
+    var y = 130 + i * 24;
     ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = '#ffffff';
-    ctx.fillText(j[0], 26, y);
+    ctx.fillText(j[0], 22, y);
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    ctx.fillRect(92, y - 10, 118, 11);
+    ctx.fillRect(88, y - 10, 118, 11);
     ctx.fillStyle = j[2];
-    ctx.fillRect(92, y - 10, 118 * Math.max(0, Math.min(100, j[1])) / 100, 11);
+    ctx.fillRect(88, y - 10, 118 * Math.max(0, Math.min(100, j[1])) / 100, 11);
   });
   if (boussole) {
     ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = '#ffe9a8';
     ctx.fillText('Boussole maison : ' + boussole.direction + ' · ' +
-                 boussole.distance + ' m', 26, 156);
+                 boussole.distance + ' m', 22, 250);
   }
 }
 function dessinerPanneauCompetences(ctx, Wpx, Hpx, competences, proposition, ouverte) {
@@ -3697,7 +3970,7 @@ function dessinerPlanchePoses(ctx, vue) {
    violence entre joueurs, aucune arme de guerre, fuite et feu/abri.
    Fatigue/froid/faim/soif doux ; mort douce sans graphique, reveil a la
    maison ou au parc, perte limitee annoncee, jamais maison/droits/
-   chronoscoins/notoriete. */
+   mimscoins/notoriete. */
 var TAILLE_CHUNK = 16;
 function hashChunk(cx, cy, graine) {
   var h = (cx * 374761393 + cy * 668265263 + (graine || 7) * 974634211) | 0;
@@ -3961,7 +4234,7 @@ function proposerVenteCompagnon(compagnon, prixCC) {
   if (!compagnon || !ANIMAUX[compagnon.animal])
     return { ok: false, raison: 'Compagnon inconnu.' };
   if (prixCC < 1 || prixCC > 2000)
-    return { ok: false, raison: 'Prix entre 1 et 2000 CC.' };
+    return { ok: false, raison: 'Prix entre 🪙 1 MC et 🪙 2000 MC.' };
   return { ok: true, offre: { animal: compagnon.animal,
     nom: compagnon.nom, prixCC: prixCC, dresse: !!compagnon.dresse,
     statut: 'ouverte' } };
@@ -3972,7 +4245,7 @@ function accepterVenteCompagnon(offre, acheteur, soldeCC, consentement) {
   if (!consentement)
     return { ok: false, raison: 'Consentement de l’acheteur requis.' };
   if ((soldeCC || 0) < offre.prixCC)
-    return { ok: false, raison: 'Pas assez de chronoscoins.' };
+    return { ok: false, raison: 'Pas assez de mimscoins.' };
   return { ok: true, acheteur: acheteur, prixCC: offre.prixCC,
     compagnon: { animal: offre.animal, nom: offre.nom, couleur: null,
       bonheur: 80, faim: 30, aLaMaison: false, dresse: !!offre.dresse,
@@ -4045,7 +4318,7 @@ function mortDouce(besoins, aUneMaison) {
            perte: 'objets de voyage seulement',
            message: 'Tu t’es évanoui… tu te réveilles ' +
              (aUneMaison ? 'chez toi' : 'au parc central') +
-             '. Maison, droits, chronoscoins et notoriété intacts.',
+             '. Maison, droits, mimscoins et notoriété intacts.',
            besoins: Object.assign(besoinsInitiaux(), { fatigue: 45 }) };
 }
 var VEHICULES = { rollers: { nom: 'Rollers', vitesse: 5, carburant: false },
@@ -4085,7 +4358,7 @@ function boussoleMaison(x, y, maison) {
    equipement et niveau d'exploration requis, cooperation, recompense
    partagee. Tout creer reste possible, mais utiliser exige la
    competence : avion sans pilotage = a toi mais inutilisable par toi,
-   engage un joueur pilote qualifie (notoriete + chronoscoins). */
+   engage un joueur pilote qualifie (notoriete + mimscoins). */
 var TRESORS = [
   { id: 'tresor-rubis', type: 'pierre precieuse', nom: 'Rubis de la clairière',
     x: -28, y: 10, rarete: 'rare', valeurCC: 60 },
@@ -4227,7 +4500,7 @@ var CATEGORIES_PRIX = [
   ['interactions', '💬 Le plus d’interactions'],
   ['carte', '🗺️ A le plus découvert la carte'],
   ['explorateur', '🧭 Plus grand explorateur'],
-  ['chronoscoins', '🪙 Le plus de chronoscoins'],
+  ['chronoscoins', '🪙 Le plus de mimscoins'],
   ['creations', '🏗️ A créé le plus de choses'],
   ['belleMaison', '🏡 Plus belle maison'],
   ['belleParcelle', '🌻 Plus belle parcelle'],
@@ -4238,7 +4511,7 @@ var CATEGORIES_PRIX = [
 ];
 function calculerPrix(joueurs) {
   // joueurs: [{pseudo, competences, niveaux, amis, interactions,
-  //   carte, explorateur, chronoscoins, creations, belleMaison,
+  //   carte, explorateur, mimscoins, creations, belleMaison,
   //   belleParcelle, belInterieur, bienveillant, enseignant, tresors}]
   return CATEGORIES_PRIX.map(function (cat) {
     var meilleur = null;
@@ -4488,6 +4761,12 @@ var COMPETENCES = {
     'Élever et soigner plusieurs animaux',
     'Préparer un compagnon à être vendu ou offert',
     'Enseigner le dressage'] },
+  exercice: { nom: 'Exercice / condition sportive', avantages: [
+    'Porter 4 kg avec ton corps, même sans sac',
+    'Porter 7 kg avec ton corps, même sans sac',
+    'Porter 11 kg avec ton corps, même sans sac',
+    'Porter 16 kg avec ton corps, même sans sac',
+    'Porter 22 kg avec ton corps, même sans sac'] },
   enseignement: { nom: 'Enseigner', avantages: [
     'Montrer un geste', 'Cours pour un voisin', 'Atelier du parc',
     'École des compétences', 'Former des enseignants'] }
@@ -4544,6 +4823,8 @@ function proposerCompetence(competences, contexte) {
 }
 function apprendreCompetence(competences, id, enseignant) {
   if (!COMPETENCES[id]) return { ok: false, raison: 'Compétence inconnue.' };
+  if (id === 'exercice')
+    return { ok: false, raison: 'La condition sportive monte en marchant, pas en cours.' };
   var manquants = prerequisManquants(competences, id);
   if (manquants.length)
     return { ok: false, raison: 'D’abord : ' + manquants.join(', ') + '.',
@@ -4738,7 +5019,21 @@ if (typeof module !== 'undefined' && module.exports) {
                      inventaireInitial: inventaireInitial,
                      rangementsInitiaux: rangementsInitiaux,
                      objetsSolInitiaux: objetsSolInitiaux,
-                     poidsObjets: poidsObjets, capaciteSac: capaciteSac,
+                     poidsObjets: poidsObjets, poidsInventaire: poidsInventaire,
+                     capaciteSac: capaciteSac, capaciteCorps: capaciteCorps,
+                     capacitePortage: capacitePortage,
+                     EXERCICE_SEUILS: EXERCICE_SEUILS,
+                     CAPACITES_CORPS: CAPACITES_CORPS,
+                     niveauExercice: niveauExercice,
+                     etatExercice: etatExercice,
+                     enregistrerMarche: enregistrerMarche,
+                     creerSac: creerSac, coutSacTexte: coutSacTexte,
+                     ecrireLivre: ecrireLivre,
+                     rangerLivreEcrit: rangerLivreEcrit,
+                     reprendreLivreEcrit: reprendreLivreEcrit,
+                     proposerVenteLivre: proposerVenteLivre,
+                     accepterVenteLivre: accepterVenteLivre,
+                     valeurLivreEcrit: valeurLivreEcrit,
                      formatPoids: formatPoids, peutPorter: peutPorter,
                      ajouterInventaire: ajouterInventaire,
                      retirerInventaire: retirerInventaire,
@@ -5499,12 +5794,41 @@ if (typeof document !== 'undefined') {
   });
   addEventListener('keyup', function (e) { touches[e.key.toLowerCase()] = 0; });
   function majBoutonNuit() {
-    document.getElementById('nuit').textContent =
-      (nuit ? '🌙 Nuit' : '☀️ Jour') +
+    var boutonNuit = document.getElementById('nuit');
+    boutonNuit.textContent = (nuit ? '🌙' : '☀️') +
+      (temperatureMeteo != null ? ' ' + temperatureMeteo + '°' : '');
+    boutonNuit.title = boutonNuit.getAttribute('aria-label') =
+      (nuit ? 'Nuit' : 'Jour') +
       (temperatureMeteo != null ? ' · ' + temperatureMeteo + ' °C' : '');
   }
   document.getElementById('nuit').addEventListener('click', function () {
     nuit = !nuit; nuitManuelle = true; majBoutonNuit();
+  });
+
+  /* v65 : menu reorganise, fenetre presque vide. Sidebar semi-transparente,
+     stats retractables a gauche, actions principales bas droite. */
+  var statsOuvertes = false;
+  var sidebarEl = document.getElementById('sidebar');
+  var menuBtnEl = document.getElementById('menu-btn');
+  function majSidebar(ouverte) {
+    sidebarEl.classList.toggle('ouverte', ouverte);
+    sidebarEl.setAttribute('aria-hidden', ouverte ? 'false' : 'true');
+    menuBtnEl.setAttribute('aria-expanded', ouverte ? 'true' : 'false');
+  }
+  menuBtnEl.addEventListener('click', function () {
+    majSidebar(!sidebarEl.classList.contains('ouverte'));
+  });
+  document.getElementById('sidebar-fermer').addEventListener('click',
+    function () { majSidebar(false); });
+  sidebarEl.querySelectorAll('button.pill').forEach(function (b) {
+    b.addEventListener('click', function () { majSidebar(false); });
+  });
+  document.getElementById('stats-btn').addEventListener('click', function () {
+    statsOuvertes = !statsOuvertes;
+    this.setAttribute('aria-expanded', statsOuvertes ? 'true' : 'false');
+  });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') majSidebar(false);
   });
 
   /* Chat : parole seulement, bulle rectangulaire au-dessus de la tete,
@@ -5960,18 +6284,18 @@ if (typeof document !== 'undefined') {
     if (c) {
       var vente = document.createElement('button');
       vente.type = 'button';
-      vente.textContent = '🪙 Proposer à la vente · prix suggéré ' +
-        prixCompagnonSuggere(c) + ' CC';
+      vente.textContent = '🪙 Proposer à la vente · prix suggéré 🪙 ' +
+        prixCompagnonSuggere(c) + ' MC';
       vente.addEventListener('click', function () {
-        var saisie = prompt('Prix de vente en chronoscoins (CC) :',
+        var saisie = prompt('Prix de vente en mimscoins (🪙 MC) :',
           prixCompagnonSuggere(c));
         if (saisie === null) return;
         var r = proposerVenteCompagnon(c, Number(saisie));
         if (!r.ok) { annoncer(r.raison, 6000); return; }
         envoyerAction('vente-compagnon-proposer',
           { prixCC: r.offre.prixCC });
-        annoncer('🪙 ' + c.nom + ' proposé à la vente pour ' +
-          r.offre.prixCC + ' CC. Un acheteur devra consentir ' +
+        annoncer('🪙 ' + c.nom + ' proposé à la vente pour 🪙 ' +
+          r.offre.prixCC + ' MC. Un acheteur devra consentir ' +
           'explicitement.', 7000);
       });
       actions.appendChild(vente);
@@ -5982,14 +6306,14 @@ if (typeof document !== 'undefined') {
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = '🐾 Acheter ' + o.nom + ' (' +
-        ANIMAUX[o.animal] + ') · ' + o.prixCC + ' CC';
+        ANIMAUX[o.animal] + ') · 🪙 ' + o.prixCC + ' MC';
       b.addEventListener('click', function () {
-        if (!confirm('Consentir à acheter ' + o.nom + ' pour ' +
-                     o.prixCC + ' CC ?')) return;
+        if (!confirm('Consentir à acheter ' + o.nom + ' pour 🪙 ' +
+                     o.prixCC + ' MC ?')) return;
         envoyerAction('vente-compagnon-accepter',
           { offreId: o.id, consentement: true });
         annoncer('🐾 Achat consenti : le serveur transfère le ' +
-          'compagnon et les chronoscoins.', 7000);
+          'compagnon et les mimscoins.', 7000);
       });
       actions.appendChild(b);
     });
@@ -6172,8 +6496,8 @@ if (typeof document !== 'undefined') {
                   envoyerAction('chasse-avancer',
                     { x: joueur.x, y: joueur.y });
                   annonceChasse = av.terminee
-                    ? '🏆 Trésor trouvé ! Récompense partagée : ' +
-                      av.recompenseCC + ' CC.'
+                    ? '🏆 Trésor trouvé ! Récompense partagée : 🪙 ' +
+                      av.recompenseCC + ' MC.'
                     : '🗺️ Indice suivant : ' + av.prochain.texte;
                 } else annonceChasse = '🗺️ ' + av.raison + ' ' +
                   CHASSE.indices[etat.chasse.etape].texte;
@@ -6314,7 +6638,13 @@ if (typeof document !== 'undefined') {
       titre.textContent = COMPETENCES[id2].nom + ' · niveau ' + niveau2 + ' / 5';
       bloc.appendChild(titre);
       var texte = document.createElement('p');
-      texte.textContent = niveau2 >= 5
+      texte.textContent = id2 === 'exercice'
+        ? 'Elle monte en marchant : ' +
+          Math.round(etatExercice(etat.inventaire).distance) +
+          ' tuiles marchées. Prochain : ' +
+          (niveau2 >= 5 ? 'niveau maximum'
+                        : COMPETENCES[id2].avantages[niveau2])
+        : niveau2 >= 5
         ? 'Maîtrisé — à enseigner aux autres.'
         : 'Prochain : ' + COMPETENCES[id2].avantages[niveau2] + ' · ' +
           (DUREES_NIVEAU[niveau2] < 1
@@ -6324,7 +6654,8 @@ if (typeof document !== 'undefined') {
       bloc.appendChild(texte);
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'valider'; b.textContent = 'Apprendre';
-      b.disabled = niveau2 >= 5 || manquants.length > 0;
+      b.disabled = id2 === 'exercice' || niveau2 >= 5 || manquants.length > 0;
+      if (id2 === 'exercice') b.textContent = 'Marcher pour progresser';
       b.addEventListener('click', function () {
         envoyerAction('competence-debut', { competence: id2 });
         apprendreCompetence(etat.competences, id2);
@@ -6354,10 +6685,11 @@ if (typeof document !== 'undefined') {
       (etat.inventaire.objets.lampe || 0) > 0;
   }
   function majBoutonLampe() {
-    boutonLampe.style.display = possedeLampe() ? 'block' : 'none';
-    boutonLampe.textContent = lampeAllumee
-      ? '🔦 Lampe allumée' : '🔦 Lampe éteinte';
-    boutonLampe.className = 'pill' + (lampeAllumee ? ' allumee' : '');
+    boutonLampe.style.display = possedeLampe() ? 'flex' : 'none';
+    boutonLampe.textContent = '🔦';
+    boutonLampe.title = boutonLampe.getAttribute('aria-label') = lampeAllumee
+      ? 'Lampe allumée' : 'Lampe éteinte';
+    boutonLampe.className = 'icone-btn' + (lampeAllumee ? ' allumee' : '');
   }
   function basculerLampe() {
     if (!possedeLampe()) {
@@ -6408,14 +6740,25 @@ if (typeof document !== 'undefined') {
   function ouvrirInventaire() {
     var zone = document.getElementById('inventaire-contenu');
     zone.innerHTML = '';
-    var inv = etat.inventaire;
-    var poids = poidsObjets(inv.objets), capacite = capaciteSac(inv.sac);
+    var inv = assurerInventaire(etat.inventaire);
+    var exo = etatExercice(inv);
+    var poids = poidsInventaire(inv), capacite = capacitePortage(inv);
     var titre = document.createElement('p');
     titre.style.fontSize = '16px'; titre.style.fontWeight = '700';
     titre.style.color = '#17324a';
-    titre.textContent = '🎒 ' + (SACS[inv.sac] || SACS.aucun).nom + ' : ' +
-      formatPoids(poids) + ' / ' + formatPoids(capacite);
+    titre.textContent = '🏃 Condition sportive niveau ' + exo.niveau +
+      ' / 5 · ' + Math.round(exo.distance) + ' tuiles marchées' +
+      (exo.prochainSeuil ? ' · prochain niveau à ' + exo.prochainSeuil +
+        ' tuiles' : ' · niveau maximum');
     zone.appendChild(titre);
+    var portage = document.createElement('p');
+    portage.style.fontWeight = '700'; portage.style.color = '#17324a';
+    portage.textContent = '🎒 Portage : corps ' +
+      formatPoids(exo.capaciteCorps) + ' + sac ' +
+      formatPoids(capaciteSac(inv.sac)) + ' = ' + formatPoids(poids) +
+      ' / ' + formatPoids(capacite) + ' · ' +
+      (SACS[inv.sac] || SACS.aucun).nom;
+    zone.appendChild(portage);
     var barre = document.createElement('div'); barre.className = 'inv-barre';
     var remplissage = document.createElement('i');
     remplissage.style.width =
@@ -6442,36 +6785,135 @@ if (typeof document !== 'undefined') {
       h.style.margin = '14px 0 4px'; h.textContent = texte;
       zone.appendChild(h);
     }
-    entete('Dans ton sac');
+    entete('Créer un sac (capacité supplémentaire)');
+    ['petit-sac', 'sac', 'grand-sac'].forEach(function (typeSac) {
+      var defSac = SACS[typeSac];
+      ligne('🎒 ' + defSac.nom + ' +' + formatPoids(defSac.capacite),
+        'coût : ' + coutSacTexte(typeSac), [
+        ['Créer', function () {
+          var r = creerSac(inv, typeSac);
+          if (!r.ok) { annoncer(r.raison, 7000); return; }
+          envoyerAction('inventaire',
+            { operation: 'creer-sac', sac: typeSac });
+          sauvegarderEtat();
+          annoncer('🎒 ' + defSac.nom + ' créé : +' +
+            formatPoids(defSac.capacite) + ' de portage.', 6000);
+          ouvrirInventaire();
+        }, capaciteSac(inv.sac) >= defSac.capacite]
+      ]);
+    });
+    entete('Porté sur toi');
     var typesSac = Object.keys(inv.objets);
-    if (!typesSac.length) ligne('Sac vide', '', []);
+    if (!typesSac.length) ligne('Rien porté', '', []);
     typesSac.forEach(function (type) {
       var def = OBJETS_INVENTAIRE[type];
       var boutonsSac = [];
       if (type === 'lampe')
         boutonsSac.push([lampeAllumee ? 'Éteindre' : 'Allumer',
           basculerLampe]);
-      boutonsSac.push(
-        ['Déposer au sol', function () {
-          actionInventaire('deposer',
-            { type: type, x: joueur.x, y: joueur.y },
-            deposerObjetSol(stockJoueur(), type, joueur.x, joueur.y,
-                            joueur.nom),
-            '📦 ' + def.nom + ' déposé au sol, stock persistant.');
-        }, mode !== 'dehors'],
-        ['📚 Bibliothèque', function () {
+      boutonsSac.push(['Déposer au sol', function () {
+        actionInventaire('deposer',
+          { type: type, x: joueur.x, y: joueur.y },
+          deposerObjetSol(stockJoueur(), type, joueur.x, joueur.y,
+                          joueur.nom),
+          '📦 ' + def.nom + ' déposé au sol, stock persistant.');
+      }, mode !== 'dehors']);
+      /* Bibliotheque : livres seulement, aucun bouton pour le reste. */
+      if (type === 'livre')
+        boutonsSac.push(['📚 Bibliothèque', function () {
           actionInventaire('ranger', { lieu: 'bibliotheque', type: type },
             rangerDomicile(stockJoueur(), 'bibliotheque', type, 1, domicile),
-            '📚 ' + def.nom + ' rangé dans ta bibliothèque.');
-        }, !domicile || type !== 'livre'],
-        ['🔐 Coffre-fort', function () {
-          actionInventaire('ranger', { lieu: 'coffre', type: type },
-            rangerDomicile(stockJoueur(), 'coffre', type, 1, domicile),
-            '🔐 ' + def.nom + ' rangé dans ton coffre-fort.');
+            '📚 Livre rangé dans ta bibliothèque.');
         }, !domicile]);
+      boutonsSac.push(['🔐 Coffre-fort', function () {
+        actionInventaire('ranger', { lieu: 'coffre', type: type },
+          rangerDomicile(stockJoueur(), 'coffre', type, 1, domicile),
+          '🔐 ' + def.nom + ' rangé dans ton coffre-fort.');
+      }, !domicile]);
       ligne(def.icone + ' ' + def.nom + ' ×' + inv.objets[type],
         formatPoids(def.poids * inv.objets[type]) + ' · ' +
           valeurObjetTexte(type, ageObjet(inv, type)), boutonsSac);
+    });
+    entete('✍️ Écrire un livre (consomme un livre vierge)');
+    var champTitre = document.createElement('input');
+    champTitre.type = 'text'; champTitre.maxLength = 80;
+    champTitre.placeholder = 'Titre du livre';
+    champTitre.style.cssText = 'width:100%;box-sizing:border-box;' +
+      'padding:9px 12px;border:2px solid #cfdde8;border-radius:12px;' +
+      'font:inherit;margin:4px 0';
+    zone.appendChild(champTitre);
+    var champContenu = document.createElement('textarea');
+    champContenu.maxLength = 1200; champContenu.rows = 4;
+    champContenu.placeholder = 'Contenu du livre…';
+    champContenu.style.cssText = champTitre.style.cssText;
+    zone.appendChild(champContenu);
+    var boutonEcrire = document.createElement('button');
+    boutonEcrire.type = 'button'; boutonEcrire.className = 'valider';
+    boutonEcrire.textContent = '✍️ Écrire un livre';
+    boutonEcrire.disabled = (inv.objets.livre || 0) < 1;
+    boutonEcrire.addEventListener('click', function () {
+      var r = ecrireLivre(inv, { titre: champTitre.value,
+        contenu: champContenu.value, auteur: joueur.nom });
+      if (!r.ok) { annoncer(r.raison, 7000); return; }
+      envoyerAction('inventaire', { operation: 'ecrire-livre',
+        titre: r.livre.titre, contenu: r.livre.contenu });
+      sauvegarderEtat();
+      annoncer('📖 « ' + r.livre.titre + ' » écrit par ' +
+        r.livre.auteur + ' : lis-le, range-le en bibliothèque ou vends-le.',
+        7000);
+      ouvrirInventaire();
+    });
+    zone.appendChild(boutonEcrire);
+    entete('Mes livres écrits');
+    var livresSac = inv.livresEcrits.filter(function (l) {
+      return l.lieu === 'sac'; });
+    if (!livresSac.length) ligne('Aucun livre écrit porté', '', []);
+    livresSac.forEach(function (livre) {
+      ligne('📖 « ' + livre.titre + ' » · ' + livre.auteur,
+        'indice 🪙 ' + valeurLivreEcrit(livre) + ' MC · ' + livre.rarete +
+        ' · ' + joursExistence(livre.creeLe) + ' j', [
+        ['Lire', function () {
+          annoncer('📖 « ' + livre.titre + ' » de ' + livre.auteur +
+            ' : ' + livre.contenu, 12000);
+        }],
+        ['📚 Bibliothèque', function () {
+          var r = rangerLivreEcrit(stockJoueur(), livre.id, domicile);
+          if (!r.ok) { annoncer(r.raison, 7000); return; }
+          envoyerAction('inventaire',
+            { operation: 'ranger-livre', livreId: livre.id });
+          sauvegarderEtat();
+          annoncer('📚 « ' + livre.titre + ' » rangé en bibliothèque.',
+            6000);
+          ouvrirInventaire();
+        }, !domicile],
+        ['Vendre', function () {
+          var saisie = prompt('Prix de vente en mimscoins (🪙 MC) :',
+            valeurLivreEcrit(livre));
+          if (saisie === null) return;
+          var r = proposerVenteLivre(inv, livre.id, Number(saisie));
+          if (!r.ok) { annoncer(r.raison, 7000); return; }
+          envoyerAction('vente-livre-proposer',
+            { livreId: livre.id, prixCC: r.offre.prixCC });
+          annoncer('🪙 « ' + livre.titre + ' » proposé à 🪙 ' +
+            r.offre.prixCC + ' MC. Achat seulement avec consentement.',
+            7000);
+        }]
+      ]);
+    });
+    (etat.offresLivres || []).filter(function (o) {
+      return o.statut === 'ouverte' && o.vendeur !== joueur.nom;
+    }).forEach(function (o) {
+      ligne('📖 « ' + o.titre + ' » · ' + o.auteur,
+        o.prixCC + ' MC · indice ' + (o.indiceValeur || '?') + ' MC', [
+        ['Acheter', function () {
+          if (!confirm('Consentir à acheter « ' + o.titre + ' » pour 🪙 ' +
+                       o.prixCC + ' MC ?')) return;
+          envoyerAction('vente-livre-accepter',
+            { offreId: o.id, consentement: true });
+          annoncer('📖 Achat consenti : le serveur transfère le livre ' +
+            'et les mimscoins.', 7000);
+        }]
+      ]);
     });
     entete('Stocks au sol près de toi');
     var proches = (etat.objetsSol || []).filter(function (o) {
@@ -6488,30 +6930,67 @@ if (typeof document !== 'undefined') {
         ['Ramasser', function () {
           actionInventaire('ramasser', { solId: pile.id },
             ramasserObjetSol(stockJoueur(), pile.id),
-            '🎒 ' + def.nom + ' ramassé dans ton sac.');
+            '🎒 ' + def.nom + ' ramassé.');
         }]
       ]);
     });
-    [['bibliotheque', '📚 Bibliothèque chez toi'],
-     ['coffre', '🔐 Coffre-fort chez toi']].forEach(function (r) {
-      entete(r[1] + (domicile ? '' : ' (seulement à ton domicile)'));
-      var objets = etat.rangements[r[0]];
-      var types = Object.keys(objets);
-      if (!types.length) ligne('Rien de rangé', '', []);
-      types.forEach(function (type) {
-        var def = OBJETS_INVENTAIRE[type];
-        ligne(def.icone + ' ' + def.nom + ' ×' + objets[type],
-          formatPoids(def.poids * objets[type]) + ' · ' +
-            valeurObjetTexte(type, etat.rangements.ages &&
-              etat.rangements.ages[r[0]] &&
-              etat.rangements.ages[r[0]][type]), [
+    entete('📚 Bibliothèque chez toi — livres seulement' +
+      (domicile ? '' : ' (seulement à ton domicile)'));
+    var livresBiblio = etat.rangements.bibliotheque;
+    if (!Object.keys(livresBiblio).length &&
+        !inv.livresEcrits.some(function (l) {
+          return l.lieu === 'bibliotheque'; }))
+      ligne('Aucun livre rangé', '', []);
+    Object.keys(livresBiblio).forEach(function (type) {
+      var def = OBJETS_INVENTAIRE[type];
+      ligne(def.icone + ' ' + def.nom + ' ×' + livresBiblio[type],
+        formatPoids(def.poids * livresBiblio[type]) + ' · ' +
+          valeurObjetTexte(type, etat.rangements.ages &&
+            etat.rangements.ages.bibliotheque &&
+            etat.rangements.ages.bibliotheque[type]), [
+        ['Reprendre', function () {
+          actionInventaire('reprendre',
+            { lieu: 'bibliotheque', type: type },
+            reprendreDomicile(stockJoueur(), 'bibliotheque', type, 1,
+                              domicile),
+            '🎒 Livre repris.');
+        }, !domicile]
+      ]);
+    });
+    inv.livresEcrits.filter(function (l) {
+      return l.lieu === 'bibliotheque'; }).forEach(function (livre) {
+        ligne('📖 « ' + livre.titre + ' » · ' + livre.auteur,
+          'indice 🪙 ' + valeurLivreEcrit(livre) + ' MC · ' + livre.rarete, [
+          ['Lire', function () {
+            annoncer('📖 « ' + livre.titre + ' » de ' + livre.auteur +
+              ' : ' + livre.contenu, 12000);
+          }],
           ['Reprendre', function () {
-            actionInventaire('reprendre', { lieu: r[0], type: type },
-              reprendreDomicile(stockJoueur(), r[0], type, 1, domicile),
-              '🎒 ' + def.nom + ' repris dans ton sac.');
+            var r = reprendreLivreEcrit(stockJoueur(), livre.id, domicile);
+            if (!r.ok) { annoncer(r.raison, 7000); return; }
+            envoyerAction('inventaire',
+              { operation: 'reprendre-livre', livreId: livre.id });
+            sauvegarderEtat(); ouvrirInventaire();
           }, !domicile]
         ]);
       });
+    entete('🔐 Coffre-fort chez toi — autres objets' +
+      (domicile ? '' : ' (seulement à ton domicile)'));
+    var objetsCoffre = etat.rangements.coffre;
+    if (!Object.keys(objetsCoffre).length) ligne('Rien de rangé', '', []);
+    Object.keys(objetsCoffre).forEach(function (type) {
+      var def = OBJETS_INVENTAIRE[type];
+      ligne(def.icone + ' ' + def.nom + ' ×' + objetsCoffre[type],
+        formatPoids(def.poids * objetsCoffre[type]) + ' · ' +
+          valeurObjetTexte(type, etat.rangements.ages &&
+            etat.rangements.ages.coffre &&
+            etat.rangements.ages.coffre[type]), [
+        ['Reprendre', function () {
+          actionInventaire('reprendre', { lieu: 'coffre', type: type },
+            reprendreDomicile(stockJoueur(), 'coffre', type, 1, domicile),
+            '🎒 ' + def.nom + ' repris.');
+        }, !domicile]
+      ]);
     });
     panneauInventaire.style.display = 'block';
   }
@@ -6586,7 +7065,7 @@ if (typeof document !== 'undefined') {
   });
   setInterval(function () { if (mode === 'dehors') majExploration(); }, 4000);
 
-  /* ---------- v52 : synchronisation serveur (route /iso) ----------
+  /* ---------- v63 : synchronisation serveur (racine / MimsPark, /iso redirige) ----------
      Meme pseudo/machine que la 3D (cles parc-pseudo/parc-machine-id),
      presence multijoueur, etat autoritaire serveur, courrier secret
      recu seulement par le destinataire, bulles sans prenoms. Hors
@@ -6595,7 +7074,7 @@ if (typeof document !== 'undefined') {
   var profilsServeur = {};
   var relationsServeur = {};
   var prixServeur = [];
-  var syncActif = location.pathname === '/iso' || location.pathname === '/iso/';
+  var syncActif = location.pathname === '/' || location.pathname === '/iso' || location.pathname === '/iso/';
   if (syncActif) {
     var stockageSync = function (cle, valeur) {
       try {
@@ -6660,6 +7139,11 @@ if (typeof document !== 'undefined') {
       if (iso52.rangements) etat.rangements = iso52.rangements;
       if (iso52.offresCompagnons)
         etat.offresCompagnons = iso52.offresCompagnons;
+      if (iso52.offresLivres) etat.offresLivres = iso52.offresLivres;
+      if (iso52.inventaire && iso52.inventaire.exercice)
+        etat.competences.exercice = {
+          niveau: iso52.inventaire.exercice.niveau || 0,
+          pratique: Math.round(iso52.inventaire.exercice.distance || 0) };
       if (iso52.besoins && !appliquerEtatServeur.besoinsApplique) {
         appliquerEtatServeur.besoinsApplique = true;
         besoins = Object.assign(besoinsInitiaux(), iso52.besoins);
@@ -6746,7 +7230,7 @@ if (typeof document !== 'undefined') {
         }
         if (d.chronoscoin)
           statutSync('🌻 MimsPark · 🪙 ' +
-            d.chronoscoin.soldeCC + ' CC');
+            d.chronoscoin.soldeCC + ' MC');
         if (d.apparenceIso && !stockageSync('parcIsoApparence')) {
           joueur.apparence = normaliserApparence(d.apparenceIso);
           chargerFramesJoueur(joueur.apparence);
@@ -6772,7 +7256,7 @@ if (typeof document !== 'undefined') {
       'font-family:system-ui,sans-serif;box-shadow:0 12px 44px rgba(0,0,0,.3)">' +
       '<h2 style="margin:0 0 6px">🌻 MimsPark</h2>' +
       '<p style="font-size:14px;color:#4a6076">Même pseudo que le parc 3D, ' +
-      'lié à cette machine. Ici, les joueurs sont des mims. Tes chronoscoins, le chat et la météo réelle ' +
+      'lié à cette machine. Ici, les joueurs sont des mims. Tes mimscoins, le chat et la météo réelle ' +
       'te suivent. On se reconnaît à l’apparence, sans prénoms.</p>' +
       '<input id="entree-pseudo-iso" maxlength="24" placeholder="Ton pseudo" ' +
       'style="width:100%;box-sizing:border-box;padding:11px 14px;' +
@@ -6880,6 +7364,14 @@ if (typeof document !== 'undefined') {
     if (joueur.poseTransition < 1)
       joueur.poseTransition = Math.min(1, joueur.poseTransition + dt * 2.4);
     if (joueur.enMarche) {
+      var marcheExercice = enregistrerMarche(etat.inventaire, distance);
+      etat.competences.exercice = { niveau: marcheExercice.niveau,
+        pratique: Math.round(marcheExercice.distance) };
+      if (marcheExercice.niveauGagne)
+        annoncer('🏃 Condition sportive niveau ' + marcheExercice.niveau +
+          ' : ton corps porte maintenant ' +
+          formatPoids(marcheExercice.capaciteCorps) +
+          ', même sans sac.', 8000);
       joueur.direction = directionDepuis(bougeX, bougeY) || joueur.direction;
       joueur.phase += distance * 0.55;             // v60 : 1 cycle / ~1,8 tuile, pas humain lisible
       joueur.frame = Math.floor(joueur.phase * 4) % 4;
@@ -7087,6 +7579,7 @@ if (typeof document !== 'undefined') {
         ? [{ type: vehiculeActif.type, x: joueur.x - 0.7, y: joueur.y + 0.5 }] : [],
       campement: mode === 'dehors' ? campement : null,
       besoins: mode === 'dehors' ? besoins : null,
+      statsOuvertes: statsOuvertes,
       boussole: mode === 'dehors'
         ? boussoleMaison(joueur.x, joueur.y, null) : null
     });

@@ -1,4 +1,4 @@
-// MimsPark — serveur v62 (version anglophone FR/EN, choix memorise ; v61 (renommage valide Micael 2026-12-17 : jeu MimsPark, joueurs appeles mims ; v60 (ombres personnages/animaux supprimees, marche humaine ralentie cycle lisible, betes errance aleatoire attaque/fuite/renforts, clic objet actions contextuelles marqueur destination, chasse douce et dressage apprenables, compagnons vendables consentement CC, indice valeur objets rarete+anciennete jours serveur ; v59 (nom valide Micael 2026-12-17 ; inventaire sac limite poids, stocks sol persistants, bibliotheque/coffre domicile, lampe de poche exploration niveau 1 faisceau nuit fait fuir les betes ; barriere d'exploration reposee a chaque franchissement, refus = fatigue tres rapide au-dela jamais mortelle, retour zone sure arrete, apprentissage reel 30 s niveau 1 ; v58 badge Terrain vierge deplace haut centre hors stats ; v57 (marche pieds alternes jambe opposee frame 3, cadence calee distance reelle, ombre contact minuscule ancrage sol joueurs et animaux ; v56 deplacement debloque anti-piege collision position restauree, boucle demarre sans attendre les assets, zoom proche centre personnage, plaine un seul polygone sans quadrillage, rivieres sinueuses loin zone safe ; v55 v54 retouche UI Micael 17 decembre 2026 : informations/annonces du systeme en une seule ligne en haut de l'ecran, jamais en bulle au-dessus du joueur ; parole seule au-dessus de la tete en rectangle a coins arrondis, aucun prenom ; v53 corrections terrain reel Micael 17 decembre 2026 : collisions rayon joueur et tri profondeur devant/derriere, competences en carres cliquables et proposition contextuelle uniquement, zone safe ville/parcelles interdite aux betes avec frontiere dessinee, parcelle exploration niveau 5, position journalisee et reconnexion sans teleportation fontaine, besoins temps reel et zone safe protectrice, cycle de marche refait pieds alternes ancrage sol, lac du parc retire, animaux marche/attaque ancrage sol ; v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, chronoscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en CC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en CC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie chronoscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en CC sans alcool fort, transferts de CC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité chronoscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// MimsPark — serveur v66 (retouches Micael : sidebar reduite semi-transparente icones conservees, objets au sol sans nom ni etiquette informations au clic seulement ; v65 (menu reorganise telephone vertical : barre haut icones seulement, Actions/Inventaire/Menu bas droite pres du chat, sidebar semi-transparente FR/EN dedans, stats retractables gauche, fenetre presque vide ; v64 (bibliotheque livres seulement, livres ecrits par les mims vendables consentement MC, condition sportive par distance marchee capacite corps sans sac, sac cree capacite supplementaire ; v63 (racine / = monde iso principal mimspark.fr, /iso redirige vers /, ancien 3D archive route /archive-3d, journal/donnees/assets inchanges ; v62 (version anglophone FR/EN, choix memorise ; v61 (renommage valide Micael 2026-12-17 : jeu MimsPark, joueurs appeles mims ; v60 (ombres personnages/animaux supprimees, marche humaine ralentie cycle lisible, betes errance aleatoire attaque/fuite/renforts, clic objet actions contextuelles marqueur destination, chasse douce et dressage apprenables, compagnons vendables consentement MC, indice valeur objets rarete+anciennete jours serveur ; v59 (nom valide Micael 2026-12-17 ; inventaire sac limite poids, stocks sol persistants, bibliotheque/coffre domicile, lampe de poche exploration niveau 1 faisceau nuit fait fuir les betes ; barriere d'exploration reposee a chaque franchissement, refus = fatigue tres rapide au-dela jamais mortelle, retour zone sure arrete, apprentissage reel 30 s niveau 1 ; v58 badge Terrain vierge deplace haut centre hors stats ; v57 (marche pieds alternes jambe opposee frame 3, cadence calee distance reelle, ombre contact minuscule ancrage sol joueurs et animaux ; v56 deplacement debloque anti-piege collision position restauree, boucle demarre sans attendre les assets, zoom proche centre personnage, plaine un seul polygone sans quadrillage, rivieres sinueuses loin zone safe ; v55 v54 retouche UI Micael 17 decembre 2026 : informations/annonces du systeme en une seule ligne en haut de l'ecran, jamais en bulle au-dessus du joueur ; parole seule au-dessus de la tete en rectangle a coins arrondis, aucun prenom ; v53 corrections terrain reel Micael 17 decembre 2026 : collisions rayon joueur et tri profondeur devant/derriere, competences en carres cliquables et proposition contextuelle uniquement, zone safe ville/parcelles interdite aux betes avec frontiere dessinee, parcelle exploration niveau 5, position journalisee et reconnexion sans teleportation fontaine, besoins temps reel et zone safe protectrice, cycle de marche refait pieds alternes ancrage sol, lac du parc retire, animaux marche/attaque ancrage sol ; v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, mimscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en MC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en MC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie mimscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en MC sans alcool fort, transferts de MC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité mimscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, mimscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 mimscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -45,7 +45,7 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   // v27 : alertes de prolifération suspecte, reconstruites du journal
   // (sans adresse IP ni donnée sensible : juste le constat).
   alertesProliferation: [],
-  // v33 : opérations CC déjà journalisées (empreinte d'idempotence ->
+  // v33 : opérations MC déjà journalisées (empreinte d'idempotence ->
   // résumé), reconstruites du journal ; participations aux
   // événements du jour (date Paris -> ensemble de pseudos).
   operationsCC: new Map(), participationsEvenement: new Map(),
@@ -68,7 +68,7 @@ let chatSeq = 0;
 const lastChatAt = new Map();
 const dernierBattementTemps = new Map(); // pseudo -> instant monotone (ms) du dernier battement créditable
 const tempsAccumule = new Map(); // pseudo -> secondes vécues pas encore journalisées (fraction comprise)
-// ================= v32 : sécurité chronoscoin ====================
+// ================= v32 : sécurité mimscoin ====================
 // Le crédit ne peut jamais dépasser le temps réel écoulé côté
 // serveur : les écarts entre battements sont mesurés en horloge
 // monotone (performance.now, insensible aux sauts de l'horloge
@@ -108,17 +108,17 @@ function chronoscoinCrediteFenetre(p, instantMs) {
   return total;
 }
 
-// ================= v33 : économie chronoscoin ====================
-// Décision de Micaël, 17 décembre 2026 : les CC s'échangent entre
+// ================= v33 : économie mimscoin ====================
+// Décision de Micaël, 17 décembre 2026 : les MC s'échangent entre
 // joueurs, et certaines choses au bar coûtent des minutes de vie,
 // d'autres sont gratuites. Règles de sécurité, prolongement v32 :
-// - Le solde dépensable ne vient que de CC entiers déjà crédités
+// - Le solde dépensable ne vient que de MC entiers déjà crédités
 //   et journalisés (minutes vécues entières), plus les transferts
 //   reçus, moins les transferts envoyés et les achats au bar. Les
 //   secondes en cours non journalisées ne se dépensent pas.
 // - Un transfert est UN événement journalisé, débit et crédit
-//   atomiques au replay comme en direct ; le total des CC est
-//   conservé. Un achat au bar détruit les CC dépensés.
+//   atomiques au replay comme en direct ; le total des MC est
+//   conservé. Un achat au bar détruit les MC dépensés.
 // - Clé d'idempotence par opération : rejouer la même requête ne
 //   débite jamais deux fois (registre reconstruit du journal).
 // - Montants entiers bornés, plafond de transfert par jour,
@@ -131,8 +131,8 @@ function chronoscoinCrediteFenetre(p, instantMs) {
 //   les deux, le solde ne devient jamais négatif.
 const ECONOMIE_CC = {
   transfertMin: 1,
-  transfertMax: 200,        // CC par transfert
-  transfertMaxJour: 500,    // CC envoyés par jour (date de Paris)
+  transfertMax: 200,        // MC par transfert
+  transfertMaxJour: 500,    // MC envoyés par jour (date de Paris)
   gratuitsMaxJour: 6,       // articles gratuits par jour et par joueur
   gratuitParArticleJour: 3, // ... et par article
 };
@@ -177,12 +177,12 @@ function normaliserEconomie(p) {
     p.ccGratuitsJour.parArticle = {};
   return p;
 }
-// Solde CC dépensable, entier, jamais négatif par construction.
+// Solde MC dépensable, entier, jamais négatif par construction.
 function soldeCCJoueur(p) {
   if (!p) return 0;
   normaliserEconomie(p);
   const minutesJournalisees = Math.floor(
-    Math.max(0, Number(p.chronoscoinSecondes) || 0) / 60);
+    Math.max(0, Number(p.mimscoinSecondes) || 0) / 60);
   return minutesJournalisees + p.ccRecus - p.ccEnvoyes - p.ccDepenses;
 }
 function pousserHistoriqueCC(p, entree) {
@@ -311,7 +311,7 @@ function messageDoublon(conflit) {
 // enchères, il a le droit de rachat sans faire l'enchère mais il
 // doit payer une taxe. » Paramètres : enchère de 24 h, prix de
 // départ selon la taille, taxe de communauté de 10 % (sur la
-// vente comme sur le rachat, minimum 1 CC), produit net à
+// vente comme sur le rachat, minimum 1 MC), produit net à
 // l'ancien propriétaire. Sans enchère : droits libérés pour la
 // communauté, objet conservé et reprenable par le premier venu.
 // Rétrocompatibilité juste : la règle court à partir de son
@@ -381,8 +381,8 @@ function evaluerEncheres() {
           prix: e.enchereActuelle, taxe, net: e.enchereActuelle - taxe });
         publierChatMuse('🔨 Enchère terminée : « ' + e.nom + ' » de ' + e.vendeur +
           ' part chez ' + e.meilleurEncherisseur + ' pour ' + e.enchereActuelle +
-          ' CC (taxe de communauté ' + taxe + ' CC, net ' +
-          (e.enchereActuelle - taxe) + ' CC à ' + e.vendeur +
+          ' MC (taxe de communauté 🪙 ' + taxe + ' MC, net 🪙 ' +
+          (e.enchereActuelle - taxe) + ' MC à ' + e.vendeur +
           '). L’auteur d’origine reste au registre. 📜');
       } else {
         record({ type: 'enchere-sans-offre', player: 'Muse', cible: e.vendeur,
@@ -417,7 +417,7 @@ function evaluerEncheres() {
           objetIds: lot.objets.map(o => o.id), prixDepart, fin });
         publierChatMuse('🔨 ' + pseudo + ' ne s’est pas connecté depuis 24 heures : ' +
           '« ' + lot.nom + ' » passe aux enchères pour 24 heures, départ ' +
-          prixDepart + ' CC. Si ' + pseudo + ' revient, droit de rachat immédiat ' +
+          '🪙 ' + prixDepart + ' MC. Si ' + pseudo + ' revient, droit de rachat immédiat ' +
           'en payant la taxe de 10 %. Enchérissez dans 🌳 Vie du parc !');
       }
     }
@@ -495,7 +495,7 @@ function validerApparence(a) {
 }
 
 // ================= v51 : monde isométrique Metro =================
-// À côté de la 3D, même identité, même journal, même chronoscoin,
+// À côté de la 3D, même identité, même journal, même mimscoin,
 // même météo, même chat. Les assets des packs (Metro Blocks, Sunny
 // Rooms, ThirdAngle) ne sont JAMAIS dans le dépôt public
 // (redistribution interdite) : ils vivent sur la lune dans
@@ -577,6 +577,7 @@ const ISO52_COMPETENCES = {
   enseignement: { prerequis: {} },
   chasse: { prerequis: {} },
   dressage: { prerequis: {} },
+  exercice: { prerequis: {} }, // v64 : monte en marchant, jamais en cours
 };
 const ISO52_DUREES_MIN = [0.5, 2, 5, 15, 40]; // min, niveau 1 = 30 s
 const ISO52_POINTS = { aiderChantier: 10, partagerSavoir: 8, donner: 6,
@@ -612,7 +613,37 @@ function noterAgeIso60(conteneur, type, creeLe) {
   if (!conteneur.ages[type] || date < conteneur.ages[type])
     conteneur.ages[type] = date;
 }
-const ISO59_SACS = { aucun: 2, 'petit-sac': 8, sac: 15, 'grand-sac': 30 };
+/* v64 : capacites sac supplementaires, corps selon exercice.
+   Totaux niveau 0 inchanges : 2 / 8 / 15 / 30 kg. */
+const ISO59_SACS = { aucun: 0, 'petit-sac': 6, sac: 13, 'grand-sac': 28 };
+const ISO64_SAC_COUTS = { 'petit-sac': { bois: 1 },
+  sac: { bois: 2, corde: 1 }, 'grand-sac': { bois: 3, corde: 2 } };
+const ISO64_EXERCICE_SEUILS = [0, 120, 350, 800, 1600, 3000];
+const ISO64_CAPACITES_CORPS = [2, 4, 7, 11, 16, 22];
+function niveauExerciceIso64(distance) {
+  let niveau = 0;
+  ISO64_EXERCICE_SEUILS.forEach((seuil, i) => {
+    if ((Number(distance) || 0) >= seuil) niveau = i; });
+  return niveau;
+}
+function assurerExerciceIso64(inv) {
+  if (!inv.exercice) inv.exercice = { distance: 0, niveau: 0 };
+  inv.exercice.distance = Math.max(0, Number(inv.exercice.distance) || 0);
+  inv.exercice.niveau = niveauExerciceIso64(inv.exercice.distance);
+  if (!Array.isArray(inv.livresEcrits)) inv.livresEcrits = [];
+  return inv.exercice;
+}
+function capacitePortageIso64(inv) {
+  const exo = assurerExerciceIso64(inv);
+  return ISO64_CAPACITES_CORPS[exo.niveau] +
+    (ISO59_SACS[inv.sac] ?? ISO59_SACS.aucun);
+}
+function poidsInventaireIso64(inv) {
+  assurerExerciceIso64(inv);
+  return poidsObjetsIso59(inv.objets) +
+    inv.livresEcrits.filter(l => l.lieu === 'sac').length *
+      ISO59_OBJETS.livre;
+}
 const ISO59_RANGEMENTS = { bibliotheque: { capacite: 60, types: ['livre'] },
   coffre: { capacite: 200, types: null } };
 function objetsSolInitiauxIso59() {
@@ -632,12 +663,14 @@ function assurerInventaireIso59(e, pseudo) {
   if (!e.rangements) e.rangements = {};
   if (!e.objetsSol) e.objetsSol = objetsSolInitiauxIso59();
   if (!e.inventaires[pseudo])
-    e.inventaires[pseudo] = { sac: 'sac',
+    e.inventaires[pseudo] = { sac: 'aucun',
       objets: { pain: 1, gourde: 1, livre: 1 },
       ages: { pain: ISO60_OBJETS_NES_LE,
               gourde: ISO60_OBJETS_NES_LE,
-              livre: ISO60_OBJETS_NES_LE } };
+              livre: ISO60_OBJETS_NES_LE },
+      exercice: { distance: 0, niveau: 0 }, livresEcrits: [] };
   if (!e.inventaires[pseudo].ages) e.inventaires[pseudo].ages = {};
+  assurerExerciceIso64(e.inventaires[pseudo]);
   if (!e.rangements[pseudo])
     e.rangements[pseudo] = { bibliotheque: {}, coffre: {},
       ages: { bibliotheque: {}, coffre: {} } };
@@ -647,8 +680,8 @@ function assurerInventaireIso59(e, pseudo) {
 }
 function peutPorterIso59(inv, type, quantite) {
   if (!ISO59_OBJETS[type]) return false;
-  return poidsObjetsIso59(inv.objets) + ISO59_OBJETS[type] * quantite <=
-    (ISO59_SACS[inv.sac] ?? ISO59_SACS.aucun) + 1e-9;
+  return poidsInventaireIso64(inv) + ISO59_OBJETS[type] * quantite <=
+    capacitePortageIso64(inv) + 1e-9;
 }
 function auDomicileIso59(pseudo) {
   const parcelleId = parcelleDuJoueurIso52(pseudo);
@@ -674,7 +707,8 @@ function etatIso52Vide() {
     positions: {}, parcellesExploration: [],
     inventaires: {}, rangements: {},
     objetsSol: objetsSolInitiauxIso59(), compteurSol: 0,
-    offresCompagnons: [], compteurOffreCompagnon: 0 };
+    offresCompagnons: [], compteurOffreCompagnon: 0,
+    offresLivres: [], compteurLivre: 0, compteurOffreLivre: 0 };
 }
 world.iso52 = etatIso52Vide();
 function parcelleIso52(id) {
@@ -741,7 +775,7 @@ const ISO52_CATEGORIES_PRIX = [
   ['interactions','💬 Le plus d’interactions'],
   ['carte','🗺️ A le plus découvert la carte'],
   ['explorateur','🧭 Plus grand explorateur'],
-  ['chronoscoins','🪙 Le plus de chronoscoins'],
+  ['chronoscoins','🪙 Le plus de mimscoins'],
   ['creations','🏗️ A créé le plus de choses'],
   ['belleMaison','🏡 Plus belle maison'],
   ['belleParcelle','🌻 Plus belle parcelle'],
@@ -754,7 +788,7 @@ function prixIso52() {
   const stats = {};
   const assurer = p => stats[p] || (stats[p] = { pseudo: p,
     competences: 0, niveaux: 0, amis: 0, interactions: 0, carte: 0,
-    explorateur: 0, chronoscoins: 0, creations: 0, belleMaison: 0,
+    explorateur: 0, mimscoins: 0, creations: 0, belleMaison: 0,
     belleParcelle: 0, belInterieur: 0, bienveillant: 0,
     enseignant: 0, tresors: 0 });
   for (const [p, comps] of Object.entries(e.competences)) {
@@ -800,7 +834,7 @@ function prixIso52() {
   for (const tr of Object.values(e.tresors))
     if (tr.decouvreur) assurer(tr.decouvreur).tresors++;
   for (const p of world.players.keys())
-    assurer(p).chronoscoins = soldeCCJoueur(world.players.get(p));
+    assurer(p).mimscoins = soldeCCJoueur(world.players.get(p));
   // Gagnants seulement, jamais le classement complet (anti-toxique).
   return ISO52_CATEGORIES_PRIX.map(([categorie, titre]) => {
     let meilleur = null;
@@ -960,6 +994,7 @@ function appliquerIso52(ev, p) {
       gagnerNotorieteIso52(pseudo, d.action, d.beneficiaire, maintenant);
       break;
     case 'competence': {
+      if (d.competence === 'exercice') return; // v64 marche seulement
       const def = ISO52_COMPETENCES[d.competence]; if (!def) return;
       if (!e.competences[pseudo]) e.competences[pseudo] = {};
       const mes = e.competences[pseudo];
@@ -992,6 +1027,7 @@ function appliquerIso52(ev, p) {
           'partagerSavoir', pseudo, maintenant);
       break; }
     case 'competence-debut': {
+      if (d.competence === 'exercice') return;
       const def = ISO52_COMPETENCES[d.competence]; if (!def) return;
       if (!e.competences[pseudo]) e.competences[pseudo] = {};
       const mes = e.competences[pseudo];
@@ -1025,7 +1061,7 @@ function appliquerIso52(ev, p) {
       break; }
     case 'enchere-rachat': {
       // Proprietaire revenu pendant l'enchere : rachat sans enchere,
-      // taxe de 10 % de la meilleure offre (minimum 5 CC), debit CC.
+      // taxe de 10 % de la meilleure offre (minimum 5 MC), debit MC.
       const droits = e.parcelles[d.parcelleId];
       if (!droits || droits.statut !== 'enchere' ||
           droits.proprietaire !== pseudo) return;
@@ -1218,12 +1254,102 @@ function appliquerIso52(ev, p) {
       e.parcelles[id] = { proprietaire: pseudo, reserveLe: maintenant,
                           derniereConnexion: maintenant };
       break; }
+    case 'exercice-marche': {
+      const distance = Math.max(0, Math.min(30, Number(d.distance) || 0));
+      if (!distance) return;
+      const inv = assurerInventaireIso59(e, pseudo);
+      inv.exercice.distance += distance;
+      inv.exercice.niveau = niveauExerciceIso64(inv.exercice.distance);
+      if (!e.competences[pseudo]) e.competences[pseudo] = {};
+      e.competences[pseudo].exercice = {
+        niveau: inv.exercice.niveau,
+        pratique: Math.round(inv.exercice.distance) };
+      break; }
+    case 'vente-livre-proposer': {
+      const inv = assurerInventaireIso59(e, pseudo);
+      const livre = inv.livresEcrits.find(l => l.id === d.livreId);
+      const prixCC = Math.floor(Number(d.prixCC) || 0);
+      if (!livre || livre.lieu !== 'sac' || prixCC < 1 || prixCC > 2000)
+        return;
+      if (!e.offresLivres) e.offresLivres = [];
+      e.offresLivres = e.offresLivres.filter(o =>
+        !(o.vendeur === pseudo && o.livreId === livre.id &&
+          o.statut === 'ouverte'));
+      e.compteurOffreLivre = (e.compteurOffreLivre || 0) + 1;
+      e.offresLivres.push({ id: 'offre-livre-' + e.compteurOffreLivre,
+        livreId: livre.id, titre: livre.titre, auteur: livre.auteur,
+        vendeur: pseudo, prixCC, statut: 'ouverte', creeLe: maintenant,
+        livreCreeLe: livre.creeLe, rarete: livre.rarete });
+      break; }
+    case 'vente-livre-accepter': {
+      if (!d.consentement || !e.offresLivres) return;
+      const offre = e.offresLivres.find(o => o.id === d.offreId &&
+        o.statut === 'ouverte');
+      if (!offre || offre.vendeur === pseudo) return;
+      const invVendeur = assurerInventaireIso59(e, offre.vendeur);
+      const invAcheteur = assurerInventaireIso59(e, pseudo);
+      const livre = invVendeur.livresEcrits.find(l =>
+        l.id === offre.livreId);
+      if (!livre || livre.lieu !== 'sac') return;
+      if (!p || soldeCCJoueur(p) < offre.prixCC) return;
+      if (!peutPorterIso59(invAcheteur, 'livre', 1)) return;
+      normaliserEconomie(p); p.ccDepenses += offre.prixCC;
+      const vendeur = world.players.get(offre.vendeur);
+      if (vendeur) { normaliserEconomie(vendeur);
+        vendeur.ccRecus += offre.prixCC;
+        world.players.set(offre.vendeur, vendeur); }
+      invVendeur.livresEcrits = invVendeur.livresEcrits.filter(l =>
+        l.id !== livre.id);
+      livre.proprietaire = pseudo; livre.lieu = 'sac';
+      invAcheteur.livresEcrits.push(livre);
+      offre.statut = 'vendue'; offre.acheteur = pseudo;
+      offre.vendueLe = maintenant;
+      break; }
     case 'inventaire': {
       const inv = assurerInventaireIso59(e, pseudo);
       const rang = e.rangements[pseudo];
       const type = String(d.type || '');
       const quantite = Math.max(1, Math.min(20,
         Math.floor(Number(d.quantite) || 1)));
+      if (d.operation === 'creer-sac') {
+        const cout = ISO64_SAC_COUTS[d.sac];
+        if (!cout || (ISO59_SACS[inv.sac] || 0) >= ISO59_SACS[d.sac])
+          return;
+        if (Object.entries(cout).some(([t, q]) =>
+              (inv.objets[t] || 0) < q)) return;
+        Object.entries(cout).forEach(([t, q]) => {
+          inv.objets[t] -= q;
+          if (!inv.objets[t]) delete inv.objets[t];
+        });
+        inv.sac = d.sac;
+      } else if (d.operation === 'ecrire-livre') {
+        const titre = nettoyerTexte(d.titre, 80);
+        const contenu = nettoyerPage(d.contenu).slice(0, 4000);
+        if (!titre || !contenu || (inv.objets.livre || 0) < 1) return;
+        inv.objets.livre -= 1;
+        if (!inv.objets.livre) delete inv.objets.livre;
+        e.compteurLivre = (e.compteurLivre || 0) + 1;
+        inv.livresEcrits.push({ id: 'livre-ecrit-' + e.compteurLivre,
+          titre, contenu, auteur: pseudo, proprietaire: pseudo,
+          lieu: 'sac', creeLe: maintenant,
+          rarete: ISO60_VALEURS.livre[0] });
+      } else if (d.operation === 'ranger-livre' ||
+                 d.operation === 'reprendre-livre') {
+        const livre = inv.livresEcrits.find(l => l.id === d.livreId);
+        if (!livre) return;
+        const poidsBiblio = poidsObjetsIso59(rang.bibliotheque) +
+          inv.livresEcrits.filter(l => l.lieu === 'bibliotheque').length *
+            ISO59_OBJETS.livre;
+        if (d.operation === 'ranger-livre') {
+          if (livre.lieu !== 'sac' || poidsBiblio + ISO59_OBJETS.livre >
+              ISO59_RANGEMENTS.bibliotheque.capacite + 1e-9) return;
+          livre.lieu = 'bibliotheque';
+        } else {
+          if (livre.lieu !== 'bibliotheque' ||
+              !peutPorterIso59(inv, 'livre', 1)) return;
+          livre.lieu = 'sac';
+        }
+      } else
       if (d.operation === 'ramasser') {
         const pile = e.objetsSol.find(o => o.id === d.solId);
         if (!pile || !peutPorterIso59(inv, pile.type, 1)) return;
@@ -1253,7 +1379,11 @@ function appliquerIso52(ev, p) {
         if (!def || !ISO59_OBJETS[type] ||
             (def.types && !def.types.includes(type)) ||
             (inv.objets[type] || 0) < quantite ||
-            poidsObjetsIso59(rang[d.lieu]) +
+            (d.lieu === 'bibliotheque'
+              ? poidsObjetsIso59(rang.bibliotheque) +
+                inv.livresEcrits.filter(l =>
+                  l.lieu === 'bibliotheque').length * ISO59_OBJETS.livre
+              : poidsObjetsIso59(rang[d.lieu])) +
               ISO59_OBJETS[type] * quantite > def.capacite + 1e-9) return;
         const creeLeRangement = (inv.ages || {})[type] ||
           ISO60_OBJETS_NES_LE;
@@ -1396,22 +1526,37 @@ function etatPublicIso52(pseudo) {
     interieurs: e.interieurs, compteur: e.compteur,
     compagnons: e.compagnons, annonces: e.annonces,
     notoriete: e.notoriete,
-    competences: e.competences[pseudo] || {},
+    competences: (() => { const inv = assurerInventaireIso59(e, pseudo);
+      const distance = inv.exercice.distance +
+        (exerciceEnAttenteIso64.get(pseudo) || 0);
+      return { ...(e.competences[pseudo] || {}),
+        exercice: { niveau: niveauExerciceIso64(distance),
+                    pratique: Math.round(distance) } }; })(),
     besoins: e.besoins[pseudo] || null,
     maPosition: (e.positions || {})[pseudo] || null,
     parcellesExploration: e.parcellesExploration || [],
     vehicule: e.vehicules[pseudo] || null,
     exploration: e.exploration[pseudo] || [],
     tresors: e.tresors, chasse: e.chasses[pseudo] || null,
-    inventaire: assurerInventaireIso59(e, pseudo),
+    inventaire: (() => { const inv = assurerInventaireIso59(e, pseudo);
+      const distance = inv.exercice.distance +
+        (exerciceEnAttenteIso64.get(pseudo) || 0);
+      return { ...inv, exercice: { distance,
+        niveau: niveauExerciceIso64(distance) } }; })(),
     rangements: e.rangements[pseudo],
     objetsSol: (e.objetsSol || []).map(o => ({ ...o,
       indiceValeur: indiceValeurIso60(o.type, o.creeLe),
       rarete: (ISO60_VALEURS[o.type] || [])[0] || 'commun' })),
     offresCompagnons: (e.offresCompagnons || [])
       .filter(o => o.statut === 'ouverte'),
-    equipement: e.equipements[pseudo] ||
-      ['sac','lampe','corde','casque','gilet','gants'],
+    offresLivres: (e.offresLivres || [])
+      .filter(o => o.statut === 'ouverte')
+      .map(o => ({ ...o,
+        indiceValeur: indiceValeurIso60('livre', o.livreCreeLe) })),
+    equipement: (() => { const eq = e.equipements[pseudo] ||
+        ['sac','lampe','corde','casque','gilet','gants'];
+      return assurerInventaireIso59(e, pseudo).sac === 'aucun'
+        ? eq.filter(x => x !== 'sac') : eq; })(),
     demandesPilote: e.demandesPilote.filter(x => x.statut === 'ouverte'),
     prix: prixIso52(),
     relations: (() => { const rels = {};
@@ -1587,7 +1732,7 @@ function suggestionsPseudo(pseudo) {
 function copiePubliqueEvenement(ev) {
   const { empreinteMachine, empreinteRecuperation, ...reste } = ev;
   // v33 : le journal-caméra et le temps réel publics ne montrent ni
-  // montant, ni prix, ni destinataire d'une opération CC, ni la clé
+  // montant, ni prix, ni destinataire d'une opération MC, ni la clé
   // d'idempotence (même hachée). L'historique détaillé est privé,
   // visible par le seul joueur concerné (POST /api/cc/historique).
   if (ev.type === 'boutique-vente' || ev.type === 'droits-transferes')
@@ -2289,7 +2434,7 @@ function photoPublique(ph) {
     accrochee: ph.accrochee || null, tailleMur: ph.tailleMur || 1 };
 }
 // ================= v43 : affiches et publicités ===================
-// Panneau public près de la place : 10 CC pour 7 jours. Sur son
+// Panneau public près de la place : 10 MC pour 7 jours. Sur son
 // mur ou sa boutique : gratuit. Aucun lien externe cliquable ni
 // QR code en v1 ; textes échappés à l'affichage, anti-spam.
 const AFFICHES = { dureeJours: 7, coutPanneauCC: 10, maxParJoueur: 5,
@@ -2310,8 +2455,8 @@ function affichesPubliques() {
 
 // ================= v44 : palette, peinture, graffitis =============
 // Couleurs validées serveur au format strict #rrggbb. Pots de
-// peinture en inventaire (10 unités, 8 CC, couleur au choix) ;
-// repeindre son objet à la palette coûte 3 CC, délai quasi nul
+// peinture en inventaire (10 unités, 8 MC, couleur au choix) ;
+// repeindre son objet à la palette coûte 3 MC, délai quasi nul
 // (plus court qu'une création) ; graffiti consomme la peinture
 // selon le tracé, sur le mur d'expression du parc ou son propre
 // mur, jamais chez un autre, jamais sur joueurs/Muse/ciel/météo.
@@ -2341,9 +2486,9 @@ function apply(ev) {
     pagesEcrites: 0, livresLus: 0, poissonsPeches: 0, modifications: 0, // v20 + v31
     // v12 : fatigue douce et conséquences, journalisées et rétrocompatibles.
     tempsParJour: {}, energieJour: {}, coupsDonnes: 0, coupsRecus: 0,
-    chronoscoinSecondes: 0, // v30 : minutes de vie créditées, en secondes (solde total)
+    mimscoinSecondes: 0, // v30 : minutes de vie créditées, en secondes (solde total)
     chronoscoinHistorique: [], // v32 : [{at, secondes}] créditées, pour la fenêtre glissante de 24 h
-    // v33 : économie CC (transferts reçus/envoyés, achats au bar,
+    // v33 : économie MC (transferts reçus/envoyés, achats au bar,
     // historique privé borné, compteurs du jour). Le solde de
     // départ d'un ancien joueur est ses minutes déjà créditées.
     ccRecus: 0, ccEnvoyes: 0, ccDepenses: 0, ccHistorique: [],
@@ -2357,7 +2502,7 @@ function apply(ev) {
   if (!p.inventaire) p.inventaire = {};
   if (!p.tempsParJour || typeof p.tempsParJour !== 'object') p.tempsParJour = {};
   if (!p.energieJour || typeof p.energieJour !== 'object') p.energieJour = {};
-  if (!Number.isFinite(p.chronoscoinSecondes)) p.chronoscoinSecondes = 0;
+  if (!Number.isFinite(p.mimscoinSecondes)) p.mimscoinSecondes = 0;
   if (!Array.isArray(p.chronoscoinHistorique)) p.chronoscoinHistorique = [];
   normaliserEconomie(p);
   p.dernierJour = ev.at;
@@ -2378,7 +2523,7 @@ function apply(ev) {
     const jour = String(ev.at || '').slice(0, 10);
     const avant = jour ? (p.tempsParJour[jour] || 0) : 0;
     if (jour) p.tempsParJour[jour] = avant + secondes; // fatigue (v12)
-    // v32 chronoscoin : crédit déterministe au replay, calculé
+    // v32 mimscoin : crédit déterministe au replay, calculé
     // uniquement depuis l'événement journalisé (son horodatage
     // serveur et ses secondes), jamais depuis l'heure du replay.
     // - Événements v32 (marqués regleChronoscoin) : plafond de
@@ -2403,7 +2548,7 @@ function apply(ev) {
           Math.min(avant, CHRONOSCOIN.plafondSecondes24h));
     }
     if (credit > 0) {
-      p.chronoscoinSecondes += credit;
+      p.mimscoinSecondes += credit;
       p.chronoscoinHistorique.push({ at: instant, secondes: credit });
     }
     // Historique borné : on garde 48 h en arrière de l'événement
@@ -2414,9 +2559,9 @@ function apply(ev) {
       p.chronoscoinHistorique = p.chronoscoinHistorique
         .filter(e => e.at > instant - 2 * CHRONOSCOIN.fenetreMs);
   }
-  // v33 : transfert de CC entre joueurs. UN événement, débit et
+  // v33 : transfert de MC entre joueurs. UN événement, débit et
   // crédit atomiques, déterministe au replay. Validation complète
-  // ici aussi : même un journal retouché ne peut ni créer de CC,
+  // ici aussi : même un journal retouché ne peut ni créer de MC,
   // ni passer un solde en négatif, ni rejouer une idempotence.
   if (ev.type === 'cc-transfert') {
     const montant = ev.montant;
@@ -2754,7 +2899,7 @@ function apply(ev) {
       ph.supprimee = true; ph.accrochee = null;
     }
   }
-  // v43 : affiches ; le coût panneau débite en CC dans le même
+  // v43 : affiches ; le coût panneau débite en MC dans le même
   // événement (atomique, rejoué à l'identique).
   if (ev.type === 'affiche-posee') {
     world.affiches.set(ev.id, { id: ev.id, auteur: ev.player,
@@ -2914,7 +3059,7 @@ function apply(ev) {
   }
   // v33 : achat au bar. Le prix journalisé est celui du catalogue
   // serveur au moment de l'achat ; il est revérifié borné, le
-  // solde aussi, et les gratuits sont comptés par jour. Les CC
+  // solde aussi, et les gratuits sont comptés par jour. Les MC
   // dépensés sont détruits (ils ne vont à aucun joueur).
   if (ev.type === 'cc-achat') {
     const article = articleBar(ev.articleId);
@@ -2948,7 +3093,7 @@ function apply(ev) {
     }
   }
   // v33 : participation à l'événement du jour. Un joueur, une fois
-  // par jour ; aucun CC gagné autrement que par la présence normale.
+  // par jour ; aucun MC gagné autrement que par la présence normale.
   if (ev.type === 'evenement-participation') {
     const jour = /^\d{4}-\d{2}-\d{2}$/.test(String(ev.jour || '')) ? ev.jour : '';
     if (jour && typeof ev.evenementId === 'string' && ev.evenementId) {
@@ -3637,7 +3782,7 @@ function meteo() {
   return calculerCiel();
 }
 function etatEphemere() {
-  const fatigues = {}, santes = {}, chronoscoins = {};
+  const fatigues = {}, santes = {}, mimscoins = {};
   for (const pr of presenceFraiche()) {
     fatigues[pr.pseudo] = etatFatigue(pr.pseudo);
     santes[pr.pseudo] = etatSante(pr.pseudo);
@@ -3645,7 +3790,7 @@ function etatEphemere() {
   }
   return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq,
     demolitions: demolitionsFraiches(), ouvertures: Object.fromEntries(ouvertures),
-    muse: etatMuse(), vie: vieParc(), justice: etatJustice(), fatigues, santes, chronoscoins,
+    muse: etatMuse(), vie: vieParc(), justice: etatJustice(), fatigues, santes, mimscoins,
     compteurObjets: compteurObjets(),
     protectionVotes: protectionVotesPublique(), actionsCreees: actionsPubliques(),
     mondeExtension: mondeExtension(), trous: [...world.trous.values()],
@@ -3682,10 +3827,10 @@ function etatFatigue(pseudo) {
 }
 
 
-// ================= v30/v32 : chronoscoin, minutes de vie ========
+// ================= v30/v32 : mimscoin, minutes de vie ========
 // Décision de Micaël, 17 décembre 2026 : plus on passe du temps
 // connecté dans le parc, plus on cumule des minutes de vie, appelées
-// chronoscoin. 1 chronoscoin = 1 minute vécue en présence réelle
+// mimscoin. 1 mimscoin = 1 minute vécue en présence réelle
 // (battements de présence du client, pseudo couplé à sa machine).
 // Aucun cumul hors ligne ni par simple visite : seuls les écarts
 // rapprochés entre battements comptent, mesurés côté serveur en
@@ -3696,11 +3841,11 @@ function etatFatigue(pseudo) {
 // L'usage futur (échanges, remerciements, projets communs) n'est
 // pas imposé : il se décidera avec la communauté, et par vote si
 // ça change les règles du monde. Le parc reste indépendant du
-// ChronosCoin en ligne de Micaël (décision du 17 décembre 2026).
+// MimsCoin en ligne de Micaël (décision du 17 décembre 2026).
 function etatChronoscoin(pseudo, maintenantMs = Date.now()) {
   const p = world.players.get(pseudo) || {};
   const plafondSecondes = CHRONOSCOIN.plafondSecondes24h;
-  const secondesJournal = Number.isFinite(p.chronoscoinSecondes) ? p.chronoscoinSecondes : 0;
+  const secondesJournal = Number.isFinite(p.mimscoinSecondes) ? p.mimscoinSecondes : 0;
   // Déjà crédité dans les dernières 24 h (fenêtre glissante). Peut
   // dépasser le plafond pour un historique d'avant la v32 crédité
   // par jour calendaire : le solde est conservé, mais aucun nouveau
@@ -3713,22 +3858,22 @@ function etatChronoscoin(pseudo, maintenantMs = Date.now()) {
   const enCours = Math.max(0, tempsAccumule.get(pseudo) || 0);
   const enCoursCredite = Math.max(0, Math.min(enCours, plafondSecondes - crediteFenetre));
   const minutes24h = Math.floor(Math.min(plafondSecondes, crediteFenetre + enCoursCredite) / 60);
-  const chronoscoin = Math.floor((secondesJournal + enCoursCredite) / 60);
+  const mimscoin = Math.floor((secondesJournal + enCoursCredite) / 60);
   // v33 : distinguer les minutes vécues totales (affichage, session
-  // en cours comprise) du solde CC disponible, qui ne compte que
-  // les CC entiers déjà journalisés, reçus, envoyés et dépensés.
+  // en cours comprise) du solde MC disponible, qui ne compte que
+  // les MC entiers déjà journalisés, reçus, envoyés et dépensés.
   const soldeCC = soldeCCJoueur(world.players.get(pseudo) || p);
   const plafondAtteint = crediteFenetre + enCoursCredite >= plafondSecondes;
   // minutesAujourdhui/plafondMinutesJour : anciens noms gardés pour
   // les clients déjà ouverts ; ils désignent désormais la fenêtre
   // glissante de 24 h, comme minutes24h/plafondMinutes24h.
-  return { chronoscoin, minutesVecues: chronoscoin, soldeCC,
+  return { mimscoin, minutesVecues: mimscoin, soldeCC,
     ccDisponible: soldeCC, minutesAujourdhui: minutes24h, minutes24h,
     plafondMinutesJour: CHRONOSCOIN.plafondMinutes24h,
     plafondMinutes24h: CHRONOSCOIN.plafondMinutes24h, plafondAtteint,
     message: plafondAtteint
-      ? 'Tu as vécu tes 8 heures de parc sur les dernières 24 heures : tes chronoscoins sont au complet pour le moment, reviens un peu plus tard. 🌙'
-      : 'Chaque minute vécue ici devient 1 chronoscoin, jusqu’à 8 heures par 24 heures. Au bar, certaines choses sont gratuites, d’autres coûtent des CC, et tu peux offrir des CC à un autre joueur (menu 🌳 Vie du parc). 🪙' };
+      ? 'Tu as vécu tes 8 heures de parc sur les dernières 24 heures : tes mimscoins sont au complet pour le moment, reviens un peu plus tard. 🌙'
+      : 'Chaque minute vécue ici devient 🪙 1 MC, jusqu’à 8 heures par 24 heures. Au bar, certaines choses sont gratuites, d’autres coûtent des MC, et tu peux offrir des MC à un autre joueur (menu 🌳 Vie du parc). 🪙' };
 }
 
 
@@ -4191,8 +4336,8 @@ function reponseMuse(message, pseudo) {
       `Si tu reviens pendant l’enchère, tu peux racheter immédiatement hors enchère en payant une taxe de 10 %. ` +
       `Après la vente, c’est trop tard : il faudra négocier avec le nouveau propriétaire. ` +
       (ouvertes.length ? 'Enchères en cours : ' + ouvertes.map(e => '« ' + e.nom + ' » de ' +
-        e.vendeur + ' (départ ' + e.prixDepart + ' CC' +
-        (e.enchereActuelle ? ', offre ' + e.enchereActuelle + ' CC' : '') + ')').join(', ') + '.'
+        e.vendeur + ' (départ ' + e.prixDepart + ' MC' +
+        (e.enchereActuelle ? ', offre 🪙 ' + e.enchereActuelle + ' MC' : '') + ')').join(', ') + '.'
         : 'Aucune enchère en cours pour le moment.') +
       ' Tout se passe dans 🌳 Vie du parc.'];
   }
@@ -4221,11 +4366,11 @@ function reponseMuse(message, pseudo) {
   if (/boutique|vendre|marche|article en vente/.test(m)) {
     const boutiques = boutiquesPubliques();
     const articles = boutiques.flatMap(b => b.articles.map(a =>
-      '« ' + a.nom + ' » de ' + a.vendeur + ' (' + a.prix + ' CC)'));
+      '« ' + a.nom + ' » de ' + a.vendeur + ' (' + '🪙 ' + a.prix + ' MC)'));
     return [`🏪 Les boutiques sont au marché du parc, ${pseudo}. ` +
       (articles.length ? 'En vente en ce moment : ' + articles.slice(0, 6).join(', ') + '. '
         : 'Rien en vente pour le moment. ') +
-      `Ouvre la tienne dans 🌳 Vie du parc, mets tes objets en vente au prix en CC que tu choisis ` +
+      `Ouvre la tienne dans 🌳 Vie du parc, mets tes objets en vente au prix en MC que tu choisis ` +
       `(aucune commission), et achète ceux des autres avec confirmation. ` +
       `Chaque vente met le registre à jour : auteur, propriétaire, heure. 📜`];
   }
@@ -4242,7 +4387,7 @@ function reponseMuse(message, pseudo) {
       `Un prêt dure 24 heures ou 7 jours, retour automatique à l’échéance, et l’emprunteur ne peut ni vendre, ` +
       `ni donner, ni modifier l’objet prêté. Dons, prêts et retours sont journalisés au registre. 📜`];
   }
-  // v33 : événement du jour, compte à rebours, bar, échanges de CC.
+  // v33 : événement du jour, compte à rebours, bar, échanges de MC.
   if (/evenement|fete|nouvel an|compte a rebours|feux d.artifice|feu d.artifice|calendrier|demain.*parc/.test(m)) {
     const etat = etatEvenementJour();
     const ev = etat.evenement;
@@ -4266,19 +4411,19 @@ function reponseMuse(message, pseudo) {
     const gratuits = etat.bar.catalogue.filter(a => a.disponible && a.gratuit)
       .map(a => a.icone + ' ' + a.nom.toLowerCase()).join(', ');
     const payants = etat.bar.catalogue.filter(a => a.disponible && !a.gratuit)
-      .map(a => a.icone + ' ' + a.nom.toLowerCase() + ' (' + a.prix + ' CC)').join(', ');
+      .map(a => a.icone + ' ' + a.nom.toLowerCase() + ' (' + '🪙 ' + a.prix + ' MC)').join(', ');
     return [`🍹 Le bar est sur la place centrale, ${pseudo}. Gratuit aujourd’hui : ${gratuits || 'rien pour le moment'}. ` +
-      (payants ? `En chronoscoins : ${payants}. ` : '') +
+      (payants ? `En mimscoins : ${payants}. ` : '') +
       `Boissons festives sans alcool, prix affichés avant achat, confirmation avant de payer. ` +
       `Approche-toi du bar et ouvre le menu 🌳 Vie du parc pour commander.`];
   }
-  if (/offrir|transfer|echang|donner.*(cc|chronoscoin)|envoyer.*(cc|chronoscoin)/.test(m)) {
+  if (/offrir|transfer|echang|donner.*(cc|mimscoin)|envoyer.*(cc|mimscoin)/.test(m)) {
     const c = etatChronoscoin(pseudo);
-    return [`🪙 Tu peux offrir des chronoscoins à un autre joueur, ${pseudo} : menu 🌳 Vie du parc, ` +
-      `section Chronoscoins, choisis le joueur et le montant, puis confirme. ` +
-      `Ton solde disponible : ${c.soldeCC} CC (minutes vécues totales : ${c.minutesVecues}). ` +
-      `Entre ${ECONOMIE_CC.transfertMin} et ${ECONOMIE_CC.transfertMax} CC par transfert, ` +
-      `${ECONOMIE_CC.transfertMaxJour} CC par jour maximum, et aucun CC ne se crée en route : ` +
+    return [`🪙 Tu peux offrir des mimscoins à un autre joueur, ${pseudo} : menu 🌳 Vie du parc, ` +
+      `section MimsCoins, choisis le joueur et le montant, puis confirme. ` +
+      `Ton solde disponible : 🪙 ${c.soldeCC} MC (minutes vécues totales : ${c.minutesVecues}). ` +
+      `Entre ${ECONOMIE_CC.transfertMin} et ${ECONOMIE_CC.transfertMax} MC par transfert, ` +
+      `${ECONOMIE_CC.transfertMaxJour} MC par jour maximum, et aucun MC ne se crée en route : ` +
       `ce que tu offres, l’autre le reçoit, exactement.`];
   }
 
@@ -4339,10 +4484,10 @@ function reponseMuse(message, pseudo) {
       `J’ai une idée : ${idee}. Ensuite la communauté votera pour le garder. 🗳️`,
     ]);
   }
-  if (/chronoscoin|minutes de vie|monnaie|coin/.test(m)) {
+  if (/mimscoin|minutes de vie|monnaie|coin/.test(m)) {
     const c = etatChronoscoin(pseudo);
     return choisirPhrase([
-      `🪙 Tu as vécu ${c.minutesVecues} minute(s) dans le parc, ${pseudo}, et ton solde disponible est de ${c.soldeCC} chronoscoin(s) : chaque minute vécue en présence réelle devient 1 CC, jusqu’à 8 heures créditées par 24 heures. Sur les dernières 24 heures : ${c.minutes24h} minute(s). Au bar, certaines choses sont gratuites, d’autres coûtent des CC, et tu peux en offrir à un autre joueur (menu 🌳 Vie du parc). 🌳`,
+      `🪙 Tu as vécu ${c.minutesVecues} minute(s) dans le parc, ${pseudo}, et ton solde disponible est de 🪙 ${c.soldeCC} MC : chaque minute vécue en présence réelle devient 🪙 1 MC, jusqu’à 8 heures créditées par 24 heures. Sur les dernières 24 heures : ${c.minutes24h} minute(s). Au bar, certaines choses sont gratuites, d’autres coûtent des MC, et tu peux en offrir à un autre joueur (menu 🌳 Vie du parc). 🌳`,
     ]);
   }
   if (/saturation|plein|place.*(reste|encore)|combien.*(objet|place|memoire)|performance|serveur|maitre du jeu|disponibilite/.test(m)) {
@@ -4571,7 +4716,7 @@ function museAccueille(pseudo, premiereVisite) {
 // la rotation. Le décor est temporaire, rendu côté client sur la
 // place centrale : il disparaît le lendemain, ne devient pas un
 // objet permanent, ne contourne pas les votes et ne bloque pas les
-// créations. Participer ne rapporte aucun CC : seule la présence
+// créations. Participer ne rapporte aucun MC : seule la présence
 // normale crédite, comme toujours (v32).
 // Compte à rebours dans le ciel : du 26 décembre au 1er janvier
 // 00:00 (Paris), purement visuel, calculé depuis l'heure serveur.
@@ -4641,7 +4786,7 @@ const EVENEMENTS_ROTATION = [
   { id: 'atelier-peinture', titre: 'Atelier peinture', icone: '🎨', decor: ['chevalets', 'banderoles'],
     action: 'peint', description: 'Chevalets sur la place : peins le parc comme tu le vois, les couleurs restent.' },
   { id: 'pique-nique', titre: 'Pique-nique sur la pelouse', icone: '🧺', decor: ['tapis', 'bar'],
-    action: 'mange', description: 'Nappes sur l’herbe et goûter partagé : le bar sert de quoi boire, gratuit ou en CC.' },
+    action: 'mange', description: 'Nappes sur l’herbe et goûter partagé : le bar sert de quoi boire, gratuit ou en MC.' },
   { id: 'chasse-tresor', titre: 'Chasse au trésor douce', icone: '🗺️', decor: ['banderoles', 'lumieres'],
     action: 'joue', description: 'Explore les clairières et la place : le trésor, c’est ce que tu découvriras en chemin.' },
   { id: 'nettoyage-parc', titre: 'Nettoyage du parc', icone: '🌿', decor: ['jardin'],
@@ -4764,7 +4909,7 @@ function etatEvenementJour(ms = maintenantParc()) {
       catalogue: catalogueBarPublic({
         feteOuCompteARebours: fete || compteARebours.actif, hiver }),
       regles: 'Certaines choses sont gratuites (bornées par jour), ' +
-        'd’autres coûtent des chronoscoins, minutes de vie. ' +
+        'd’autres coûtent des mimscoins, minutes de vie. ' +
         'Boissons festives sans alcool, prix affichés avant achat.' },
     reglesCC: { transfertMin: ECONOMIE_CC.transfertMin,
       transfertMax: ECONOMIE_CC.transfertMax,
@@ -4975,18 +5120,18 @@ function decrireEvenement(ev) {
     case 'amitie-muse': return { texte: `🧡 ${ev.player} a discuté avec Muse`, quand };
     case 'evenement-participation': return { texte: `🎉 ${ev.player} participe à l’événement du jour sur la place`, quand };
     case 'cc-achat': return { texte: `🍹 ${ev.player} a commandé au bar du parc`, quand };
-    case 'cc-transfert': return { texte: `🪙 ${ev.player} a offert des chronoscoins à un autre joueur`, quand };
+    case 'cc-transfert': return { texte: `🪙 ${ev.player} a offert des mimscoins à un autre joueur`, quand };
     case 'boutique-creee': return { texte: `🏪 ${ev.player} a ouvert sa boutique « ${ev.nom} » au marché`, quand };
-    case 'boutique-article': return { texte: `🏷️ ${ev.player} met « ${ev.nom || 'un objet'} » en vente à ${ev.prix} CC`, quand };
-    case 'boutique-vente': return { texte: `🛍️ ${ev.player} a acheté « ${ev.nom || 'un objet'} » à ${ev.cible} pour ${ev.prix} CC (registre à jour)`, quand };
+    case 'boutique-article': return { texte: `🏷️ ${ev.player} met « ${ev.nom || 'un objet'} » en vente à 🪙 ${ev.prix} MC`, quand };
+    case 'boutique-vente': return { texte: `🛍️ ${ev.player} a acheté « ${ev.nom || 'un objet'} » à ${ev.cible} pour 🪙 ${ev.prix} MC (registre à jour)`, quand };
     case 'objet-don': return { texte: `🎁 ${ev.player} a donné « ${ev.nom || 'un objet'} » à ${ev.cible} (registre à jour)`, quand };
     case 'objet-pret': return { texte: `🤝 ${ev.player} prête « ${ev.nom || 'un objet'} » à ${ev.cible}`, quand };
     case 'objet-retour-pret': return { texte: `↩️ « ${ev.nom || 'Un objet'} » est revenu à ${ev.player} après son prêt`, quand };
     case 'droits-transferes': return { texte: `📜 Les droits de création de « ${ev.nom || 'une création'} » passent de ${ev.player} à ${ev.cible}`, quand };
-    case 'enchere-ouverte': return { texte: `🔨 « ${ev.nom} » de ${ev.cible} passe aux enchères (24 h sans connexion), départ ${ev.prixDepart} CC`, quand };
-    case 'enchere-offre': return { texte: `🔨 ${ev.player} enchérit ${ev.montant} CC sur « ${ev.nom} »`, quand };
-    case 'enchere-rachat': return { texte: `↩️ ${ev.player} rachète ses droits sur « ${ev.nom} » en payant la taxe de ${ev.taxe} CC`, quand };
-    case 'enchere-cloture': return { texte: `🔨 « ${ev.nom} » vendu aux enchères à ${ev.player} pour ${ev.prix} CC (taxe ${ev.taxe} CC)`, quand };
+    case 'enchere-ouverte': return { texte: `🔨 « ${ev.nom} » de ${ev.cible} passe aux enchères (24 h sans connexion), départ 🪙 ${ev.prixDepart} MC`, quand };
+    case 'enchere-offre': return { texte: `🔨 ${ev.player} enchérit ${ev.montant} MC sur « ${ev.nom} »`, quand };
+    case 'enchere-rachat': return { texte: `↩️ ${ev.player} rachète ses droits sur « ${ev.nom} » en payant la taxe de 🪙 ${ev.taxe} MC`, quand };
+    case 'enchere-cloture': return { texte: `🔨 « ${ev.nom} » vendu aux enchères à ${ev.player} pour 🪙 ${ev.prix} MC (taxe 🪙 ${ev.taxe} MC)`, quand };
     case 'enchere-sans-offre': return { texte: `🌿 Aucune enchère pour « ${ev.nom} » : droits libérés pour la communauté`, quand };
     case 'paintball-impact': return { texte: ev.cible
       ? `🎨 ${ev.player} éclabousse ${ev.cible} de peinture lavable`
@@ -5916,13 +6061,14 @@ function familleDebit(chemin, body) {
   if (chemin.startsWith('/api/justice/')) return 'justice';
   return 'defaut';
 }
-const presenceIso = new Map(); // pseudo -> {pseudo,lieu,x,y,direction,frame,enMarche,apparence,vu}
+const presenceIso = new Map();
+const exerciceEnAttenteIso64 = new Map(); // pseudo -> distance non journalisee // pseudo -> {pseudo,lieu,x,y,direction,frame,enMarche,apparence,vu}
 function presenceIsoFraiche() {
   const limite = Date.now() - 12000;
   for (const [k, v] of [...presenceIso]) if (v.vu < limite) presenceIso.delete(k);
   return [...presenceIso.values()].map(({ vu, ...reste }) => reste);
 }
-// Crédit chronoscoin partagé 3D/iso : mêmes règles v32, horloge
+// Crédit mimscoin partagé 3D/iso : mêmes règles v32, horloge
 // monotone serveur, écart borné, aucun champ client lu.
 function crediterPresence(pseudo) {
   const joueurConnu = world.players.get(pseudo);
@@ -6009,11 +6155,12 @@ function cleanNom(s) {
   return filtrer(nettoyerTexte(s, 60).replace(/[<>"&`]/g, ''));
 }
 
-// Page 3D du parc (parc.html, à téléverser à côté d'app.js).
+// Archive 3D (parc.html, conserve a cote d'app.js, jamais supprime
+// en v63 : copie locale workspace/parc-3d-archive/). Route /archive-3d.
 // Repli : si parc.html est absent, une page minimale garde l'API utilisable.
-const PAGE_REPLI = '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Le parc de Muse</title>' +
+const PAGE_REPLI = '<!doctype html><html lang="fr"><meta charset="utf-8"><title>MimsPark</title>' +
   '<body style="font-family:system-ui;max-width:640px;margin:2rem auto;padding:0 1rem">' +
-  '<h1>🌳 Le parc de Muse</h1><p>Le serveur du monde tourne, mais le fichier parc.html ' +
+  '<h1>🌻 MimsPark</h1><p>Le serveur du monde tourne, mais le fichier demande ' +
   'n\'a pas encore été téléversé à côté d\'app.js.</p></body></html>';
 function pageParc() {
   try { return fs.readFileSync(path.join(__dirname, 'parc.html'), 'utf8'); }
@@ -6026,9 +6173,15 @@ function send(res, code, body, type = 'application/json') {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
-  if (req.method === 'GET' && (url.pathname === '/iso' || url.pathname === '/iso/'))
-    return send(res, 200, pageIso(), 'text/html');
+  // v63 : MimsPark iso est le monde principal (mimspark.fr racine).
+  if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageIso(), 'text/html');
+  if (req.method === 'GET' && (url.pathname === '/iso' || url.pathname === '/iso/')) {
+    res.writeHead(302, { location: '/', 'cache-control': 'no-store', ...ENTETES_SECURITE });
+    return res.end();
+  }
+  // Ancien monde 3D archive, consultable sans suppression de donnees.
+  if (req.method === 'GET' && (url.pathname === '/archive-3d' || url.pathname === '/archive-3d/'))
+    return send(res, 200, pageParc(), 'text/html');
   if (req.method === 'GET' && url.pathname.startsWith('/iso-assets/'))
     return servirAssetIso(res, url.pathname);
   if (req.method === 'GET' && /^\/iso-meta\/(meta|meta-interieur|meta-joueurs)\.json$/.test(url.pathname)) {
@@ -6041,7 +6194,7 @@ const server = http.createServer((req, res) => {
     } catch { return send(res, 404, { erreur: 'métadonnées iso absentes' }); }
   }
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 62, iso: true });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 66, iso: true, principal: 'mimspark-iso', archive3d: true });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions(); evaluerPropositionsMonde(); evaluerFonctionnalites();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -7388,7 +7541,7 @@ const server = http.createServer((req, res) => {
       return send(res, 400, { erreur: 'interaction inconnue' });
     }
 
-    // ================= v33 : événement, bar, échanges CC ==========
+    // ================= v33 : événement, bar, échanges MC ==========
     // Toutes ces routes passent déjà par la vérification pseudo <->
     // machine ci-dessus. Prix, solde, date et catalogue sont
     // décidés côté serveur ; les champs forgés du client (prix,
@@ -7416,7 +7569,7 @@ const server = http.createServer((req, res) => {
         message: deja
           ? 'Tu participes déjà à « ' + etat.evenement.titre + ' » aujourd’hui ' + etat.evenement.icone
           : etat.evenement.icone + ' Te voilà dans « ' + etat.evenement.titre + ' » ! ' +
-            participants + ' participant(s) aujourd’hui. Aucun CC gagné ici : ' +
+            participants + ' participant(s) aujourd’hui. Aucun MC gagné ici : ' +
             'seule ta présence normale compte, comme toujours.' });
     }
     if (url.pathname === '/api/bar/acheter') {
@@ -7447,14 +7600,14 @@ const server = http.createServer((req, res) => {
       // Confirmation explicite pour tout article payant.
       if (article.prix > 0 && body.confirme !== true)
         return send(res, 400, { erreur: 'confirme d’abord : ' + article.nom +
-          ' coûte ' + article.prix + ' CC (minutes de vie).', confirmationRequise: true,
+          ' coûte 🪙 ' + article.prix + ' MC (minutes de vie).', confirmationRequise: true,
           prix: article.prix, soldeCC: soldeCCJoueur(world.players.get(pseudo)) });
       const joueur = world.players.get(pseudo);
       const solde = soldeCCJoueur(joueur);
       if (solde < article.prix)
         return send(res, 402, { erreur: 'solde insuffisant : ' + article.nom +
-          ' coûte ' + article.prix + ' CC, ton solde disponible est de ' + solde +
-          ' CC. Rien n’a été débité. Reste un peu dans le parc, tes minutes vécues comptent. 🪙',
+          ' coûte 🪙 ' + article.prix + ' MC, ton solde disponible est de 🪙 ' + solde +
+          ' MC. Rien n’a été débité. Reste un peu dans le parc, tes minutes vécues comptent. 🪙',
           prix: article.prix, soldeCC: solde });
       if (article.prix === 0) {
         const g = joueur.ccGratuitsJour.jour === etat.date
@@ -7463,7 +7616,7 @@ const server = http.createServer((req, res) => {
             (g.parArticle[article.id] || 0) >= ECONOMIE_CC.gratuitParArticleJour)
           return send(res, 429, { erreur: 'les articles gratuits sont bornés pour éviter le spam : ' +
             ECONOMIE_CC.gratuitsMaxJour + ' par jour, ' + ECONOMIE_CC.gratuitParArticleJour +
-            ' par article. Reviens demain, ou choisis un article en CC. 🌿' });
+            ' par article. Reviens demain, ou choisis un article en MC. 🌿' });
       }
       // Écriture synchrone : vérification et débit sont atomiques,
       // une dépense simultanée ne peut pas passer entre les deux.
@@ -7479,18 +7632,18 @@ const server = http.createServer((req, res) => {
         message: article.prix === 0
           ? article.icone + ' ' + article.nom + ' offert par le bar. Santé !'
           : article.icone + ' ' + article.nom + ' : ' + article.prix +
-            ' CC débités, solde ' + soldeCCJoueur(apres) + ' CC. Santé !' });
+            ' MC débités, solde 🪙 ' + soldeCCJoueur(apres) + ' MC. Santé !' });
     }
     if (url.pathname === '/api/cc/transfert') {
       if (!presenceReelle(pseudo))
-        return send(res, 403, { erreur: 'sois présent dans le parc pour offrir des chronoscoins 🪙', presenceRequise: true });
+        return send(res, 403, { erreur: 'sois présent dans le parc pour offrir des mimscoins 🪙', presenceRequise: true });
       const montant = body.montant;
       if (!Number.isInteger(montant) ||
           montant < ECONOMIE_CC.transfertMin ||
           montant > ECONOMIE_CC.transfertMax)
         return send(res, 400, { erreur: 'montant entier entre ' +
           ECONOMIE_CC.transfertMin + ' et ' + ECONOMIE_CC.transfertMax +
-          ' CC, s’il te plaît.' });
+          ' MC, s’il te plaît.' });
       const destinataireBrut = cleanPseudo(body.destinataire || body.cible || '');
       if (!destinataireBrut || estPseudoReserve(destinataireBrut))
         return send(res, 400, { erreur: 'destinataire inconnu ou réservé' });
@@ -7499,7 +7652,7 @@ const server = http.createServer((req, res) => {
         return send(res, 404, { erreur: 'le joueur « ' + destinataireBrut +
           ' » n’existe pas encore dans le parc' });
       if (clePseudo(destinataire) === clePseudo(pseudo))
-        return send(res, 400, { erreur: 'on ne peut pas s’offrir des CC à soi-même 🌿' });
+        return send(res, 400, { erreur: 'on ne peut pas s’offrir des MC à soi-même 🌿' });
       if (!cleIdempotenceValide(body.idempotence))
         return send(res, 400, { erreur: 'transfert sans clé d’idempotence : recharge le parc et réessaie' });
       const empreinte = empreinteOperationCC(pseudo, body.idempotence);
@@ -7514,7 +7667,7 @@ const server = http.createServer((req, res) => {
       }
       if (body.confirme !== true)
         return send(res, 400, { erreur: 'confirme d’abord : offrir ' + montant +
-          ' CC à ' + destinataire + ' ?', confirmationRequise: true,
+          ' MC à ' + destinataire + ' ?', confirmationRequise: true,
           montant, destinataire,
           soldeCC: soldeCCJoueur(world.players.get(pseudo)) });
       const etat = etatEvenementJour();
@@ -7523,22 +7676,22 @@ const server = http.createServer((req, res) => {
         ? joueur.ccTransfertsJour.montant : 0;
       if (dejaJour + montant > ECONOMIE_CC.transfertMaxJour)
         return send(res, 429, { erreur: 'plafond du jour atteint : ' +
-          ECONOMIE_CC.transfertMaxJour + ' CC envoyés par jour maximum ' +
-          '(déjà ' + dejaJour + ' CC aujourd’hui). Reviens demain. 🌿' });
+          ECONOMIE_CC.transfertMaxJour + ' MC envoyés par jour maximum ' +
+          '(déjà ' + dejaJour + ' MC aujourd’hui). Reviens demain. 🌿' });
       const solde = soldeCCJoueur(joueur);
       if (solde < montant)
         return send(res, 402, { erreur: 'solde insuffisant : tu as ' + solde +
-          ' CC disponibles, impossible d’en offrir ' + montant +
+          ' MC disponibles, impossible d’en offrir ' + montant +
           '. Rien n’a été débité. 🪙', soldeCC: solde });
       record({ type: 'cc-transfert', player: pseudo, cible: destinataire,
         montant, jour: etat.date, idempotence: empreinte });
       const apres = world.players.get(pseudo);
-      publierChatMuse('🪙 ' + pseudo + ' a offert des chronoscoins à ' +
+      publierChatMuse('🪙 ' + pseudo + ' a offert des mimscoins à ' +
         destinataire + '. La générosité fait vivre le parc. 🧡');
       return send(res, 200, { ok: true, dejaTraite: false, montant,
         destinataire, chronoscoin: etatChronoscoin(pseudo),
-        message: '🪙 ' + montant + ' CC offerts à ' + destinataire +
-          '. Ton solde : ' + soldeCCJoueur(apres) + ' CC.' });
+        message: '🪙 ' + montant + ' MC offerts à ' + destinataire +
+          '. Ton solde : 🪙 ' + soldeCCJoueur(apres) + ' MC.' });
     }
     if (url.pathname === '/api/cc/historique') {
       // Historique privé : le pseudo est déjà vérifié lié à cette
@@ -7583,7 +7736,7 @@ const server = http.createServer((req, res) => {
         const ev = record({ type: 'boutique-creee', player: pseudo,
           id: crypto.randomUUID(), nom });
         publierChatMuse('🏪 ' + pseudo + ' a ouvert sa boutique « ' + nom +
-          ' » au marché du parc. On y achète en chronoscoins, registre à jour à chaque vente. 🪙');
+          ' » au marché du parc. On y achète en mimscoins, registre à jour à chaque vente. 🪙');
         return send(res, 201, { boutique: world.boutiques.get(ev.id),
           message: '🏪 Boutique « ' + nom + ' » ouverte au marché ! Mets tes objets en vente depuis 🌳 Vie du parc. Aucune commission : tu reçois tout le prix.' });
       }
@@ -7600,7 +7753,7 @@ const server = http.createServer((req, res) => {
         const prix = body.prix;
         if (!Number.isInteger(prix) || prix < BOUTIQUE.prixMin || prix > BOUTIQUE.prixMax)
           return send(res, 400, { erreur: 'prix entier entre ' + BOUTIQUE.prixMin +
-            ' et ' + BOUTIQUE.prixMax + ' CC, s’il te plaît' });
+            ' et ' + BOUTIQUE.prixMax + ' MC, s’il te plaît' });
         const mesArticles = [...world.articlesBoutique.values()]
           .filter(a => a.vendeur === pseudo);
         if (!world.articlesBoutique.has(o.id) &&
@@ -7611,7 +7764,7 @@ const server = http.createServer((req, res) => {
           boutiqueId: boutique.id, nom: o.nom, prix });
         return send(res, 201, { article: world.articlesBoutique.get(o.id),
           message: '🏷️ « ' + o.nom + ' » est en vente dans ta boutique pour ' + prix +
-            ' CC. Tu peux le retirer quand tu veux ; invendu, il reste à toi.' });
+            ' MC. Tu peux le retirer quand tu veux ; invendu, il reste à toi.' });
       }
       if (url.pathname === '/api/boutique/retirer') {
         const o = objetCible();
@@ -7643,8 +7796,8 @@ const server = http.createServer((req, res) => {
           return send(res, 400, { erreur: 'on ne peut pas acheter son propre article 🌿' });
         if (body.confirme !== true)
           return send(res, 400, { erreur: 'confirmation requise : « ' + o.nom + ' » coûte ' +
-            a.prix + ' CC, ton solde passerait de ' + soldeCCJoueur(joueurMoi) +
-            ' à ' + (soldeCCJoueur(joueurMoi) - a.prix) + ' CC',
+            a.prix + ' MC, ton solde passerait de ' + soldeCCJoueur(joueurMoi) +
+            ' à ' + (soldeCCJoueur(joueurMoi) - a.prix) + ' MC',
             confirmationRequise: true, prix: a.prix });
         const idem = String(body.idempotence || '');
         if (!/^[A-Za-z0-9._-]{8,80}$/.test(idem))
@@ -7659,8 +7812,8 @@ const server = http.createServer((req, res) => {
         }
         if (soldeCCJoueur(joueurMoi) < a.prix)
           return send(res, 402, { erreur: 'solde insuffisant : « ' + o.nom + ' » coûte ' +
-            a.prix + ' CC, ton solde disponible est de ' + soldeCCJoueur(joueurMoi) +
-            ' CC. Aucun débit. Vis des minutes dans le parc pour gagner des CC 🌿' });
+            a.prix + ' MC, ton solde disponible est de ' + soldeCCJoueur(joueurMoi) +
+            ' MC. Aucun débit. Vis des minutes dans le parc pour gagner des MC 🌿' });
         // Prix du serveur (celui de l'article) : tout prix forgé par
         // le client est ignoré. Un seul événement : débit, crédit,
         // propriété et registre ensemble ; vendu une seule fois.
@@ -7668,11 +7821,11 @@ const server = http.createServer((req, res) => {
         record({ type: 'boutique-vente', player: pseudo, cible: vendeur,
           objetId: o.id, nom: o.nom, prix, idempotence: empreinteOperationCC(pseudo, idem) });
         publierChatMuse('🛍️ ' + pseudo + ' a acheté « ' + o.nom + ' » à ' + vendeur +
-          ' pour ' + prix + ' CC. Le registre garde la trace, comme toujours. 📜');
+          ' pour ' + prix + ' MC. Le registre garde la trace, comme toujours. 📜');
         return send(res, 200, { ok: true, objet: world.objects.get(o.id),
           chronoscoin: etatChronoscoin(pseudo),
-          message: '🛍️ « ' + o.nom + ' » est à toi ! ' + prix + ' CC versés à ' + vendeur +
-            ', solde ' + soldeCCJoueur(joueurMoi) + ' CC. L’auteur reste au registre.' });
+          message: '🛍️ « ' + o.nom + ' » est à toi ! ' + prix + ' MC versés à ' + vendeur +
+            ', solde ' + soldeCCJoueur(joueurMoi) + ' MC. L’auteur reste au registre.' });
       }
       if (url.pathname === '/api/objet/donner') {
         if (!presenceReelle(pseudo))
@@ -7758,11 +7911,11 @@ const server = http.createServer((req, res) => {
         if (!d) return send(res, 400, { erreur: 'destinataire inconnu, réservé, ou toi-même' });
         const prix = body.prix === undefined ? 0 : body.prix;
         if (!Number.isInteger(prix) || prix < 0 || prix > BOUTIQUE.prixMax)
-          return send(res, 400, { erreur: 'prix entier entre 0 (don) et ' + BOUTIQUE.prixMax + ' CC' });
+          return send(res, 400, { erreur: 'prix entier entre 0 (don) et ' + BOUTIQUE.prixMax + ' MC' });
         if (body.confirme !== true)
           return send(res, 400, { erreur: 'confirmation requise : les droits de création de « ' +
             reg.nom + ' » passeront à ' + d +
-            (prix ? ' contre ' + prix + ' CC versés par ' + d : ' gratuitement') +
+            (prix ? ' contre ' + prix + ' MC versés par ' + d : ' gratuitement') +
             '. ' + d + ' deviendra décisionnaire des exemplaires.',
             confirmationRequise: true, prix });
         const idem = String(body.idempotence || '');
@@ -7775,15 +7928,15 @@ const server = http.createServer((req, res) => {
         normaliserEconomie(nouveau);
         if (soldeCCJoueur(nouveau) < prix)
           return send(res, 402, { erreur: d + ' n’a pas ' + prix +
-            ' CC disponibles pour acheter ces droits : aucun transfert, aucun débit.' });
+            ' MC disponibles pour acheter ces droits : aucun transfert, aucun débit.' });
         record({ type: 'droits-transferes', player: pseudo, cible: d,
           empreinte, nom: reg.nom, prix, idempotence: empreinteOperationCC(d, idem) });
         publierChatMuse('📜 Les droits de création de « ' + reg.nom + ' » passent de ' +
-          pseudo + ' à ' + d + (prix ? ' contre ' + prix + ' CC' : ' en don') +
+          pseudo + ' à ' + d + (prix ? ' contre ' + prix + ' MC' : ' en don') +
           '. L’auteur d’origine reste au registre pour toujours. 🌳');
         return send(res, 200, { ok: true,
           message: '📜 ' + d + ' est maintenant décisionnaire de « ' + reg.nom +
-            ' »' + (prix ? ' (' + prix + ' CC reçus)' : '') +
+            ' »' + (prix ? ' (' + prix + ' MC reçus)' : '') +
             '. Tu restes l’auteur d’origine au registre.' });
       }
       return send(res, 404, { erreur: 'route boutique/registre inconnue' });
@@ -7830,10 +7983,10 @@ const server = http.createServer((req, res) => {
         const montant = body.montant;
         const minimum = Math.max(e.prixDepart, e.enchereActuelle + 1);
         if (!Number.isInteger(montant) || montant < minimum || montant > 5000)
-          return send(res, 400, { erreur: 'enchère entière d’au moins ' + minimum + ' CC' });
+          return send(res, 400, { erreur: 'enchère entière d’au moins ' + minimum + ' MC' });
         if (body.confirme !== true)
           return send(res, 400, { erreur: 'confirmation requise : enchérir ' + montant +
-            ' CC sur « ' + e.nom + ' » (séquestre, remboursé si on surenchérit)',
+            ' MC sur « ' + e.nom + ' » (séquestre, remboursé si on surenchérit)',
             confirmationRequise: true });
         const idem = String(body.idempotence || '');
         if (!/^[A-Za-z0-9._-]{8,80}$/.test(idem))
@@ -7843,13 +7996,13 @@ const server = http.createServer((req, res) => {
             message: '🔨 Enchère déjà enregistrée : aucun double séquestre.' });
         if (soldeCCJoueur(joueurMoi) < montant)
           return send(res, 402, { erreur: 'solde insuffisant pour enchérir ' + montant +
-            ' CC (disponible : ' + soldeCCJoueur(joueurMoi) + ' CC)' });
+            ' MC (disponible : ' + soldeCCJoueur(joueurMoi) + ' MC)' });
         record({ type: 'enchere-offre', player: pseudo, enchereId: e.id,
           nom: e.nom, montant, idempotence: empreinteOperationCC(pseudo, idem) });
         return send(res, 200, { ok: true, enchere: world.encheres.get(e.id),
           chronoscoin: etatChronoscoin(pseudo),
           message: '🔨 Tu mènes l’enchère sur « ' + e.nom + ' » à ' + montant +
-            ' CC (en séquestre, remboursé si quelqu’un surenchérit). Clôture : ' +
+            ' MC (en séquestre, remboursé si quelqu’un surenchérit). Clôture : ' +
             e.fin.slice(0, 16).replace('T', ' à ') + '.' });
       }
       if (url.pathname === '/api/enchere/rachat') {
@@ -7863,7 +8016,7 @@ const server = http.createServer((req, res) => {
         const taxe = taxeEnchere(Math.max(e.prixDepart, e.enchereActuelle));
         if (body.confirme !== true)
           return send(res, 400, { erreur: 'confirmation requise : racheter « ' + e.nom +
-            ' » hors enchère en payant la taxe de ' + taxe + ' CC (10 %)',
+            ' » hors enchère en payant la taxe de ' + taxe + ' MC (10 %)',
             confirmationRequise: true, taxe });
         const idem = String(body.idempotence || '');
         if (!/^[A-Za-z0-9._-]{8,80}$/.test(idem))
@@ -7873,14 +8026,14 @@ const server = http.createServer((req, res) => {
             message: '↩️ Rachat déjà enregistré.' });
         if (soldeCCJoueur(joueurMoi) < taxe)
           return send(res, 402, { erreur: 'il te faut ' + taxe +
-            ' CC de taxe pour racheter (disponible : ' + soldeCCJoueur(joueurMoi) + ' CC)' });
+            ' MC de taxe pour racheter (disponible : ' + soldeCCJoueur(joueurMoi) + ' MC)' });
         record({ type: 'enchere-rachat', player: pseudo, enchereId: e.id,
           nom: e.nom, taxe, idempotence: empreinteOperationCC(pseudo, idem) });
         publierChatMuse('↩️ ' + pseudo + ' est revenu et rachète « ' + e.nom +
-          ' » hors enchère en payant la taxe de ' + taxe + ' CC. Droits restaurés ! 🌳');
+          ' » hors enchère en payant la taxe de ' + taxe + ' MC. Droits restaurés ! 🌳');
         return send(res, 200, { ok: true, chronoscoin: etatChronoscoin(pseudo),
           message: '↩️ « ' + e.nom + ' » est de nouveau à toi, droits restaurés, ' +
-            'taxe de ' + taxe + ' CC payée à la communauté. Connecte-toi au moins ' +
+            'taxe de ' + taxe + ' MC payée à la communauté. Connecte-toi au moins ' +
             'une fois par 24 h pour garder tes droits 🌿' });
       }
       if (url.pathname === '/api/enchere/reprendre') {
@@ -8035,7 +8188,7 @@ const server = http.createServer((req, res) => {
         if (emplacement === 'panneau') {
           cout = AFFICHES.coutPanneauCC;
           if (soldeCCJoueur(joueurMoi) < cout)
-            return send(res, 402, { erreur: 'le panneau public coûte ' + cout + ' CC pour ' + AFFICHES.dureeJours + ' jours ; sur ton mur ou ta boutique, c’est gratuit' });
+            return send(res, 402, { erreur: 'le panneau public coûte ' + cout + ' MC pour ' + AFFICHES.dureeJours + ' jours ; sur ton mur ou ta boutique, c’est gratuit' });
         } else if (emplacement === 'mur') {
           const bat = world.objects.get(String(body.batimentId || ''));
           if (!bat || !infosBatiment(bat))
@@ -8065,7 +8218,7 @@ const server = http.createServer((req, res) => {
           publierChatMuse('📌 Nouvelle affiche au panneau : « ' + titre + ' » de ' + pseudo + '.');
         return send(res, 200, { ok: true, id, cout, expire,
           message: '📌 Affiche « ' + titre + ' » posée pour ' + AFFICHES.dureeJours +
-            ' jours' + (cout ? ' (' + cout + ' CC)' : ' (gratuit)') + '.' });
+            ' jours' + (cout ? ' (' + cout + ' MC)' : ' (gratuit)') + '.' });
       }
       if (url.pathname === '/api/affiche/retirer' ||
           url.pathname === '/api/affiche/signaler') {
@@ -8095,7 +8248,7 @@ const server = http.createServer((req, res) => {
         if (!couleur)
           return send(res, 422, { erreur: 'couleur au format #rrggbb attendue (palette du parc)' });
         if (soldeCCJoueur(joueurMoi) < PEINTURE.coutPotCC)
-          return send(res, 402, { erreur: 'un pot coûte ' + PEINTURE.coutPotCC + ' CC' });
+          return send(res, 402, { erreur: 'un pot coûte ' + PEINTURE.coutPotCC + ' MC' });
         record({ type: 'peinture-pot', player: pseudo, couleur,
           quantite: PEINTURE.unitesPot, cout: PEINTURE.coutPotCC });
         const reste = ((world.players.get(pseudo) || {}).inventaire || {})['peinture:' + couleur] || 0;
@@ -8116,12 +8269,12 @@ const server = http.createServer((req, res) => {
         if (!presDe(o, 14))
           return send(res, 403, { erreur: 'approche-toi de « ' + o.nom + ' » pour le repeindre' });
         if (soldeCCJoueur(joueurMoi) < PEINTURE.coutRepeindreCC)
-          return send(res, 402, { erreur: 'repeindre coûte ' + PEINTURE.coutRepeindreCC + ' CC' });
+          return send(res, 402, { erreur: 'repeindre coûte ' + PEINTURE.coutRepeindreCC + ' MC' });
         record({ type: 'objet-repeint', player: pseudo, id: o.id, nom: o.nom,
           partie, couleur, cout: PEINTURE.coutRepeindreCC });
         return send(res, 200, { ok: true,
           message: '🎨 « ' + o.nom + ' » repeint (' + partie + ' ' + couleur + ', ' +
-            PEINTURE.coutRepeindreCC + ' CC). Historique et vote conservés.' });
+            PEINTURE.coutRepeindreCC + ' MC). Historique et vote conservés.' });
       }
       if (url.pathname === '/api/graffiti/dessiner') {
         if (!presenceReelle(pseudo))
@@ -8150,7 +8303,7 @@ const server = http.createServer((req, res) => {
         const stock = ((joueurMoi.inventaire || {})['peinture:' + couleur] || 0);
         if (stock < unites)
           return send(res, 402, { erreur: stock === 0
-            ? 'pot vide ou absent pour ' + couleur + ' : achète un pot de cette couleur (8 CC)'
+            ? 'pot vide ou absent pour ' + couleur + ' : achète un pot de cette couleur (8 MC)'
             : 'pas assez de peinture ' + couleur + ' : ' + unites + ' unités pour ce tracé, tu en as ' + stock });
         const id = 'graffiti-' + require('crypto').randomBytes(6).toString('hex');
         const expire = new Date(Date.now() + 7 * 86400000 *
@@ -8217,7 +8370,7 @@ const server = http.createServer((req, res) => {
           return send(res, 422, { erreur: 'couleur de bille au format #rrggbb attendue' });
         const stock = ((joueurMoi.inventaire || {})['peinture:' + couleur] || 0);
         if (stock < 1)
-          return send(res, 402, { erreur: 'plus de billes ' + couleur + ' : recharge avec un pot de peinture (8 CC)' });
+          return send(res, 402, { erreur: 'plus de billes ' + couleur + ' : recharge avec un pot de peinture (8 MC)' });
         const cibleNom = body.cible ? cleanPseudo(body.cible) : null;
         if (cibleNom === 'Muse' || (body.cible && !cibleNom))
           return send(res, 403, { erreur: 'jamais sur Muse la fée 🧚' });
@@ -8357,6 +8510,34 @@ const server = http.createServer((req, res) => {
         : borne(body.x, foret ? -300 : -300, dedans ? 9 : 300);
       const posY = restaurer ? positionSauvee.y
         : borne(body.y, foret ? -300 : -300, dedans ? 7 : 300);
+      /* v64 condition sportive : distance derivee des positions de
+         presence, bornee par le temps ecoule (4 tuiles/s max), meme
+         lieu seulement, journalisee par paquets de 10 tuiles ou au
+         franchissement d'un niveau. Aucun champ client de distance. */
+      const presenceAvant = presenceIso.get(pseudo);
+      if (presenceAvant && !restaurer && presenceAvant.lieu === lieu &&
+          body.enMarche === true) {
+        const ecoule = Math.max(0,
+          (Date.now() - (presenceAvant.vu || Date.now())) / 1000);
+        const brut = Math.hypot(posX - presenceAvant.x,
+                                posY - presenceAvant.y);
+        const pas = Math.min(brut, ecoule * 4 + 0.5);
+        if (pas > 0.01) {
+          const invExo = assurerInventaireIso59(world.iso52, pseudo);
+          const avantNiveau = niveauExerciceIso64(
+            invExo.exercice.distance +
+            (exerciceEnAttenteIso64.get(pseudo) || 0));
+          const attente = (exerciceEnAttenteIso64.get(pseudo) || 0) + pas;
+          const apresNiveau = niveauExerciceIso64(
+            invExo.exercice.distance + attente);
+          if (attente >= 10 || apresNiveau > avantNiveau) {
+            exerciceEnAttenteIso64.delete(pseudo);
+            record({ type: 'iso52', player: pseudo,
+              action: 'exercice-marche',
+              donnees: { distance: Math.round(attente * 100) / 100 } });
+          } else exerciceEnAttenteIso64.set(pseudo, attente);
+        }
+      }
       presenceIso.set(pseudo, { pseudo, lieu,
         x: posX, y: posY,
         direction: ['se','so','ne','no'].includes(body.direction) ? body.direction : 'se',
@@ -8408,7 +8589,7 @@ const server = http.createServer((req, res) => {
               direction: ['se','so','ne','no'].includes(body.direction)
                 ? body.direction : 'se' } });
       }
-      crediterPresence(pseudo); // chronoscoin dedans comme dehors, règles v32
+      crediterPresence(pseudo); // mimscoin dedans comme dehors, règles v32
       return send(res, 200, etatIso(pseudo));
     }
     if (url.pathname === '/api/iso/action') {
@@ -8583,6 +8764,8 @@ const server = http.createServer((req, res) => {
           beneficiaire: cleanPseudo(body.beneficiaire || '') });
       }
       if (action === 'competence-debut') {
+        if (body.competence === 'exercice')
+          return refuser(400, 'La condition sportive monte en marchant, pas en cours.');
         const def = ISO52_COMPETENCES[body.competence];
         if (!def) return refuser(400, 'Compétence inconnue.');
         const mes = e52.competences[pseudo] || {};
@@ -8599,6 +8782,45 @@ const server = http.createServer((req, res) => {
         const rang = e52.rangements[pseudo];
         const type = String(body.type || '');
         const pr = presenceIso.get(pseudo);
+        if (body.operation === 'creer-sac') {
+          const cout = ISO64_SAC_COUTS[body.sac];
+          if (!cout) return refuser(400, 'Sac inconnu.');
+          if ((ISO59_SACS[inv.sac] || 0) >= ISO59_SACS[body.sac])
+            return refuser(409, 'Tu as déjà un sac aussi grand.');
+          const manquant = Object.entries(cout).filter(([t, q]) =>
+            (inv.objets[t] || 0) < q);
+          if (manquant.length)
+            return refuser(409, 'Matériaux manquants pour créer ce sac : ' +
+              manquant.map(([t, q]) => q + ' ' + t).join(', ') + '.');
+          return journaliser({ operation: 'creer-sac', sac: body.sac });
+        }
+        if (body.operation === 'ecrire-livre') {
+          if (!nettoyerTexte(body.titre, 80) ||
+              !nettoyerPage(body.contenu))
+            return refuser(400, 'Donne un titre et un contenu à ton livre.');
+          if ((inv.objets.livre || 0) < 1)
+            return refuser(409, 'Il te faut un livre vierge pour écrire.');
+          return journaliser({ operation: 'ecrire-livre',
+            titre: body.titre, contenu: body.contenu });
+        }
+        if (body.operation === 'ranger-livre' ||
+            body.operation === 'reprendre-livre') {
+          if (!auDomicileIso59(pseudo))
+            return refuser(403, 'Bibliothèque : seulement chez toi, ' +
+              'à ton domicile, et livres seulement.');
+          const livre = inv.livresEcrits.find(l => l.id === body.livreId);
+          if (!livre) return refuser(404, 'Livre écrit introuvable.');
+          if (body.operation === 'ranger-livre' && livre.lieu !== 'sac')
+            return refuser(409, 'Ce livre n’est pas dans ton sac.');
+          if (body.operation === 'reprendre-livre' &&
+              livre.lieu !== 'bibliotheque')
+            return refuser(409, 'Ce livre n’est pas en bibliothèque.');
+          if (body.operation === 'reprendre-livre' &&
+              !peutPorterIso59(inv, 'livre', 1))
+            return refuser(409, '🎒 Surcharge : corps + sac pleins.');
+          return journaliser({ operation: body.operation,
+            livreId: livre.id });
+        }
         if (body.operation === 'ramasser') {
           const pile = (e52.objetsSol || []).find(o => o.id === body.solId);
           if (!pile) return refuser(404, 'Ce stock au sol n’existe plus.');
@@ -8628,8 +8850,12 @@ const server = http.createServer((req, res) => {
                 'pour le reste, le coffre-fort ou le sol.');
             if ((inv.objets[type] || 0) < 1)
               return refuser(409, 'Tu n’as pas cet objet dans ton sac.');
-            if (poidsObjetsIso59(rang[body.lieu]) + ISO59_OBJETS[type] >
-                def.capacite + 1e-9)
+            if ((body.lieu === 'bibliotheque'
+                  ? poidsObjetsIso59(rang.bibliotheque) +
+                    inv.livresEcrits.filter(l =>
+                      l.lieu === 'bibliotheque').length * ISO59_OBJETS.livre
+                  : poidsObjetsIso59(rang[body.lieu])) +
+                ISO59_OBJETS[type] > def.capacite + 1e-9)
               return refuser(409, 'Ce rangement est plein.');
           } else {
             if ((rang[body.lieu][type] || 0) < 1)
@@ -8671,7 +8897,7 @@ const server = http.createServer((req, res) => {
           return refuser(404, 'Aucun compagnon à vendre.');
         const prixCC = Math.floor(Number(body.prixCC) || 0);
         if (prixCC < 1 || prixCC > 2000)
-          return refuser(400, 'Prix entre 1 et 2000 CC.');
+          return refuser(400, 'Prix entre 🪙 1 MC et 🪙 2000 MC.');
         return journaliser({ prixCC });
       }
       if (action === 'vente-compagnon-accepter') {
@@ -8683,8 +8909,35 @@ const server = http.createServer((req, res) => {
         if (!body.consentement)
           return refuser(400, 'Consentement explicite requis.');
         if (soldeCCJoueur(world.players.get(pseudo)) < offre.prixCC)
-          return refuser(409, 'Pas assez de chronoscoins pour ' +
-            offre.prixCC + ' CC.');
+          return refuser(409, 'Pas assez de mimscoins pour ' +
+            '🪙 ' + offre.prixCC + ' MC.');
+        return journaliser({ offreId: offre.id, consentement: true });
+      }
+      if (action === 'vente-livre-proposer') {
+        const inv = assurerInventaireIso59(e52, pseudo);
+        const livre = inv.livresEcrits.find(l => l.id === body.livreId);
+        if (!livre || livre.lieu !== 'sac')
+          return refuser(404, 'Le livre à vendre doit être dans ton sac.');
+        const prixCC = Math.floor(Number(body.prixCC) || 0);
+        if (prixCC < 1 || prixCC > 2000)
+          return refuser(400, 'Prix entre 🪙 1 MC et 🪙 2000 MC.');
+        return journaliser({ livreId: livre.id, prixCC });
+      }
+      if (action === 'vente-livre-accepter') {
+        const offre = (e52.offresLivres || []).find(o =>
+          o.id === body.offreId && o.statut === 'ouverte');
+        if (!offre) return refuser(404, 'Offre de livre introuvable ou fermée.');
+        if (offre.vendeur === pseudo)
+          return refuser(403, 'C’est ta propre offre.');
+        if (!body.consentement)
+          return refuser(400, 'Consentement explicite requis.');
+        if (soldeCCJoueur(world.players.get(pseudo)) < offre.prixCC)
+          return refuser(409, 'Pas assez de mimscoins pour ' +
+            '🪙 ' + offre.prixCC + ' MC.');
+        const invAcheteur = assurerInventaireIso59(e52, pseudo);
+        if (!peutPorterIso59(invAcheteur, 'livre', 1))
+          return refuser(409, '🎒 Surcharge : corps + sac pleins, ' +
+            'dépose ou range avant d’acheter ce livre.');
         return journaliser({ offreId: offre.id, consentement: true });
       }
       if (action === 'tresor') {
@@ -8744,7 +8997,7 @@ const server = http.createServer((req, res) => {
           return refuser(403, 'Compétence ' + usage[0] + ' niveau ' +
             usage[1] + ' requise pour piloter pour un autre.');
         if (soldeCCJoueur(world.players.get(demande.demandeur)) < 20)
-          return refuser(403, 'Le demandeur n’a pas 20 CC pour te payer.');
+          return refuser(403, 'Le demandeur n’a pas 20 MC pour te payer.');
         return journaliser({ demandeId: demande.id });
       }
       if (action === 'parler') {
@@ -8810,9 +9063,9 @@ const server = http.createServer((req, res) => {
         if (droits.proprietaire === pseudo)
           return refuser(403, 'Tu peux racheter avec la taxe, sans enchérir.');
         if (montant < 5 || montant > 500)
-          return refuser(400, 'Offre entre 5 et 500 CC.');
+          return refuser(400, 'Offre entre 🪙 5 MC et 🪙 500 MC.');
         if (soldeCCJoueur(world.players.get(pseudo)) < montant)
-          return refuser(403, 'Solde CC insuffisant pour cette offre.');
+          return refuser(403, 'Solde MC insuffisant pour cette offre.');
         return journaliser({ parcelleId: body.parcelleId, montant });
       }
       if (action === 'enchere-rachat') {
@@ -8823,7 +9076,7 @@ const server = http.createServer((req, res) => {
         const taxe = Math.max(5, Math.ceil(Math.max(0,
           ...Object.values(droits.offres || {})) * 0.1));
         if (soldeCCJoueur(world.players.get(pseudo)) < taxe)
-          return refuser(403, 'Il te faut ' + taxe + ' CC de taxe pour racheter.');
+          return refuser(403, 'Il te faut 🪙 ' + taxe + ' MC de taxe pour racheter.');
         return journaliser({ parcelleId: body.parcelleId });
       }
       return refuser(400, 'Action iso inconnue.');
