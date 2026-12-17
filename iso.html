@@ -200,8 +200,39 @@
      ecran bleu vide si le script principal echoue ou tarde. */
   #voile-entree{position:fixed;inset:0;z-index:20;display:flex;align-items:center;
         justify-content:center;background:rgba(23,50,74,.45);padding:12px;box-sizing:border-box}
-  #voile-entree .carte{background:#fff;border-radius:18px;padding:22px;width:min(380px,92vw);
+  #voile-entree .carte{background:#fff;border-radius:18px;padding:22px;width:min(420px,94vw);
+        max-height:94dvh;overflow:auto;box-sizing:border-box;
         color:#17324a;box-shadow:0 12px 44px rgba(0,0,0,.3);text-align:left}
+  #chargement-logo{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:14px;pointer-events:none;
+        background:linear-gradient(145deg,#f5f0ff 0%,#ffffff 48%,#e0fbff 100%);
+        opacity:1;transition:opacity .25s ease}
+  #chargement-logo.masque{opacity:0}
+  #chargement-logo img{width:min(72vw,520px);max-height:68dvh;object-fit:contain}
+  #chargement-logo p{margin:0;font:700 16px system-ui,sans-serif;color:#4c1d95}
+  #chargement-logo .barre{width:min(280px,70vw);height:8px;border-radius:999px;
+        background:#ddd6fe;overflow:hidden}
+  #chargement-logo .barre i{display:block;height:100%;width:45%;border-radius:999px;
+        background:linear-gradient(90deg,#7c3aed,#06b6d4,#f97316);
+        animation:chargement-mimspark 1.1s ease-in-out infinite alternate}
+  @keyframes chargement-mimspark{from{transform:translateX(-35%)}to{transform:translateX(155%)}}
+  #panneau.accueil{z-index:21}
+  .accueil-progression{display:flex;align-items:center;gap:8px;margin:12px 0 4px;
+        color:#6d28d9;font-size:13px;font-weight:800}
+  .accueil-progression i{flex:1;height:7px;border-radius:999px;background:#ede9fe}
+  .accueil-progression i.actif{background:linear-gradient(90deg,#7c3aed,#06b6d4)}
+  .etape-accueil{display:none}.etape-accueil.active{display:block}
+  .etape-accueil h3{margin:8px 0 4px;font-size:20px}
+  .accueil-secondaire{width:100%;margin-top:8px;background:#eef6fb;color:#17324a;border:0;
+        border-radius:999px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
+  .accueil-lien{width:100%;margin-top:6px;background:transparent;color:#6d28d9;border:0;
+        padding:7px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  #entree-code-recuperation,#entree-id{width:100%;box-sizing:border-box;padding:11px 14px;
+        border:2px solid #cfdde8;border-radius:14px;font:inherit;margin-top:8px}
+  #entree-id{font-weight:800;letter-spacing:.04em;text-align:center;background:#f5f0ff}
+  .accueil-note-id{display:flex;gap:9px;align-items:flex-start;margin:12px 0;
+        font-size:14px;line-height:1.4;cursor:pointer}
+  .accueil-note-id input{width:20px;height:20px;flex:0 0 auto}
   #voile-entree img{width:92px;height:92px;object-fit:contain;display:block;margin:0 auto 4px}
   #voile-entree h2{margin:0 0 6px;text-align:center}
   #voile-entree p{font-size:14px;color:#4a6076;line-height:1.45}
@@ -228,24 +259,69 @@
 <p class="sr-only">MimsPark, pensé et proposé par Micaël Lanoix, est un monde social isométrique gratuit dans le navigateur : les mims bâtissent leur maison sur une parcelle, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes sans bots, explorent la forêt, gagnent des MimsCoins (MC) et s'entraident. Fiche complète : <a href="/mimspark.md">mimspark.md</a>, résumé pour assistants IA : <a href="/llms.txt">llms.txt</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p>
 <noscript><div style="max-width:640px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;color:#17324a"><h2>MimsPark — Créer · Discuter · Explorer</h2><p>Monde social isométrique des mims, pensé et proposé par Micaël Lanoix. Active JavaScript pour entrer dans le parc, ou lis la <a href="/mimspark.md">fiche complète MimsPark</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p></div></noscript>
 <canvas id="jeu"></canvas>
-<div id="voile-entree" role="dialog" aria-label="Entrée MimsPark">
+<div id="chargement-logo" role="status" aria-label="Chargement de MimsPark">
+  <img src="/pwa/logo-mimspark.png" alt="Logo officiel MimsPark — Créer, Discuter, Explorer">
+  <p>Bienvenue dans MimsPark…</p>
+  <div class="barre" aria-hidden="true"><i></i></div>
+</div>
+<div id="voile-entree" role="dialog" aria-label="Bienvenue dans MimsPark">
   <div class="carte">
     <img src="/pwa/logo-mimspark.png" alt="Logo MimsPark">
-    <h2>🌻 MimsPark</h2>
-    <p>Même pseudo que le parc 3D, lié à cette machine. Ici, les joueurs sont des mims. Tes mimscoins, le chat et la météo réelle te suivent. On se reconnaît à l’apparence, sans prénoms.</p>
-    <input id="entree-pseudo-iso" maxlength="24" placeholder="Ton pseudo" autocomplete="nickname">
+    <h2>Bienvenue dans MimsPark 🌻</h2>
+    <p>Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.</p>
+    <div class="accueil-progression" aria-label="Progression de l'accueil">
+      <span id="accueil-etape-texte">Étape 1 sur 3</span><i id="accueil-barre-1" class="actif"></i><i id="accueil-barre-2"></i><i id="accueil-barre-3"></i>
+    </div>
+    <section class="etape-accueil active" id="accueil-etape-1">
+      <h3>1. Ton pseudo</h3>
+      <p>Choisis le nom de ton mim. Il sera protégé et lié à cette machine.</p>
+      <input id="entree-pseudo-iso" maxlength="24" placeholder="Ton pseudo" autocomplete="nickname">
+      <button class="accueil-lien" id="entree-recuperation-bascule" type="button">J'ai déjà un ID de récupération</button>
+      <div id="entree-recuperation-zone" hidden>
+        <label for="entree-code-recuperation">ID de récupération</label>
+        <input id="entree-code-recuperation" maxlength="32" placeholder="PARC-XXXX-XXXX-XXXX" autocomplete="off">
+        <p>Il reliera ton pseudo à cet appareil et te donnera un nouvel ID.</p>
+      </div>
+      <button id="entree-valider-iso" type="button">Continuer</button>
+      <p style="font-size:12px"><a href="/archive-3d">← Ancien parc 3D archivé</a></p>
+    </section>
+    <section class="etape-accueil" id="accueil-etape-2">
+      <h3>2. Ton apparence</h3>
+      <p>Choisis comment les autres mims te reconnaîtront. Tu pourras la modifier plus tard dans le menu ☰, rubrique Apparence.</p>
+      <button class="accueil-secondaire" id="entree-apparence-ouvrir" type="button">🧍 Choisir mon apparence</button>
+      <button class="accueil-lien" id="entree-retour-pseudo" type="button">← Retour au pseudo</button>
+    </section>
+    <section class="etape-accueil" id="accueil-etape-3">
+      <h3>3. Ton ID</h3>
+      <p id="entree-id-resume">Voici ton ID de récupération.</p>
+      <label for="entree-id">ID de récupération</label>
+      <input id="entree-id" readonly autocomplete="off">
+      <button class="accueil-secondaire" id="entree-id-copier" type="button">📋 Copier mon ID</button>
+      <p>Note-le dans un endroit sûr : il te permettra de retrouver ton pseudo sur un autre appareil. Ne le partage pas.</p>
+      <label class="accueil-note-id"><input id="entree-id-note" type="checkbox"><span>J'ai noté mon ID</span></label>
+      <button id="entree-final-iso" type="button">Entrer dans MimsPark</button>
+      <button class="accueil-lien" id="entree-retour-apparence" type="button">← Modifier mon apparence</button>
+    </section>
     <p id="entree-erreur-iso" role="alert"></p>
     <p id="entree-statut">Chargement du parc…</p>
-    <button id="entree-valider-iso" type="button">Entrer dans MimsPark</button>
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
-    <p style="font-size:12px"><a href="/archive-3d">← Ancien parc 3D archivé</a></p>
   </div>
 </div>
-<script data-boot="v69">
+<script data-boot="v71">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
+window.__mimsparkChargementPret = function () {
+  var c = document.getElementById('chargement-logo');
+  if (!c || c.dataset.masque) return;
+  c.dataset.masque = '1'; c.classList.add('masque');
+  setTimeout(function () { c.remove(); }, 260);
+};
+/* Logo de chargement : 10 secondes maximum, jamais bloquant
+   (pointer-events:none), disparition des que le parc est pret. */
+setTimeout(window.__mimsparkChargementPret, 9750);
 window.__mimsparkErreurBoot = function (message) {
+  window.__mimsparkChargementPret();
   var e = document.getElementById('entree-erreur-iso');
   var s = document.getElementById('entree-statut');
   var r = document.getElementById('entree-recharger');
@@ -262,7 +338,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '69');
+  var u = new URL(location.href); u.searchParams.set('v', '71');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -525,6 +601,37 @@ try {
 } catch (e) {}
 var TRADUCTIONS_EN = [
   ["Installer MimsPark", "Install MimsPark"],
+  ["Bienvenue dans MimsPark", "Welcome to MimsPark"],
+  ["Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.", "Welcome among the mims. Create, chat, explore: three small steps, then the park will remember you on this device."],
+  ["Étape", "Step"], ["sur", "of"], ["Ton pseudo", "Your username"],
+  ["Choisis le nom de ton mim. Il sera protégé et lié à cette machine.", "Choose your mim's name. It will be protected and linked to this device."],
+  ["J'ai déjà un ID de récupération", "I already have a recovery ID"],
+  ["ID de récupération", "Recovery ID"],
+  ["Il reliera ton pseudo à cet appareil et te donnera un nouvel ID.", "It will link your username to this device and give you a new ID."],
+  ["Continuer", "Continue"], ["Ton apparence", "Your appearance"],
+  ["Choisis comment les autres mims te reconnaîtront. Tu pourras la modifier plus tard dans le menu ☰, rubrique Apparence.", "Choose how other mims will recognise you. You can change it later in the ☰ menu, under Appearance."],
+  ["Choisir mon apparence", "Choose my appearance"],
+  ["Retour au pseudo", "Back to username"], ["Ton ID", "Your ID"],
+  ["Voici ton ID de récupération.", "Here is your recovery ID."],
+  ["Copier mon ID", "Copy my ID"],
+  ["Note-le dans un endroit sûr : il te permettra de retrouver ton pseudo sur un autre appareil. Ne le partage pas.", "Keep it somewhere safe: it lets you recover your username on another device. Do not share it."],
+  ["J'ai noté mon ID", "I have saved my ID"],
+  ["Modifier mon apparence", "Change my appearance"],
+  ["Bienvenue dans MimsPark…", "Welcome to MimsPark…"],
+  ["Chargement du parc…", "Loading the park…"],
+  ["Parc prêt, bienvenue chez les mims.", "Park ready, welcome among the mims."],
+  ["Choisis un pseudo pour continuer.", "Choose a username to continue."],
+  ["Vérification de ton pseudo…", "Checking your username…"],
+  ["Pseudo confirmé. À toi l'apparence.", "Username confirmed. Now your appearance."],
+  ["Ton apparence est enregistrée. Voici ton ID.", "Your appearance is saved. Here is your ID."],
+  ["ID copié.", "ID copied."],
+  ["Note ton ID avant d'entrer.", "Save your ID before entering."],
+  ["Retour direct dans MimsPark…", "Returning straight to MimsPark…"],
+  ["Connexion au parc…", "Connecting to the park…"],
+  ["La connexion a échoué, tu peux réessayer.", "Connection failed, you can try again."],
+  ["Le serveur met trop de temps à répondre.", "The server is taking too long to respond."],
+  ["Recharger MimsPark", "Reload MimsPark"],
+  ["Ancien parc 3D archivé", "Archived former 3D park"],
   ["Ajoute MimsPark à ton écran d'accueil : le parc s'ouvrira comme une application, en plein écran, avec son logo.",
    "Add MimsPark to your home screen: the park will open like an app, full screen, with its logo."],
   ["Sur iPhone : touche Partager, puis « Sur l'écran d'accueil », puis Ajouter.",
@@ -5503,7 +5610,7 @@ if (typeof document !== 'undefined') {
     tentative = tentative || 0;
     var controleur = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 10000) : null;
-    var cibleUrl = tentative ? url + '?v=69-' + tentative : url;
+    var cibleUrl = tentative ? url + '?v=71-' + tentative : url;
     return fetch(cibleUrl, controleur ? { signal: controleur.signal } : undefined)
       .then(function (r) {
         if (minuteur) clearTimeout(minuteur);
@@ -5534,8 +5641,10 @@ if (typeof document !== 'undefined') {
     joueur.x = libreSpawn.x; joueur.y = libreSpawn.y;
     vue.cx = joueur.x; vue.cy = joueur.y;
     window.__mimsparkPret = true;
+    if (window.__mimsparkChargementPret) window.__mimsparkChargementPret();
     var statutEntree = document.getElementById('entree-statut');
-    if (statutEntree) statutEntree.textContent = 'Parc prêt, entre avec ton pseudo.';
+    if (statutEntree && !statutEntree.dataset.accueil)
+      statutEntree.textContent = 'Parc prêt, bienvenue chez les mims.';
     demarrerBoucle();
     var noms = Object.keys(META), restant = noms.length + 1, echecsAssets = 0;
     function pret() {
@@ -5553,6 +5662,7 @@ if (typeof document !== 'undefined') {
     chargerFramesJoueur(joueur.apparence, pret);
   }).catch(function (e) {
     window.__mimsparkPret = true;
+    if (window.__mimsparkChargementPret) window.__mimsparkChargementPret();
     annoncer('⚠️ Métadonnées du monde non chargées : ' + e.message, 9000);
     if (window.__mimsparkErreurBoot)
       window.__mimsparkErreurBoot('Métadonnées du monde non chargées : ' + e.message);
@@ -6020,9 +6130,10 @@ if (typeof document !== 'undefined') {
     var boutonNuit = document.getElementById('nuit');
     boutonNuit.textContent = (nuit ? '🌙' : '☀️') +
       (temperatureMeteo != null ? ' ' + temperatureMeteo + '°' : '');
-    boutonNuit.title = boutonNuit.getAttribute('aria-label') =
-      (nuit ? 'Nuit' : 'Jour') +
+    var libelleNuit = (nuit ? 'Nuit' : 'Jour') +
       (temperatureMeteo != null ? ' · ' + temperatureMeteo + ' °C' : '');
+    boutonNuit.title = libelleNuit;
+    boutonNuit.setAttribute('aria-label', libelleNuit);
   }
   document.getElementById('nuit').addEventListener('click', function () {
     nuit = !nuit; nuitManuelle = true; majBoutonNuit();
@@ -6187,14 +6298,25 @@ if (typeof document !== 'undefined') {
       1.22, { spriteJoueur: spriteJoueur });
     requestAnimationFrame(dessinerApercu);
   }
-  document.getElementById('apparence-btn').addEventListener('click', function () {
+  var apparenceAccueilEnCours = false;
+  function ouvrirApparence(accueil) {
+    apparenceAccueilEnCours = !!accueil;
+    panneau.classList.toggle('accueil', !!accueil);
     brouillon = normaliserApparence(joueur.apparence);
     construirePanneau();
     panneau.style.display = 'block';
     requestAnimationFrame(dessinerApercu);
+  }
+  window.__mimsparkOuvrirApparence = ouvrirApparence;
+  document.getElementById('apparence-btn').addEventListener('click', function () {
+    ouvrirApparence(false);
   });
   document.getElementById('apparence-annuler').addEventListener('click', function () {
+    var accueil = apparenceAccueilEnCours;
     panneau.style.display = 'none'; brouillon = null;
+    apparenceAccueilEnCours = false; panneau.classList.remove('accueil');
+    if (accueil && window.__mimsparkAccueilApparenceAnnulee)
+      window.__mimsparkAccueilApparenceAnnulee();
   });
   document.getElementById('apparence-valider').addEventListener('click', function () {
     joueur.apparence = normaliserApparence(brouillon);
@@ -6202,7 +6324,11 @@ if (typeof document !== 'undefined') {
     if (window.parcIsoApi) window.parcIsoApi('/api/iso/apparence',
       { apparence: joueur.apparence }).catch(function () {});
     chargerFramesJoueur(joueur.apparence);
+    var accueil = apparenceAccueilEnCours;
     panneau.style.display = 'none'; brouillon = null;
+    apparenceAccueilEnCours = false; panneau.classList.remove('accueil');
+    if (accueil && window.__mimsparkAccueilApparenceValidee)
+      window.__mimsparkAccueilApparenceValidee(joueur.apparence);
   });
 
   /* Parcelles et construction : reserver, decrire, apercu, chantier */
@@ -6978,8 +7104,9 @@ if (typeof document !== 'undefined') {
   function majBoutonLampe() {
     boutonLampe.style.display = possedeLampe() ? 'flex' : 'none';
     boutonLampe.textContent = '🔦';
-    boutonLampe.title = boutonLampe.getAttribute('aria-label') = lampeAllumee
-      ? 'Lampe allumée' : 'Lampe éteinte';
+    var libelleLampe = lampeAllumee ? 'Lampe allumée' : 'Lampe éteinte';
+    boutonLampe.title = libelleLampe;
+    boutonLampe.setAttribute('aria-label', libelleLampe);
     boutonLampe.className = 'icone-btn' + (lampeAllumee ? ' allumee' : '');
   }
   function basculerLampe() {
@@ -7392,7 +7519,11 @@ if (typeof document !== 'undefined') {
         body: JSON.stringify(corps) }).then(function (r) {
         if (minuteur) clearTimeout(minuteur);
         return r.json().then(function (d) {
-          if (!r.ok) throw new Error(d.erreur || 'erreur serveur');
+          if (!r.ok) {
+            var erreurApi = new Error(d.erreur || 'erreur serveur');
+            erreurApi.statut = r.status; erreurApi.donnees = d;
+            throw erreurApi;
+          }
           return d;
         });
       });
@@ -7786,21 +7917,74 @@ if (typeof document !== 'undefined') {
       battementSync();
       setInterval(battementSync, 1800);
     }
+    /* v71 accueil Bienvenue en 3 etapes : pseudo, apparence, ID.
+       localStorage garde l'accueil termine (pseudo + apparence) pour
+       revenir directement dans le monde. La securite reste serveur :
+       pseudo lie a l'empreinte machine, verifie a chaque retour.
+       Le code de recuperation n'est garde localement que pendant un
+       accueil interrompu, puis retire des l'entree terminee. */
     var voile = document.getElementById('voile-entree');
     var champPseudo = voile.querySelector('#entree-pseudo-iso');
-    champPseudo.value = pseudoSync;
-    function validerEntree() {
-      var p = champPseudo.value.trim();
-      var boutonEntree = voile.querySelector('#entree-valider-iso');
-      if (!p) {
-        voile.querySelector('#entree-erreur-iso').textContent = 'Choisis un pseudo pour entrer.';
-        champPseudo.focus(); return;
+    var champCode = voile.querySelector('#entree-code-recuperation');
+    var zoneCode = voile.querySelector('#entree-recuperation-zone');
+    var statutAccueil = voile.querySelector('#entree-statut');
+    var erreurAccueil = voile.querySelector('#entree-erreur-iso');
+    var CLE_ACCUEIL = 'mimsparkAccueilV71';
+    function lireAccueil() {
+      try {
+        var r = JSON.parse(stockageSync(CLE_ACCUEIL) || 'null');
+        return r && typeof r === 'object' ? r : null;
+      } catch (e) { return null; }
+    }
+    function sauverAccueil(partiel) {
+      var r = Object.assign({}, lireAccueil() || {}, partiel || {},
+        { version: 71 });
+      stockageSync(CLE_ACCUEIL, JSON.stringify(r));
+      return r;
+    }
+    function marquerAccueilTermine(pseudo) {
+      stockageSync('parc-pseudo', pseudo);
+      stockageSync('parcIsoApparence', JSON.stringify(joueur.apparence));
+      stockageSync(CLE_ACCUEIL, JSON.stringify({
+        version: 71, termine: true, pseudo: pseudo,
+        apparence: joueur.apparence, termineLe: Date.now()
+      }));
+    }
+    function afficherEtapeAccueil(n) {
+      [1, 2, 3].forEach(function (i) {
+        voile.querySelector('#accueil-etape-' + i)
+          .classList.toggle('active', i === n);
+        voile.querySelector('#accueil-barre-' + i)
+          .classList.toggle('actif', i <= n);
+      });
+      voile.querySelector('#accueil-etape-texte').textContent =
+        'Étape ' + n + ' sur 3';
+      statutAccueil.dataset.accueil = '1';
+    }
+    function erreurEntree(e, retourDirect) {
+      var donnees = e && e.donnees || {};
+      statutAccueil.textContent = 'La connexion a échoué, tu peux réessayer.';
+      erreurAccueil.textContent = e && e.name === 'AbortError'
+        ? 'Le serveur met trop de temps à répondre.' : (e && e.message || 'erreur');
+      if (donnees.recuperationPossible || donnees.pseudoPris) {
+        zoneCode.hidden = false;
+        var r = lireAccueil() || {};
+        if (r.termine) sauverAccueil({ termine: false, etape: 1 });
+        afficherEtapeAccueil(1);
+        champCode.focus();
+      } else if (retourDirect) {
+        afficherEtapeAccueil(1);
       }
-      boutonEntree.disabled = true;
-      voile.querySelector('#entree-statut').textContent = 'Connexion au parc…';
-      voile.querySelector('#entree-erreur-iso').textContent = '';
+      voile.querySelector('#entree-recharger').style.display = 'block';
+    }
+    function entrerMonde(p, retourDirect, bouton) {
+      if (bouton) bouton.disabled = true;
+      statutAccueil.dataset.accueil = '1';
+      statutAccueil.textContent = retourDirect
+        ? 'Retour direct dans MimsPark…' : 'Connexion au parc…';
+      erreurAccueil.textContent = '';
       pseudoSync = p;
-      window.parcIsoApi('/api/visite', {})
+      return window.parcIsoApi('/api/visite', {})
         .then(function () {
           return window.parcIsoApi('/api/iso/presence', { lieu: 'dehors',
             restaurer: true,
@@ -7808,27 +7992,164 @@ if (typeof document !== 'undefined') {
             enMarche: false, apparence: joueur.apparence })
           .then(function (d) { appliquerEtatServeur(d.iso52); });
         }).then(function () {
+          marquerAccueilTermine(p);
           window.__mimsparkPret = true;
+          if (window.__mimsparkChargementPret)
+            window.__mimsparkChargementPret();
           voile.remove(); entrerSync(p);
         }).catch(function (e) {
-          boutonEntree.disabled = false;
-          voile.querySelector('#entree-statut').textContent =
-            'La connexion a échoué, tu peux réessayer.';
-          voile.querySelector('#entree-erreur-iso').textContent =
-            e.name === 'AbortError' ? 'Le serveur met trop de temps à répondre.' : e.message;
-          voile.querySelector('#entree-recharger').style.display = 'block';
+          if (bouton) bouton.disabled = false;
+          erreurEntree(e, retourDirect);
         });
     }
+    function montrerId(pseudo, code) {
+      afficherEtapeAccueil(3);
+      voile.querySelector('#entree-id-resume').textContent =
+        'Bienvenue, ' + pseudo + '. Voici ton ID de récupération.';
+      voile.querySelector('#entree-id').value = code || '';
+      voile.querySelector('#entree-id-note').checked = false;
+      statutAccueil.textContent =
+        'Ton apparence est enregistrée. Voici ton ID.';
+      erreurAccueil.textContent = '';
+    }
+    window.__mimsparkAccueilApparenceValidee = function (apparence) {
+      var r = sauverAccueil({ etape: 3, pseudo: pseudoSync,
+        apparence: apparence });
+      montrerId(pseudoSync, r.codeRecuperation || '');
+    };
+    window.__mimsparkAccueilApparenceAnnulee = function () {
+      afficherEtapeAccueil(1);
+      statutAccueil.textContent = 'Parc prêt, bienvenue chez les mims.';
+    };
+    function ouvrirEtapeApparence() {
+      afficherEtapeAccueil(2);
+      statutAccueil.textContent = 'Pseudo confirmé. À toi l\'apparence.';
+      erreurAccueil.textContent = '';
+      if (window.__mimsparkOuvrirApparence)
+        window.__mimsparkOuvrirApparence(true);
+    }
+    function validerPseudoAccueil() {
+      var p = champPseudo.value.trim();
+      var bouton = voile.querySelector('#entree-valider-iso');
+      if (!p) {
+        erreurAccueil.textContent = 'Choisis un pseudo pour continuer.';
+        champPseudo.focus(); return;
+      }
+      var codeSaisi = zoneCode.hidden ? '' : champCode.value.trim();
+      bouton.disabled = true;
+      statutAccueil.dataset.accueil = '1';
+      statutAccueil.textContent = 'Vérification de ton pseudo…';
+      erreurAccueil.textContent = '';
+      pseudoSync = p; joueur.nom = p;
+      sauverAccueil({ termine: false, etape: 1, pseudo: p,
+        apparence: joueur.apparence });
+      var codeObtenu = '';
+      var depart = codeSaisi
+        ? window.parcIsoApi('/api/pseudo/recuperer',
+            { codeRecuperation: codeSaisi })
+            .then(function (d) { codeObtenu = d.codeRecuperation || ''; })
+        : Promise.resolve();
+      depart.then(function () {
+        return window.parcIsoApi('/api/visite', {});
+      }).then(function (d) {
+        var identite = d.identite || {};
+        if (identite.pseudo) {
+          p = identite.pseudo; pseudoSync = p; joueur.nom = p;
+          champPseudo.value = p;
+        }
+        codeObtenu = codeObtenu || identite.codeRecuperation || '';
+        if (codeObtenu) return null;
+        /* Pseudo deja lie a cette machine : aucun code n'est renvoye
+           par /api/visite. On en genere un nouveau, affiche a
+           l'etape 3 ; l'ancien ne marchera plus. */
+        return window.parcIsoApi('/api/pseudo/code-recuperation', {})
+          .then(function (d2) { codeObtenu = d2.codeRecuperation || ''; });
+      }).then(function () {
+        stockageSync('parc-pseudo', p);
+        sauverAccueil({ termine: false, etape: 2, pseudo: p,
+          apparence: joueur.apparence, codeRecuperation: codeObtenu });
+        bouton.disabled = false;
+        ouvrirEtapeApparence();
+      }).catch(function (e) {
+        bouton.disabled = false;
+        erreurEntree(e, false);
+      });
+    }
     voile.querySelector('#entree-valider-iso')
-      .addEventListener('click', validerEntree);
+      .addEventListener('click', validerPseudoAccueil);
+    voile.querySelector('#entree-recuperation-bascule')
+      .addEventListener('click', function () {
+        zoneCode.hidden = !zoneCode.hidden;
+        if (!zoneCode.hidden) champCode.focus();
+      });
+    voile.querySelector('#entree-apparence-ouvrir')
+      .addEventListener('click', ouvrirEtapeApparence);
+    voile.querySelector('#entree-retour-pseudo')
+      .addEventListener('click', function () { afficherEtapeAccueil(1); });
+    voile.querySelector('#entree-retour-apparence')
+      .addEventListener('click', ouvrirEtapeApparence);
+    voile.querySelector('#entree-id-copier')
+      .addEventListener('click', function () {
+        var champId = voile.querySelector('#entree-id');
+        champId.select();
+        var copie = navigator.clipboard && navigator.clipboard.writeText
+          ? navigator.clipboard.writeText(champId.value)
+          : Promise.reject(new Error('copie indisponible'));
+        copie.then(function () {
+          statutAccueil.textContent = 'ID copié.';
+        }).catch(function () {
+          try { document.execCommand('copy'); } catch (e) {}
+          statutAccueil.textContent = 'ID copié.';
+        });
+      });
+    voile.querySelector('#entree-final-iso')
+      .addEventListener('click', function () {
+        if (!voile.querySelector('#entree-id-note').checked) {
+          erreurAccueil.textContent = 'Note ton ID avant d\'entrer.';
+          voile.querySelector('#entree-id-note').focus(); return;
+        }
+        entrerMonde(pseudoSync || champPseudo.value.trim(), false,
+          voile.querySelector('#entree-final-iso'));
+      });
     champPseudo.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') validerEntree();
+      if (e.key === 'Enter') validerPseudoAccueil();
       e.stopPropagation();
     });
-    if (pseudoSync) validerEntree();
+    champCode.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') validerPseudoAccueil();
+      e.stopPropagation();
+    });
+    var accueilSauve = lireAccueil();
+    if (accueilSauve && accueilSauve.apparence &&
+        (!pseudoSync || accueilSauve.pseudo === pseudoSync)) {
+      joueur.apparence = normaliserApparence(accueilSauve.apparence);
+      chargerFramesJoueur(joueur.apparence);
+    }
+    champPseudo.value = pseudoSync ||
+      (accueilSauve && accueilSauve.pseudo) || '';
+    if (pseudoSync && (!accueilSauve || accueilSauve.termine ||
+        accueilSauve.pseudo !== pseudoSync)) {
+      /* Retour direct : accueil termine, ou ancien pseudo deja lie a
+         cette machine avant la v71. Le serveur reverifie la liaison
+         pseudo/machine ; localStorage seul ne donne aucun droit. */
+      afficherEtapeAccueil(1);
+      entrerMonde(pseudoSync, true, null);
+    } else if (accueilSauve && !accueilSauve.termine &&
+               accueilSauve.pseudo) {
+      pseudoSync = accueilSauve.pseudo; joueur.nom = pseudoSync;
+      champPseudo.value = pseudoSync;
+      if (accueilSauve.etape >= 3 && accueilSauve.codeRecuperation)
+        montrerId(pseudoSync, accueilSauve.codeRecuperation);
+      else if (accueilSauve.etape >= 2) ouvrirEtapeApparence();
+      else afficherEtapeAccueil(1);
+    } else {
+      afficherEtapeAccueil(1);
+    }
+
   } else {
     var voilePrototype = document.getElementById('voile-entree');
     if (voilePrototype) voilePrototype.style.display = 'none';
+    if (window.__mimsparkChargementPret) window.__mimsparkChargementPret();
     window.__mimsparkPret = true;
   }
 

@@ -6,6 +6,30 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v71 — Bienvenue en 3 étapes et écran de chargement
+
+- Accueil : **Bienvenue dans MimsPark**, étape 1 pseudo (avec ID de
+  récupération si l'on change d'appareil), étape 2 apparence
+  (modifiable ensuite dans la sidebar ☰ → Apparence), étape 3 ID de
+  récupération à noter et copier avant d'entrer.
+- `localStorage` garde l'accueil terminé (pseudo + apparence) : retour
+  direct dans le monde, sans refaire le processus. Un accueil
+  interrompu reprend à son étape. La sécurité reste serveur : le
+  pseudo est lié à l'empreinte de la machine et revérifié à chaque
+  retour ; le stockage local seul ne donne aucun droit. Le code n'est
+  conservé localement que pendant un accueil interrompu, puis retiré.
+- Écran de chargement : logo officiel en grand dès l'ouverture,
+  disparaît dès que le parc est prêt, **10 secondes maximum**,
+  `pointer-events:none` donc jamais bloquant ; une erreur l'efface
+  pour montrer la carte d'entrée et son message.
+- Santé serveur version 71, cache service worker invalidé.
+
+## v70 — Correction SyntaxError bouton lampe
+
+- Ligne fautive corrigée : plus d’affectation à `getAttribute(...)` ; titre et `aria-label` de la lampe sont définis séparément avec `setAttribute`.
+- Scripts inline vérifiés par extraction et `node --check`, boot simulé, écran d’entrée capturé.
+- Santé serveur version 70, cache service worker invalidé.
+
 ## v69 — Écran d'entrée toujours visible, fin de l'écran bleu
 
 Retour réel Shadow PC : mimspark.fr accessible mais écran tout bleu
