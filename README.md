@@ -6,6 +6,19 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v74 — Correction dataset i18n (écran d'erreur)
+
+- Cause réelle signalée par Micaël : `dataset['orig-aria-label']`
+  est un nom invalide pour DOMStringMap (SyntaxError), l'i18n
+  plantait au chargement sur les boutons `aria-label`.
+- Clés dataset en camelCase : `origAriaLabel`, `origPlaceholder`.
+  Scan complet : aucun autre nom dataset invalide (prototype,
+  repo, ancien parc 3D déjà en camelCase).
+- Lien « Ancien parc 3D archivé » retiré de l'interface et des
+  textes publics : aucun lien visible entre les deux mondes
+  (route d'archive conservée sans lien).
+- Santé serveur version 74, cache service worker v74.
+
 ## v73 — Boîte aux lettres du maître du jeu
 
 - Bouton **📬 Maître du jeu** dans la sidebar : formulaire type

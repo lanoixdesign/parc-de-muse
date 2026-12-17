@@ -108,7 +108,6 @@ Pas de liste de joueurs, pas de profil d'inconnu : approcher et parler crée le 
 - `/mimspark.md` : cette fiche complète en Markdown.
 - `/robots.txt` et `/sitemap.xml` : indexation moteurs de recherche.
 - `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/pwa/logo-mimspark.png` : installation PWA, logo officiel et favicon.
-- `/archive-3d` : ancien monde 3D archivé, consultable, rien n'a été supprimé.
 - `/api/sante` : état public du serveur (version du monde).
 
 ## 15. Crédits

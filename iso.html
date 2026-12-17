@@ -290,7 +290,6 @@
         <p>Il reliera ton pseudo à cet appareil et te donnera un nouvel ID.</p>
       </div>
       <button id="entree-valider-iso" type="button">Continuer</button>
-      <p style="font-size:12px"><a href="/archive-3d">← Ancien parc 3D archivé</a></p>
     </section>
     <section class="etape-accueil" id="accueil-etape-2">
       <h3>2. Ton apparence</h3>
@@ -314,7 +313,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v73">
+<script data-boot="v74">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -345,7 +344,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '73');
+  var u = new URL(location.href); u.searchParams.set('v', '74');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -676,7 +675,6 @@ var TRADUCTIONS_EN = [
   ["La connexion a échoué, tu peux réessayer.", "Connection failed, you can try again."],
   ["Le serveur met trop de temps à répondre.", "The server is taking too long to respond."],
   ["Recharger MimsPark", "Reload MimsPark"],
-  ["Ancien parc 3D archivé", "Archived former 3D park"],
   ["Ajoute MimsPark à ton écran d'accueil : le parc s'ouvrira comme une application, en plein écran, avec son logo.",
    "Add MimsPark to your home screen: the park will open like an app, full screen, with its logo."],
   ["Sur iPhone : touche Partager, puis « Sur l'écran d'accueil », puis Ajouter.",
@@ -1148,7 +1146,11 @@ function traduireDom(racine) {
     racine.querySelectorAll('[placeholder],[aria-label]').forEach(function (el) {
       ['placeholder', 'aria-label'].forEach(function (attr) {
         if (!el.hasAttribute(attr)) return;
-        var cle = 'orig-' + attr;
+        /* v74 : dataset exige camelCase (origAriaLabel), jamais
+           un nom a tirets qui leve SyntaxError DOMStringMap. */
+        var cle = 'orig' + attr.split('-').map(function (part) {
+          return part.charAt(0).toUpperCase() + part.slice(1);
+        }).join('');
         if (!el.dataset[cle]) el.dataset[cle] = el.getAttribute(attr);
         el.setAttribute(attr, LANGUE === 'en'
           ? traduireTexte(el.dataset[cle]) : el.dataset[cle]);
