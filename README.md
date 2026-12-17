@@ -1,3 +1,59 @@
+# Le parc de Muse — expérience sociale v48, diorama isométrique enrichi (17 décembre 2026)
+
+> **État : v48 préparée en local, NON poussée sur GitHub, NON déployée.**
+> L'agent principal poussera, Micaël déploiera par `git pull`, puis
+> ouvrira `/iso` pour juger au ressenti. Production et journal intacts.
+
+## v48 — L'iso rapprochée de l'image concept
+
+Micaël a ouvert la v47 déployée et dit : « C'est pas comme sur
+l'image que tu m'as montré ». La v48 monte donc la qualité visuelle
+du client isométrique vers le diorama de référence (fontaine
+centrale détaillée, maison cosy, cerisier, guirlandes, lumière
+dorée), toujours **zéro dépendance, sprites dessinés en code**,
+même serveur, même journal, mêmes règles et API que la 3D.
+
+- **Sol** : herbe texturée avec brins et fleurs, chemins et place
+  en pavés irréguliers teintés avec joints, anneau de parterres
+  fleuris autour de la place et de la fontaine, sable texturé,
+  mer à vagues et écume.
+- **Fontaine** : bassin de pierre segmenté, eau dégradée,
+  ondulations, colonne et vasque haute, gerbe et arcs de jets
+  animés, gouttelettes, scintillements, quatre lanternes de pierre.
+- **Maison** : soubassement pierre, colombages, toit de tuiles en
+  rangées avec joints, lucarne, cheminée fumante, fenêtres en arc
+  chaudes avec jardinières, porte en arc à ferrures et marches,
+  roses grimpantes, terrasse bois.
+- **Végétation** : canopées volumineuses multi-teintes ombrées et
+  éclairées, cerisier rose à pétales tombants, saule pleureur,
+  sapin étagé, buissons fleuris, parterres, rochers moussus,
+  couronne d'ambiance autour de la place.
+- **Mobilier** : bancs à lattes et fonte, réverbères vintage à
+  lanterne et halo, étal de marché à auvent rayé festonné et
+  produits colorés, scène à voiles et guirlandes d'ampoules,
+  pergola à glycine.
+- **Lumière** : ombres douces directionnelles, ciel dégradé avec
+  soleil et nuages dérivants, nuit étoilée scintillante avec lune,
+  fenêtres/réverbères/guirlandes allumés la nuit, voile doré
+  aurore/crépuscule renforcé, pluie et neige conservées.
+- **Personnages et Muse** : silhouettes ombrées, joues, sourire,
+  chaussures, cheveux avec reflet ; fée à doubles ailes irisées,
+  robe de lumière, baguette étoilée et poussière d'étoiles.
+- **Performance** : qualité adaptative mesurée sur le temps
+  d'image (micro-détails réduits si l'appareil ralentit), décor
+  déterministe borné, tuiles fines seulement en fort zoom.
+- **Limites honnêtes** : cela reste du dessin en code, pas
+  l'illustration peinte de l'image concept — pas de textures
+  peintes main, pas d'île flottante ni de cascades, intérieurs
+  toujours fermés, menus complets toujours dans la vue 3D.
+  Prochaine étape d'art possible si Micaël veut aller plus loin :
+  générer des sprites image un par un (maison, fontaine, arbres)
+  dans le style du concept et les composer dans le client iso.
+- **Déploiement** : `git pull` habituel, puis
+  `https://sc5rlrp7010.universe.wf/iso` ; `/api/sante` répond
+  `version: 48`. Rappel inchangé : entrer vite avec le pseudo
+  historique et au moins une fois par 24 h (règle des enchères).
+
 # Le parc de Muse — expérience sociale v47, prototype isométrique (17 décembre 2026)
 
 > **État : v47 préparée en local, NON poussée sur GitHub, NON déployée.**
