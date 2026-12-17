@@ -1,3 +1,57 @@
+# Le parc de Muse — expérience sociale v49, sprites image isométriques (17 décembre 2026)
+
+> **État : v49 préparée en local, NON poussée sur GitHub, NON déployée.**
+> L'agent principal poussera (app.js, iso.html, README.md, CREDITS.md
+> et le dossier `sprites/`), Micaël déploiera par `git pull`, puis
+> ouvrira `/iso` pour juger au ressenti. Production et journal intacts.
+
+## v49 — Les héros du diorama en sprites image
+
+Micaël : « Génère les sprites et rapproche-toi un maximum de ce que
+tu m'as montré » (l'image concept), puis « récupère des assets
+isométriques existants libres de droit pour construire le monde sans
+tout créer », le résultat final devant être l'image concept.
+
+- **8 sprites image générés** dans le style exact du concept, fond
+  magenta détouré en transparence, optimisés WebP alpha dans
+  `sprites/` (~744 Ko au total, téléphone OK) : maison, fontaine,
+  arbre, cerisier, étal de marché, scène à guirlandes, immeuble
+  boutique, sapin. Servis par `app.js` sur `/sprites/<nom>.webp`,
+  liste blanche stricte, cache 1 jour, en-têtes de sécurité.
+- **Utilisés pour** : maison historique et maisons des joueurs
+  (retournement et légère variation de luminosité déterministes),
+  fontaine historique, immeubles et boutiques, étals, scènes,
+  arbres feuillus, cerisiers et sapins — objets du monde et décor
+  d'ambiance. Ancrage au sol, échelle cohérente avec les
+  personnages, ombre douce, tri par profondeur inchangé.
+- **Repli automatique** : si un sprite manque ou échoue (ancien
+  déploiement sans `sprites/`), le client retombe sur les sprites
+  dessinés en code de la v48. Noms, barre de vote, création par
+  prompt, chat, présence, identité : inchangés.
+- **Nuit** : les sprites image sont assombris et désaturés selon la
+  luminosité réelle, en cohérence avec le voile nocturne ; leurs
+  fenêtres et lanternes chaudes restent lisibles. Sol pavé, lumière
+  dorée, météo et qualité adaptative de la v48 conservés.
+- **Assets CC0 évalués, non intégrés** : Kenney Isometric Tiles,
+  PtDesigns Town Environments, Screaming Brain Studios Isometric
+  Town, collection OpenGameArt CC0 — licences CC0 vérifiées sur les
+  pages sources le 17 décembre 2026, mais styles plat / pixel-art /
+  tuiles à fond uni incompatibles avec le diorama peint du concept.
+  Détail et URLs dans `CREDITS.md`. Banc, réverbère, saule,
+  pergola, sol/chemins et props restent donc en code v48.
+- **Limites honnêtes** : pas encore de sprites image pour banc,
+  réverbère, saule, pergola, personnages ni Muse la fée ; les
+  maisons des joueurs partagent le même sprite (variations légères
+  seulement, la couleur repeinte n'est pas appliquée à l'image) ;
+  intérieurs toujours fermés, menus complets dans la vue 3D.
+  Prochaine étape d'art possible : générer banc, réverbère, saule
+  et pergola dans le même style.
+- **Déploiement** : `git pull` habituel (le dossier `sprites/` doit
+  arriver avec), puis `https://sc5rlrp7010.universe.wf/iso` ;
+  `/api/sante` répond `version: 49`. Rappel inchangé : entrer vite
+  avec le pseudo historique et au moins une fois par 24 h (règle
+  des enchères).
+
 # Le parc de Muse — expérience sociale v48, diorama isométrique enrichi (17 décembre 2026)
 
 > **État : v48 préparée en local, NON poussée sur GitHub, NON déployée.**

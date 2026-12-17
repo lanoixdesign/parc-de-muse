@@ -119,10 +119,12 @@
 
 <script>
 'use strict';
-// ===== Vue isométrique du Parc de Muse (v48, diorama enrichi) =====
+// ===== Vue isométrique du Parc de Muse (v49, sprites image du diorama) =====
 // Même serveur, même journal, mêmes règles que la vue 3D (parc.html) :
 // ce client ne fait que dessiner le monde autrement, en diorama 2D.
-// Aucune dépendance externe : canvas 2D, sprites dessinés en code.
+// Aucune dépendance externe : canvas 2D, sprites image générés dans le
+// style de l'image concept (sprites/*.webp, servis par app.js) pour les
+// héros du diorama, sprites dessinés en code v48 en repli et pour le reste.
 const $ = id => document.getElementById(id);
 const canvas = $('scene'), ctx = canvas.getContext('2d');
 let W = 0, H = 0, DPR = 1;
@@ -331,6 +333,73 @@ for (let i = 0; i < 130; i++) {
       : g < .72 ? 'saule' : g < .84 ? 'buisson' : g < .95 ? 'fleurs' : 'rocher' });
 }
 
+
+// --- Sprites image v49 (style de l'image concept) ---
+// Préchargés une seule fois. Si un asset manque ou échoue (ancien
+// déploiement sans sprites/, réseau), on retombe automatiquement sur
+// les sprites dessinés en code de la v48 : le monde reste jouable.
+const SPRITES_IMAGE = {};
+for (const nomSprite of ['maison', 'fontaine', 'arbre', 'cerisier',
+                         'etal', 'scene', 'immeuble', 'sapin']) {
+  const img = new Image();
+  const etat = { img, pret: false };
+  img.onload = () => { etat.pret = img.naturalWidth > 0; };
+  img.onerror = () => { etat.pret = false; };
+  img.src = '/sprites/' + nomSprite + '.webp';
+  SPRITES_IMAGE[nomSprite] = etat;
+}
+// Dessine un sprite image ancré au sol : centre horizontal sur x, bas de
+// l'image sur yBas. Largeur en pixels écran (déjà multipliée par l'échelle).
+// La nuit, on assombrit et désature pour rester cohérent avec le voile
+// nocturne (les fenêtres chaudes des sprites restent lisibles).
+function dessinerSpriteImage(nomSprite, x, yBas, largeur, retourne, variation) {
+  const etat = SPRITES_IMAGE[nomSprite];
+  if (!etat || !etat.pret) return false;
+  const img = etat.img;
+  const hauteur = largeur * img.naturalHeight / img.naturalWidth;
+  ombre(x, yBas - largeur * .035, largeur * .46, largeur * .13);
+  const lumiere = monde.meteo && Number.isFinite(monde.meteo.luminosite)
+    ? monde.meteo.luminosite : .85;
+  ctx.save();
+  if (lumiere < .8) {
+    const f = Math.max(.55, .55 + lumiere * .45);
+    ctx.filter = 'brightness(' + f.toFixed(2) + ') saturate(.82)';
+  } else if (variation) {
+    ctx.filter = 'brightness(' + variation.toFixed(2) + ')';
+  }
+  if (retourne) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, x - largeur / 2, yBas - hauteur, largeur, hauteur);
+  ctx.restore();
+  return true;
+}
+// Choisit le sprite image d'un objet du monde selon son nom, ou null pour
+// garder le sprite code. Retourne true si l'image a été dessinée.
+function dessinerSpriteObjet(o, n, p, s) {
+  const retourne = graine(o.x * 1.7, o.z * 2.3) > .5;
+  const variation = .96 + graine(o.x, o.z) * .08;
+  if (/fontaine/.test(n))
+    return dessinerSpriteImage('fontaine', p.x, p.y + 34 * s, 168 * s, false);
+  if (/immeuble|batiment/.test(n))
+    return dessinerSpriteImage('immeuble', p.x, p.y + 30 * s, 122 * s, retourne, variation);
+  if (/maison|cabane|hutte|chalet|villa|pavillon/.test(n))
+    return dessinerSpriteImage('maison', p.x, p.y + 36 * s, 158 * s, retourne, variation);
+  if (/boutique|magasin/.test(n))
+    return dessinerSpriteImage('immeuble', p.x, p.y + 30 * s, 118 * s, retourne, variation);
+  if (/marche|etal|echoppe|stand/.test(n))
+    return dessinerSpriteImage('etal', p.x, p.y + 30 * s, 136 * s, retourne, variation);
+  if (/scene|estrade|kiosque/.test(n))
+    return dessinerSpriteImage('scene', p.x, p.y + 30 * s, 158 * s, retourne, variation);
+  if (/cerisier/.test(n))
+    return dessinerSpriteImage('cerisier', p.x, p.y + 8 * s, 138 * s, retourne, variation);
+  if (/sapin|pin/.test(n))
+    return dessinerSpriteImage('sapin', p.x, p.y + 10 * s, 104 * s, retourne, variation);
+  if (/arbre|pommier|chene|olivier/.test(n))
+    return dessinerSpriteImage('arbre', p.x, p.y + 8 * s, 132 * s, retourne, variation);
+  return false;
+}
+
 // --- Sprites d'objets, dessinés en code selon le nom ---
 function dessinerObjet(o, temps) {
   const p = projeter(o.x, o.z);
@@ -343,6 +412,7 @@ function dessinerObjet(o, temps) {
   if (p.x < -220 || p.x > W + 220 || p.y < -260 || p.y > H + 160) return;
   ombre(p.x, p.y + 4 * s, 30 * s, 12 * s);
 
+  if (!dessinerSpriteObjet(o, n, p, s)) {
   if (/fontaine/.test(n)) {
     // Fontaine du diorama : bassin de pierre segmenté, eau dégradée,
     // colonne, vasque haute, jets animés et gouttelettes scintillantes.
@@ -568,7 +638,7 @@ function dessinerObjet(o, temps) {
       { gauche: '#96603a', droite: '#b07a45', dessus: '#c08a5c' });
     boiteIso(p.x + 42 * s, p.y + 14 * s, 13 * s, 10 * s,
       { gauche: '#96603a', droite: '#b07a45', dessus: '#c08a5c' });
-  } else if (/arbre|pommier|cerisier|chene|sapin|pin|palmier|olivier/.test(n)) {
+  } else if (/arbre|pommier|cerisier|chene|sapin|pin|palmier|olivier|saule/.test(n)) {
     arbre(p.x, p.y, s * 1.25, /cerisier/.test(n) ? .95 : graine(o.x, o.z),
       /sapin|pin/.test(n), /cerisier/.test(n) ? 'cerisier'
         : /saule/.test(n) ? 'saule' : /sapin|pin/.test(n) ? 'sapin' : 'arbre');
@@ -774,6 +844,7 @@ function dessinerObjet(o, temps) {
     ctx.lineTo(p.x, p.y - 30 * s + flotte);
     ctx.closePath(); ctx.fill();
   }
+  } // fin repli sprites code v48
   // Barre de vote discrète quand un vote est en cours.
   const v = o.vote;
   if (v && (v.enCours || v.ouvert) && Number.isFinite(v.pour) && Number.isFinite(v.contre)) {
@@ -1470,8 +1541,15 @@ function dessinerDecorElement(d, temps) {
   const p = projeter(d.x, d.z);
   if (p.x < -160 || p.x > W + 160 || p.y < -210 || p.y > H + 100) return;
   const s = camera.zoom * d.taille;
-  if (d.type === 'arbre' || d.type === 'cerisier' || d.type === 'sapin' || d.type === 'saule')
-    arbre(p.x, p.y, s, d.teinte, d.type === 'sapin', d.type);
+  if (d.type === 'arbre' || d.type === 'cerisier' || d.type === 'sapin') {
+    const nomSprite = d.type;
+    const largeur = (d.type === 'sapin' ? 96 : d.type === 'cerisier' ? 128 : 124) * s;
+    if (!dessinerSpriteImage(nomSprite, p.x, p.y + 8 * s, largeur,
+          graine(d.x, d.z) > .5, .95 + d.teinte * .1))
+      arbre(p.x, p.y, s, d.teinte, d.type === 'sapin', d.type);
+  }
+  else if (d.type === 'saule')
+    arbre(p.x, p.y, s, d.teinte, false, d.type);
   else if (d.type === 'buisson') buisson(p.x, p.y, s, d.teinte);
   else if (d.type === 'rocher') rocher(p.x, p.y, s);
   else if (d.type === 'lampe') dessinerLampe(p.x, p.y, s, false);
