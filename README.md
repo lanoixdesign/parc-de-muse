@@ -1,3 +1,52 @@
+# Le parc de Muse — expérience sociale v47, prototype isométrique (17 décembre 2026)
+
+> **État : v47 préparée en local, NON poussée sur GitHub, NON déployée.**
+> L'agent principal poussera, Micaël déploiera par `git pull`.
+> Production et journal de production intacts.
+
+## v47 — Vue isométrique `/iso` (prototype, à côté de la 3D)
+
+Décision de Micaël le 17 décembre 2026 : la 3D web actuelle n'est pas
+assez attirante ; plutôt qu'un univers photoréaliste Unreal/Unity, une
+**version isométrique** type diorama, belle et lisible.
+
+- **Nouveau fichier `iso.html`** servi par `app.js` sur **`/iso`**
+  (et `/iso.html`). La vue 3D reste sur `/`, inchangée.
+- **Même serveur, même journal, mêmes règles** : identité pseudo +
+  machine (mêmes clés navigateur que la 3D), présence, chat,
+  créations avec aperçu obligatoire, votes, droits, boutiques,
+  registre, événements, chronoscoin, météo réelle et jour/nuit —
+  rien n'est dupliqué côté règles, le client iso ne fait que
+  dessiner le monde autrement via les API existantes
+  (`/api/visite`, `/api/monde`, `/api/presence`, `/api/chat`,
+  `/api/creation`, SSE `/api/evenements` + repli polling).
+- **Rendu 2D canvas sans dépendance** : tuiles herbe/chemins/place/
+  sable/mer, fontaine et maison historiques reconnaissables, sprites
+  isométriques dessinés en code selon le type d'objet (maison,
+  immeuble, boutique, arbre, banc, lampe, TV/radio, voiture, bateau,
+  jardin, statue, table, chaise, panneau, feu, tente, scène,
+  bibliothèque, miroir, repli cristal élégant), chantiers en
+  échafaudage, personnages avec apparence, Muse petite fée
+  lumineuse, tri par profondeur, noms discrets de près, barre de
+  vote, lumière jour/nuit et météo (pluie, neige, lumière dorée).
+- **Contrôles** : clic/toucher pour marcher, flèches/ZQSD, joystick
+  tactile, zoom molette et pincement, caméra qui suit le joueur,
+  chat simple, création simple par prompt avec aperçu
+  confirmer/annuler, compteur chronoscoin, météo en pastille.
+- **Limites honnêtes du prototype** : pas d'intérieurs (les maisons
+  se voient de l'extérieur, toit fermé), pas de boutiques/votes
+  détaillés/photos/radio/paintball/VR dans l'iso pour l'instant —
+  tout cela reste dans la vue 3D, lien 🧊 3D dans l'interface.
+  Les objets inconnus ont un sprite générique. Le ressenti visuel
+  final sera jugé par Micaël ; si le diorama plaît, on enrichira
+  l'iso (intérieurs toit ouvert, menus complets) avant de décider
+  si elle devient la vue principale.
+- **Déploiement** : téléverser `iso.html` à côté de `app.js` et
+  `parc.html` (le `git pull` habituel suffit), puis ouvrir
+  `https://sc5rlrp7010.universe.wf/iso`. `/api/sante` répond alors
+  `version: 47`. Si `iso.html` est absent, `/iso` sert une page de
+  repli honnête et le reste fonctionne.
+
 # Le parc de Muse — expérience sociale 3D v46 (17 décembre 2026)
 
 > **État : v33→v46 préparées en local, NON poussées sur GitHub, NON
