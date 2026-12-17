@@ -23,6 +23,7 @@
         box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
   #aide{bottom:12px;left:50%;transform:translateX(-50%);font-weight:500;white-space:nowrap}
   #nuit{top:12px;right:12px;border:0;cursor:pointer;font:inherit}
+  #langue-btn{bottom:12px;right:12px;border:0;cursor:pointer;font:inherit;z-index:10}
   #action{bottom:56px;left:50%;transform:translateX(-50%);border:0;cursor:pointer;font:inherit;
           background:#f27d26;color:#fff;font-size:16px;padding:12px 22px;display:none}
   #apparence-btn{top:56px;right:12px;border:0;cursor:pointer;font:inherit}
@@ -131,6 +132,7 @@
   <button id="barriere-non" type="button">Non merci</button>
 </div>
 <button class="pill" id="nuit" type="button">🌙 Nuit</button>
+<button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
 <button class="pill" id="action" type="button">🚪 Entrer</button>
 <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
 <button class="pill" id="meubles-btn" type="button">🛋️ Meubles</button>
@@ -320,6 +322,469 @@
 </div>
 <script>
 'use strict';
+/* v62 : version anglophone. Selecteur FR/EN visible, choix memorise,
+   traduction interface, annonces, competences, inventaire, actions clic,
+   accueil, aide, noms d'objets et valeur. Les mims restent des mims. */
+var LANGUE = 'fr';
+try {
+  var langueSauvee = (typeof localStorage !== 'undefined') &&
+    localStorage.getItem('parcIsoLangue');
+  if (langueSauvee === 'en' || langueSauvee === 'fr') LANGUE = langueSauvee;
+  else if (typeof navigator !== 'undefined' && navigator.language &&
+           navigator.language.slice(0, 2) === 'en') LANGUE = 'en';
+} catch (e) {}
+var TRADUCTIONS_EN = [
+  ["Bienvenue dans MimsPark, mim : bâtis ta maison, rencontre les autres mims, explore et entraide-toi.",
+   "Welcome to MimsPark, mim: build your home, meet other mims, explore and help each other."],
+  ["Bienvenue dans MimsPark, mim : bâtis ta maison, rencontre les autres mims.",
+   "Welcome to MimsPark, mim: build your home and meet the other mims."],
+  ["monde isométrique des mims", "the isometric world of the mims"],
+  ["les joueurs sont des mims", "players are called mims"],
+  ["Entrer dans MimsPark", "Enter MimsPark"],
+  ["Clique une parcelle libre pour la réserver, puis bâtis ta maison",
+   "Click a free plot to reserve it, then build your home"],
+  ["clique une boîte aux lettres pour le courrier secret",
+   "click a mailbox for secret mail"],
+  ["Compétences — apprendre au bon moment", "Skills — learn at the right moment"],
+  ["Oui ou non, jamais imposé. 5 niveaux, avantage suivant toujours clair, temps court et encourageant, progression en pratiquant et auprès d'un autre mim.",
+   "Yes or no, never forced. 5 levels, the next benefit always clear, short encouraging times, progress by practising and with another mim."],
+  ["Chaîne bateau : nager + exploration → permis bateau → conduire puis créer un bateau. Idem voiture, maison, cuisine, jardin, soin, enseigner.",
+   "Boat chain: swimming + exploration → boat licence → drive then create a boat. Same for cars, homes, cooking, gardening, care and teaching."],
+  ["Aventure et survie douce", "Adventure and gentle survival"],
+  ["Forêt à perte de vue, accès libre. Bêtes sauvages : fuis, fais un feu, ton compagnon t'alerte. Aucune arme, aucune violence entre mims. Mort douce : réveil à la maison, perte limitée annoncée.",
+   "Forest as far as the eye can see, free to enter. Wild beasts: run away, light a fire, your companion warns you. No weapons, no violence between mims. Gentle death: wake up at home, limited loss announced."],
+  ["Ton compagnon", "Your companion"],
+  ["Un compagnon principal qui te suit dehors et dedans. Bonheur et faim doux, sans punition.",
+   "One main companion who follows you outside and indoors. Gentle happiness and hunger, no punishment."],
+  ["Prendre soin, être bienveillant", "Care for your home, be kind"],
+  ["La plus belle maison se fait avec le soin et le cœur. Notoriété gagnée en aidant et partageant, jamais achetée.",
+   "The most beautiful home is made with care and heart. Notoriety is earned by helping and sharing, never bought."],
+  ["Annonces du parc", "Park announcements"],
+  ["Repas partagé, entraide chantier, cours, visite…",
+   "Shared meal, building help, lessons, visits…"],
+  ["Publier l'annonce", "Post the announcement"],
+  ["Que veux-tu faire ?", "What would you like to do?"],
+  ["Actions selon l'endroit : banc, table, lit, rivière… Bouger te relève.",
+   "Actions depend on where you are: bench, table, bed, river… Moving stands you up."],
+  ["Dire quelque chose…", "Say something…"],
+  ["Bâtir sur ma parcelle", "Build on my plot"],
+  ["Décris ce que tu veux construire. Aperçu fantôme dans le monde avant confirmation, vote de la communauté 24 h, échafaudage pendant le chantier.",
+   "Describe what you want to build. Ghost preview in the world before confirming, 24-hour community vote, scaffolding during construction."],
+  ["Ex. une petite maison avec un jardin fleuri et un toit rouge…",
+   "E.g. a small house with a flower garden and a red roof…"],
+  ["Lancer le chantier", "Start building"],
+  ["Catalogue de mobilier", "Furniture catalogue"],
+  ["Ajoute des meubles dans ta pièce, puis déplace-les comme tu veux. Clique un meuble posé pour le déplacer, le tourner ou le retirer.",
+   "Add furniture to your room, then move it however you like. Click placed furniture to move, rotate or remove it."],
+  ["Écrire une lettre", "Write a letter"],
+  ["Courrier secret entre mims : seul le destinataire lira ta lettre. Tu peux signer, ou rester discret.",
+   "Secret mail between mims: only the recipient will read your letter. You can sign it, or stay discreet."],
+  ["Ta lettre…", "Your letter…"],
+  ["Signer avec mon pseudo", "Sign with my username"],
+  ["Déposer dans la boîte", "Put it in the mailbox"],
+  ["Ma boîte aux lettres", "My mailbox"],
+  ["Ton courrier secret : toi seul vois ces lettres.",
+   "Your secret mail: only you can see these letters."],
+  ["Ton apparence", "Your appearance"],
+  ["Aperçu en direct : rien ne change dans le monde avant « Valider ».",
+   "Live preview: nothing changes in the world before “Confirm”."],
+  ["Apparence du mim", "Mim appearance"],
+  ["Profil du mim", "Mim profile"],
+  ["Actions du mim", "Mim actions"],
+  ["Animal de compagnie", "Pet companion"],
+  ["Maison et bienveillance", "Home and kindness"],
+  ["Exploration / Aventurier", "Exploration / Adventurer"],
+  ["S'orienter, marcher loin et lampe de poche contre les bêtes la nuit",
+   "Find your way, walk far, and a flashlight against beasts at night"],
+  ["Se défendre face aux bêtes sauvages", "Defend yourself against wild beasts"],
+  ["Allumer un feu et camper", "Light a fire and camp"],
+  ["Construire une cabane", "Build a cabin"],
+  ["Fonder un hameau ou une ville avec la communauté",
+   "Found a hamlet or a town with the community"],
+  ["Patauger en sécurité", "Wade safely"],
+  ["Nager longue distance", "Swim long distances"],
+  ["Secourir un nageur", "Rescue a swimmer"],
+  ["Rollers, skate, trottinette", "Roller skates, skateboard, scooter"],
+  ["Vélo, puis moto doucement", "Bicycle, then motorbike gently"],
+  ["Voiture (4 personnes max)", "Car (4 people max)"],
+  ["Bus et véhicules multi-passagers (plus de monde)",
+   "Bus and multi-passenger vehicles (more people)"],
+  ["Enseigner la conduite", "Teach driving"],
+  ["Permis bateau", "Boat licence"],
+  ["Règles de navigation", "Navigation rules"],
+  ["Manœuvres au port", "Harbour manoeuvres"],
+  ["Navigation côtière", "Coastal navigation"],
+  ["Navigation de nuit", "Night navigation"],
+  ["Capitaine et enseignement", "Captain and teaching"],
+  ["Créer et conduire un bateau", "Create and drive a boat"],
+  ["Conduire un petit bateau", "Drive a small boat"],
+  ["Créer une barque", "Create a rowing boat"],
+  ["Créer un voilier", "Create a sailing boat"],
+  ["Créer un bateau de pêche", "Create a fishing boat"],
+  ["Créer un navire communautaire", "Create a community ship"],
+  ["Piloter un avion", "Fly a plane"],
+  ["Décoller et atterrir doucement", "Take off and land gently"],
+  ["Voler au-dessus du village", "Fly above the village"],
+  ["Longs vols d'exploration", "Long exploration flights"],
+  ["Transporter des passagers", "Carry passengers"],
+  ["Enseigner le pilotage", "Teach flying"],
+  ["Construire une maison", "Build a house"],
+  ["Petites réparations", "Small repairs"],
+  ["Cabane et appentis", "Cabin and lean-to"],
+  ["Maison simple", "Simple house"],
+  ["Maison complète et sous-sol", "Complete house and basement"],
+  ["Bâtiments communautaires", "Community buildings"],
+  ["Repas simple", "Simple meal"],
+  ["Repas partagé", "Shared meal"],
+  ["Banquet du parc", "Park banquet"],
+  ["Conserves et provisions de voyage", "Preserves and travel supplies"],
+  ["Enseigner la cuisine", "Teach cooking"],
+  ["Arroser et semer", "Water and sow"],
+  ["Fleurs et potager", "Flowers and vegetable garden"],
+  ["Jardin le plus beau", "Most beautiful garden"],
+  ["Enseigner le jardinage", "Teach gardening"],
+  ["Premiers gestes", "First aid basics"],
+  ["Soigner fatigue et froid", "Treat tiredness and cold"],
+  ["Infirmerie du parc", "Park infirmary"],
+  ["Secourir en forêt", "Rescue in the forest"],
+  ["Enseigner les soins", "Teach care"],
+  ["Danser à la fontaine", "Dance at the fountain"],
+  ["Danser en groupe", "Dance in a group"],
+  ["Chorégraphie du parc", "Park choreography"],
+  ["Bal du village", "Village dance"],
+  ["Enseigner la danse", "Teach dancing"],
+  ["Chasse douce", "Gentle hunting"],
+  ["Faire fuir une bête et recueillir une ressource sans la blesser",
+   "Make a beast flee and gather a resource without hurting it"],
+  ["Lire les traces et approcher sans bruit", "Read tracks and approach quietly"],
+  ["Éviter les renforts des meutes", "Avoid pack reinforcements"],
+  ["Chasse coopérative et partage des provisions",
+   "Cooperative hunting and sharing supplies"],
+  ["Enseigner la chasse douce", "Teach gentle hunting"],
+  ["Gagner la confiance d'un animal sauvage", "Win a wild animal's trust"],
+  ["Recueillir un animal en compagnon", "Take in an animal as a companion"],
+  ["Élever et soigner plusieurs animaux", "Raise and care for several animals"],
+  ["Préparer un compagnon à être vendu ou offert",
+   "Prepare a companion to be sold or gifted"],
+  ["Enseigner le dressage", "Teach animal training"],
+  ["Montrer un geste", "Show a gesture"],
+  ["Cours pour un voisin", "A lesson for a neighbour"],
+  ["Atelier du parc", "Park workshop"],
+  ["École des compétences", "School of skills"],
+  ["Former des enseignants", "Train teachers"],
+  ["Provision de chasse", "Hunting supplies"],
+  ["Lampe de poche", "Flashlight"],
+  ["Mains seulement", "Hands only"],
+  ["Petit sac", "Small bag"],
+  ["Grand sac", "Large bag"],
+  ["Coffre-fort", "Safe"],
+  ["Parc de la fontaine", "Fountain park"],
+  ["Clairière de l'ouest", "West clearing"],
+  ["Rivière du nord", "North river"],
+  ["Forêt de l'est", "East forest"],
+  ["Colline du sud", "South hill"],
+  ["Bois lointain", "Distant woods"],
+  ["Rubis de la clairière", "Clearing ruby"],
+  ["Relique du vieux chêne", "Old oak relic"],
+  ["Coffre de la rivière", "River chest"],
+  ["Émeraude de la forêt de l'est", "East forest emerald"],
+  ["Clé d'or de la colline", "Golden key of the hill"],
+  ["Perle du bois lointain", "Pearl of the distant woods"],
+  ["Indice de valeur", "Value index"],
+  ["indice de valeur", "value index"],
+  ["requis", "required"],
+  ["jours d'existence sur le serveur", "days on the server"],
+  ["rareté et jours", "rarity and days"],
+  ["Fatigue très rapide au-delà de la barrière", "Very fast tiredness beyond the barrier"],
+  ["Sans augmenter ton exploration, tu te fatigues très vite",
+   "Without raising your exploration, you tire very fast"],
+  ["De retour en zone autorisée", "Back in the allowed zone"],
+  ["Ta parcelle d'exploration est créée", "Your exploration plot is created"],
+  ["Lettre déposée", "Letter delivered"],
+  ["Ton compagnon alerte : une bête approche", "Your companion warns you: a beast is approaching"],
+  ["Une bête sauvage ! Fuis ou fais un feu", "A wild beast! Run away or light a fire"],
+  ["Métadonnées du monde non chargées", "World data not loaded"],
+  ["Petit souci d'affichage, le monde continue", "Small display hiccup, the world goes on"],
+  ["Destination marquée : ton personnage s'y rend", "Destination marked: your character is heading there"],
+  ["Destination marquée sur le sol", "Destination marked on the ground"],
+  ["En route vers", "On the way to"],
+  ["La lampe de poche arrive avec l'exploration niveau 1",
+   "The flashlight comes with exploration level 1"],
+  ["Lampe allumée : son faisceau fait fuir les bêtes sauvages la nuit",
+   "Flashlight on: its beam makes wild beasts flee at night"],
+  ["Achat consenti : le serveur transfère le", "Purchase agreed: the server transfers the"],
+  ["Découverte", "Discovery"],
+  ["Aller ramasser", "Go and pick up"],
+  ["Frapper doucement", "Tap gently"],
+  ["au registre", "in the registry"],
+  ["Elle est à toi", "It is yours"],
+  ["relique ancienne", "ancient relic"],
+  ["Annonce du parc", "Park announcement"],
+  ["repas partagé à la fontaine dimanche midi", "shared meal at the fountain on Sunday at noon"],
+  ["Marche ralentie, aucune ombre sous le personnage ni les animaux",
+   "Slower walking, no shadow under the character or the animals"],
+  ["Bêtes autonomes : errance, approche, attaque animée, fuite",
+   "Autonomous beasts: wandering, approaching, animated attack, fleeing"],
+  ["Clic objet : actions contextuelles. Destination marquée au sol",
+   "Click an object: contextual actions. Destination marked on the ground"],
+  ["Compétence inconnue", "Unknown skill"],
+  ["Prérequis manquant", "Missing prerequisite"],
+  ["prérequis", "prerequisite"],
+  ["Prochain", "Next"],
+  ["Apprendre", "Learn"],
+  ["Refuser", "Decline"],
+  ["Accepter", "Accept"],
+  ["Annuler", "Cancel"],
+  ["Fermer", "Close"],
+  ["Valider", "Confirm"],
+  ["Réserver", "Reserve"],
+  ["Déplacer", "Move"],
+  ["Tourner", "Rotate"],
+  ["Retirer", "Remove"],
+  ["Ramasser", "Pick up"],
+  ["Examiner", "Examine"],
+  ["Observer", "Observe"],
+  ["Dresser", "Tame"],
+  ["Chasser", "Hunt"],
+  ["Y aller", "Go there"],
+  ["Destination", "Destination"],
+  ["Inventaire", "Inventory"],
+  ["Compétences", "Skills"],
+  ["Aventure", "Adventure"],
+  ["Compagnon", "Companion"],
+  ["Apparence", "Appearance"],
+  ["Actions", "Actions"],
+  ["Social", "Social"],
+  ["Carte", "Map"],
+  ["Meubles", "Furniture"],
+  ["Lampe", "Flashlight"],
+  ["Santé", "Health"],
+  ["Fatigue", "Tired"],
+  ["Froid", "Cold"],
+  ["Faim", "Hunger"],
+  ["Soif", "Thirst"],
+  ["Maison", "Home"],
+  ["Nuit", "Night"],
+  ["Jour", "Day"],
+  ["niveau", "level"],
+  ["Niveau", "Level"],
+  ["secondes", "seconds"],
+  ["seconde", "second"],
+  ["minutes", "minutes"],
+  ["minute", "minute"],
+  ["heures", "hours"],
+  ["heure", "hour"],
+  ["jours", "days"],
+  ["jour", "day"],
+  ["poids", "weight"],
+  ["valeur", "value"],
+  ["Valeur", "Value"],
+  ["rareté", "rarity"],
+  ["très rare", "very rare"],
+  ["peu commun", "uncommon"],
+  ["commun", "common"],
+  ["rare", "rare"],
+  ["Bibliothèque", "Library"],
+  ["coffre", "safe"],
+  ["Sac", "Bag"],
+  ["sac", "bag"],
+  ["au sol", "on the ground"],
+  ["à portée", "within reach"],
+  ["Domicile", "Home"],
+  ["domicile", "home"],
+  ["Pain", "Bread"],
+  ["Pomme", "Apple"],
+  ["Fleur", "Flower"],
+  ["Plume", "Feather"],
+  ["Livre", "Book"],
+  ["Gourde", "Water bottle"],
+  ["Corde", "Rope"],
+  ["Pelle", "Shovel"],
+  ["Bois", "Wood"],
+  ["Pierre", "Stone"],
+  ["Gemme", "Gem"],
+  ["Natation", "Swimming"],
+  ["Conduire", "Driving"],
+  ["Cuisiner", "Cooking"],
+  ["Jardiner", "Gardening"],
+  ["Soigner", "Care"],
+  ["Danse", "Dancing"],
+  ["Dressage", "Animal training"],
+  ["Enseigner", "Teaching"],
+  ["Exploration", "Exploration"],
+  ["Trottinette", "Scooter"],
+  ["Vélo", "Bicycle"],
+  ["Moto", "Motorbike"],
+  ["Voiture", "Car"],
+  ["Bateau", "Boat"],
+  ["Avion", "Plane"],
+  ["Machine", "Machine"],
+  ["Utiliser", "Use"],
+  ["fontaine", "fountain"],
+  ["Fontaine", "Fountain"],
+  ["parcelle", "plot"],
+  ["Parcelle", "Plot"],
+  ["libre", "free"],
+  ["occupée", "occupied"],
+  ["chien", "dog"],
+  ["chat", "cat"],
+  ["lapin", "rabbit"],
+  ["oiseau", "bird"],
+  ["loup", "wolf"],
+  ["ours", "bear"],
+  ["sanglier", "boar"],
+  ["renard", "fox"],
+  ["cerf", "deer"],
+  ["corbeau", "crow"],
+  ["bête sauvage", "wild beast"],
+  ["bêtes sauvages", "wild beasts"],
+  ["animal sauvage", "wild animal"],
+  ["zone sûre", "safe zone"],
+  ["zone autorisée", "allowed zone"],
+  ["barrière", "barrier"],
+  ["tuiles", "tiles"],
+  ["tuile", "tile"],
+  ["sud-ouest", "south-west"],
+  ["nord-ouest", "north-west"],
+  ["sud-est", "south-east"],
+  ["nord-est", "north-east"],
+  ["sud", "south"],
+  ["nord", "north"],
+  ["ouest", "west"],
+  ["est", "east"],
+  ["Taille", "Size"],
+  ["Avec un sac, tu portes jusqu'à sa limite de poids. Sans sac, seulement ce que tes mains tiennent. Le reste : bibliothèque ou coffre-fort chez toi, sinon stock au sol, persistant pour tout le monde.",
+   "With a bag, you carry up to its weight limit. Without a bag, only what your hands hold. The rest goes in your library or safe at home, or in ground stocks that persist for everyone."],
+  ["Coupes et médailles du parc", "Park cups and medals"],
+  ["Coupes et médailles", "Cups and medals"],
+  ["Décernés chaque semaine, vitrine au parc central. On célèbre les gagnants de chaque catégorie, sans classement global.",
+   "Awarded every week, showcased in the central park. We celebrate each category's winners, with no global ranking."],
+  ["Carte — où tu es, ce que tu as exploré", "Map — where you are, what you have explored"],
+  ["Parc central et parcelles au milieu, ta maison en orange. Le brouillard couvre la plaine et la forêt pas encore explorées : marche pour les révéler. ⭐ découvertes, ● ta position, N le nord.",
+   "Central park and plots in the middle, your home in orange. Fog covers the plain and forest you have not explored yet: walk to reveal them. ⭐ discoveries, ● your position, N is north."],
+  ["Barrière d'exploration", "Exploration barrier"],
+  ["Lampe éteinte", "Flashlight off"],
+  ["Lampe allumée", "Flashlight on"],
+  ["Maison & cœur", "Home & heart"],
+  ["Oui, apprendre", "Yes, learn"],
+  ["Non merci", "No thanks"],
+  ["Carte du monde", "World map"],
+  ["Actions contextuelles", "Contextual actions"],
+  ["Entrer", "Enter"],
+  ["Profil", "Profile"],
+  ["Prix", "Awards"],
+  ["Dans ton sac", "In your bag"],
+  ["Stocks au sol (persistants)", "Ground stocks (persistent)"],
+  ["Bibliothèque chez toi", "Library at home"],
+  ["Coffre-fort chez toi", "Safe at home"],
+  ["à ton domicile", "at your home"],
+  ["Déposer au sol", "Drop on the ground"],
+  ["Déposer", "Drop"],
+  ["Ranger", "Store"],
+  ["Reprendre", "Take back"],
+  ["chez toi", "at home"],
+  ["Clique un carré pour voir le détail. Rien d'imposé.",
+   "Click a square to see the details. Nothing is forced."],
+  ["Niv.", "Lv."],
+  ["indice", "index"],
+  [" et ", " and "],
+  ["Indice de valeur : rareté et jours d'existence sur le serveur.",
+   "Value index: rarity and days on the server."],
+  ["Clique une parcelle libre pour la réserver", "Click a free plot to reserve it"],
+  ["Oui", "Yes"],
+  ["Non", "No"]
+];
+function traduireTexte(texte) {
+  var s = String(texte == null ? '' : texte);
+  if (LANGUE !== 'en' || !s) return s;
+  s = s.replace(/’/g, "'");
+  var triees = TRADUCTIONS_EN.slice().sort(function (a, b) {
+    return b[0].length - a[0].length;
+  });
+  triees.forEach(function (paire) {
+    var echappe = paire[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('(?<![A-Za-zÀ-ÿ])' + echappe + '(?![A-Za-zÀ-ÿ])', 'g');
+    s = s.replace(re, paire[1]);
+  });
+  s = s.replace(/(\d+),(\d+) kg/g, '$1.$2 kg');
+  s = s.replace(/(\d+) j(?![A-Za-zÀ-ÿ])/g, '$1 d');
+  return s;
+}
+function langueActuelle() { return LANGUE; }
+function definirLangue(code) {
+  LANGUE = (code === 'en') ? 'en' : 'fr';
+  try {
+    if (typeof localStorage !== 'undefined')
+      localStorage.setItem('parcIsoLangue', LANGUE);
+  } catch (e) {}
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = LANGUE;
+    document.title = traduireTexte('MimsPark — monde isométrique des mims');
+    var btn = document.getElementById('langue-btn');
+    if (btn) btn.textContent = LANGUE === 'en' ? '🌐 EN | FR' : '🌐 FR | EN';
+    traduireDom(document.body);
+  }
+  return LANGUE;
+}
+var originauxDom = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+function traduireDom(racine) {
+  if (!racine || typeof document === 'undefined') return;
+  var walker = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+  var noeuds = [], n;
+  while ((n = walker.nextNode())) noeuds.push(n);
+  noeuds.forEach(function (noeud) {
+    var parent = noeud.parentElement;
+    if (parent && (parent.closest('#social-annonces') ||
+        parent.closest('.lettre .texte') ||
+        parent.id === 'langue-btn')) return;
+    var rec = originauxDom.get(noeud);
+    if (!rec || (noeud.nodeValue !== rec.dernier &&
+        noeud.nodeValue !== rec.original))
+      rec = { original: noeud.nodeValue, dernier: noeud.nodeValue };
+    var traduit = LANGUE === 'en' ? traduireTexte(rec.original) : rec.original;
+    rec.dernier = traduit;
+    originauxDom.set(noeud, rec);
+    if (noeud.nodeValue !== traduit) noeud.nodeValue = traduit;
+  });
+  racine.querySelectorAll &&
+    racine.querySelectorAll('[placeholder],[aria-label]').forEach(function (el) {
+      ['placeholder', 'aria-label'].forEach(function (attr) {
+        if (!el.hasAttribute(attr)) return;
+        var cle = 'orig-' + attr;
+        if (!el.dataset[cle]) el.dataset[cle] = el.getAttribute(attr);
+        el.setAttribute(attr, LANGUE === 'en'
+          ? traduireTexte(el.dataset[cle]) : el.dataset[cle]);
+      });
+    });
+}
+function installerTraductionCanvas(ctx) {
+  if (!ctx || ctx.__mimsparkI18n || !ctx.fillText) return ctx;
+  var original = ctx.fillText.bind(ctx);
+  ctx.fillText = function (texte, x, y, maxWidth) {
+    var t = traduireTexte(texte);
+    if (maxWidth !== undefined) return original(t, x, y, maxWidth);
+    return original(t, x, y);
+  };
+  ctx.__mimsparkI18n = true;
+  return ctx;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('langue-btn');
+    if (btn) btn.addEventListener('click', function () {
+      definirLangue(LANGUE === 'en' ? 'fr' : 'en');
+    });
+    definirLangue(LANGUE);
+    if (typeof MutationObserver !== 'undefined') {
+      var observateur = new MutationObserver(function () {
+        if (LANGUE === 'en') traduireDom(document.body);
+      });
+      observateur.observe(document.body,
+        { childList: true, subtree: true, characterData: true });
+    }
+  });
+}
+
 /* Monde isometrique refait de zero le 2026-12-17.
    Exterieur : pack Metro Blocks FREE de dotPLAYS. Interieurs : Sunny Rooms
    FREE (dotPLAYS) et ThirdAngle starters gratuits. Licences archivees, usage
@@ -1570,7 +2035,7 @@ function dessinerEtiquette(ctx, cx, cy, texte, zoom, fond) {
 /* Annonce systeme : une seule ligne en haut de l'ecran, tronquee si longue. */
 function dessinerAnnonceHaut(ctx, vue) {
   if (!vue || !vue.annonceHaut) return null;
-  var texte = String(vue.annonceHaut).replace(/\s+/g, ' ').trim();
+  var texte = traduireTexte(String(vue.annonceHaut).replace(/\s+/g, ' ').trim());
   if (!texte) return null;
   ctx.font = '600 15px system-ui, sans-serif';
   ctx.textAlign = 'center';
@@ -1649,6 +2114,7 @@ function dessinerBulleParole(ctx, p, sommet, zoom, texte) {
 }
 
 function dessiner(ctx, images, META, monde, vue) {
+  installerTraductionCanvas(ctx);
   if (vue.interieur) { dessinerInterieur(ctx, images, META, vue.interieur, vue); return; }
   var Wpx = vue.w, Hpx = vue.h, zoom = vue.zoom;
   // Ciel fixe en fond d'ecran, jamais dans le monde
@@ -3098,7 +3564,7 @@ function dessinerPanneauCompetences(ctx, Wpx, Hpx, competences, proposition, ouv
     ctx.lineWidth = 2; ctx.strokeRect(x, y, cw, 82);
     ctx.fillStyle = '#17324a';
     ctx.font = '700 14px system-ui, sans-serif';
-    var mots = COMPETENCES[id].nom.split(' '), l1 = '', l2 = '';
+    var mots = traduireTexte(COMPETENCES[id].nom).split(' '), l1 = '', l2 = '';
     mots.forEach(function (m) {
       if ((l1 + ' ' + m).trim().length <= 16) l1 = (l1 + ' ' + m).trim();
       else l2 = (l2 + ' ' + m).trim();
@@ -4215,7 +4681,9 @@ function positionValide(p) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { construireMonde: construireMonde, dessiner: dessiner,
+  module.exports = { traduireTexte: traduireTexte, definirLangue: definirLangue,
+                     langueActuelle: langueActuelle,
+                     construireMonde: construireMonde, dessiner: dessiner,
                      construireInterieur: construireInterieur,
                      estLibreInterieur: estLibreInterieur,
                      tuileRoute: tuileRoute, estLibre: estLibre, proj: proj,
@@ -4422,7 +4890,7 @@ if (typeof document !== 'undefined') {
   function annoncer(texte, dureeMs) {
     var el = document.getElementById('annonce-haut');
     if (!el) return;
-    el.textContent = String(texte || '').replace(/\s+/g, ' ').trim();
+    el.textContent = traduireTexte(String(texte || '').replace(/\s+/g, ' ').trim());
     el.style.display = el.textContent ? 'block' : 'none';
     if (annonceHautTimer) clearTimeout(annonceHautTimer);
     annonceHautTimer = setTimeout(function () {

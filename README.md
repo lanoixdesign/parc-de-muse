@@ -6,6 +6,16 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v62 — Version anglophone (English version)
+
+Sélecteur **FR | EN** visible en bas à droite, choix mémorisé dans le
+navigateur, anglais détecté au premier passage. Traduction complète de
+l'interface, des annonces système en haut de l'écran, des compétences,
+de l'inventaire et de l'indice de valeur, des actions au clic, de
+l'accueil et de l'aide. Les joueurs restent des **mims** en anglais.
+Les lettres et annonces écrites par les mims ne sont pas traduites :
+ce sont leurs mots.
+
 ## v61 — MimsPark, les joueurs sont des mims
 
 - **Nom du jeu : MimsPark** (renommage validé par Micaël le
