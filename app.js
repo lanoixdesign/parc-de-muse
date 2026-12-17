@@ -1,4 +1,4 @@
-// Le parc public — serveur v50 (v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en CC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en CC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie chronoscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en CC sans alcool fort, transferts de CC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité chronoscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// Le parc public — serveur v52 (v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, chronoscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en CC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en CC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie chronoscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en CC sans alcool fort, transferts de CC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité chronoscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, chronoscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 chronoscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -37,6 +37,7 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   // (casse et accents ignorés) ; seules des empreintes SHA-256 sont
   // gardées, jamais l'identifiant de machine brut, jamais l'adresse IP.
   pseudosLies: new Map(),
+  isoMeubles: new Map(), // v51 : cle interieur|meuble -> position journalisee
   // v26 : date d'entrée en vigueur de la règle d'ancienneté
   // pour voter, journalisée une fois (voir plus bas). Les joueurs
   // déjà présents avant cette date gardent leur droit de vote.
@@ -492,6 +493,729 @@ function validerApparence(a) {
     vetement: choix(a.vetement, APPARENCE.vetements, a.sexe === 'femme' ? 'robe' : 'tshirt'),
     vetementCouleur: choix(a.vetementCouleur, APPARENCE.vetementCouleurs, APPARENCE.vetementCouleurs[0]) };
 }
+
+// ================= v51 : monde isométrique Metro =================
+// À côté de la 3D, même identité, même journal, même chronoscoin,
+// même météo, même chat. Les assets des packs (Metro Blocks, Sunny
+// Rooms, ThirdAngle) ne sont JAMAIS dans le dépôt public
+// (redistribution interdite) : ils vivent sur la lune dans
+// iso-assets/ (ignoré par git) et sont servis en liste blanche
+// stricte. Les sprites joueurs sont propres au parc.
+const ISO_TYPES = ['maison','appartement','boutique','clinique','police','pompiers','bureaux','entrepot'];
+function lieuIsoValide(lieu) {
+  if (lieu === 'dehors' || lieu === 'foret') return true;
+  if (/^interieur:batiment-[0-9]{1,6}(:sous-sol)?$/.test(String(lieu || '')))
+    return true;
+  const m = /^interieur:([a-z]+):([a-z0-9_-]{1,24}):([01])$/i.exec(String(lieu || ''));
+  return !!m && ISO_TYPES.includes(m[1]);
+}
+const APPARENCE_ISO = {
+  genres: ['homme','femme'], cheveux: ['court','long','aucun'],
+  styles: ['decontracte','sport','elegant'],
+  peaux: ['#f6d7b8','#f0c297','#d99e6a','#a96b3f','#6f4426'],
+  cheveuxCouleurs: ['#2b211c','#4a3220','#8a5a2b','#d9b45b','#b0b0b0','#a03d2d'],
+  vetements: ['#17708c','#e86a4e','#3e9e5f','#f2b234','#7a4fa3','#c23b4e','#2b3a55','#e8e4da'],
+};
+function validerApparenceIso(a) {
+  if (!a || typeof a !== 'object') return null;
+  const choix = (v, liste, defaut) => liste.includes(v) ? v : defaut;
+  return { genre: choix(a.genre, APPARENCE_ISO.genres, 'homme'),
+    peau: choix(a.peau, APPARENCE_ISO.peaux, APPARENCE_ISO.peaux[1]),
+    cheveux: choix(a.cheveux, APPARENCE_ISO.cheveux, 'court'),
+    couleurCheveux: choix(a.couleurCheveux, APPARENCE_ISO.cheveuxCouleurs, APPARENCE_ISO.cheveuxCouleurs[1]),
+    style: choix(a.style, APPARENCE_ISO.styles, 'decontracte'),
+    haut: choix(a.haut, APPARENCE_ISO.vetements, APPARENCE_ISO.vetements[0]),
+    bas: choix(a.bas, APPARENCE_ISO.vetements, '#2b3a55') };
+}
+
+
+// ================= v52 : terrain vierge iso complet =================
+// Valide par Micael le 17 decembre 2026 : parc central, 48 parcelles
+// en grille, maisons baties par les joueurs, interieurs/sous-sol,
+// boites aux lettres et courrier secret, poses, animaux, vie sociale
+// et notoriete bienveillante, foret/survie douce, competences.
+// Experience sociale tres forte, opposee aux jeux de violence.
+// Etat reconstruit du journal (evenements iso52). Le courrier secret
+// n'est JAMAIS diffuse publiquement (copiePubliqueEvenement le retire)
+// ni montre au journal-camera ; seul le destinataire le recoit, dans
+// sa reponse de presence authentifiee pseudo+machine.
+const ISO52_PARCELLES = (() => {
+  const colonnes = [[0,4],[5,4],[10,3],[22,3],[26,4],[31,4]];
+  const rangees = [[0,3],[4,3],[8,3],[16,3],[20,3],[24,3]];
+  const liste = []; let n = 0;
+  for (const r of rangees) for (const c of colonnes)
+    liste.push({ id: 'parcelle-' + (++n), x: c[0], y: r[0], w: c[1], h: r[1] });
+  for (const r of [[11,3],[14,2]]) for (const c of colonnes)
+    liste.push({ id: 'parcelle-' + (++n), x: c[0], y: r[0], w: c[1], h: r[1] });
+  return liste;
+})();
+const ISO52_TYPES = { maison: 6, appartement: 12, boutique: 8, atelier: 8,
+  bureaux: 10, clinique: 10, police: 10, pompiers: 10 };
+const ISO52_SPRITES = { maison: 'house_a', appartement: 'apartment',
+  boutique: 'shop', atelier: 'warehouse', bureaux: 'office',
+  clinique: 'clinic', police: 'police', pompiers: 'fire_station' };
+const ISO52_ANIMAUX = ['chien','chat','lapin','oiseau'];
+const ISO52_POSES = ['assis','eau','couche','manger','boire','prier',
+  'danser','lire','pecher'];
+const ISO52_COMPETENCES = {
+  natation: { prerequis: {} },
+  exploration: { prerequis: {} },
+  permisBateau: { prerequis: { natation: 2, exploration: 1 } },
+  navigation: { prerequis: { permisBateau: 1 } },
+  conduite: { prerequis: {} },
+  bateau: { prerequis: { permisBateau: 1 } },
+  pilotage: { prerequis: {} },
+  construction: { prerequis: {} },
+  cuisine: { prerequis: {} },
+  jardinage: { prerequis: {} },
+  soin: { prerequis: {} },
+  danse: { prerequis: {} },
+  enseignement: { prerequis: {} },
+};
+const ISO52_DUREES_MIN = [0.5, 2, 5, 15, 40]; // min, niveau 1 = 30 s
+const ISO52_POINTS = { aiderChantier: 10, partagerSavoir: 8, donner: 6,
+  accueillir: 8, repondreGentiment: 3, apprecier: 2, visiter: 2,
+  decouverte: 12, piloter: 10 };
+function etatIso52Vide() {
+  return { parcelles: {}, batiments: [], interieurs: {}, compteur: 0,
+    courrier: { lettres: [], bloques: {}, signalements: [], compteurLettre: 0 },
+    compagnons: {}, annonces: [], notoriete: {}, competences: {},
+    besoins: {}, vehicules: {}, exploration: {}, tresors: {},
+    chasses: {}, equipements: {}, demandesPilote: [], relations: {} };
+}
+world.iso52 = etatIso52Vide();
+function parcelleIso52(id) {
+  return ISO52_PARCELLES.find(p => p.id === id) || null;
+}
+function parcelleDuJoueurIso52(pseudo) {
+  for (const [id, d] of Object.entries(world.iso52.parcelles))
+    if (d.proprietaire === pseudo) return id;
+  return null;
+}
+function analyserDescriptionIso52(texte) {
+  const t = ' ' + String(texte || '').toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ';
+  let type = 'maison';
+  if (/boutique|magasin|commerce|epicerie|cafe|restaurant|boulangerie/.test(t)) type = 'boutique';
+  else if (/atelier|entrepot|hangar|garage|usine|artisan/.test(t)) type = 'atelier';
+  else if (/bureau|bureaux|agence|cabinet/.test(t)) type = 'bureaux';
+  else if (/clinique|hopital|cabinet medical|medecin|soins/.test(t)) type = 'clinique';
+  else if (/police|commissariat|gendarmerie/.test(t)) type = 'police';
+  else if (/pompier|caserne/.test(t)) type = 'pompiers';
+  else if (/appartement|immeuble|etages|tour d.habitation/.test(t)) type = 'appartement';
+  let sprite = ISO52_SPRITES[type];
+  if (type === 'maison' && /moderne|blanche|plate|contemporaine/.test(t)) sprite = 'house_b';
+  const couleurs = ['rouge','bleu','bleue','vert','verte','jaune','orange',
+    'rose','blanc','blanche','bois','brique','pierre'];
+  return { type, sprite,
+    couleur: couleurs.find(c => t.includes(c)) || null,
+    jardin: /jardin|fleur|potager|terrasse|arbre|pelouse/.test(t),
+    horsCatalogue: /chateau|cabane|chalet|villa|manoir|yourte|phare|moulin|pyramide|igloo|dome/.test(t),
+    description: nettoyerTexte(texte, 160) };
+}
+// Application d'un evenement iso52 journalise (relecture defensive :
+// bornes revérifiées, jamais de confiance aveugle au journal).
+const ISO52_TRESORS = {
+  'tresor-rubis': { nom: 'Rubis de la clairière', x: -28, y: 10, valeurCC: 60 },
+  'tresor-relique': { nom: 'Relique du vieux chêne', x: 44, y: -22, valeurCC: 120 },
+  'tresor-coffre': { nom: 'Coffre de la rivière', x: 30, y: -34, valeurCC: 90 },
+  'tresor-emeraude': { nom: 'Émeraude de la forêt de l’est', x: 58, y: 30, valeurCC: 70 },
+  'tresor-cle': { nom: 'Clé d’or de la colline', x: 6, y: 56, valeurCC: 150 },
+  'tresor-perle': { nom: 'Perle du bois lointain', x: -44, y: -30, valeurCC: 80 },
+};
+const ISO52_CHASSE = { niveauExploration: 2,
+  equipement: ['sac','lampe','corde'], recompenseCC: 200,
+  indices: [{ x: 20, y: 14.5 }, { x: -28, y: 10 }, { x: 30, y: -34 }] };
+const ISO52_USAGES = { avion: ['pilotage', 1, ['casque']],
+  bateau: ['bateau', 1, ['gilet']], voiture: ['conduite', 3, []],
+  machine: ['construction', 2, ['gants']] };
+function cleRelationIso52(a, b) { return [a, b].sort().join('|'); }
+function niveauSocialIso52(points) {
+  points = points || 0;
+  return points >= 120 ? 6 : points >= 70 ? 5 : points >= 40 ? 4
+    : points >= 20 ? 3 : points >= 8 ? 2 : points >= 1 ? 1 : 0;
+}
+const ISO52_CATEGORIES_PRIX = [
+  ['competences','🏆 Le plus de compétences'],
+  ['niveaux','🎓 Plus hauts niveaux de compétences'],
+  ['amis','🤝 Le plus d’amis'],
+  ['interactions','💬 Le plus d’interactions'],
+  ['carte','🗺️ A le plus découvert la carte'],
+  ['explorateur','🧭 Plus grand explorateur'],
+  ['chronoscoins','🪙 Le plus de chronoscoins'],
+  ['creations','🏗️ A créé le plus de choses'],
+  ['belleMaison','🏡 Plus belle maison'],
+  ['belleParcelle','🌻 Plus belle parcelle'],
+  ['belInterieur','🛋️ Plus bel intérieur'],
+  ['bienveillant','💛 Le plus bienveillant'],
+  ['enseignant','👩‍🏫 Meilleur enseignant'],
+  ['tresors','💎 Plus de trésors découverts']];
+function prixIso52() {
+  const e = world.iso52;
+  const stats = {};
+  const assurer = p => stats[p] || (stats[p] = { pseudo: p,
+    competences: 0, niveaux: 0, amis: 0, interactions: 0, carte: 0,
+    explorateur: 0, chronoscoins: 0, creations: 0, belleMaison: 0,
+    belleParcelle: 0, belInterieur: 0, bienveillant: 0,
+    enseignant: 0, tresors: 0 });
+  for (const [p, comps] of Object.entries(e.competences)) {
+    const s = assurer(p);
+    for (const [id, c] of Object.entries(comps)) {
+      if (id.includes(':') || !c.niveau) continue;
+      s.competences++; s.niveaux += c.niveau;
+      if (id === 'enseignement') s.enseignant = c.niveau;
+    }
+  }
+  for (const [cle, rel] of Object.entries(e.relations)) {
+    for (const p of cle.split('|')) {
+      const s = assurer(p);
+      s.interactions += rel.points || 0;
+      if (['ami','amour','fiances','maries'].includes(rel.statut)) s.amis++;
+    }
+  }
+  for (const [p, cellules] of Object.entries(e.exploration)) {
+    const s = assurer(p);
+    s.carte = Math.round(cellules.length / 400 * 100);
+    s.explorateur = cellules.length;
+  }
+  for (const [p, not] of Object.entries(e.notoriete))
+    assurer(p).bienveillant = not.points || 0;
+  for (const b of Object.values(e.batiments)) {
+    if (!b.proprietaire) continue;
+    const s = assurer(b.proprietaire);
+    s.creations++;
+    const soin = (e.parcelles[b.parcelleId] || {}).soin || {};
+    const beaute = Math.round(((soin.jardin || 0) +
+      (soin.proprete || 0) + (soin.reparations || 0)) / 3);
+    s.belleMaison = Math.max(s.belleMaison, beaute);
+    s.belleParcelle = Math.max(s.belleParcelle, soin.jardin || 0);
+  }
+  for (const [cle, items] of Object.entries(e.interieurs)) {
+    const bat = Object.values(e.batiments)
+      .find(b => cle.startsWith(b.id));
+    if (bat && bat.proprietaire)
+      assurer(bat.proprietaire).belInterieur =
+        Math.max(assurer(bat.proprietaire).belInterieur,
+          Array.isArray(items) ? items.length : 0);
+  }
+  for (const tr of Object.values(e.tresors))
+    if (tr.decouvreur) assurer(tr.decouvreur).tresors++;
+  for (const p of world.players.keys())
+    assurer(p).chronoscoins = soldeCCJoueur(world.players.get(p));
+  // Gagnants seulement, jamais le classement complet (anti-toxique).
+  return ISO52_CATEGORIES_PRIX.map(([categorie, titre]) => {
+    let meilleur = null;
+    for (const s of Object.values(stats))
+      if (s[categorie] > 0 && (!meilleur || s[categorie] > meilleur.valeur))
+        meilleur = { pseudo: s.pseudo, valeur: s[categorie] };
+    return { categorie, titre,
+      gagnant: meilleur ? meilleur.pseudo : null,
+      valeur: meilleur ? meilleur.valeur : 0,
+      periode: 'semaine' };
+  });
+}
+function appliquerIso52(ev, p) {
+  const e = world.iso52, d = ev.donnees || {}, pseudo = ev.player;
+  const maintenant = Date.parse(ev.at) || Date.now();
+  switch (ev.action) {
+    case 'reserver': {
+      if (!parcelleIso52(d.parcelleId) || e.parcelles[d.parcelleId] ||
+          parcelleDuJoueurIso52(pseudo)) return;
+      e.parcelles[d.parcelleId] = { proprietaire: pseudo,
+        reserveLe: maintenant, derniereConnexion: maintenant };
+      break; }
+    case 'liberer': {
+      if (!e.parcelles[d.parcelleId]) return;
+      delete e.parcelles[d.parcelleId];
+      e.batiments = e.batiments.filter(b => {
+        if (b.parcelleId === d.parcelleId) {
+          delete e.interieurs[b.id]; delete e.interieurs[b.id + ':sous-sol'];
+          return false;
+        } return true;
+      });
+      break; }
+    case 'construire': {
+      const b = d.batiment;
+      if (!b || !parcelleIso52(b.parcelleId) ||
+          !e.parcelles[b.parcelleId] ||
+          e.parcelles[b.parcelleId].proprietaire !== pseudo ||
+          e.batiments.some(x => x.parcelleId === b.parcelleId ||
+            x.empreinte === b.empreinte)) return;
+      e.compteur = Math.max(e.compteur, Number(String(b.id).split('-')[1]) || 0);
+      e.batiments.push(b);
+      if (!e.interieurs[b.id]) e.interieurs[b.id] = { items: [] };
+      break; }
+    case 'voter-batiment': {
+      const b = e.batiments.find(x => x.id === d.batimentId);
+      if (!b || !b.vote || b.proprietaire === pseudo) return;
+      if (!b.vote.votes) b.vote.votes = {};
+      b.vote.votes[pseudo] = d.pour === true;
+      b.vote.pour = Object.values(b.vote.votes).filter(Boolean).length;
+      b.vote.contre = Object.values(b.vote.votes).filter(v => !v).length;
+      break; }
+    case 'meubles': {
+      const cle = String(d.cle || '');
+      if (!/^[a-z0-9_-]{1,40}(:sous-sol)?$/i.test(cle) ||
+          !Array.isArray(d.items) || d.items.length > 80) return;
+      const batId = cle.split(':')[0];
+      const b = e.batiments.find(x => x.id === batId);
+      if (!b || b.proprietaire !== pseudo) return;
+      e.interieurs[cle] = { items: d.items.filter(it => it &&
+        /^[a-z0-9_-]{1,60}$/i.test(String(it.id || '')) &&
+        /^[a-z0-9_-]{1,60}$/i.test(String(it.nom || '')) &&
+        [it.x, it.y, it.fw, it.fh].every(v => Number.isFinite(Number(v))))
+        .map(it => ({ id: String(it.id), nom: String(it.nom),
+          x: Math.max(-1, Math.min(9, Number(it.x))),
+          y: Math.max(-1, Math.min(7, Number(it.y))),
+          fw: Math.max(0.25, Math.min(4, Number(it.fw))),
+          fh: Math.max(0.25, Math.min(4, Number(it.fh))),
+          tapis: !!it.tapis })) };
+      break; }
+    case 'lettre': {
+      const l = d.lettre;
+      if (!l || !l.destinataire || l.destinataire === pseudo ||
+          typeof l.texte !== 'string' || !l.texte.trim() ||
+          l.texte.length > 500) return;
+      e.courrier.compteurLettre = Math.max(e.courrier.compteurLettre,
+        Number(String(l.id).split('-')[1]) || 0);
+      e.courrier.lettres.push({ ...l, expediteur: pseudo,
+        texte: nettoyerTexte(l.texte, 500) });
+      if (e.courrier.lettres.length > 2000)
+        e.courrier.lettres.splice(0, e.courrier.lettres.length - 2000);
+      break; }
+    case 'lettre-lue': {
+      const l = e.courrier.lettres.find(x => x.id === d.lettreId &&
+        x.destinataire === pseudo);
+      if (l && !l.luLe) l.luLe = maintenant;
+      break; }
+    case 'lettre-supprimer':
+      e.courrier.lettres = e.courrier.lettres.filter(x =>
+        !(x.id === d.lettreId && x.destinataire === pseudo));
+      break;
+    case 'lettre-bloquer': {
+      if (!d.expediteur) return;
+      if (!e.courrier.bloques[pseudo]) e.courrier.bloques[pseudo] = {};
+      e.courrier.bloques[pseudo][String(d.expediteur).slice(0, 24)] = true;
+      break; }
+    case 'lettre-signaler': {
+      const l = e.courrier.lettres.find(x => x.id === d.lettreId &&
+        x.destinataire === pseudo);
+      if (l) e.courrier.signalements.push({ lettreId: l.id,
+        signalePar: pseudo, expediteur: l.expediteur,
+        raison: nettoyerTexte(d.raison, 200), creeLe: maintenant });
+      break; }
+    case 'compagnon-adopter': {
+      if (!ISO52_ANIMAUX.includes(d.animal)) return;
+      e.compagnons[pseudo] = { animal: d.animal,
+        nom: nettoyerTexte(d.nom, 24) || d.animal, couleur: null,
+        bonheur: 80, faim: 30, aLaMaison: false, adopteLe: maintenant };
+      break; }
+    case 'compagnon-action': {
+      const c = e.compagnons[pseudo]; if (!c) return;
+      if (d.action === 'caresser') {
+        c.bonheur = Math.min(100, c.bonheur + 8);
+        c.coeursJusqua = maintenant + 2500;
+      } else if (d.action === 'nourrir') {
+        c.faim = Math.max(0, c.faim - 45);
+        c.bonheur = Math.min(100, c.bonheur + 5);
+      } else if (d.action === 'maison') c.aLaMaison = !c.aLaMaison;
+      else if (d.action === 'appeler') c.aLaMaison = false;
+      break; }
+    case 'annonce': {
+      const texte = nettoyerTexte(d.texte, 180);
+      if (!texte) return;
+      e.annonces.unshift({ auteur: pseudo, texte, creeLe: maintenant });
+      e.annonces = e.annonces.slice(0, 30);
+      break; }
+    case 'entretien': {
+      const droits = e.parcelles[d.parcelleId];
+      if (!droits || droits.proprietaire !== pseudo) return;
+      if (!droits.soin) droits.soin = { jardin: 50, proprete: 50,
+        reparations: 50, dernier: 0, actions: {} };
+      const gains = { arroser: ['jardin',12], tailler: ['jardin',8],
+        fleurs: ['jardin',10], nettoyer: ['proprete',14],
+        reparer: ['reparations',14], decorer: ['proprete',6] };
+      const g = gains[d.action]; if (!g) return;
+      const cleAction = d.action + ':' + Math.floor(maintenant / 86400000);
+      if (droits.soin.actions[cleAction]) return;
+      droits.soin.actions[cleAction] = true;
+      droits.soin[g[0]] = Math.min(100, droits.soin[g[0]] + g[1]);
+      droits.soin.dernier = maintenant;
+      droits.soin.beaute = Math.round((droits.soin.jardin +
+        droits.soin.proprete + droits.soin.reparations) / 3);
+      break; }
+    case 'apprecier': {
+      const droits = e.parcelles[d.parcelleId];
+      if (!droits || droits.proprietaire === pseudo) return;
+      if (!droits.livreOr) droits.livreOr = [];
+      const jour = Math.floor(maintenant / 86400000);
+      if (droits.livreOr.some(x => x.visiteur === pseudo &&
+          Math.floor(x.creeLe / 86400000) === jour)) return;
+      droits.livreOr.unshift({ visiteur: pseudo,
+        mot: nettoyerTexte(d.mot, 140), creeLe: maintenant });
+      droits.livreOr = droits.livreOr.slice(0, 50);
+      droits.coeurs = (droits.coeurs || 0) + 1;
+      gagnerNotorieteIso52(pseudo, 'apprecier', droits.proprietaire, maintenant);
+      break; }
+    case 'notoriete':
+      gagnerNotorieteIso52(pseudo, d.action, d.beneficiaire, maintenant);
+      break;
+    case 'competence': {
+      const def = ISO52_COMPETENCES[d.competence]; if (!def) return;
+      if (!e.competences[pseudo]) e.competences[pseudo] = {};
+      const mes = e.competences[pseudo];
+      const niveau = (mes[d.competence] || {}).niveau || 0;
+      if (niveau >= 5) return;
+      for (const [pre, requis] of Object.entries(def.prerequis))
+        if (((mes[pre] || {}).niveau || 0) < requis) return;
+      delete mes[d.competence + ':enCours'];
+      mes[d.competence] = { niveau: niveau + 1,
+        pratique: (mes[d.competence] || {}).pratique || 0,
+        apprisLe: maintenant, dureeMinutes: ISO52_DUREES_MIN[niveau] };
+      if (d.enseignant && d.enseignant !== pseudo)
+        gagnerNotorieteIso52(String(d.enseignant).slice(0, 24),
+          'partagerSavoir', pseudo, maintenant);
+      break; }
+    case 'competence-debut': {
+      const def = ISO52_COMPETENCES[d.competence]; if (!def) return;
+      if (!e.competences[pseudo]) e.competences[pseudo] = {};
+      const mes = e.competences[pseudo];
+      const niveau = (mes[d.competence] || {}).niveau || 0;
+      if (niveau >= 5) return;
+      for (const [pre, requis] of Object.entries(def.prerequis))
+        if (((mes[pre] || {}).niveau || 0) < requis) return;
+      const echelle = Math.max(0.000001,
+        Number(process.env.PARC_COMPETENCE_ECHELLE) || 1);
+      mes[d.competence + ':enCours'] = { debut: maintenant,
+        fin: maintenant + ISO52_DUREES_MIN[niveau] * 60000 * echelle *
+          (d.enseignant ? 0.7 : 1), // apprendre aupres d'un joueur : plus rapide
+        niveauVise: niveau + 1,
+        enseignant: d.enseignant ? String(d.enseignant).slice(0, 24) : null };
+      break; }
+    case 'enchere-ouvrir': {
+      const droits = e.parcelles[d.parcelleId];
+      if (!droits || droits.statut === 'enchere') return;
+      droits.statut = 'enchere'; droits.enchereDepuis = maintenant;
+      droits.offres = {};
+      break; }
+    case 'enchere-offrir': {
+      const droits = e.parcelles[d.parcelleId];
+      const montant = Math.floor(Number(d.montant) || 0);
+      if (!droits || droits.statut !== 'enchere' ||
+          droits.proprietaire === pseudo || montant < 5 || montant > 500)
+        return;
+      if (!droits.offres) droits.offres = {};
+      if ((droits.offres[pseudo] || 0) >= montant) return;
+      droits.offres[pseudo] = montant;
+      break; }
+    case 'enchere-rachat': {
+      // Proprietaire revenu pendant l'enchere : rachat sans enchere,
+      // taxe de 10 % de la meilleure offre (minimum 5 CC), debit CC.
+      const droits = e.parcelles[d.parcelleId];
+      if (!droits || droits.statut !== 'enchere' ||
+          droits.proprietaire !== pseudo) return;
+      const meilleure = Math.max(0,
+        ...Object.values(droits.offres || {}));
+      const taxe = Math.max(5, Math.ceil(meilleure * 0.1));
+      if (p) { normaliserEconomie(p); p.ccDepenses += taxe; }
+      delete droits.statut; delete droits.enchereDepuis;
+      delete droits.offres; droits.derniereConnexion = maintenant;
+      break; }
+    case 'enchere-clore': {
+      const droits = e.parcelles[d.parcelleId];
+      if (!droits || droits.statut !== 'enchere') return;
+      const offres = Object.entries(droits.offres || {})
+        .sort((a, b) => b[1] - a[1]);
+      if (!offres.length) { // personne : parcelle liberee
+        delete e.parcelles[d.parcelleId];
+        e.batiments = e.batiments.filter(b => {
+          if (b.parcelleId === d.parcelleId) {
+            delete e.interieurs[b.id];
+            delete e.interieurs[b.id + ':sous-sol']; return false;
+          } return true;
+        });
+        break;
+      }
+      const [gagnant, montant] = offres[0];
+      const ancien = droits.proprietaire;
+      // Debit gagnant / credit ancien proprietaire moins taxe 10 %.
+      if (ev.player === gagnant && p) {
+        normaliserEconomie(p); p.ccDepenses += montant;
+      }
+      const pAncien = world.players.get(ancien);
+      if (pAncien) { normaliserEconomie(pAncien);
+        pAncien.ccRecus += montant - Math.ceil(montant * 0.1); }
+      droits.proprietaire = gagnant;
+      droits.reserveLe = maintenant; droits.derniereConnexion = maintenant;
+      delete droits.statut; delete droits.enchereDepuis; delete droits.offres;
+      for (const b of e.batiments)
+        if (b.parcelleId === d.parcelleId) b.proprietaire = gagnant;
+      break; }
+    case 'exploration': {
+      if (!Array.isArray(d.cellules)) return;
+      const set = new Set(e.exploration[pseudo] || []);
+      for (const c of d.cellules.slice(0, 60))
+        if (/^(1?[0-9]),(1?[0-9])$/.test(String(c))) set.add(String(c));
+      e.exploration[pseudo] = [...set].slice(0, 400);
+      break; }
+    case 'tresor': {
+      const t = ISO52_TRESORS[d.tresorId];
+      if (!t || e.tresors[d.tresorId]) return;
+      e.tresors[d.tresorId] = { decouvreur: pseudo, proprietaire: pseudo,
+        nom: t.nom, valeurCC: t.valeurCC, decouvertLe: maintenant };
+      gagnerNotorieteIso52(pseudo, 'decouverte', 'communaute', maintenant);
+      break; }
+    case 'equipement': {
+      if (!Array.isArray(d.equipement)) return;
+      e.equipements[pseudo] = d.equipement
+        .filter(x => /^[a-z-]{2,20}$/.test(String(x))).slice(0, 12);
+      break; }
+    case 'chasse-demarrer': {
+      if (e.chasses[pseudo] && !e.chasses[pseudo].terminee) return;
+      e.chasses[pseudo] = { etape: 0, participants: [pseudo],
+        debut: maintenant, terminee: false };
+      // Lettre de chasse dans la boite aux lettres du joueur.
+      e.courrier.compteurLettre++;
+      e.courrier.lettres.push({ id: 'lettre-' + e.courrier.compteurLettre,
+        expediteur: 'Muse', destinataire: pseudo,
+        parcelleId: parcelleDuJoueurIso52(pseudo),
+        texte: 'Partez à la découverte du trésor ! Premier indice : ' +
+          'là où l’eau dort près des fleurs, sous le banc de pierre. ' +
+          'Équipement requis : sac, lampe, corde. Exploration niveau 2.',
+        signe: true, creeLe: maintenant, luLe: null, reponseA: null });
+      break; }
+    case 'chasse-rejoindre': {
+      const chasse = e.chasses[d.chef];
+      if (!chasse || chasse.terminee ||
+          chasse.participants.includes(pseudo)) return;
+      chasse.participants.push(pseudo);
+      break; }
+    case 'chasse-avancer': {
+      const chasse = e.chasses[pseudo];
+      if (!chasse || chasse.terminee) return;
+      chasse.etape++;
+      if (chasse.etape >= ISO52_CHASSE.indices.length) {
+        chasse.terminee = true; chasse.fin = maintenant;
+        const part = Math.floor(ISO52_CHASSE.recompenseCC /
+          chasse.participants.length);
+        for (const participant of chasse.participants) {
+          const pp = participant === pseudo && p ? p
+            : world.players.get(participant);
+          if (pp) { normaliserEconomie(pp); pp.ccRecus += part;
+            if (pp !== p) world.players.set(participant, pp); }
+          gagnerNotorieteIso52(participant, 'decouverte',
+            'communaute', maintenant);
+        }
+        chasse.recompenseParJoueur = part;
+      }
+      break; }
+    case 'demande-pilote': {
+      if (!ISO52_USAGES[d.type]) return;
+      e.demandesPilote.push({ id: 'demande-' + (e.demandesPilote.length + 1),
+        type: d.type, demandeur: pseudo, statut: 'ouverte',
+        creeLe: maintenant });
+      e.demandesPilote = e.demandesPilote.slice(-50);
+      break; }
+    case 'pilote-accepter': {
+      const demande = e.demandesPilote.find(x => x.id === d.demandeId &&
+        x.statut === 'ouverte');
+      if (!demande || demande.demandeur === pseudo) return;
+      const usage = ISO52_USAGES[demande.type];
+      const niveau = ((e.competences[pseudo] || {})[usage[0]] || {})
+        .niveau || 0;
+      if (niveau < usage[1]) return;
+      demande.statut = 'acceptee'; demande.pilote = pseudo;
+      demande.prixCC = 20;
+      // Paiement demandeur -> pilote, journalise dans cet evenement.
+      const pDemandeur = world.players.get(demande.demandeur);
+      if (pDemandeur) { normaliserEconomie(pDemandeur);
+        pDemandeur.ccDepenses += 20;
+        world.players.set(demande.demandeur, pDemandeur); }
+      if (p) { normaliserEconomie(p); p.ccRecus += 20; }
+      gagnerNotorieteIso52(pseudo, 'piloter', demande.demandeur, maintenant);
+      break; }
+    case 'parler': {
+      if (!d.cible || d.cible === pseudo) return;
+      const cle = cleRelationIso52(pseudo, d.cible);
+      if (!e.relations[cle]) e.relations[cle] =
+        { points: 0, statut: 'inconnu', demandes: {} };
+      const rel = e.relations[cle];
+      rel.points += 4; // parler/chatter : niveau 1 des la rencontre
+      if (rel.statut === 'inconnu') rel.statut = 'rencontre';
+      rel.dernierEchange = maintenant;
+      break; }
+    case 'relation-proposer': {
+      if (!d.cible || d.cible === pseudo) return;
+      const cle = cleRelationIso52(pseudo, d.cible);
+      const rel = e.relations[cle];
+      if (!rel) return;
+      if (d.type === 'rupture') {
+        rel.statut = 'rencontre'; rel.demandes = {};
+        break;
+      }
+      rel.demandes[d.type] = pseudo;
+      break; }
+    case 'relation-repondre': {
+      if (!d.cible || d.cible === pseudo) return;
+      const cle = cleRelationIso52(pseudo, d.cible);
+      const rel = e.relations[cle];
+      if (!rel || rel.demandes[d.type] !== d.cible) return;
+      delete rel.demandes[d.type];
+      if (!d.accepter) break; // refus libre, sans punition
+      rel.statut = { amitie: 'ami', amour: 'amour',
+        fiancailles: 'fiances', mariage: 'maries' }[d.type] || rel.statut;
+      break; }
+    case 'besoins': {
+      const b = d.besoins || {};
+      const borne = v => Math.max(0, Math.min(100, Number(v) || 0));
+      e.besoins[pseudo] = { sante: borne(b.sante), fatigue: borne(b.fatigue),
+        froid: borne(b.froid), faim: borne(b.faim), soif: borne(b.soif),
+        majLe: maintenant };
+      break; }
+    case 'mort-douce': {
+      e.besoins[pseudo] = { sante: 100, fatigue: 45, froid: 0, faim: 30,
+        soif: 30, majLe: maintenant, reveils: ((e.besoins[pseudo] || {})
+        .reveils || 0) + 1 };
+      break; }
+    case 'vehicule': {
+      if (!['rollers','trottinette','velo','moto','voiture','bus','bateau','avion', null].includes(d.type)) return;
+      if (!d.type) delete e.vehicules[pseudo];
+      else e.vehicules[pseudo] = { type: d.type,
+        carburant: Math.max(0, Math.min(100, Number(d.carburant) || 80)),
+        usure: Math.max(0, Math.min(100, Number(d.usure) || 0)) };
+      break; }
+  }
+}
+function gagnerNotorieteIso52(pseudo, action, beneficiaire, maintenant) {
+  const e = world.iso52;
+  if (!ISO52_POINTS[action] || !beneficiaire || beneficiaire === pseudo)
+    return { ok: false, points: 0 };
+  if (!e.notoriete[pseudo]) e.notoriete[pseudo] = { points: 0, journal: [] };
+  const rep = e.notoriete[pseudo];
+  const jour = Math.floor(maintenant / 86400000);
+  const aujourdHui = rep.journal.filter(x =>
+    Math.floor(x.creeLe / 86400000) === jour);
+  if (aujourdHui.length >= 6)
+    return { ok: false, points: 0, raison: 'Limite quotidienne douce atteinte.' };
+  if (aujourdHui.filter(x => x.beneficiaire === beneficiaire).length >= 2)
+    return { ok: false, points: 0,
+      raison: 'Diversité : aide aussi d’autres personnes.' };
+  rep.points += ISO52_POINTS[action];
+  rep.journal.push({ action, beneficiaire,
+    points: ISO52_POINTS[action], creeLe: maintenant });
+  return { ok: true, points: ISO52_POINTS[action], total: rep.points };
+}
+// Absence 24 h : parcelle iso perdue puis enchere/rachat geres par le
+// systeme v35 pour les objets ; ici liberation journalisee apres
+// 24 h sans connexion du proprietaire (boite aux lettres disparait,
+// lettres deja recues conservees au destinataire).
+function evaluerAbsencesIso52() {
+  const maintenant = Date.now();
+  for (const [id, droits] of Object.entries(world.iso52.parcelles)) {
+    const joueur = world.players.get(droits.proprietaire);
+    const derniere = Math.max(droits.reserveLe || 0,
+      Date.parse((joueur || {}).derniereConnexion || '') || 0);
+    if (droits.statut === 'enchere') {
+      if (maintenant - (droits.enchereDepuis || 0) > 24 * 3600 * 1000) {
+        const offres = Object.entries(droits.offres || {})
+          .sort((a, b) => b[1] - a[1]);
+        record({ type: 'iso52',
+          player: offres.length ? offres[0][0] : 'Muse',
+          action: 'enchere-clore', donnees: { parcelleId: id } });
+      }
+      continue;
+    }
+    const derniereConn = Math.max(derniere, droits.derniereConnexion || 0);
+    if (maintenant - derniereConn > 24 * 3600 * 1000 &&
+        maintenant - (droits.reserveLe || 0) > 24 * 3600 * 1000)
+      record({ type: 'iso52', player: 'Muse', action: 'enchere-ouvrir',
+        donnees: { parcelleId: id, raison: 'absence-24h',
+          ancienProprietaire: droits.proprietaire } });
+  }
+}
+// Etat public iso52 pour un pseudo authentifie : jamais les lettres
+// des autres, jamais les blocages/signalements des autres.
+function etatPublicIso52(pseudo) {
+  const e = world.iso52;
+  avancerBatimentsIso52();
+  return { parcelles: e.parcelles, batiments: e.batiments,
+    interieurs: e.interieurs, compteur: e.compteur,
+    compagnons: e.compagnons, annonces: e.annonces,
+    notoriete: e.notoriete,
+    competences: e.competences[pseudo] || {},
+    besoins: e.besoins[pseudo] || null,
+    vehicule: e.vehicules[pseudo] || null,
+    exploration: e.exploration[pseudo] || [],
+    tresors: e.tresors, chasse: e.chasses[pseudo] || null,
+    equipement: e.equipements[pseudo] ||
+      ['sac','lampe','corde','casque','gilet','gants'],
+    demandesPilote: e.demandesPilote.filter(x => x.statut === 'ouverte'),
+    prix: prixIso52(),
+    relations: (() => { const rels = {};
+      for (const [cle, rel] of Object.entries(e.relations)) {
+        const [a, b] = cle.split('|');
+        if (a !== pseudo && b !== pseudo) continue;
+        const autre = a === pseudo ? b : a;
+        rels[autre] = { points: rel.points,
+          niveau: niveauSocialIso52(rel.points), statut: rel.statut,
+          demandes: rel.demandes };
+      }
+      return rels; })(),
+    profils: (() => { const profils = {};
+      const pseudos = new Set([...Object.keys(e.competences),
+        ...Object.keys(e.notoriete), ...Object.keys(e.compagnons)]);
+      for (const id of Object.keys(e.parcelles)) {
+        const d = e.parcelles[id];
+        if (d && d.proprietaire) pseudos.add(d.proprietaire);
+      }
+      for (const p of pseudos) {
+        // Aucun listing, aucun profil d'inconnu : seulement apres
+        // rencontre/interaction (niveau social >= 1), ou soi-meme.
+        const rel = e.relations[cleRelationIso52(pseudo, p)];
+        if (p !== pseudo && (!rel || niveauSocialIso52(rel.points) < 1))
+          continue;
+        const complet = p === pseudo || (rel &&
+          ['ami','amour','fiances','maries'].includes(rel.statut));
+        const parcelleId = parcelleDuJoueurIso52(p);
+        const batiment = parcelleId ? Object.values(e.batiments)
+          .find(b => b.parcelleId === parcelleId) : null;
+        profils[p] = { competences: complet ? (e.competences[p] || {})
+          : Object.fromEntries(Object.entries(e.competences[p] || {})
+              .filter(([id]) => !id.includes(':')).slice(0, 2)),
+          notoriete: e.notoriete[p] || { points: 0, titre: 'Voisin bienveillant' },
+          animal: e.compagnons[p] ? (e.compagnons[p].nom ||
+            e.compagnons[p].animal) : null,
+          parcelle: parcelleId,
+          maison: batiment ? batiment.nom : null };
+      }
+      return profils; })(),
+    explorationPourcentage: Math.round(
+      new Set(e.exploration[pseudo] || []).size / 400 * 1000) / 10,
+    courrier: { lettres: e.courrier.lettres
+        .filter(l => l.destinataire === pseudo)
+        .sort((a, b) => b.creeLe - a.creeLe)
+        .map(l => ({ ...l,
+          expediteur: l.signe ? l.expediteur : null })),
+      bloques: e.courrier.bloques[pseudo] || {},
+      compteurLettre: e.courrier.compteurLettre } };
+}
+function avancerBatimentsIso52() {
+  const maintenant = Date.now();
+  for (const b of world.iso52.batiments)
+    if (b.etat === 'chantier' && maintenant >= b.fin) b.etat = 'fini';
+}
+
+// Competences arrivees a terme : niveau accorde par le serveur.
+function evaluerCompetencesIso52() {
+  const maintenant = Date.now();
+  for (const [pseudo, mes] of Object.entries(world.iso52.competences))
+    for (const [cle, enCours] of Object.entries(mes))
+      if (cle.endsWith(':enCours') && maintenant >= enCours.fin)
+        record({ type: 'iso52', player: pseudo, action: 'competence',
+          donnees: { competence: cle.split(':')[0],
+            enseignant: enCours.enseignant } });
+}
+
 const BOUTIQUE = { prixMin: 1, prixMax: 500, articlesMaxParBoutique: 30 };
 const PRET = { dureesHeures: [24, 168],
   // Échelle de test isolé seulement, comme les chantiers.
@@ -605,6 +1329,12 @@ function copiePubliqueEvenement(ev) {
   // visible par le seul joueur concerné (POST /api/cc/historique).
   if (ev.type === 'boutique-vente' || ev.type === 'droits-transferes')
     delete reste.idempotence;
+  if (ev.type === 'iso52') {
+    // Courrier secret et donnees privees : jamais en diffusion
+    // publique ni au journal-camera. Seul le fait generique passe.
+    return { seq: ev.seq, type: 'iso52', action: ev.action,
+      at: ev.at, player: ev.action === 'lettre' ? undefined : ev.player };
+  }
   if (ev.type === 'cc-transfert' || ev.type === 'cc-achat') {
     delete reste.montant; delete reste.prix; delete reste.cible;
     delete reste.idempotence;
@@ -1901,6 +2631,23 @@ function apply(ev) {
   if (ev.type === 'apparence') {
     const a = validerApparence(ev.apparence);
     if (a) p.apparence = a;
+  }
+  if (ev.type === 'iso52' && typeof ev.action === 'string')
+    appliquerIso52(ev, p);
+  // v51 : apparence iso et mobilier iso, journalisés et relus.
+  if (ev.type === 'iso-apparence') {
+    const a = validerApparenceIso(ev.apparence);
+    if (a) p.isoApparence = a;
+  }
+  if (ev.type === 'iso-meuble' && lieuIsoValide(ev.interieur) &&
+      /^[a-z0-9_-]{1,60}$/i.test(String(ev.meubleId || '')) &&
+      /^[a-z0-9_-]{1,60}$/i.test(String(ev.nom || '')) &&
+      [ev.x, ev.y, ev.fw, ev.fh].every(v => Number.isFinite(v))) {
+    world.isoMeubles.set(ev.interieur + '|' + ev.meubleId,
+      { interieur: ev.interieur, meubleId: ev.meubleId, nom: ev.nom,
+        x: Math.max(-1, Math.min(9, ev.x)), y: Math.max(-1, Math.min(7, ev.y)),
+        fw: Math.max(0.25, Math.min(4, ev.fw)), fh: Math.max(0.25, Math.min(4, ev.fh)),
+        par: ev.player, at: ev.at });
   }
   // v33 : achat au bar. Le prix journalisé est celui du catalogue
   // serveur au moment de l'achat ; il est revérifié borné, le
@@ -4899,12 +5646,73 @@ function familleDebit(chemin, body) {
        '/api/objet/onoff', '/api/objet/deplacer', '/api/apparence'].includes(chemin)) return 'economie';
   if (chemin === '/api/cc/historique') return 'apercu'; // lecture privée, quota séparé
   if (chemin === '/api/evenement/participer') return 'participation';
-  if (chemin === '/api/presence') return 'presence';
+  if (chemin === '/api/presence' || chemin === '/api/iso/presence') return 'presence';
+  if (chemin === '/api/iso/meuble' || chemin === '/api/iso/apparence' || chemin === '/api/iso/action') return 'economie';
   if (['/api/interaction', '/api/ballon', '/api/vehicule', '/api/peche',
        '/api/livre/lire', '/api/demolition', '/api/destruction'].includes(chemin)) return 'interaction';
   if (chemin.startsWith('/api/justice/')) return 'justice';
   return 'defaut';
 }
+const presenceIso = new Map(); // pseudo -> {pseudo,lieu,x,y,direction,frame,enMarche,apparence,vu}
+function presenceIsoFraiche() {
+  const limite = Date.now() - 12000;
+  for (const [k, v] of [...presenceIso]) if (v.vu < limite) presenceIso.delete(k);
+  return [...presenceIso.values()].map(({ vu, ...reste }) => reste);
+}
+// Crédit chronoscoin partagé 3D/iso : mêmes règles v32, horloge
+// monotone serveur, écart borné, aucun champ client lu.
+function crediterPresence(pseudo) {
+  const joueurConnu = world.players.get(pseudo);
+  if (!joueurConnu || prisonActive(pseudo)) return;
+  const maintenantTemps = performance.now();
+  const dernierTemps = dernierBattementTemps.get(pseudo);
+  dernierBattementTemps.set(pseudo, maintenantTemps);
+  if (dernierTemps === undefined) return;
+  const ecart = (maintenantTemps - dernierTemps) / 1000;
+  if (Number.isFinite(ecart) && ecart > 0 && ecart <= CHRONOSCOIN.ecartMaxSecondes) {
+    let accumule = (tempsAccumule.get(pseudo) || 0) + ecart;
+    if (accumule >= CHRONOSCOIN.flushSecondes) {
+      const journalisees = Math.floor(accumule);
+      accumule -= journalisees;
+      if (journalisees > 0)
+        record({ type: 'presence-temps', player: pseudo,
+          secondes: journalisees, regleChronoscoin: '24h-glissantes' });
+    }
+    tempsAccumule.set(pseudo, accumule);
+  }
+}
+function etatIso(pseudo) {
+  evaluerAbsencesIso52(); evaluerCompetencesIso52();
+  const p = world.players.get(pseudo) || {};
+  return { iso52: etatPublicIso52(pseudo),
+    presenceIso: presenceIsoFraiche(),
+    chat: chatMessages.slice(-30), chatSeq, meteo: meteo(),
+    chronoscoin: etatChronoscoin(pseudo),
+    apparenceIso: p.isoApparence || null,
+    meublesIso: [...world.isoMeubles.values()],
+    creations: [...world.objects.values()].slice(-12)
+      .map(o => ({ nom: o.nom, par: o.par })),
+    muse: etatMuse() };
+}
+// Assets iso : liste blanche stricte, anti-traversée. Seuls des
+// noms de fichiers simples en .webp sous assets/, assets-interieur/
+// ou joueurs/ du dossier iso-assets/ de la lune sont servis.
+function servirAssetIso(res, chemin) {
+  const m = /^\/iso-assets\/(assets|assets-interieur|joueurs|animaux|betes)\/([a-z0-9_-]+\.webp)$/i.exec(chemin);
+  if (!m) return send(res, 404, { erreur: 'asset iso introuvable' });
+  const base = process.env.PARC_ISO_ASSETS || path.join(__dirname, 'iso-assets');
+  const fichier = path.join(base, m[1], m[2]);
+  if (!fichier.startsWith(path.resolve(base) + path.sep) || !fs.existsSync(fichier))
+    return send(res, 404, { erreur: 'asset iso absent du serveur : le bundle assets doit être déposé sur la lune (voir README)' });
+  res.writeHead(200, { 'content-type': 'image/webp',
+    'cache-control': 'public, max-age=86400', ...ENTETES_SECURITE });
+  return res.end(fs.readFileSync(fichier));
+}
+function pageIso() {
+  try { return fs.readFileSync(path.join(__dirname, 'iso.html'), 'utf8'); }
+  catch { return PAGE_REPLI; }
+}
+
 // En-têtes de sécurité sur toutes les réponses. La page charge
 // Three.js depuis jsDelivr et son propre script inline : la CSP
 // autorise exactement cela, rien d'autre (pas d'objet, pas de base,
@@ -4956,8 +5764,21 @@ function send(res, code, body, type = 'application/json') {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (req.method === 'GET' && url.pathname === '/') return send(res, 200, pageParc(), 'text/html');
+  if (req.method === 'GET' && (url.pathname === '/iso' || url.pathname === '/iso/'))
+    return send(res, 200, pageIso(), 'text/html');
+  if (req.method === 'GET' && url.pathname.startsWith('/iso-assets/'))
+    return servirAssetIso(res, url.pathname);
+  if (req.method === 'GET' && /^\/iso-meta\/(meta|meta-interieur|meta-joueurs)\.json$/.test(url.pathname)) {
+    try {
+      const contenu = fs.readFileSync(path.join(__dirname, 'iso-meta',
+        url.pathname.split('/').pop()), 'utf8');
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'public, max-age=3600', ...ENTETES_SECURITE });
+      return res.end(contenu);
+    } catch { return send(res, 404, { erreur: 'métadonnées iso absentes' }); }
+  }
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 50 });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 52, iso: true });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions(); evaluerPropositionsMonde(); evaluerFonctionnalites();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -7254,6 +8075,408 @@ const server = http.createServer((req, res) => {
             (forceVehicule ? ' tracté en véhicule' : '') + '.' });
       }
       return send(res, 404, { erreur: 'route inconnue' });
+    }
+
+    if (url.pathname === '/api/iso/presence') {
+      const lieu = lieuIsoValide(body.lieu) ? String(body.lieu) : 'dehors';
+      const dedans = lieu.startsWith('interieur:');
+      const foret = lieu === 'foret';
+      const borne = (v, min, max) => Number.isFinite(Number(v))
+        ? Math.max(min, Math.min(max, Math.round(Number(v) * 100) / 100)) : 0;
+      const apparence = validerApparenceIso(body.apparence) ||
+        (world.players.get(pseudo) || {}).isoApparence || null;
+      const compagnon = world.iso52.compagnons[pseudo] || null;
+      presenceIso.set(pseudo, { pseudo, lieu,
+        x: borne(body.x, foret ? -300 : -1, dedans ? 9 : foret ? 300 : 40),
+        y: borne(body.y, foret ? -300 : -1, dedans ? 7 : foret ? 300 : 32),
+        direction: ['se','so','ne','no'].includes(body.direction) ? body.direction : 'se',
+        frame: Number.isInteger(body.frame) ? Math.max(0, Math.min(4, body.frame)) : 0,
+        enMarche: body.enMarche === true, apparence,
+        pose: ISO52_POSES.includes(body.pose) ? body.pose : null,
+        animal: compagnon && !compagnon.aLaMaison
+          ? { animal: compagnon.animal, nom: compagnon.nom,
+              x: borne(body.animalX, -300, 300),
+              y: borne(body.animalY, -300, 300),
+              direction: ['se','so','ne','no'].includes(body.animalDirection)
+                ? body.animalDirection : 'se',
+              frame: Number.isInteger(body.animalFrame)
+                ? Math.max(0, Math.min(4, body.animalFrame)) : 0,
+              pose: ['assis','couche','dort','action'].includes(body.animalPose)
+                ? body.animalPose : null } : null,
+        vu: Date.now() });
+      if (lieu !== 'dehors' || true) {
+        const cx = Math.floor((Number(body.x) + 64) / 8);
+        const cy = Math.floor((Number(body.y) + 64) / 8);
+        if (cx >= 0 && cy >= 0 && cx < 20 && cy < 20) {
+          const deja = new Set(world.iso52.exploration[pseudo] || []);
+          const nouvelles = [];
+          for (let vy = 7; vy <= 12; vy++) for (let vx = 7; vx <= 13; vx++) {
+            const c = vx + ',' + vy;
+            if (!deja.has(c)) nouvelles.push(c);
+          }
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const c = (cx + dx) + ',' + (cy + dy);
+            if (cx + dx >= 0 && cy + dy >= 0 && cx + dx < 20 &&
+                cy + dy < 20 && !deja.has(c)) nouvelles.push(c);
+          }
+          if (nouvelles.length)
+            record({ type: 'iso52', player: pseudo, action: 'exploration',
+              donnees: { cellules: nouvelles } });
+        }
+      }
+      const maParcelle = parcelleDuJoueurIso52(pseudo);
+      if (maParcelle)
+        world.iso52.parcelles[maParcelle].derniereConnexion = Date.now();
+      crediterPresence(pseudo); // chronoscoin dedans comme dehors, règles v32
+      return send(res, 200, etatIso(pseudo));
+    }
+    if (url.pathname === '/api/iso/action') {
+      const action = String(body.action || '');
+      const e52 = world.iso52, maintenant = Date.now();
+      const refuser = (code, raison) => send(res, code, { erreur: raison });
+      const journaliser = donnees => {
+        record({ type: 'iso52', player: pseudo, action, donnees });
+        return send(res, 200, { ok: true, iso52: etatPublicIso52(pseudo) });
+      };
+      if (action === 'reserver') {
+        if (!parcelleIso52(body.parcelleId)) return refuser(400, 'Parcelle inconnue.');
+        if (e52.parcelles[body.parcelleId])
+          return refuser(409, 'Cette parcelle est déjà réservée par quelqu’un d’autre.');
+        if (parcelleDuJoueurIso52(pseudo))
+          return refuser(409, 'Tu as déjà ta parcelle principale.');
+        return journaliser({ parcelleId: body.parcelleId });
+      }
+      if (action === 'construire') {
+        const parcelleId = String(body.parcelleId || '');
+        const p = parcelleIso52(parcelleId);
+        const droits = e52.parcelles[parcelleId];
+        if (!p || !droits || droits.proprietaire !== pseudo)
+          return refuser(403, 'Réserve d’abord cette parcelle à ton nom.');
+        if (e52.batiments.some(b => b.parcelleId === parcelleId))
+          return refuser(409, 'Il y a déjà un bâtiment sur ta parcelle.');
+        const analyse = analyserDescriptionIso52(body.description);
+        const taille = Math.max(60, Math.min(140,
+          Math.round(Number(body.taille) || 100)));
+        const empreinte = [analyse.type, analyse.sprite,
+          analyse.couleur || '-', analyse.jardin ? 'jardin' : '-',
+          Math.round(taille / 20) * 20,
+          analyse.description.toLowerCase().replace(/\s+/g, ' ')].join('|');
+        if (e52.batiments.some(b => b.empreinte === empreinte))
+          return refuser(409, 'Un bâtiment exactement identique existe déjà : change un détail (couleur, jardin, taille, description) pour faire le tien.');
+        const echelle = Math.max(0.000001,
+          Number(process.env.PARC_CHANTIER_ECHELLE) || 1);
+        const delaiHeures = Math.round(ISO52_TYPES[analyse.type] *
+          Math.pow(taille / 100, 2) * 10) / 10;
+        const batiment = { id: 'batiment-' + (e52.compteur + 1),
+          parcelleId, proprietaire: pseudo, type: analyse.type,
+          sprite: analyse.sprite, description: analyse.description,
+          variante: { couleur: analyse.couleur, jardin: analyse.jardin,
+            horsCatalogue: analyse.horsCatalogue },
+          taille, empreinte,
+          x: p.x + Math.max(0, Math.floor((p.w - 2) / 2)),
+          y: p.y + Math.max(0, Math.floor((p.h - 2) / 2)),
+          etat: 'chantier', debut: maintenant,
+          fin: maintenant + delaiHeures * 3600 * 1000 * echelle,
+          vote: { debut: maintenant, fin: maintenant + 24 * 3600 * 1000,
+            pour: 0, contre: 0, votes: {} } };
+        return journaliser({ batiment });
+      }
+      if (action === 'voter-batiment') {
+        const b = e52.batiments.find(x => x.id === body.batimentId);
+        if (!b) return refuser(404, 'Bâtiment introuvable.');
+        if (b.proprietaire === pseudo)
+          return refuser(403, 'Le vote est pour les autres joueurs.');
+        if (!droitVote(pseudo).peutVoter)
+          return refuser(403, 'Tu pourras voter après 24 heures d’ancienneté 🌿');
+        return journaliser({ batimentId: b.id, pour: body.pour === true });
+      }
+      if (action === 'meubles') {
+        const cle = String(body.cle || '');
+        const b = e52.batiments.find(x => x.id === cle.split(':')[0]);
+        if (!b) return refuser(404, 'Bâtiment introuvable.');
+        if (b.proprietaire !== pseudo)
+          return refuser(403, 'Seul le propriétaire arrange son intérieur.');
+        if (!Array.isArray(body.items) || body.items.length > 80)
+          return refuser(400, 'Mobilier invalide.');
+        return journaliser({ cle, items: body.items });
+      }
+      if (action === 'lettre') {
+        const droits = e52.parcelles[String(body.parcelleId || '')];
+        // Reponse : routage serveur vers l'expediteur d'origine,
+        // meme discret, sans jamais le reveler au repondant.
+        const origine = body.reponseA ? e52.courrier.lettres.find(l =>
+          l.id === body.reponseA && l.destinataire === pseudo) : null;
+        const destinataire = origine ? origine.expediteur
+          : droits ? droits.proprietaire
+          : cleanPseudo(body.destinataire || '');
+        const texte = nettoyerTexte(body.texte, 500);
+        if (!destinataire) return refuser(400, 'Cette parcelle n’a pas de boîte aux lettres.');
+        if (destinataire === pseudo)
+          return refuser(400, 'Tu ne peux pas t’écrire à toi-même.');
+        if (!texte) return refuser(400, 'Ta lettre est vide.');
+        if ((e52.courrier.bloques[destinataire] || {})[pseudo])
+          return refuser(403, 'Cette boîte n’accepte pas ton courrier.');
+        const recentes = e52.courrier.lettres.filter(l =>
+          l.expediteur === pseudo && maintenant - l.creeLe < 600000);
+        if (recentes.length >= 5)
+          return refuser(429, 'Doucement : trop de lettres envoyées, réessaie dans quelques minutes.');
+        if (e52.courrier.lettres.filter(l => l.expediteur === pseudo &&
+            l.destinataire === destinataire && !l.luLe).length >= 3)
+          return refuser(429, 'Cette boîte contient déjà 3 lettres de toi non lues.');
+        const lettre = { id: 'lettre-' + (e52.courrier.compteurLettre + 1),
+          expediteur: pseudo, destinataire,
+          parcelleId: body.parcelleId || parcelleDuJoueurIso52(destinataire),
+          texte, signe: body.signer === true, creeLe: maintenant,
+          luLe: null, reponseA: body.reponseA || null };
+        return journaliser({ lettre });
+      }
+      if (['lettre-lue','lettre-supprimer','lettre-signaler'].includes(action)) {
+        const l = e52.courrier.lettres.find(x => x.id === body.lettreId &&
+          x.destinataire === pseudo);
+        if (!l) return refuser(404, 'Lettre introuvable.');
+        return journaliser({ lettreId: l.id, raison: body.raison });
+      }
+      if (action === 'lettre-bloquer') {
+        const l = e52.courrier.lettres.find(x => x.id === body.lettreId &&
+          x.destinataire === pseudo);
+        const expediteur = l ? l.expediteur : cleanPseudo(body.expediteur || '');
+        if (!expediteur) return refuser(400, 'Expéditeur inconnu.');
+        return journaliser({ expediteur });
+      }
+      if (action === 'compagnon-adopter') {
+        if (!ISO52_ANIMAUX.includes(body.animal))
+          return refuser(400, 'Animal inconnu.');
+        return journaliser({ animal: body.animal,
+          nom: nettoyerTexte(body.nom, 24) });
+      }
+      if (action === 'compagnon-action') {
+        if (!e52.compagnons[pseudo]) return refuser(404, 'Aucun compagnon.');
+        if (!['caresser','nourrir','appeler','maison'].includes(body.actionCompagnon))
+          return refuser(400, 'Action inconnue.');
+        return journaliser({ action: body.actionCompagnon });
+      }
+      if (action === 'annonce') {
+        if (!nettoyerTexte(body.texte, 180))
+          return refuser(400, 'Annonce vide.');
+        if (e52.annonces.filter(a => a.auteur === pseudo &&
+            maintenant - a.creeLe < 600000).length >= 3)
+          return refuser(429, 'Doucement : trop d’annonces, réessaie plus tard.');
+        return journaliser({ texte: body.texte });
+      }
+      if (action === 'entretien') {
+        const droits = e52.parcelles[String(body.parcelleId || '')];
+        if (!droits || droits.proprietaire !== pseudo)
+          return refuser(403, 'C’est ta maison que tu entretiens.');
+        return journaliser({ parcelleId: body.parcelleId,
+          action: String(body.actionEntretien || '') });
+      }
+      if (action === 'apprecier') {
+        const droits = e52.parcelles[String(body.parcelleId || '')];
+        if (!droits) return refuser(404, 'Parcelle libre.');
+        if (droits.proprietaire === pseudo)
+          return refuser(403, 'Le livre d’or est pour tes visiteurs.');
+        return journaliser({ parcelleId: body.parcelleId, mot: body.mot });
+      }
+      if (action === 'notoriete') {
+        // Jamais de points declares par le client sans beneficiaire
+        // reel distinct ; anti-farming applique a l'application.
+        if (!ISO52_POINTS[body.actionNotoriete])
+          return refuser(400, 'Action inconnue.');
+        return journaliser({ action: body.actionNotoriete,
+          beneficiaire: cleanPseudo(body.beneficiaire || '') });
+      }
+      if (action === 'competence-debut') {
+        const def = ISO52_COMPETENCES[body.competence];
+        if (!def) return refuser(400, 'Compétence inconnue.');
+        const mes = e52.competences[pseudo] || {};
+        if (((mes[body.competence] || {}).niveau || 0) >= 5)
+          return refuser(409, 'Compétence déjà maîtrisée.');
+        for (const [pre, requis] of Object.entries(def.prerequis))
+          if (((mes[pre] || {}).niveau || 0) < requis)
+            return refuser(403, 'Prérequis manquant : ' + pre + ' niveau ' + requis + '.');
+        return journaliser({ competence: body.competence,
+          enseignant: body.enseignant ? cleanPseudo(body.enseignant) : null });
+      }
+      if (action === 'tresor') {
+        const t = ISO52_TRESORS[body.tresorId];
+        if (!t) return refuser(404, 'Trésor inconnu.');
+        if (e52.tresors[body.tresorId])
+          return refuser(409, 'Ce trésor a déjà été découvert.');
+        const pr = presenceIso.get(pseudo);
+        const x = pr ? pr.x : Number(body.x), y = pr ? pr.y : Number(body.y);
+        if (Math.hypot(x - t.x, y - t.y) > 3)
+          return refuser(403, 'Explore jusqu’au trésor pour le découvrir.');
+        return journaliser({ tresorId: body.tresorId });
+      }
+      if (action === 'equipement')
+        return journaliser({ equipement: body.equipement || [] });
+      if (action === 'chasse-demarrer') {
+        const niveau = ((e52.competences[pseudo] || {}).exploration || {})
+          .niveau || 0;
+        const equipement = e52.equipements[pseudo] ||
+          ['sac','lampe','corde','casque','gilet','gants'];
+        const manquant = ISO52_CHASSE.equipement
+          .filter(x => !equipement.includes(x));
+        if (niveau < ISO52_CHASSE.niveauExploration || manquant.length)
+          return refuser(403, 'Chasse au trésor : exploration niveau ' +
+            ISO52_CHASSE.niveauExploration + ' et équipement ' +
+            ISO52_CHASSE.equipement.join(', ') + ' requis.');
+        return journaliser({});
+      }
+      if (action === 'chasse-rejoindre')
+        return journaliser({ chef: cleanPseudo(body.chef || '') });
+      if (action === 'chasse-avancer') {
+        const chasse = e52.chasses[pseudo];
+        if (!chasse || chasse.terminee)
+          return refuser(409, 'Aucune chasse en cours.');
+        const indice = ISO52_CHASSE.indices[chasse.etape];
+        const pr = presenceIso.get(pseudo);
+        const x = pr ? pr.x : Number(body.x), y = pr ? pr.y : Number(body.y);
+        if (!indice || Math.hypot(x - indice.x, y - indice.y) > 3.5)
+          return refuser(403, 'L’indice n’est pas ici…');
+        return journaliser({});
+      }
+      if (action === 'demande-pilote') {
+        if (!ISO52_USAGES[body.type])
+          return refuser(400, 'Usage inconnu.');
+        return journaliser({ type: body.type });
+      }
+      if (action === 'pilote-accepter') {
+        const demande = e52.demandesPilote.find(x =>
+          x.id === body.demandeId && x.statut === 'ouverte');
+        if (!demande) return refuser(404, 'Demande introuvable.');
+        if (demande.demandeur === pseudo)
+          return refuser(403, 'Un autre joueur doit piloter pour toi.');
+        const usage = ISO52_USAGES[demande.type];
+        const niveau = ((e52.competences[pseudo] || {})[usage[0]] || {})
+          .niveau || 0;
+        if (niveau < usage[1])
+          return refuser(403, 'Compétence ' + usage[0] + ' niveau ' +
+            usage[1] + ' requise pour piloter pour un autre.');
+        if (soldeCCJoueur(world.players.get(demande.demandeur)) < 20)
+          return refuser(403, 'Le demandeur n’a pas 20 CC pour te payer.');
+        return journaliser({ demandeId: demande.id });
+      }
+      if (action === 'parler') {
+        const cible = cleanPseudo(body.cible || '');
+        if (!cible || cible === pseudo)
+          return refuser(400, 'Parle à une autre personne.');
+        const moi = presenceIso.get(pseudo), autre = presenceIso.get(cible);
+        if (!moi || !autre || moi.lieu !== autre.lieu ||
+            Math.hypot(moi.x - autre.x, moi.y - autre.y) > 4)
+          return refuser(403, 'Approche-toi de la personne pour lui parler.');
+        return journaliser({ cible });
+      }
+      if (action === 'relation-proposer') {
+        const cible = cleanPseudo(body.cible || '');
+        const rel = e52.relations[cleRelationIso52(pseudo, cible)];
+        if (!rel) return refuser(403,
+          'Fais d’abord connaissance en lui parlant.');
+        const niveau = niveauSocialIso52(rel.points);
+        const seuils = { amitie: ['rencontre', 2], amour: ['ami', 4],
+          fiancailles: ['amour', 5], mariage: ['fiances', 6] };
+        if (body.type === 'rupture') return journaliser(
+          { cible, type: 'rupture' });
+        const seuil = seuils[body.type];
+        if (!seuil || rel.statut !== seuil[0] || niveau < seuil[1])
+          return refuser(403, 'Niveau social ou étape insuffisants ' +
+            'pour cette proposition.');
+        return journaliser({ cible, type: body.type });
+      }
+      if (action === 'relation-repondre') {
+        const cible = cleanPseudo(body.cible || '');
+        const rel = e52.relations[cleRelationIso52(pseudo, cible)];
+        if (!rel || rel.demandes[body.type] !== cible)
+          return refuser(404, 'Aucune proposition en attente.');
+        return journaliser({ cible, type: body.type,
+          accepter: !!body.accepter });
+      }
+      if (action === 'besoins' || action === 'mort-douce')
+        return journaliser({ besoins: body.besoins || {} });
+      if (action === 'vehicule') {
+        if (!['rollers','trottinette','velo','moto','voiture','bus','bateau','avion', null].includes(body.type ?? null))
+          return refuser(400, 'Véhicule inconnu.');
+        const usage = ISO52_USAGES[body.type];
+        if (usage) {
+          const niveau = ((e52.competences[pseudo] || {})[usage[0]] || {})
+            .niveau || 0;
+          const equipement = e52.equipements[pseudo] ||
+            ['sac','lampe','corde','casque','gilet','gants'];
+          const manquant = usage[2].filter(x => !equipement.includes(x));
+          if (niveau < usage[1] || manquant.length)
+            return refuser(403, 'Tu peux le créer et il est à toi, mais ' +
+              'l’utiliser demande ' + usage[0] + ' niveau ' + usage[1] +
+              (manquant.length ? ' et équipement ' + manquant.join(', ') : '') +
+              '. Engage un joueur qualifié ou apprends la compétence.');
+        }
+        return journaliser({ type: body.type ?? null,
+          carburant: body.carburant, usure: body.usure });
+      }
+      if (action === 'enchere-offrir') {
+        const droits = e52.parcelles[String(body.parcelleId || '')];
+        const montant = Math.floor(Number(body.montant) || 0);
+        if (!droits || droits.statut !== 'enchere')
+          return refuser(409, 'Aucune enchère sur cette parcelle.');
+        if (droits.proprietaire === pseudo)
+          return refuser(403, 'Tu peux racheter avec la taxe, sans enchérir.');
+        if (montant < 5 || montant > 500)
+          return refuser(400, 'Offre entre 5 et 500 CC.');
+        if (soldeCCJoueur(world.players.get(pseudo)) < montant)
+          return refuser(403, 'Solde CC insuffisant pour cette offre.');
+        return journaliser({ parcelleId: body.parcelleId, montant });
+      }
+      if (action === 'enchere-rachat') {
+        const droits = e52.parcelles[String(body.parcelleId || '')];
+        if (!droits || droits.statut !== 'enchere' ||
+            droits.proprietaire !== pseudo)
+          return refuser(409, 'Aucun rachat possible ici.');
+        const taxe = Math.max(5, Math.ceil(Math.max(0,
+          ...Object.values(droits.offres || {})) * 0.1));
+        if (soldeCCJoueur(world.players.get(pseudo)) < taxe)
+          return refuser(403, 'Il te faut ' + taxe + ' CC de taxe pour racheter.');
+        return journaliser({ parcelleId: body.parcelleId });
+      }
+      return refuser(400, 'Action iso inconnue.');
+    }
+    if (url.pathname === '/api/iso/apparence') {
+      const a = validerApparenceIso(body.apparence || body);
+      if (!a) return send(res, 400, { erreur: 'apparence iso invalide' });
+      record({ type: 'iso-apparence', player: pseudo, apparence: a });
+      const pr = presenceIso.get(pseudo);
+      if (pr) pr.apparence = a;
+      return send(res, 200, { ok: true, apparence: a,
+        message: '🧍 Apparence enregistrée : les autres joueurs te verront ainsi dans le monde Metro.' });
+    }
+    if (url.pathname === '/api/iso/meuble') {
+      // Mobilier déplaçable persisté serveur, journalisé. Intérieurs
+      // partagés : qui est présent dans la pièce peut réaménager, le
+      // déplacement est signé au journal ; un meuble lourd exige au
+      // moins un autre joueur présent dans la même pièce.
+      const interieur = String(body.interieur || '');
+      if (!lieuIsoValide(interieur) || interieur === 'dehors')
+        return send(res, 400, { erreur: 'intérieur iso invalide' });
+      const pr = presenceIso.get(pseudo);
+      if (!pr || pr.lieu !== interieur || Date.now() - pr.vu > 12000)
+        return send(res, 403, { erreur: 'sois présent dans cette pièce pour déplacer son mobilier 🌿' });
+      const meubleId = String(body.meubleId || ''), nom = String(body.nom || '');
+      if (!/^[a-z0-9_-]{1,60}$/i.test(meubleId) || !/^[a-z0-9_-]{1,60}$/i.test(nom))
+        return send(res, 400, { erreur: 'meuble invalide' });
+      const nums = [body.x, body.y, body.fw, body.fh].map(Number);
+      if (!nums.every(Number.isFinite)) return send(res, 400, { erreur: 'position invalide' });
+      const [x, y, fw, fh] = nums;
+      if (x < -1 || y < -1 || x + fw > 10 || y + fh > 8 || fw < 0.25 || fh < 0.25 || fw > 4 || fh > 4)
+        return send(res, 400, { erreur: 'le meuble doit rester dans la pièce' });
+      if (body.poids === 'lourd') {
+        const aides = presenceIsoFraiche()
+          .filter(j => j.pseudo !== pseudo && j.lieu === interieur).length;
+        if (!aides) return send(res, 403, { erreur: '🧱 Meuble lourd : il faut au moins un autre joueur présent dans la pièce pour le déplacer ensemble.',
+          aideRequise: true });
+      }
+      record({ type: 'iso-meuble', player: pseudo, interieur, meubleId, nom,
+        x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100,
+        fw: Math.round(fw * 100) / 100, fh: Math.round(fh * 100) / 100 });
+      return send(res, 200, { ok: true, meublesIso: [...world.isoMeubles.values()],
+        message: '🪑 Mobilier déplacé et sauvegardé pour tout le monde.' });
     }
     if (url.pathname === '/api/chat') {
       const message = filtrer(nettoyerTexte(body.message, 180).replace(/[<>]/g, ''));

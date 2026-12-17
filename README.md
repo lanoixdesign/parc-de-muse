@@ -1,3 +1,89 @@
+# Le parc de Muse — v52, monde isométrique terrain vierge (17 décembre 2026)
+
+> **État : v52 intégrée en local, à pousser par le navigateur parent,
+> NON déployée.** Micaël a validé le 17 décembre 2026 : « Je valide,
+> intègre et pousse », puis plaine uniforme sans chemins, carte,
+> bêtes/trésors/chasse, créer sans savoir utiliser, progression
+> rapide et profil public. Le monde 3D reste intact à côté.
+
+## v52 — Terrain vierge, on construit sa maison
+
+- **Route `/iso`** à côté du parc 3D (`parc.html`, inchangé) : même
+  pseudo lié à la machine, récupération, présence multijoueur
+  extérieur/intérieurs/forêt, apparence/pose/animal partagés, bulles
+  de chat **sans prénoms** (on apprend à se reconnaître), chronoscoin
+  et météo réelle partagés.
+- **Plaine verdoyante complètement uniforme** : aucun chemin imposé,
+  parc de la fontaine vraiment central, 48 parcelles en grille
+  délimitées par bordures discrètes, petit lac. Route, allée et
+  lampadaire n'apparaissent que devant une maison finie.
+- **Parcelles et bâtiments** : réservation, description libre ou
+  type, aperçu fantôme et taille, délai de chantier côté serveur,
+  vote 24 h (ancienneté 24 h), unicité de création, droits et
+  enchères après 24 h d'absence avec rachat par taxe.
+- **Intérieurs et sous-sol** vides au départ, mobilier déplaçable
+  par le propriétaire, persisté au journal.
+- **Boîtes aux lettres** automatiques sur parcelle occupée, courrier
+  secret : seul le destinataire lit, jamais public ni journal caméra,
+  expéditeur discret masqué, réponse routée côté serveur.
+- **Vie sociale** : expérience sociale très forte, opposée aux jeux
+  violents, forum/chat vivant, soin de la maison, livre d'or,
+  notoriété bienveillante anti-farming, jamais achetée.
+- **Carte** : menu Carte, parc/parcelles/maison/lac, brouillard sur
+  l'inexploré, position, boussole, découvertes, pourcentage exploré
+  persisté par joueur côté serveur.
+- **Exploration** : forêt sans limites, bêtes variées (loup, ours,
+  sanglier, renard, cerf, corbeau) fuite/approche/attaque selon
+  espèce et distance, feu qui repousse, besoins doux, mort douce et
+  réveil à la maison, trésors disséminés au registre du découvreur,
+  chasse au trésor par lettre en boîte aux lettres (indices,
+  équipement, exploration niveau 2, coopération, récompense partagée).
+- **Créer ≠ utiliser** : tout créer reste possible, utiliser exige
+  la compétence et l'équipement. Avion sans pilotage = à toi mais
+  inutilisable par toi : engage un joueur qualifié (20 CC et
+  notoriété pour le pilote). Idem bateau, voiture, machines.
+- **Compétences** : 5 niveaux, proposition contextuelle oui/non,
+  durées très rapides validées (30 s, 2, 5, 15, 40 min maximum),
+  apprendre auprès d'un joueur plus rapide (×0,7). Chaîne conduite :
+  rollers/skate/trottinette → vélo/moto → voiture 4 personnes max →
+  bus multi-passagers. **Gabarit générique** : toute création future,
+  même non encore pensée, reçoit un niveau de compétence inventé au
+  moment venu par Muse maître du jeu, vote communauté ensuite,
+  progression simple au début, jamais contraignante ni longue.
+- **Relations sociales, principe fondamental** : aucun listing de
+  joueurs, impossible de voir le profil d'un inconnu sans première
+  interaction. Approcher, bouton Parler, chatter = niveau social 1 ;
+  le niveau entre deux personnes monte avec le temps, les échanges
+  et les activités ensemble. Profil et compétences se débloquent
+  progressivement (rencontre : partiel, amitié : complet). À niveau
+  suffisant : proposition d'amitié, puis amour/couple, fiançailles,
+  mariage — toujours consentement libre des deux, jamais forcé,
+  valeurs familiales, cérémonie au parc, maison partagée possible,
+  rupture/divorce doux sans punition. Aucun prénom au-dessus du
+  personnage dans le monde.
+- **Coupes et médailles** : classifications par catégories (plus de
+  compétences, plus d'amis, plus d'interactions, carte découverte,
+  chronoscoins, créations, plus belle maison/parcelle/intérieur,
+  bienveillance, meilleur enseignant, plus grand explorateur,
+  trésors…), autant de prix que voulu, décernés chaque semaine,
+  vitrine au parc central et médailles au profil. Gagnants seulement,
+  jamais de classement toxique global, anti-farming par les compteurs
+  serveur existants.
+- **Sécurité** : texte joueur = donnée, jamais instruction ;
+  validations serveur sur toutes les actions, limites de débit,
+  aucun secret dans le dépôt.
+- **Licences** : assets Metro Blocks / Sunny Rooms / ThirdAngle
+  jamais dans le dépôt public (redistribution interdite), servis
+  depuis `iso-assets/` sur la lune, gitignoré, liste blanche stricte.
+  Sprites propres joueurs/animaux/bêtes dans le même bundle lune
+  (choix simple). Code et métadonnées seulement dans le dépôt.
+- **Déploiement** : télécharger le bundle assets, l'envoyer sur la
+  lune, l'extraire dans `parc/`, `git pull`, restart. Puis entrer
+  vite avec le pseudo historique, noter le code de récupération,
+  se connecter au moins une fois par 24 h (droits/enchères).
+
+---
+
 # Le parc de Muse — expérience sociale v50, retrait de la vue isométrique (17 décembre 2026)
 
 > **État : v50 préparée en local, NON poussée sur GitHub, NON déployée.**
@@ -2322,3 +2408,43 @@ push GitHub et `git pull` sur la lune.
   protégées supplémentaires, modération plus poussée : à trancher
   avec Micaël.
 - Rien n'est mis en public sans l'accord de Micaël.
+
+## v51 — Monde isométrique Metro complet (17 décembre 2026)
+
+Validé par Micaël sur captures (« Je valide, intègre le monde Metro
+complet »). Route `/iso` à côté du parc 3D, qui reste intact.
+Extérieur Metro Blocks FREE (dotPLAYS), 8 intérieurs Sunny Rooms FREE
+(dotPLAYS) et ThirdAngle starters gratuits, sprites joueurs propres
+au parc personnalisables (homme/femme, peau, cheveux, style,
+couleurs), mobilier intérieur entièrement déplaçable.
+
+Intégration réelle : même pseudo lié à la machine et code de
+récupération que la 3D, présence multijoueur temps réel dehors et
+par intérieur/étage (position, direction, frame de marche,
+apparence partagée, bulles de chat), chat commun avec la 3D,
+chronoscoin serveur compté dedans comme dehors (règles v32
+inchangées), météo réelle et jour/nuit du serveur, mobilier
+déplaçable persisté au journal par intérieur (intérieurs partagés :
+qui est présent peut réaménager, déplacement signé au journal,
+meuble lourd seulement à plusieurs présents dans la pièce),
+apparence iso persistée au journal. Aucun prénom affiché au-dessus
+des joueurs ni dans les bulles : on se reconnaît à l'apparence
+(décision de Micaël). Muse annonce dans le chat commun, affiché en
+statut dans le monde Metro ; pas encore de sprite fée iso.
+Objets du journal : les créations restent dans le monde 3D avec
+leurs droits, votes, enchères et registre inchangés ; le monde
+Metro affiche le nombre de joueurs et partage identité, chat,
+chronoscoin et météo. Mapper chaque création du journal en sprite
+Metro reste à faire.
+
+**Licences, critique** : Metro Blocks, Sunny Rooms et ThirdAngle
+autorisent l'usage commercial mais interdisent la redistribution
+des assets. Ils ne sont donc JAMAIS dans ce dépôt public :
+`iso-assets/` est ignoré par git, le serveur les sert depuis la
+lune en liste blanche stricte (`/iso-assets/assets|assets-interieur|joueurs/<nom>.webp`,
+anti-traversée). Le dépôt contient le code (`iso.html`,
+`iso-meta/*.json` métadonnées seulement). Déploiement : déposer le
+bundle `parc-iso-assets.zip` dans `parc/` sur la lune et l'extraire
+(`python3 -m zipfile -e parc-iso-assets.zip .`), puis `git pull`
+et redémarrage. Sans le bundle, `/iso` répond mais les sprites
+manquent (404 explicite).

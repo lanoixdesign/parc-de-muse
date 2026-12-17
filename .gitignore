@@ -3,3 +3,6 @@ data/
 *.jsonl
 node_modules/
 .env
+# Assets des packs iso (Metro Blocks, Sunny Rooms, ThirdAngle) :
+# redistribution interdite, jamais dans le depot public, lune seulement
+iso-assets/
