@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>MimsPark — monde isométrique des mims</title>
+<meta name="description" content="MimsPark, le parc des mims : bâtis ta maison, rencontre les autres mims, explore et entraide-toi.">
+<meta name="theme-color" content="#4c1d95">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/pwa/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/pwa/favicon-16.png">
+<link rel="shortcut icon" href="/pwa/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MimsPark">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#a8d4f0;font-family:system-ui,sans-serif}
   #jeu{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
@@ -187,10 +198,20 @@
   <button class="pill" id="aventure-btn" type="button">🧭 Aventure</button>
   <button class="pill" id="competences-btn" type="button">🎓 Compétences</button>
   <button class="pill" id="prix-btn" type="button">🏆 Prix</button>
+  <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <div id="aide">Clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret</div>
 </aside>
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
+<div class="panneau2" id="panneau-installer" role="dialog" aria-label="Installer MimsPark">
+  <h2>📲 Installer MimsPark</h2>
+  <p><img src="/pwa/logo-mimspark.png" alt="Logo MimsPark" style="width:120px;height:120px;display:block;margin:0 auto"></p>
+  <p id="installer-texte">Ajoute MimsPark à ton écran d'accueil : le parc s'ouvrira comme une application, en plein écran, avec son logo.</p>
+  <div class="ligne" style="justify-content:flex-end;margin-top:10px">
+    <button id="installer-fermer" type="button">Plus tard</button>
+    <button id="installer-confirmer" class="valider" type="button">📲 Installer</button>
+  </div>
+</div>
 <div class="panneau2" id="panneau-inventaire" role="dialog" aria-label="Inventaire">
   <h2>🎒 Inventaire</h2>
   <p>Marcher augmente ta condition sportive : ton corps porte de plus en
@@ -378,6 +399,13 @@ try {
            navigator.language.slice(0, 2) === 'en') LANGUE = 'en';
 } catch (e) {}
 var TRADUCTIONS_EN = [
+  ["Installer MimsPark", "Install MimsPark"],
+  ["Ajoute MimsPark à ton écran d'accueil : le parc s'ouvrira comme une application, en plein écran, avec son logo.",
+   "Add MimsPark to your home screen: the park will open like an app, full screen, with its logo."],
+  ["Sur iPhone : touche Partager, puis « Sur l'écran d'accueil », puis Ajouter.",
+   "On iPhone: tap Share, then “Add to Home Screen”, then Add."],
+  ["Plus tard", "Later"],
+  ["MimsPark est installé, bienvenue chez les mims 🌻", "MimsPark is installed, welcome among the mims 🌻"],
   ["Bienvenue dans MimsPark, mim : bâtis ta maison, rencontre les autres mims, explore et entraide-toi.",
    "Welcome to MimsPark, mim: build your home, meet other mims, explore and help each other."],
   ["Bienvenue dans MimsPark, mim : bâtis ta maison, rencontre les autres mims.",
@@ -5830,6 +5858,66 @@ if (typeof document !== 'undefined') {
   addEventListener('keydown', function (e) {
     if (e.key === 'Escape') majSidebar(false);
   });
+
+  /* v67 : PWA installable. Service worker app shell + assets surs
+     seulement, jamais /api/ ni donnees privees. Bouton installer
+     quand le navigateur le propose, instructions iPhone sinon. */
+  var inviteInstallation = null;
+  var panneauInstaller = document.getElementById('panneau-installer');
+  var texteInstaller = document.getElementById('installer-texte');
+  var boutonConfirmerInstaller = document.getElementById('installer-confirmer');
+  function dejaInstalle() {
+    return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ||
+      navigator.standalone === true;
+  }
+  function estIphone() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function majBoutonInstaller() {
+    var b = document.getElementById('installer-btn');
+    if (b) b.style.display = dejaInstalle() ? 'none' : '';
+  }
+  addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); inviteInstallation = e; majBoutonInstaller();
+  });
+  addEventListener('appinstalled', function () {
+    inviteInstallation = null; panneauInstaller.style.display = 'none';
+    majBoutonInstaller();
+    annoncer('MimsPark est installé, bienvenue chez les mims 🌻', 7000);
+  });
+  document.getElementById('installer-btn').addEventListener('click', function () {
+    if (inviteInstallation) {
+      boutonConfirmerInstaller.style.display = '';
+      texteInstaller.textContent = "Ajoute MimsPark à ton écran d'accueil : le parc s'ouvrira comme une application, en plein écran, avec son logo.";
+    } else if (estIphone()) {
+      boutonConfirmerInstaller.style.display = 'none';
+      texteInstaller.textContent = "Sur iPhone : touche Partager, puis « Sur l'écran d'accueil », puis Ajouter.";
+    } else {
+      boutonConfirmerInstaller.style.display = 'none';
+      texteInstaller.textContent = "Ajoute MimsPark à ton écran d'accueil : le parc s'ouvrira comme une application, en plein écran, avec son logo.";
+    }
+    panneauInstaller.style.display = 'block';
+  });
+  document.getElementById('installer-fermer').addEventListener('click', function () {
+    panneauInstaller.style.display = 'none';
+  });
+  boutonConfirmerInstaller.addEventListener('click', function () {
+    if (!inviteInstallation) return;
+    inviteInstallation.prompt();
+    inviteInstallation.userChoice.then(function () {
+      inviteInstallation = null; panneauInstaller.style.display = 'none';
+      majBoutonInstaller();
+    }).catch(function () {});
+  });
+  majBoutonInstaller();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        .then(function (reg) { if (reg.update) reg.update(); })
+        .catch(function () {});
+    });
+  }
 
   /* Chat : parole seulement, bulle rectangulaire au-dessus de la tete,
      aucun prenom. Les informations vont en haut via annoncer(). */

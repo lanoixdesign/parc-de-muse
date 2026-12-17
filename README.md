@@ -6,6 +6,26 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v67 — Logo, favicon et PWA installable
+
+Logo officiel fourni par Micaël le 17 décembre 2026 : île
+isométrique verte et ses mims, ruban violet/turquoise/orange,
+lettrage MimsPark, slogan « Créer · Discuter · Explorer ».
+Déclinaisons sans déformation dans `pwa/` (logo complet, carte fond
+sombre, horizontale, icône recadrée île/ruban pour favicon et PWA
+192/512/maskable/Apple, fond blanc propre d'origine), générées par
+`logo-lettrage/generer_logo_officiel.py` (prototype).
+Favicon 16/32/ICO et icône Apple intégrés à la page. Manifest
+`manifest.webmanifest` (nom MimsPark, standalone, portrait, thème violet
+#4c1d95, fond blanc, icônes 192/512 et maskable 512). Service worker `/sw.js` :
+cache de l'app shell et des assets publics sûrs seulement, jamais
+`/api/`, jamais données privées, journal, courrier ni photos ; page
+d'attente hors-ligne `/offline.html`, mise à jour propre des caches.
+Bouton 📲 Installer MimsPark dans le menu quand le navigateur propose
+l'installation, instructions iPhone « Partager → Sur l'écran
+d'accueil » sinon. Installation réelle sur téléphone à confirmer
+après déploiement HTTPS mimspark.fr.
+
 ## v66 — Sidebar réduite, objets au sol sans étiquette
 
 - **Émoticônes/icônes conservées** partout (barre haut, bas droite,
