@@ -10,6 +10,14 @@
   .pill{position:fixed;z-index:5;background:rgba(255,255,255,.92);color:#17324a;border-radius:999px;
         padding:8px 14px;font-size:14px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.18)}
   #titre{top:12px;left:12px}
+  /* v54 : informations/annonces du systeme en une seule ligne en haut,
+     jamais en bulle au-dessus du joueur. */
+  #annonce-haut{position:fixed;z-index:9;top:12px;left:50%;transform:translateX(-50%);
+        max-width:min(680px,calc(100vw - 24px));box-sizing:border-box;display:none;
+        background:rgba(18,36,56,.94);color:#fff;border-radius:14px;
+        padding:10px 18px;font-size:15px;font-weight:600;text-align:center;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+        box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
   #aide{bottom:12px;left:50%;transform:translateX(-50%);font-weight:500;white-space:nowrap}
   #nuit{top:12px;right:12px;border:0;cursor:pointer;font:inherit}
   #action{bottom:56px;left:50%;transform:translateX(-50%);border:0;cursor:pointer;font:inherit;
@@ -78,12 +86,13 @@
   .competence-carre span{display:block;margin-top:6px;font-size:12px;color:#4a6076;font-weight:700}
   .competence-carre.ouvert{border-color:#f27d26;background:#fff1e6}
   .competence-detail{border:2px solid #f27d26;background:#fff8f1;border-radius:14px;padding:12px;margin:8px 0}
-  @media(max-width:640px){#aide{display:none}#chat{width:46vw}}
+  @media(max-width:640px){#aide{display:none}#chat{width:46vw}#annonce-haut{top:56px;font-size:14px}}
 </style>
 </head>
 <body>
 <canvas id="jeu"></canvas>
 <div class="pill" id="titre">🌱 Terrain vierge — à bâtir ensemble</div>
+<div id="annonce-haut" role="status" aria-live="polite"></div>
 <button class="pill" id="nuit" type="button">🌙 Nuit</button>
 <button class="pill" id="action" type="button">🚪 Entrer</button>
 <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -1241,6 +1250,89 @@ function dessinerPanneauCourrier(ctx, Wpx, Hpx, courrier) {
 }
 
 /* ---------- Rendu (meme code navigateur et capture) ---------- */
+
+/* ---------- v54 : annonces en haut, parole en bulle rectangulaire ----------
+   Regle Micael 2026-12-17 : les informations/annonces du systeme ne sont
+   jamais en bulle au-dessus du joueur, mais en une seule ligne en haut de
+   l'ecran. Seule la parole du joueur s'affiche au-dessus de sa tete, en
+   rectangle a coins arrondis (fini l'ovale), sans prenom. */
+function cheminRectangleArrondi(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.arc(x + w - r, y + r, r, -Math.PI / 2, 0);
+  ctx.lineTo(x + w, y + h - r); ctx.arc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+  ctx.lineTo(x + r, y + h); ctx.arc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
+  ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  ctx.closePath();
+}
+/* Etiquette d'information ancree a un lieu/objet (jamais au joueur). */
+function dessinerEtiquette(ctx, cx, cy, texte, zoom, fond) {
+  ctx.font = '700 ' + Math.max(12, 16 * zoom) + 'px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  var w = ctx.measureText(texte).width + 30;
+  var h = 34 * zoom + 8;
+  ctx.fillStyle = fond || 'rgba(18,36,56,0.9)';
+  cheminRectangleArrondi(ctx, cx - w / 2, cy - h / 2, w, h, 12 * zoom + 3);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(texte, cx, cy + 6 * zoom);
+  return { x: cx - w / 2, y: cy - h / 2, w: w, h: h, r: 12 * zoom + 3 };
+}
+/* Annonce systeme : une seule ligne en haut de l'ecran, tronquee si longue. */
+function dessinerAnnonceHaut(ctx, vue) {
+  if (!vue || !vue.annonceHaut) return null;
+  var texte = String(vue.annonceHaut).replace(/\s+/g, ' ').trim();
+  if (!texte) return null;
+  ctx.font = '600 15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  var maxW = Math.min(680, vue.w - 24);
+  var affiche = texte;
+  while (affiche.length > 4 &&
+         ctx.measureText(affiche).width + 36 > maxW)
+    affiche = affiche.slice(0, -2).trim() + '…';
+  var w = Math.min(maxW, ctx.measureText(affiche).width + 36);
+  var h = 42, x = (vue.w - w) / 2, y = vue.w <= 640 ? 56 : 12;
+  ctx.fillStyle = 'rgba(18,36,56,0.94)';
+  cheminRectangleArrondi(ctx, x, y, w, h, 14);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(affiche, vue.w / 2, y + 27);
+  return { x: x, y: y, w: w, h: h, r: 14, texte: affiche, lignes: 1 };
+}
+/* Bulle de parole uniquement : rectangle a coins arrondis, petite pointe,
+   aucun prenom. Retourne la boite pour les tests/captures. */
+function dessinerBulleParole(ctx, p, sommet, zoom, texte) {
+  var lignes = [], mots = String(texte).split(' '), ligne = '';
+  mots.forEach(function (mot) {
+    if ((ligne + ' ' + mot).trim().length > 26 && ligne) { lignes.push(ligne); ligne = mot; }
+    else ligne = (ligne + ' ' + mot).trim();
+  });
+  if (ligne) lignes.push(ligne);
+  lignes = lignes.slice(0, 3);
+  ctx.font = '600 ' + Math.max(12, 15 * zoom) + 'px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  var wb = Math.max.apply(null, lignes.map(function (l) {
+    return ctx.measureText(l).width;
+  })) + 34;
+  var hb = lignes.length * 20 * zoom + 22;
+  var x = p[0] - wb / 2, yb = sommet - 16 * zoom - hb;
+  var r = Math.min(14 * zoom + 4, hb / 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.97)';
+  cheminRectangleArrondi(ctx, x, yb, wb, hb, r);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(p[0] - 7 * zoom, yb + hb - 2);
+  ctx.lineTo(p[0] + 7 * zoom, yb + hb - 2);
+  ctx.lineTo(p[0], yb + hb + 9 * zoom);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#17324a';
+  lignes.forEach(function (l, i) {
+    ctx.fillText(l, p[0], yb + 23 * zoom + i * 20 * zoom);
+  });
+  return { x: x, y: yb, w: wb, h: hb, r: r, lignes: lignes };
+}
+
 function dessiner(ctx, images, META, monde, vue) {
   if (vue.interieur) { dessinerInterieur(ctx, images, META, vue.interieur, vue); return; }
   var Wpx = vue.w, Hpx = vue.h, zoom = vue.zoom;
@@ -1376,13 +1468,9 @@ function dessiner(ctx, images, META, monde, vue) {
       });
     }
     var ps = ecran(z.x + z.w / 2, z.y + z.h + 0.7);
-    ctx.font = '700 ' + Math.max(12, 15 * zoom) + 'px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    var ws = ctx.measureText('🛡️ Zone sûre — les bêtes restent dehors').width + 26;
-    ctx.fillStyle = 'rgba(18,60,36,0.88)';
-    ctx.beginPath(); ctx.ellipse(ps[0], ps[1], ws / 2, 16 * zoom + 4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('🛡️ Zone sûre — les bêtes restent dehors', ps[0], ps[1] + 5 * zoom);
+    dessinerEtiquette(ctx, ps[0], ps[1],
+      '🛡️ Zone sûre — les bêtes restent dehors', zoom * 0.94,
+      'rgba(18,60,36,0.88)');
   })();
   // Apercu fantome du batiment avant confirmation
   if (vue.apercuBatiment) {
@@ -1508,37 +1596,20 @@ function dessiner(ctx, images, META, monde, vue) {
     var pp = ecran(vue.invite.x, vue.invite.y);
     ctx.fillStyle = 'rgba(242,125,38,0.35)';
     ctx.beginPath(); ctx.ellipse(pp[0], pp[1], 44 * zoom, 20 * zoom, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '700 ' + Math.max(12, 16 * zoom) + 'px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    var texteInvite = '🚪 Entrer · ' + NOMS_INTERIEUR[vue.invite.type];
-    var wi = ctx.measureText(texteInvite).width + 28;
-    ctx.fillStyle = 'rgba(18,36,56,0.9)';
-    ctx.beginPath(); ctx.ellipse(pp[0], pp[1] - 92 * zoom, wi / 2, 19 * zoom + 4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(texteInvite, pp[0], pp[1] - 86 * zoom);
+    dessinerEtiquette(ctx, pp[0], pp[1] - 92 * zoom,
+      '🚪 Entrer · ' + NOMS_INTERIEUR[vue.invite.type], zoom);
   }
 
   if (vue.parcelleEtiquette) {
     var pe = vue.parcelleEtiquette;
     var pp2 = ecran(pe.x + pe.w / 2, pe.y + pe.h + 0.55);
-    ctx.font = '700 ' + Math.max(12, 16 * zoom) + 'px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    var wt = ctx.measureText(pe.texte).width + 30;
-    ctx.fillStyle = 'rgba(18,36,56,0.9)';
-    ctx.beginPath(); ctx.ellipse(pp2[0], pp2[1], wt / 2, 19 * zoom + 4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(pe.texte, pp2[0], pp2[1] + 6 * zoom);
+    dessinerEtiquette(ctx, pp2[0], pp2[1], pe.texte, zoom);
   }
   // Etiquettes de lieux
-  ctx.font = '600 ' + Math.max(12, 15 * zoom) + 'px system-ui, sans-serif';
-  ctx.textAlign = 'center';
   monde.etiquettes.forEach(function (e) {
     var p = ecran(e.x, e.y);
-    var w = ctx.measureText(e.texte).width + 22;
-    ctx.fillStyle = 'rgba(18,36,56,0.78)';
-    ctx.beginPath(); ctx.ellipse(p[0], p[1], w / 2, 15 * zoom + 4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(e.texte, p[0], p[1] + 5 * zoom);
+    dessinerEtiquette(ctx, p[0], p[1], e.texte, zoom * 0.92,
+                      'rgba(18,36,56,0.78)');
   });
   if (vue.besoins) dessinerJauges(ctx, vue.besoins, vue.boussole);
   if (vue.panneauCompetences)
@@ -1551,6 +1622,7 @@ function dessiner(ctx, images, META, monde, vue) {
     ctx.fillStyle = 'rgba(8,14,28,' + Math.min(1, vue.fondu) + ')';
     ctx.fillRect(0, 0, Wpx, Hpx);
   }
+  dessinerAnnonceHaut(ctx, vue);
 }
 
 
@@ -2033,12 +2105,10 @@ function dessinerInterieur(ctx, images, META, interieur, vue) {
                      Math.max(10, (p1[0] - p0[0]) * 0.7), 13 * zoom);
       }
       var pe = ecran(interieur.escalier.x + 0.5, interieur.escalier.y + 0.4);
-      ctx.font = '700 ' + Math.max(11, 14 * zoom) + 'px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(18,36,56,0.85)';
-      ctx.beginPath(); ctx.ellipse(pe[0], pe[1] - 78 * zoom, 52 * zoom, 15 * zoom, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.fillText(interieur.type === 'sous-sol' ? '⬆ Remonter' : interieur.type === 'maison' ? '⬇ Sous-sol' : interieur.etage ? '⬇ Descendre' : '⬆ Monter', pe[0], pe[1] - 73 * zoom);
+      dessinerEtiquette(ctx, pe[0], pe[1] - 78 * zoom,
+        interieur.type === 'sous-sol' ? '⬆ Remonter' :
+        interieur.type === 'maison' ? '⬇ Sous-sol' :
+        interieur.etage ? '⬇ Descendre' : '⬆ Monter', zoom * 0.88);
     } else {
       dessinerMeuble(e.it, selection === e.it && fantome ? 0.45 : undefined);
     }
@@ -2050,13 +2120,8 @@ function dessinerInterieur(ctx, images, META, interieur, vue) {
       (fantome ? (fantome.libre ? ' · place libre ✓' : ' · place occupée ✕') : '');
     ctx.font = '700 ' + Math.max(12, 15 * zoom) + 'px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    var ws = ctx.measureText(etiquette).width + 56;
-    ctx.fillStyle = 'rgba(18,36,56,0.92)';
-    ctx.beginPath();
-    ctx.ellipse(ps[0], ps[1] - 118 * zoom, ws / 2, 17 * zoom + 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(etiquette, ps[0], ps[1] - 112 * zoom);
+    dessinerEtiquette(ctx, ps[0], ps[1] - 118 * zoom, etiquette, zoom,
+                      'rgba(18,36,56,0.92)');
   }
 
   // Titre de la piece
@@ -2066,7 +2131,8 @@ function dessinerInterieur(ctx, images, META, interieur, vue) {
     (interieur.type === 'appartement' ? ' · étage ' + (interieur.etage + 1) : '');
   var tw = ctx.measureText(titre).width + 34;
   ctx.fillStyle = 'rgba(18,36,56,0.85)';
-  ctx.beginPath(); ctx.ellipse(Wpx / 2, 42, tw / 2, 22, 0, 0, Math.PI * 2); ctx.fill();
+  cheminRectangleArrondi(ctx, Wpx / 2 - tw / 2, 20, tw, 44, 14);
+  ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.fillText(titre, Wpx / 2, 49);
 
@@ -2074,6 +2140,7 @@ function dessinerInterieur(ctx, images, META, interieur, vue) {
     ctx.fillStyle = 'rgba(8,14,28,' + Math.min(1, vue.fondu) + ')';
     ctx.fillRect(0, 0, Wpx, Hpx);
   }
+  dessinerAnnonceHaut(ctx, vue);
 }
 
 /* ---------- Sprites joueurs (nos propres sprites, couplage decide) ----------
@@ -2280,44 +2347,12 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   /* Aucun prenom au-dessus des joueurs ni dans les bulles : on apprend a se
      reconnaitre a l'apparence. Etiquette seulement sur la planche catalogue. */
   if (joueur.etiquette) {
-    ctx.font = '700 ' + Math.max(11, 14 * zoom) + 'px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    var w = ctx.measureText(joueur.etiquette).width + 34;
-    ctx.fillStyle = 'rgba(18,36,56,0.8)';
-    ctx.beginPath();
-    ctx.ellipse(p[0], sommet - 14 * zoom, w / 2, 12 * zoom + 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(joueur.etiquette, p[0], sommet - 9 * zoom);
+    dessinerEtiquette(ctx, p[0], sommet - 14 * zoom, joueur.etiquette,
+                      zoom * 0.9, 'rgba(18,36,56,0.8)');
   }
-  if (joueur.bulle) {
-    var lignes = [], mots = String(joueur.bulle).split(' '), ligne = '';
-    mots.forEach(function (mot) {
-      if ((ligne + ' ' + mot).trim().length > 26 && ligne) { lignes.push(ligne); ligne = mot; }
-      else ligne = (ligne + ' ' + mot).trim();
-    });
-    if (ligne) lignes.push(ligne);
-    lignes = lignes.slice(0, 3);
-    ctx.font = '600 ' + Math.max(12, 15 * zoom) + 'px system-ui, sans-serif';
-    var wb = Math.max.apply(null, lignes.map(function (l) {
-      return ctx.measureText(l).width;
-    })) + 64;
-    var hb = lignes.length * 20 * zoom + 26;
-    var yb = sommet - 12 * zoom - hb;
-    ctx.fillStyle = 'rgba(255,255,255,0.96)';
-    ctx.beginPath();
-    ctx.ellipse(p[0], yb + hb / 2, wb / 2, hb / 2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(p[0] - 7 * zoom, yb + hb - 4 * zoom);
-    ctx.lineTo(p[0] + 7 * zoom, yb + hb - 4 * zoom);
-    ctx.lineTo(p[0], yb + hb + 9 * zoom);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#17324a';
-    lignes.forEach(function (l, i) {
-      ctx.fillText(l, p[0], yb + 24 * zoom + i * 20 * zoom);
-    });
-  }
+  /* Parole seulement, rectangle a coins arrondis, aucun prenom. Les
+     informations du systeme vont en une ligne en haut (annoncer). */
+  if (joueur.bulle) dessinerBulleParole(ctx, p, sommet, zoom, joueur.bulle);
 }
 
 /* Planche des apparences : variantes + cycle de marche, meme code de dessin. */
@@ -2385,16 +2420,8 @@ function dessinerAnimal(ctx, p, zoom, compagnon, echelleContexte, vue) {
   if (source) ctx.drawImage(source, p[0] - largeur / 2,
     p[1] - hauteur * (172 / 180) - decalage, largeur, hauteur);
   if (compagnon.nom) {
-    ctx.font = '600 ' + Math.max(10, 12 * zoom) + 'px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    var w = ctx.measureText(compagnon.nom).width + 20;
-    ctx.fillStyle = 'rgba(18,36,56,0.72)';
-    ctx.beginPath();
-    ctx.ellipse(p[0], p[1] - hauteur - decalage - 10 * zoom, w / 2,
-                10 * zoom + 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(compagnon.nom, p[0], p[1] - hauteur - decalage - 6 * zoom);
+    dessinerEtiquette(ctx, p[0], p[1] - hauteur - decalage - 10 * zoom,
+                      compagnon.nom, zoom * 0.72, 'rgba(18,36,56,0.72)');
   }
   if (compagnon.coeurs) {
     ctx.font = '700 ' + Math.max(13, 18 * zoom) + 'px system-ui, sans-serif';
@@ -3352,6 +3379,10 @@ if (typeof module !== 'undefined' && module.exports) {
                      estLibreInterieur: estLibreInterieur,
                      tuileRoute: tuileRoute, estLibre: estLibre, proj: proj,
                      dessinerJoueur: dessinerJoueur,
+                     dessinerBulleParole: dessinerBulleParole,
+                     dessinerAnnonceHaut: dessinerAnnonceHaut,
+                     dessinerEtiquette: dessinerEtiquette,
+                     cheminRectangleArrondi: cheminRectangleArrondi,
                      dessinerPlancheApparences: dessinerPlancheApparences,
                      dessinerPlanchePoses: dessinerPlanchePoses,
                      nomFramePose: nomFramePose, POSES_JOUEUR: POSES_JOUEUR,
@@ -3494,6 +3525,20 @@ if (typeof document !== 'undefined') {
   addEventListener('beforeunload', sauvegarderPosition);
   var mode = 'dehors', interieur = null, porteActuelle = null, retour = null;
   var fondu = 0, transition = null;
+  /* v54 : informations/annonces du systeme en une seule ligne en haut de
+     l'ecran, jamais en bulle au-dessus du joueur. La bulle rectangulaire
+     au-dessus de la tete est reservee a la parole (chat). */
+  var annonceHautTimer = null;
+  function annoncer(texte, dureeMs) {
+    var el = document.getElementById('annonce-haut');
+    if (!el) return;
+    el.textContent = String(texte || '').replace(/\s+/g, ' ').trim();
+    el.style.display = el.textContent ? 'block' : 'none';
+    if (annonceHautTimer) clearTimeout(annonceHautTimer);
+    annonceHautTimer = setTimeout(function () {
+      el.style.display = 'none'; el.textContent = '';
+    }, dureeMs || 5000);
+  }
   var boutonAction = document.getElementById('action');
   /* Sprites joueurs : frames chargees par genre/coiffure, recolorees en cache */
   var framesJoueur = {}, cacheJoueur = {};
@@ -3836,8 +3881,7 @@ if (typeof document !== 'undefined') {
               reconstruireMonde();
               parcelleSelectionnee = cree.parcelle.id;
               majBarreParcelle();
-              joueur.bulle = '🌱 Ta parcelle d’exploration est créée !';
-              joueur.bulleJusqua = performance.now() + 6000;
+              annoncer('🌱 Ta parcelle d’exploration est créée !', 6000);
               glisse = null;
               return;
             }
@@ -3910,7 +3954,8 @@ if (typeof document !== 'undefined') {
     nuit = !nuit; this.textContent = nuit ? '☀️ Jour' : '🌙 Nuit';
   });
 
-  /* Chat : bulle au-dessus du joueur (multijoueur plus tard, meme affichage) */
+  /* Chat : parole seulement, bulle rectangulaire au-dessus de la tete,
+     aucun prenom. Les informations vont en haut via annoncer(). */
   var champChat = document.getElementById('chat');
   champChat.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && champChat.value.trim()) {
@@ -4159,8 +4204,7 @@ if (typeof document !== 'undefined') {
     }
     panneauEcrire.style.display = 'none';
     reconstruireMonde();
-    joueur.bulle = '✉️ Lettre déposée';
-    joueur.bulleJusqua = performance.now() + 3000;
+    annoncer('✉️ Lettre déposée', 3000);
   });
   function ouvrirBoiteLettres() {
     var zone = document.getElementById('courrier-liste');
@@ -4511,8 +4555,7 @@ if (typeof document !== 'undefined') {
             var usage = peutUtiliser(etat.competences, a[0],
                                      etat.equipement);
             if (!usage.ok) {
-              joueur.bulle = '🌿 ' + usage.raison;
-              joueur.bulleJusqua = performance.now() + 7000;
+              annoncer('🌿 ' + usage.raison, 7000);
               envoyerAction('demande-pilote', { type: a[0] });
             } else {
               vehiculeActif = { type: a[0], carburant: 80, usure: 0 };
@@ -4521,14 +4564,14 @@ if (typeof document !== 'undefined') {
           } else if (a[0] === 'chasse') {
             var pc = peutChasser(etat.competences, etat.equipement);
             if (!etat.chasse && !pc.ok) {
-              joueur.bulle = '🗺️ Chasse : exploration niveau ' +
+              var annonceChasse = '🗺️ Chasse : exploration niveau ' +
                 pc.niveauRequis + ' et équipement ' +
                 CHASSE.equipement.join(', ') + ' requis.';
             } else {
               if (!etat.chasse) {
                 etat.chasse = { etape: 0, participants: [joueur.nom] };
                 envoyerAction('chasse-demarrer', {});
-                joueur.bulle = '✉️ « Partez à la découverte du trésor » — ' +
+                annonceChasse = '✉️ « Partez à la découverte du trésor » — ' +
                   CHASSE.indices[0].texte;
               } else {
                 var av = avancerChasse(etat.chasse, joueur.x, joueur.y);
@@ -4537,15 +4580,15 @@ if (typeof document !== 'undefined') {
                   etat.chasse.terminee = av.terminee;
                   envoyerAction('chasse-avancer',
                     { x: joueur.x, y: joueur.y });
-                  joueur.bulle = av.terminee
+                  annonceChasse = av.terminee
                     ? '🏆 Trésor trouvé ! Récompense partagée : ' +
                       av.recompenseCC + ' CC.'
                     : '🗺️ Indice suivant : ' + av.prochain.texte;
-                } else joueur.bulle = '🗺️ ' + av.raison + ' ' +
+                } else annonceChasse = '🗺️ ' + av.raison + ' ' +
                   CHASSE.indices[etat.chasse.etape].texte;
               }
             }
-            joueur.bulleJusqua = performance.now() + 8000;
+            annoncer(annonceChasse, 8000);
             sauvegarderEtat();
           }
           else if (a[0] === 'pied') { vehiculeActif = null;
@@ -4827,8 +4870,7 @@ if (typeof document !== 'undefined') {
       window.parcIsoApi('/api/iso/action', corps).then(function (d) {
         appliquerEtatServeur(d.iso52);
       }).catch(function (e) {
-        joueur.bulle = '🌿 ' + e.message;
-        joueur.bulleJusqua = performance.now() + 4500;
+        annoncer('🌿 ' + e.message, 4500);
       });
     };
     function lieuSync() {
@@ -4859,7 +4901,7 @@ if (typeof document !== 'undefined') {
             if (m.pseudo !== pseudoSync)
               bullesAutres[m.pseudo] = { texte: m.message,
                 jusqua: performance.now() + 6000 };
-            if (m.pseudo === 'Muse') statutSync('🧚 Muse : ' + m.message);
+            if (m.pseudo === 'Muse') annoncer('🧚 Muse : ' + m.message, 7000);
           }
         });
         autresJoueursVue = (d.presenceIso || [])
@@ -5057,14 +5099,12 @@ if (typeof document !== 'undefined') {
         });
         if (pas.attaque && now - (boucle.derniereAttaque || 0) > 2500) {
           boucle.derniereAttaque = now; attaqueBete = true;
-          joueur.bulle = 'Une bête sauvage ! Fuis ou fais un feu !';
-          joueur.bulleJusqua = now + 3500;
+          annoncer('Une bête sauvage ! Fuis ou fais un feu !', 3500);
         }
         if (pas.alerte && compagnonActuel() &&
             now - (boucle.derniereAlerte || 0) > 8000) {
           boucle.derniereAlerte = now;
-          joueur.bulle = 'Ton compagnon alerte : une bête approche !';
-          joueur.bulleJusqua = now + 3500;
+          annoncer('Ton compagnon alerte : une bête approche !', 3500);
         }
         return bornerBeteHorsZoneSure(pas);
       });
@@ -5081,7 +5121,7 @@ if (typeof document !== 'undefined') {
         besoins = mort.besoins; vehiculeActif = null; campement = null;
         joueur.x = 17.5; joueur.y = 14.6; cible = null;
         vue.cx = joueur.x; vue.cy = joueur.y;
-        joueur.bulle = mort.message; joueur.bulleJusqua = now + 7000;
+        annoncer(mort.message, 7000);
       }
     }
     /* Tresor decouvert en explorant : registre et notoriete serveur. */
@@ -5090,9 +5130,8 @@ if (typeof document !== 'undefined') {
       if (tresor) {
         etat.tresors[tresor.id] = { decouvreur: joueur.nom,
           proprietaire: joueur.nom, decouvertLe: Date.now() };
-        joueur.bulle = '💎 Découverte : ' + tresor.nom + ' (' +
-          tresor.rarete + ') ! Il est à toi, au registre.';
-        joueur.bulleJusqua = now + 7000;
+        annoncer('💎 Découverte : ' + tresor.nom + ' (' +
+          tresor.rarete + ') ! Il est à toi, au registre.', 7000);
         envoyerAction('tresor', { tresorId: tresor.id,
           x: joueur.x, y: joueur.y });
         sauvegarderEtat();
