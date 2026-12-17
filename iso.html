@@ -647,7 +647,7 @@ function pasCompagnon(position, cible, dt, animal, monde) {
   resultat.x = nx; resultat.y = ny;
   resultat.pose = null; resultat.enMarche = true;
   resultat.direction = directionDepuis(dx, dy) || resultat.direction;
-  resultat.frame = ((position.frame || 0) + dt * 7) % 4;
+  resultat.frame = ((position.frame || 0) + pas * 4.4) % 4; // v57 distance reelle
   return resultat;
 }
 
@@ -2355,9 +2355,10 @@ function recolorerPixels(data, largeur, hauteur, apparence) {
 function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   var z = zoom * (echelleContexte || 1);
   var hauteur = 112 * z, largeur = 66 * z;
-  ctx.fillStyle = 'rgba(20,30,20,0.28)';
+  /* v57 : ombre de contact tres petite sous les pieds, aucun survol. */
+  ctx.fillStyle = 'rgba(20,30,20,0.16)';
   ctx.beginPath();
-  ctx.ellipse(p[0], p[1] + 1 * z, 17 * z, 6.5 * z, 0, 0, Math.PI * 2);
+  ctx.ellipse(p[0], p[1] + 0.5 * z, 9 * z, 2.6 * z, 0, 0, Math.PI * 2);
   ctx.fill();
   var apparence = normaliserApparence(joueur.apparence);
   var direction = joueur.direction || 'se';
@@ -2454,9 +2455,9 @@ function dessinerAnimal(ctx, p, zoom, compagnon, echelleContexte, vue) {
   var z = zoom * (echelleContexte || 1);
   var hauteur = 74 * z, largeur = 82 * z;
   var vol = compagnon.animal === 'oiseau' && compagnon.enMarche;
-  ctx.fillStyle = 'rgba(20,30,20,0.25)';
+  ctx.fillStyle = 'rgba(20,30,20,0.14)';
   ctx.beginPath();
-  ctx.ellipse(p[0], p[1] + 2 * z, 15 * z, 5.5 * z, 0, 0, Math.PI * 2);
+  ctx.ellipse(p[0], p[1] + 0.5 * z, 8 * z, 2.2 * z, 0, 0, Math.PI * 2);
   ctx.fill();
   var pose = compagnon.pose || (compagnon.enMarche
     ? 'marche' + (Math.floor(compagnon.frame || 0) % 4) : 'assis');
@@ -2488,8 +2489,8 @@ function dessinerAnimal(ctx, p, zoom, compagnon, echelleContexte, vue) {
 }
 function dessinerBete(ctx, p, zoom, bete, vue) {
   var z = zoom;
-  ctx.fillStyle = 'rgba(20,30,20,0.28)';
-  ctx.beginPath(); ctx.ellipse(p[0], p[1] + 1 * z, 22 * z, 8 * z, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(20,30,20,0.15)';
+  ctx.beginPath(); ctx.ellipse(p[0], p[1] + 0.5 * z, 11 * z, 3 * z, 0, 0, Math.PI * 2); ctx.fill();
   var pose = bete.pose || (bete.enMarche
     ? 'marche' + (Math.floor(bete.frame || 0) % 4) : 'assis');
   var dir = bete.direction === 'so' || bete.direction === 'no' ? 'so' : 'se';
@@ -2808,7 +2809,7 @@ function pasBete(bete, joueur, dt, contexte) {
     return Object.assign({}, bete, { enMarche: true, alerte: false,
       comportement: 'fuite', attaque: false,
       direction: sortieX > bete.x ? 'se' : 'so',
-      frame: (bete.frame || 0) + dt * 8,
+      frame: (bete.frame || 0) + 4 * dt * 3.6,
       x: bete.x + Math.sign(sortieX - bete.x) * 4 * dt, y: bete.y });
   }
   if (estZoneSure(joueur.x, joueur.y)) {
@@ -2825,7 +2826,7 @@ function pasBete(bete, joueur, dt, contexte) {
     return Object.assign({}, bete, { enMarche: true, alerte: false,
       comportement: comportement,
       direction: dx + dy >= 0 ? 'so' : 'se',
-      frame: (bete.frame || 0) + dt * 8,
+      frame: (bete.frame || 0) + c.vitesse * dt * 3.6,
       x: bete.x - dx / dist * c.vitesse * dt,
       y: bete.y - dy / dist * c.vitesse * dt, attaque: false });
   if (comportement === 'approche') {
@@ -2834,7 +2835,7 @@ function pasBete(bete, joueur, dt, contexte) {
     return Object.assign({}, bete, { enMarche: pas > 0, alerte: alerte,
       comportement: comportement,
       direction: dx + dy >= 0 ? 'se' : 'so',
-      frame: (bete.frame || 0) + dt * 7,
+      frame: (bete.frame || 0) + pas * 3.6,
       x: bete.x + dx / dist * pas, y: bete.y + dy / dist * pas,
       attaque: false });
   }
@@ -5181,7 +5182,7 @@ if (typeof document !== 'undefined') {
       joueur.poseTransition = Math.min(1, joueur.poseTransition + dt * 2.4);
     if (joueur.enMarche) {
       joueur.direction = directionDepuis(bougeX, bougeY) || joueur.direction;
-      joueur.phase += distance * 1.9;              // ~2 cycles de marche / tuile
+      joueur.phase += distance * 0.72;             // v57 : 1 cycle / ~1,4 tuile, pieds sans glissement
       joueur.frame = Math.floor(joueur.phase * 4) % 4;
     }
     if (joueur.bulle && now > joueur.bulleJusqua) joueur.bulle = null;
