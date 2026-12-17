@@ -6,6 +6,22 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v72 — Logo transparent officiel intégré
+
+- Logo officiel détouré (PNG transparent) intégré à l'écran de
+  chargement (grand, fond dégradé violet/turquoise/orange doux),
+  à l'accueil Bienvenue (icône île/ruban sur carte claire), au panneau
+  d'installation et à la page hors-ligne, sans déformation.
+- Favicon et icônes PWA `any` transparents ; icône Apple et maskable
+  sur fond blanc opaque (exigence des plateformes), zone de sécurité
+  maskable respectée. Logo opaque conservé pour le partage social
+  (OpenGraph/Twitter/JSON-LD).
+- Nouveaux fichiers `pwa/logo-mimspark-transparent.png`,
+  `pwa/icone-mimspark-transparent.png` et
+  `pwa/logo-mimspark-horizontal-transparent.png`, servis en liste
+  blanche, précachés par le service worker v72 (cache invalidé).
+- Santé serveur version 72.
+
 ## v71 — Bienvenue en 3 étapes et écran de chargement
 
 - Accueil : **Bienvenue dans MimsPark**, étape 1 pseudo (avec ID de

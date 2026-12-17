@@ -200,15 +200,15 @@
      ecran bleu vide si le script principal echoue ou tarde. */
   #voile-entree{position:fixed;inset:0;z-index:20;display:flex;align-items:center;
         justify-content:center;background:rgba(23,50,74,.45);padding:12px;box-sizing:border-box}
-  #voile-entree .carte{background:#fff;border-radius:18px;padding:22px;width:min(420px,94vw);
+  #voile-entree .carte{background:linear-gradient(160deg,#ffffff 55%,#f5f0ff);border-radius:18px;padding:22px;width:min(420px,94vw);
         max-height:94dvh;overflow:auto;box-sizing:border-box;
         color:#17324a;box-shadow:0 12px 44px rgba(0,0,0,.3);text-align:left}
   #chargement-logo{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;
         align-items:center;justify-content:center;gap:14px;pointer-events:none;
-        background:linear-gradient(145deg,#f5f0ff 0%,#ffffff 48%,#e0fbff 100%);
+        background:radial-gradient(circle at 18% 12%,rgba(249,115,22,.20),transparent 34%),radial-gradient(circle at 86% 88%,rgba(6,182,212,.22),transparent 38%),linear-gradient(145deg,#ede9fe 0%,#ffffff 48%,#ccfbf1 100%);
         opacity:1;transition:opacity .25s ease}
   #chargement-logo.masque{opacity:0}
-  #chargement-logo img{width:min(72vw,520px);max-height:68dvh;object-fit:contain}
+  #chargement-logo img{width:min(84vw,560px);max-height:70dvh;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(76,29,149,.18))}
   #chargement-logo p{margin:0;font:700 16px system-ui,sans-serif;color:#4c1d95}
   #chargement-logo .barre{width:min(280px,70vw);height:8px;border-radius:999px;
         background:#ddd6fe;overflow:hidden}
@@ -260,13 +260,13 @@
 <noscript><div style="max-width:640px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;color:#17324a"><h2>MimsPark — Créer · Discuter · Explorer</h2><p>Monde social isométrique des mims, pensé et proposé par Micaël Lanoix. Active JavaScript pour entrer dans le parc, ou lis la <a href="/mimspark.md">fiche complète MimsPark</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p></div></noscript>
 <canvas id="jeu"></canvas>
 <div id="chargement-logo" role="status" aria-label="Chargement de MimsPark">
-  <img src="/pwa/logo-mimspark.png" alt="Logo officiel MimsPark — Créer, Discuter, Explorer">
+  <img src="/pwa/logo-mimspark-transparent.png" alt="Logo officiel MimsPark — Créer, Discuter, Explorer">
   <p>Bienvenue dans MimsPark…</p>
   <div class="barre" aria-hidden="true"><i></i></div>
 </div>
 <div id="voile-entree" role="dialog" aria-label="Bienvenue dans MimsPark">
   <div class="carte">
-    <img src="/pwa/logo-mimspark.png" alt="Logo MimsPark">
+    <img src="/pwa/icone-mimspark-transparent.png" alt="Logo MimsPark">
     <h2>Bienvenue dans MimsPark 🌻</h2>
     <p>Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.</p>
     <div class="accueil-progression" aria-label="Progression de l'accueil">
@@ -307,7 +307,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v71">
+<script data-boot="v72">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -338,7 +338,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '71');
+  var u = new URL(location.href); u.searchParams.set('v', '72');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -393,7 +393,7 @@ setTimeout(function () {
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
 <div class="panneau2" id="panneau-installer" role="dialog" aria-label="Installer MimsPark">
   <h2>📲 Installer MimsPark</h2>
-  <p><img src="/pwa/logo-mimspark.png" alt="Logo MimsPark" style="width:120px;height:120px;display:block;margin:0 auto"></p>
+  <p><img src="/pwa/logo-mimspark-transparent.png" alt="Logo MimsPark" style="width:min(190px,70vw);height:auto;object-fit:contain;display:block;margin:0 auto"></p>
   <p id="installer-texte">Ajoute MimsPark à ton écran d'accueil : le parc s'ouvrira comme une application, en plein écran, avec son logo.</p>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="installer-fermer" type="button">Plus tard</button>
@@ -5610,7 +5610,7 @@ if (typeof document !== 'undefined') {
     tentative = tentative || 0;
     var controleur = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 10000) : null;
-    var cibleUrl = tentative ? url + '?v=71-' + tentative : url;
+    var cibleUrl = tentative ? url + '?v=72-' + tentative : url;
     return fetch(cibleUrl, controleur ? { signal: controleur.signal } : undefined)
       .then(function (r) {
         if (minuteur) clearTimeout(minuteur);

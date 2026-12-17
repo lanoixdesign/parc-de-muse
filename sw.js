@@ -1,14 +1,15 @@
-/* MimsPark v71 — service worker PWA, ecran entree anti-ecran-bleu.
+/* MimsPark v72 — service worker PWA, logo transparent officiel.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v71-accueil-chargement';
+var VERSION = 'mimspark-v72-logo-transparent';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
   '/pwa/favicon-32.png', '/pwa/favicon-16.png', '/pwa/favicon.ico',
   '/pwa/icon-192.png', '/pwa/icon-512.png', '/pwa/icon-maskable-512.png',
-  '/pwa/apple-touch-icon.png', '/pwa/logo-mimspark.png',
+  '/pwa/apple-touch-icon.png', '/pwa/logo-mimspark-transparent.png',
+  '/pwa/icone-mimspark-transparent.png', '/pwa/logo-mimspark-horizontal-transparent.png',
   '/iso-meta/meta.json', '/iso-meta/meta-interieur.json', '/iso-meta/meta-joueurs.json'];
 function assetSur(url) {
   return url.origin === self.location.origin &&
