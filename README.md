@@ -6,6 +6,20 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v69 — Écran d'entrée toujours visible, fin de l'écran bleu
+
+Retour réel Shadow PC : mimspark.fr accessible mais écran tout bleu
+ciel, rien affiché. L'écran d'entrée est désormais statique dans le
+HTML (logo, pseudo, bouton, statut de chargement), visible avant le
+script principal ; un garde-fou précoce affiche toute erreur de
+chargement avec bouton Recharger au lieu d'un écran muet. Boucle de
+rendu immédiate avant métadonnées/assets avec fond de chargement,
+chemins `/iso-assets/` et `/iso-meta/` absolus depuis la racine,
+métadonnées avec délai maximal et nouvel essai, position/vue
+assainies si non finies, taille canvas de repli, service worker
+v69 (cache invalidé, rechargement unique au changement de contrôleur,
+`updateViaCache: 'none'`). Santé serveur version 69.
+
 ## v68 — Discussion vocale de proximité, GEO et SEO maximal
 
 Discussion vocale pair à pair (WebRTC) entre mims proches, signalisation

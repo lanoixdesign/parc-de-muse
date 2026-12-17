@@ -1,8 +1,8 @@
-/* MimsPark v67 — service worker PWA.
+/* MimsPark v69 — service worker PWA, ecran entree anti-ecran-bleu.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v68-voix-geo-seo';
+var VERSION = 'mimspark-v69-ecran-entree';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',

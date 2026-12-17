@@ -196,6 +196,24 @@
                 cursor:pointer;background:#eef6fb;color:#17324a}
   #menu-contextuel button.principal{background:#f27d26;color:#fff}
   #menu-contextuel button:disabled{opacity:.45;cursor:default}
+  /* v69 : ecran d'entree statique, visible des le HTML, jamais un
+     ecran bleu vide si le script principal echoue ou tarde. */
+  #voile-entree{position:fixed;inset:0;z-index:20;display:flex;align-items:center;
+        justify-content:center;background:rgba(23,50,74,.45);padding:12px;box-sizing:border-box}
+  #voile-entree .carte{background:#fff;border-radius:18px;padding:22px;width:min(380px,92vw);
+        color:#17324a;box-shadow:0 12px 44px rgba(0,0,0,.3);text-align:left}
+  #voile-entree img{width:92px;height:92px;object-fit:contain;display:block;margin:0 auto 4px}
+  #voile-entree h2{margin:0 0 6px;text-align:center}
+  #voile-entree p{font-size:14px;color:#4a6076;line-height:1.45}
+  #entree-pseudo-iso{width:100%;box-sizing:border-box;padding:11px 14px;
+        border:2px solid #cfdde8;border-radius:999px;font:inherit}
+  #entree-erreur-iso{color:#c23b4e;font-size:13px;min-height:1em}
+  #entree-statut{font-size:13px;color:#4a6076}
+  #entree-valider-iso{width:100%;background:#f27d26;color:#fff;border:0;border-radius:999px;
+        padding:12px;font:inherit;font-weight:700;cursor:pointer}
+  #entree-valider-iso:disabled{opacity:.55;cursor:wait}
+  #entree-recharger{width:100%;margin-top:8px;background:#17324a;color:#fff;border:0;
+        border-radius:999px;padding:11px;font:inherit;font-weight:700;cursor:pointer;display:none}
   @media(max-width:640px){
     #annonce-haut{top:58px;font-size:14px;max-width:calc(100vw - 16px)}
     #titre{font-size:12px;padding:6px 9px}
@@ -210,6 +228,53 @@
 <p class="sr-only">MimsPark, pensé et proposé par Micaël Lanoix, est un monde social isométrique gratuit dans le navigateur : les mims bâtissent leur maison sur une parcelle, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes sans bots, explorent la forêt, gagnent des MimsCoins (MC) et s'entraident. Fiche complète : <a href="/mimspark.md">mimspark.md</a>, résumé pour assistants IA : <a href="/llms.txt">llms.txt</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p>
 <noscript><div style="max-width:640px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;color:#17324a"><h2>MimsPark — Créer · Discuter · Explorer</h2><p>Monde social isométrique des mims, pensé et proposé par Micaël Lanoix. Active JavaScript pour entrer dans le parc, ou lis la <a href="/mimspark.md">fiche complète MimsPark</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p></div></noscript>
 <canvas id="jeu"></canvas>
+<div id="voile-entree" role="dialog" aria-label="Entrée MimsPark">
+  <div class="carte">
+    <img src="/pwa/logo-mimspark.png" alt="Logo MimsPark">
+    <h2>🌻 MimsPark</h2>
+    <p>Même pseudo que le parc 3D, lié à cette machine. Ici, les joueurs sont des mims. Tes mimscoins, le chat et la météo réelle te suivent. On se reconnaît à l’apparence, sans prénoms.</p>
+    <input id="entree-pseudo-iso" maxlength="24" placeholder="Ton pseudo" autocomplete="nickname">
+    <p id="entree-erreur-iso" role="alert"></p>
+    <p id="entree-statut">Chargement du parc…</p>
+    <button id="entree-valider-iso" type="button">Entrer dans MimsPark</button>
+    <button id="entree-recharger" type="button">Recharger MimsPark</button>
+    <p style="font-size:12px"><a href="/archive-3d">← Ancien parc 3D archivé</a></p>
+  </div>
+</div>
+<script data-boot="v69">
+/* v69 boot : capture les erreurs avant le script principal et ne
+   laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
+window.__mimsparkPret = false;
+window.__mimsparkErreurBoot = function (message) {
+  var e = document.getElementById('entree-erreur-iso');
+  var s = document.getElementById('entree-statut');
+  var r = document.getElementById('entree-recharger');
+  if (e) e.textContent = '⚠️ ' + message;
+  if (s) s.textContent = 'Le parc a eu un souci de chargement. Recharge la page, ton pseudo et tes données sont conservés.';
+  if (r) r.style.display = 'block';
+};
+addEventListener('error', function (e) {
+  if (!window.__mimsparkPret)
+    window.__mimsparkErreurBoot(e.message || 'erreur de chargement');
+});
+addEventListener('unhandledrejection', function (e) {
+  if (!window.__mimsparkPret)
+    window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
+});
+document.getElementById('entree-recharger').addEventListener('click', function () {
+  var u = new URL(location.href); u.searchParams.set('v', '69');
+  location.replace(u.toString());
+});
+setTimeout(function () {
+  if (!window.__mimsparkPret) {
+    var s = document.getElementById('entree-statut');
+    var r = document.getElementById('entree-recharger');
+    if (s && !document.getElementById('entree-erreur-iso').textContent)
+      s.textContent = 'Le chargement prend du temps… tu peux attendre ou recharger.';
+    if (r) r.style.display = 'block';
+  }
+}, 12000);
+</script>
 <header id="barre-haut" aria-label="Barre de menu">
   <button class="icone-btn" id="stats-btn" type="button" aria-label="Indicateurs santé, fatigue, froid, faim et soif" aria-expanded="false" title="Indicateurs">❤️</button>
   <span class="espace"></span>
@@ -5293,6 +5358,7 @@ if (typeof document !== 'undefined') {
                  apparence: normaliserApparence(apparenceSauvee) };
   var cible = null, actionEnAttente = null, zoom = Math.max(1.1, Math.min(1.55, innerWidth / 1050)),
       zoomDehors = zoom, nuit = false, nuitManuelle = false, temperatureMeteo = null, touches = {};
+  if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 17.5; joueur.y = 14.6; }
   var vue = { cx: joueur.x, cy: joueur.y };
   function sauvegarderPosition() {
     try { localStorage.setItem('parcIsoPosition', JSON.stringify(
@@ -5340,7 +5406,7 @@ if (typeof document !== 'undefined') {
         framesJoueur[nom] = im;
         if (--restant === 0 && fini) fini();
       };
-      im.src = 'iso-assets/joueurs/' + nom + '.webp';
+      im.src = '/iso-assets/joueurs/' + nom + '.webp';
     });
     if (!noms.length && fini) fini();
   }
@@ -5411,22 +5477,47 @@ if (typeof document !== 'undefined') {
     majBarreMeuble();
   }
 
+  function tailleEcran() {
+    var w = innerWidth || document.documentElement.clientWidth || 1280;
+    var hh = innerHeight || document.documentElement.clientHeight || 720;
+    if (!isFinite(w) || w < 50) w = 1280;
+    if (!isFinite(hh) || hh < 50) hh = 720;
+    return { w: w, h: hh };
+  }
   function redim() {
+    var t = tailleEcran();
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+    if (!isFinite(dpr) || dpr <= 0) dpr = 1;
+    canvas.width = Math.round(t.w * dpr); canvas.height = Math.round(t.h * dpr);
+    canvas.style.width = t.w + 'px'; canvas.style.height = t.h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  addEventListener('resize', redim); redim();
+  addEventListener('resize', redim);
+  addEventListener('orientationchange', function () { setTimeout(redim, 60); });
+  redim();
+  /* v69 : boucle immediate, avant les metadonnees/assets. Le fond
+     de chargement remplace l'ecran bleu vide, le voile reste visible. */
+  demarrerBoucle();
 
-  function fetchMetaIso(url) {
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
-      return r.json();
-    });
+  function fetchMetaIso(url, tentative) {
+    tentative = tentative || 0;
+    var controleur = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 10000) : null;
+    var cibleUrl = tentative ? url + '?v=69-' + tentative : url;
+    return fetch(cibleUrl, controleur ? { signal: controleur.signal } : undefined)
+      .then(function (r) {
+        if (minuteur) clearTimeout(minuteur);
+        if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
+        return r.json();
+      }).catch(function (e) {
+        if (minuteur) clearTimeout(minuteur);
+        if (tentative < 1) return fetchMetaIso(url, tentative + 1);
+        throw e;
+      });
   }
   Promise.all([
-    fetchMetaIso('iso-meta/meta.json'),
-    fetchMetaIso('iso-meta/meta-interieur.json')
+    fetchMetaIso('/iso-meta/meta.json'),
+    fetchMetaIso('/iso-meta/meta-interieur.json')
   ]).then(function (metas) {
     META = Object.assign({}, metas[0], metas[1]);
     META_EXT = metas[0];
@@ -5442,6 +5533,9 @@ if (typeof document !== 'undefined') {
     var libreSpawn = positionLibreProche(monde, joueur.x, joueur.y);
     joueur.x = libreSpawn.x; joueur.y = libreSpawn.y;
     vue.cx = joueur.x; vue.cy = joueur.y;
+    window.__mimsparkPret = true;
+    var statutEntree = document.getElementById('entree-statut');
+    if (statutEntree) statutEntree.textContent = 'Parc prêt, entre avec ton pseudo.';
     demarrerBoucle();
     var noms = Object.keys(META), restant = noms.length + 1, echecsAssets = 0;
     function pret() {
@@ -5453,12 +5547,16 @@ if (typeof document !== 'undefined') {
       var im = new Image();
       im.onload = pret;
       im.onerror = function () { echecsAssets++; pret(); };
-      im.src = (metas[1][nom] ? 'iso-assets/assets-interieur/' : 'iso-assets/assets/') + nom + '.webp';
+      im.src = (metas[1][nom] ? '/iso-assets/assets-interieur/' : '/iso-assets/assets/') + nom + '.webp';
       images[nom] = im;
     });
     chargerFramesJoueur(joueur.apparence, pret);
   }).catch(function (e) {
+    window.__mimsparkPret = true;
     annoncer('⚠️ Métadonnées du monde non chargées : ' + e.message, 9000);
+    if (window.__mimsparkErreurBoot)
+      window.__mimsparkErreurBoot('Métadonnées du monde non chargées : ' + e.message);
+    META = {}; META_EXT = {};
     monde = construireMonde({}, etat);
     demarrerBoucle();
     chargerFramesJoueur(joueur.apparence);
@@ -6009,8 +6107,16 @@ if (typeof document !== 'undefined') {
   });
   majBoutonInstaller();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    var avaitControleur = !!navigator.serviceWorker.controller;
+    var rechargeSW = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      /* v69 : nouveau service worker = recharger une seule fois,
+         jamais rester sur un ancien shell/assets melanges. */
+      if (avaitControleur && !rechargeSW) { rechargeSW = true; location.reload(); }
+    });
     addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      navigator.serviceWorker.register('/sw.js',
+        { scope: '/', updateViaCache: 'none' })
         .then(function (reg) { if (reg.update) reg.update(); })
         .catch(function () {});
     });
@@ -6405,8 +6511,8 @@ if (typeof document !== 'undefined') {
         if (framesAnimal[nom]) return;
         var im = new Image();
         im.src = (['loup','ours','sanglier','renard','cerf','corbeau']
-          .indexOf(animal) >= 0 ? 'iso-assets/betes/'
-          : 'iso-assets/animaux/') + nom + '.webp';
+          .indexOf(animal) >= 0 ? '/iso-assets/betes/'
+          : '/iso-assets/animaux/') + nom + '.webp';
         framesAnimal[nom] = im;
       });
     });
@@ -6604,7 +6710,7 @@ if (typeof document !== 'undefined') {
         ['se', 'so'].forEach(function (d) {
           var nom = animal + '-' + pose + '-' + d;
           if (framesBete[nom]) return;
-          var im = new Image(); im.src = 'iso-assets/betes/' + nom + '.webp';
+          var im = new Image(); im.src = '/iso-assets/betes/' + nom + '.webp';
           framesBete[nom] = im;
         });
       });
@@ -6612,7 +6718,7 @@ if (typeof document !== 'undefined') {
     ['velo', 'voiture', 'tente', 'feu', 'tresor', 'coffre'].forEach(function (nom0) {
       var nom = nom0 + '-se';
       if (framesBete[nom]) return;
-      var im = new Image(); im.src = 'iso-assets/betes/' + nom + '.webp';
+      var im = new Image(); im.src = '/iso-assets/betes/' + nom + '.webp';
       framesBete[nom] = im;
     });
   }
@@ -7278,9 +7384,13 @@ if (typeof document !== 'undefined') {
     window.parcIsoApi = function (chemin, corps) {
       corps = corps || {};
       corps.pseudo = pseudoSync; corps.machineId = machineIdSync;
+      var controleur = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 15000) : null;
       return fetch(chemin, { method: 'POST',
         headers: { 'content-type': 'application/json' },
+        signal: controleur ? controleur.signal : undefined,
         body: JSON.stringify(corps) }).then(function (r) {
+        if (minuteur) clearTimeout(minuteur);
         return r.json().then(function (d) {
           if (!r.ok) throw new Error(d.erreur || 'erreur serveur');
           return d;
@@ -7676,30 +7786,19 @@ if (typeof document !== 'undefined') {
       battementSync();
       setInterval(battementSync, 1800);
     }
-    var voile = document.createElement('div');
-    voile.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;' +
-      'align-items:center;justify-content:center;background:rgba(23,50,74,.45)';
-    voile.innerHTML = '<div style="background:#fff;border-radius:18px;' +
-      'padding:22px;width:min(380px,92vw);color:#17324a;' +
-      'font-family:system-ui,sans-serif;box-shadow:0 12px 44px rgba(0,0,0,.3)">' +
-      '<h2 style="margin:0 0 6px">🌻 MimsPark</h2>' +
-      '<p style="font-size:14px;color:#4a6076">Même pseudo que le parc 3D, ' +
-      'lié à cette machine. Ici, les joueurs sont des mims. Tes mimscoins, le chat et la météo réelle ' +
-      'te suivent. On se reconnaît à l’apparence, sans prénoms.</p>' +
-      '<input id="entree-pseudo-iso" maxlength="24" placeholder="Ton pseudo" ' +
-      'style="width:100%;box-sizing:border-box;padding:11px 14px;' +
-      'border:2px solid #cfdde8;border-radius:999px;font:inherit">' +
-      '<p id="entree-erreur-iso" style="color:#c23b4e;font-size:13px"></p>' +
-      '<button id="entree-valider-iso" style="width:100%;background:#f27d26;' +
-      'color:#fff;border:0;border-radius:999px;padding:12px;font:inherit;' +
-      'font-weight:700;cursor:pointer">Entrer dans MimsPark</button>' +
-      '<p style="font-size:12px;color:#4a6076"><a href="/">← Parc 3D</a></p></div>';
-    document.body.appendChild(voile);
+    var voile = document.getElementById('voile-entree');
     var champPseudo = voile.querySelector('#entree-pseudo-iso');
     champPseudo.value = pseudoSync;
     function validerEntree() {
       var p = champPseudo.value.trim();
-      if (!p) return;
+      var boutonEntree = voile.querySelector('#entree-valider-iso');
+      if (!p) {
+        voile.querySelector('#entree-erreur-iso').textContent = 'Choisis un pseudo pour entrer.';
+        champPseudo.focus(); return;
+      }
+      boutonEntree.disabled = true;
+      voile.querySelector('#entree-statut').textContent = 'Connexion au parc…';
+      voile.querySelector('#entree-erreur-iso').textContent = '';
       pseudoSync = p;
       window.parcIsoApi('/api/visite', {})
         .then(function () {
@@ -7709,9 +7808,15 @@ if (typeof document !== 'undefined') {
             enMarche: false, apparence: joueur.apparence })
           .then(function (d) { appliquerEtatServeur(d.iso52); });
         }).then(function () {
+          window.__mimsparkPret = true;
           voile.remove(); entrerSync(p);
         }).catch(function (e) {
-          voile.querySelector('#entree-erreur-iso').textContent = e.message;
+          boutonEntree.disabled = false;
+          voile.querySelector('#entree-statut').textContent =
+            'La connexion a échoué, tu peux réessayer.';
+          voile.querySelector('#entree-erreur-iso').textContent =
+            e.name === 'AbortError' ? 'Le serveur met trop de temps à répondre.' : e.message;
+          voile.querySelector('#entree-recharger').style.display = 'block';
         });
     }
     voile.querySelector('#entree-valider-iso')
@@ -7721,6 +7826,10 @@ if (typeof document !== 'undefined') {
       e.stopPropagation();
     });
     if (pseudoSync) validerEntree();
+  } else {
+    var voilePrototype = document.getElementById('voile-entree');
+    if (voilePrototype) voilePrototype.style.display = 'none';
+    window.__mimsparkPret = true;
   }
 
   var dernier = performance.now(), boucleDemarree = false;
@@ -7733,20 +7842,40 @@ if (typeof document !== 'undefined') {
   function boucle(now) {
     try { boucleCorps(now); }
     catch (e) {
+      /* v69 : jamais un ciel bleu muet si le rendu echoue apres le
+         fond. Repli vert + message persistant sur le canvas. */
+      try {
+        var t = tailleEcran();
+        ctx.fillStyle = '#7fc463'; ctx.fillRect(0, 0, t.w, t.h);
+        ctx.fillStyle = 'rgba(23,50,74,.92)';
+        ctx.font = '700 17px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⚠️ MimsPark a un souci d’affichage', t.w / 2, t.h / 2 - 12);
+        ctx.font = '500 14px system-ui, sans-serif';
+        ctx.fillText(String(e.message || e).slice(0, 90), t.w / 2, t.h / 2 + 16);
+        ctx.fillText('Recharge la page, tes données sont conservées.', t.w / 2, t.h / 2 + 42);
+      } catch (e2) {}
       if (!boucle.erreurAnnoncee) {
         boucle.erreurAnnoncee = true;
-        annoncer('⚠️ Petit souci d’affichage, le monde continue : ' +
-          e.message, 7000);
+        annoncer('⚠️ Petit souci d’affichage : ' + e.message, 9000);
+        if (window.__mimsparkErreurBoot && document.getElementById('voile-entree'))
+          window.__mimsparkErreurBoot(e.message);
       }
     }
     requestAnimationFrame(boucle);
   }
   function boucleCorps(now) {
     var dt = Math.min(0.05, (now - dernier) / 1000); dernier = now;
-    if (!monde) { /* assets en cours de chargement, boucle deja vivante */
-      ctx.fillStyle = '#7fc463'; ctx.fillRect(0, 0, innerWidth, innerHeight);
+    if (!monde) { /* v69 chargement visible, jamais bleu vide */
+      var t = tailleEcran();
+      ctx.fillStyle = '#7fc463'; ctx.fillRect(0, 0, t.w, t.h);
+      ctx.fillStyle = 'rgba(23,50,74,.85)';
+      ctx.font = '700 18px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🌻 MimsPark charge le parc…', t.w / 2, Math.max(70, t.h / 2 - 190));
       return;
     }
+    if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 17.5; joueur.y = 14.6; }
+    if (!isFinite(vue.cx) || !isFinite(vue.cy)) { vue.cx = joueur.x; vue.cy = joueur.y; }
+    if (!isFinite(zoom) || zoom <= 0) zoom = 1.3;
     var dx = 0, dy = 0, vitesse = mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) ? 1.15
       : mode === 'dehors' && vehiculeActif ? VEHICULES[vehiculeActif.type].vitesse
       : (touches['shift'] ? VITESSE_COURSE : VITESSE_MARCHE);
@@ -7988,7 +8117,7 @@ if (typeof document !== 'undefined') {
       })];
     }
     dessiner(ctx, images, META, monde, {
-      w: innerWidth, h: innerHeight, cx: vue.cx, cy: vue.cy,
+      w: tailleEcran().w, h: tailleEcran().h, cx: vue.cx, cy: vue.cy,
       zoom: zoom, nuit: nuit, joueur: joueur, pseudo: joueur.nom,
       interieur: mode === 'dedans' ? interieur : null,
       invite: invite, fondu: fondu,
