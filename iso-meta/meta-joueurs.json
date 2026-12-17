@@ -1,0 +1,572 @@
+{
+ "canvas": [
+  160,
+  272
+ ],
+ "ancre": [
+  80,
+  264
+ ],
+ "frames": {
+  "homme-court-se-0": {
+   "fichier": "homme-court-se-0.webp",
+   "boite": [
+    85,
+    248
+   ]
+  },
+  "homme-court-so-0": {
+   "fichier": "homme-court-so-0.webp",
+   "boite": [
+    85,
+    248
+   ]
+  },
+  "homme-court-se-1": {
+   "fichier": "homme-court-se-1.webp",
+   "boite": [
+    113,
+    246
+   ]
+  },
+  "homme-court-so-1": {
+   "fichier": "homme-court-so-1.webp",
+   "boite": [
+    113,
+    246
+   ]
+  },
+  "homme-court-se-2": {
+   "fichier": "homme-court-se-2.webp",
+   "boite": [
+    115,
+    246
+   ]
+  },
+  "homme-court-so-2": {
+   "fichier": "homme-court-so-2.webp",
+   "boite": [
+    115,
+    246
+   ]
+  },
+  "homme-court-se-3": {
+   "fichier": "homme-court-se-3.webp",
+   "boite": [
+    114,
+    247
+   ]
+  },
+  "homme-court-so-3": {
+   "fichier": "homme-court-so-3.webp",
+   "boite": [
+    114,
+    247
+   ]
+  },
+  "homme-court-se-4": {
+   "fichier": "homme-court-se-4.webp",
+   "boite": [
+    110,
+    247
+   ]
+  },
+  "homme-court-so-4": {
+   "fichier": "homme-court-so-4.webp",
+   "boite": [
+    110,
+    247
+   ]
+  },
+  "homme-court-ne-0": {
+   "fichier": "homme-court-ne-0.webp",
+   "boite": [
+    86,
+    250
+   ]
+  },
+  "homme-court-no-0": {
+   "fichier": "homme-court-no-0.webp",
+   "boite": [
+    86,
+    250
+   ]
+  },
+  "homme-court-ne-1": {
+   "fichier": "homme-court-ne-1.webp",
+   "boite": [
+    111,
+    250
+   ]
+  },
+  "homme-court-no-1": {
+   "fichier": "homme-court-no-1.webp",
+   "boite": [
+    111,
+    250
+   ]
+  },
+  "homme-court-ne-2": {
+   "fichier": "homme-court-ne-2.webp",
+   "boite": [
+    110,
+    251
+   ]
+  },
+  "homme-court-no-2": {
+   "fichier": "homme-court-no-2.webp",
+   "boite": [
+    110,
+    251
+   ]
+  },
+  "homme-court-ne-3": {
+   "fichier": "homme-court-ne-3.webp",
+   "boite": [
+    110,
+    251
+   ]
+  },
+  "homme-court-no-3": {
+   "fichier": "homme-court-no-3.webp",
+   "boite": [
+    110,
+    251
+   ]
+  },
+  "homme-court-ne-4": {
+   "fichier": "homme-court-ne-4.webp",
+   "boite": [
+    110,
+    251
+   ]
+  },
+  "homme-court-no-4": {
+   "fichier": "homme-court-no-4.webp",
+   "boite": [
+    110,
+    251
+   ]
+  },
+  "homme-long-se-0": {
+   "fichier": "homme-long-se-0.webp",
+   "boite": [
+    75,
+    248
+   ]
+  },
+  "homme-long-so-0": {
+   "fichier": "homme-long-so-0.webp",
+   "boite": [
+    75,
+    248
+   ]
+  },
+  "homme-long-se-1": {
+   "fichier": "homme-long-se-1.webp",
+   "boite": [
+    98,
+    242
+   ]
+  },
+  "homme-long-so-1": {
+   "fichier": "homme-long-so-1.webp",
+   "boite": [
+    98,
+    242
+   ]
+  },
+  "homme-long-se-2": {
+   "fichier": "homme-long-se-2.webp",
+   "boite": [
+    119,
+    244
+   ]
+  },
+  "homme-long-so-2": {
+   "fichier": "homme-long-so-2.webp",
+   "boite": [
+    119,
+    244
+   ]
+  },
+  "homme-long-se-3": {
+   "fichier": "homme-long-se-3.webp",
+   "boite": [
+    125,
+    241
+   ]
+  },
+  "homme-long-so-3": {
+   "fichier": "homme-long-so-3.webp",
+   "boite": [
+    125,
+    241
+   ]
+  },
+  "homme-long-se-4": {
+   "fichier": "homme-long-se-4.webp",
+   "boite": [
+    119,
+    244
+   ]
+  },
+  "homme-long-so-4": {
+   "fichier": "homme-long-so-4.webp",
+   "boite": [
+    119,
+    244
+   ]
+  },
+  "homme-long-ne-0": {
+   "fichier": "homme-long-ne-0.webp",
+   "boite": [
+    72,
+    248
+   ]
+  },
+  "homme-long-no-0": {
+   "fichier": "homme-long-no-0.webp",
+   "boite": [
+    72,
+    248
+   ]
+  },
+  "homme-long-ne-1": {
+   "fichier": "homme-long-ne-1.webp",
+   "boite": [
+    95,
+    249
+   ]
+  },
+  "homme-long-no-1": {
+   "fichier": "homme-long-no-1.webp",
+   "boite": [
+    95,
+    249
+   ]
+  },
+  "homme-long-ne-2": {
+   "fichier": "homme-long-ne-2.webp",
+   "boite": [
+    110,
+    249
+   ]
+  },
+  "homme-long-no-2": {
+   "fichier": "homme-long-no-2.webp",
+   "boite": [
+    110,
+    249
+   ]
+  },
+  "homme-long-ne-3": {
+   "fichier": "homme-long-ne-3.webp",
+   "boite": [
+    110,
+    249
+   ]
+  },
+  "homme-long-no-3": {
+   "fichier": "homme-long-no-3.webp",
+   "boite": [
+    110,
+    249
+   ]
+  },
+  "homme-long-ne-4": {
+   "fichier": "homme-long-ne-4.webp",
+   "boite": [
+    109,
+    247
+   ]
+  },
+  "homme-long-no-4": {
+   "fichier": "homme-long-no-4.webp",
+   "boite": [
+    109,
+    247
+   ]
+  },
+  "femme-long-se-0": {
+   "fichier": "femme-long-se-0.webp",
+   "boite": [
+    67,
+    248
+   ]
+  },
+  "femme-long-so-0": {
+   "fichier": "femme-long-so-0.webp",
+   "boite": [
+    67,
+    248
+   ]
+  },
+  "femme-long-se-1": {
+   "fichier": "femme-long-se-1.webp",
+   "boite": [
+    104,
+    248
+   ]
+  },
+  "femme-long-so-1": {
+   "fichier": "femme-long-so-1.webp",
+   "boite": [
+    104,
+    248
+   ]
+  },
+  "femme-long-se-2": {
+   "fichier": "femme-long-se-2.webp",
+   "boite": [
+    97,
+    247
+   ]
+  },
+  "femme-long-so-2": {
+   "fichier": "femme-long-so-2.webp",
+   "boite": [
+    97,
+    247
+   ]
+  },
+  "femme-long-se-3": {
+   "fichier": "femme-long-se-3.webp",
+   "boite": [
+    103,
+    249
+   ]
+  },
+  "femme-long-so-3": {
+   "fichier": "femme-long-so-3.webp",
+   "boite": [
+    103,
+    249
+   ]
+  },
+  "femme-long-se-4": {
+   "fichier": "femme-long-se-4.webp",
+   "boite": [
+    103,
+    249
+   ]
+  },
+  "femme-long-so-4": {
+   "fichier": "femme-long-so-4.webp",
+   "boite": [
+    103,
+    249
+   ]
+  },
+  "femme-long-ne-0": {
+   "fichier": "femme-long-ne-0.webp",
+   "boite": [
+    68,
+    250
+   ]
+  },
+  "femme-long-no-0": {
+   "fichier": "femme-long-no-0.webp",
+   "boite": [
+    68,
+    250
+   ]
+  },
+  "femme-long-ne-1": {
+   "fichier": "femme-long-ne-1.webp",
+   "boite": [
+    99,
+    252
+   ]
+  },
+  "femme-long-no-1": {
+   "fichier": "femme-long-no-1.webp",
+   "boite": [
+    99,
+    252
+   ]
+  },
+  "femme-long-ne-2": {
+   "fichier": "femme-long-ne-2.webp",
+   "boite": [
+    96,
+    251
+   ]
+  },
+  "femme-long-no-2": {
+   "fichier": "femme-long-no-2.webp",
+   "boite": [
+    96,
+    251
+   ]
+  },
+  "femme-long-ne-3": {
+   "fichier": "femme-long-ne-3.webp",
+   "boite": [
+    97,
+    252
+   ]
+  },
+  "femme-long-no-3": {
+   "fichier": "femme-long-no-3.webp",
+   "boite": [
+    97,
+    252
+   ]
+  },
+  "femme-long-ne-4": {
+   "fichier": "femme-long-ne-4.webp",
+   "boite": [
+    96,
+    251
+   ]
+  },
+  "femme-long-no-4": {
+   "fichier": "femme-long-no-4.webp",
+   "boite": [
+    96,
+    251
+   ]
+  },
+  "femme-court-se-0": {
+   "fichier": "femme-court-se-0.webp",
+   "boite": [
+    66,
+    248
+   ]
+  },
+  "femme-court-so-0": {
+   "fichier": "femme-court-so-0.webp",
+   "boite": [
+    66,
+    248
+   ]
+  },
+  "femme-court-se-1": {
+   "fichier": "femme-court-se-1.webp",
+   "boite": [
+    95,
+    247
+   ]
+  },
+  "femme-court-so-1": {
+   "fichier": "femme-court-so-1.webp",
+   "boite": [
+    95,
+    247
+   ]
+  },
+  "femme-court-se-2": {
+   "fichier": "femme-court-se-2.webp",
+   "boite": [
+    96,
+    247
+   ]
+  },
+  "femme-court-so-2": {
+   "fichier": "femme-court-so-2.webp",
+   "boite": [
+    96,
+    247
+   ]
+  },
+  "femme-court-se-3": {
+   "fichier": "femme-court-se-3.webp",
+   "boite": [
+    96,
+    247
+   ]
+  },
+  "femme-court-so-3": {
+   "fichier": "femme-court-so-3.webp",
+   "boite": [
+    96,
+    247
+   ]
+  },
+  "femme-court-se-4": {
+   "fichier": "femme-court-se-4.webp",
+   "boite": [
+    95,
+    244
+   ]
+  },
+  "femme-court-so-4": {
+   "fichier": "femme-court-so-4.webp",
+   "boite": [
+    95,
+    244
+   ]
+  },
+  "femme-court-ne-0": {
+   "fichier": "femme-court-ne-0.webp",
+   "boite": [
+    66,
+    247
+   ]
+  },
+  "femme-court-no-0": {
+   "fichier": "femme-court-no-0.webp",
+   "boite": [
+    66,
+    247
+   ]
+  },
+  "femme-court-ne-1": {
+   "fichier": "femme-court-ne-1.webp",
+   "boite": [
+    105,
+    247
+   ]
+  },
+  "femme-court-no-1": {
+   "fichier": "femme-court-no-1.webp",
+   "boite": [
+    105,
+    247
+   ]
+  },
+  "femme-court-ne-2": {
+   "fichier": "femme-court-ne-2.webp",
+   "boite": [
+    107,
+    248
+   ]
+  },
+  "femme-court-no-2": {
+   "fichier": "femme-court-no-2.webp",
+   "boite": [
+    107,
+    248
+   ]
+  },
+  "femme-court-ne-3": {
+   "fichier": "femme-court-ne-3.webp",
+   "boite": [
+    108,
+    249
+   ]
+  },
+  "femme-court-no-3": {
+   "fichier": "femme-court-no-3.webp",
+   "boite": [
+    108,
+    249
+   ]
+  },
+  "femme-court-ne-4": {
+   "fichier": "femme-court-ne-4.webp",
+   "boite": [
+    99,
+    247
+   ]
+  },
+  "femme-court-no-4": {
+   "fichier": "femme-court-no-4.webp",
+   "boite": [
+    99,
+    247
+   ]
+  }
+ }
+}

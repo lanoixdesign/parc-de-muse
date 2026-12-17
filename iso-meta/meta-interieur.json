@@ -1,0 +1,2524 @@
+{
+ "sunny_armchair_x": {
+  "anchor": [
+   54.5,
+   126.9
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   132
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_armchair_y": {
+  "anchor": [
+   64.0,
+   128.3
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   131,
+   134
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_bath_mat_x": {
+  "anchor": [
+   36.0,
+   4.0
+  ],
+  "footprint": [
+   0.81,
+   0.5
+  ],
+  "size": [
+   95,
+   53
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_bath_mat_y": {
+  "anchor": [
+   55.6,
+   4.0
+  ],
+  "footprint": [
+   0.5,
+   0.81
+  ],
+  "size": [
+   95,
+   53
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_bathtub": {
+  "anchor": [
+   117.3,
+   146.8
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   194,
+   143
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_bed_x": {
+  "anchor": [
+   128.1,
+   221.7
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   258,
+   224
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_bed_y": {
+  "anchor": [
+   128.1,
+   221.2
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   258,
+   223
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_books": {
+  "anchor": [
+   39.0,
+   50.7
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   79,
+   51
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_bookshelf_x": {
+  "anchor": [
+   73.4,
+   239.8
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   143,
+   257
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_bookshelf_y": {
+  "anchor": [
+   60.6,
+   207.5
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   125,
+   209
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_candles": {
+  "anchor": [
+   33.1,
+   54.4
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   64,
+   60
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_chair_x": {
+  "anchor": [
+   32.6,
+   123.5
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   88,
+   114
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_chair_y": {
+  "anchor": [
+   65.0,
+   129.2
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   130,
+   131
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_clock": {
+  "anchor": [
+   28.2,
+   45.0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   60,
+   45
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_coat_rack": {
+  "anchor": [
+   29.4,
+   127.9
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   58,
+   113
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_coffee_table": {
+  "anchor": [
+   63.2,
+   83.3
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   87
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_console_off": {
+  "anchor": [
+   103.4,
+   187.1
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   147,
+   173
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_console_on": {
+  "anchor": [
+   110.7,
+   204.4
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   153,
+   190
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_counter_drawers": {
+  "anchor": [
+   64.0,
+   128.8
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   129,
+   131
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_counter_drawers_x": {
+  "anchor": [
+   48.0,
+   127.8
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   124,
+   129
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_counter_sink": {
+  "anchor": [
+   64.5,
+   136.6
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   130,
+   139
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_counter_sink_x": {
+  "anchor": [
+   46.8,
+   134.8
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   120,
+   136
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_curtains_x": {
+  "anchor": [
+   4.3,
+   171.0
+  ],
+  "size": [
+   101,
+   200
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_curtains_y": {
+  "anchor": [
+   93.3,
+   171.0
+  ],
+  "size": [
+   101,
+   200
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_cushion": {
+  "anchor": [
+   40.4,
+   39.0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   77,
+   47
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_desk": {
+  "anchor": [
+   105.4,
+   164.5
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   153,
+   155
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_dining_table": {
+  "anchor": [
+   132.5,
+   143.7
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   193,
+   149
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_door_x_closed": {
+  "anchor": [
+   68.0,
+   263.0
+  ],
+  "size": [
+   136,
+   331
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_door_x_open": {
+  "anchor": [
+   68.0,
+   263.0
+  ],
+  "size": [
+   136,
+   331
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_door_y_closed": {
+  "anchor": [
+   68.0,
+   263.0
+  ],
+  "size": [
+   136,
+   331
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_door_y_open": {
+  "anchor": [
+   68.0,
+   263.0
+  ],
+  "size": [
+   136,
+   331
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_dresser": {
+  "anchor": [
+   42.1,
+   129.6
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   95,
+   120
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_floor_bathtile": {
+  "size": [
+   128,
+   64
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_floor_carpet": {
+  "size": [
+   128,
+   64
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_floor_checker": {
+  "size": [
+   128,
+   64
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_floor_herringbone": {
+  "size": [
+   128,
+   64
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_floor_lamp_off": {
+  "anchor": [
+   62.6,
+   182.6
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   184
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_floor_lamp_on": {
+  "anchor": [
+   69.2,
+   209.6
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   137,
+   222
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_floor_oak": {
+  "size": [
+   128,
+   64
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_floor_stone": {
+  "size": [
+   128,
+   64
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_frame": {
+  "anchor": [
+   33.5,
+   53.2
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   71,
+   54
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_fridge_closed": {
+  "anchor": [
+   58.7,
+   201.3
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   129,
+   201
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_fridge_open": {
+  "anchor": [
+   85.8,
+   200.2
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   157,
+   201
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_fridge_x_closed": {
+  "anchor": [
+   53.9,
+   198.4
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   126,
+   197
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_fridge_x_open": {
+  "anchor": [
+   51.5,
+   198.4
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   165,
+   199
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_fruitbowl": {
+  "anchor": [
+   35.5,
+   43.6
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   74,
+   52
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_hood": {
+  "anchor": [
+   20.5,
+   225.6
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   79,
+   96
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_laptop": {
+  "anchor": [
+   40.0,
+   54.7
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   79,
+   55
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_mirror_bath_x": {
+  "anchor": [
+   4.3,
+   152.6
+  ],
+  "size": [
+   50,
+   160
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_mirror_bath_y": {
+  "anchor": [
+   42.1,
+   152.6
+  ],
+  "size": [
+   50,
+   160
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_mirror_round_x": {
+  "anchor": [
+   4.3,
+   145.5
+  ],
+  "size": [
+   50,
+   153
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_mirror_round_y": {
+  "anchor": [
+   42.1,
+   145.5
+  ],
+  "size": [
+   50,
+   153
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_mug": {
+  "anchor": [
+   23.4,
+   34.1
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   51,
+   34
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_nightstand_off": {
+  "anchor": [
+   63.8,
+   130.2
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   130,
+   131
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_nightstand_on": {
+  "anchor": [
+   70.8,
+   153.6
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   137,
+   162
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_office_chair": {
+  "anchor": [
+   37.9,
+   125.0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   77,
+   111
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_painting_abstract_x": {
+  "anchor": [
+   4.3,
+   178.6
+  ],
+  "size": [
+   50,
+   186
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_painting_abstract_y": {
+  "anchor": [
+   42.1,
+   178.6
+  ],
+  "size": [
+   50,
+   186
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_painting_landscape_x": {
+  "anchor": [
+   4.3,
+   149.3
+  ],
+  "size": [
+   76,
+   157
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_painting_landscape_y": {
+  "anchor": [
+   67.7,
+   149.3
+  ],
+  "size": [
+   76,
+   157
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_plant": {
+  "anchor": [
+   64.4,
+   209.1
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   130,
+   211
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_plates": {
+  "anchor": [
+   36.1,
+   41.5
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   72,
+   42
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_poster_x": {
+  "anchor": [
+   4.3,
+   147.5
+  ],
+  "size": [
+   44,
+   155
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_poster_y": {
+  "anchor": [
+   35.7,
+   147.5
+  ],
+  "size": [
+   44,
+   155
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_rug_living_x": {
+  "anchor": [
+   87.2,
+   4.0
+  ],
+  "footprint": [
+   2.0,
+   1.3
+  ],
+  "size": [
+   223,
+   117
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_rug_living_y": {
+  "anchor": [
+   132.0,
+   4.0
+  ],
+  "footprint": [
+   1.3,
+   2.0
+  ],
+  "size": [
+   223,
+   117
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_rug_round": {
+  "anchor": [
+   95.9,
+   4.0
+  ],
+  "footprint": [
+   1.4,
+   1.44
+  ],
+  "size": [
+   193,
+   102
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_rug_runner_x": {
+  "anchor": [
+   55.2,
+   4.0
+  ],
+  "footprint": [
+   2.07,
+   0.8
+  ],
+  "size": [
+   195,
+   103
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_rug_runner_y": {
+  "anchor": [
+   136.7,
+   4.0
+  ],
+  "footprint": [
+   0.8,
+   2.07
+  ],
+  "size": [
+   195,
+   103
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_sconce_off_x": {
+  "anchor": [
+   4.3,
+   157.1
+  ],
+  "size": [
+   28,
+   165
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_sconce_off_y": {
+  "anchor": [
+   19.7,
+   157.1
+  ],
+  "size": [
+   28,
+   165
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_sconce_on_x": {
+  "anchor": [
+   4.3,
+   155.1
+  ],
+  "size": [
+   28,
+   163
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_sconce_on_y": {
+  "anchor": [
+   19.7,
+   155.1
+  ],
+  "size": [
+   28,
+   163
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_shelf_floating_x": {
+  "anchor": [
+   4.3,
+   146.8
+  ],
+  "size": [
+   76,
+   154
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_shelf_floating_y": {
+  "anchor": [
+   67.7,
+   146.8
+  ],
+  "size": [
+   76,
+   154
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_shoe_bench": {
+  "anchor": [
+   36.1,
+   84.3
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   81,
+   72
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_sofa_blue_y": {
+  "anchor": [
+   129.5,
+   161.2
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   193,
+   165
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_sofa_x": {
+  "anchor": [
+   55.3,
+   163.4
+  ],
+  "footprint": [
+   1,
+   2
+  ],
+  "size": [
+   193,
+   168
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_sofa_y": {
+  "anchor": [
+   129.3,
+   162.9
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   196,
+   169
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_stove_off": {
+  "anchor": [
+   65.5,
+   129.0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   130,
+   131
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_stove_on": {
+  "anchor": [
+   62.1,
+   131.3
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   129,
+   132
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_stove_x_on": {
+  "anchor": [
+   49.6,
+   129.4
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   123,
+   129
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_succulent": {
+  "anchor": [
+   28.9,
+   45.3
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   58,
+   46
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_teapot": {
+  "anchor": [
+   28.3,
+   43.5
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   55,
+   42
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_toilet_x": {
+  "anchor": [
+   61.8,
+   115.2
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   130,
+   116
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_towel_rail_x": {
+  "anchor": [
+   4.3,
+   116.5
+  ],
+  "size": [
+   50,
+   124
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_towel_rail_y": {
+  "anchor": [
+   42.1,
+   116.5
+  ],
+  "size": [
+   50,
+   124
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_tv_off": {
+  "anchor": [
+   129.0,
+   193.7
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   193,
+   195
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_tv_on": {
+  "anchor": [
+   143.5,
+   212.9
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   212,
+   216
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_tv_x_off": {
+  "anchor": [
+   41.3,
+   197.4
+  ],
+  "footprint": [
+   1,
+   2
+  ],
+  "size": [
+   167,
+   189
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_tv_x_on": {
+  "anchor": [
+   45.6,
+   195.1
+  ],
+  "footprint": [
+   1,
+   2
+  ],
+  "size": [
+   166,
+   188
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_upper_cabinet_closed": {
+  "anchor": [
+   16.5,
+   225.3
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   73,
+   88
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_upper_cabinet_open": {
+  "anchor": [
+   38.9,
+   243.0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   92,
+   95
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_vanity": {
+  "anchor": [
+   37.1,
+   118.6
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   88,
+   107
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_vase": {
+  "anchor": [
+   26.8,
+   85.2
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   53,
+   84
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_cut_x": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_cut_y": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_door_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_door_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_post_cut_x": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_post_cut_y": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_post_tall_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_post_tall_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_tall_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_tall_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_window_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_blue_window_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_clock_x": {
+  "anchor": [
+   4.3,
+   172.7
+  ],
+  "size": [
+   37,
+   180
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_clock_y": {
+  "anchor": [
+   29.3,
+   172.7
+  ],
+  "size": [
+   37,
+   180
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_backsplash_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_backsplash_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_cut_x": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_cut_y": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_door_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_door_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_post_cut_x": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_post_cut_y": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_post_tall_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_post_tall_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_tall_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_tall_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_window_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_cream_window_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_cut_x": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_cut_y": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_door_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_door_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_post_cut_x": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_post_cut_y": {
+  "anchor": [
+   68.0,
+   55.0
+  ],
+  "size": [
+   136,
+   123
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_post_tall_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_post_tall_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_tall_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_tall_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_window_x": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wall_sage_window_y": {
+  "anchor": [
+   68.0,
+   211.0
+  ],
+  "size": [
+   136,
+   279
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wardrobe_closed": {
+  "anchor": [
+   128.0,
+   248.2
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   193,
+   248
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wardrobe_open": {
+  "anchor": [
+   134.0,
+   252.8
+  ],
+  "footprint": [
+   2,
+   1
+  ],
+  "size": [
+   199,
+   254
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wardrobe_x_closed": {
+  "anchor": [
+   40.5,
+   247.7
+  ],
+  "footprint": [
+   1,
+   2
+  ],
+  "size": [
+   162,
+   239
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_wardrobe_x_open": {
+  "anchor": [
+   42.4,
+   251.2
+  ],
+  "footprint": [
+   1,
+   2
+  ],
+  "size": [
+   203,
+   255
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "sunny_washer": {
+  "anchor": [
+   43.6,
+   118.1
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   91,
+   109
+  ],
+  "source": "Sunny Rooms FREE (dotPLAYS)"
+ },
+ "ta_fire_dalmatian_sitting": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_fire_hydrant_display": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_firefighter_boot_stand": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_floor_fire_bay_concrete": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_hose_reel_cart": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_scba_tank_rack": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_turnout_gear_locker_bank": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_wall_alarm_bell_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_wall_alarm_bell_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_wall_end_left": {
+  "anchor": [
+   126,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_wall_end_right": {
+  "anchor": [
+   0,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_wall_plain_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_fire_wall_plain_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle fire starter (gratuit)"
+ },
+ "ta_hospital_bedside_cabinet": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_floor_ward_vinyl": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_hospital_bed": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_iv_drip_stand": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_teddy_bear": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_waiting_chairs": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_wall_double_doors_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_wall_double_doors_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_wall_end_left": {
+  "anchor": [
+   126,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_wall_end_right": {
+  "anchor": [
+   0,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_wall_plain_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_wall_plain_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_hospital_wheelchair": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle hospital starter (gratuit)"
+ },
+ "ta_office_copy_paper_box_stack": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_cubicle_workstation": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_ergonomic_office_chair": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_floor_office_carpet_tile": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_multifunction_printer": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_planter_divider_shelf": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_standing_desk": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_wall_end_left": {
+  "anchor": [
+   126,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_wall_end_right": {
+  "anchor": [
+   0,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_wall_office_window_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_wall_office_window_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_wall_plain_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_office_wall_plain_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle office starter (gratuit)"
+ },
+ "ta_police_evidence_locker_bank": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_floor_police_vinyl": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_interrogation_table_set": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_mugshot_camera_tripod": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_police_bicycle": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_police_front_desk": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_police_sawhorse_barricade": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_wall_end_left": {
+  "anchor": [
+   126,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_wall_end_right": {
+  "anchor": [
+   0,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_wall_lineup_height_lines_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_wall_lineup_height_lines_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_wall_plain_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_police_wall_plain_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle police starter (gratuit)"
+ },
+ "ta_supermarket_banana_hanger_stand": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_candy_impulse_rack": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_canned_goods_pyramid": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_checkout_conveyor_lane": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_floor_supermarket_vinyl": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_grocery_gondola_shelf": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_produce_display_table": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_shopping_cart_row": {
+  "anchor": [
+   64,
+   118
+  ],
+  "size": [
+   128,
+   128
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_wall_end_left": {
+  "anchor": [
+   126,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_wall_end_right": {
+  "anchor": [
+   0,
+   228
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_wall_pegboard_snack_hooks_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_wall_pegboard_snack_hooks_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_wall_plain_left": {
+  "anchor": [
+   126,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ },
+ "ta_supermarket_wall_plain_right": {
+  "anchor": [
+   0,
+   164
+  ],
+  "size": [
+   128,
+   256
+  ],
+  "source": "ThirdAngle supermarket starter (gratuit)"
+ }
+}

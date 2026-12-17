@@ -1,0 +1,1304 @@
+{
+ "apartment": {
+  "anchor": [
+   143,
+   372
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   286,
+   380
+  ]
+ },
+ "bench": {
+  "anchor": [
+   48,
+   95
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   96,
+   103
+  ]
+ },
+ "billboard": {
+  "anchor": [
+   35,
+   126
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   70,
+   134
+  ]
+ },
+ "bus_ne": {
+  "anchor": [
+   60,
+   104
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   120,
+   112
+  ]
+ },
+ "bus_nw": {
+  "anchor": [
+   60,
+   104
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   120,
+   112
+  ]
+ },
+ "bus_se": {
+  "anchor": [
+   59,
+   103
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   118,
+   111
+  ]
+ },
+ "bus_stop": {
+  "anchor": [
+   61,
+   138
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   122,
+   146
+  ]
+ },
+ "bus_sw": {
+  "anchor": [
+   59,
+   103
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   118,
+   111
+  ]
+ },
+ "bush": {
+  "anchor": [
+   46,
+   93
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   92,
+   101
+  ]
+ },
+ "clinic": {
+  "anchor": [
+   154,
+   177
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   308,
+   185
+  ]
+ },
+ "cones": {
+  "anchor": [
+   30,
+   56
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   60,
+   64
+  ]
+ },
+ "cons_stage0": {
+  "anchor": [
+   143,
+   181
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   286,
+   189
+  ]
+ },
+ "cons_stage1": {
+  "anchor": [
+   137,
+   148
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   274,
+   156
+  ]
+ },
+ "cons_stage2": {
+  "anchor": [
+   172,
+   287
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   344,
+   295
+  ]
+ },
+ "crane": {
+  "anchor": [
+   225,
+   627
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   450,
+   635
+  ]
+ },
+ "ev_charger": {
+  "anchor": [
+   51,
+   90
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   102,
+   98
+  ]
+ },
+ "factory": {
+  "anchor": [
+   209,
+   225
+  ],
+  "footprint": [
+   3,
+   2
+  ],
+  "size": [
+   418,
+   233
+  ]
+ },
+ "fire_station": {
+  "anchor": [
+   153,
+   188
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   306,
+   196
+  ]
+ },
+ "flowerbed": {
+  "anchor": [
+   66,
+   94
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   132,
+   102
+  ]
+ },
+ "fountain": {
+  "anchor": [
+   89,
+   113
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   178,
+   121
+  ]
+ },
+ "gas_station": {
+  "anchor": [
+   144,
+   163
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   288,
+   171
+  ]
+ },
+ "ground_asphalt": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "ground_brick": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "ground_concrete": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "ground_lawn": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "ground_lot": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "ground_pavers": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "ground_plaza": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "ground_water": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "hedge": {
+  "anchor": [
+   48,
+   76
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   96,
+   84
+  ]
+ },
+ "house": {
+  "anchor": [
+   140,
+   204
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   280,
+   212
+  ]
+ },
+ "house_b": {
+  "anchor": [
+   146,
+   176
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   292,
+   184
+  ]
+ },
+ "hydrant": {
+  "anchor": [
+   26,
+   78
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   52,
+   86
+  ]
+ },
+ "lamp": {
+  "anchor": [
+   26,
+   178
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   52,
+   186
+  ]
+ },
+ "mailbox": {
+  "anchor": [
+   29,
+   66
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   58,
+   74
+  ]
+ },
+ "office_mid": {
+  "anchor": [
+   138,
+   296
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   276,
+   304
+  ]
+ },
+ "palm_tree": {
+  "anchor": [
+   50,
+   145
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   100,
+   153
+  ]
+ },
+ "parking_meter": {
+  "anchor": [
+   22,
+   68
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   44,
+   76
+  ]
+ },
+ "parking_u": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "parking_v": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "pickup_ne": {
+  "anchor": [
+   35,
+   76
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   70,
+   84
+  ]
+ },
+ "pickup_nw": {
+  "anchor": [
+   35,
+   76
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   70,
+   84
+  ]
+ },
+ "pickup_se": {
+  "anchor": [
+   36,
+   73
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   72,
+   81
+  ]
+ },
+ "pickup_sw": {
+  "anchor": [
+   36,
+   73
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   72,
+   81
+  ]
+ },
+ "picnic_table": {
+  "anchor": [
+   43,
+   69
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   86,
+   77
+  ]
+ },
+ "playground": {
+  "anchor": [
+   136,
+   189
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   272,
+   197
+  ]
+ },
+ "police": {
+  "anchor": [
+   146,
+   208
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   292,
+   216
+  ]
+ },
+ "power_pole": {
+  "anchor": [
+   37,
+   147
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   74,
+   155
+  ]
+ },
+ "road_0": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_1": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_10": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_10_xw": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_11": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_11_xw": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_12": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_13": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_13_xw": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_14": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_14_xw": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_15": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_15_xw": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_2": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_3": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_4": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_5": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_5_xw": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_6": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_7": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_7_xw": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_8": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_9": {
+  "anchor": [
+   64,
+   0
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   128,
+   64
+  ]
+ },
+ "road_barrier": {
+  "anchor": [
+   33,
+   72
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   66,
+   80
+  ]
+ },
+ "sedan_ne": {
+  "anchor": [
+   33,
+   68
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   66,
+   76
+  ]
+ },
+ "sedan_nw": {
+  "anchor": [
+   33,
+   68
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   66,
+   76
+  ]
+ },
+ "sedan_se": {
+  "anchor": [
+   32,
+   69
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   64,
+   77
+  ]
+ },
+ "sedan_sw": {
+  "anchor": [
+   32,
+   69
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   64,
+   77
+  ]
+ },
+ "shop": {
+  "anchor": [
+   142,
+   261
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   284,
+   269
+  ]
+ },
+ "solar_panel": {
+  "anchor": [
+   49,
+   82
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   98,
+   90
+  ]
+ },
+ "street_sign": {
+  "anchor": [
+   29,
+   101
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   58,
+   109
+  ]
+ },
+ "taxi_ne": {
+  "anchor": [
+   33,
+   70
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   66,
+   78
+  ]
+ },
+ "taxi_nw": {
+  "anchor": [
+   33,
+   70
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   66,
+   78
+  ]
+ },
+ "taxi_se": {
+  "anchor": [
+   33,
+   71
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   66,
+   79
+  ]
+ },
+ "taxi_sw": {
+  "anchor": [
+   33,
+   71
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   66,
+   79
+  ]
+ },
+ "tower": {
+  "anchor": [
+   140,
+   478
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   280,
+   486
+  ]
+ },
+ "traffic_light": {
+  "anchor": [
+   19,
+   148
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   38,
+   156
+  ]
+ },
+ "trash_bin": {
+  "anchor": [
+   29,
+   78
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   58,
+   86
+  ]
+ },
+ "tree_round": {
+  "anchor": [
+   73,
+   177
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   146,
+   185
+  ]
+ },
+ "tree_street": {
+  "anchor": [
+   59,
+   184
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   118,
+   192
+  ]
+ },
+ "truck_ne": {
+  "anchor": [
+   41,
+   90
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   82,
+   98
+  ]
+ },
+ "truck_nw": {
+  "anchor": [
+   41,
+   90
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   82,
+   98
+  ]
+ },
+ "truck_se": {
+  "anchor": [
+   41,
+   97
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   82,
+   105
+  ]
+ },
+ "truck_sw": {
+  "anchor": [
+   41,
+   97
+  ],
+  "footprint": [
+   1,
+   1
+  ],
+  "size": [
+   82,
+   105
+  ]
+ },
+ "warehouse": {
+  "anchor": [
+   152,
+   196
+  ],
+  "footprint": [
+   2,
+   2
+  ],
+  "size": [
+   304,
+   204
+  ]
+ }
+}
