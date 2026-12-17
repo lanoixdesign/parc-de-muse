@@ -1,8 +1,8 @@
-/* MimsPark v74 — service worker PWA, correction dataset camelCase i18n.
+/* MimsPark v79 — service worker PWA, actions contextuelles, sol propre.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v74-dataset-camelcase';
+var VERSION = 'mimspark-v83-marche-8-directions';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',

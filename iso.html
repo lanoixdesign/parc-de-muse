@@ -116,9 +116,14 @@
   #chat{position:fixed;z-index:5;bottom:14px;left:10px;width:min(340px,calc(100vw - 258px));box-sizing:border-box;border:0;border-radius:999px;
         padding:9px 14px;font:inherit;font-size:14px;background:rgba(255,255,255,.94);color:#17324a;
         box-shadow:0 2px 10px rgba(0,0,0,.18);outline:none}
-  #panneau{position:fixed;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(430px,94vw);
-           max-height:92vh;overflow:auto;background:rgba(255,255,255,.97);color:#17324a;border-radius:18px;
-           padding:16px 18px;box-shadow:0 12px 44px rgba(0,0,0,.3);display:none}
+  /* v77 : panneaux en sidebar droite semi-transparente, jamais au
+     centre : la fenetre du jeu reste visible a gauche. */
+  #panneau,.panneau2{position:fixed;z-index:13;top:0;right:0;left:auto;transform:none;
+           width:min(340px,84vw);height:100dvh;max-height:100dvh;box-sizing:border-box;
+           overflow:auto;background:rgba(255,255,255,.93);color:#17324a;
+           border-radius:18px 0 0 18px;padding:16px 18px;
+           backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+           box-shadow:-12px 0 44px rgba(0,0,0,.3);display:none}
   #panneau h2{margin:0 0 4px;font-size:19px}
   #panneau p{margin:4px 0 10px;font-size:13px;color:#4a6076}
   #panneau .ligne{display:flex;align-items:center;gap:8px;margin:9px 0;flex-wrap:wrap}
@@ -144,9 +149,6 @@
                        background:#fff;color:#17324a;font-weight:600}
   #parcelle-barre button.principal{background:#f27d26;color:#fff}
   #parcelle-info{font-size:13px;font-weight:600}
-  .panneau2{position:fixed;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);width:min(460px,94vw);
-           max-height:92vh;overflow:auto;background:rgba(255,255,255,.97);color:#17324a;border-radius:18px;
-           padding:16px 18px;box-shadow:0 12px 44px rgba(0,0,0,.3);display:none}
   .panneau2 h2{margin:0 0 4px;font-size:19px}
   .panneau2 p{margin:4px 0 10px;font-size:13px;color:#4a6076}
   .panneau2 textarea{width:100%;box-sizing:border-box;border:2px solid #cfdde8;border-radius:12px;
@@ -165,6 +167,19 @@
   .inv-ligne .poids{color:#4a6076;font-size:12px;font-weight:700}
   .inv-barre{height:14px;background:#e3edf4;border-radius:999px;overflow:hidden;margin:6px 0 10px}
   .inv-barre i{display:block;height:100%;background:#f27d26;border-radius:999px}
+  /* v75 inventaire range en categories repliables lisibles */
+  .inv-categorie{border:2px solid #e3edf4;border-radius:14px;margin:8px 0;background:#fff}
+  .inv-categorie>summary{cursor:pointer;font-weight:800;color:#17324a;padding:11px 13px;list-style:none}
+  .inv-categorie>summary::-webkit-details-marker{display:none}
+  .inv-categorie>summary::after{content:'▸';float:right;color:#f27d26}
+  .inv-categorie[open]>summary::after{content:'▾'}
+  .inv-categorie .inv-corps{padding:0 10px 10px}
+  .creation-choix{display:block;width:100%;box-sizing:border-box;text-align:left;margin:7px 0;padding:12px 14px!important;border-radius:14px!important;font-weight:700}
+  .creation-choix small{display:block;font-weight:500;color:#4a6076;margin-top:2px}
+  #creation-apercu{border:2px dashed #7c3aed;border-radius:16px;padding:12px;margin:10px 0;background:rgba(245,240,255,.85)}
+  #creation-apercu-icone{font-size:44px;line-height:1;text-align:center}
+  .creation-vote-ligne{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:13px}
+  #sidebar #deconnecter-btn{background:#fff1e6;color:#9a3412;font-weight:700}
   #carte-canvas{display:block;width:100%;border-radius:14px;background:#79c25f}
   .panneau2 .lettre{border:2px solid #e3edf4;border-radius:12px;padding:9px 11px;margin:8px 0}
   .panneau2 .lettre.non-lue{border-color:#f27d26;background:#fff8f1}
@@ -223,7 +238,7 @@
         background:linear-gradient(90deg,#7c3aed,#06b6d4,#f97316);
         animation:chargement-mimspark 1.1s ease-in-out infinite alternate}
   @keyframes chargement-mimspark{from{transform:translateX(-35%)}to{transform:translateX(155%)}}
-  #panneau.accueil{z-index:21}
+  #panneau.accueil{z-index:21;top:50%;right:auto;left:50%;transform:translate(-50%,-50%);width:min(430px,94vw);height:auto;max-height:92dvh;border-radius:18px}
   .accueil-progression{display:flex;align-items:center;gap:8px;margin:12px 0 4px;
         color:#6d28d9;font-size:13px;font-weight:800}
   .accueil-progression i{flex:1;height:7px;border-radius:999px;background:#ede9fe}
@@ -257,7 +272,8 @@
     #titre{font-size:12px;padding:6px 9px}
     #chat{width:calc(100vw - 250px);font-size:14px;padding:11px 13px}
     #barriere-proposition{top:112px;width:calc(100vw - 24px);box-sizing:border-box}
-    .panneau2,#panneau{width:calc(100vw - 20px);max-height:88dvh}
+    .panneau2,#panneau{width:min(300px,78vw)}
+    #panneau.accueil{width:calc(100vw - 20px)}
   }
 </style>
 </head>
@@ -313,7 +329,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v74">
+<script data-boot="v83">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -344,7 +360,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '74');
+  var u = new URL(location.href); u.searchParams.set('v', '76');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -383,6 +399,7 @@ setTimeout(function () {
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
   <div id="sidebar-entete"><h2>☰ Menu</h2>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu">✕</button></div>
+  <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
   <button class="pill" id="meubles-btn" type="button">🛋️ Meubles</button>
   <button class="pill" id="compagnon-btn" type="button">🐾 Compagnon</button>
@@ -394,10 +411,54 @@ setTimeout(function () {
   <button class="pill" id="maitre-btn" type="button">📬 Maître du jeu</button>
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
-  <div id="aide">Clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret · 🎙️ voix de proximité avec ton accord, aucun enregistrement</div>
+  <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
+  <div id="aide">Clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret · 🎙️ voix de proximité avec ton accord, aucun enregistrement · ✨ départ : pain, livre, stylo, lampe, grand sac — ils s'usent à l'usage ; s'il manque quelque chose, crée-le</div>
   <div id="credits">MimsPark — Créer · Discuter · Explorer<br>Pensé et proposé par Micaël Lanoix.<br>Autre jeu du créateur : <a href="https://survivalsandbox.io/" target="_blank" rel="noopener">Survival Sandbox</a></div>
 </aside>
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
+<div class="panneau2" id="panneau-creation" role="dialog" aria-label="Créer dans MimsPark">
+  <h2>✨ Créer</h2>
+  <p>Le monde démarre épuré : ce qui manquera, ce sont les mims qui
+     le créeront. Crée ce que tu veux, comme dans notre parc :
+     décris-le avec tes mots — un objet, un bâtiment ou une
+     fonctionnalité. Aucun bois, aucune pierre, aucun matériau à
+     récolter, rien qui traîne au sol. Physique humaine : on ne vole
+     pas, on ne traverse pas les murs… mais on peut presque tout
+     imaginer d'autre !</p>
+  <p id="creation-memoire" style="font-weight:700">🧠 Mémoire du monde : …</p>
+  <p>Un objet se crée librement, sans vote. Le vote de la communauté
+     (24 h) concerne les constructions — et un objet seulement s'il
+     est lourd en mémoire (plus de 96 Ko estimés).</p>
+  <textarea id="creation-description" rows="3" maxlength="240"
+    placeholder="Ex. un banc musical qui joue une mélodie quand on s'assoit, une cabane dans un arbre, une fontaine à bulles…"></textarea>
+  <div class="ligne"><span style="font-size:13px;font-weight:700">Taille</span>
+    <input id="creation-taille" type="range" min="40" max="250" value="100">
+    <span id="creation-taille-valeur" style="font-size:13px">100 %</span></div>
+  <button class="creation-choix" id="creation-apercu-btn" type="button">👀 Voir l'aperçu
+    <small>Rien n'est créé avant que tu confirmes.</small></button>
+  <div id="creation-apercu" style="display:none">
+    <div id="creation-apercu-icone">✨</div>
+    <p id="creation-apercu-info" style="margin:8px 0"></p>
+    <div class="ligne" style="justify-content:flex-end">
+      <button id="creation-annuler" type="button">✕ Annuler</button>
+      <button id="creation-modifier" type="button">✏️ Modifier</button>
+      <button id="creation-confirmer" class="valider" type="button">✓ Confirmer</button>
+    </div>
+  </div>
+  <div id="creation-votes"></div>
+  <button class="creation-choix" id="creation-batir" type="button">🏠 Bâtir sur ma parcelle
+    <small>Maison ou bâtiment : aperçu, taille, vote 24 h, échafaudage.</small></button>
+  <button class="creation-choix" id="creation-meubles" type="button">🛋️ Arranger mon intérieur
+    <small>Meubles à ajouter, déplacer et tourner chez toi.</small></button>
+  <button class="creation-choix" id="creation-livre" type="button">✍️ Écrire un livre
+    <small>Ton livre, à ranger en bibliothèque ou à vendre.</small></button>
+  <button class="creation-choix" id="creation-sac" type="button">🎒 Créer un sac
+    <small>Plus de capacité de portage, sans matériaux.</small></button>
+  <p id="creation-statut" role="status" aria-live="polite"></p>
+  <div class="ligne" style="justify-content:flex-end;margin-top:10px">
+    <button id="creation-fermer" class="valider" type="button">✓ Fermer</button>
+  </div>
+</div>
 <div class="panneau2" id="panneau-maitre" role="dialog" aria-label="Boîte aux lettres du maître du jeu">
   <h2>📬 Maître du jeu</h2>
   <p>Un bug, une idée, ou autre chose ? Écris au maître du jeu :
@@ -441,9 +502,8 @@ setTimeout(function () {
 </div>
 <div class="panneau2" id="panneau-inventaire" role="dialog" aria-label="Inventaire">
   <h2>🎒 Inventaire</h2>
-  <p>Marcher augmente ta condition sportive : ton corps porte de plus en
-     plus, même sans sac. Un sac créé ajoute sa capacité. Bibliothèque :
-     livres seulement. Coffre-fort : les autres objets. Sinon, stock au sol.</p>
+  <p>Tout est rangé par catégories : touche un titre pour ouvrir ou
+     fermer. Aucun matériau de construction ici.</p>
   <div id="inventaire-contenu"></div>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="inventaire-fermer" class="valider" type="button">✓ Fermer</button>
@@ -532,7 +592,7 @@ setTimeout(function () {
 </div>
 <div class="panneau2" id="panneau-actions" role="dialog" aria-label="Actions du mim">
   <h2>✋ Que veux-tu faire ?</h2>
-  <p>Actions selon l'endroit : banc, table, lit, rivière… Bouger te relève.</p>
+  <p>Seulement ce qui est possible ici, selon les objets à proximité et ce que tu portes. S'il manque quelque chose, crée-le : le monde démarre épuré, les mims le complètent.</p>
   <div id="actions-liste" class="ligne"></div>
   <div class="ligne" style="justify-content:flex-end;margin-top:14px">
     <button id="actions-fermer" class="valider" type="button">✓ Fermer</button>
@@ -560,8 +620,8 @@ setTimeout(function () {
     <button id="construction-valider" class="valider" type="button">✓ Lancer le chantier</button>
   </div>
 </div>
-<div class="panneau2" id="panneau-meubles" role="dialog" aria-label="Catalogue de mobilier">
-  <h2>🛋️ Catalogue de mobilier</h2>
+<div class="panneau2" id="panneau-meubles" role="dialog" aria-label="Mobilier">
+  <h2>🛋️ Mobilier</h2>
   <p>Ajoute des meubles dans ta pièce, puis déplace-les comme tu veux.
      Clique un meuble posé pour le déplacer, le tourner ou le retirer.</p>
   <div id="meubles-catalogue"></div>
@@ -726,8 +786,10 @@ var TRADUCTIONS_EN = [
   ["Pensé et proposé par Micaël Lanoix.", "Designed and offered by Micaël Lanoix."],
   ["Autre jeu du créateur :", "Another game by the creator:"],
   ["Que veux-tu faire ?", "What would you like to do?"],
-  ["Actions selon l'endroit : banc, table, lit, rivière… Bouger te relève.",
-   "Actions depend on where you are: bench, table, bed, river… Moving stands you up."],
+  ["Seulement ce qui est possible ici, selon les objets à proximité et ce que tu portes. S'il manque quelque chose, crée-le : le monde démarre épuré, les mims le complètent.",
+   "Only what is possible here, depending on nearby objects and what you carry. If something is missing, create it: the world starts clean, mims complete it."],
+  ["Rien à faire ici pour l'instant. Approche-toi d'un banc, d'une table, d'un lit ou de la rivière — ou crée ce qui manque avec ✨ Créer.",
+   "Nothing to do here yet. Move near a bench, a table, a bed or the river — or create what is missing with ✨ Create."],
   ["Dire quelque chose…", "Say something…"],
   ["Bâtir sur ma parcelle", "Build on my plot"],
   ["Décris ce que tu veux construire. Aperçu fantôme dans le monde avant confirmation, vote de la communauté 24 h, échafaudage pendant le chantier.",
@@ -735,7 +797,7 @@ var TRADUCTIONS_EN = [
   ["Ex. une petite maison avec un jardin fleuri et un toit rouge…",
    "E.g. a small house with a flower garden and a red roof…"],
   ["Lancer le chantier", "Start building"],
-  ["Catalogue de mobilier", "Furniture catalogue"],
+  ["Mobilier", "Furniture"],
   ["Ajoute des meubles dans ta pièce, puis déplace-les comme tu veux. Clique un meuble posé pour le déplacer, le tourner ou le retirer.",
    "Add furniture to your room, then move it however you like. Click placed furniture to move, rotate or remove it."],
   ["Écrire une lettre", "Write a letter"],
@@ -838,7 +900,8 @@ var TRADUCTIONS_EN = [
   ["Lampe de poche", "Flashlight"],
   ["Mains seulement", "Hands only"],
   ["Petit sac", "Small bag"],
-  ["Grand sac", "Large bag"],
+  ["Grand sac", "Large bag"], ["Stylo", "Pen"],
+  ["Médicament", "Medicine"], ["Détritus", "Litter"],
   ["Coffre-fort", "Safe"],
   ["Parc de la fontaine", "Fountain park"],
   ["Clairière de l'ouest", "West clearing"],
@@ -968,8 +1031,6 @@ var TRADUCTIONS_EN = [
   ["Gourde", "Water bottle"],
   ["Corde", "Rope"],
   ["Pelle", "Shovel"],
-  ["Bois", "Wood"],
-  ["Pierre", "Stone"],
   ["Gemme", "Gem"],
   ["Natation", "Swimming"],
   ["Conduire", "Driving"],
@@ -1021,13 +1082,19 @@ var TRADUCTIONS_EN = [
   ["ouest", "west"],
   ["est", "east"],
   ["Taille", "Size"],
-  ["Marcher augmente ta condition sportive : ton corps porte de plus en plus, même sans sac. Un sac créé ajoute sa capacité. Bibliothèque : livres seulement. Coffre-fort : les autres objets. Sinon, stock au sol.",
-   "Walking improves your fitness: your body carries more and more, even without a bag. A crafted bag adds its capacity. Library: books only. Safe: other items. Otherwise, ground stocks."],
+  ["Marcher augmente ta condition sportive : ton corps porte de plus en plus, même sans sac. Un sac créé ajoute sa capacité. Bibliothèque : livres seulement. Coffre-fort : les autres objets. Rien ne traîne au sol.",
+   "Walking improves your fitness: your body carries more and more, even without a bag. A crafted bag adds its capacity. Library: books only. Safe: other items. Nothing lies on the ground."],
   ["Condition sportive", "Fitness"], ["Exercice / condition sportive", "Exercise / fitness"],
   ["Écrire un livre", "Write a book"], ["Titre du livre", "Book title"],
   ["Contenu du livre", "Book content"], ["Mes livres écrits", "My written books"],
   ["Lire", "Read"], ["Vendre", "Sell"], ["Acheter", "Buy"],
-  ["Créer un sac", "Craft a bag"], ["Sans sac", "No bag"],
+  ["Détails", "Details"],
+  ["Créer un sac", "Create a bag"], ["Sans sac", "No bag"],
+  ["✨ Créer", "✨ Create"], ["🚪 Se déconnecter", "🚪 Log out"],
+  ["Créer", "Create"], ["Se déconnecter", "Log out"],
+  ["Porté sur toi", "Carried with you"], ["📚 Livres", "📚 Books"],
+  ["🏠 Chez toi", "🏠 At home"],
+  ["✨ Créer sans matériaux", "✨ Create without materials"],
   ["corps", "body"], ["Bibliothèque : livres seulement", "Library: books only"],
   ["Coupes et médailles du parc", "Park cups and medals"],
   ["Coupes et médailles", "Cups and medals"],
@@ -1048,11 +1115,9 @@ var TRADUCTIONS_EN = [
   ["Profil", "Profile"],
   ["Prix", "Awards"],
   ["Dans ton sac", "In your bag"],
-  ["Stocks au sol (persistants)", "Ground stocks (persistent)"],
   ["Bibliothèque chez toi", "Library at home"],
   ["Coffre-fort chez toi", "Safe at home"],
   ["à ton domicile", "at your home"],
-  ["Déposer au sol", "Drop on the ground"],
   ["Déposer", "Drop"],
   ["Ranger", "Store"],
   ["Reprendre", "Take back"],
@@ -1203,6 +1268,12 @@ var CHEMINS_Y = [3, 7, 19, 23];     // aucun trace dessine : plaine uniforme
 /* Parc de la fontaine vraiment au centre (17,13), parcelles en grille
    reguliere tout autour, plaine uniforme sans chemins. */
 var PARC = { x: 13, y: 11, w: 9, h: 5 };
+/* v76 : panneau d'annonces/publicites deplace au sud-est du parc
+   central (demande Micael : cache par le sapin tree_street 13,15 a
+   l'ancien emplacement sud-ouest 14.2,16.4). Nouvel emplacement
+   degage : aucun arbre devant (sud/est), pres de la fontaine, et
+   dessin integre au tri de profondeur comme les autres objets. */
+var TABLEAU_ANNONCES = { x: 19.7, y: 16.3 };
 /* Zone safe ville/parcelles (v53) : frontiere claire, les betes sauvages
    n'y entrent jamais. Hors zone = exploration libre. */
 var ZONE_SAFE = { x: -1, y: -1, w: 37, h: 29 };
@@ -1274,6 +1345,7 @@ function creerEtatTerrain() {
                        compteurLettre: 0 },
            compagnons: {}, annonces: [], parcellesExploration: [],
            inventaire: inventaireInitial(), objetsSol: objetsSolInitiaux(),
+           creationsLibres: [], detritus: [],
            rangements: rangementsInitiaux() };
 }
 /* Compatibilite des etats sauvegardes avant le courrier. */
@@ -1290,8 +1362,19 @@ function normaliserEtatTerrain(etat) {
   if (!etat.annonces) etat.annonces = [];
   if (!etat.parcellesExploration) etat.parcellesExploration = [];
   if (!etat.inventaire) etat.inventaire = inventaireInitial();
-  if (!etat.objetsSol) etat.objetsSol = objetsSolInitiaux();
+  /* v79 : anciennes piles au sol reprises dans le sac (les stocks
+     initiaux du parc sont simplement retires), sol propre. */
+  (etat.objetsSol || []).forEach(function (pile) {
+    if (pile.id === 'sol-pommes-parc' || pile.id === 'sol-livre-parc') return;
+    if (!OBJETS_INVENTAIRE[pile.type]) return;
+    etat.inventaire.objets[pile.type] =
+      (etat.inventaire.objets[pile.type] || 0) + (pile.quantite || 1);
+    noterAgeObjet(etat.inventaire, pile.type, pile.creeLe);
+  });
+  etat.objetsSol = [];
   if (!etat.rangements) etat.rangements = rangementsInitiaux();
+  if (!etat.creationsLibres) etat.creationsLibres = [];
+  if (!Array.isArray(etat.detritus)) etat.detritus = [];
   return etat;
 }
 
@@ -1349,25 +1432,26 @@ function creerParcelleExploration(etat, competences, x, y, pseudo) {
 /* ---------- Inventaire, sac, sol, domicile (Micael 2026-12-17) ----------
    Sac = porter jusqu'a une limite de poids. Sans sac : les mains
    seulement. Bibliotheque (livres) ou coffre-fort chez soi pour
-   stocker, sinon stocks au sol persistants, visibles de tous.
+   stocker. Rien ne traine au sol (v79).
    Surcharge toujours refusee et annoncee, jamais d'objet perdu. */
 var OBJETS_NES_LE = Date.UTC(2026, 11, 17, 12, 0, 0);
 var RARETES_OBJET = { commun: 1, 'peu commun': 1.6, rare: 2.6,
                       'très rare': 4.5 };
 var OBJETS_INVENTAIRE = {
-  pain:   { nom: 'Pain',   icone: '🍞', poids: 0.3, rarete: 'commun', valeurBase: 2 },
-  pomme:  { nom: 'Pomme',  icone: '🍎', poids: 0.2, rarete: 'commun', valeurBase: 2 },
-  fleur:  { nom: 'Fleur',  icone: '🌻', poids: 0.1, rarete: 'commun', valeurBase: 3 },
-  plume:  { nom: 'Plume',  icone: '🪶', poids: 0.05, rarete: 'peu commun', valeurBase: 5 },
-  provision:{ nom: 'Provision de chasse', icone: '🧺', poids: 0.9, rarete: 'peu commun', valeurBase: 14 },
-  livre:  { nom: 'Livre',  icone: '📖', poids: 0.6, rarete: 'peu commun', valeurBase: 12 },
-  gourde: { nom: 'Gourde', icone: '🍶', poids: 0.8, rarete: 'commun', valeurBase: 6 },
-  lampe:  { nom: 'Lampe de poche', icone: '🔦', poids: 0.7, rarete: 'rare', valeurBase: 25 },
-  corde:  { nom: 'Corde',  icone: '🪢', poids: 1.2, rarete: 'peu commun', valeurBase: 8 },
-  pelle:  { nom: 'Pelle',  icone: '⛏️', poids: 1.8, rarete: 'peu commun', valeurBase: 15 },
-  bois:   { nom: 'Bois',   icone: '🪵', poids: 2.5, rarete: 'commun', valeurBase: 4 },
-  pierre: { nom: 'Pierre', icone: '🪨', poids: 4, rarete: 'commun', valeurBase: 5 },
-  gemme:  { nom: 'Gemme',  icone: '💎', poids: 0.2, rarete: 'très rare', valeurBase: 120 }
+  pain:   { nom: 'Pain',   icone: '🍞', poids: 0.3, rarete: 'commun', valeurBase: 2, octets: 1536 },
+  pomme:  { nom: 'Pomme',  icone: '🍎', poids: 0.2, rarete: 'commun', valeurBase: 2, octets: 1024 },
+  fleur:  { nom: 'Fleur',  icone: '🌻', poids: 0.1, rarete: 'commun', valeurBase: 3, octets: 2048 },
+  plume:  { nom: 'Plume',  icone: '🪶', poids: 0.05, rarete: 'peu commun', valeurBase: 5, octets: 512 },
+  stylo:  { nom: 'Stylo',  icone: '🖊️', poids: 0.05, rarete: 'commun', valeurBase: 4, octets: 512 },
+  medicament: { nom: 'Médicament', icone: '💊', poids: 0.1, rarete: 'peu commun', valeurBase: 18, octets: 1024 },
+  detritus: { nom: 'Détritus', icone: '🗑️', poids: 0.1, rarete: 'commun', valeurBase: 1, octets: 256 },
+  provision:{ nom: 'Provision de chasse', icone: '🧺', poids: 0.9, rarete: 'peu commun', valeurBase: 14, octets: 4096 },
+  livre:  { nom: 'Livre',  icone: '📖', poids: 0.6, rarete: 'peu commun', valeurBase: 12, octets: 8192 },
+  gourde: { nom: 'Gourde', icone: '🍶', poids: 0.8, rarete: 'commun', valeurBase: 6, octets: 1024 },
+  lampe:  { nom: 'Lampe de poche', icone: '🔦', poids: 0.7, rarete: 'rare', valeurBase: 25, octets: 4096 },
+  corde:  { nom: 'Corde',  icone: '🪢', poids: 1.2, rarete: 'peu commun', valeurBase: 8, octets: 1024 },
+  pelle:  { nom: 'Pelle',  icone: '⛏️', poids: 1.8, rarete: 'peu commun', valeurBase: 15, octets: 2048 },
+  gemme:  { nom: 'Gemme',  icone: '💎', poids: 0.2, rarete: 'très rare', valeurBase: 120, octets: 1024 }
 };
 /* Indice de valeur v60 (Micael 2026-12-17) : chaque objet porte
    rarete + date de naissance serveur ; l'indice evolue avec les
@@ -1392,6 +1476,29 @@ function valeurObjetTexte(type, creeLe, maintenant) {
   return 'indice 🪙 ' + indiceValeurObjet(type, creeLe, maintenant) +
     ' MC · ' + def.rarete + ' · ' + jours + ' j';
 }
+/* v81 : le poids en octets ne s'affiche que dans le detail de
+   l'objet (clic, apercu, bouton Details) ; jamais sur les lignes
+   d'inventaire. Compteur memoire conserve dans Creer. */
+function formatOctets(octets) {
+  /* v80 : 2 chiffres significatifs seulement : 850 o, 12 Ko, 1,2 Mo. */
+  var o = Math.max(0, Number(octets) || 0);
+  function deux(v) {
+    if (v >= 100) return String(Math.round(v / 10) * 10);
+    if (v >= 10) return String(Math.round(v));
+    return String(Math.round(v * 10) / 10).replace('.', ',');
+  }
+  if (o < 1024) return deux(o) + ' o';
+  if (o < 1024 * 1024) return deux(o / 1024) + ' Ko';
+  return deux(o / (1024 * 1024)) + ' Mo';
+}
+function octetsObjet(type) {
+  var def = OBJETS_INVENTAIRE[type];
+  return def ? (def.octets || 1024) : 0;
+}
+function octetsLivreEcrit(livre) {
+  return 8192 + String(livre && livre.contenu || '').length * 2 +
+    String(livre && livre.titre || '').length * 2;
+}
 function assurerAgesObjets(conteneur) {
   if (!conteneur.ages) conteneur.ages = {};
   return conteneur.ages;
@@ -1411,13 +1518,13 @@ function ageObjet(conteneur, type) {
    ajoute ensuite sa propre capacite. Seuils en tuiles marchees. */
 var EXERCICE_SEUILS = [0, 120, 350, 800, 1600, 3000];
 var CAPACITES_CORPS = [2, 4, 7, 11, 16, 22];
-var SACS = { aucun: { nom: 'Sans sac', capacite: 0, cout: {} },
-             'petit-sac': { nom: 'Petit sac', capacite: 6,
-                            cout: { bois: 1 } },
-             sac: { nom: 'Sac', capacite: 13,
-                    cout: { bois: 2, corde: 1 } },
-             'grand-sac': { nom: 'Grand sac', capacite: 28,
-                            cout: { bois: 3, corde: 2 } } };
+/* v75 : on ne construit plus avec du bois, de la pierre ou
+   d'autres materiaux (regle ancienne rappelee par Micael).
+   Un sac se cree directement, sans cout en materiaux. */
+var SACS = { aucun: { nom: 'Sans sac', capacite: 0 },
+             'petit-sac': { nom: 'Petit sac', capacite: 6 },
+             sac: { nom: 'Sac', capacite: 13 },
+             'grand-sac': { nom: 'Grand sac', capacite: 28 } };
 var RANGEMENTS_DOMICILE = {
   bibliotheque: { nom: 'Bibliothèque', icone: '📚', capacite: 60,
                   types: ['livre'] },
@@ -1431,6 +1538,10 @@ function niveauExercice(distance) {
 }
 function assurerInventaire(inventaire) {
   if (!inventaire.objets) inventaire.objets = {};
+  /* v75 : anciens materiaux retires partout, meme d'un etat sauve. */
+  Object.keys(inventaire.objets).forEach(function (type) {
+    if (!OBJETS_INVENTAIRE[type]) delete inventaire.objets[type];
+  });
   if (!inventaire.ages) inventaire.ages = {};
   if (!inventaire.sac || !SACS[inventaire.sac]) inventaire.sac = 'aucun';
   if (!inventaire.exercice) inventaire.exercice = { distance: 0, niveau: 0 };
@@ -1438,6 +1549,7 @@ function assurerInventaire(inventaire) {
     Math.max(0, Number(inventaire.exercice.distance) || 0);
   inventaire.exercice.niveau = niveauExercice(inventaire.exercice.distance);
   if (!Array.isArray(inventaire.livresEcrits)) inventaire.livresEcrits = [];
+  if (!inventaire.usure) inventaire.usure = {};
   return inventaire;
 }
 function etatExercice(inventaire) {
@@ -1469,23 +1581,105 @@ function capacitePortage(inventaire) {
   assurerInventaire(inventaire);
   return capaciteCorps(inventaire) + capaciteSac(inventaire.sac);
 }
+/* v82 kit de depart (Micael 2026-12-18) : pain, livre, stylo (pas
+   plume), lampe de poche, grand sac. Ces utilitaires initiaux
+   disparaissent a l'usage : pain mange, encre du stylo, piles de la
+   lampe, livre devenu livre ecrit. Alors les mims cherchent comment
+   repondre a leurs besoins et creent les solutions. */
 function inventaireInitial() {
-  return { sac: 'aucun', objets: { pain: 1, gourde: 1, livre: 1 },
-           ages: { pain: OBJETS_NES_LE, gourde: OBJETS_NES_LE,
-                   livre: OBJETS_NES_LE },
+  return { sac: 'grand-sac',
+           objets: { pain: 1, livre: 1, stylo: 1, lampe: 1 },
+           ages: { pain: OBJETS_NES_LE, livre: OBJETS_NES_LE,
+                   stylo: OBJETS_NES_LE, lampe: OBJETS_NES_LE },
+           usure: { stylo: 100, lampe: 100 },
            exercice: { distance: 0, niveau: 0 }, livresEcrits: [] };
+}
+/* Usure d'un utilitaire : a zero il disparait, suggestion douce de
+   creer le remplacement (jamais cree en avance par le jeu). */
+function utiliserUtilitaire(inventaire, type, quantite) {
+  assurerInventaire(inventaire);
+  if ((inventaire.objets[type] || 0) < 1)
+    return { ok: false, disparu: false };
+  if (!inventaire.usure) inventaire.usure = {};
+  var reste = (inventaire.usure[type] == null ? 100
+    : inventaire.usure[type]) - Math.max(0, Number(quantite) || 0);
+  inventaire.usure[type] = Math.max(0, reste);
+  if (reste > 0) return { ok: true, disparu: false, reste: reste };
+  inventaire.objets[type] -= 1;
+  if (!inventaire.objets[type]) delete inventaire.objets[type];
+  if ((inventaire.objets[type] || 0) > 0) inventaire.usure[type] = 100;
+  else delete inventaire.usure[type];
+  var nom = (OBJETS_INVENTAIRE[type] || {}).nom || type;
+  return { ok: true, disparu: true, reste: 0,
+    suggestion: '💡 Ton ' + nom.toLowerCase() + ' est fini. ' +
+      'Et si un mim en créait un nouveau avec ✨ Créer ?' };
 }
 function rangementsInitiaux() {
   return { bibliotheque: {}, coffre: {},
            ages: { bibliotheque: {}, coffre: {} } };
 }
-function objetsSolInitiaux() {
-  return [
-    { id: 'sol-bois-fontaine', type: 'bois', quantite: 3, x: 14.4, y: 16.9, creeLe: OBJETS_NES_LE },
-    { id: 'sol-pierre-fontaine', type: 'pierre', quantite: 2, x: 20.6, y: 16.6, creeLe: OBJETS_NES_LE },
-    { id: 'sol-pommes-parc', type: 'pomme', quantite: 4, x: 14.8, y: 10.4, creeLe: OBJETS_NES_LE },
-    { id: 'sol-livre-parc', type: 'livre', quantite: 1, x: 19.4, y: 10.6, creeLe: OBJETS_NES_LE }
-  ];
+/* v79 : aucun objet ne traine au sol, aucun pre-remplissage.
+   Le monde demarre epure ; les mims creent ce qui manquera. */
+function objetsSolInitiaux() { return []; }
+/* v82 : les besoins poussent a creer les solutions. Apres manger,
+   les detritus finissent au sol tant qu'aucune poubelle creee par un
+   mim n'est a proximite ; ensuite poubelle, puis incinerateur ou
+   recycleur crees par les mims. Le jeu suggere doucement, il ne
+   cree jamais en avance. */
+function solutionProche(etat, x, y, motifs, rayon) {
+  var r = rayon || 4;
+  var sources = (etat.creationsLibres || []).map(function (c) {
+      return { x: c.x, y: c.y, texte: c.description || '' }; })
+    .concat((etat.batiments || []).map(function (b) {
+      var p = (etat.parcelles || {})[b.parcelleId] || {};
+      return { x: (p.x || 0) + (p.w || 2) / 2,
+               y: (p.y || 0) + (p.h || 2) + 0.5,
+               texte: (b.type || '') + ' ' + (b.description || '') };
+    }));
+  return sources.filter(function (s) {
+    return motifs.test(String(s.texte).toLowerCase()) &&
+      Math.hypot(s.x - x, s.y - y) <= r;
+  })[0] || null;
+}
+var MOTIF_POUBELLE = /poubelle|corbeille|conteneur.*dechet/;
+var MOTIF_TRAITEMENT = /incinerateur|recycleur|recyclage|compost/;
+var MOTIF_SOIN = /pharmacie|clinique|medicament|medecin|soin|hopital/;
+function deposerDetritus(etat, x, y, pseudo, maintenant) {
+  if (!Array.isArray(etat.detritus)) etat.detritus = [];
+  var bin = solutionProche(etat, x, y, MOTIF_POUBELLE);
+  if (bin) return { auSol: false, solution: 'poubelle' };
+  etat.detritus.push({ id: 'detritus-' + (maintenant || Date.now()) +
+    '-' + etat.detritus.length, x: x, y: y, par: pseudo || null,
+    le: maintenant || Date.now() });
+  return { auSol: true, solution: null, total: etat.detritus.length };
+}
+function mangerPain(inventaire, etat, x, y, pseudo, maintenant) {
+  assurerInventaire(inventaire);
+  if ((inventaire.objets.pain || 0) < 1)
+    return { ok: false, raison: '🍞 Plus de pain. Et si un mim ' +
+      'créait une boulangerie avec ✨ Créer ?' };
+  inventaire.objets.pain -= 1;
+  if (!inventaire.objets.pain) delete inventaire.objets.pain;
+  var d = deposerDetritus(etat, x, y, pseudo, maintenant);
+  return { ok: true, detritusAuSol: d.auSol, solution: d.solution,
+    suggestion: d.auSol
+      ? '🗑️ Des détritus au sol : il n’y a pas encore de poubelle. ' +
+        'Et si un mim en créait une avec ✨ Créer ?' : null };
+}
+function suggestionDouce(besoins, etat, x, y) {
+  if (besoins && besoins.malade &&
+      !solutionProche(etat, x, y, MOTIF_SOIN, 6))
+    return '💡 Tu es affaibli : il te faut des médicaments. Et si ' +
+      'un mim créait une boutique de médicaments ou une clinique ?';
+  var n = (etat.detritus || []).length;
+  if (n >= 3 && !solutionProche(etat, x, y, MOTIF_POUBELLE, 8))
+    return '💡 Les détritus s’accumulent : et si un mim créait une ' +
+      'poubelle, puis un incinérateur ou un recycleur ?';
+  if (n >= 3 && solutionProche(etat, x, y, MOTIF_POUBELLE, 8) &&
+      !solutionProche(etat, x, y, MOTIF_TRAITEMENT, 8))
+    return '💡 Et ensuite, un incinérateur ou un recycleur créé ' +
+      'par un mim pour traiter les détritus ?';
+  return null;
 }
 function poidsObjets(objets) {
   return Object.keys(objets || {}).reduce(function (total, type) {
@@ -1527,27 +1721,12 @@ function ajouterInventaire(inventaire, type, quantite) {
   inventaire.objets[type] = (inventaire.objets[type] || 0) + (quantite || 1);
   return { ok: true, poids: poidsInventaire(inventaire) };
 }
-function coutSacTexte(type) {
-  var cout = (SACS[type] || {}).cout || {};
-  return Object.keys(cout).map(function (t) {
-    return cout[t] + ' ' + OBJETS_INVENTAIRE[t].nom.toLowerCase();
-  }).join(' + ') || 'rien';
-}
 function creerSac(inventaire, type) {
   assurerInventaire(inventaire);
   var def = SACS[type];
   if (!def || type === 'aucun') return { ok: false, raison: 'Sac inconnu.' };
   if (capaciteSac(inventaire.sac) >= def.capacite)
     return { ok: false, raison: 'Tu as déjà un sac aussi grand.' };
-  var manquant = Object.keys(def.cout).filter(function (t) {
-    return (inventaire.objets[t] || 0) < def.cout[t]; });
-  if (manquant.length)
-    return { ok: false, raison: 'Pour créer ' + def.nom.toLowerCase() +
-      ', il faut ' + coutSacTexte(type) + '.' };
-  Object.keys(def.cout).forEach(function (t) {
-    inventaire.objets[t] -= def.cout[t];
-    if (!inventaire.objets[t]) delete inventaire.objets[t];
-  });
   inventaire.sac = type;
   return { ok: true, sac: type, capaciteSac: def.capacite,
            capacite: capacitePortage(inventaire) };
@@ -1566,6 +1745,9 @@ function ecrireLivre(inventaire, donnees) {
     return { ok: false, raison: 'Donne un titre et un contenu à ton livre.' };
   if ((inventaire.objets.livre || 0) < 1)
     return { ok: false, raison: 'Il te faut un livre vierge pour écrire.' };
+  if ((inventaire.objets.stylo || 0) < 1)
+    return { ok: false, raison: '🖊️ Il te faut un stylo pour écrire. ' +
+      'Et si un mim en créait un avec ✨ Créer ?' };
   inventaire.objets.livre -= 1;
   if (!inventaire.objets.livre) delete inventaire.objets.livre;
   var livre = { id: donnees.id || ('livre-ecrit-' + Date.now() + '-' +
@@ -1576,7 +1758,9 @@ function ecrireLivre(inventaire, donnees) {
     lieu: 'sac', creeLe: Number(donnees.maintenant) || Date.now(),
     rarete: OBJETS_INVENTAIRE.livre.rarete };
   inventaire.livresEcrits.push(livre);
-  return { ok: true, livre: livre };
+  var usureStylo = utiliserUtilitaire(inventaire, 'stylo', 34);
+  return { ok: true, livre: livre, styloDisparu: usureStylo.disparu,
+           suggestion: usureStylo.suggestion || null };
 }
 function poidsBibliotheque(stock) {
   assurerInventaire(stock.inventaire);
@@ -1673,25 +1857,10 @@ function ramasserObjetSol(stock, solId, quantite) {
   return { ok: true, type: pile.type, quantite: quantite };
 }
 function deposerObjetSol(stock, type, x, y, pseudo, quantite) {
-  quantite = quantite || 1;
-  var creeLe = ageObjet(stock.inventaire, type);
-  var retrait = retirerInventaire(stock.inventaire, type, quantite);
-  if (!retrait.ok) return retrait;
-  var pile = (stock.objetsSol || []).filter(function (o) {
-    return o.type === type && Math.hypot(o.x - x, o.y - y) < 0.9; })[0];
-  if (pile) {
-    pile.quantite += quantite;
-    if (!pile.creeLe || creeLe < pile.creeLe) pile.creeLe = creeLe;
-  }
-  else {
-    pile = { id: 'sol-' + Date.now() + '-' +
-             Math.floor(Math.random() * 100000),
-             type: type, quantite: quantite,
-             x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100,
-             deposePar: pseudo || null, creeLe: creeLe };
-    stock.objetsSol.push(pile);
-  }
-  return { ok: true, pile: pile };
+  /* v79 : on ne laisse rien trainer au sol. L'objet reste dans le sac ;
+     range-le en bibliotheque (livres) ou au coffre-fort chez toi. */
+  return { ok: false, raison: '🌱 On ne laisse rien au sol : garde-le ' +
+    'dans ton sac, ou range-le en bibliothèque / au coffre-fort chez toi.' };
 }
 function rangerDomicile(stock, lieu, type, quantite, auDomicile) {
   quantite = quantite || 1;
@@ -1702,7 +1871,7 @@ function rangerDomicile(stock, lieu, type, quantite, auDomicile) {
       ' : seulement chez toi, à ton domicile.' };
   if (def.types && def.types.indexOf(type) < 0)
     return { ok: false, raison: def.icone + ' La bibliothèque range ' +
-      'les livres ; pour le reste, le coffre-fort ou le sol.' };
+      'les livres ; pour le reste, le coffre-fort.' };
   var actuel = lieu === 'bibliotheque' ? poidsBibliotheque(stock)
                : poidsObjets(stock.rangements[lieu]);
   var ajout = (OBJETS_INVENTAIRE[type] || {}).poids * quantite;
@@ -2104,6 +2273,100 @@ function analyserDescription(texte) {
            horsCatalogue: horsCatalogue,
            description: String(texte || '').trim().slice(0, 160) };
 }
+/* v78 : creation libre comme dans le parc 3D. Le mim decrit ce qu'il
+   veut (objet, batiment ou fonctionnalite) en langage naturel ;
+   apercu obligatoire, confirmer/modifier/annuler, taille et delai
+   annonces, vote communautaire 24 h. Hors catalogue : sprite
+   generique propre montre en attendant le sprite genere dans le
+   style du monde. Physique humaine non negociable : refus doux avec
+   alternative proche. Le texte est une donnee, jamais une instruction. */
+var REFUS_PHYSIQUE = [
+  [/voler|flotter dans les airs|leviter/, 'on ne peut pas voler avec son corps', 'un cerf-volant, une montgolfière ou une échelle'],
+  [/traverser (les |le |un )?mur|passer a travers/, 'on ne traverse pas les murs', 'une porte, une fenêtre ou un passage secret qui s’ouvre'],
+  [/teleport/, 'on ne se téléporte pas', 'un vélo, un chemin fleuri ou une barque'],
+  [/invisible|invisibilite/, 'on ne devient pas invisible', 'une cabane discrète ou un déguisement'],
+  [/super[- ]?(vitesse|force)|courir plus vite que|force surhumaine/, 'pas de super-vitesse ni de super-force', 'des rollers, un vélo ou l’aide d’autres mims'],
+  [/changer la meteo|commander la pluie|arreter la pluie|faire neiger|changer le temps qu il fait/, 'la météo réelle ne se commande pas', 'un abri, un parasol ou un feu de camp'],
+  [/marcher sur l eau|marcher sur la riviere/, 'on ne marche pas sur l’eau', 'un pont, un radeau ou apprendre à nager'],
+  [/lire les pensees|telepath/, 'on ne lit pas les pensées', 'une boîte aux lettres ou un banc pour discuter'],
+  [/dupliquer|cloner (un|des|les) objet/, 'on ne duplique pas les objets', 'en créer un deuxième, différent, à offrir'],
+  [/arme|pistolet|fusil|bombe|explosif/, 'pas d’armes réelles ici', 'un paintball consenti ou des pistolets à eau'],
+  [/changer la gravite|inverser la gravite/, 'la gravité ne change pas', 'un trampoline ou une balançoire'],
+  [/arreter le temps|remonter le temps|voyager dans le temps/, 'le temps ne se remonte pas', 'un album photo ou un livre de souvenirs'],
+  [/bot|robot qui (parle|sert|remplace)|personnage automatique/, 'les mims ne créent pas de bots : chaque métier est incarné par un vrai mim', 'un comptoir où un mim devient barman']
+];
+/* v80 : vote reserve aux constructions ; un objet se cree librement,
+   sauf poids memoire eleve (seuil annonce). Compteur memoire du
+   monde affiche dans Creer. */
+var MEMOIRE_SEUIL_VOTE_KO = 96;
+var MEMOIRE_CAPACITE_KO = 16 * 1024;
+function poidsMemoireCreation(categorie, taille, description) {
+  var base = categorie === 'batiment' ? 256
+    : (categorie === 'fonctionnalite' ? 16 : 8);
+  var t = ' ' + String(description || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ';
+  var mots = t.trim().split(/\s+/).filter(Boolean).length;
+  var anime = (t.match(/anim|musique|joue|chante|brille|tourne|arrose|distribue|automatiquement|chaque fois|quand on/g) || []).length;
+  return Math.round(base * Math.pow((taille || 100) / 100, 2) +
+    Math.min(20, mots) + anime * 8);
+}
+function memoireMonde(etat) {
+  var utilisee = 0;
+  (etat.creationsLibres || []).forEach(function (c) {
+    utilisee += c.poidsMemoireKo ||
+      poidsMemoireCreation(c.categorie, c.taille, c.description); });
+  (etat.batiments || []).forEach(function (b) {
+    utilisee += b.poidsMemoireKo ||
+      poidsMemoireCreation('batiment', b.taille, b.description); });
+  return { utiliseeKo: utilisee, capaciteKo: MEMOIRE_CAPACITE_KO,
+           seuilVoteKo: MEMOIRE_SEUIL_VOTE_KO };
+}
+function analyserCreationLibre(texte, taille) {
+  var description = String(texte || '').trim().slice(0, 240);
+  taille = Math.max(40, Math.min(250, Math.round(taille || 100)));
+  if (description.length < 3)
+    return { ok: false, raison: 'Décris ce que tu imagines, même en quelques mots.' };
+  var t = ' ' + description.toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ';
+  for (var i = 0; i < REFUS_PHYSIQUE.length; i++) {
+    if (REFUS_PHYSIQUE[i][0].test(t))
+      return { ok: false, physique: true,
+        raison: '🌿 Ici, physique humaine : ' + REFUS_PHYSIQUE[i][1] +
+          '. Mais tu peux créer ' + REFUS_PHYSIQUE[i][2] + ' !' };
+  }
+  var batiment = /maison|cabane|chalet|chateau|villa|manoir|yourte|phare|moulin|pyramide|igloo|dome|boutique|magasin|atelier|bureau|clinique|immeuble|appartement|tour( |$)|batiment|grange|serre|kiosque|pavillon/.test(t);
+  var fonctionnalite = /pouvoir|permet|fonction|qui (joue|chante|s allume|distribue|arrose|ouvre|ferme|sonne|brille|tourne)|quand on|chaque fois|automatiquement/.test(t);
+  var categorie = batiment ? 'batiment'
+    : (fonctionnalite ? 'fonctionnalite' : 'objet');
+  var icones = [[/banc|chaise|fauteuil/,'🪑'],[/fontaine/,'⛲'],[/arbre|cabane/,'🌳'],
+    [/fleur|jardin|potager/,'🌻'],[/lampe|lanterne|lumiere/,'🏮'],[/musique|piano|guitare|chant/,'🎵'],
+    [/livre|bibliotheque/,'📚'],[/bateau|barque|radeau/,'⛵'],[/pont/,'🌉'],
+    [/balancoire|toboggan|trampoline/,'🎠'],[/feu|cheminee|camp/,'🔥'],
+    [/maison|chalet|villa|manoir/,'🏠'],[/chateau|tour|phare/,'🏰'],
+    [/boutique|magasin|cafe/,'🏪'],[/etoile|telescope/,'🔭'],[/velo/,'🚲'],
+    [/table|pique-nique/,'🧺'],[/horloge|pendule/,'🕰️'],[/miroir/,'🪞'],
+    [/fontaine|bassin|piscine/,'💧'],[/scene|theatre|estrade/,'🎭']];
+  var icone = '✨';
+  for (var j = 0; j < icones.length; j++)
+    if (icones[j][0].test(t)) { icone = icones[j][1]; break; }
+  var base = categorie === 'batiment' ? 360
+    : (categorie === 'fonctionnalite' ? 30 : 10);
+  var delaiMinutes = Math.max(5, Math.min(1440,
+    Math.round(base * Math.pow(taille / 100, 2))));
+  var delaiTexte = delaiMinutes >= 60
+    ? 'environ ' + (Math.round(delaiMinutes / 6) / 10) + ' h'
+    : 'environ ' + delaiMinutes + ' min';
+  var noms = { objet: 'Objet', batiment: 'Bâtiment',
+               fonctionnalite: 'Fonctionnalité' };
+  var poidsMemoireKo = poidsMemoireCreation(categorie, taille, description);
+  var voteRequis = categorie === 'batiment' ||
+    poidsMemoireKo > MEMOIRE_SEUIL_VOTE_KO;
+  return { ok: true, categorie: categorie, nomCategorie: noms[categorie],
+           description: description, taille: taille, icone: icone,
+           delaiMinutes: delaiMinutes, delaiTexte: delaiTexte,
+           poidsMemoireKo: poidsMemoireKo, voteRequis: voteRequis,
+           voteHeures: voteRequis ? 24 : 0 };
+}
 function empreinteBatiment(a, taille) {
   return [a.type, a.sprite, a.couleur || '-', a.jardin ? 'jardin' : '-',
           Math.round(taille / 20) * 20,
@@ -2132,7 +2395,8 @@ function apercuConstruction(etat, parcelles, parcelleId, pseudo, description, ta
     Math.pow(taille / 100, 2) * 10) / 10;
   return { ok: true, parcelle: p, analyse: analyse, taille: taille,
            empreinte: empreinte, delaiHeures: delaiHeures,
-           voteHeures: 24,
+           poidsMemoireKo: poidsMemoireCreation('batiment', taille, description),
+           voteRequis: true, voteHeures: 24,
            x: p.x + Math.max(0, Math.floor((p.w - 2) / 2)),
            y: p.y + Math.max(0, Math.floor((p.h - 2) / 2)) };
 }
@@ -2146,6 +2410,7 @@ function lancerConstruction(etat, apercu, pseudo, maintenant, dureeMs) {
     variante: { couleur: apercu.analyse.couleur, jardin: apercu.analyse.jardin,
                 horsCatalogue: apercu.analyse.horsCatalogue },
     taille: apercu.taille, empreinte: apercu.empreinte,
+    poidsMemoireKo: apercu.poidsMemoireKo,
     x: apercu.x, y: apercu.y, etat: 'chantier',
     debut: maintenant, fin: maintenant + dureeMs,
     vote: { debut: maintenant, fin: maintenant + 24 * 3600 * 1000,
@@ -2511,12 +2776,14 @@ function construireMonde(META, etat) {
     }
   });
 
-  solidesPonctuels.push({ x: 14.2, y: 16.4, r: 0.42, nom: 'tableau' });
+  solidesPonctuels.push({ x: TABLEAU_ANNONCES.x, y: TABLEAU_ANNONCES.y,
+                          r: 0.42, nom: 'tableau' });
   return { chemins: chemins, routes: routes, allees: allees, sol: sol,
            objets: objets, solides: solides,
            solidesPonctuels: solidesPonctuels,
            etiquettes: etiquettes, portes: portes, parcelles: parcelles,
-           boites: boites, tableau: { x: 14.2, y: 16.4 }, etat: etat };
+           boites: boites, tableau: { x: TABLEAU_ANNONCES.x,
+                                     y: TABLEAU_ANNONCES.y }, etat: etat };
 }
 
 /* Nom de tuile route Metro selon les voisins (bits NE=1, SE=2, SW=4, NW=8) */
@@ -2865,22 +3132,16 @@ function dessiner(ctx, images, META, monde, vue) {
   ctx.beginPath();
   ctx.ellipse(pcercle[0], pcercle[1], 230 * zoom, 105 * zoom, 0, 0, Math.PI * 2);
   ctx.fill();
-  var ptab = ecran(14.2, 16.4);
-  ctx.fillStyle = '#8a5a2b';
-  ctx.fillRect(ptab[0] - 3 * zoom, ptab[1] - 34 * zoom, 6 * zoom, 36 * zoom);
-  ctx.fillStyle = '#fff8ec';
-  ctx.fillRect(ptab[0] - 34 * zoom, ptab[1] - 78 * zoom, 68 * zoom, 46 * zoom);
-  ctx.fillStyle = '#f27d26';
-  ctx.fillRect(ptab[0] - 34 * zoom, ptab[1] - 78 * zoom, 68 * zoom, 9 * zoom);
-  ctx.font = '700 ' + Math.max(10, 13 * zoom) + 'px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#17324a';
-  ctx.fillText('Annonces', ptab[0], ptab[1] - 48 * zoom);
-  ctx.fillText('du parc', ptab[0], ptab[1] - 34 * zoom);
   // Objets et joueur tries par profondeur monde (x+y), ancres au monde
   var file = monde.objets.filter(function (o) { return !o.sol; }).map(function (o) {
     return { d: profondeurObjet(o), gx: o.x, gy: o.y, nomTri: o.nom, o: o };
   });
+  /* v76 : panneau d'annonces dans le tri de profondeur (avant, dessine
+     avant les objets : le sapin passait par-dessus et le cachait). */
+  if (monde.tableau)
+    file.push({ d: profondeurGrille(monde.tableau.x, monde.tableau.y),
+                gx: monde.tableau.x, gy: monde.tableau.y,
+                nomTri: 'tableau-annonces', tableauAnnonces: monde.tableau });
   file.push({ d: profondeurGrille(vue.joueur.x, vue.joueur.y),
               gx: vue.joueur.x, gy: vue.joueur.y, nomTri: 'joueur',
               joueur: vue.joueur });
@@ -2896,9 +3157,17 @@ function dessiner(ctx, images, META, monde, vue) {
     file.push({ d: profondeurGrille(b.x, b.y), gx: b.x, gy: b.y,
                 nomTri: 'bete', bete: b });
   });
-  (vue.objetsSol || []).forEach(function (o) {
-    file.push({ d: profondeurGrille(o.x, o.y), gx: o.x, gy: o.y,
-                nomTri: 'sol-' + o.type, objetSol: o });
+  /* v78 : creations libres, sprite generique propre (socle iso +
+     icone) en attendant le sprite genere ; echafaudage en chantier. */
+  (vue.creationsLibres || []).forEach(function (c) {
+    file.push({ d: profondeurGrille(c.x, c.y), gx: c.x, gy: c.y,
+                nomTri: 'creation-libre', creationLibre: c });
+  });
+  /* v82 : detritus au sol tant qu'aucune poubelle creee par un mim
+     n'existe a proximite (exception assumee au sol propre v79). */
+  (vue.detritus || []).forEach(function (d) {
+    file.push({ d: profondeurGrille(d.x, d.y), gx: d.x, gy: d.y,
+                nomTri: 'detritus', detritus: d });
   });
   (vue.vehicules || []).forEach(function (v) {
     file.push({ d: profondeurGrille(v.x, v.y, 1, 1), gx: v.x, gy: v.y,
@@ -2922,7 +3191,61 @@ function dessiner(ctx, images, META, monde, vue) {
   }
   trierProfondeur(file);
   file.forEach(function (e) {
-    if (e.arbreSauvage) sprite(e.arbreSauvage.nom, e.arbreSauvage.x - 1,
+    if (e.creationLibre) {
+      var cl = e.creationLibre, pcl = ecran(cl.x, cl.y);
+      var ech = Math.max(0.5, (cl.taille || 100) / 100);
+      polygone([ecran(cl.x - 0.7 * ech, cl.y), ecran(cl.x, cl.y - 0.7 * ech),
+                ecran(cl.x + 0.7 * ech, cl.y), ecran(cl.x, cl.y + 0.7 * ech)],
+               'rgba(124,58,237,0.30)');
+      ctx.fillStyle = '#7c3aed';
+      ctx.beginPath();
+      ctx.arc(pcl[0], pcl[1] - 26 * zoom * ech, 17 * zoom * ech, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = Math.max(1.5, 2.5 * zoom);
+      ctx.stroke();
+      ctx.font = Math.max(14, 26 * zoom * ech) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(cl.icone || '✨', pcl[0], pcl[1] - 17 * zoom * ech);
+      if (cl.etat === 'chantier') {
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = Math.max(1.5, 2 * zoom);
+        [-20, 20].forEach(function (dx) {
+          ctx.beginPath();
+          ctx.moveTo(pcl[0] + dx * zoom * ech, pcl[1]);
+          ctx.lineTo(pcl[0] + dx * zoom * ech, pcl[1] - 52 * zoom * ech);
+          ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.moveTo(pcl[0] - 24 * zoom * ech, pcl[1] - 48 * zoom * ech);
+        ctx.lineTo(pcl[0] + 24 * zoom * ech, pcl[1] - 48 * zoom * ech);
+        ctx.stroke();
+      }
+    } else if (e.tableauAnnonces) {
+      var ptab = ecran(e.tableauAnnonces.x, e.tableauAnnonces.y);
+      ctx.fillStyle = '#8a5a2b';
+      ctx.fillRect(ptab[0] - 3 * zoom, ptab[1] - 34 * zoom, 6 * zoom, 36 * zoom);
+      ctx.fillStyle = '#fff8ec';
+      ctx.fillRect(ptab[0] - 34 * zoom, ptab[1] - 78 * zoom, 68 * zoom, 46 * zoom);
+      ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(1.5, 2 * zoom);
+      ctx.strokeRect(ptab[0] - 34 * zoom, ptab[1] - 78 * zoom, 68 * zoom, 46 * zoom);
+      ctx.fillStyle = '#f27d26';
+      ctx.fillRect(ptab[0] - 34 * zoom, ptab[1] - 78 * zoom, 68 * zoom, 9 * zoom);
+      ctx.font = '700 ' + Math.max(10, 13 * zoom) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#17324a';
+      ctx.fillText('Annonces', ptab[0], ptab[1] - 48 * zoom);
+      ctx.fillText('du parc', ptab[0], ptab[1] - 34 * zoom);
+    }
+    else if (e.detritus) {
+      var pdet = ecran(e.detritus.x, e.detritus.y);
+      ctx.fillStyle = 'rgba(90,80,60,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(pdet[0], pdet[1], 13 * zoom, 6 * zoom, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = Math.max(11, 15 * zoom) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🗑️', pdet[0], pdet[1] - 6 * zoom);
+    }
+    else if (e.arbreSauvage) sprite(e.arbreSauvage.nom, e.arbreSauvage.x - 1,
                                e.arbreSauvage.y - 1, 2, 2, 0.92);
     else if (e.bete) dessinerBete(ctx, ecran(e.bete.x, e.bete.y), zoom, e.bete, vue);
     else if (e.vehicule) dessinerVehicule(ctx, ecran(e.vehicule.x, e.vehicule.y), zoom, e.vehicule, vue);
@@ -3602,10 +3925,20 @@ function normaliserApparence(a) {
   if (['decontracte', 'sport', 'elegant'].indexOf(r.style) < 0) r.style = 'decontracte';
   return r;
 }
+/* v83 : 8 directions ecran (e, se, s, so, o, no, n, ne). Les planches
+   propres couvrent les 4 diagonales iso ; les cardinales reprennent la
+   diagonale la plus proche, resserree (face/dos) ou penchee (profil)
+   dans dessinerJoueur. Attention planches de dos : le fichier 'ne'
+   regarde vers le haut-gauche et 'no' vers le haut-droite, donc
+   no->ne et ne->no (inversion qui donnait la translation laterale
+   signalee par Micael le 2026-12-18). */
+var SPRITE_DIRECTION = { e: 'se', se: 'se', s: 'se', so: 'so', o: 'so',
+                         no: 'ne', n: 'ne', ne: 'no' };
 function nomFrameJoueur(apparence, direction, frame) {
   var a = normaliserApparence(apparence);
   var cheveux = a.cheveux === 'aucun' ? 'court' : a.cheveux;
-  return a.genre + '-' + cheveux + '-' + direction + '-' + frame;
+  var dir = SPRITE_DIRECTION[direction] || 'se';
+  return a.genre + '-' + cheveux + '-' + dir + '-' + frame;
 }
 /* Poses/actions (2026-12-17) : nos propres sprites, meme style, homme/femme,
    cheveux courts/longs, face se/so en miroir, apparence recoloree conservee.
@@ -3619,7 +3952,7 @@ var NOMS_POSE = { assis: 'Assis', eau: "Dans l'eau", couche: 'Couché',
 function nomFramePose(apparence, pose, direction) {
   var a = normaliserApparence(apparence);
   var cheveux = a.cheveux === 'aucun' ? 'court' : a.cheveux;
-  var dir = direction === 'so' || direction === 'no' ? 'so' : 'se';
+  var dir = ['so', 'o', 'no'].indexOf(direction) >= 0 ? 'so' : 'se';
   return a.genre + '-' + cheveux + '-pose-' + pose + '-' + dir;
 }
 function estDansEau(monde, x, y) {
@@ -3627,9 +3960,11 @@ function estDansEau(monde, x, y) {
     return true;
   return tuileSauvage(Math.floor(x), Math.floor(y)) === 'water';
 }
-/* Actions contextuelles selon l'endroit et l'objet proche. Physique humaine :
-   assis sur assise ou sol, couche sur lit ou herbe/sol, manger a table,
-   pecher au bord du lac, eau seulement dans le lac. */
+/* v79 : actions strictement contextuelles. On ne presente que ce qui
+   est possible ici : objet a proximite (banc, table, lit, riviere,
+   fontaine), objet porte (pain, gourde, livre vierge pour ecrire),
+   ou lieu (chez soi dedans pour arranger). Rien d'impossible affiche ;
+   s'il manque quelque chose, les mims le creent (monde epure). */
 function actionsDisponibles(contexte) {
   var actions = [];
   function ajouter(pose, libelle, extra) {
@@ -3640,26 +3975,60 @@ function actionsDisponibles(contexte) {
     return actions;
   }
   if (contexte.presAssise) ajouter('assis', '🪑 S’asseoir', { hauteurAssise: 20 });
-  ajouter('assis', '🧘 S’asseoir par terre');
-  if (contexte.presTable) ajouter('manger', '🍽️ Manger à table', { hauteurAssise: 20 });
-  ajouter('boire', '🥤 Boire');
+  if (contexte.presTable && contexte.aPain)
+    ajouter('manger', '🍽️ Manger à table', { hauteurAssise: 20 });
+  else if (contexte.aPain) ajouter('manger', '🍽️ Manger');
+  if (contexte.aGourde || contexte.presFontaine || contexte.presEau)
+    ajouter('boire', '🥤 Boire');
   if (contexte.presLit) ajouter('couche', '🛏️ Se coucher', { hauteurAssise: 26 });
-  ajouter('couche', contexte.dedans ? '😴 S’allonger' : '😴 S’allonger dans l’herbe');
-  ajouter('prier', '🙏 Prier');
-  ajouter('danser', '💃 Danser');
-  ajouter('lire', '📖 Lire');
+  if (contexte.livreVierge)
+    ajouter('lire', '✍️ Écrire un livre', { action: 'ecrire-livre' });
+  if (contexte.livreVierge || contexte.aLivreALire)
+    ajouter('lire', '📖 Lire');
+  if (contexte.presFontaine) ajouter('danser', '💃 Danser à la fontaine');
   if (contexte.presEau) {
     ajouter('pecher', '🎣 Pêcher dans la rivière');
     ajouter('eau', '🏊 Entrer dans l’eau', { entrerEau: true });
   }
+  if (contexte.malade && (contexte.presSoin || contexte.aMedicament))
+    ajouter(null, '💊 Se soigner', { action: 'soigner' });
+  if (contexte.presDetritus)
+    ajouter(null, '🗑️ Ramasser les détritus', { action: 'ramasser-detritus' });
+  if (contexte.aDetritus && contexte.presPoubelle)
+    ajouter(null, '🗑️ Jeter à la poubelle', { action: 'jeter-detritus' });
+  if (contexte.aDetritus && contexte.presTraitement)
+    ajouter(null, '♻️ Traiter les détritus', { action: 'traiter-detritus' });
+  if (contexte.chezSoiDedans)
+    ajouter(null, '🛋️ Arranger mon intérieur', { action: 'arranger-interieur' });
   return actions;
 }
-/* Direction iso selon le vecteur de deplacement monde (+x se, +y so). */
+/* v83 : direction ecran en 8 secteurs selon le vecteur de deplacement
+   monde (+x bas-droite, +y bas-gauche). Le mim se tourne toujours vers
+   la ou il va : clic a gauche = o (profil gauche), haut-droite = ne
+   (dos vers la droite), face = s. Bornes = milieux entre les angles
+   ecran des diagonales iso (+-26,6 deg) et des cardinales. */
 function directionDepuis(dx, dy) {
   var sx = dx - dy, sy = (dx + dy) / 2;
   if (Math.abs(sx) < 0.001 && Math.abs(sy) < 0.001) return null;
-  if (sy >= 0) return sx >= 0 ? 'se' : 'so';
-  return sx >= 0 ? 'ne' : 'no';
+  var a = Math.atan2(sy, sx) * 180 / Math.PI;
+  if (a >= -13.3 && a < 13.3) return 'e';
+  if (a >= 13.3 && a < 58.3) return 'se';
+  if (a >= 58.3 && a < 121.7) return 's';
+  if (a >= 121.7 && a < 166.7) return 'so';
+  if (a >= 166.7 || a < -166.7) return 'o';
+  if (a >= -166.7 && a < -121.7) return 'no';
+  if (a >= -121.7 && a < -58.3) return 'n';
+  return 'ne';
+}
+/* v83 : cadence de marche calee sur la distance reelle. Un cycle
+   complet (4 frames jambes/bras opposes) par ~1,1 tuile : a la vitesse
+   de marche 2,35 tuiles/s, ~8,5 frames/s, pas bien visible ; course
+   plus rapide automatiquement. */
+function avancerPhaseMarche(phase, distance) {
+  return (phase || 0) + distance * 0.9;
+}
+function frameMarche(phase) {
+  return Math.floor((phase || 0) * 4) % 4;
 }
 function hexVersRgb(hex) {
   var n = parseInt(String(hex).replace('#', ''), 16);
@@ -3755,8 +4124,28 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
     : { joueur: nom, apparence: apparence };
   /* Ancrage sol v53 : le bas du canvas sprite (pieds a 264/272) touche
      exactement p, ombre de contact sous les pieds, plus de survol. */
-  if (source) ctx.drawImage(source, p[0] - largeur / 2,
-    p[1] - hauteur * (264 / 272) - decalageY, largeur, hauteur);
+  /* v83 : rebond du pas (frames de passage 2 et 4 plus hautes) et
+     orientation cardinale : face/dos resserres, profils penches vers
+     leur direction, ancrage pieds conserve. */
+  var rebond = joueur.enMarche && !pose && frame % 2 === 0 ? 3 * z : 0;
+  if (source) {
+    var resserre = !pose && (direction === 's' || direction === 'n')
+      ? 0.78 : 1;
+    var penche = !pose && direction === 'e' ? -0.055
+      : !pose && direction === 'o' ? 0.055 : 0;
+    if (resserre !== 1 || penche) {
+      ctx.save();
+      ctx.translate(p[0], p[1] - decalageY - rebond);
+      ctx.rotate(penche); ctx.scale(resserre, 1);
+      ctx.drawImage(source, -largeur / 2, -hauteur * (264 / 272),
+                    largeur, hauteur);
+      ctx.restore();
+    } else {
+      ctx.drawImage(source, p[0] - largeur / 2,
+        p[1] - hauteur * (264 / 272) - decalageY - rebond,
+        largeur, hauteur);
+    }
+  }
   var sommet = p[1] - hauteur - decalageY;
   if (pose === 'eau') {
     ctx.fillStyle = 'rgba(120,200,240,0.75)';
@@ -4067,7 +4456,6 @@ function dessinerPanneauInventaire(ctx, Wpx, Hpx, stock, auDomicile) {
     types.forEach(function (type) {
       var def = OBJETS_INVENTAIRE[type];
       ligne(def.icone + ' ' + def.nom + ' ×' + objets[type],
-        formatPoids(def.poids * objets[type]) + ' · ' +
         valeurObjetTexte(type, ages && ages[type]) +
         (action ? ' · ' + action : ''));
     });
@@ -4088,10 +4476,6 @@ function dessinerPanneauInventaire(ctx, Wpx, Hpx, stock, auDomicile) {
       ' · Lire · Bibliothèque · Vendre');
   });
   y += 16;
-  var solProche = {};
-  (stock.objetsSol || []).forEach(function (o) {
-    solProche[o.type] = (solProche[o.type] || 0) + o.quantite; });
-  section('Stocks au sol (persistants)', solProche, 'Ramasser');
   section('📚 Bibliothèque chez toi — livres seulement' +
     (auDomicile ? '' : ' (à ton domicile)'),
     stock.rangements.bibliotheque, 'Reprendre',
@@ -4384,7 +4768,9 @@ var COMPORTEMENT_BETE = {
    personnage, les betes sauvages dans le faisceau fuient. De jour :
    aucun effet. */
 var LAMPE = { longueur: 7, demiAngle: 28 * Math.PI / 180 };
-var DIRECTIONS_MONDE = { se: [1, 0], so: [0, 1], ne: [0, -1], no: [-1, 0] };
+var DIRECTIONS_MONDE = { e: [0.707, -0.707], se: [1, 0], s: [0.707, 0.707],
+  so: [0, 1], o: [-0.707, 0.707], no: [-1, 0], n: [-0.707, -0.707],
+  ne: [0, -1] };
 function dansFaisceauLampe(joueur, cible, allumee, nuit) {
   if (!allumee || !nuit) return false;
   var dir = DIRECTIONS_MONDE[joueur.direction] || DIRECTIONS_MONDE.se;
@@ -4508,7 +4894,7 @@ function pasBete(bete, joueur, dt, contexte) {
    des renforts. La chasse apprenable permet de recueillir une
    ressource laissee dans la fuite, jamais de cadavre ni de sang. */
 var RESSOURCES_CHASSE = { loup: 'provision', ours: 'provision',
-  sanglier: 'provision', renard: 'fleur', cerf: 'bois',
+  sanglier: 'provision', renard: 'fleur', cerf: 'fleur',
   corbeau: 'plume' };
 function frapperBete(bete, competences, options) {
   options = options || {};
@@ -4613,7 +4999,7 @@ function bornerBeteHorsZoneSure(bete) {
 var FATIGUE_BARRIERE_PAR_MIN = 24;
 function besoinsInitiaux() {
   return { sante: 100, fatigue: 10, froid: 0, faim: 15, soif: 15,
-           objetsVoyage: ['pain', 'gourde'] };
+           malade: null, objetsVoyage: ['pain'] };
 }
 function majBesoins(besoins, dt, contexte) {
   contexte = contexte || {};
@@ -4642,7 +5028,20 @@ function majBesoins(besoins, dt, contexte) {
      la penalite de refus s'applique (retour zone sure = fin). */
   if (contexte.fatigueBarriere) b.sante = Math.max(15, b.sante);
   if (contexte.attaque) b.sante = Math.max(0, b.sante - 6);
-  if (danger < 60 && !contexte.attaque)
+  /* v82 maladie : hors de l'enclos, une bete qui attaque peut rendre
+     malade ; trop froid aussi. Affaibli, besoin de medicaments
+     (boutique/clinique creee par les mims), jamais mortel brutal :
+     plancher de sante 15 tant que malade. */
+  var hasard = contexte.hasard == null ? Math.random() : contexte.hasard;
+  if (!b.malade && contexte.attaque && !contexte.zoneSure && hasard < 0.35)
+    b.malade = { cause: 'bete', depuis: contexte.maintenant || Date.now() };
+  if (!b.malade && b.froid >= 75)
+    b.malade = { cause: 'froid', depuis: contexte.maintenant || Date.now() };
+  if (b.malade) {
+    b.sante = Math.max(15, b.sante - minutes * 1.2);
+    b.fatigue = Math.min(100, b.fatigue + minutes * 1.5);
+  }
+  if (danger < 60 && !contexte.attaque && !b.malade)
     b.sante = Math.min(100, b.sante + minutes * 1.5);
   return b;
 }
@@ -4654,6 +5053,8 @@ function actionBesoins(besoins, action) {
   if (action === 'dormir') { b.fatigue = Math.max(0, b.fatigue - 70);
                              b.sante = Math.min(100, b.sante + 25); }
   if (action === 'feu') b.froid = Math.max(0, b.froid - 65);
+  if (action === 'soigner') { b.malade = null;
+    b.sante = Math.min(100, b.sante + 35); }
   return b;
 }
 function mortDouce(besoins, aUneMaison) {
@@ -5336,6 +5737,13 @@ if (typeof module !== 'undefined' && module.exports) {
                      dessinerPlancheAnimaux: dessinerPlancheAnimaux,
                      dessinerPanneauSocial: dessinerPanneauSocial,
                      genererChunk: genererChunk, tuileSauvage: tuileSauvage,
+                     analyserCreationLibre: analyserCreationLibre,
+                     poidsMemoireCreation: poidsMemoireCreation,
+                     formatOctets: formatOctets, octetsObjet: octetsObjet,
+                     octetsLivreEcrit: octetsLivreEcrit,
+                     memoireMonde: memoireMonde,
+                     MEMOIRE_SEUIL_VOTE_KO: MEMOIRE_SEUIL_VOTE_KO,
+                     MEMOIRE_CAPACITE_KO: MEMOIRE_CAPACITE_KO,
                      estZoneSure: estZoneSure, ZONE_SAFE: ZONE_SAFE,
                      bornerBeteHorsZoneSure: bornerBeteHorsZoneSure,
                      creerParcelleExploration: creerParcelleExploration,
@@ -5361,6 +5769,11 @@ if (typeof module !== 'undefined' && module.exports) {
                      OBJETS_INVENTAIRE: OBJETS_INVENTAIRE, SACS: SACS,
                      RANGEMENTS_DOMICILE: RANGEMENTS_DOMICILE,
                      inventaireInitial: inventaireInitial,
+                     utiliserUtilitaire: utiliserUtilitaire,
+                     solutionProche: solutionProche,
+                     deposerDetritus: deposerDetritus,
+                     mangerPain: mangerPain,
+                     suggestionDouce: suggestionDouce,
                      rangementsInitiaux: rangementsInitiaux,
                      objetsSolInitiaux: objetsSolInitiaux,
                      poidsObjets: poidsObjets, poidsInventaire: poidsInventaire,
@@ -5371,7 +5784,7 @@ if (typeof module !== 'undefined' && module.exports) {
                      niveauExercice: niveauExercice,
                      etatExercice: etatExercice,
                      enregistrerMarche: enregistrerMarche,
-                     creerSac: creerSac, coutSacTexte: coutSacTexte,
+                     creerSac: creerSac,
                      ecrireLivre: ecrireLivre,
                      rangerLivreEcrit: rangerLivreEcrit,
                      reprendreLivreEcrit: reprendreLivreEcrit,
@@ -5414,6 +5827,10 @@ if (typeof module !== 'undefined' && module.exports) {
                      normaliserApparence: normaliserApparence,
                      nomFrameJoueur: nomFrameJoueur,
                      directionDepuis: directionDepuis, zonePixel: zonePixel,
+                     avancerPhaseMarche: avancerPhaseMarche,
+                     frameMarche: frameMarche,
+                     nomFrameJoueur: nomFrameJoueur,
+                     SPRITE_DIRECTION: SPRITE_DIRECTION,
                      nomMeuble: nomMeuble, poidsMeuble: poidsMeuble,
                      rotationMeuble: rotationMeuble, tousMeubles: tousMeubles,
                      placeLibreMeuble: placeLibreMeuble,
@@ -5912,7 +6329,9 @@ if (typeof document !== 'undefined') {
         if (action === 'examiner') {
           annoncer(def.icone + ' ' + def.nom + ' : ' +
             valeurObjetTexte(pile.type, pile.creeLe) + ', ' +
-            formatPoids(def.poids) + ' pièce. L’indice monte avec ' +
+            formatPoids(def.poids) + ' pièce · 🧠 ' +
+            formatOctets(octetsObjet(pile.type)) +
+            '. L’indice monte avec ' +
             'la rareté et les jours d’existence sur le serveur.', 8000);
         } else if (action === 'ramasser') {
           if (Math.hypot(pile.x - joueur.x, pile.y - joueur.y) <= 3.5)
@@ -6043,11 +6462,6 @@ if (typeof document !== 'undefined') {
     } else if (clic) {
       var m = ecranVersMonde(e.clientX, e.clientY);
       if (mode === 'dehors') {
-        var pileCliquee = objetSolAuPoint(etat.objetsSol, m[0], m[1], 1.2);
-        if (pileCliquee) {
-          ouvrirMenuObjet(pileCliquee, e);
-          glisse = null; return;
-        }
         var beteCliquee = beteAuPoint(betes, m[0], m[1], 1.35);
         if (beteCliquee && !estZoneSure(beteCliquee.x, beteCliquee.y)) {
           ouvrirMenuBete(beteCliquee, e);
@@ -6084,6 +6498,26 @@ if (typeof document !== 'undefined') {
             cible = { x: boite.x, y: boite.y + 0.8 };
             if (boite.proprietaire === joueur.nom) ouvrirBoiteLettres();
             else ouvrirEcrireLettre(boite);
+            glisse = null;
+            return;
+          }
+          var creationCliquee = (etat.creationsLibres || []).filter(
+            function (c) {
+              return Math.hypot(c.x - m[0], c.y - m[1]) < 1.1; })[0];
+          if (creationCliquee) {
+            var poidsC = creationCliquee.poidsMemoireKo ||
+              poidsMemoireCreation(creationCliquee.categorie,
+                creationCliquee.taille, creationCliquee.description);
+            var mClic = etat.memoire || memoireMonde(etat);
+            annoncer((creationCliquee.icone || '✨') + ' ' +
+              creationCliquee.description + ' · 🧠 ' +
+              formatOctets(poidsC * 1024) + ' · ' +
+              (creationCliquee.vote
+                ? 'objet lourd : vote de la communauté 24 h'
+                : 'objet léger : créé librement, sans vote') +
+              ' · mémoire du monde ' +
+              formatOctets(mClic.utiliseeKo * 1024) + ' / ' +
+              formatOctets(mClic.capaciteKo * 1024), 9000);
             glisse = null;
             return;
           }
@@ -6444,7 +6878,10 @@ if (typeof document !== 'undefined') {
     var bouton = document.getElementById('parcelle-action');
     var info = document.getElementById('parcelle-info');
     if (p.batiment && p.batiment.etat === 'chantier') {
-      info.textContent = '🏗️ Chantier en cours · vote de la communauté 24 h';
+      info.textContent = '🏗️ Chantier en cours · construction : vote de la communauté 24 h · 🧠 ' +
+        formatOctets((p.batiment.poidsMemoireKo ||
+          poidsMemoireCreation('batiment', p.batiment.taille,
+            p.batiment.description)) * 1024);
       bouton.textContent = 'Voir l’avancement'; bouton.disabled = true;
     } else if (p.batiment) {
       info.textContent = '🏠 ' + NOMS_BATIMENT[p.batiment.type] +
@@ -6506,11 +6943,9 @@ if (typeof document !== 'undefined') {
     info.textContent = 'Aperçu : ' + NOMS_BATIMENT[ap.analyse.type] +
       (ap.analyse.couleur ? ' · ' + ap.analyse.couleur : '') +
       (ap.analyse.jardin ? ' · avec jardin' : '') +
-      (ap.analyse.horsCatalogue
-        ? ' · hors catalogue : sprite propre généré dans le style, base montrée en attendant'
-        : '') +
-      ' · chantier environ ' + ap.delaiHeures + ' h (accéléré dans ce prototype)' +
-      ' · vote de la communauté 24 h.';
+      ' · chantier environ ' + ap.delaiHeures + ' h' +
+      ' · poids mémoire estimé ' + formatOctets(ap.poidsMemoireKo * 1024) +
+      ' · construction : vote de la communauté 24 h.';
     document.getElementById('construction-valider').disabled = false;
     return ap;
   }
@@ -6662,16 +7097,18 @@ if (typeof document !== 'undefined') {
     panneauBoite.style.display = 'none';
   });
 
-  /* Actions/poses contextuelles : assis, eau, couche, manger, boire, prier,
-     danser, lire, pecher. Bouger releve, l'eau impose la pose immergee. */
+  /* v79 : contexte reel des actions : objets a proximite, objets
+     portes, lieu. Arranger seulement chez soi, dedans. */
   function contexteActions() {
-    var presAssise = false, presTable = false, presLit = false, presEau = false;
+    var presAssise = false, presTable = false, presLit = false,
+        presEau = false, presFontaine = false, presBibliotheque = false;
     if (mode === 'dehors' && monde) {
       monde.objets.forEach(function (o) {
         var d = Math.hypot(o.x + o.fw / 2 - joueur.x, o.y + o.fh / 2 - joueur.y);
-        if (d < 1.8 && (o.nom === 'bench' || o.nom === 'picnic_table'))
-          presAssise = true;
-        if (d < 1.8 && o.nom === 'picnic_table') presTable = true;
+        if (d >= 1.9) return;
+        if (o.nom === 'bench' || o.nom === 'picnic_table') presAssise = true;
+        if (o.nom === 'picnic_table') presTable = true;
+        if (o.nom === 'fountain') presFontaine = true;
       });
       for (var y = 0; y < H; y++) for (var x = 0; x < W; x++)
         if (monde.sol[cle(x, y)] === 'water' &&
@@ -6685,21 +7122,97 @@ if (typeof document !== 'undefined') {
         if (/chair|sofa|armchair|waiting/.test(it.nom)) presAssise = true;
         if (/table|desk/.test(it.nom)) presTable = true;
         if (/bed/.test(it.nom)) presLit = true;
+        if (/bookshelf/.test(it.nom)) presBibliotheque = true;
       });
     }
+    var inv = assurerInventaire(etat.inventaire);
     return { dedans: mode === 'dedans', presAssise: presAssise,
              presTable: presTable, presLit: presLit, presEau: presEau,
+             presFontaine: presFontaine, presBibliotheque: presBibliotheque,
+             aPain: (inv.objets.pain || 0) > 0,
+             aGourde: (inv.objets.gourde || 0) > 0,
+             livreVierge: (inv.objets.livre || 0) > 0,
+             aLivreALire: inv.livresEcrits.some(function (l) {
+               return l.lieu === 'sac'; }),
+             malade: !!besoins.malade,
+             aMedicament: (inv.objets.medicament || 0) > 0,
+             aDetritus: (inv.objets.detritus || 0) > 0,
+             presSoin: !!solutionProche(etat, joueur.x, joueur.y, MOTIF_SOIN),
+             presPoubelle: !!solutionProche(etat, joueur.x, joueur.y, MOTIF_POUBELLE),
+             presTraitement: !!solutionProche(etat, joueur.x, joueur.y, MOTIF_TRAITEMENT),
+             presDetritus: (etat.detritus || []).some(function (d) {
+               return Math.hypot(d.x - joueur.x, d.y - joueur.y) < 1.9; }),
+             chezSoiDedans: mode === 'dedans' && !!interieur && auDomicile(),
              dansEau: mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) };
   }
   var panneauActions = document.getElementById('panneau-actions');
   document.getElementById('actions-btn').addEventListener('click', function () {
     var zone = document.getElementById('actions-liste');
     zone.innerHTML = '';
-    actionsDisponibles(contexteActions()).forEach(function (action) {
+    var disponibles = actionsDisponibles(contexteActions());
+    if (!disponibles.length && !joueur.pose) {
+      var vide = document.createElement('p');
+      vide.textContent = 'Rien à faire ici pour l\'instant. ' +
+        'Approche-toi d\'un banc, d\'une table, d\'un lit ou de la ' +
+        'rivière — ou crée ce qui manque avec ✨ Créer.';
+      zone.appendChild(vide);
+    }
+    disponibles.forEach(function (action) {
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = action.libelle;
       b.addEventListener('click', function () {
         panneauActions.style.display = 'none';
+        if (action.action === 'ecrire-livre') {
+          ouvrirInventaire('livres'); return;
+        }
+        if (action.action === 'arranger-interieur') {
+          ouvrirCatalogue(); return;
+        }
+        if (action.action === 'soigner') {
+          var invS = assurerInventaire(etat.inventaire);
+          if ((invS.objets.medicament || 0) > 0) {
+            invS.objets.medicament -= 1;
+            if (!invS.objets.medicament) delete invS.objets.medicament;
+          }
+          besoins = actionBesoins(besoins, 'soigner');
+          annoncer('💊 Tu te sens mieux. Merci aux mims qui ont créé ' +
+            'les soins !', 7000);
+          sauvegarderEtat(); return;
+        }
+        if (action.action === 'ramasser-detritus') {
+          var idxD = -1, distD = 1.9;
+          (etat.detritus || []).forEach(function (d, i) {
+            var dd = Math.hypot(d.x - joueur.x, d.y - joueur.y);
+            if (dd < distD) { distD = dd; idxD = i; } });
+          if (idxD >= 0) {
+            etat.detritus.splice(idxD, 1);
+            var invD = assurerInventaire(etat.inventaire);
+            invD.objets.detritus = (invD.objets.detritus || 0) + 1;
+            annoncer('🗑️ Détritus ramassés : jette-les dans une ' +
+              'poubelle créée par un mim.', 6000);
+            sauvegarderEtat();
+          }
+          return;
+        }
+        if (action.action === 'jeter-detritus' ||
+            action.action === 'traiter-detritus') {
+          var invJ = assurerInventaire(etat.inventaire);
+          delete invJ.objets.detritus;
+          annoncer(action.action === 'jeter-detritus'
+            ? '🗑️ Jetés à la poubelle, le sol reste propre.'
+            : '♻️ Détritus traités par la création des mims.', 6000);
+          sauvegarderEtat(); return;
+        }
+        if (action.pose === 'manger') {
+          var repas = mangerPain(etat.inventaire, etat, joueur.x,
+            joueur.y, joueur.nom);
+          if (!repas.ok) { annoncer(repas.raison, 7000); return; }
+          besoins = actionBesoins(besoins, 'manger');
+          envoyerAction('inventaire', { operation: 'manger',
+            x: joueur.x, y: joueur.y });
+          if (repas.suggestion) annoncer(repas.suggestion, 8000);
+          sauvegarderEtat();
+        }
         if (action.entrerEau) { joueur.pose = 'eau'; return; }
         joueur.pose = action.pose;
         joueur.hauteurAssise = action.hauteurAssise || 0;
@@ -6708,13 +7221,15 @@ if (typeof document !== 'undefined') {
       });
       zone.appendChild(b);
     });
-    var relever = document.createElement('button');
-    relever.type = 'button'; relever.textContent = '🧍 Se relever';
-    relever.addEventListener('click', function () {
-      joueur.pose = null; joueur.hauteurAssise = 0;
-      panneauActions.style.display = 'none';
-    });
-    zone.appendChild(relever);
+    if (joueur.pose) {
+      var relever = document.createElement('button');
+      relever.type = 'button'; relever.textContent = '🧍 Se relever';
+      relever.addEventListener('click', function () {
+        joueur.pose = null; joueur.hauteurAssise = 0;
+        panneauActions.style.display = 'none';
+      });
+      zone.appendChild(relever);
+    }
     panneauActions.style.display = 'block';
   });
   document.getElementById('actions-fermer').addEventListener('click', function () {
@@ -7195,8 +7710,9 @@ if (typeof document !== 'undefined') {
   catch (e) {}
   var boutonLampe = document.getElementById('lampe-btn');
   function possedeLampe() {
-    return niveauCompetence(etat.competences, 'exploration') >= 1 &&
-      (etat.inventaire.objets.lampe || 0) > 0;
+    /* v82 : lampe du kit de depart, utilisable tout de suite ;
+       ses piles s'usent a l'usage. */
+    return (etat.inventaire.objets.lampe || 0) > 0;
   }
   function majBoutonLampe() {
     boutonLampe.style.display = possedeLampe() ? 'flex' : 'none';
@@ -7208,7 +7724,7 @@ if (typeof document !== 'undefined') {
   }
   function basculerLampe() {
     if (!possedeLampe()) {
-      annoncer('🔦 La lampe de poche arrive avec l’exploration niveau 1.',
+      annoncer('🔦 Plus de lampe : et si un mim en créait une avec ✨ Créer ?',
         6000);
       return;
     }
@@ -7252,7 +7768,7 @@ if (typeof document !== 'undefined') {
     if (messageOk) annoncer(messageOk, 4500);
     ouvrirInventaire();
   }
-  function ouvrirInventaire() {
+  function ouvrirInventaire(section) {
     var zone = document.getElementById('inventaire-contenu');
     zone.innerHTML = '';
     var inv = assurerInventaire(etat.inventaire);
@@ -7274,6 +7790,9 @@ if (typeof document !== 'undefined') {
       ' / ' + formatPoids(capacite) + ' · ' +
       (SACS[inv.sac] || SACS.aucun).nom;
     zone.appendChild(portage);
+    /* v81 : aucun poids sur les lignes d'inventaire ; le compteur
+       memoire du monde reste dans Creer, le poids en octets dans le
+       detail de chaque objet. */
     var barre = document.createElement('div'); barre.className = 'inv-barre';
     var remplissage = document.createElement('i');
     remplissage.style.width =
@@ -7281,6 +7800,17 @@ if (typeof document !== 'undefined') {
     if (poids > capacite * 0.85) remplissage.style.background = '#c23b4e';
     barre.appendChild(remplissage); zone.appendChild(barre);
     var domicile = auDomicile();
+    var corpsActuel = zone;
+    function categorie(titre, ouverte) {
+      var d = document.createElement('details');
+      d.className = 'inv-categorie'; if (ouverte) d.open = true;
+      var s = document.createElement('summary'); s.textContent = titre;
+      d.appendChild(s);
+      corpsActuel = document.createElement('div');
+      corpsActuel.className = 'inv-corps'; d.appendChild(corpsActuel);
+      zone.appendChild(d);
+      return corpsActuel;
+    }
     function ligne(texte, poidsTexte, boutons) {
       var div = document.createElement('div'); div.className = 'inv-ligne';
       var nom = document.createElement('span'); nom.className = 'nom';
@@ -7288,67 +7818,63 @@ if (typeof document !== 'undefined') {
       var p = document.createElement('span'); p.className = 'poids';
       p.textContent = poidsTexte; div.appendChild(p);
       boutons.forEach(function (b) {
+        if (b[2]) return; /* v79 : impossible ici = absent, pas grise */
         var btn = document.createElement('button'); btn.type = 'button';
-        btn.textContent = b[0]; btn.disabled = !!b[2];
+        btn.textContent = b[0];
         btn.addEventListener('click', b[1]); div.appendChild(btn);
       });
-      zone.appendChild(div);
+      corpsActuel.appendChild(div);
     }
     function entete(texte) {
       var h = document.createElement('p');
       h.style.fontWeight = '700'; h.style.color = '#17324a';
       h.style.margin = '14px 0 4px'; h.textContent = texte;
-      zone.appendChild(h);
+      corpsActuel.appendChild(h);
     }
-    entete('Créer un sac (capacité supplémentaire)');
-    ['petit-sac', 'sac', 'grand-sac'].forEach(function (typeSac) {
-      var defSac = SACS[typeSac];
-      ligne('🎒 ' + defSac.nom + ' +' + formatPoids(defSac.capacite),
-        'coût : ' + coutSacTexte(typeSac), [
-        ['Créer', function () {
-          var r = creerSac(inv, typeSac);
-          if (!r.ok) { annoncer(r.raison, 7000); return; }
-          envoyerAction('inventaire',
-            { operation: 'creer-sac', sac: typeSac });
-          sauvegarderEtat();
-          annoncer('🎒 ' + defSac.nom + ' créé : +' +
-            formatPoids(defSac.capacite) + ' de portage.', 6000);
-          ouvrirInventaire();
-        }, capaciteSac(inv.sac) >= defSac.capacite]
-      ]);
-    });
-    entete('Porté sur toi');
+    /* v81 : detail de l'objet, seul endroit de l'inventaire ou le
+       poids s'affiche (octets arrondis a 2 chiffres + portage). */
+    function detailObjet(type, quantite, age) {
+      var def = OBJETS_INVENTAIRE[type]; if (!def) return;
+      annoncer(def.icone + ' ' + def.nom + ' ×' + quantite +
+        ' · 🧠 ' + formatOctets(octetsObjet(type)) + '/pièce · ' +
+        formatOctets(octetsObjet(type) * quantite) + ' au total · ' +
+        formatPoids(def.poids) + '/pièce · ' +
+        valeurObjetTexte(type, age) + ' · ' + def.rarete, 9000);
+    }
+    function detailLivre(livre) {
+      annoncer('📖 « ' + livre.titre + ' » de ' + livre.auteur +
+        ' · 🧠 ' + formatOctets(octetsLivreEcrit(livre)) +
+        ' · indice 🪙 ' + valeurLivreEcrit(livre) + ' MC · ' +
+        livre.rarete + ' · ' + joursExistence(livre.creeLe) + ' j', 9000);
+    }
+    categorie('🎒 Porté sur toi', section !== 'livres');
     var typesSac = Object.keys(inv.objets);
     if (!typesSac.length) ligne('Rien porté', '', []);
     typesSac.forEach(function (type) {
-      var def = OBJETS_INVENTAIRE[type];
-      var boutonsSac = [];
+      var def = OBJETS_INVENTAIRE[type]; if (!def) return;
+      var boutonsSac = [['🔎 Détails', function () {
+        detailObjet(type, inv.objets[type], ageObjet(inv, type)); }]];
       if (type === 'lampe')
         boutonsSac.push([lampeAllumee ? 'Éteindre' : 'Allumer',
           basculerLampe]);
-      boutonsSac.push(['Déposer au sol', function () {
-        actionInventaire('deposer',
-          { type: type, x: joueur.x, y: joueur.y },
-          deposerObjetSol(stockJoueur(), type, joueur.x, joueur.y,
-                          joueur.nom),
-          '📦 ' + def.nom + ' déposé au sol, stock persistant.');
-      }, mode !== 'dehors']);
-      /* Bibliotheque : livres seulement, aucun bouton pour le reste. */
-      if (type === 'livre')
+      /* v79 : rien au sol. Ranger seulement chez soi, boutons absents
+         sinon (on ne presente que ce qui est possible ici). */
+      if (domicile && type === 'livre')
         boutonsSac.push(['📚 Bibliothèque', function () {
           actionInventaire('ranger', { lieu: 'bibliotheque', type: type },
             rangerDomicile(stockJoueur(), 'bibliotheque', type, 1, domicile),
             '📚 Livre rangé dans ta bibliothèque.');
-        }, !domicile]);
-      boutonsSac.push(['🔐 Coffre-fort', function () {
-        actionInventaire('ranger', { lieu: 'coffre', type: type },
-          rangerDomicile(stockJoueur(), 'coffre', type, 1, domicile),
-          '🔐 ' + def.nom + ' rangé dans ton coffre-fort.');
-      }, !domicile]);
+        }]);
+      if (domicile)
+        boutonsSac.push(['🔐 Coffre-fort', function () {
+          actionInventaire('ranger', { lieu: 'coffre', type: type },
+            rangerDomicile(stockJoueur(), 'coffre', type, 1, domicile),
+            '🔐 ' + def.nom + ' rangé dans ton coffre-fort.');
+        }]);
       ligne(def.icone + ' ' + def.nom + ' ×' + inv.objets[type],
-        formatPoids(def.poids * inv.objets[type]) + ' · ' +
-          valeurObjetTexte(type, ageObjet(inv, type)), boutonsSac);
+        valeurObjetTexte(type, ageObjet(inv, type)), boutonsSac);
     });
+    categorie('📚 Livres', section === 'livres');
     entete('✍️ Écrire un livre (consomme un livre vierge)');
     var champTitre = document.createElement('input');
     champTitre.type = 'text'; champTitre.maxLength = 80;
@@ -7356,12 +7882,12 @@ if (typeof document !== 'undefined') {
     champTitre.style.cssText = 'width:100%;box-sizing:border-box;' +
       'padding:9px 12px;border:2px solid #cfdde8;border-radius:12px;' +
       'font:inherit;margin:4px 0';
-    zone.appendChild(champTitre);
+    corpsActuel.appendChild(champTitre);
     var champContenu = document.createElement('textarea');
     champContenu.maxLength = 1200; champContenu.rows = 4;
     champContenu.placeholder = 'Contenu du livre…';
     champContenu.style.cssText = champTitre.style.cssText;
-    zone.appendChild(champContenu);
+    corpsActuel.appendChild(champContenu);
     var boutonEcrire = document.createElement('button');
     boutonEcrire.type = 'button'; boutonEcrire.className = 'valider';
     boutonEcrire.textContent = '✍️ Écrire un livre';
@@ -7378,7 +7904,7 @@ if (typeof document !== 'undefined') {
         7000);
       ouvrirInventaire();
     });
-    zone.appendChild(boutonEcrire);
+    corpsActuel.appendChild(boutonEcrire);
     entete('Mes livres écrits');
     var livresSac = inv.livresEcrits.filter(function (l) {
       return l.lieu === 'sac'; });
@@ -7387,6 +7913,7 @@ if (typeof document !== 'undefined') {
       ligne('📖 « ' + livre.titre + ' » · ' + livre.auteur,
         'indice 🪙 ' + valeurLivreEcrit(livre) + ' MC · ' + livre.rarete +
         ' · ' + joursExistence(livre.creeLe) + ' j', [
+        ['🔎 Détails', function () { detailLivre(livre); }],
         ['Lire', function () {
           annoncer('📖 « ' + livre.titre + ' » de ' + livre.auteur +
             ' : ' + livre.contenu, 12000);
@@ -7430,27 +7957,8 @@ if (typeof document !== 'undefined') {
         }]
       ]);
     });
-    entete('Stocks au sol près de toi');
-    var proches = (etat.objetsSol || []).filter(function (o) {
-      return mode === 'dehors' &&
-        Math.hypot(o.x - joueur.x, o.y - joueur.y) <= 3.5;
-    });
-    if (!proches.length)
-      ligne('Aucun stock à portée (approche-toi d’un objet au sol)', '', []);
-    proches.forEach(function (pile) {
-      var def = OBJETS_INVENTAIRE[pile.type];
-      ligne(def.icone + ' ' + def.nom + ' ×' + pile.quantite + ' au sol',
-        formatPoids(def.poids) + ' pièce · ' +
-          valeurObjetTexte(pile.type, pile.creeLe), [
-        ['Ramasser', function () {
-          actionInventaire('ramasser', { solId: pile.id },
-            ramasserObjetSol(stockJoueur(), pile.id),
-            '🎒 ' + def.nom + ' ramassé.');
-        }]
-      ]);
-    });
-    entete('📚 Bibliothèque chez toi — livres seulement' +
-      (domicile ? '' : ' (seulement à ton domicile)'));
+    categorie('🏠 Chez toi' + (domicile ? '' : ' (seulement à ton domicile)'), false);
+    entete('📚 Bibliothèque — livres seulement');
     var livresBiblio = etat.rangements.bibliotheque;
     if (!Object.keys(livresBiblio).length &&
         !inv.livresEcrits.some(function (l) {
@@ -7459,10 +7967,13 @@ if (typeof document !== 'undefined') {
     Object.keys(livresBiblio).forEach(function (type) {
       var def = OBJETS_INVENTAIRE[type];
       ligne(def.icone + ' ' + def.nom + ' ×' + livresBiblio[type],
-        formatPoids(def.poids * livresBiblio[type]) + ' · ' +
-          valeurObjetTexte(type, etat.rangements.ages &&
+        valeurObjetTexte(type, etat.rangements.ages &&
+          etat.rangements.ages.bibliotheque &&
+          etat.rangements.ages.bibliotheque[type]), [
+        ['🔎 Détails', function () {
+          detailObjet(type, livresBiblio[type], etat.rangements.ages &&
             etat.rangements.ages.bibliotheque &&
-            etat.rangements.ages.bibliotheque[type]), [
+            etat.rangements.ages.bibliotheque[type]); }],
         ['Reprendre', function () {
           actionInventaire('reprendre',
             { lieu: 'bibliotheque', type: type },
@@ -7476,6 +7987,7 @@ if (typeof document !== 'undefined') {
       return l.lieu === 'bibliotheque'; }).forEach(function (livre) {
         ligne('📖 « ' + livre.titre + ' » · ' + livre.auteur,
           'indice 🪙 ' + valeurLivreEcrit(livre) + ' MC · ' + livre.rarete, [
+          ['🔎 Détails', function () { detailLivre(livre); }],
           ['Lire', function () {
             annoncer('📖 « ' + livre.titre + ' » de ' + livre.auteur +
               ' : ' + livre.contenu, 12000);
@@ -7489,22 +8001,47 @@ if (typeof document !== 'undefined') {
           }, !domicile]
         ]);
       });
-    entete('🔐 Coffre-fort chez toi — autres objets' +
-      (domicile ? '' : ' (seulement à ton domicile)'));
+    entete('🔐 Coffre-fort — autres objets');
     var objetsCoffre = etat.rangements.coffre;
     if (!Object.keys(objetsCoffre).length) ligne('Rien de rangé', '', []);
     Object.keys(objetsCoffre).forEach(function (type) {
       var def = OBJETS_INVENTAIRE[type];
       ligne(def.icone + ' ' + def.nom + ' ×' + objetsCoffre[type],
-        formatPoids(def.poids * objetsCoffre[type]) + ' · ' +
-          valeurObjetTexte(type, etat.rangements.ages &&
+        valeurObjetTexte(type, etat.rangements.ages &&
+          etat.rangements.ages.coffre &&
+          etat.rangements.ages.coffre[type]), [
+        ['🔎 Détails', function () {
+          detailObjet(type, objetsCoffre[type], etat.rangements.ages &&
             etat.rangements.ages.coffre &&
-            etat.rangements.ages.coffre[type]), [
+            etat.rangements.ages.coffre[type]); }],
         ['Reprendre', function () {
           actionInventaire('reprendre', { lieu: 'coffre', type: type },
             reprendreDomicile(stockJoueur(), 'coffre', type, 1, domicile),
             '🎒 ' + def.nom + ' repris.');
         }, !domicile]
+      ]);
+    });
+    categorie('✨ Créer sans matériaux', false);
+    ['petit-sac', 'sac', 'grand-sac'].filter(function (typeSac) {
+      return capaciteSac(inv.sac) < SACS[typeSac].capacite;
+    }).forEach(function (typeSac) {
+      var defSac = SACS[typeSac];
+      ligne('🎒 ' + defSac.nom,
+        'sans matériaux', [
+        ['🔎 Détails', function () {
+          annoncer('🎒 ' + defSac.nom + ' : +' +
+            formatPoids(defSac.capacite) +
+            ' de portage, créé sans matériaux.', 7000); }],
+        ['Créer', function () {
+          var r = creerSac(inv, typeSac);
+          if (!r.ok) { annoncer(r.raison, 7000); return; }
+          envoyerAction('inventaire',
+            { operation: 'creer-sac', sac: typeSac });
+          sauvegarderEtat();
+          annoncer('🎒 ' + defSac.nom + ' créé : +' +
+            formatPoids(defSac.capacite) + ' de portage.', 6000);
+          ouvrirInventaire();
+        }]
       ]);
     });
     panneauInventaire.style.display = 'block';
@@ -7513,6 +8050,192 @@ if (typeof document !== 'undefined') {
     .addEventListener('click', ouvrirInventaire);
   document.getElementById('inventaire-fermer').addEventListener('click',
     function () { panneauInventaire.style.display = 'none'; });
+
+  /* v75 : menu Creation restaure, acces clair depuis la sidebar.
+     Bâtir reutilise le panneau construction (prompt + apercu),
+     meubles le catalogue interieur, livre/sac l'inventaire range. */
+  var panneauCreation = document.getElementById('panneau-creation');
+  function statutCreation(texte) {
+    document.getElementById('creation-statut').textContent = texte || '';
+  }
+  var apercuLibre = null;
+  function majMemoireCreation() {
+    var m = etat.memoire || memoireMonde(etat);
+    document.getElementById('creation-memoire').textContent =
+      '🧠 Mémoire du monde : ' + formatOctets(m.utiliseeKo * 1024) +
+      ' / ' + formatOctets(m.capaciteKo * 1024) +
+      ' · vote objet seulement au-delà de ' +
+      formatOctets(m.seuilVoteKo * 1024);
+  }
+  function majVotesCreation() {
+    majMemoireCreation();
+    var zone = document.getElementById('creation-votes');
+    zone.innerHTML = '';
+    var enVote = (etat.creationsLibres || []).filter(function (c) {
+      return c.vote && c.vote.fin > Date.now(); });
+    if (!enVote.length) return;
+    var titre = document.createElement('p');
+    titre.innerHTML = '<strong>🗳️ Constructions et objets lourds en vote (24 h)</strong>';
+    zone.appendChild(titre);
+    enVote.slice(-6).forEach(function (c) {
+      var ligne = document.createElement('div');
+      ligne.className = 'creation-vote-ligne';
+      var texte = document.createElement('span');
+      texte.style.flex = '1';
+      texte.textContent = (c.icone || '✨') + ' ' + c.description +
+        ' · 👍 ' + (c.vote.pour || 0) + ' 👎 ' + (c.vote.contre || 0);
+      ligne.appendChild(texte);
+      if (c.auteur !== joueur.nom) {
+        [['👍', true], ['👎', false]].forEach(function (choix) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.textContent = choix[0];
+          b.addEventListener('click', function () {
+            envoyerAction('voter-creation-libre',
+              { creationId: c.id, pour: choix[1] });
+            annoncer('🗳️ Vote enregistré, merci !', 4000);
+          });
+          ligne.appendChild(b);
+        });
+      }
+      zone.appendChild(ligne);
+    });
+  }
+  /* v79 : dans Creer aussi, seulement ce qui est possible ici.
+     Arranger absent sans maison dedans, batir absent sans parcelle
+     libre a soi, livre absent sans livre vierge, sac absent si deja
+     au maximum. Aucun message d'impossibilite. */
+  function majChoixCreation() {
+    var parcelleId = parcelleDuJoueur(etat, joueur.nom);
+    var p = parcelleId && monde && monde.parcelles.filter(function (q) {
+      return q.id === parcelleId; })[0];
+    var inv = assurerInventaire(etat.inventaire);
+    document.getElementById('creation-batir').style.display =
+      p && !p.batiment ? '' : 'none';
+    document.getElementById('creation-meubles').style.display =
+      mode === 'dedans' && interieur && auDomicile() ? '' : 'none';
+    document.getElementById('creation-livre').style.display =
+      (inv.objets.livre || 0) > 0 ? '' : 'none';
+    document.getElementById('creation-sac').style.display =
+      capaciteSac(inv.sac) < SACS['grand-sac'].capacite ? '' : 'none';
+  }
+  document.getElementById('creation-btn').addEventListener('click', function () {
+    statutCreation(''); majChoixCreation();
+    panneauCreation.style.display = 'block';
+    majVotesCreation();
+    document.getElementById('creation-description').focus();
+  });
+  document.getElementById('creation-taille')
+    .addEventListener('input', function () {
+      document.getElementById('creation-taille-valeur').textContent =
+        this.value + ' %';
+    });
+  document.getElementById('creation-apercu-btn')
+    .addEventListener('click', function () {
+      var ap = analyserCreationLibre(
+        document.getElementById('creation-description').value,
+        Number(document.getElementById('creation-taille').value));
+      var zone = document.getElementById('creation-apercu');
+      if (!ap.ok) {
+        apercuLibre = null; zone.style.display = 'none';
+        statutCreation(ap.raison); return;
+      }
+      apercuLibre = ap; statutCreation('');
+      document.getElementById('creation-apercu-icone').textContent = ap.icone;
+      document.getElementById('creation-apercu-info').textContent =
+        'Aperçu — ' + ap.nomCategorie + ' : « ' + ap.description + ' » · ' +
+        'taille ' + ap.taille + ' % · chantier ' + ap.delaiTexte +
+        ' · poids mémoire estimé ' + formatOctets(ap.poidsMemoireKo * 1024) + ' · ' +
+        (ap.categorie === 'batiment'
+          ? 'construction : vote de la communauté 24 h.'
+          : ap.voteRequis
+            ? 'objet lourd (plus de ' + formatOctets(MEMOIRE_SEUIL_VOTE_KO * 1024) +
+              ') : vote de la communauté 24 h.'
+            : 'objet léger : créé librement, sans vote.');
+      zone.style.display = 'block';
+    });
+  document.getElementById('creation-modifier')
+    .addEventListener('click', function () {
+      document.getElementById('creation-apercu').style.display = 'none';
+      apercuLibre = null;
+      document.getElementById('creation-description').focus();
+    });
+  document.getElementById('creation-annuler')
+    .addEventListener('click', function () {
+      document.getElementById('creation-apercu').style.display = 'none';
+      document.getElementById('creation-description').value = '';
+      apercuLibre = null; statutCreation('Création annulée, rien n’a été créé.');
+    });
+  document.getElementById('creation-confirmer')
+    .addEventListener('click', function () {
+      if (!apercuLibre) return;
+      var ap = apercuLibre;
+      if (ap.categorie === 'batiment') {
+        var parcelleId = parcelleDuJoueur(etat, joueur.nom);
+        var p = parcelleId && monde && monde.parcelles.filter(function (q) {
+          return q.id === parcelleId; })[0];
+        if (!p || p.batiment) {
+          statutCreation('Réserve d\'abord une parcelle libre dans le ' +
+            'parc, puis reviens décrire ton bâtiment : le monde démarre ' +
+            'épuré, ce sont les mims qui le complètent.');
+          return;
+        }
+        document.getElementById('creation-batir').click();
+        return;
+      }
+      envoyerAction('creation-libre', { description: ap.description,
+        taille: ap.taille, x: joueur.x + 1.2, y: joueur.y });
+      etat.creationsLibres = etat.creationsLibres || [];
+      etat.creationsLibres.push({ id: 'locale-' + Date.now(),
+        auteur: joueur.nom, description: ap.description,
+        categorie: ap.categorie, icone: ap.icone, taille: ap.taille,
+        x: joueur.x + 1.2, y: joueur.y, etat: 'chantier',
+        poidsMemoireKo: ap.poidsMemoireKo,
+        vote: ap.voteRequis
+          ? { debut: Date.now(), fin: Date.now() + 24 * 3600 * 1000,
+              pour: 0, contre: 0 }
+          : null });
+      apercuLibre = null;
+      document.getElementById('creation-apercu').style.display = 'none';
+      panneauCreation.style.display = 'none';
+      annoncer('✨ Chantier lancé : ' + ap.description +
+        (ap.voteRequis ? ' · objet lourd : vote de la communauté 24 h'
+                       : ' · objet léger, sans vote'), 7000);
+    });
+  document.getElementById('creation-fermer').addEventListener('click',
+    function () { panneauCreation.style.display = 'none'; });
+  document.getElementById('creation-batir').addEventListener('click', function () {
+    var parcelleId = parcelleDuJoueur(etat, joueur.nom);
+    var p = parcelleId && monde.parcelles.filter(function (q) {
+      return q.id === parcelleId; })[0];
+    if (!p || p.batiment) { majChoixCreation(); return; }
+    var description = document.getElementById('creation-description').value;
+    if (description.trim())
+      document.getElementById('construction-description').value = description;
+    panneauCreation.style.display = 'none';
+    ouvrirConstruction(p);
+  });
+  document.getElementById('creation-meubles').addEventListener('click', function () {
+    if (mode !== 'dedans' || !interieur || !auDomicile()) {
+      majChoixCreation(); return;
+    }
+    panneauCreation.style.display = 'none';
+    ouvrirCatalogue();
+  });
+  document.getElementById('creation-livre').addEventListener('click', function () {
+    panneauCreation.style.display = 'none'; ouvrirInventaire('livres');
+  });
+  document.getElementById('creation-sac').addEventListener('click', function () {
+    panneauCreation.style.display = 'none'; ouvrirInventaire();
+  });
+
+  /* v75 : se deconnecter. Retour a l'accueil sans effacer
+     l'identite locale (pseudo, apparence, accueil termine gardes) ;
+     le drapeau de session empeche le retour direct automatique
+     jusqu'a une reconnexion manuelle. */
+  document.getElementById('deconnecter-btn').addEventListener('click', function () {
+    try { sessionStorage.setItem('mimsparkDeconnecte', '1'); } catch (e) {}
+    location.reload();
+  });
 
   /* Catalogue mobilier : ajouter, retirer, tout reste deplacable */
   var panneauMeubles = document.getElementById('panneau-meubles');
@@ -7658,7 +8381,9 @@ if (typeof document !== 'undefined') {
       if (iso52.chasse !== undefined) etat.chasse = iso52.chasse;
       if (iso52.equipement) etat.equipement = iso52.equipement;
       if (iso52.inventaire) etat.inventaire = iso52.inventaire;
-      if (iso52.objetsSol) etat.objetsSol = iso52.objetsSol;
+      etat.objetsSol = []; /* v79 : sol propre, rien ne traine */
+      if (iso52.creationsLibres) etat.creationsLibres = iso52.creationsLibres;
+      if (iso52.memoire) etat.memoire = iso52.memoire;
       if (iso52.rangements) etat.rangements = iso52.rangements;
       if (iso52.offresCompagnons)
         etat.offresCompagnons = iso52.offresCompagnons;
@@ -8089,6 +8814,8 @@ if (typeof document !== 'undefined') {
             enMarche: false, apparence: joueur.apparence })
           .then(function (d) { appliquerEtatServeur(d.iso52); });
         }).then(function () {
+          try { sessionStorage.removeItem('mimsparkDeconnecte'); }
+          catch (e) {}
           marquerAccueilTermine(p);
           window.__mimsparkPret = true;
           if (window.__mimsparkChargementPret)
@@ -8224,7 +8951,17 @@ if (typeof document !== 'undefined') {
     }
     champPseudo.value = pseudoSync ||
       (accueilSauve && accueilSauve.pseudo) || '';
-    if (pseudoSync && (!accueilSauve || accueilSauve.termine ||
+    var deconnecteVolontaire = false;
+    try { deconnecteVolontaire =
+      sessionStorage.getItem('mimsparkDeconnecte') === '1'; } catch (e) {}
+    if (deconnecteVolontaire) {
+      /* Deconnexion v75 : accueil affiche, identite locale intacte,
+         aucune entree automatique. Le drapeau reste jusqu'a la
+         reconnexion manuelle reussie. */
+      afficherEtapeAccueil(1);
+      statutAccueil.textContent = 'Tu es déconnecté. Ton pseudo est ' +
+        'gardé sur cet appareil : reconnecte-toi quand tu veux.';
+    } else if (pseudoSync && (!accueilSauve || accueilSauve.termine ||
         accueilSauve.pseudo !== pseudoSync)) {
       /* Retour direct : accueil termine, ou ancien pseudo deja lie a
          cette machine avant la v71. Le serveur reverifie la liaison
@@ -8245,7 +8982,21 @@ if (typeof document !== 'undefined') {
 
   } else {
     var voilePrototype = document.getElementById('voile-entree');
-    if (voilePrototype) voilePrototype.style.display = 'none';
+    var deconnecteProto = false;
+    try { deconnecteProto =
+      sessionStorage.getItem('mimsparkDeconnecte') === '1'; } catch (e) {}
+    if (voilePrototype && deconnecteProto) {
+      voilePrototype.style.display = 'flex';
+      var statutProto = document.getElementById('entree-statut');
+      if (statutProto) statutProto.textContent =
+        'Tu es déconnecté. Ton pseudo est gardé sur cet appareil.';
+      document.getElementById('entree-valider-iso')
+        .addEventListener('click', function () {
+          try { sessionStorage.removeItem('mimsparkDeconnecte'); }
+          catch (e) {}
+          voilePrototype.style.display = 'none';
+        });
+    } else if (voilePrototype) voilePrototype.style.display = 'none';
     if (window.__mimsparkChargementPret) window.__mimsparkChargementPret();
     window.__mimsparkPret = true;
   }
@@ -8348,20 +9099,13 @@ if (typeof document !== 'undefined') {
           formatPoids(marcheExercice.capaciteCorps) +
           ', même sans sac.', 8000);
       joueur.direction = directionDepuis(bougeX, bougeY) || joueur.direction;
-      joueur.phase += distance * 0.55;             // v60 : 1 cycle / ~1,8 tuile, pas humain lisible
-      joueur.frame = Math.floor(joueur.phase * 4) % 4;
+      joueur.phase = avancerPhaseMarche(joueur.phase, distance);
+      joueur.frame = frameMarche(joueur.phase);
     }
     if (actionEnAttente && mode === 'dehors') {
       var attente = actionEnAttente;
       if (attente.type === 'ramasser') {
-        var pileAttente = (etat.objetsSol || []).filter(function (o) {
-          return o.id === attente.solId; })[0];
-        if (!pileAttente) actionEnAttente = null;
-        else if (Math.hypot(pileAttente.x - joueur.x,
-                            pileAttente.y - joueur.y) <= 3.5) {
-          actionEnAttente = null; cible = null;
-          ramasserPile(pileAttente);
-        }
+        actionEnAttente = null; /* v79 : plus rien au sol a ramasser */
       } else {
         var beteAttente = betes.filter(function (b) {
           return b.id === attente.beteId; })[0];
@@ -8470,7 +9214,7 @@ if (typeof document !== 'undefined') {
         annoncer('🎓 Exploration niveau ' + majBarriere.etat.niveau +
           ' appris : passage normal jusqu’à la prochaine barrière.' +
           (majBarriere.etat.niveau === 1
-            ? ' 🔦 Lampe de poche reçue dans ton sac !' : ''), 8000);
+            ? ' 🔦 Ta lampe éclaire plus loin en exploration.' : ''), 8000);
         majBoutonLampe();
       }
       if (majBarriere.penalite &&
@@ -8488,6 +9232,25 @@ if (typeof document !== 'undefined') {
              Math.hypot(campement.x - joueur.x, campement.y - joueur.y) < 3,
         repos: joueur.pose === 'couche'
       });
+      if (besoins.malade && !boucle.maladieAnnoncee) {
+        boucle.maladieAnnoncee = besoins.malade.cause;
+        annoncer(besoins.malade.cause === 'bete'
+          ? '🤒 Une bête t’a rendu malade, tu es affaibli. Il te ' +
+            'faut des médicaments.'
+          : '🤒 Le froid t’a rendu malade, tu es affaibli. Il te ' +
+            'faut des médicaments et te réchauffer.', 9000);
+        var sugM = suggestionDouce(besoins, etat, joueur.x, joueur.y);
+        if (sugM) setTimeout(function () { annoncer(sugM, 9000); }, 9500);
+      }
+      if (!besoins.malade) boucle.maladieAnnoncee = null;
+      if (lampeAllumee && possedeLampe()) {
+        var usureL = utiliserUtilitaire(etat.inventaire, 'lampe',
+          dt * 0.08);
+        if (usureL.disparu) {
+          lampeAllumee = false; majBoutonLampe();
+          annoncer(usureL.suggestion, 8000); sauvegarderEtat();
+        }
+      }
       var mort = estZoneSure(joueur.x, joueur.y) ? null
         : mortDouce(besoins, !!parcelleDuJoueur(etat, joueur.nom));
       if (mort) {
@@ -8547,7 +9310,9 @@ if (typeof document !== 'undefined') {
       spriteBete: spriteBete, autresJoueurs: autresJoueursVue,
       compagnons: compagnonsVue.concat(compagnonsAutresVue),
       betes: mode === 'dehors' ? betes : [],
-      objetsSol: mode === 'dehors' ? etat.objetsSol : [],
+      objetsSol: [], /* v79 : aucun objet au sol */
+      creationsLibres: mode === 'dehors' ? etat.creationsLibres : [],
+      detritus: mode === 'dehors' ? etat.detritus : [],
       destination: mode === 'dehors' ? cible : null, temps: now / 1000,
       lampeAllumee: mode === 'dehors' && possedeLampe() && lampeAllumee,
       vehicules: mode === 'dehors' && vehiculeActif

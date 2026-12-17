@@ -38,8 +38,8 @@ Le monde vit au rythme réel : vraie météo, heure de France, jour et nuit rée
 1. Cliquer une parcelle libre pour la réserver (une parcelle principale par mim au départ).
 2. Décrire le bâtiment en langage naturel ou choisir un type : maison, appartement, boutique, atelier, bureaux, clinique, police, caserne de pompiers… Curseur de taille, aperçu fantôme dans le monde, délai annoncé selon la taille, confirmer, modifier ou annuler : rien ne se lance sans confirmation.
 3. **Vote de la communauté 24 heures** : majorité des votes exprimés, non-votes nuls, vote modifiable, prolongation et revote selon la taille.
-4. Chantier avec échafaudage et grue, puis bâtiment unique terminé, jardin, porte franchissable. Deux bâtiments exactement identiques sont refusés ; une variante réellement différente est bienvenue. Les créations hors catalogue sont détectées et annoncées.
-5. **Intérieur vide au départ**, à arranger librement : mobilier de catalogue, ajouter, déplacer, tourner, retirer, tout est déplaçable, collisions et profondeur respectées, persistance par bâtiment et propriétaire. **Sous-sol** par l'escalier intérieur : cave, atelier ou stockage.
+4. Chantier avec échafaudage et grue, puis bâtiment unique terminé, jardin, porte franchissable. Deux bâtiments exactement identiques sont refusés ; une variante réellement différente est bienvenue.
+5. **Intérieur vide au départ**, à arranger librement : mobilier, ajouter, déplacer, tourner, retirer, tout est déplaçable, collisions et profondeur respectées, persistance par bâtiment et propriétaire. **Sous-sol** par l'escalier intérieur : cave, atelier ou stockage.
 6. **Entretien doux** : arroser, tailler, fleurs, nettoyer, réparer, décorer ; livre d'or avec cœurs ; beauté douce récompensée par les coupes.
 7. Absence de 24 heures sans connexion : maison et droits partent aux enchères, rachat possible par le propriétaire moyennant une taxe. Il faut donc se connecter au moins une fois par 24 heures pour garder sa maison.
 
@@ -74,10 +74,12 @@ Règle ferme de MimsPark : **les joueurs ne peuvent pas créer de bots**. Si un 
 
 ## 9. Inventaire, livres, stockage
 
-- **Inventaire limité en poids** : capacité du corps selon la condition sportive, plus le sac créé (petit, sac, grand, avec matériaux). Surcharge refusée et annoncée, jamais d'objet perdu.
-- **Bibliothèque : livres seulement.** Coffre-fort à la maison pour les autres objets. Sinon, stocks posés au sol, persistants et visibles de tous.
+- **Inventaire limité en poids** : capacité du corps selon la condition sportive, plus le sac créé (petit, sac, grand, sans matériaux : on ne construit jamais avec du bois, de la pierre ou d'autres matériaux). Surcharge refusée et annoncée, jamais d'objet perdu.
+- **Bibliothèque : livres seulement.** Coffre-fort à la maison pour les autres objets. **Aucun objet ne traîne au sol** : pas de dépôt au sol, pas de stocks pré-remplis ; tout est porté, rangé en bibliothèque ou au coffre-fort.
 - **Écrire des livres** : titre et contenu, auteur mim, lire, ranger dans sa bibliothèque, proposer à la vente en MC, achat avec consentement explicite, auteur conservé après transfert, indice de valeur rareté et ancienneté.
-- Clic sur un objet au sol : actions contextuelles (ramasser, examiner, y aller) ; les objets au sol n'affichent pas leur nom, l'information vient au clic. Clic au loin : marqueur de destination visible, le mim s'y rend.
+- **Actions strictement contextuelles** : le menu Actions ne présente que ce qui est possible ici, selon les objets à proximité (banc, table, lit, rivière, fontaine), les objets portés (pain, gourde, livre vierge pour écrire un livre) et le lieu (arranger l'intérieur seulement chez soi, dedans). Rien d'impossible n'est affiché.
+- **Monde de départ épuré** : aucun pré-remplissage ; ce qui manquera, ce sont les joueurs qui le créeront en création libre.
+- Clic au loin : marqueur de destination visible, le mim s'y rend.
 
 ## 10. Animaux
 
@@ -115,3 +117,32 @@ Pas de liste de joueurs, pas de profil d'inconnu : approcher et parler crée le 
 MimsPark est **pensé et proposé par Micaël Lanoix**. Violet pour la créativité, orange pour la convivialité, turquoise en accent. Autre jeu créé par Micaël Lanoix : [Survival Sandbox](https://survivalsandbox.io/) (survivalsandbox.io).
 
 Mots-clés : MimsPark, mims, monde social isométrique, jeu social navigateur, simulation de vie douce, créer discuter explorer, bâtir sa maison, parcelle, compétences, métiers entre joueurs, sans bots, voix de proximité, MimsCoin MC, bienveillance, entraide, forêt, trésors, compagnons, livres, mimspark.fr.
+
+
+## Création libre (v78, vote et mémoire v80, détail v81)
+
+Dans MimsPark, chaque mim crée ce qu'il veut en langage naturel
+depuis ✨ Créer (panneau latéral) : un objet, un bâtiment ou une
+fonctionnalité. Aperçu obligatoire avec taille réglable et délai
+estimé, puis Confirmer, Modifier ou Annuler — rien n'existe avant
+confirmation. Le vote de la communauté (24 heures) concerne les
+constructions ; un objet se crée librement, sans vote, sauf s'il
+est lourd en mémoire (plus de 96 Ko estimés, seuil annoncé dans
+l'aperçu). Le poids de chaque objet, arrondi à 2 chiffres
+significatifs (850 o, 12 Ko, 1,2 Mo), ne s'affiche que dans le
+détail de l'objet : aperçu avant confirmation, clic dans le
+monde, bouton Détails de l'inventaire — jamais sur les lignes
+d'inventaire. Le compteur de mémoire totale du monde
+(utilisée / 16 Mo) est affiché dans ✨ Créer. La
+physique humaine est non négociable (pas de vol du corps, pas de
+traversée de murs, pas de téléportation, pas de bots : chaque
+métier est incarné par un vrai mim), avec refus doux et
+alternative proche proposée.
+
+## Besoins et créations des mims (v82)
+
+Chaque mim commence avec pain, livre, stylo, lampe de poche et grand sac ; ces utilitaires disparaissent à l'usage. Hors de l'enclos, les bêtes sauvages peuvent rendre malade, le froid aussi : affaibli, le mim a besoin de médicaments, donc d'une boutique de médicaments ou d'une clinique créée par les mims. Après manger, les détritus finissent au sol tant qu'aucune poubelle créée par un mim n'existe à proximité ; les mims créent ensuite poubelle, incinérateur, recycleur. Le jeu suggère doucement, il ne crée jamais en avance : ce sont les mims qui créent le monde et les solutions à leurs besoins.
+
+## Déplacement et marche (v83)
+
+Le mim se tourne toujours vers là où il va, en 8 directions écran : clic à gauche, il marche de profil vers la gauche ; vers le haut-droite, de dos vers la droite ; vers le bas, de face. L'animation de marche (jambes et bras opposés, rebond du pas) est calée sur la distance réellement parcourue : elle accélère en course et s'arrête net à l'arrêt.

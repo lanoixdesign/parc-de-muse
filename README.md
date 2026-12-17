@@ -1,10 +1,157 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v83 — Marche orientée 8 directions
+
+- Retour réel de Micaël : le mim ne se tournait pas (translation
+  latérale) et l'animation de marche ne se voyait pas. Cause : les
+  planches de dos étaient inversées (haut-droite regardait à gauche)
+  et seules 4 directions existaient.
+- **8 directions écran** (e, se, s, so, o, no, n, ne) : clic à gauche
+  = profil gauche, haut-droite = dos vers la droite, face = sud.
+  Cardinales dérivées proprement des diagonales (face/dos resserrés,
+  profils penchés), ancrage pieds conservé, aucune ombre.
+- **Animation de marche visible** : cycle jambes/bras opposés calé sur
+  la distance réelle, 1 cycle par ~1,1 tuile (~8,5 frames/s à la
+  marche, plus vite en course), rebond du pas sur les frames de passage.
+- Serveur : les 8 directions acceptées en présence, santé version 83,
+  cache service worker v83.
+
+
+## v82 — Les besoins poussent à créer
+
+- Kit de départ : pain, livre, stylo (au lieu de la plume), lampe de poche, grand sac. Utilitaires initiaux disparus à l’usage (pain mangé, encre, piles, livre écrit).
+- Hors de l’enclos, les bêtes peuvent rendre malade ; le froid aussi. Affaibli, besoin de médicaments : boutique ou clinique créée par les mims, jamais pré-créée.
+- Après manger, détritus au sol tant qu’aucune poubelle créée par un mim n’est proche ; ensuite poubelle, incinérateur, recycleur créés par les mims.
+- Suggestions douces seulement : le jeu ne crée jamais en avance, les mims créent ce qui manque.
+- Santé serveur version 82, cache service worker v82.
+
 > **État : v52 intégrée en local, à pousser par le navigateur parent,
 > NON déployée.** Micaël a validé le 17 décembre 2026 : « Je valide,
 > intègre et pousse », puis plaine uniforme sans chemins, carte,
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
+
+## v81 — Inventaire sans poids, détail seulement
+
+- **Aucun poids sur les lignes d'inventaire** : ni octets, ni
+  portage par pièce ; les lignes gardent nom, quantité et indice
+  de valeur.
+- **Le poids en octets, arrondi à 2 chiffres significatifs**
+  (850 o, 12 Ko, 1,2 Mo), s'affiche **uniquement dans le détail
+  de l'objet** : bouton 🔎 Détails de chaque ligne d'inventaire
+  (objets portés, bibliothèque, coffre-fort, livres écrits, sacs),
+  clic sur une création dans le monde, aperçu avant confirmation.
+- **Compteur mémoire totale du monde conservé dans ✨ Créer**
+  (utilisée / 16 Mo, seuil de vote rappelé) ; retiré de
+  l'inventaire.
+- Santé serveur version 81, cache service worker v81.
+
+## v80 — Vote des constructions, objets libres, mémoire comptée
+
+- **Le vote de la communauté (24 h) concerne les constructions.**
+  Un objet se crée librement, sans vote, sauf s'il est **lourd en
+  mémoire : plus de 96 Ko estimés**, seuil annoncé dans l'aperçu.
+- **Poids mémoire estimé** selon catégorie, taille au carré,
+  description et animations ; annoncé avant confirmation pour les
+  objets comme pour les constructions.
+- **Chaque objet affiche son poids, arrondi à 2 chiffres
+  significatifs** (850 o, 12 Ko, 1,2 Mo) : aperçu avant
+  confirmation, lignes d'inventaire (par pièce et total), clic sur
+  une création dans le monde.
+- **Compteur mémoire totale du monde** dans ✨ Créer et
+  l'inventaire : utilisée / 16 Mo,
+  seuil de vote rappelé ; création refusée doucement si la capacité
+  serait dépassée (réduire la taille).
+- Aucune mention de catalogue ni de sprite dans les textes du jeu.
+- Santé serveur version 80, cache service worker v80.
+
+## v79 — Actions contextuelles, sol propre, monde épuré
+
+- **Seulement ce qui est possible ici** : le menu ✋ Actions ne présente
+  que les actions rendues possibles par les objets à proximité
+  (banc → s'asseoir, table → manger, lit → se coucher, rivière →
+  pêcher/entrer dans l'eau, fontaine → boire/danser), par les objets
+  portés (pain → manger, gourde → boire, **livre vierge → ✍️ Écrire
+  un livre**, livre porté → lire) et par le lieu (**arranger
+  l'intérieur seulement chez soi, dedans**). Rien d'impossible n'est
+  affiché ni grisé ; « Se relever » seulement si une pose est active.
+- **✨ Créer filtré pareil** : bâtir absent sans parcelle libre à soi,
+  arranger absent sans maison dedans, écrire absent sans livre vierge,
+  sac absent si déjà au maximum. Aucun message d'impossibilité.
+- **Aucun objet ne traîne au sol** : stocks initiaux du parc retirés,
+  bouton « Déposer au sol » supprimé, dépôt refusé côté serveur,
+  anciennes piles rangées en bibliothèque/coffre-fort de leur
+  déposant (ou reprises dans le sac côté client), lampe d'exploration
+  au coffre si le sac est plein. Sol propre partout.
+- **Principe** : le monde démarre épuré, aucun pré-remplissage ; ce qui
+  manquera, ce sont les joueurs qui le créeront en création libre.
+  Textes d'aide, panneau Créer et menu Actions le disent.
+- Santé serveur version 79, cache service worker v79.
+
+## v78 — Création libre, comme dans notre parc
+
+- **✨ Créer ce qu'on veut** en langage naturel, panneau en sidebar :
+  objet, bâtiment ou fonctionnalité décrits avec ses mots.
+- **Aperçu obligatoire** avant tout chantier : catégorie détectée,
+  icône, taille réglable (40–250 %), délai estimé, vote 24 h —
+  **Confirmer / Modifier / Annuler**, rien n'est créé avant confirmation.
+- Bâtiment → chantier sur sa parcelle (aperçu fantôme existant) ;
+  objet/fonctionnalité → chantier près du mim, échafaudage,
+  **sprite générique propre** hors catalogue en attendant le sprite
+  généré dans le style du monde, vote communautaire 24 h
+  (👍/👎 dans ✨ Créer, ancienneté 24 h pour voter).
+- **Physique humaine** : voler, traverser les murs, téléportation,
+  invisibilité, super-pouvoirs, météo commandée, armes réelles,
+  bots… refus doux avec alternative proche (cerf-volant, porte,
+  vélo, paintball consenti, métier incarné par un vrai mim).
+- Analyse revérifiée côté serveur, anti-spam 3 créations/10 min,
+  journalisée, état public `creationsLibres`.
+- Santé serveur version 78, cache service worker v78.
+
+## v77 — Panneaux en sidebar, fenêtre du jeu dégagée
+
+- **Tous les panneaux de menu** (✨ Créer, 🎒 Inventaire,
+  🎓 Compétences, carte, profil, courrier, maître du jeu,
+  apparence, construction, meubles, actions, compagnon, social,
+  aventure, voix, installation…) vivent désormais en **sidebar
+  droite semi-transparente** pleine hauteur, jamais au centre :
+  le monde reste visible à gauche, même sur téléphone
+  (largeur max 78 % de l'écran en mobile).
+- Seule exception : l'apparence pendant l'accueil Bienvenue
+  (étape 2, avant d'entrer dans le monde) reste centrée.
+- Santé serveur version 77, cache service worker v77.
+
+## v76 — Panneau d'annonces déplacé, dégagé du sapin
+
+- **📌 Panneau d'annonces/publicités déplacé** au sud-est du parc
+  central (19.7, 16.3), près de la fontaine : à l'ancien
+  emplacement sud-ouest (14.2, 16.4), le sapin (tree_street 13,15)
+  le cachait entièrement (retour réel de Micaël).
+- Aucun arbre devant le nouvel emplacement, panneau entièrement
+  visible et cliquable (cible de clic et collision suivent).
+- **Profondeur correcte** : le panneau est désormais dessiné dans
+  le tri de profondeur comme les autres objets (avant, dessiné
+  avant eux, tout arbre passait par-dessus).
+- Santé serveur version 76, cache service worker v76.
+
+## v75 — Déconnexion, menu Créer, inventaire rangé, zéro matériau
+
+- **🚪 Se déconnecter** dans la sidebar : retour à l'accueil,
+  identité locale gardée (pseudo, apparence, accueil terminé),
+  aucune entrée automatique jusqu'à reconnexion manuelle.
+- **✨ Créer** restauré en tête de sidebar : décrire son idée,
+  puis bâtir sur sa parcelle (aperçu, vote 24 h), arranger son
+  intérieur, écrire un livre ou créer un sac.
+- **Inventaire rangé** en catégories repliables : 🎒 Porté,
+  📚 Livres, 🌱 Au sol, 🏠 Chez toi, ✨ Créer sans matériaux.
+- **Bois, pierre et matériaux retirés partout** (règle ancienne) :
+  objets, stocks au sol, coûts de sacs, récompenses ; anciens
+  matériaux purgés des inventaires/rangements/sols, sacs créés
+  directement sans coût, journal historique intact.
+- **Route archive 3D supprimée** : `/archive-3d` répond 404, le
+  serveur ne charge plus `parc.html`, aucun lien entre les deux,
+  données et journal intacts.
+- Santé serveur version 75, cache service worker v75.
 
 ## v74 — Correction dataset i18n (écran d'erreur)
 
@@ -184,8 +331,8 @@ après déploiement HTTPS mimspark.fr.
   corps sans sac 2 → 4 → 7 → 11 → 16 → 22 kg. Distance dérivée des
   présences serveur, bornée par le temps écoulé, journalisée par
   paquets. Pas d'apprentissage en cours : seulement en marchant.
-- **Créer un sac** : petit sac +6 kg (1 bois), sac +13 kg
-  (2 bois + 1 corde), grand sac +28 kg (3 bois + 2 cordes), capacité
+- **Créer un sac** (v75, sans matériaux) : petit sac +6 kg, sac
+  +13 kg, grand sac +28 kg, capacité
   supplémentaire affichée corps + sac dans l'inventaire, surcharge
   refusée sans perte. Départ sans sac, sacs existants conservés.
 - Captures : `capture-v64-inventaire-exercice.png`,
