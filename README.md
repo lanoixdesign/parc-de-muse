@@ -1,10 +1,18 @@
-# Survival Social — monde isométrique (nom validé par Micaël le 17 décembre 2026)
+# MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
 > **État : v52 intégrée en local, à pousser par le navigateur parent,
 > NON déployée.** Micaël a validé le 17 décembre 2026 : « Je valide,
 > intègre et pousse », puis plaine uniforme sans chemins, carte,
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
+
+## v61 — MimsPark, les joueurs sont des mims
+
+- **Nom du jeu : MimsPark** (renommage validé par Micaël le
+  17 décembre 2026, remplace Survival Social / MimiPark) : badge,
+  titre de page, écran d’accueil, annonce de bienvenue et statut.
+- **Les joueurs sont appelés des mims** dans les textes visibles :
+  bienvenue, profil, actions, apparence, courrier et entraide.
 
 ## v60 — Retours terrain : marche, bêtes, clics, valeur
 
@@ -1706,7 +1714,7 @@ chacun et les conséquences dans la communauté.
   jour déclenchent un avertissement dans la justice douce existante
   (prison du parc et vote restent aux seuils communautaires). Muse
   est protégée : on ne la tape pas.
-- **Fatigue comme dans les Sims** : l'énergie baisse avec le temps de
+- **Fatigue douce des mims** : l'énergie baisse avec le temps de
   présence du jour, **plafond doux de 8 heures par jour**, aucun
   blocage brutal ; fatigué, on avance plus lentement et des messages
   bienveillants invitent au repos. **Dormir, se reposer ou s'allonger

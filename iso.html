@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Survival Social — monde isométrique</title>
+<title>MimsPark — monde isométrique des mims</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#a8d4f0;font-family:system-ui,sans-serif}
   #jeu{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
@@ -122,7 +122,7 @@
 </head>
 <body>
 <canvas id="jeu"></canvas>
-<div class="pill" id="titre">🌻 Survival Social</div>
+<div class="pill" id="titre">🌻 MimsPark</div>
 <div id="annonce-haut" role="status" aria-live="polite"></div>
 <div id="barriere-proposition" role="dialog" aria-label="Barrière d'exploration">
   <span class="texte" id="barriere-texte"></span>
@@ -163,7 +163,7 @@
     <button id="prix-fermer" class="valider" type="button">✓ Fermer</button>
   </div>
 </div>
-<div class="panneau2" id="panneau-profil" role="dialog" aria-label="Profil du joueur">
+<div class="panneau2" id="panneau-profil" role="dialog" aria-label="Profil du mim">
   <h2 id="profil-titre">Profil</h2>
   <p id="profil-resume"></p>
   <div id="profil-competences"></div>
@@ -185,7 +185,7 @@
   <h2>🎓 Compétences — apprendre au bon moment</h2>
   <p>Oui ou non, jamais imposé. 5 niveaux, avantage suivant toujours clair,
      temps court et encourageant, progression en pratiquant et auprès d’un
-     autre joueur.</p>
+     autre mim.</p>
   <div id="competences-proposition"></div>
   <div id="competences-liste"></div>
   <p>Chaîne bateau : nager + exploration → permis bateau → conduire puis
@@ -197,7 +197,7 @@
 <div class="panneau2" id="panneau-aventure" role="dialog" aria-label="Aventure et survie douce">
   <h2>🧭 Aventure et survie douce</h2>
   <p>Forêt à perte de vue, accès libre. Bêtes sauvages : fuis, fais un feu,
-     ton compagnon t’alerte. Aucune arme, aucune violence entre joueurs.
+     ton compagnon t’alerte. Aucune arme, aucune violence entre mims.
      Mort douce : réveil à la maison, perte limitée annoncée.</p>
   <div id="aventure-etat"></div>
   <div class="ligne" id="aventure-actions"></div>
@@ -235,7 +235,7 @@
     <button id="social-fermer" class="valider" type="button">✓ Fermer</button>
   </div>
 </div>
-<div class="panneau2" id="panneau-actions" role="dialog" aria-label="Actions du joueur">
+<div class="panneau2" id="panneau-actions" role="dialog" aria-label="Actions du mim">
   <h2>✋ Que veux-tu faire ?</h2>
   <p>Actions selon l'endroit : banc, table, lit, rivière… Bouger te relève.</p>
   <div id="actions-liste" class="ligne"></div>
@@ -277,7 +277,7 @@
 </div>
 <div class="panneau2" id="panneau-courrier-ecrire" role="dialog" aria-label="Écrire une lettre">
   <h2>✉️ Écrire une lettre</h2>
-  <p>Courrier secret entre joueurs : seul le destinataire lira ta lettre.
+  <p>Courrier secret entre mims : seul le destinataire lira ta lettre.
      Tu peux signer, ou rester discret.</p>
   <textarea id="courrier-texte" rows="5" maxlength="500"
     placeholder="Ta lettre…"></textarea>
@@ -308,7 +308,7 @@
   <button id="meuble-valider" class="principal" type="button">✓ Valider</button>
   <button id="meuble-annuler" type="button">✕ Annuler</button>
 </div>
-<div id="panneau" role="dialog" aria-label="Apparence du joueur">
+<div id="panneau" role="dialog" aria-label="Apparence du mim">
   <h2>🧍 Ton apparence</h2>
   <p>Aperçu en direct : rien ne change dans le monde avant « Valider ».</p>
   <div id="apercu-wrap"><canvas id="apercu" width="220" height="250"></canvas></div>
@@ -739,7 +739,7 @@ function libererParcelle(etat, parcelleId) {
   return { ok: true };
 }
 
-/* ---------- Courrier secret entre joueurs ----------
+/* ---------- Courrier secret entre mims ----------
    Boite aux lettres automatique des qu'une parcelle est occupee. Cliquer la
    boite d'un autre joueur depose une lettre ; cliquer la sienne ouvre sa
    boite de reception. Seul le destinataire voit ses lettres, jamais
@@ -1505,7 +1505,7 @@ function dessinerPanneauCourrier(ctx, Wpx, Hpx, courrier) {
   }
   if (courrier.mode === 'ecrire') {
     lignes('✉️ Écrire une lettre', 26, '#17324a', py + 52, true);
-    lignes('Courrier secret entre joueurs : seul le destinataire lira ta lettre.',
+    lignes('Courrier secret entre mims : seul le destinataire lira ta lettre.',
            16, '#4a6076', py + 86, false, 56);
     ctx.fillStyle = '#f4f8fb';
     ctx.fillRect(px + 28, py + 112, pw - 56, 150);
@@ -4620,7 +4620,7 @@ if (typeof document !== 'undefined') {
       joueur.x = retour.x; joueur.y = retour.y; cible = null;
       zoom = zoomDehors;
       vue.cx = joueur.x; vue.cy = joueur.y;
-      document.getElementById('titre').textContent = '🌻 Survival Social';
+      document.getElementById('titre').textContent = '🌻 MimsPark';
     });
   }
   function escalier() {
@@ -6277,7 +6277,7 @@ if (typeof document !== 'undefined') {
           majBoutonNuit();
         }
         if (d.chronoscoin)
-          statutSync('🌻 Survival Social · 🪙 ' +
+          statutSync('🌻 MimsPark · 🪙 ' +
             d.chronoscoin.soldeCC + ' CC');
         if (d.apparenceIso && !stockageSync('parcIsoApparence')) {
           joueur.apparence = normaliserApparence(d.apparenceIso);
@@ -6289,8 +6289,8 @@ if (typeof document !== 'undefined') {
       pseudoSync = pseudo; joueur.nom = pseudo;
       stockageSync('parc-pseudo', pseudo);
       connecteSync = true;
-      annoncer('🌻 Bienvenue dans Survival Social : bâtis ta maison, ' +
-        'rencontre tes voisins, explore et entraide-toi.', 8000);
+      annoncer('🌻 Bienvenue dans MimsPark, mim : bâtis ta maison, ' +
+        'rencontre les autres mims, explore et entraide-toi.', 8000);
       var file = fileActionsServeur; fileActionsServeur = [];
       file.forEach(function (a) { envoyerActionReel(a[0], a[1]); });
       battementSync();
@@ -6302,9 +6302,9 @@ if (typeof document !== 'undefined') {
     voile.innerHTML = '<div style="background:#fff;border-radius:18px;' +
       'padding:22px;width:min(380px,92vw);color:#17324a;' +
       'font-family:system-ui,sans-serif;box-shadow:0 12px 44px rgba(0,0,0,.3)">' +
-      '<h2 style="margin:0 0 6px">🌱 Le terrain vierge</h2>' +
+      '<h2 style="margin:0 0 6px">🌻 MimsPark</h2>' +
       '<p style="font-size:14px;color:#4a6076">Même pseudo que le parc 3D, ' +
-      'lié à cette machine. Tes chronoscoins, le chat et la météo réelle ' +
+      'lié à cette machine. Ici, les joueurs sont des mims. Tes chronoscoins, le chat et la météo réelle ' +
       'te suivent. On se reconnaît à l’apparence, sans prénoms.</p>' +
       '<input id="entree-pseudo-iso" maxlength="24" placeholder="Ton pseudo" ' +
       'style="width:100%;box-sizing:border-box;padding:11px 14px;' +
@@ -6312,7 +6312,7 @@ if (typeof document !== 'undefined') {
       '<p id="entree-erreur-iso" style="color:#c23b4e;font-size:13px"></p>' +
       '<button id="entree-valider-iso" style="width:100%;background:#f27d26;' +
       'color:#fff;border:0;border-radius:999px;padding:12px;font:inherit;' +
-      'font-weight:700;cursor:pointer">Entrer dans le parc</button>' +
+      'font-weight:700;cursor:pointer">Entrer dans MimsPark</button>' +
       '<p style="font-size:12px;color:#4a6076"><a href="/">← Parc 3D</a></p></div>';
     document.body.appendChild(voile);
     var champPseudo = voile.querySelector('#entree-pseudo-iso');
