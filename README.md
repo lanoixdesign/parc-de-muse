@@ -6,6 +6,17 @@
 > bêtes/trésors/chasse, créer sans savoir utiliser, progression
 > rapide et profil public. Le monde 3D reste intact à côté.
 
+## v73 — Boîte aux lettres du maître du jeu
+
+- Bouton **📬 Maître du jeu** dans la sidebar : formulaire type
+  **🐞 Bug / 💡 Idée / 💬 Autre** + message (1000 caractères max).
+- Envoi serveur journalisé **privé** : jamais diffusé aux autres mims,
+  jamais dans le journal-caméra ni dans l'état public ; contexte utile
+  joint (langue, lieu, position, version).
+- Confirmation en annonce une ligne en haut. Anti-spam : débit dédié
+  4/min, 3 messages par 10 minutes et doublon refusé côté serveur.
+- FR/EN complet. Santé serveur version 73, cache service worker v73.
+
 ## v72 — Logo transparent officiel intégré
 
 - Logo officiel détouré (PNG transparent) intégré à l'écran de

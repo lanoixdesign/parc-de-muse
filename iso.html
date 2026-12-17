@@ -171,6 +171,13 @@
   .panneau2 .lettre .meta{font-size:12px;color:#4a6076;font-weight:700}
   .panneau2 .lettre .texte{font-size:14px;white-space:pre-wrap;margin:5px 0}
   .panneau2 label{font-size:13px;font-weight:600}
+  /* v73 boite aux lettres du maitre du jeu */
+  #panneau-maitre select{width:100%;box-sizing:border-box;border:2px solid #cfdde8;
+    border-radius:12px;padding:9px 11px;font:inherit;font-size:15px;background:#fff;
+    color:#17324a;margin:4px 0 10px}
+  #maitre-message{min-height:118px}
+  #maitre-statut{font-size:13px;font-weight:700;color:#4a6076;min-height:18px}
+  #maitre-envoyer:disabled{opacity:.55;cursor:wait}
   .competences-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:10px 0}
   .competence-carre{border:2px solid #cfdde8;background:#f7fbff;border-radius:14px;padding:12px 8px;cursor:pointer;font:inherit;color:#17324a;text-align:center}
   .competence-carre b{display:block;font-size:13px;line-height:1.25}
@@ -307,7 +314,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v72">
+<script data-boot="v73">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -338,7 +345,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '72');
+  var u = new URL(location.href); u.searchParams.set('v', '73');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -385,12 +392,32 @@ setTimeout(function () {
   <button class="pill" id="competences-btn" type="button">🎓 Compétences</button>
   <button class="pill" id="prix-btn" type="button">🏆 Prix</button>
   <button class="pill" id="voix-menu-btn" type="button">🎙️ Discussion vocale</button>
+  <button class="pill" id="maitre-btn" type="button">📬 Maître du jeu</button>
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <div id="aide">Clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret · 🎙️ voix de proximité avec ton accord, aucun enregistrement</div>
   <div id="credits">MimsPark — Créer · Discuter · Explorer<br>Pensé et proposé par Micaël Lanoix.<br>Autre jeu du créateur : <a href="https://survivalsandbox.io/" target="_blank" rel="noopener">Survival Sandbox</a></div>
 </aside>
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
+<div class="panneau2" id="panneau-maitre" role="dialog" aria-label="Boîte aux lettres du maître du jeu">
+  <h2>📬 Maître du jeu</h2>
+  <p>Un bug, une idée, ou autre chose ? Écris au maître du jeu :
+     ton message reste privé, il n'apparaît ni dans le chat ni dans le parc.</p>
+  <label for="maitre-type">Type de message</label>
+  <select id="maitre-type">
+    <option value="bug">🐞 Bug</option>
+    <option value="idee">💡 Idée</option>
+    <option value="autre">💬 Autre</option>
+  </select>
+  <label for="maitre-message">Ton message</label>
+  <textarea id="maitre-message" rows="5" maxlength="1000"
+    placeholder="Décris le bug ou ton idée…"></textarea>
+  <p id="maitre-statut" role="status" aria-live="polite"></p>
+  <div class="ligne" style="justify-content:flex-end;margin-top:10px">
+    <button id="maitre-fermer" type="button">Fermer</button>
+    <button id="maitre-envoyer" class="valider" type="button">📬 Envoyer au maître du jeu</button>
+  </div>
+</div>
 <div class="panneau2" id="panneau-installer" role="dialog" aria-label="Installer MimsPark">
   <h2>📲 Installer MimsPark</h2>
   <p><img src="/pwa/logo-mimspark-transparent.png" alt="Logo MimsPark" style="width:min(190px,70vw);height:auto;object-fit:contain;display:block;margin:0 auto"></p>
@@ -601,6 +628,24 @@ try {
 } catch (e) {}
 var TRADUCTIONS_EN = [
   ["Installer MimsPark", "Install MimsPark"],
+  ["Maître du jeu", "Game master"],
+  ["Boîte aux lettres du maître du jeu", "Game master mailbox"],
+  ["Un bug, une idée, ou autre chose ? Écris au maître du jeu : ton message reste privé, il n'apparaît ni dans le chat ni dans le parc.",
+   "A bug, an idea, or something else? Write to the game master: your message stays private, it never appears in the chat or in the park."],
+  ["Type de message", "Message type"],
+  ["Idée", "Idea"],
+  ["Autre", "Other"],
+  ["Ton message", "Your message"],
+  ["Décris le bug ou ton idée…", "Describe the bug or your idea…"],
+  ["Envoyer au maître du jeu", "Send to the game master"],
+  ["Écris un petit message avant d'envoyer.", "Write a short message before sending."],
+  ["Envoi au maître du jeu…", "Sending to the game master…"],
+  ["📬 Merci ! Message reçu par le maître du jeu.",
+   "📬 Thank you! The game master got your message."],
+  ["La boîte du maître du jeu répond seulement dans le parc en ligne.",
+   "The game master mailbox only works in the online park."],
+  ["Ton message n'est pas parti, réessaie dans un instant.",
+   "Your message did not go through, please try again in a moment."],
   ["Bienvenue dans MimsPark", "Welcome to MimsPark"],
   ["Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.", "Welcome among the mims. Create, chat, explore: three small steps, then the park will remember you on this device."],
   ["Étape", "Step"], ["sur", "of"], ["Ton pseudo", "Your username"],
@@ -6163,6 +6208,56 @@ if (typeof document !== 'undefined') {
   });
   addEventListener('keydown', function (e) {
     if (e.key === 'Escape') majSidebar(false);
+  });
+
+  /* v73 : boite aux lettres du maitre du jeu. Signaler un bug,
+     une idee ou autre chose ; envoi serveur journalise prive,
+     confirmation en annonce une ligne en haut, anti-spam serveur. */
+  var panneauMaitre = document.getElementById('panneau-maitre');
+  var champMaitreType = document.getElementById('maitre-type');
+  var champMaitreMessage = document.getElementById('maitre-message');
+  var statutMaitre = document.getElementById('maitre-statut');
+  var boutonEnvoyerMaitre = document.getElementById('maitre-envoyer');
+  document.getElementById('maitre-btn').addEventListener('click', function () {
+    statutMaitre.textContent = '';
+    panneauMaitre.style.display = 'block';
+    champMaitreMessage.focus();
+  });
+  document.getElementById('maitre-fermer').addEventListener('click', function () {
+    panneauMaitre.style.display = 'none';
+  });
+  boutonEnvoyerMaitre.addEventListener('click', function () {
+    var texte = champMaitreMessage.value.trim();
+    if (texte.length < 3) {
+      statutMaitre.textContent = "Écris un petit message avant d'envoyer.";
+      champMaitreMessage.focus();
+      return;
+    }
+    if (!window.parcIsoApi) {
+      statutMaitre.textContent =
+        'La boîte du maître du jeu répond seulement dans le parc en ligne.';
+      return;
+    }
+    boutonEnvoyerMaitre.disabled = true;
+    statutMaitre.textContent = 'Envoi au maître du jeu…';
+    window.parcIsoApi('/api/iso/action', {
+      action: 'maitre-du-jeu',
+      typeMessage: champMaitreType.value,
+      texte: texte,
+      langue: (typeof LANGUE !== 'undefined' ? LANGUE : 'fr'),
+      lieu: (typeof mode !== 'undefined' ? mode : 'dehors'),
+      x: (typeof joueur !== 'undefined' ? Math.round(joueur.x * 10) / 10 : null),
+      y: (typeof joueur !== 'undefined' ? Math.round(joueur.y * 10) / 10 : null)
+    }).then(function () {
+      champMaitreMessage.value = '';
+      panneauMaitre.style.display = 'none';
+      annoncer('📬 Merci ! Message reçu par le maître du jeu.', 6500);
+    }).catch(function (e) {
+      statutMaitre.textContent = '🌿 ' + (e.message ||
+        "Ton message n'est pas parti, réessaie dans un instant.");
+    }).finally(function () {
+      boutonEnvoyerMaitre.disabled = false;
+    });
   });
 
   /* v67 : PWA installable. Service worker app shell + assets surs
