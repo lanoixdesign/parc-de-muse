@@ -55,3 +55,6 @@ Version v113 : boîte aux lettres seulement entre personnes ayant une parcelle ;
 - v98 : barre de discussion, émojis/menu regroupés, aperçus fermés, pastilles Groupe/Amis.
 - v97 : discussion compacte, bas supprimé, scrollbar masquée.
 - v96 : actions de base dans le menu radial (pelouse), barre de progression des compétences visible.
+
+
+v114 : badge MC à gauche près du cœur, aucune étiquette « Parc de la fontaine » au sol, boutons Explorer, Construction et Créer entièrement visibles en bas à droite.

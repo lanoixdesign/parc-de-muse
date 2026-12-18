@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v114 — Interface du monde nettoyée
+
+Retour sur capture annotée : le nombre de pièces MC seul est à gauche, juste près du cœur, sans nom du parc en haut et sans chevaucher le compte à rebours du Nouvel An au centre. Aucun nom de lieu permanent au sol (parc, forêt, zone sûre) : les noms restent dans Explorer, la carte ou au clic. **Explorer**, **Construction** et **Créer** sont des pastilles icônes seulement, à côté de l’inventaire, entièrement visibles et non tronquées au bord droit. Santé serveur version 114, cache service worker v114, boot v114.
+
 ## v113 — Boîte aux lettres entre parcelles, MC joints
 
 Le courrier ne circule plus qu'**entre personnes ayant une parcelle** : il faut une parcelle pour écrire, et le destinataire doit aussi en avoir une (sa boîte aux lettres). On peut **joindre des MC à une lettre** : **150 MC maximum par envoi**, et **un envoi avec MC toutes les 6 heures** par expéditeur. Le serveur vérifie les parcelles des deux côtés, le solde et le délai ; le débit et le crédit sont atomiques dans l'événement lettre journalisé, revérifiés à la relecture du journal, et la lettre reçue affiche **« 🪙 +X MC joints à cette lettre »**. Retouche v113 : **seuls les niveaux élevés (présence 4, 3 jours vécus) envoient du courrier sans se déplacer** ; les autres doivent **aller jusqu’à la boîte aux lettres du destinataire** pour déposer leur lettre. La distance est vérifiée côté serveur depuis la présence fraîche du joueur, jamais depuis un champ client ; le panneau d’écriture annonce tout de suite si l’envoi peut partir d’ici ou s’il faut se déplacer. Santé serveur version 113, cache service worker v113, boot v113.

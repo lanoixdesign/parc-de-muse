@@ -1075,6 +1075,61 @@
       font-size:11px;padding:4px 9px}
   }
 
+  /* v114 : retour capture annotee. Badge MC a gauche, juste apres
+     le coeur, jamais au centre au-dessus du compte a rebours.
+     Boutons bas droite entierement dans l'ecran, bord droit degage. */
+  #barre-haut{left:calc(8px + env(safe-area-inset-left));
+    right:calc(8px + env(safe-area-inset-right));box-sizing:border-box}
+  #titre{flex:0 1 auto;max-width:min(190px,42vw)}
+  #modes-bas{right:calc(12px + env(safe-area-inset-right));
+    max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    box-sizing:border-box}
+  #modes-bas button{box-sizing:border-box;min-width:0;overflow:hidden;
+    overflow-wrap:normal;word-break:normal;hyphens:none}
+  #creer-bas-droite{right:calc(12px + env(safe-area-inset-right));
+    max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    box-sizing:border-box}
+  #barre-bas{right:calc(12px + env(safe-area-inset-right))}
+  @media (max-width:640px){
+    #titre{max-width:34vw;font-size:11px;padding:6px 8px}
+    #modes-bas{left:auto;right:calc(10px + env(safe-area-inset-right));
+      gap:6px;justify-content:flex-end}
+    #modes-bas button{flex:0 1 104px;width:104px;min-height:52px;
+      padding:6px 3px;font-size:11px;line-height:1.12;white-space:normal}
+    #modes-bas button small{font-size:8.5px;white-space:normal}
+    #creer-bas-droite{right:calc(10px + env(safe-area-inset-right));
+      min-width:104px}
+    #barre-bas{right:calc(10px + env(safe-area-inset-right))}
+  }
+  @media (max-width:390px) and (orientation:portrait){
+    #modes-bas button{flex-basis:96px;width:96px;font-size:10.5px}
+    #creer-bas-droite{min-width:96px}
+  }
+
+  /* v114 precision : epurer le texte. MC seul pres du coeur,
+     aucun nom du parc en haut. Explorer, Construction et Creer
+     sont des pastilles icones seulement, a cote de l'inventaire. */
+  #titre{max-width:none;font-size:13px;padding:7px 11px}
+  #barre-bas{bottom:calc(10px + env(safe-area-inset-bottom));
+    right:calc(10px + env(safe-area-inset-right));display:flex;
+    align-items:center;gap:6px;max-width:calc(100vw - 20px)}
+  #modes-bas{position:static;display:flex;gap:6px;max-width:none}
+  #modes-bas button,#creer-bas-droite{position:static;width:48px;height:48px;
+    min-width:48px;min-height:48px;flex:0 0 48px;border-radius:50%;
+    padding:0;font-size:22px;line-height:1;display:flex;align-items:center;
+    justify-content:center;box-sizing:border-box}
+  #modes-bas button{background:rgba(24,24,58,.94);color:#fff;
+    border:1px solid rgba(167,139,250,.8);cursor:pointer;
+    box-shadow:0 4px 16px rgba(24,24,58,.35)}
+  #creer-bas-droite{background:linear-gradient(145deg,#f27d26,#d946ef);
+    color:#fff;border:0;cursor:pointer;box-shadow:0 4px 16px rgba(217,70,239,.35)}
+  #barre-bas .icone-btn{width:48px;height:48px;flex:0 0 48px}
+  @media (max-width:640px){
+    #titre{font-size:12px;padding:6px 9px;max-width:none}
+    #modes-bas button,#creer-bas-droite,#barre-bas .icone-btn{
+      width:44px;height:44px;min-width:44px;min-height:44px;flex-basis:44px}
+  }
+
 </style>
 </head>
 <body>
@@ -1155,7 +1210,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v113">
+<script data-boot="v114">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1257,7 +1312,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '113');
+  var u = new URL(location.href); u.searchParams.set('v', '114');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1272,8 +1327,7 @@ setTimeout(function () {
 </script>
 <header id="barre-haut" aria-label="Barre de menu">
   <button class="icone-btn" id="stats-btn" type="button" aria-label="Indicateurs santé, fatigue, froid, faim et soif" aria-expanded="false" title="Indicateurs">❤️</button>
-  <span class="espace"></span>
-  <div class="pill" id="titre">🌻 MimsPark</div>
+  <div class="pill" id="titre" aria-label="MimsCoins">🪙 0 MC</div>
   <span class="espace"></span>
   <button class="icone-btn" id="competences-top-btn" type="button" aria-label="Compétences" title="Compétences">🎓</button>
   <button class="icone-btn" id="carte-btn" type="button" aria-label="Carte" title="Carte">🗺️</button>
@@ -1293,14 +1347,14 @@ setTimeout(function () {
 </div>
 <button class="pill" id="action" type="button">🚪 Entrer</button>
 <nav id="barre-bas" aria-label="Actions principales">
+  <nav id="modes-bas" aria-label="Modes MimsPark">
+    <button type="button" data-mode="explorer" aria-label="Explorer" title="Explorer">🧭</button>
+    <button type="button" data-mode="construction" aria-label="Construction" title="Construction">🏗️</button>
+  </nav>
+  <button id="creer-bas-droite" type="button" aria-label="Créer librement" aria-expanded="false" title="Créer librement">✨</button>
   <button class="icone-btn" id="inventaire-btn" type="button" aria-label="Inventaire" title="Inventaire">🎒</button>
   <button class="icone-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar" title="Menu">☰</button>
 </nav>
-<nav id="modes-bas" aria-label="Modes MimsPark">
-  <button type="button" data-mode="explorer">🧭 Explorer<small>Découvrir</small></button>
-  <button type="button" data-mode="construction">🏗️ Construction<small>Catalogue · parcelle</small></button>
-</nav>
-<button id="creer-bas-droite" type="button" aria-label="Créer librement" aria-expanded="false" title="Créer librement">✨ Créer</button>
 <button id="explorer-arret" type="button" aria-label="Arrêter l’exploration">⏹ Arrêter l’exploration</button>
 <div class="panneau2 panneau-mode" id="panneau-explorer" role="dialog" aria-label="Explorer MimsPark">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:explorer-fermer" aria-label="Fermer Explorer" title="Fermer">✕</button>
@@ -1384,7 +1438,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v113</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v114</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -4076,7 +4130,7 @@ function construireMonde(META, etat) {
   poser('hedge', 13, 12); poser('hedge', 21, 13);
   poser('lamp', 15, 12, 'ponctuel'); poser('lamp', 18, 14, 'ponctuel');
   poser('picnic_table', 14, 13);
-  etiquettes.push({ x: 17, y: 16.4, texte: 'Parc de la fontaine' });
+  /* v114 : aucune etiquette au sol pour le parc de la fontaine. */
 
   // Parcelles libres en grille autour du parc, bordures douces au rendu
   var parcelles = genererParcelles(etat.parcellesExploration);
@@ -4654,10 +4708,8 @@ function dessiner(ctx, images, META, monde, vue) {
         ctx.beginPath(); ctx.arc(pp[0], pp[1] - 30 * zoom, 6 * zoom, 0, Math.PI * 2); ctx.fill();
       });
     }
-    var ps = ecran(z.x + z.w / 2, z.y + z.h + 0.7);
-    dessinerEtiquette(ctx, ps[0], ps[1],
-      '🛡️ Zone sûre — les bêtes restent dehors', zoom * 0.94,
-      'rgba(18,60,36,0.88)');
+    /* v114 : aucun nom de lieu permanent au sol (parc, foret,
+       zone sure) ; les noms restent dans Explorer/carte et au clic. */
   })();
   // Apercu fantome du batiment avant confirmation
   if (vue.apercuBatiment) {
@@ -4941,12 +4993,8 @@ function dessiner(ctx, images, META, monde, vue) {
     var pp2 = ecran(pe.x + pe.w / 2, pe.y + pe.h + 0.55);
     dessinerEtiquette(ctx, pp2[0], pp2[1], pe.texte, zoom);
   }
-  // Etiquettes de lieux
-  monde.etiquettes.forEach(function (e) {
-    var p = ecran(e.x, e.y);
-    dessinerEtiquette(ctx, p[0], p[1], e.texte, zoom * 0.92,
-                      'rgba(18,36,56,0.78)');
-  });
+  /* v114 : etiquettes de lieux supprimees du monde ; noms
+     seulement dans Explorer, la carte ou au clic. */
   if (vue.besoins && vue.statsOuvertes)
     dessinerJauges(ctx, vue.besoins, vue.boussole);
   if (vue.panneauCompetences)
@@ -12386,7 +12434,7 @@ if (typeof document !== 'undefined') {
         }
         if (d.chronoscoin) {
           soldeMC113 = d.chronoscoin.soldeCC;
-          statutSync('🌻 MimsPark · 🪙 ' + d.chronoscoin.soldeCC + ' MC');
+          statutSync('🪙 ' + d.chronoscoin.soldeCC + ' MC');
           majNiveauCreation90(d.chronoscoin.minutesVecues);
         }
         if (d.apparenceIso && !stockageSync('parcIsoApparence')) {
