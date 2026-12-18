@@ -65,4 +65,5 @@ v116 : Construction mobile remontable jusqu’à 92 % de l’écran, X de fermet
 
 v117 : menu contextuel du navigateur bloqué partout dans le jeu (monde, radial, panneaux, barres, accueil) ; au clic droit sur PC, seul le menu radial du jeu apparaît. Bouton plein écran discret ⛶ en haut à droite, à côté de la température.
 
+v119 : un seul panneau à la fois, détail catalogue intégré dans Construction sans superposition ; Créer simple sans écran détail/taille/outils, aperçu fantôme avant pose, modification au clic après pose, X en haut à droite seulement.
 v118 : voix de proximité, chaque mim proche est listé par son apparence sans nom ; bouton Couper/Réactiver pour couper seulement chez soi le haut-parleur de cette personne, sans couper son micro pour les autres ; bouton général Couper/Réactiver toutes les voix en plus.

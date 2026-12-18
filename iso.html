@@ -1352,6 +1352,46 @@
     #panneau-construction-catalogue .catalogue-tuile{min-height:0!important}
     #panneau-construction-catalogue .catalogue-tuile img{width:38px;height:30px}
   }
+  /* v119 retour capture mobile : Construction detail et Creer ne
+     se superposent plus. Un seul panneau a la fois, detail integre
+     dans le panneau actif (Construction ou Creer), un seul curseur
+     de taille, X en haut a droite seulement. */
+  #panneau-creation > .fermer-fenetre99,
+  #creation-detail > .fermer-fenetre99{
+    position:absolute!important;top:10px;right:10px;left:auto!important;
+    float:none!important;align-self:flex-end;margin:0!important;z-index:26}
+  #panneau-creation .creation-entete{padding-right:40px}
+  #creation-detail.detail-integre119{position:static!important;
+    width:auto;height:auto;max-height:none;transform:none;
+    margin:6px 0;padding:8px 10px;border-radius:16px;box-shadow:none;
+    background:transparent!important;border:0!important;
+    backdrop-filter:none!important;overflow:visible}
+  #creation-detail.detail-integre119 .fermer-fenetre99{display:none!important}
+  #creation-detail.detail-integre119 .poignee-panneau{display:none!important}
+  #creation-detail.detail-integre119 .detail-icone{font-size:34px}
+  #creation-detail.detail-integre119 .detail-icone img{max-height:64px!important}
+  #creation-detail.detail-integre119 .detail-etapes{display:flex;
+    flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0}
+  #creation-detail.detail-integre119 .detail-etapes span{
+    font-size:11px;padding:4px 8px}
+  /* v119 precision : Creer simple. Aucun ecran detail/taille/outils
+     pour la creation libre, aucun curseur de taille dans le
+     formulaire : description, apercu fantome sur la carte, poser.
+     L'element pose se modifie ensuite au clic (menu radial). */
+  #panneau-creation .ligne-taille119{display:none!important}
+  #panneau-creation.apercu-actif119 #creation-description,
+  #panneau-creation.apercu-actif119 #creation-apercu-btn,
+  #panneau-creation.apercu-actif119 #creation-votes,
+  #panneau-creation.apercu-actif119 .choix-creation115,
+  #panneau-creation.apercu-actif119 .fermeture-bas119{display:none!important}
+  #creation-apercu{padding-top:8px}
+  #creation-apercu .fermer-fenetre99{display:none!important}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #creation-detail.detail-integre119{display:block!important;
+      flex:0 0 auto;max-height:none;overflow:visible}
+    #creation-detail.detail-integre119 .detail-icone{font-size:28px}
+    #creation-detail.detail-integre119 .detail-icone img{max-height:52px!important}
+  }
 </style>
 </head>
 <body>
@@ -1432,7 +1472,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v118">
+<script data-boot="v119">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1543,7 +1583,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '118');
+  var u = new URL(location.href); u.searchParams.set('v', '119');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1669,7 +1709,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v118</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v119</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1743,7 +1783,7 @@ setTimeout(function () {
   <div class="creation-entete"><h2>✨ Créer</h2></div>
   <textarea id="creation-description" rows="2" maxlength="240"
     placeholder="✨ Décris ton idée…"></textarea>
-  <div class="ligne"><span aria-hidden="true">⛶</span>
+  <div class="ligne ligne-taille119"><span aria-hidden="true">⛶</span>
     <input id="creation-taille" type="range" min="40" max="250" value="100">
     <span id="creation-taille-valeur" style="font-size:13px">100 %</span></div>
   <button class="creation-choix" id="creation-apercu-btn" type="button">👀 Aperçu</button>
@@ -1754,7 +1794,7 @@ setTimeout(function () {
     <div class="ligne" style="justify-content:flex-end">
       <button id="creation-annuler" type="button">✕ Annuler</button>
       <button id="creation-modifier" type="button">✏️ Modifier</button>
-      <button id="creation-confirmer" class="valider" type="button">✓ Confirmer</button>
+      <button id="creation-confirmer" class="valider" type="button">✓ Poser</button>
     </div>
   </div>
   <div id="creation-votes"></div>
@@ -1764,7 +1804,7 @@ setTimeout(function () {
   <button class="creation-choix" id="creation-sac" data-icone="🎒" type="button">🎒 Sac</button>
   </div>
   <p id="creation-statut" role="status" aria-live="polite"></p>
-  <div class="ligne" style="justify-content:flex-end;margin-top:10px">
+  <div class="ligne fermeture-bas119" style="justify-content:flex-end;margin-top:10px">
     <button id="creation-fermer" class="valider" type="button">✓ Fermer</button>
   </div>
 </div>
@@ -11101,26 +11141,41 @@ if (typeof document !== 'undefined') {
     var detail = document.getElementById('creation-detail');
     if (!detail) return;
     if (panneauConstructionCatalogue.style.display !== 'block' && !fantomeCreation) {
-      detail.style.display = 'none'; return;
+      detail.style.display = 'none';
+      panneauCreation.classList.remove('detail-actif119'); return;
     }
     /* Catalogue d'abord : aucun detail vide au-dessus des objets. */
     if (panneauConstructionCatalogue.style.display === 'block' &&
         !fantomeCreation && !entree) {
-      detail.style.display = 'none'; return;
+      detail.style.display = 'none';
+      panneauCreation.classList.remove('detail-actif119'); return;
+    }
+    /* v119 precision : creation libre = aucun ecran detail, taille
+       ni outils. Apercu fantome simple sur la carte avant pose,
+       element pose modifie ensuite au clic (menu radial). */
+    if (fantomeCreation && fantomeCreation.source !== 'catalogue') {
+      detail.style.display = 'none';
+      panneauCreation.classList.remove('detail-actif119');
+      if (typeof apercuLibre !== 'undefined' && apercuLibre)
+        apercuLibre.taille = fantomeCreation.taille;
+      return;
     }
     detail.style.display = 'block';
-    /* v107 : detail fusionne dans la sidebar Construction (droite
-       sur ordinateur, feuille propre sur mobile) ; hors catalogue,
-       il redevient une carte autonome (creation libre). */
+    /* v119 : un seul panneau a la fois. Le detail catalogue est
+       integre dans Construction, jamais de carte autonome
+       superposee a Creer. */
     if (panneauConstructionCatalogue.style.display === 'block') {
+      panneauCreation.style.display = 'none'; majBoutonCreer101(false);
+      panneauCreation.classList.remove('detail-actif119');
       var rech107 = document.getElementById('catalogue-recherche');
       if (detail.parentNode !== panneauConstructionCatalogue)
         panneauConstructionCatalogue.insertBefore(detail, rech107);
       detail.classList.add('detail-integre107');
+      detail.classList.remove('detail-integre119');
     } else {
-      if (detail.parentNode !== document.body)
-        document.body.appendChild(detail);
-      detail.classList.remove('detail-integre107');
+      detail.style.display = 'none';
+      panneauCreation.classList.remove('detail-actif119');
+      return;
     }
     var nom = fantomeCreation ? fantomeCreation.nom
       : entree ? entree.nom : 'Choisis un objet';
@@ -11169,10 +11224,20 @@ if (typeof document !== 'undefined') {
         ? ' · 🏠' : '');
     var curseur = document.getElementById('creation-taille-fantome');
     if (curseur && fantomeCreation) curseur.value = catalogue95 ? 100 : fantomeCreation.taille;
+    /* v119 : une seule taille, synchronisee partout. */
+    if (fantomeCreation && fantomeCreation.source !== 'catalogue') {
+      var taille119 = document.getElementById('creation-taille');
+      if (taille119) taille119.value = fantomeCreation.taille;
+      var valeur119 = document.getElementById('creation-taille-valeur');
+      if (valeur119) valeur119.textContent = fantomeCreation.taille + ' %';
+      if (typeof apercuLibre !== 'undefined' && apercuLibre)
+        apercuLibre.taille = fantomeCreation.taille;
+    }
   }
   function fermerDetailCreation90() {
     var d = document.getElementById('creation-detail');
     if (d) d.style.display = 'none';
+    panneauCreation.classList.remove('detail-actif119');
     var pop = document.getElementById('creation-info-popup');
     if (pop) pop.style.display = 'none';
   }
@@ -11201,7 +11266,12 @@ if (typeof document !== 'undefined') {
   document.getElementById('creation-taille-fantome')
     .addEventListener('input', function () {
       if (!fantomeCreation || fantomeCreation.source === 'catalogue') return;
-      fantomeCreation.taille = Number(this.value); majOutilsCreation88();
+      fantomeCreation.taille = Number(this.value);
+      document.getElementById('creation-taille').value = this.value;
+      document.getElementById('creation-taille-valeur').textContent =
+        this.value + ' %';
+      if (apercuLibre) apercuLibre.taille = fantomeCreation.taille;
+      majOutilsCreation88();
     });
   addEventListener('pointermove', function (e) {
     if (!glisserCreation90 || glisserCreation90.source !== 'catalogue' ||
@@ -11332,21 +11402,24 @@ if (typeof document !== 'undefined') {
         zoneIcone92.appendChild(imgApercu92);
       } else zoneIcone92.textContent = ap.icone;
       document.getElementById('creation-apercu-info').textContent =
-        ap.icone + ' ' + ap.description + ' · ⛶ ' + ap.taille + ' % · ⭐ Niv. ' +
-        ap.niveauRequis + ' · ⏱ ' + ap.delaiTexte + ' · 🧠 ' +
-        formatOctets(ap.poidsMemoireKo * 1024) +
-        (ap.categorie === 'batiment' || ap.voteRequis ? ' · 🗳️ vote 24 h' : ' · ✓');
+        ap.icone + ' ' + ap.description +
+        (ap.categorie === 'batiment' ? ' · 🏠 ta parcelle'
+          : ap.voteRequis ? ' · 🗳️ vote 24 h' : ' · ✓ tout de suite') +
+        (ap.categorie === 'batiment' ? '' : ' · 👆 glisse le fantôme, puis ✓ Poser');
       zone.style.display = 'block';
+      panneauCreation.classList.add('apercu-actif119');
     });
   document.getElementById('creation-modifier')
     .addEventListener('click', function () {
       document.getElementById('creation-apercu').style.display = 'none';
+      panneauCreation.classList.remove('apercu-actif119');
       apercuLibre = null; fantomeCreation = null; majOutilsCreation88();
       document.getElementById('creation-description').focus();
     });
   document.getElementById('creation-annuler')
     .addEventListener('click', function () {
       document.getElementById('creation-apercu').style.display = 'none';
+      panneauCreation.classList.remove('apercu-actif119');
       document.getElementById('creation-description').value = '';
       apercuLibre = null; fantomeCreation = null; majOutilsCreation88();
       statutCreation('Création annulée, rien n’a été créé.');
@@ -11396,6 +11469,7 @@ if (typeof document !== 'undefined') {
           : null });
       apercuLibre = null; fantomeCreation = null; majOutilsCreation88();
       document.getElementById('creation-apercu').style.display = 'none';
+      panneauCreation.classList.remove('apercu-actif119');
       panneauCreation.style.display = 'none'; fermerDetailCreation90();
       majBoutonCreer101(false);
       annoncer((ap.voteRequis ? '✨ Chantier lancé : ' : '✓ Posé tout de suite : ') + ap.description +
@@ -12264,6 +12338,12 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('creation-fantome-annuler')
     .addEventListener('click', function () {
+      /* v119 : annuler le detail libre revient au formulaire Creer,
+         sans apercu fantome derriere. */
+      if (fantomeCreation && fantomeCreation.source !== 'catalogue') {
+        apercuLibre = null;
+        document.getElementById('creation-apercu').style.display = 'none';
+      }
       fantomeCreation = null; objetCatalogue88 = null; majOutilsCreation88();
     });
   document.getElementById('placement115-placer').addEventListener('click', function () {
@@ -12273,6 +12353,11 @@ if (typeof document !== 'undefined') {
     document.getElementById('creation-fantome-annuler').click();
   });
   document.getElementById('creation-placer').addEventListener('click', function () {
+    /* v119 : Placer du detail integre confirme la creation libre. */
+    if (fantomeCreation && fantomeCreation.source !== 'catalogue') {
+      if (apercuLibre) apercuLibre.taille = fantomeCreation.taille;
+      document.getElementById('creation-confirmer').click(); return;
+    }
     if (!fantomeCreation || !objetCatalogue88) return;
     var description = fantomeCreation.description + ' ' +
       fantomeCreation.materiau;

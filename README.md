@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v119 — Un seul panneau à la fois
+
+Retour sur capture mobile : le détail « Un éléphant » (étapes, taille, outils) se superposait au panneau **Créer** encore ouvert dessous, avec **deux curseurs de taille** et le **X à gauche**. Corrigé : **un seul panneau à la fois** — le détail est toujours **intégré dans le panneau actif** (Construction si le catalogue est ouvert, sinon Créer, dont le formulaire disparaît pendant le détail), jamais de carte autonome par-dessus. **Créer simplifié** : aucun écran détail/taille/outils pour la création libre, aucun curseur de taille dans le formulaire — description, **aperçu fantôme simple sur la carte** (glissable), **✓ Poser** ; l'élément posé se modifie ensuite **au clic** (menu radial : déplacer, tourner, supprimer). **X de fermeture en haut à droite seulement** sur Créer comme sur Construction. Santé serveur version 119, cache service worker v119, boot v119.
+
 ## v118 — Couper un haut-parleur en voix de proximité
 
 Quand plusieurs mims proches ont leur micro ouvert, le panneau **Discussion vocale** liste chaque mim proche par **son apparence, sans nom**, avec sa distance. Chacun a son bouton **🔇 Couper** : il coupe **seulement chez soi** le haut-parleur de cette personne, sans couper son micro pour les autres et sans l’en avertir. **🔊 Réactiver** remet son volume selon la distance. En plus, **🔇 Couper toutes les voix** coupe généralement toutes les voix proches chez soi, y compris celles qui arrivent ensuite ; **🔊 Réactiver toutes les voix** les remet toutes, et un choix individuel reste possible ensuite. Le choix reste local au navigateur et s’applique immédiatement au flux pair à pair. Santé serveur version 118, cache service worker v118, boot v118.
