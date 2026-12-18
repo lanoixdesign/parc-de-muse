@@ -1,4 +1,4 @@
-// MimsPark — serveur v111 (pourcentage chargement page debut ecran logo progression reelle boot interface metadonnees monde images frames 90 pour cent taches reelles 10 pour cent affichage logo 10 secondes jamais 100 avant parc pret et delai ecoule ; v110 (recuperation compte code oublie QCM 3-4 questions premieres actions historique joueur serveur reponses verifiees sans reveler anti-abus tentatives limitees nouveau code liaison machine echec nouveau mim zero ; v109 (interface sans mention intrusive de surveillance des conversations, information seulement dans la documentation et les mentions legales discretes ; v108 (maitre du jeu visible jamais conversations publiques, moderation censure asterisques anti-spam signalements rapports avertissement blocage temporaire bannissement progressif serveur, accessible boite lettres et messagerie, evenements sans spam, archive 3D deconnectee aucun element archive dans iso, mentions legales cookies, compteur nouvel an discret, meteo pluie soleil nuages rafraichie toutes 6 heures donnees reelles arriere-plan ville jamais affichee ; v107 (construction telephone catalogue pleine largeur sans chevauchement detail, scrollbar masquee, boutons bas non tronques, aucune etape taille catalogue ; v106 (aide menu compartimentee sections cachee derriere bouton i information, logo plein centre plus long des deux vraies 10 secondes ou rechargement complet page chaque demarrage rafraichissement ; v105 (apercus de messages fenetre fermee fermables un par un, X discret haut droite de chaque apercu, message et pastilles conserves, apercu ferme non reaffiche ; v104 (bouton discussion vocale a cote du bouton discussion bas gauche sous la fenetre accessible fenetre fermee micro unique hors ligne de saisie ; v103 (discussion disposition messagerie liste conversations barre bas discussions groupes monde bouton vert nouvelle conversation recherche haut menu haut droite parametres notifications ; v102 (discussion saisie unique fenetre seul micro doublons barres supprimes menu interactions entete ; v101 (construction catalogue et creation libre fenetres separees bouton Creer bas droite ; v100 (X discret petit semi-transparent fondu interface hover focus visible ; v99 (bouton X haut droite toutes fenetres panneaux popups radial discussion creation inventaire competences carte profil courrier apparence info, mode Discuter bas supprime barre discussion conservee ; v98 (barre discussion bas-gauche emojis menu interactions apercus fermes pastilles groupe amis ; v97 (discussion compacte bas supprime scrollbar masquee ; v96 (actions radial pelouse sans bouton Actions, poses de base ballon saut course tenir objet, competences barre progression visible ; v95 (sprites bibliotheque construction taille fixe uniforme 100 %, aucun redimensionnement catalogue curseur molette roue, creation libre taille conservee ; v94 (quitter le groupe discussion bouton visible confirmation groupe dissous si dernier membre ; v93 (test reel corrige discussion bas-gauche chat, llms/mimspark vrais fichiers, version menu, clavier, catalogue francais, radial sol contextuel, manger debout, jauges ; v92 (objets poses vrai sprite catalogue conserve preview identique, deplacement par tout le monde glisser/roue, suppression createur ou proprietaire parcelle seulement droits serveur ; v91 (decorations construction reservees chantier maison automatiques echafaudage grue cones barrieres, cachees catalogue et refusees creation libre ; v90 (arret exploration visible pendant trajet chemin pointille destination annulee, niveaux creation presence 1 arrivee objets simples instantanes 2 apres 2h mobilier 3 apres 8h mobilier urbain 4 apres 3 jours routes ville batiments parcelle seulement menu construction gauche detail droite telephone icones info popup objet glisser deposer curseur molette taille clic droit roue tourner deplacer redimensionner ; v89 (panneaux selon appareil telephone feuille basse retractable moitie ecran max monde visible petit telephone compact paysage sidebar etroite desktop sidebar radiale reduite ; v88 (trois modes Explorer Discuter Mode Creation violet sombre lieux distances chemin pointille decouverte amis proximite, discussion onglets proximite groupe amis monde messages heures saisie micro reactions saluer reagir inviter groupe interactions metres, catalogue objets autres mims + tous elements categories mobilier batiment nature decoration vehicules communaute recherche apercu fantome deplacer pivoter redimensionner couleur materiau grille ; v87 (grande roue radiale segments sombres translucides bord violet turquoise survol violet lumineux centre objet icones libelles sous-libelles mobile ; v86 (titre du site « MimsPark - un monde qui vous ressemble » onglet favicon OG Twitter JSON-LD PWA GEO, slogan logo conserve, carte OG v84 inchangee ; v85 (menu radial sans background boutons flottants monde visible, carte OG v84 conservee ; v84 (marche synchronisee sol, clic droit carte/menu radial, suggestions sur demande, flash 4s max, OG 1200x630 ; v83 (marche orientee 8 directions e/se/s/so/o/no/n/ne acceptees en presence, planches de dos desinverses ; v82 (kit depart pain/livre/stylo/lampe/grand sac utilitaires disparus a l'usage, maladie betes hors enclos et froid besoin medicaments boutique/clinique joueurs, detritus au sol sans poubelle joueurs creent poubelle/incinerateur/recycleur, suggestions douces jamais creer en avance ; v81 (inventaire sans poids sur les lignes, octets seulement dans le detail de l'objet clic/apercu, compteur memoire Creer conserve ; v80 (vote constructions seulement, objets libres sans vote sauf poids memoire > 96 Ko, compteur memoire capacite 16 Mo, aucune mention catalogue/sprite dans les textes ; v79 (actions strictement contextuelles seulement possibles selon objets a proximite/portes/lieu, ecrire un livre dans les actions, arranger interieur seulement maison+dedans absent sinon, aucun objet au sol stocks initiaux retires depots refuses anciennes piles rangees bibliotheque/coffre ou reprises, monde de depart epure les joueurs creent ce qui manquera ; v78 (creation libre comme parc 3D : prompt naturel objet/batiment/fonctionnalite, apercu confirmer/modifier/annuler, taille delai vote 24 h, hors catalogue sprite generique, physique humaine refus doux alternative, panneau sidebar ; v77 panneaux menus creation/inventaire/competences en sidebar droite semi-transparente jamais au centre, fenetre du jeu visible ; v76 panneau annonces deplace ; v75 (deconnexion retour accueil identite locale gardee, menu Creation restaure sidebar prompt batir/meubles/livre/sac, inventaire categories repliables, bois/pierre materiaux retires partout sacs crees sans materiaux, route archive 3D supprimee 404 aucun chargement parc.html journal intact ; v74 (correction dataset camelCase i18n aria-label/placeholder ; v73 boite aux lettres du maitre du jeu : bug/idee/autre, journal prive jamais diffuse, anti-spam ; v72 logo transparent officiel chargement accueil installation hors-ligne favicon/PWA fonds adaptes ; v71 accueil Bienvenue 3 etapes pseudo apparence ID, retour direct localStorage verification serveur pseudo machine, ecran chargement logo officiel grand max 10 s non bloquant ; v70 correction SyntaxError bouton lampe, ecran entree statique toujours visible, erreurs annoncees, boucle immediate, chemins assets absolus racine, cache service worker invalide, fallback chargement ; v68 (discussion vocale de proximite WebRTC pair a pair signalisation serveur, micro consentement explicite aucun enregistrement volume distance ; GEO llms.txt + mimspark.md tres detaille, SEO canonical/OpenGraph/Twitter/JSON-LD credits Micael Lanoix survivalsandbox.io ; v67 (logo MimsPark, favicon, PWA installable telephone service worker app shell/assets surs jamais donnees privees, page hors-ligne ; v66 (retouches Micael : sidebar reduite semi-transparente icones conservees, objets au sol sans nom ni etiquette informations au clic seulement ; v65 (menu reorganise telephone vertical : barre haut icones seulement, Actions/Inventaire/Menu bas droite pres du chat, sidebar semi-transparente FR/EN dedans, stats retractables gauche, fenetre presque vide ; v64 (bibliotheque livres seulement, livres ecrits par les mims vendables consentement MC, condition sportive par distance marchee capacite corps sans sac, sac cree capacite supplementaire ; v63 (racine / = monde iso principal mimspark.fr, /iso redirige vers /, ancien 3D archive route /archive-3d, journal/donnees/assets inchanges ; v62 (version anglophone FR/EN, choix memorise ; v61 (renommage valide Micael 2026-12-17 : jeu MimsPark, joueurs appeles mims ; v60 (ombres personnages/animaux supprimees, marche humaine ralentie cycle lisible, betes errance aleatoire attaque/fuite/renforts, clic objet actions contextuelles marqueur destination, chasse douce et dressage apprenables, compagnons vendables consentement MC, indice valeur objets rarete+anciennete jours serveur ; v59 (nom valide Micael 2026-12-17 ; inventaire sac limite poids, stocks sol persistants, bibliotheque/coffre domicile, lampe de poche exploration niveau 1 faisceau nuit fait fuir les betes ; barriere d'exploration reposee a chaque franchissement, refus = fatigue tres rapide au-dela jamais mortelle, retour zone sure arrete, apprentissage reel 30 s niveau 1 ; v58 badge Terrain vierge deplace haut centre hors stats ; v57 (marche pieds alternes jambe opposee frame 3, cadence calee distance reelle, ombre contact minuscule ancrage sol joueurs et animaux ; v56 deplacement debloque anti-piege collision position restauree, boucle demarre sans attendre les assets, zoom proche centre personnage, plaine un seul polygone sans quadrillage, rivieres sinueuses loin zone safe ; v55 v54 retouche UI Micael 17 decembre 2026 : informations/annonces du systeme en une seule ligne en haut de l'ecran, jamais en bulle au-dessus du joueur ; parole seule au-dessus de la tete en rectangle a coins arrondis, aucun prenom ; v53 corrections terrain reel Micael 17 decembre 2026 : collisions rayon joueur et tri profondeur devant/derriere, competences en carres cliquables et proposition contextuelle uniquement, zone safe ville/parcelles interdite aux betes avec frontiere dessinee, parcelle exploration niveau 5, position journalisee et reconnexion sans teleportation fontaine, besoins temps reel et zone safe protectrice, cycle de marche refait pieds alternes ancrage sol, lac du parc retire, animaux marche/attaque ancrage sol ; v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, mimscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en MC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en MC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie mimscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en MC sans alcool fort, transferts de MC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité mimscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, mimscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 mimscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// MimsPark — serveur v112 (multi-comptes meme machine jamais simultanes profils tete apparence nom date creation selecteur session non connectee rond plus creer nouveau compte recuperation ID autre machine ajoute profil securite liaisons machine comptes plafond session unique ; v111 (pourcentage chargement page debut ecran logo progression reelle boot interface metadonnees monde images frames 90 pour cent taches reelles 10 pour cent affichage logo 10 secondes jamais 100 avant parc pret et delai ecoule ; v110 (recuperation compte code oublie QCM 3-4 questions premieres actions historique joueur serveur reponses verifiees sans reveler anti-abus tentatives limitees nouveau code liaison machine echec nouveau mim zero ; v109 (interface sans mention intrusive de surveillance des conversations, information seulement dans la documentation et les mentions legales discretes ; v108 (maitre du jeu visible jamais conversations publiques, moderation censure asterisques anti-spam signalements rapports avertissement blocage temporaire bannissement progressif serveur, accessible boite lettres et messagerie, evenements sans spam, archive 3D deconnectee aucun element archive dans iso, mentions legales cookies, compteur nouvel an discret, meteo pluie soleil nuages rafraichie toutes 6 heures donnees reelles arriere-plan ville jamais affichee ; v107 (construction telephone catalogue pleine largeur sans chevauchement detail, scrollbar masquee, boutons bas non tronques, aucune etape taille catalogue ; v106 (aide menu compartimentee sections cachee derriere bouton i information, logo plein centre plus long des deux vraies 10 secondes ou rechargement complet page chaque demarrage rafraichissement ; v105 (apercus de messages fenetre fermee fermables un par un, X discret haut droite de chaque apercu, message et pastilles conserves, apercu ferme non reaffiche ; v104 (bouton discussion vocale a cote du bouton discussion bas gauche sous la fenetre accessible fenetre fermee micro unique hors ligne de saisie ; v103 (discussion disposition messagerie liste conversations barre bas discussions groupes monde bouton vert nouvelle conversation recherche haut menu haut droite parametres notifications ; v102 (discussion saisie unique fenetre seul micro doublons barres supprimes menu interactions entete ; v101 (construction catalogue et creation libre fenetres separees bouton Creer bas droite ; v100 (X discret petit semi-transparent fondu interface hover focus visible ; v99 (bouton X haut droite toutes fenetres panneaux popups radial discussion creation inventaire competences carte profil courrier apparence info, mode Discuter bas supprime barre discussion conservee ; v98 (barre discussion bas-gauche emojis menu interactions apercus fermes pastilles groupe amis ; v97 (discussion compacte bas supprime scrollbar masquee ; v96 (actions radial pelouse sans bouton Actions, poses de base ballon saut course tenir objet, competences barre progression visible ; v95 (sprites bibliotheque construction taille fixe uniforme 100 %, aucun redimensionnement catalogue curseur molette roue, creation libre taille conservee ; v94 (quitter le groupe discussion bouton visible confirmation groupe dissous si dernier membre ; v93 (test reel corrige discussion bas-gauche chat, llms/mimspark vrais fichiers, version menu, clavier, catalogue francais, radial sol contextuel, manger debout, jauges ; v92 (objets poses vrai sprite catalogue conserve preview identique, deplacement par tout le monde glisser/roue, suppression createur ou proprietaire parcelle seulement droits serveur ; v91 (decorations construction reservees chantier maison automatiques echafaudage grue cones barrieres, cachees catalogue et refusees creation libre ; v90 (arret exploration visible pendant trajet chemin pointille destination annulee, niveaux creation presence 1 arrivee objets simples instantanes 2 apres 2h mobilier 3 apres 8h mobilier urbain 4 apres 3 jours routes ville batiments parcelle seulement menu construction gauche detail droite telephone icones info popup objet glisser deposer curseur molette taille clic droit roue tourner deplacer redimensionner ; v89 (panneaux selon appareil telephone feuille basse retractable moitie ecran max monde visible petit telephone compact paysage sidebar etroite desktop sidebar radiale reduite ; v88 (trois modes Explorer Discuter Mode Creation violet sombre lieux distances chemin pointille decouverte amis proximite, discussion onglets proximite groupe amis monde messages heures saisie micro reactions saluer reagir inviter groupe interactions metres, catalogue objets autres mims + tous elements categories mobilier batiment nature decoration vehicules communaute recherche apercu fantome deplacer pivoter redimensionner couleur materiau grille ; v87 (grande roue radiale segments sombres translucides bord violet turquoise survol violet lumineux centre objet icones libelles sous-libelles mobile ; v86 (titre du site « MimsPark - un monde qui vous ressemble » onglet favicon OG Twitter JSON-LD PWA GEO, slogan logo conserve, carte OG v84 inchangee ; v85 (menu radial sans background boutons flottants monde visible, carte OG v84 conservee ; v84 (marche synchronisee sol, clic droit carte/menu radial, suggestions sur demande, flash 4s max, OG 1200x630 ; v83 (marche orientee 8 directions e/se/s/so/o/no/n/ne acceptees en presence, planches de dos desinverses ; v82 (kit depart pain/livre/stylo/lampe/grand sac utilitaires disparus a l'usage, maladie betes hors enclos et froid besoin medicaments boutique/clinique joueurs, detritus au sol sans poubelle joueurs creent poubelle/incinerateur/recycleur, suggestions douces jamais creer en avance ; v81 (inventaire sans poids sur les lignes, octets seulement dans le detail de l'objet clic/apercu, compteur memoire Creer conserve ; v80 (vote constructions seulement, objets libres sans vote sauf poids memoire > 96 Ko, compteur memoire capacite 16 Mo, aucune mention catalogue/sprite dans les textes ; v79 (actions strictement contextuelles seulement possibles selon objets a proximite/portes/lieu, ecrire un livre dans les actions, arranger interieur seulement maison+dedans absent sinon, aucun objet au sol stocks initiaux retires depots refuses anciennes piles rangees bibliotheque/coffre ou reprises, monde de depart epure les joueurs creent ce qui manquera ; v78 (creation libre comme parc 3D : prompt naturel objet/batiment/fonctionnalite, apercu confirmer/modifier/annuler, taille delai vote 24 h, hors catalogue sprite generique, physique humaine refus doux alternative, panneau sidebar ; v77 panneaux menus creation/inventaire/competences en sidebar droite semi-transparente jamais au centre, fenetre du jeu visible ; v76 panneau annonces deplace ; v75 (deconnexion retour accueil identite locale gardee, menu Creation restaure sidebar prompt batir/meubles/livre/sac, inventaire categories repliables, bois/pierre materiaux retires partout sacs crees sans materiaux, route archive 3D supprimee 404 aucun chargement parc.html journal intact ; v74 (correction dataset camelCase i18n aria-label/placeholder ; v73 boite aux lettres du maitre du jeu : bug/idee/autre, journal prive jamais diffuse, anti-spam ; v72 logo transparent officiel chargement accueil installation hors-ligne favicon/PWA fonds adaptes ; v71 accueil Bienvenue 3 etapes pseudo apparence ID, retour direct localStorage verification serveur pseudo machine, ecran chargement logo officiel grand max 10 s non bloquant ; v70 correction SyntaxError bouton lampe, ecran entree statique toujours visible, erreurs annoncees, boucle immediate, chemins assets absolus racine, cache service worker invalide, fallback chargement ; v68 (discussion vocale de proximite WebRTC pair a pair signalisation serveur, micro consentement explicite aucun enregistrement volume distance ; GEO llms.txt + mimspark.md tres detaille, SEO canonical/OpenGraph/Twitter/JSON-LD credits Micael Lanoix survivalsandbox.io ; v67 (logo MimsPark, favicon, PWA installable telephone service worker app shell/assets surs jamais donnees privees, page hors-ligne ; v66 (retouches Micael : sidebar reduite semi-transparente icones conservees, objets au sol sans nom ni etiquette informations au clic seulement ; v65 (menu reorganise telephone vertical : barre haut icones seulement, Actions/Inventaire/Menu bas droite pres du chat, sidebar semi-transparente FR/EN dedans, stats retractables gauche, fenetre presque vide ; v64 (bibliotheque livres seulement, livres ecrits par les mims vendables consentement MC, condition sportive par distance marchee capacite corps sans sac, sac cree capacite supplementaire ; v63 (racine / = monde iso principal mimspark.fr, /iso redirige vers /, ancien 3D archive route /archive-3d, journal/donnees/assets inchanges ; v62 (version anglophone FR/EN, choix memorise ; v61 (renommage valide Micael 2026-12-17 : jeu MimsPark, joueurs appeles mims ; v60 (ombres personnages/animaux supprimees, marche humaine ralentie cycle lisible, betes errance aleatoire attaque/fuite/renforts, clic objet actions contextuelles marqueur destination, chasse douce et dressage apprenables, compagnons vendables consentement MC, indice valeur objets rarete+anciennete jours serveur ; v59 (nom valide Micael 2026-12-17 ; inventaire sac limite poids, stocks sol persistants, bibliotheque/coffre domicile, lampe de poche exploration niveau 1 faisceau nuit fait fuir les betes ; barriere d'exploration reposee a chaque franchissement, refus = fatigue tres rapide au-dela jamais mortelle, retour zone sure arrete, apprentissage reel 30 s niveau 1 ; v58 badge Terrain vierge deplace haut centre hors stats ; v57 (marche pieds alternes jambe opposee frame 3, cadence calee distance reelle, ombre contact minuscule ancrage sol joueurs et animaux ; v56 deplacement debloque anti-piege collision position restauree, boucle demarre sans attendre les assets, zoom proche centre personnage, plaine un seul polygone sans quadrillage, rivieres sinueuses loin zone safe ; v55 v54 retouche UI Micael 17 decembre 2026 : informations/annonces du systeme en une seule ligne en haut de l'ecran, jamais en bulle au-dessus du joueur ; parole seule au-dessus de la tete en rectangle a coins arrondis, aucun prenom ; v53 corrections terrain reel Micael 17 decembre 2026 : collisions rayon joueur et tri profondeur devant/derriere, competences en carres cliquables et proposition contextuelle uniquement, zone safe ville/parcelles interdite aux betes avec frontiere dessinee, parcelle exploration niveau 5, position journalisee et reconnexion sans teleportation fontaine, besoins temps reel et zone safe protectrice, cycle de marche refait pieds alternes ancrage sol, lac du parc retire, animaux marche/attaque ancrage sol ; v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, mimscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en MC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en MC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie mimscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en MC sans alcool fort, transferts de MC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité mimscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, mimscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 mimscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -1967,10 +1967,77 @@ function empreinteCodeRecuperation(code) {
 function liaisonPourPseudo(pseudo) {
   return world.pseudosLies.get(clePseudo(pseudo)) || null;
 }
+function empreintesMachinesLiaison112(liaison) {
+  if (!liaison) return [];
+  const liste = Array.isArray(liaison.empreintesMachines)
+    ? liaison.empreintesMachines.filter(empreinteValide) : [];
+  if (empreinteValide(liaison.empreinteMachine) &&
+      !liste.includes(liaison.empreinteMachine))
+    liste.push(liaison.empreinteMachine);
+  return liste;
+}
+function machineLiee112(liaison, empreinteMachine) {
+  return empreintesMachinesLiaison112(liaison)
+    .some(emp => egaliteSure(emp, empreinteMachine));
+}
+function liaisonsPourMachine112(empreinteMachine) {
+  return [...world.pseudosLies.values()]
+    .filter(liaison => machineLiee112(liaison, empreinteMachine));
+}
 function liaisonPourMachine(empreinteMachine) {
-  for (const liaison of world.pseudosLies.values())
-    if (liaison.empreinteMachine === empreinteMachine) return liaison;
+  return liaisonsPourMachine112(empreinteMachine)[0] || null;
+}
+const MAX_PROFILS_MACHINE112 = 12;
+function profilPublic112(liaison) {
+  const joueur = world.players.get(liaison.pseudo) || {};
+  return { pseudo: liaison.pseudo,
+    apparence: joueur.isoApparence || joueur.apparence || null,
+    creeLe: joueur.premierJour || liaison.creeLe || liaison.at || null };
+}
+function profilsMachine112(empreinteMachine) {
+  return liaisonsPourMachine112(empreinteMachine)
+    .map(profilPublic112)
+    .sort((a, b) => String(a.creeLe || '').localeCompare(String(b.creeLe || '')) ||
+      a.pseudo.localeCompare(b.pseudo));
+}
+/* v112 : plusieurs comptes peuvent etre lies a la meme machine,
+   mais une seule session active a la fois sur cette machine, et
+   un meme compte ne joue jamais sur deux machines en meme temps.
+   Sessions en memoire seulement, empreintes jamais diffusees. */
+const sessions112 = new Map(); // empreinteMachine -> {pseudo, vu}
+const sessionsPseudo112 = new Map(); // cle pseudo -> empreinteMachine
+function nettoyerSessions112() {
+  const limite = Date.now() - 20000;
+  for (const [emp, session] of [...sessions112]) {
+    if (session.vu < limite) {
+      sessions112.delete(emp);
+      if (sessionsPseudo112.get(clePseudo(session.pseudo)) === emp)
+        sessionsPseudo112.delete(clePseudo(session.pseudo));
+    }
+  }
+}
+function reclamerSession112(pseudo, empreinteMachine) {
+  nettoyerSessions112();
+  const surMachine = sessions112.get(empreinteMachine);
+  if (surMachine && clePseudo(surMachine.pseudo) !== clePseudo(pseudo))
+    return { erreur: 'un autre compte est déjà en jeu sur cette machine : ' +
+      'déconnecte-le d’abord, puis choisis ton profil.',
+      compteActifMachine: surMachine.pseudo };
+  const machineCompte = sessionsPseudo112.get(clePseudo(pseudo));
+  if (machineCompte && !egaliteSure(machineCompte, empreinteMachine))
+    return { erreur: 'ce compte est déjà en jeu sur une autre machine : ' +
+      'déconnecte-le là-bas, ou attends quelques secondes.',
+      compteActifAutreMachine: true };
+  sessions112.set(empreinteMachine, { pseudo, vu: Date.now() });
+  sessionsPseudo112.set(clePseudo(pseudo), empreinteMachine);
   return null;
+}
+function libererSession112(pseudo, empreinteMachine) {
+  const session = sessions112.get(empreinteMachine);
+  if (session && clePseudo(session.pseudo) === clePseudo(pseudo))
+    sessions112.delete(empreinteMachine);
+  if (sessionsPseudo112.get(clePseudo(pseudo)) === empreinteMachine)
+    sessionsPseudo112.delete(clePseudo(pseudo));
 }
 function pseudoExistant(pseudo) {
   // Forme canonique déjà connue du parc (casse/accents ignorés),
@@ -2188,7 +2255,7 @@ function suggestionsPseudo(pseudo) {
 // Les empreintes de liaison ne quittent jamais le serveur : ni dans
 // le temps réel, ni dans le rattrapage, ni dans le journal-caméra.
 function copiePubliqueEvenement(ev) {
-  const { empreinteMachine, empreinteRecuperation, ...reste } = ev;
+  const { empreinteMachine, empreintesMachines, empreinteRecuperation, ...reste } = ev;
   // v33 : le journal-caméra et le temps réel publics ne montrent ni
   // montant, ni prix, ni destinataire d'une opération MC, ni la clé
   // d'idempotence (même hachée). L'historique détaillé est privé,
@@ -2338,7 +2405,7 @@ function signalerProliferationSiBesoin(nouveaux) {
     fenetreMinutes: Math.round(ANTI_BOT.rafaleFenetreSecondes / 60) });
   publierChatMuse('🛡️ Maître du jeu : je vois arriver beaucoup de nouveaux pseudos d’un coup (' +
     nouveaux + ' en ' + Math.round(ANTI_BOT.rafaleFenetreSecondes / 60) + ' minutes). ' +
-    'Bienvenue aux vrais nouveaux 🌳 — et je rappelle la règle douce : un pseudo par machine, ' +
+    'Bienvenue aux vrais nouveaux 🌳 — et je rappelle la règle douce : plusieurs profils par machine, un seul en jeu à la fois, ' +
     'on vote à partir de 24 heures d’ancienneté et en étant vraiment présent dans le parc. ' +
     'Personne ne pourra faire valider un monde ou une loi avec une rafale de bots.');
   return true;
@@ -2355,7 +2422,7 @@ function protectionVotesPublique() {
   purgerHorodatages(nouveauxPseudosGlobaux, ANTI_BOT.rafaleFenetreSecondes * 1000);
   const derniere = world.alertesProliferation[world.alertesProliferation.length - 1] || null;
   return {
-    regle: 'Un pseudo par machine, vote à partir de 24 heures d’ancienneté, présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse.',
+    regle: 'Plusieurs profils par machine, un seul en jeu à la fois, vote à partir de 24 heures d’ancienneté, présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse.',
     ancienneteVoteSecondes: ANCIENNETE_VOTE.secondes,
     nouveauxRecents: nouveauxPseudosGlobaux.length,
     alerteRecente: derniere ? { quand: derniere.at, nouveaux: derniere.nouveaux } : null,
@@ -3600,17 +3667,18 @@ function apply(ev) {
   // Seules les empreintes y figurent ; un événement mal formé est ignoré.
   if (ev.type === 'pseudo-lie' && ev.player && empreinteValide(ev.empreinteMachine)) {
     const cle = clePseudo(ev.player);
-    // Une machine, un pseudo : relier (récupération sur un nouvel
-    // appareil) libère l'ancienne liaison de cette machine.
-    for (const [autreCle, liaison] of [...world.pseudosLies])
-      if (liaison.empreinteMachine === ev.empreinteMachine && autreCle !== cle)
-        world.pseudosLies.delete(autreCle);
     const ancienne = world.pseudosLies.get(cle);
+    const empreintes = ancienne
+      ? empreintesMachinesLiaison112(ancienne) : [];
+    if (!empreintes.includes(ev.empreinteMachine))
+      empreintes.push(ev.empreinteMachine);
     world.pseudosLies.set(cle, { pseudo: ev.player,
       empreinteMachine: ev.empreinteMachine,
+      empreintesMachines: empreintes,
       empreinteRecuperation: empreinteValide(ev.empreinteRecuperation)
         ? ev.empreinteRecuperation
         : (ancienne ? ancienne.empreinteRecuperation : null),
+      creeLe: ancienne ? (ancienne.creeLe || ancienne.at || ev.at) : ev.at,
       at: ev.at });
   }
   if (ev.type === 'pseudo-recuperation' && ev.player &&
@@ -4975,7 +5043,7 @@ function reponseMuse(message, pseudo) {
   }
   if (/bot|proliferation|rafale|pseudo.*(unique|machine|pris)|anciennete|24 heures/.test(m)) {
     return choisirPhrase([
-      `🛡️ Protection douce des votes, ${pseudo} : un seul pseudo par machine, on vote à partir de 24 heures d’ancienneté et en étant vraiment présent dans le parc. Les rafales de nouveaux pseudos sont bornées, et je signale toute arrivée massive à la communauté. Aucun captcha agressif : les vrais nouveaux vivent, créent et discutent dès leur arrivée, puis votent le lendemain. 🌳`,
+      `🛡️ Protection douce des votes, ${pseudo} : plusieurs profils peuvent vivre sur une machine, mais un seul joue à la fois, et on vote à partir de 24 heures d’ancienneté et en étant vraiment présent dans le parc. Les rafales de nouveaux pseudos sont bornées, et je signale toute arrivée massive à la communauté. Aucun captcha agressif : les vrais nouveaux vivent, créent et discutent dès leur arrivée, puis votent le lendemain. 🌳`,
     ]);
   }
   if (/vote|voter|duree de vie|objet.*(reste|part|disparait)|pour ou contre|memoire|compteur/.test(m)) {
@@ -6908,7 +6976,7 @@ const server = http.createServer((req, res) => {
     } catch { return send(res, 404, { erreur: 'métadonnées iso absentes' }); }
   }
   if (req.method === 'GET' && url.pathname === '/api/monde') { materialiserChantiers(); return send(res, 200, snapshot()); }
-  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 111, iso: true, principal: 'mimspark-iso', archive3d: false });
+  if (req.method === 'GET' && url.pathname === '/api/sante') return send(res, 200, { ok: true, seq: world.seq, version: 112, iso: true, principal: 'mimspark-iso', archive3d: false });
   if (req.method === 'GET' && url.pathname === '/api/journal-camera') {
     evaluerVotesObjets(); evaluerVotesActions(); evaluerPropositionsMonde(); evaluerFonctionnalites();
     return send(res, 200, { evenements: journalCamera(Number(url.searchParams.get('limite')) || 50),
@@ -7029,6 +7097,16 @@ const server = http.createServer((req, res) => {
     catch { return send(res, 400, { erreur: 'JSON invalide' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body))
       return send(res, 400, { erreur: 'objet JSON attendu' });
+    if (url.pathname === '/api/pseudo/profils') {
+      // v112 : profils lies a cette machine. L'identifiant machine
+      // local fait foi ; seules tete/apparence, nom et date sortent.
+      if (!debitOk('profils-ip:' + adresse, 30))
+        return send(res, 429, { erreur: 'trop de demandes, réessaie dans une minute' });
+      if (!machineIdValide(body.machineId))
+        return send(res, 400, { erreur: 'identifiant de machine manquant' });
+      return send(res, 200, { ok: true,
+        profils: profilsMachine112(empreinteParc(body.machineId)) });
+    }
     let pseudo = cleanPseudo(body.pseudo);
     if (!pseudo) return send(res, 400, { erreur: 'pseudo requis' });
     if (estPseudoReserve(pseudo))
@@ -7071,14 +7149,13 @@ const server = http.createServer((req, res) => {
       if (!machineIdValide(body.machineId))
         return send(res, 400, { erreur: 'identifiant de machine manquant : recharge la page du parc, ton navigateur en gardera un' });
       const empreinteMachineQcm = empreinteParc(body.machineId);
-      const autreQcm = liaisonPourMachine(empreinteMachineQcm);
-      if (autreQcm && clePseudo(autreQcm.pseudo) !== clePseudo(liaisonQcm.pseudo))
-        return send(res, 409, { erreur: 'cette machine est déjà liée au pseudo « ' +
-          autreQcm.pseudo + ' » : un seul pseudo par machine. Entre avec ce pseudo, ou utilise un autre navigateur ou profil.',
-          pseudoLie: autreQcm.pseudo });
-      if (egaliteSure(empreinteMachineQcm, liaisonQcm.empreinteMachine))
-        return send(res, 409, { erreur: 'ce pseudo est déjà lié à cette machine : entre simplement avec, puis régénère ton code dans les paramètres si tu l’as oublié.',
+      if (machineLiee112(liaisonQcm, empreinteMachineQcm))
+        return send(res, 409, { erreur: 'ce profil est déjà sur cette machine : choisis-le dans les profils, puis régénère ton code dans les paramètres si tu l’as oublié.',
           dejaLieCetteMachine: true });
+      if (liaisonsPourMachine112(empreinteMachineQcm).length >= MAX_PROFILS_MACHINE112)
+        return send(res, 409, { erreur: 'cette machine a déjà ' +
+          MAX_PROFILS_MACHINE112 + ' profils : c’est le maximum pour garder le parc sûr.',
+          profilsMachinePleine: true });
       const echecs = echecsQcm110(liaisonQcm.pseudo);
       if (echecs.length >= 3)
         return send(res, 429, { erreur: 'procédure de récupération fermée pour 24 heures après 3 échecs : réessaie demain, ou crée un nouveau mim qui repartira de zéro.',
@@ -7119,6 +7196,7 @@ const server = http.createServer((req, res) => {
         recuperationQcm: true, empreinteMachine: empreinteMachineQcm,
         empreinteRecuperation: empreinteCodeRecuperation(nouveauCodeQcm) });
       return send(res, 200, { ok: true, pseudo: liaisonQcm.pseudo,
+        profil: profilPublic112(liaisonPourPseudo(liaisonQcm.pseudo)),
         codeRecuperation: nouveauCodeQcm, recuperationQcm: true,
         message: 'Compte récupéré 🎉 Cette machine est maintenant liée à ton pseudo. Note ton nouveau code de récupération : l’ancien ne marche plus.' });
     }
@@ -7135,12 +7213,11 @@ const server = http.createServer((req, res) => {
       if (!machineIdValide(body.machineId))
         return send(res, 400, { erreur: 'identifiant de machine manquant : recharge la page du parc, ton navigateur en gardera un' });
       const empreinteNouvelle = empreinteParc(body.machineId);
-      const autreLiaison = liaisonPourMachine(empreinteNouvelle);
-      if (autreLiaison && clePseudo(autreLiaison.pseudo) !== clePseudo(liaisonRecup.pseudo))
-        return send(res, 409, { erreur: 'cette machine est déjà liée au pseudo « ' +
-          autreLiaison.pseudo + ' » : un seul pseudo par machine. Utilise un autre ' +
-          'navigateur ou un autre profil, ou demande une réinitialisation.',
-          pseudoLie: autreLiaison.pseudo });
+      if (!machineLiee112(liaisonRecup, empreinteNouvelle) &&
+          liaisonsPourMachine112(empreinteNouvelle).length >= MAX_PROFILS_MACHINE112)
+        return send(res, 409, { erreur: 'cette machine a déjà ' +
+          MAX_PROFILS_MACHINE112 + ' profils : c’est le maximum pour garder le parc sûr.',
+          profilsMachinePleine: true });
       if (!liaisonRecup.empreinteRecuperation ||
           !egaliteSure(empreinteCodeRecuperation(body.codeRecuperation),
                        liaisonRecup.empreinteRecuperation))
@@ -7152,15 +7229,16 @@ const server = http.createServer((req, res) => {
       record({ type: 'pseudo-lie', player: liaisonRecup.pseudo, recuperation: true,
         idConserve: true, empreinteMachine: empreinteNouvelle });
       return send(res, 200, { ok: true, pseudo: liaisonRecup.pseudo,
+        profil: profilPublic112(liaisonPourPseudo(liaisonRecup.pseudo)),
         idConserve: true,
         message: 'Compte retrouvé 🎉 Tu entres directement dans MimsPark, avec le même ID.' });
     }
     const liaison = liaisonPourPseudo(pseudo);
     if (liaison) {
       if (!machineIdValide(body.machineId) ||
-          !egaliteSure(empreinteParc(body.machineId), liaison.empreinteMachine))
+          !machineLiee112(liaison, empreinteParc(body.machineId)))
         return send(res, 409, { erreur: 'le pseudo « ' + liaison.pseudo +
-          ' » est déjà pris : il est lié à une autre machine. Si c’est le tien, ' +
+          ' » est déjà pris : il n’est pas encore sur cette machine. Si c’est le tien, ' +
           'utilise ton code de récupération sur l’écran d’entrée ; sinon choisis ' +
           'une variante, par exemple ' + suggestionsPseudo(pseudo).join(', ') + '.',
           pseudoPris: true, suggestions: suggestionsPseudo(pseudo),
@@ -7170,6 +7248,11 @@ const server = http.createServer((req, res) => {
       return send(res, 403, { erreur: 'entre d’abord dans le parc depuis l’écran ' +
         'd’entrée : ton pseudo y sera lié à cette machine, et personne d’autre ' +
         'ne pourra le réutiliser', liaisonRequise: true });
+    }
+    if (url.pathname !== '/api/pseudo/deconnecter') {
+      const conflitAction = reclamerSession112(pseudo,
+        empreinteParc(body.machineId));
+      if (conflitAction) return send(res, 409, conflitAction);
     }
     /* v108 : bannissement du Maître du jeu. Seul l'appel privé
        par sa boîte reste possible. */
@@ -7199,14 +7282,23 @@ const server = http.createServer((req, res) => {
         prison.fin.slice(11, 16) + ' : tu peux discuter, puis tu reviens créer avec nous',
         prisonJusqua: prison.fin, coinReflexion: JUSTICE.coinReflexion });
 
+    if (url.pathname === '/api/pseudo/deconnecter') {
+      libererSession112(pseudo, empreinteParc(body.machineId));
+      presenceIso.delete(pseudo);
+      return send(res, 200, { ok: true, pseudo });
+    }
     if (url.pathname === '/api/visite') {
       if (liaison) {
+        const conflitSession = reclamerSession112(pseudo,
+          empreinteParc(body.machineId));
+        if (conflitSession) return send(res, 409, conflitSession);
         // Même machine, même pseudo : retrouvé automatiquement.
         const premiereVisite = !world.players.has(pseudo);
         record({ type: 'visite', player: pseudo });
         museAccueille(pseudo, premiereVisite);
         return send(res, 200, { ...snapshot(),
-          identite: { pseudo, lie: true, nouveauLien: false, vote: droitVote(pseudo) } });
+          identite: { pseudo, lie: true, nouveauLien: false,
+            profil: profilPublic112(liaison), vote: droitVote(pseudo) } });
       }
       // Première liaison : pseudo libre (ou ancien pseudo d'avant la
       // v25, lié à la première machine qui entre avec lui).
@@ -7215,13 +7307,10 @@ const server = http.createServer((req, res) => {
           'l’identifiant de cette machine : autorise le stockage local du site, ' +
           'puis réessaie. C’est lui qui protège ton pseudo.' });
       const empreinteMachine = empreinteParc(body.machineId);
-      const autreLiaison = liaisonPourMachine(empreinteMachine);
-      if (autreLiaison)
-        return send(res, 409, { erreur: 'cette machine est déjà liée au pseudo « ' +
-          autreLiaison.pseudo + ' » : un seul pseudo par personne et par machine. ' +
-          'Entre avec « ' + autreLiaison.pseudo + ' », ou utilise un autre ' +
-          'navigateur/profil pour une autre personne.',
-          pseudoLie: autreLiaison.pseudo });
+      if (liaisonsPourMachine112(empreinteMachine).length >= MAX_PROFILS_MACHINE112)
+        return send(res, 409, { erreur: 'cette machine a déjà ' +
+          MAX_PROFILS_MACHINE112 + ' profils : c’est le maximum pour garder le parc sûr.',
+          profilsMachinePleine: true });
       // v27 : rafales de nouveaux pseudos depuis la même origine
       // bornées au compte-gouttes (famille ou classe bienvenues,
       // mais pas une prolifération de bots). Origine hachée en
@@ -7243,7 +7332,8 @@ const server = http.createServer((req, res) => {
       noterNouveauPseudo(adresse); // v27 : détection des rafales
       museAccueille(pseudo, premiereVisite);
       return send(res, 200, { ...snapshot(),
-        identite: { pseudo, lie: true, nouveauLien: true, codeRecuperation, vote: droitVote(pseudo),
+        identite: { pseudo, lie: true, nouveauLien: true, codeRecuperation,
+          profil: profilPublic112(liaisonPourPseudo(pseudo)), vote: droitVote(pseudo),
           message: 'Pseudo « ' + pseudo + ' » lié à cette machine 🔐 : personne ' +
             'd’autre ne pourra le réutiliser. Note ton code de récupération ' +
             '(⚙️ Paramètres) pour changer d’appareil un jour.' } });
@@ -9278,6 +9368,9 @@ const server = http.createServer((req, res) => {
     }
 
     if (url.pathname === '/api/iso/presence') {
+      const conflitPresence = reclamerSession112(pseudo,
+        empreinteParc(body.machineId));
+      if (conflitPresence) return send(res, 409, conflitPresence);
       const lieu = lieuIsoValide(body.lieu) ? String(body.lieu) : 'dehors';
       const dedans = lieu.startsWith('interieur:');
       const foret = lieu === 'foret';

@@ -372,6 +372,37 @@
   #entree-valider-iso,#entree-final-iso{width:100%;margin-top:10px;background:#f27d26;color:#fff;border:0;border-radius:999px;
         padding:12px;font:inherit;font-weight:700;cursor:pointer}
   #entree-valider-iso:disabled,#entree-final-iso:disabled{opacity:.55;cursor:wait}
+  /* v112 : selecteur de profils de la machine. */
+  #accueil-selecteur[hidden],#accueil-intro[hidden],
+  .accueil-progression[hidden]{display:none!important}
+  #accueil-selecteur h3{margin:8px 0 4px;font-size:22px;text-align:center}
+  #accueil-selecteur>p{text-align:center}
+  #profils-liste{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 6px}
+  .profil-carte{border:2px solid #e2e8f0;background:#fff;border-radius:18px;
+    padding:12px 6px 10px;font:inherit;color:#17324a;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+  .profil-carte:hover,.profil-carte:focus-visible{border-color:#a78bfa;outline:none}
+  .profil-carte.choisi{border-color:#7c3aed;background:#f5f0ff;
+    box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+  .profil-tete{width:76px;height:76px;border-radius:50%;overflow:hidden;
+    background:linear-gradient(160deg,#ede9fe,#ccfbf1);display:flex;
+    align-items:center;justify-content:center;flex:0 0 auto}
+  .profil-tete canvas{width:76px;height:76px;display:block}
+  .profil-nom{font-weight:900;max-width:100%;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .profil-date{font-size:11px;color:#7a8794;line-height:1.25;text-align:center}
+  .profil-plus-rond{width:76px;height:76px;border-radius:50%;border:2px dashed #a78bfa;
+    background:#faf7ff;color:#7c3aed;font-size:42px;line-height:1;cursor:pointer}
+  .profil-plus-rond:hover,.profil-plus-rond:focus-visible{background:#ede9fe;outline:none}
+  #profil-entrer,#profil-creer-nouveau{width:100%;margin-top:10px;border:0;
+    border-radius:999px;padding:13px;font:inherit;font-weight:900;cursor:pointer}
+  #profil-entrer{background:#f27d26;color:#fff}
+  #profil-entrer:disabled{opacity:.45;cursor:default}
+  #profil-creer-nouveau{background:#eef6fb;color:#17324a}
+  #accueil-retour-profils[hidden]{display:none!important}
+  @media(max-width:420px){#profils-liste{grid-template-columns:repeat(2,1fr)}
+    .profil-tete,.profil-plus-rond{width:84px;height:84px}
+    .profil-tete canvas{width:84px;height:84px}}
   #entree-recharger{width:100%;margin-top:8px;background:#17324a;color:#fff;border:0;
         border-radius:999px;padding:11px;font:inherit;font-weight:700;cursor:pointer;display:none}
   @media(max-width:640px){
@@ -1062,13 +1093,20 @@
   <div class="carte">
     <img src="/pwa/icone-mimspark-transparent.png" alt="Logo MimsPark">
     <h2>Bienvenue dans MimsPark 🌻</h2>
-    <p>Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.</p>
+    <p id="accueil-intro">Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.</p>
+    <section id="accueil-selecteur" hidden aria-label="Choisir un profil">
+      <h3>Qui joue ?</h3>
+      <p>Choisis ton profil sur cette machine.</p>
+      <div id="profils-liste"></div>
+      <button id="profil-entrer" type="button" disabled>Entrer dans le jeu</button>
+      <button id="profil-creer-nouveau" type="button">Créer un nouveau compte</button>
+    </section>
     <div class="accueil-progression" aria-label="Progression de l'accueil">
       <span id="accueil-etape-texte">Étape 1 sur 3</span><i id="accueil-barre-1" class="actif"></i><i id="accueil-barre-2"></i><i id="accueil-barre-3"></i>
     </div>
     <section class="etape-accueil active" id="accueil-etape-1">
       <h3>1. Ton pseudo</h3>
-      <p>Choisis le nom de ton mim. Il sera protégé et lié à cette machine.</p>
+      <p>Choisis le nom de ton mim. Son profil restera sur cette machine.</p>
       <input id="entree-pseudo-iso" maxlength="24" placeholder="Ton pseudo" autocomplete="nickname">
       <div id="entree-recuperation-zone" hidden>
         <label for="entree-code-recuperation">ID de récupération</label>
@@ -1078,6 +1116,7 @@
       <button id="entree-valider-iso" type="button">Continuer</button>
       <button class="accueil-lien" id="entree-compte-existant" type="button" aria-expanded="false" aria-controls="entree-recuperation-zone">J'ai déjà un compte</button>
       <button class="accueil-lien" id="entree-qcm-bascule" type="button" aria-expanded="false" aria-controls="entree-qcm-zone" hidden>J'ai oublié mon ID</button>
+      <button class="accueil-lien" id="accueil-retour-profils" type="button" hidden>← Retour aux profils</button>
       <section id="entree-qcm-zone" hidden aria-label="Récupération du compte par questions">
         <h3>🔐 Retrouver mon compte</h3>
         <p id="entree-qcm-pseudo"></p>
@@ -1113,7 +1152,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v111">
+<script data-boot="v112">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1215,7 +1254,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '111');
+  var u = new URL(location.href); u.searchParams.set('v', '112');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1342,7 +1381,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v111</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v112</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1799,6 +1838,13 @@ var TRADUCTIONS_EN = [
   ["Ton message n'est pas parti, réessaie dans un instant.",
    "Your message did not go through, please try again in a moment."],
   ["Bienvenue dans MimsPark", "Welcome to MimsPark"],
+  ["Qui joue ?", "Who is playing?"],
+  ["Choisis ton profil sur cette machine.", "Choose your profile on this machine."],
+  ["Entrer dans le jeu", "Enter the game"],
+  ["Créer un nouveau compte", "Create a new account"],
+  ["Nouveau compte", "New account"],
+  ["← Retour aux profils", "← Back to profiles"],
+  ["Choisis le nom de ton mim. Son profil restera sur cette machine.", "Choose your mim's name. Their profile will stay on this machine."],
   ["Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.", "Welcome among the mims. Create, chat, explore: three small steps, then the park will remember you on this device."],
   ["Étape", "Step"], ["sur", "of"], ["Ton pseudo", "Your username"],
   ["Choisis le nom de ton mim. Il sera protégé et lié à cette machine.", "Choose your mim's name. It will be protected and linked to this device."],
@@ -11649,8 +11695,17 @@ if (typeof document !== 'undefined') {
      le drapeau de session empeche le retour direct automatique
      jusqu'a une reconnexion manuelle. */
   document.getElementById('deconnecter-btn').addEventListener('click', function () {
-    try { sessionStorage.setItem('mimsparkDeconnecte', '1'); } catch (e) {}
-    location.reload();
+    try {
+      sessionStorage.setItem('mimsparkDeconnecte', '1');
+      sessionStorage.removeItem('mimsparkSession112');
+    } catch (e) {}
+    var fini = false;
+    function recharger() { if (!fini) { fini = true; location.reload(); } }
+    if (window.parcIsoApi) {
+      window.parcIsoApi('/api/pseudo/deconnecter', {})
+        .then(recharger).catch(recharger);
+      setTimeout(recharger, 900);
+    } else recharger();
   });
 
   /* Catalogue mobilier : ajouter, retirer, tout reste deplacable */
@@ -12217,6 +12272,50 @@ if (typeof document !== 'undefined') {
       stockageSync(CLE_ACCUEIL, JSON.stringify(r));
       return r;
     }
+    var CLE_PROFILS112 = 'mimsparkProfils112';
+    function lireProfils112() {
+      try {
+        var liste = JSON.parse(stockageSync(CLE_PROFILS112) || '[]');
+        return Array.isArray(liste) ? liste.filter(function (x) {
+          return x && typeof x.pseudo === 'string' && x.pseudo;
+        }) : [];
+      } catch (e) { return []; }
+    }
+    function sauverProfil112(profil) {
+      if (!profil || !profil.pseudo) return lireProfils112();
+      var liste = lireProfils112();
+      var cle = profil.pseudo.toLocaleLowerCase();
+      var ancien = null;
+      liste = liste.filter(function (x) {
+        if (x.pseudo.toLocaleLowerCase() === cle) { ancien = x; return false; }
+        return true;
+      });
+      liste.push({ pseudo: profil.pseudo,
+        apparence: normaliserApparence(profil.apparence ||
+          (ancien && ancien.apparence) || joueur.apparence),
+        creeLe: profil.creeLe || (ancien && ancien.creeLe) ||
+          new Date().toISOString() });
+      liste.sort(function (a, b) {
+        return String(a.creeLe || '').localeCompare(String(b.creeLe || ''));
+      });
+      stockageSync(CLE_PROFILS112, JSON.stringify(liste));
+      return liste;
+    }
+    function profilsLocaux112() {
+      var liste = lireProfils112();
+      var r = lireAccueil();
+      var pseudoConnu = (r && r.termine && r.pseudo) || pseudoSync || '';
+      if (pseudoConnu && !liste.some(function (x) {
+        return x.pseudo.toLocaleLowerCase() ===
+          pseudoConnu.toLocaleLowerCase();
+      })) {
+        liste = sauverProfil112({ pseudo: pseudoConnu,
+          apparence: (r && r.apparence) || joueur.apparence,
+          creeLe: r && r.termineLe
+            ? new Date(r.termineLe).toISOString() : null });
+      }
+      return liste;
+    }
     function marquerAccueilTermine(pseudo) {
       stockageSync('parc-pseudo', pseudo);
       stockageSync('parcIsoApparence', JSON.stringify(joueur.apparence));
@@ -12224,8 +12323,20 @@ if (typeof document !== 'undefined') {
         version: 71, termine: true, pseudo: pseudo,
         apparence: joueur.apparence, termineLe: Date.now()
       }));
+      sauverProfil112({ pseudo: pseudo, apparence: joueur.apparence });
+      try { sessionStorage.setItem('mimsparkSession112', pseudo); }
+      catch (e) {}
     }
     function afficherEtapeAccueil(n) {
+      var selecteur = voile.querySelector('#accueil-selecteur');
+      if (selecteur) selecteur.hidden = true;
+      var intro = voile.querySelector('#accueil-intro');
+      if (intro) intro.hidden = false;
+      var progression = voile.querySelector('.accueil-progression');
+      if (progression) progression.hidden = false;
+      var retourProfils = voile.querySelector('#accueil-retour-profils');
+      if (retourProfils)
+        retourProfils.hidden = !(n === 1 && profilsLocaux112().length);
       [1, 2, 3].forEach(function (i) {
         voile.querySelector('#accueil-etape-' + i)
           .classList.toggle('active', i === n);
@@ -12236,6 +12347,150 @@ if (typeof document !== 'undefined') {
         'Étape ' + n + ' sur 3';
       statutAccueil.dataset.accueil = '1';
     }
+    var profilChoisi112 = null;
+    var entreeDepuisSelecteur112 = false;
+    function dateProfil112(valeur) {
+      var d = new Date(valeur || '');
+      if (isNaN(d)) return '';
+      try {
+        return new Intl.DateTimeFormat(
+          typeof LANGUE !== 'undefined' && LANGUE === 'en'
+            ? 'en-GB' : 'fr-FR',
+          { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+      } catch (e) { return d.toLocaleDateString(); }
+    }
+    function dessinerTeteProfil112(canvas, apparence) {
+      var a = normaliserApparence(apparence);
+      var cheveux = a.cheveux === 'aucun' ? 'court' : a.cheveux;
+      var im = new Image();
+      im.onload = function () {
+        var travail = document.createElement('canvas');
+        travail.width = im.naturalWidth; travail.height = im.naturalHeight;
+        var cx = travail.getContext('2d');
+        cx.drawImage(im, 0, 0);
+        try {
+          var donnees = cx.getImageData(0, 0, travail.width, travail.height);
+          recolorerPixels(donnees.data, travail.width, travail.height, a);
+          cx.putImageData(donnees, 0, 0);
+        } catch (e) {}
+        var ctx2 = canvas.getContext('2d');
+        ctx2.clearRect(0, 0, canvas.width, canvas.height);
+        /* Tete seulement : haut du sprite, centre. */
+        var sw = travail.width * 0.62, sh = travail.height * 0.42;
+        ctx2.drawImage(travail, (travail.width - sw) / 2, 0, sw, sh,
+          0, 0, canvas.width, canvas.height);
+      };
+      im.src = '/iso-assets/joueurs/' + a.genre + '-' + cheveux + '-se-0.webp';
+    }
+    function afficherSelecteur112(profils) {
+      profils = profils && profils.length ? profils : profilsLocaux112();
+      var selecteur = voile.querySelector('#accueil-selecteur');
+      var liste = voile.querySelector('#profils-liste');
+      var boutonEntrer = voile.querySelector('#profil-entrer');
+      [1, 2, 3].forEach(function (i) {
+        voile.querySelector('#accueil-etape-' + i)
+          .classList.remove('active');
+      });
+      voile.querySelector('#accueil-intro').hidden = true;
+      voile.querySelector('.accueil-progression').hidden = true;
+      selecteur.hidden = false;
+      liste.textContent = '';
+      if (!profilChoisi112 || !profils.some(function (x) {
+        return x.pseudo === profilChoisi112.pseudo;
+      })) profilChoisi112 = profils[0] || null;
+      profils.forEach(function (profil) {
+        var carte = document.createElement('button');
+        carte.type = 'button'; carte.className = 'profil-carte' +
+          (profilChoisi112 && profil.pseudo === profilChoisi112.pseudo
+            ? ' choisi' : '');
+        carte.setAttribute('aria-pressed',
+          profilChoisi112 && profil.pseudo === profilChoisi112.pseudo
+            ? 'true' : 'false');
+        var tete = document.createElement('span');
+        tete.className = 'profil-tete';
+        var canvas = document.createElement('canvas');
+        canvas.width = 152; canvas.height = 152;
+        canvas.setAttribute('aria-hidden', 'true');
+        tete.appendChild(canvas);
+        var nom = document.createElement('span');
+        nom.className = 'profil-nom'; nom.textContent = profil.pseudo;
+        var date = document.createElement('span');
+        date.className = 'profil-date';
+        date.textContent = dateProfil112(profil.creeLe);
+        carte.appendChild(tete); carte.appendChild(nom);
+        carte.appendChild(date);
+        carte.addEventListener('click', function () {
+          profilChoisi112 = profil;
+          afficherSelecteur112(profils);
+          voile.querySelector('#profil-entrer').focus();
+        });
+        liste.appendChild(carte);
+        dessinerTeteProfil112(canvas, profil.apparence);
+      });
+      var plus = document.createElement('button');
+      plus.type = 'button'; plus.className = 'profil-carte';
+      plus.setAttribute('aria-label', 'Créer un nouveau compte');
+      var rond = document.createElement('span');
+      rond.className = 'profil-plus-rond'; rond.textContent = '+';
+      rond.setAttribute('aria-hidden', 'true');
+      var libellePlus = document.createElement('span');
+      libellePlus.className = 'profil-nom';
+      libellePlus.textContent = 'Nouveau compte';
+      plus.appendChild(rond); plus.appendChild(libellePlus);
+      plus.addEventListener('click', ouvrirCreation112);
+      liste.appendChild(plus);
+      boutonEntrer.disabled = !profilChoisi112;
+      statutAccueil.dataset.accueil = '1';
+      statutAccueil.textContent = 'Choisis ton profil, puis entre dans le jeu.';
+    }
+    function ouvrirCreation112() {
+      entreeDepuisSelecteur112 = false;
+      profilChoisi112 = null;
+      champPseudo.value = ''; champCode.value = '';
+      zoneCode.hidden = true;
+      voile.querySelector('#entree-compte-existant').hidden = false;
+      voile.querySelector('#entree-qcm-bascule').hidden = true;
+      voile.querySelector('#entree-qcm-zone').hidden = true;
+      pseudoSync = ''; joueur.nom = '';
+      erreurAccueil.textContent = '';
+      afficherEtapeAccueil(1);
+      statutAccueil.textContent = 'Nouveau compte : choisis un pseudo.';
+      champPseudo.focus();
+    }
+    function chargerProfils112() {
+      var locaux = profilsLocaux112();
+      if (locaux.length) afficherSelecteur112(locaux);
+      return window.parcIsoApi('/api/pseudo/profils', {})
+        .then(function (d) {
+          var serveur = d.profils || [];
+          serveur.forEach(function (profil) { sauverProfil112(profil); });
+          var tous = profilsLocaux112();
+          if (tous.length) afficherSelecteur112(tous);
+          else ouvrirCreation112();
+          return tous;
+        }).catch(function () {
+          if (locaux.length) afficherSelecteur112(locaux);
+          else ouvrirCreation112();
+          return locaux;
+        });
+    }
+    voile.querySelector('#profil-creer-nouveau')
+      .addEventListener('click', ouvrirCreation112);
+    voile.querySelector('#accueil-retour-profils')
+      .addEventListener('click', function () {
+        afficherSelecteur112(profilsLocaux112());
+      });
+    voile.querySelector('#profil-entrer')
+      .addEventListener('click', function () {
+        if (!profilChoisi112) return;
+        entreeDepuisSelecteur112 = true;
+        pseudoSync = profilChoisi112.pseudo;
+        joueur.nom = pseudoSync;
+        joueur.apparence = normaliserApparence(profilChoisi112.apparence);
+        chargerFramesJoueur(joueur.apparence);
+        champPseudo.value = pseudoSync;
+        entrerMonde(pseudoSync, false, this);
+      });
     function erreurEntree(e, retourDirect) {
       var donnees = e && e.donnees || {};
       statutAccueil.textContent = 'La connexion a échoué, tu peux réessayer.';
@@ -12247,6 +12502,8 @@ if (typeof document !== 'undefined') {
         if (r.termine) sauverAccueil({ termine: false, etape: 1 });
         afficherEtapeAccueil(1);
         champCode.focus();
+      } else if (entreeDepuisSelecteur112) {
+        afficherSelecteur112(profilsLocaux112());
       } else if (retourDirect) {
         afficherEtapeAccueil(1);
       }
@@ -12336,6 +12593,11 @@ if (typeof document !== 'undefined') {
           .then(function (d) {
             p = d.pseudo || p; pseudoSync = p; joueur.nom = p;
             champPseudo.value = p; champCode.value = '';
+            if (d.profil) {
+              sauverProfil112(d.profil);
+              joueur.apparence = normaliserApparence(d.profil.apparence);
+              chargerFramesJoueur(joueur.apparence);
+            }
             entrerMonde(p, false, bouton);
           }).catch(function (e) {
             bouton.disabled = false;
@@ -12355,13 +12617,22 @@ if (typeof document !== 'undefined') {
           champPseudo.value = p;
         }
         codeObtenu = codeObtenu || identite.codeRecuperation || '';
+        if (identite.profil) sauverProfil112(identite.profil);
+        var enCours = lireAccueil() || {};
+        if (!codeObtenu && enCours.codeRecuperation &&
+            enCours.pseudo === p)
+          codeObtenu = enCours.codeRecuperation;
         if (codeObtenu) return null;
-        /* Pseudo deja lie a cette machine : aucun code n'est renvoye
-           par /api/visite. On en genere un nouveau, affiche a
-           l'etape 3 ; l'ancien ne marchera plus. */
-        return window.parcIsoApi('/api/pseudo/code-recuperation', {})
-          .then(function (d2) { codeObtenu = d2.codeRecuperation || ''; });
-      }).then(function () {
+        /* v112 : profil deja sur cette machine = entree directe.
+           Surtout aucun nouvel ID genere, l'ancien reste valable. */
+        if (identite.profil) {
+          joueur.apparence = normaliserApparence(identite.profil.apparence);
+          chargerFramesJoueur(joueur.apparence);
+        }
+        entrerMonde(p, false, bouton);
+        return 'entree-directe-112';
+      }).then(function (resultat) {
+        if (resultat === 'entree-directe-112') return;
         stockageSync('parc-pseudo', p);
         bouton.disabled = false;
         sauverAccueil({ termine: false, etape: 2, pseudo: p,
@@ -12484,6 +12755,11 @@ if (typeof document !== 'undefined') {
           jetonQcm110 = '';
           pseudoSync = d.pseudo || pseudoSync; joueur.nom = pseudoSync;
           champPseudo.value = pseudoSync;
+          if (d.profil) {
+            sauverProfil112(d.profil);
+            joueur.apparence = normaliserApparence(d.profil.apparence);
+            chargerFramesJoueur(joueur.apparence);
+          }
           sauverAccueil({ termine: false, etape: 3, pseudo: pseudoSync,
             apparence: joueur.apparence, recuperation: true,
             codeRecuperation: d.codeRecuperation || '' });
@@ -12571,38 +12847,46 @@ if (typeof document !== 'undefined') {
     champPseudo.value = pseudoSync ||
       (accueilSauve && accueilSauve.pseudo) || '';
     var deconnecteVolontaire = false;
-    try { deconnecteVolontaire =
-      sessionStorage.getItem('mimsparkDeconnecte') === '1'; } catch (e) {}
-    if (deconnecteVolontaire) {
-      /* Deconnexion v75 : accueil affiche, identite locale intacte,
-         aucune entree automatique. Le drapeau reste jusqu'a la
-         reconnexion manuelle reussie. */
-      afficherEtapeAccueil(1);
-      statutAccueil.textContent = 'Tu es déconnecté. Ton pseudo est ' +
-        'gardé sur cet appareil : reconnecte-toi quand tu veux.';
-    } else if (pseudoSync && (!accueilSauve || accueilSauve.termine ||
-        accueilSauve.pseudo !== pseudoSync)) {
-      /* Retour direct : accueil termine, ou ancien pseudo deja lie a
-         cette machine avant la v71. Le serveur reverifie la liaison
-         pseudo/machine ; localStorage seul ne donne aucun droit. */
-      afficherEtapeAccueil(1);
-      entrerMonde(pseudoSync, true, null);
-    } else if (accueilSauve && !accueilSauve.termine &&
-               accueilSauve.pseudo) {
+    var session112 = '';
+    try {
+      deconnecteVolontaire =
+        sessionStorage.getItem('mimsparkDeconnecte') === '1';
+      session112 = sessionStorage.getItem('mimsparkSession112') || '';
+    } catch (e) {}
+    var accueilInterrompu112 = accueilSauve && !accueilSauve.termine &&
+      accueilSauve.pseudo && accueilSauve.etape >= 2;
+    if (accueilInterrompu112 && !deconnecteVolontaire) {
+      /* Creation ou recuperation interrompue : on reprend sans
+         perdre l'ID en cours d'affichage. */
       pseudoSync = accueilSauve.pseudo; joueur.nom = pseudoSync;
       champPseudo.value = pseudoSync;
       if (accueilSauve.etape >= 3 && accueilSauve.codeRecuperation)
         montrerId(pseudoSync, accueilSauve.codeRecuperation,
           !!accueilSauve.recuperation);
-      else if (accueilSauve.etape >= 2 && accueilSauve.recuperation &&
+      else if (accueilSauve.recuperation &&
                accueilSauve.codeRecuperation)
-        /* Accueil de recuperation interrompu avant cette retouche :
-           on reprend directement au nouvel ID, sans apparence. */
         montrerId(pseudoSync, accueilSauve.codeRecuperation, true);
-      else if (accueilSauve.etape >= 2) ouvrirEtapeApparence();
-      else afficherEtapeAccueil(1);
-    } else {
+      else ouvrirEtapeApparence();
+    } else if (!deconnecteVolontaire && session112) {
+      /* Meme session, simple rafraichissement : retour direct du
+         compte actif, aucun autre compte en parallele. */
+      pseudoSync = session112; joueur.nom = pseudoSync;
+      champPseudo.value = pseudoSync;
+      var profilSession = profilsLocaux112().filter(function (x) {
+        return x.pseudo === session112;
+      })[0];
+      if (profilSession) {
+        joueur.apparence = normaliserApparence(profilSession.apparence);
+        chargerFramesJoueur(joueur.apparence);
+      }
       afficherEtapeAccueil(1);
+      entrerMonde(pseudoSync, true, null);
+    } else {
+      /* v112 : session non connectee = profils de la machine.
+         Le serveur fait foi pour les profils lies a cette machine ;
+         le local sert de repli immediat. Aucun profil : creation. */
+      pseudoSync = ''; joueur.nom = '';
+      chargerProfils112();
     }
 
   } else {
