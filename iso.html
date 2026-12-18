@@ -306,13 +306,14 @@
         opacity:1;transition:opacity .25s ease}
   #chargement-logo.masque{opacity:0}
   #chargement-logo img{width:min(92vw,720px);max-height:76dvh;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(76,29,149,.18))}
-  #chargement-logo p{margin:0;font:700 16px system-ui,sans-serif;color:#4c1d95}
-  #chargement-logo .barre{width:min(280px,70vw);height:8px;border-radius:999px;
-        background:#ddd6fe;overflow:hidden}
-  #chargement-logo .barre i{display:block;height:100%;width:45%;border-radius:999px;
+  #chargement-logo p{margin:0;font:700 16px system-ui,sans-serif;color:#4c1d95;text-align:center;padding:0 18px}
+  #chargement-pourcentage{font:900 42px/1 system-ui,sans-serif;color:#4c1d95;
+        letter-spacing:.01em;text-shadow:0 2px 14px rgba(124,58,237,.18)}
+  #chargement-logo .barre{width:min(320px,76vw);height:12px;border-radius:999px;
+        background:#ddd6fe;overflow:hidden;box-shadow:inset 0 1px 3px rgba(76,29,149,.18)}
+  #chargement-logo .barre i{display:block;height:100%;width:0%;border-radius:999px;
         background:linear-gradient(90deg,#7c3aed,#06b6d4,#f97316);
-        animation:chargement-mimspark 1.1s ease-in-out infinite alternate}
-  @keyframes chargement-mimspark{from{transform:translateX(-35%)}to{transform:translateX(155%)}}
+        transition:width .18s ease-out}
   #panneau.accueil{z-index:21;top:50%;right:auto;left:50%;transform:translate(-50%,-50%);width:min(430px,94vw);height:auto;max-height:92dvh;border-radius:18px}
   .accueil-progression{display:flex;align-items:center;gap:8px;margin:12px 0 4px;
         color:#6d28d9;font-size:13px;font-weight:800}
@@ -1036,8 +1037,13 @@
 <canvas id="jeu"></canvas>
 <div id="chargement-logo" role="status" aria-label="Chargement de MimsPark">
   <img src="/pwa/logo-mimspark-transparent.png" alt="Logo officiel MimsPark — Créer, Discuter, Explorer">
-  <p>Bienvenue dans MimsPark…</p>
-  <div class="barre" aria-hidden="true"><i></i></div>
+  <p id="chargement-etape">Bienvenue dans MimsPark…</p>
+  <strong id="chargement-pourcentage" aria-hidden="true">0 %</strong>
+  <div class="barre" id="chargement-barre" role="progressbar"
+       aria-label="Progression du chargement de MimsPark"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <i id="chargement-remplissage"></i>
+  </div>
 </div>
 <div id="voile-entree" role="dialog" aria-label="Bienvenue dans MimsPark">
   <div class="carte">
@@ -1093,7 +1099,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v110">
+<script data-boot="v111">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1107,9 +1113,58 @@ window.__mimsparkPret = false;
    depasse 10 secondes, le logo attend la fin reelle. */
 window.__mimsparkLogoDebut = Date.now();
 window.__mimsparkLogoDuree = 10000;
-window.__mimsparkChargementPret = function () {
+/* v111 : pourcentage reel de l'ouverture. Les taches de
+   chargement comptent pour 90 % (boot, interface, metadonnees,
+   monde, images du parc et frames du mim, chacune signalee a
+   son avancement reel) et l'affichage plein centre du logo
+   demande par Micael pour les 10 % restants. Le pourcentage
+   ne recule jamais et n'atteint 100 % que lorsque le parc
+   est reellement pret ET les 10 secondes sont ecoulees :
+   personne n'attend devant un ecran sans indication. */
+window.__mimsparkChargementReel = 0;
+window.__mimsparkChargementAffiche = 0;
+window.__mimsparkChargementTermine = false;
+window.__mimsparkMajPourcentage = function () {
+  var ecoule = Date.now() - window.__mimsparkLogoDebut;
+  var partLogo = Math.min(1, Math.max(0,
+    ecoule / window.__mimsparkLogoDuree));
+  var cible = Math.round(window.__mimsparkChargementReel * 0.9 +
+    partLogo * 10);
+  if (!window.__mimsparkChargementTermine ||
+      ecoule < window.__mimsparkLogoDuree)
+    cible = Math.min(99, cible);
+  else cible = 100;
+  window.__mimsparkChargementAffiche = Math.max(
+    window.__mimsparkChargementAffiche, cible);
+  var affiche = window.__mimsparkChargementAffiche;
+  var texte = document.getElementById('chargement-pourcentage');
+  var remplissage = document.getElementById('chargement-remplissage');
+  var barre = document.getElementById('chargement-barre');
+  if (texte) texte.textContent = affiche + ' %';
+  if (remplissage) remplissage.style.width = affiche + '%';
+  if (barre) barre.setAttribute('aria-valuenow', String(affiche));
+  return affiche;
+};
+window.__mimsparkChargementProgression = function (pourcentage, etape) {
+  var valeur = Math.max(0, Math.min(100, Number(pourcentage) || 0));
+  window.__mimsparkChargementReel = Math.max(
+    window.__mimsparkChargementReel, valeur);
+  var libelle = document.getElementById('chargement-etape');
+  if (libelle && etape) libelle.textContent = etape;
+  return window.__mimsparkMajPourcentage();
+};
+window.__mimsparkChargementMinuteur = setInterval(function () {
+  if (!document.getElementById('chargement-logo')) {
+    clearInterval(window.__mimsparkChargementMinuteur); return;
+  }
+  window.__mimsparkMajPourcentage();
+}, 100);
+window.__mimsparkChargementPret = function (etapeFinale) {
   var c = document.getElementById('chargement-logo');
   if (!c || c.dataset.masque) return;
+  window.__mimsparkChargementTermine = true;
+  window.__mimsparkChargementProgression(100,
+    etapeFinale || 'Parc prêt, bienvenue chez les mims.');
   var reste = window.__mimsparkLogoDebut +
     window.__mimsparkLogoDuree - Date.now();
   if (reste > 0) {
@@ -1117,16 +1172,19 @@ window.__mimsparkChargementPret = function () {
       c.dataset.attente106 = '1';
       setTimeout(function () {
         delete c.dataset.attente106;
-        window.__mimsparkChargementPret();
+        window.__mimsparkChargementPret(etapeFinale);
       }, reste);
     }
     return;
   }
+  window.__mimsparkMajPourcentage();
+  clearInterval(window.__mimsparkChargementMinuteur);
   c.dataset.masque = '1'; c.classList.add('masque');
   setTimeout(function () { c.remove(); }, 260);
 };
+window.__mimsparkChargementProgression(5, 'Ouverture de MimsPark…');
 window.__mimsparkErreurBoot = function (message) {
-  window.__mimsparkChargementPret();
+  window.__mimsparkChargementPret('Chargement interrompu.');
   var e = document.getElementById('entree-erreur-iso');
   var s = document.getElementById('entree-statut');
   var r = document.getElementById('entree-recharger');
@@ -1143,7 +1201,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '110');
+  var u = new URL(location.href); u.searchParams.set('v', '111');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1270,7 +1328,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v110</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v111</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1666,6 +1724,10 @@ setTimeout(function () {
 </div>
 <script>
 'use strict';
+if (typeof window !== 'undefined' &&
+    window.__mimsparkChargementProgression)
+  window.__mimsparkChargementProgression(15,
+    'Préparation de l’interface…');
 /* v62 : version anglophone. Selecteur FR/EN visible, choix memorise,
    traduction interface, annonces, competences, inventaire, actions clic,
    accueil, aide, noms d'objets et valeur. Les mims restent des mims. */
@@ -7458,7 +7520,7 @@ if (typeof document !== 'undefined') {
   var boutonAction = document.getElementById('action');
   /* Sprites joueurs : frames chargees par genre/coiffure, recolorees en cache */
   var framesJoueur = {}, cacheJoueur = {};
-  function chargerFramesJoueur(apparence, fini) {
+  function chargerFramesJoueur(apparence, fini, progression111) {
     var a = normaliserApparence(apparence);
     var cheveux = a.cheveux === 'aucun' ? 'court' : a.cheveux;
     var noms = [];
@@ -7470,13 +7532,18 @@ if (typeof document !== 'undefined') {
         noms.push(a.genre + '-' + cheveux + '-pose-' + pose + '-' + d);
       });
     });
-    var restant = noms.length;
+    var restant = noms.length, terminees111 = 0;
+    function frameTerminee111() {
+      terminees111++;
+      if (progression111) progression111(terminees111, noms.length);
+      if (--restant === 0 && fini) fini();
+    }
     noms.forEach(function (nom) {
-      if (framesJoueur[nom]) { if (--restant === 0 && fini) fini(); return; }
+      if (framesJoueur[nom]) { frameTerminee111(); return; }
       var im = new Image();
       im.onload = im.onerror = function () {
         framesJoueur[nom] = im;
-        if (--restant === 0 && fini) fini();
+        frameTerminee111();
       };
       im.src = '/iso-assets/joueurs/' + nom + '.webp';
     });
@@ -7587,9 +7654,22 @@ if (typeof document !== 'undefined') {
         throw e;
       });
   }
+  if (window.__mimsparkChargementProgression)
+    window.__mimsparkChargementProgression(20,
+      'Lecture du monde…');
+  var metasChargees111 = 0;
+  function metaChargee111(meta111) {
+    metasChargees111++;
+    if (window.__mimsparkChargementProgression)
+      window.__mimsparkChargementProgression(
+        20 + metasChargees111 * 10,
+        metasChargees111 < 2 ? 'Lecture du monde…' :
+          'Monde reçu, préparation du parc…');
+    return meta111;
+  }
   Promise.all([
-    fetchMetaIso('/iso-meta/meta.json'),
-    fetchMetaIso('/iso-meta/meta-interieur.json')
+    fetchMetaIso('/iso-meta/meta.json').then(metaChargee111),
+    fetchMetaIso('/iso-meta/meta-interieur.json').then(metaChargee111)
   ]).then(function (metas) {
     META = Object.assign({}, metas[0], metas[1]);
     META_EXT = metas[0];
@@ -7598,6 +7678,9 @@ if (typeof document !== 'undefined') {
     etat = normaliserEtatTerrain(etat);
     avancerConstructions(etat, Date.now());
     monde = construireMonde(META_EXT, etat);
+    if (window.__mimsparkChargementProgression)
+      window.__mimsparkChargementProgression(45,
+        'Parc construit, chargement des images…');
     /* v56 : la boucle demarre immediatement. Avant, elle attendait les
        299 images + frames joueur : une image lente/bloquee = monde
        fige, personnage immobile malgre les clics. Les sprites
@@ -7606,28 +7689,52 @@ if (typeof document !== 'undefined') {
     joueur.x = libreSpawn.x; joueur.y = libreSpawn.y;
     vue.cx = joueur.x; vue.cy = joueur.y;
     window.__mimsparkPret = true;
-    if (window.__mimsparkChargementPret) window.__mimsparkChargementPret();
     var statutEntree = document.getElementById('entree-statut');
     if (statutEntree && !statutEntree.dataset.accueil)
       statutEntree.textContent = 'Parc prêt, bienvenue chez les mims.';
     demarrerBoucle();
     var noms = Object.keys(META), restant = noms.length + 1, echecsAssets = 0;
+    var imagesChargees111 = 0, framesChargees111 = 0, framesTotal111 = 1;
+    function majAssets111() {
+      if (!window.__mimsparkChargementProgression) return;
+      var valeur111 = 45 +
+        45 * imagesChargees111 / Math.max(1, noms.length) +
+        5 * framesChargees111 / Math.max(1, framesTotal111);
+      window.__mimsparkChargementProgression(valeur111,
+        imagesChargees111 < noms.length ?
+          'Chargement des images du parc… ' +
+            imagesChargees111 + ' / ' + noms.length :
+          'Préparation de ton mim…');
+    }
     function pret() {
-      if (--restant === 0 && echecsAssets)
-        annoncer('⚠️ ' + echecsAssets +
-          ' images du monde non chargées — vérifie le bundle assets sur le serveur.', 9000);
+      if (--restant === 0) {
+        if (echecsAssets)
+          annoncer('⚠️ ' + echecsAssets +
+            ' images du monde non chargées — vérifie le bundle assets sur le serveur.', 9000);
+        if (window.__mimsparkChargementPret)
+          window.__mimsparkChargementPret();
+      }
+    }
+    function imageTerminee111() {
+      imagesChargees111++;
+      majAssets111();
+      pret();
     }
     noms.forEach(function (nom) {
       var im = new Image();
-      im.onload = pret;
-      im.onerror = function () { echecsAssets++; pret(); };
+      im.onload = imageTerminee111;
+      im.onerror = function () { echecsAssets++; imageTerminee111(); };
       im.src = (metas[1][nom] ? '/iso-assets/assets-interieur/' : '/iso-assets/assets/') + nom + '.webp';
       images[nom] = im;
     });
-    chargerFramesJoueur(joueur.apparence, pret);
+    chargerFramesJoueur(joueur.apparence, pret,
+      function (faites111, total111) {
+        framesChargees111 = faites111;
+        framesTotal111 = total111;
+        majAssets111();
+      });
   }).catch(function (e) {
     window.__mimsparkPret = true;
-    if (window.__mimsparkChargementPret) window.__mimsparkChargementPret();
     annoncer('⚠️ Métadonnées du monde non chargées : ' + e.message, 9000);
     if (window.__mimsparkErreurBoot)
       window.__mimsparkErreurBoot('Métadonnées du monde non chargées : ' + e.message);
@@ -12146,8 +12253,6 @@ if (typeof document !== 'undefined') {
           catch (e) {}
           marquerAccueilTermine(p);
           window.__mimsparkPret = true;
-          if (window.__mimsparkChargementPret)
-            window.__mimsparkChargementPret();
           voile.remove(); entrerSync(p);
         }).catch(function (e) {
           if (bouton) bouton.disabled = false;
@@ -12431,7 +12536,6 @@ if (typeof document !== 'undefined') {
           voilePrototype.style.display = 'none';
         });
     } else if (voilePrototype) voilePrototype.style.display = 'none';
-    if (window.__mimsparkChargementPret) window.__mimsparkChargementPret();
     window.__mimsparkPret = true;
   }
 

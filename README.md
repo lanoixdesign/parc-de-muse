@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v111 — Pourcentage de chargement dès l’écran logo
+
+À chaque démarrage ou rafraîchissement, l’écran logo plein centre affiche désormais un **grand pourcentage et une barre de progression réelle**, pour que personne n’attende sans indication. Les tâches de chargement comptent pour **90 %** : ouverture, interface, métadonnées du monde, construction du parc, **images du parc comptées une à une**, puis préparation du mim. Les **10 % restants** correspondent à l’affichage du logo pendant les vraies 10 secondes demandées. Le pourcentage ne recule jamais et **n’atteint 100 % que lorsque le parc est réellement prêt et les 10 secondes écoulées** ; si le chargement dure plus longtemps, il continue d’indiquer l’avancement réel des images. Santé serveur version 111, cache service worker v111, boot v111.
+
 ## v110 — Récupération du compte par QCM d’historique
 
 Code de récupération oublié : depuis l’accueil, **« J’ai oublié mon code de récupération »** lance une procédure simple de **3 à 4 questions QCM sur les premières actions du joueur** (première action marquante, première création, premier bâtiment, première compétence, compagnon, parcelle, trésor ou arrivée). L’**historique par joueur est reconstruit côté serveur depuis le journal existant**, premières actions seulement ; les bonnes réponses ne quittent jamais le serveur, le client reçoit seulement les questions et des choix mélangés. Défi à usage unique lié au pseudo et à la machine, valable 10 minutes. Anti-abus : débit limité et **3 échecs en 24 heures ferment la procédure 24 heures**, échecs journalisés en privé sans diffusion. Succès : la machine est liée au compte et un **nouveau code** est affiché, l’ancien ne marche plus. Échec ou historique insuffisant : proposition de **créer un nouveau mim qui repart de zéro**. Santé serveur version 110, cache service worker v110, boot v110.
