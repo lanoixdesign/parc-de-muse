@@ -12,16 +12,16 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v129'));
-assert.ok(iso.includes('<script data-boot="v129">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 129'));
-assert.ok(iso.includes("u.searchParams.set('v', String(window.__mimsparkVersion"));
+assert.ok(iso.includes('MimsPark · v130'));
+assert.ok(iso.includes('<script data-boot="v130">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 130'));
+assert.ok(iso.includes('__mimsparkRecharger130')); // v130 reload version serveur + timestamp
 assert.ok(!iso.includes("u.searchParams.set('v', '125')"));
 assert.ok(!iso.includes("u.searchParams.set('v', '126')"));
-assert.ok(app.includes('const VERSION_SERVEUR128 = 129'));
-assert.ok(app.includes('version: VERSION_SERVEUR128, iso: true'));
-assert.ok(sw.includes('mimspark-v129'));
-assert.ok(llms.includes('Version actuelle : v129'));
+assert.ok(app.includes('const VERSION_SERVEUR130 = 130'));
+assert.ok(app.includes('version: VERSION_SERVEUR130, iso: true'));
+assert.ok(sw.includes('mimspark-v130'));
+assert.ok(llms.includes('Version actuelle : v130'));
 // Discussion desktop : fixed viewport, scroll interne, saisie visible.
 assert.ok(!iso.includes('#panneau-discuter{position:relative}'));
 assert.ok(iso.includes('#panneau-discuter{position:fixed!important'));
@@ -54,7 +54,7 @@ assert.ok(iso.includes('parc-profil-choisi'));
 assert.ok(iso.includes("['get-entete', 'post-json']"));
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v129-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v130-'));
   for (const f of ['app.js','ia-muse.js','iso.html','llms.txt','mimspark.md',
       'robots.txt','sitemap.xml','manifest.webmanifest','sw.js','offline.html'])
     fs.copyFileSync(path.join(__dirname, f), path.join(dossier, f));
@@ -89,13 +89,13 @@ assert.ok(iso.includes("['get-entete', 'post-json']"));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 129);
+    assert.strictEqual(sante.version, 130);
     assert.strictEqual(sante.archive3d, false);
 
     // Ping diagnostic : GET, JSON, formulaire, texte, vide.
     const pingGet = await (await fetch(base + '/api/ping')).json();
     assert.strictEqual(pingGet.ping, true);
-    assert.strictEqual(pingGet.version, 129);
+    assert.strictEqual(pingGet.version, 130);
     for (const [type, corps] of [
         ['application/json', '{}'],
         ['application/x-www-form-urlencoded', ''],

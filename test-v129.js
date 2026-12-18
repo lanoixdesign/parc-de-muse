@@ -11,12 +11,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v129'));
-assert.ok(iso.includes('<script data-boot="v129">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 129'));
-assert.ok(app.includes('const VERSION_SERVEUR128 = 129'));
-assert.ok(sw.includes('mimspark-v129'));
-assert.ok(llms.includes('Version actuelle : v129'));
+assert.ok(iso.includes('MimsPark · v130'));
+assert.ok(iso.includes('<script data-boot="v130">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 130'));
+assert.ok(app.includes('const VERSION_SERVEUR130 = 130'));
+assert.ok(sw.includes('mimspark-v130'));
+assert.ok(llms.includes('Version actuelle : v130'));
 // Sequence : GET d'abord, un seul retry, budget borne, progression.
 assert.ok(iso.includes("['get-entete', 'post-json']"));
 assert.ok(!iso.includes('maxTentatives125'));
@@ -134,7 +134,7 @@ const reponseOk = () => Promise.resolve({ ok: true, status: 200,
   }
 
   // Serveur isole : GET en-tete profils/visite/presence + sante v129.
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v129-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v130-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -166,7 +166,7 @@ const reponseOk = () => Promise.resolve({ ok: true, status: 200,
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 129);
+    assert.strictEqual(sante.version, 130);
     const machine = 'machine-test-129-1234567890';
     const profils = await getEntete('/api/pseudo/profils',
       { pseudo: '', machineId: machine });

@@ -1684,11 +1684,123 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v129">
+<script data-boot="v130">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 129; /* v129 source unique reload */
+window.__mimsparkVersion = 130; /* v130 version du client charge */
+window.__mimsparkVersionServeur = null;
+window.__mimsparkMajVersionMenu130 = function () {
+  var menu130 = document.getElementById('version-menu');
+  if (menu130 && window.__mimsparkVersionServeur)
+    menu130.textContent = 'MimsPark · v' + window.__mimsparkVersionServeur;
+};
+window.__mimsparkPurgerCaches130 = function () {
+  if (!window.caches || !caches.keys) return Promise.resolve();
+  var prefixe130 = 'mimspark-v' +
+    (window.__mimsparkVersionServeur || window.__mimsparkVersion) + '-';
+  var purge130 = caches.keys().then(function (noms130) {
+    return Promise.all(noms130.filter(function (nom130) {
+      return nom130.indexOf(prefixe130) !== 0;
+    }).map(function (nom130) { return caches.delete(nom130); }));
+  }).catch(function () {});
+  return Promise.race([purge130,
+    new Promise(function (resoudre130) { setTimeout(resoudre130, 700); })]);
+};
+window.__mimsparkSante130 = function (delai130) {
+  if (!window.fetch || location.protocol === 'file:')
+    return Promise.reject(new Error('sante indisponible'));
+  var controleur130 = typeof AbortController !== 'undefined'
+    ? new AbortController() : null;
+  var minuteur130 = controleur130 ? setTimeout(function () {
+    controleur130.abort(); }, delai130 || 2500) : null;
+  return fetch('/api/sante?t=' + Date.now(), { cache: 'no-store',
+    signal: controleur130 ? controleur130.signal : undefined })
+    .then(function (r130) {
+      if (minuteur130) clearTimeout(minuteur130);
+      if (!r130.ok) throw new Error('sante HTTP ' + r130.status);
+      return r130.json();
+    }, function (e130) {
+      if (minuteur130) clearTimeout(minuteur130);
+      throw e130;
+    });
+};
+window.__mimsparkUrlRecharge130 = function (versionServeur130) {
+  var u130 = new URL(location.href);
+  u130.pathname = '/';
+  if (versionServeur130) {
+    u130.searchParams.set('v', String(versionServeur130));
+    u130.searchParams.set('maj130', String(versionServeur130));
+  } else {
+    u130.searchParams.delete('v');
+    u130.searchParams.delete('maj130');
+  }
+  u130.searchParams.set('t', String(Date.now()));
+  return u130.toString();
+};
+window.__mimsparkRecharger130 = function () {
+  /* v130 : jamais la version cliente perimee. Version serveur si
+     sante repond, sinon aucun v ; timestamp toujours present. */
+  return window.__mimsparkSante130(1200).then(function (d130) {
+    var v130 = Number(d130 && d130.version) || null;
+    if (v130) window.__mimsparkVersionServeur = v130;
+    return v130;
+  }).catch(function () { return null; }).then(function (v130) {
+    var majSw130 = Promise.resolve();
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration)
+      majSw130 = navigator.serviceWorker.getRegistration()
+        .then(function (reg130) {
+          if (!reg130) return;
+          if (reg130.waiting)
+            reg130.waiting.postMessage({ type: 'SKIP_WAITING' });
+          if (reg130.active)
+            reg130.active.postMessage({ type: 'PURGE_CACHES130' });
+          return reg130.update ? reg130.update() : null;
+        }).catch(function () {});
+    return Promise.race([
+      Promise.all([window.__mimsparkPurgerCaches130(), majSw130]),
+      new Promise(function (resoudre130) { setTimeout(resoudre130, 900); })
+    ]).then(function () {
+      location.replace(window.__mimsparkUrlRecharge130(v130));
+    });
+  });
+};
+window.__mimsparkVerifierVersion130 = function () {
+  return window.__mimsparkSante130(2500).then(function (d130) {
+    var serveur130 = Number(d130 && d130.version) || null;
+    if (!serveur130) return;
+    window.__mimsparkVersionServeur = serveur130;
+    window.__mimsparkMajVersionMenu130();
+    if (serveur130 === window.__mimsparkVersion) {
+      var propre130 = new URL(location.href);
+      if (propre130.searchParams.has('v') ||
+          propre130.searchParams.has('t') ||
+          propre130.searchParams.has('maj130')) {
+        propre130.searchParams.delete('v');
+        propre130.searchParams.delete('t');
+        propre130.searchParams.delete('maj130');
+        history.replaceState(null, '', propre130.toString());
+      }
+      return;
+    }
+    /* Mismatch : un seul rechargement horodate par version serveur,
+       garde session + parametre maj130, donc aucune boucle. */
+    var cle130 = 'mimspark-maj130-' + serveur130;
+    var deja130 = new URL(location.href).searchParams.get('maj130') ===
+      String(serveur130);
+    try {
+      deja130 = deja130 || sessionStorage.getItem(cle130) === '1';
+      if (!deja130) sessionStorage.setItem(cle130, '1');
+    } catch (e130) { /* parametre maj130 suffit comme garde */ }
+    if (deja130) return;
+    return window.__mimsparkPurgerCaches130().then(function () {
+      location.replace(window.__mimsparkUrlRecharge130(serveur130));
+    });
+  }).catch(function () { /* entree GET v129 reste le chemin normal */ });
+};
+document.addEventListener('DOMContentLoaded',
+  window.__mimsparkMajVersionMenu130);
+window.__mimsparkVerifierVersion130();
 /* v117 retour capture PC : le menu contextuel du navigateur
    s'ouvrait par-dessus le menu radial (le blocage ne couvrait
    que le canvas, pas le radial ni les panneaux en DOM).
@@ -1817,8 +1929,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot('Le parc a eu un souci de chargement.');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', String(window.__mimsparkVersion || 128));
-  location.replace(u.toString());
+  window.__mimsparkRecharger130();
 });
 setTimeout(function () {
   if (!window.__mimsparkPret) {
@@ -1943,7 +2054,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v129</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v130</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -10283,15 +10394,14 @@ if (typeof document !== 'undefined') {
       if (window.__mimsparkEntreeEnCours125 || window.__mimsparkPret) {
         window.__mimsparkMajEnAttente125 = true; return;
       }
-      rechargeSW = true; location.reload();
+      rechargeSW = true; window.__mimsparkRecharger130();
     });
     addEventListener('load', function () {
       navigator.serviceWorker.register('/sw.js',
         { scope: '/', updateViaCache: 'none' })
         .then(function (reg) {
-          if (reg.update) setTimeout(function () {
-            reg.update().catch(function () {});
-          }, 20000);
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          if (reg.update) reg.update().catch(function () {});
         })
         .catch(function () {});
     });
@@ -11103,6 +11213,11 @@ if (typeof document !== 'undefined') {
     fetch('/api/sante', { cache: 'no-store' }).then(function (r) {
       return r.ok ? r.json() : null;
     }).then(function (d) {
+      if (d && Number(d.version)) {
+        window.__mimsparkVersionServeur = Number(d.version);
+        if (window.__mimsparkMajVersionMenu130)
+          window.__mimsparkMajVersionMenu130();
+      }
       if (d && typeof d.iaConfiguree === 'boolean')
         majEtatIa122(d.iaConfiguree);
     }).catch(function () { /* on garde le dernier état serveur connu */ });
