@@ -2924,3 +2924,66 @@ Captures : `capture-v88-explorer-mobile.png`,
 `capture-v88-discuter-mobile.png`, `capture-v88-creation-mobile.png`.
 Test : `test-v88.js`. Rien poussé ni déployé avant validation des
 captures par Micaël.
+
+## v89 — Panneaux selon l'appareil, téléphone dégagé (2026-12-18)
+
+Retour réel de Micaël : les panneaux cachaient beaucoup l'écran des
+téléphones (78 % de largeur sur toute la hauteur). Ajustement selon
+le viewport : téléphone portrait = feuille basse rétractable,
+moitié d'écran maximum (50dvh), poignée clic pour replier/déplier
+et glisser pour régler la hauteur, monde visible au-dessus, modes
+et chat compacts ; petit téléphone (≤390 px ou hauteur ≤700 px) =
+46 % maximum, libellés de modes masqués ; téléphone paysage =
+sidebar étroite ≤44 % de largeur ; tablette portrait = feuille
+basse centrée ≤680 px ; ordinateur = sidebar droite inchangée.
+Roue radiale réduite sur téléphone (≤340 px, ≤52 % de hauteur).
+
+Santé serveur version 89, cache service worker v89, boot v89.
+Captures : `capture-v89-petit-telephone.png`,
+`capture-v89-grand-telephone.png`, `capture-v89-desktop.png`,
+`capture-v89-radial-telephone.png`.
+Test : `test-v89.js`. Rien poussé ni déployé avant validation des
+captures par Micaël.
+
+## v90 — Arrêter l'exploration, création par niveaux de présence (2026-12-18)
+
+Retours de Micaël : bouton **⏹ Arrêter l'exploration** visible pendant
+tout le trajet en chemin pointillé, annule la destination et arrête le
+mim sur place (arrivée, déplacement manuel ou nouvelle destination
+ferment aussi le trajet). Réglages création validés : niveaux selon la
+présence réelle cumulée — 1 dès l'arrivée objets simples posés tout de
+suite sans minutes ni secondes, 2 après 2 h mobilier, 3 après 8 h
+mobilier urbain, 4 après 3 jours routes et ville ; bâtiments
+uniquement sur sa parcelle ; verrouillage revérifié côté serveur sur
+les minutes vécues, jamais sur un champ client. Menu de construction
+en sidebar à gauche, détail de l'objet en sidebar à droite ; téléphone
+portrait icônes seulement, textes d'explication derrière le bouton ⓘ
+(popup), détail compact en haut à droite. Objet visible sur la carte
+dès le choix : glisser-déposer depuis le catalogue ou sur la carte,
+taille au curseur du détail ou à la molette sur l'objet, clic droit
+roue tourner / déplacer / agrandir / rapetissir / placer. Interface
+pensée intuitive pour les non-joueurs : icônes, peu de lecture.
+
+Santé serveur version 90, cache service worker v90, boot v90.
+Captures : `capture-v90-exploration-arret-mobile.png`,
+`capture-v90-construction-desktop.png`,
+`capture-v90-construction-telephone.png`.
+Test : `test-v90.js`. Rien poussé ni déployé avant validation des
+captures par Micaël.
+
+## v91 — Décorations de construction réservées au chantier maison (2026-12-18)
+
+Retour de Micaël : les décorations et sprites de construction servent
+uniquement quand quelqu'un construit sa maison, ils ne restent pas
+visibles pour les utilisateurs. Échafaudage par étape, grue, cônes et
+barrières sont donc retirés du catalogue (recherche et catégories,
+communauté comprise), refusés en création libre côté client et
+serveur, et posés automatiquement seulement pendant un chantier de
+maison sur sa parcelle. Maison finie : plus aucune décoration de
+chantier.
+
+Santé serveur version 91, cache service worker v91, boot v91.
+Captures : `capture-v91-catalogue-sans-construction.png`,
+`capture-v91-chantier-maison.png`.
+Test : `test-v91.js`. Rien poussé ni déployé avant validation des
+captures par Micaël.

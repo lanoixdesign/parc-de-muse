@@ -157,8 +157,44 @@ Amis / Monde, messages avec heures, saisie, micro de proximité,
 réactions, saluer / réagir / inviter / groupe, interactions avec les
 mims proches et distances en mètres, création de groupe) et **Mode
 Création** (catalogue des objets déjà construits par les autres mims et
-de tous les éléments du monde rangés en catégories mobilier, bâtiment,
+des éléments du monde à poser rangés en catégories mobilier, bâtiment,
 nature, décoration, véhicules et communauté, recherche, aperçu fantôme,
 déplacer, pivoter, redimensionner, couleur, matériau, grille, puis
 placer ; vote de la communauté seulement pour les constructions et les
 objets lourds en mémoire).
+
+## Panneaux selon l'appareil (v89)
+
+L'interface s'ajuste à l'appareil : sur téléphone en portrait, les
+panneaux (Explorer, Discuter, Mode Création, inventaire, menu…) sont
+une feuille basse rétractable, moitié d'écran maximum, avec une
+poignée pour replier ou régler la hauteur, le monde reste visible
+au-dessus ; petit téléphone encore plus compact ; téléphone en
+paysage, sidebar étroite de moins de la moitié de la largeur ;
+ordinateur, sidebar droite. La roue radiale rétrécit aussi sur
+téléphone.
+
+## Exploration arrêtable et création par niveaux (v90)
+
+Pendant un trajet d'exploration en chemin pointillé, un bouton
+**⏹ Arrêter l'exploration** reste visible : il annule la destination
+et le mim s'arrête sur place.
+
+La création monte en niveaux selon la présence réelle cumulée :
+**niveau 1** dès l'arrivée, objets simples posés tout de suite ;
+**niveau 2** après 2 h de présence, mobilier ; **niveau 3** après
+8 h, mobilier urbain ; **niveau 4** après 3 jours de présence,
+routes et ville. Les bâtiments se bâtissent uniquement sur sa
+parcelle. Menu de construction à gauche, détail de l'objet à droite ;
+sur téléphone, icônes seulement et bouton ⓘ pour les explications.
+L'objet choisi apparaît sur la carte : on le glisse-dépose, on règle
+sa taille au curseur ou à la molette, clic droit pour la roue
+tourner / déplacer / redimensionner, puis ✓ Placer.
+
+## Décorations de chantier automatiques (v91)
+
+Les décorations de construction ne sont pas dans le catalogue et ne
+peuvent pas être posées par les utilisateurs. Quand une maison est en
+chantier sur sa parcelle, elles apparaissent automatiquement :
+échafaudage selon l'avancement, grue, cônes et barrières. Dès que la
+maison est finie, elles disparaissent.
