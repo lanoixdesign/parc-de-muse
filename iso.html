@@ -333,13 +333,14 @@
   #entree-recuperation-zone{display:block;clear:both;margin-top:10px}
   #entree-recuperation-zone[hidden],#entree-qcm-zone[hidden],
   #entree-qcm-bascule[hidden],#entree-compte-existant[hidden],
-  #accueil-etape-1>[hidden]{display:none!important}
+  #accueil-etape-1>[hidden],#accueil-etape-3>[hidden]{display:none!important}
   #entree-qcm-bascule{display:block;min-height:34px;color:#7a8794;
         font-size:13px;line-height:1.35;font-weight:600;margin:8px 0 0;padding:7px}
   #entree-qcm-bascule:hover,#entree-qcm-bascule:focus-visible{color:#4a6076;text-decoration:underline}
   #entree-code-recuperation,#entree-id{width:100%;box-sizing:border-box;padding:11px 14px;
         border:2px solid #cfdde8;border-radius:14px;font:inherit;margin-top:8px}
   #entree-id{font-weight:800;letter-spacing:.04em;text-align:center;background:#f5f0ff}
+  #entree-id-copie-statut{min-height:20px;margin:6px 0 0;text-align:center;color:#15803d;font-size:14px;font-weight:800}
   .accueil-note-id{display:flex;gap:9px;align-items:flex-start;margin:12px 0;
         font-size:14px;line-height:1.4;cursor:pointer}
   .accueil-note-id input{width:20px;height:20px;flex:0 0 auto}
@@ -1101,6 +1102,7 @@
       <label for="entree-id">ID de récupération</label>
       <input id="entree-id" readonly autocomplete="off">
       <button class="accueil-secondaire" id="entree-id-copier" type="button">📋 Copier mon ID</button>
+      <p id="entree-id-copie-statut" role="status" aria-live="polite"></p>
       <p>Note-le dans un endroit sûr : il te permettra de retrouver ton pseudo sur un autre appareil. Ne le partage pas.</p>
       <label class="accueil-note-id"><input id="entree-id-note" type="checkbox"><span>J'ai noté mon ID</span></label>
       <button id="entree-final-iso" type="button">Entrer dans MimsPark</button>
@@ -1827,6 +1829,8 @@ var TRADUCTIONS_EN = [
   ["Pseudo confirmé. À toi l'apparence.", "Username confirmed. Now your appearance."],
   ["Ton apparence est enregistrée. Voici ton ID.", "Your appearance is saved. Here is your ID."],
   ["ID copié.", "ID copied."],
+  ["✓ ID copié dans le presse-papier.", "✓ ID copied to the clipboard."],
+  ["La copie a échoué : sélectionne l’ID et copie-le manuellement.", "Copy failed: select the ID and copy it manually."],
   ["Note ton ID avant d'entrer.", "Save your ID before entering."],
   ["Retour direct dans MimsPark…", "Returning straight to MimsPark…"],
   ["Connexion au parc…", "Connecting to the park…"],
@@ -12273,20 +12277,28 @@ if (typeof document !== 'undefined') {
           erreurEntree(e, retourDirect);
         });
     }
-    function montrerId(pseudo, code) {
+    function montrerId(pseudo, code, recuperation) {
+      /* v111 retouche : une recuperation reussie (ID ou QCM) ne
+         passe pas par l'etape apparence. On va directement au
+         nouvel ID (etape 3), puis dans le jeu. Aucune phrase
+         sur l'apparence : ecran fluide, charge minimale. */
       afficherEtapeAccueil(3);
-      voile.querySelector('#entree-id-resume').textContent =
-        'Bienvenue, ' + pseudo + '. Voici ton ID de récupération.';
+      voile.querySelector('#entree-id-resume').textContent = recuperation
+        ? 'Compte récupéré, ' + pseudo + '. Voici ton nouvel ID de récupération.'
+        : 'Bienvenue, ' + pseudo + '. Voici ton ID de récupération.';
       voile.querySelector('#entree-id').value = code || '';
+      voile.querySelector('#entree-id-copie-statut').textContent = '';
       voile.querySelector('#entree-id-note').checked = false;
-      statutAccueil.textContent =
-        'Ton apparence est enregistrée. Voici ton ID.';
+      voile.querySelector('#entree-retour-apparence').hidden = !!recuperation;
+      statutAccueil.textContent = recuperation
+        ? 'Compte récupéré. Voici ton nouvel ID, puis entre dans MimsPark.'
+        : 'Ton apparence est enregistrée. Voici ton ID.';
       erreurAccueil.textContent = '';
     }
     window.__mimsparkAccueilApparenceValidee = function (apparence) {
       var r = sauverAccueil({ etape: 3, pseudo: pseudoSync,
         apparence: apparence });
-      montrerId(pseudoSync, r.codeRecuperation || '');
+      montrerId(pseudoSync, r.codeRecuperation || '', false);
     };
     window.__mimsparkAccueilApparenceAnnulee = function () {
       afficherEtapeAccueil(1);
@@ -12313,7 +12325,7 @@ if (typeof document !== 'undefined') {
       erreurAccueil.textContent = '';
       pseudoSync = p; joueur.nom = p;
       sauverAccueil({ termine: false, etape: 1, pseudo: p,
-        apparence: joueur.apparence });
+        apparence: joueur.apparence, recuperation: !!codeSaisi });
       var codeObtenu = '';
       var depart = codeSaisi
         ? window.parcIsoApi('/api/pseudo/recuperer',
@@ -12337,9 +12349,19 @@ if (typeof document !== 'undefined') {
           .then(function (d2) { codeObtenu = d2.codeRecuperation || ''; });
       }).then(function () {
         stockageSync('parc-pseudo', p);
-        sauverAccueil({ termine: false, etape: 2, pseudo: p,
-          apparence: joueur.apparence, codeRecuperation: codeObtenu });
         bouton.disabled = false;
+        if (codeSaisi) {
+          /* Recuperation par ID reussie : pas d'etape apparence,
+             directement le nouvel ID, puis le jeu. */
+          sauverAccueil({ termine: false, etape: 3, pseudo: p,
+            apparence: joueur.apparence, recuperation: true,
+            codeRecuperation: codeObtenu });
+          montrerId(p, codeObtenu, true);
+          return;
+        }
+        sauverAccueil({ termine: false, etape: 2, pseudo: p,
+          apparence: joueur.apparence, recuperation: false,
+          codeRecuperation: codeObtenu });
         ouvrirEtapeApparence();
       }).catch(function (e) {
         bouton.disabled = false;
@@ -12458,9 +12480,11 @@ if (typeof document !== 'undefined') {
           pseudoSync = d.pseudo || pseudoSync; joueur.nom = pseudoSync;
           champPseudo.value = pseudoSync;
           sauverAccueil({ termine: false, etape: 3, pseudo: pseudoSync,
-            apparence: joueur.apparence, codeRecuperation: d.codeRecuperation || '' });
+            apparence: joueur.apparence, recuperation: true,
+            codeRecuperation: d.codeRecuperation || '' });
           resultatQcm110.textContent = '🎉 Compte récupéré !';
-          montrerId(pseudoSync, d.codeRecuperation || '');
+          /* QCM reussi : pas d'etape apparence non plus. */
+          montrerId(pseudoSync, d.codeRecuperation || '', true);
           statutAccueil.textContent = d.message || 'Compte récupéré.';
         }).catch(function (e) {
           jetonQcm110 = '';
@@ -12476,7 +12500,8 @@ if (typeof document !== 'undefined') {
       champCode.value = ''; champPseudo.value = '';
       pseudoSync = ''; joueur.nom = '';
       sauverAccueil({ termine: false, etape: 1, pseudo: '',
-        apparence: joueur.apparence, codeRecuperation: '' });
+        apparence: joueur.apparence, recuperation: false,
+        codeRecuperation: '' });
       afficherEtapeAccueil(1);
       statutAccueil.textContent = 'Nouveau mim : choisis un nouveau pseudo. Il repartira de zéro, sans l’ancien compte.';
       erreurAccueil.textContent = '';
@@ -12491,16 +12516,29 @@ if (typeof document !== 'undefined') {
     voile.querySelector('#entree-id-copier')
       .addEventListener('click', function () {
         var champId = voile.querySelector('#entree-id');
+        var statutCopie = voile.querySelector('#entree-id-copie-statut');
+        function copieReussie() {
+          statutCopie.textContent = '✓ ID copié dans le presse-papier.';
+          statutAccueil.textContent = 'ID copié.';
+        }
+        function copieEchouee() {
+          statutCopie.textContent =
+            'La copie a échoué : sélectionne l’ID et copie-le manuellement.';
+          champId.focus(); champId.select();
+        }
         champId.select();
-        var copie = navigator.clipboard && navigator.clipboard.writeText
-          ? navigator.clipboard.writeText(champId.value)
-          : Promise.reject(new Error('copie indisponible'));
-        copie.then(function () {
-          statutAccueil.textContent = 'ID copié.';
-        }).catch(function () {
-          try { document.execCommand('copy'); } catch (e) {}
-          statutAccueil.textContent = 'ID copié.';
-        });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(champId.value)
+            .then(copieReussie).catch(function () {
+              var ok = false;
+              try { ok = document.execCommand('copy'); } catch (e) {}
+              if (ok) copieReussie(); else copieEchouee();
+            });
+        } else {
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) {}
+          if (ok) copieReussie(); else copieEchouee();
+        }
       });
     voile.querySelector('#entree-final-iso')
       .addEventListener('click', function () {
@@ -12549,7 +12587,13 @@ if (typeof document !== 'undefined') {
       pseudoSync = accueilSauve.pseudo; joueur.nom = pseudoSync;
       champPseudo.value = pseudoSync;
       if (accueilSauve.etape >= 3 && accueilSauve.codeRecuperation)
-        montrerId(pseudoSync, accueilSauve.codeRecuperation);
+        montrerId(pseudoSync, accueilSauve.codeRecuperation,
+          !!accueilSauve.recuperation);
+      else if (accueilSauve.etape >= 2 && accueilSauve.recuperation &&
+               accueilSauve.codeRecuperation)
+        /* Accueil de recuperation interrompu avant cette retouche :
+           on reprend directement au nouvel ID, sans apparence. */
+        montrerId(pseudoSync, accueilSauve.codeRecuperation, true);
       else if (accueilSauve.etape >= 2) ouvrirEtapeApparence();
       else afficherEtapeAccueil(1);
     } else {
