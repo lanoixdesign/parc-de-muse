@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v106 — Aide du menu en sections, logo 10 secondes
+
+Le long texte d'aide du menu est **compartimenté en sections** (🧭 Se déplacer, 🌻 Actions, 🎓 Progresser, 🏠 Habiter, 💬 Communiquer, ✨ Bien démarrer) et **caché derrière un bouton ⓘ Information** dans le menu : il ne s'affiche plus en permanence, un clic l'ouvre en accordéon, un second le referme. À **chaque démarrage ou rafraîchissement**, le logo officiel **plein centre** reste affiché **le plus long des deux : de vraies 10 secondes, ou le temps nécessaire pour recharger toute la page** si elle met plus longtemps, puis disparaît. Santé serveur version 106, cache service worker v106, boot v106.
+
 ## v105 — Aperçus de messages fermables
 
 Les aperçus de messages affichés **fenêtre de discussion fermée** peuvent être fermés un par un : chaque aperçu porte un **✕ discret en haut à droite** (petit, semi-transparent, net au survol, au focus et au toucher, zone tactile large). Fermer un aperçu ne supprime pas le message : il reste dans la discussion, les pastilles de non-lus sont conservées, et l'aperçu fermé ne réapparaît pas à la fermeture de la fenêtre. Toucher le reste de l'aperçu ouvre toujours la conversation. Santé serveur version 105, cache service worker v105, boot v105.
@@ -324,7 +328,7 @@ Suppression du bouton Actions et de son panneau : clic droit sur la pelouse (ou 
   retour ; le stockage local seul ne donne aucun droit. Le code n'est
   conservé localement que pendant un accueil interrompu, puis retiré.
 - Écran de chargement : logo officiel en grand dès l'ouverture,
-  disparaît dès que le parc est prêt, **10 secondes maximum**,
+  **plein centre pendant de vraies 10 secondes à chaque démarrage ou rafraîchissement**, même si le parc est prêt avant,
   `pointer-events:none` donc jamais bloquant ; une erreur l'efface
   pour montrer la carte d'entrée et son message.
 - Santé serveur version 71, cache service worker invalidé.

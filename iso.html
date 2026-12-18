@@ -83,9 +83,34 @@
   #annonce-haut .texte{overflow:hidden;text-overflow:ellipsis}
   #annonce-fermer{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:50%;
         background:rgba(255,255,255,.18);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+  /* v106 : aide du menu compartimentee, cachee derriere le
+     bouton (i) Information ; le long texte ne s'affiche plus
+     en permanence dans le menu. */
+  #aide-info-btn{display:flex;align-items:center;gap:8px;width:100%;
+        box-sizing:border-box;margin:8px 0 0;padding:9px 11px;border:0;
+        border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
+        font:inherit;font-size:14px;font-weight:700;text-align:left;
+        cursor:pointer}
+  #aide-info-btn .aide-info-icone{display:inline-flex;align-items:center;
+        justify-content:center;width:24px;height:24px;flex:0 0 auto;
+        border:2px solid #7fe3d4;border-radius:50%;color:#7fe3d4;
+        font-size:15px;font-weight:900;line-height:1}
+  #aide-info-btn[aria-expanded="true"]{background:rgba(127,227,212,.22)}
+  #aide-info-btn:focus-visible{outline:2px solid #7fe3d4;outline-offset:2px}
   #aide{position:static;transform:none;font-weight:500;white-space:normal;
         background:transparent;box-shadow:none;color:#dbeaf6;font-size:13px;
-        line-height:1.45;padding:10px 4px 2px}
+        line-height:1.45;padding:8px 0 2px}
+  #aide[hidden]{display:none}
+  .aide-section{border:1px solid rgba(255,255,255,.18);border-radius:14px;
+        background:rgba(255,255,255,.07);margin:0 0 7px;overflow:hidden}
+  .aide-section>summary{cursor:pointer;list-style:none;padding:10px 12px;
+        color:#fff;font-size:13px;font-weight:800}
+  .aide-section>summary::-webkit-details-marker{display:none}
+  .aide-section>summary::after{content:'▸';float:right;color:#7fe3d4}
+  .aide-section[open]>summary::after{content:'▾'}
+  .aide-section ul{margin:0;padding:0 12px 11px 28px}
+  .aide-section li{margin:4px 0}
+  .aide-section strong{color:#fff}
   #nuit{font-size:15px;font-weight:700;width:auto;min-width:44px;
         border-radius:999px;padding:0 10px}
   #action{bottom:76px;right:12px;left:auto;transform:none;border:0;cursor:pointer;font:inherit;
@@ -280,7 +305,7 @@
         background:radial-gradient(circle at 18% 12%,rgba(249,115,22,.20),transparent 34%),radial-gradient(circle at 86% 88%,rgba(6,182,212,.22),transparent 38%),linear-gradient(145deg,#ede9fe 0%,#ffffff 48%,#ccfbf1 100%);
         opacity:1;transition:opacity .25s ease}
   #chargement-logo.masque{opacity:0}
-  #chargement-logo img{width:min(84vw,560px);max-height:70dvh;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(76,29,149,.18))}
+  #chargement-logo img{width:min(92vw,720px);max-height:76dvh;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(76,29,149,.18))}
   #chargement-logo p{margin:0;font:700 16px system-ui,sans-serif;color:#4c1d95}
   #chargement-logo .barre{width:min(280px,70vw);height:8px;border-radius:999px;
         background:#ddd6fe;overflow:hidden}
@@ -954,19 +979,38 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v105">
+<script data-boot="v106">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
+/* v106 : a chaque demarrage ou rafraichissement, le logo
+   officiel plein centre reste affiche le plus long des deux :
+   de vraies 10 secondes, ou le temps necessaire pour
+   recharger toute la page si elle met plus longtemps.
+   Le compte part de l'arrivee de ce script de boot, juste
+   apres l'ecran logo statique. Aucun minuteur ne retire le
+   logo avant l'appel "page prete" : si le rechargement
+   depasse 10 secondes, le logo attend la fin reelle. */
+window.__mimsparkLogoDebut = Date.now();
+window.__mimsparkLogoDuree = 10000;
 window.__mimsparkChargementPret = function () {
   var c = document.getElementById('chargement-logo');
   if (!c || c.dataset.masque) return;
+  var reste = window.__mimsparkLogoDebut +
+    window.__mimsparkLogoDuree - Date.now();
+  if (reste > 0) {
+    if (!c.dataset.attente106) {
+      c.dataset.attente106 = '1';
+      setTimeout(function () {
+        delete c.dataset.attente106;
+        window.__mimsparkChargementPret();
+      }, reste);
+    }
+    return;
+  }
   c.dataset.masque = '1'; c.classList.add('masque');
   setTimeout(function () { c.remove(); }, 260);
 };
-/* Logo de chargement : 10 secondes maximum, jamais bloquant
-   (pointer-events:none), disparition des que le parc est pret. */
-setTimeout(window.__mimsparkChargementPret, 9750);
 window.__mimsparkErreurBoot = function (message) {
   window.__mimsparkChargementPret();
   var e = document.getElementById('entree-erreur-iso');
@@ -985,7 +1029,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '105');
+  var u = new URL(location.href); u.searchParams.set('v', '106');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1109,8 +1153,49 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v105</div>
-  <div id="aide">Clic gauche : aller · clic droit maintenu : déplacer la carte · clic droit sur la pelouse ou un objet : menu radial d’actions (s’asseoir, se coucher, sauter, courir, ballon…) · 🎓 compétences en haut · clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret · 🎙️ voix de proximité avec ton accord, aucun enregistrement · ✨ départ : pain, livre, stylo, lampe, grand sac — ils s'usent à l'usage ; s'il manque quelque chose, crée-le</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v106</div>
+  <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
+  <div id="aide" hidden>
+    <details class="aide-section" open>
+      <summary>🧭 Se déplacer</summary>
+      <ul>
+        <li><strong>Clic gauche :</strong> aller</li>
+        <li><strong>Clic droit maintenu :</strong> déplacer la carte</li>
+      </ul>
+    </details>
+    <details class="aide-section">
+      <summary>🌻 Actions</summary>
+      <ul>
+        <li><strong>Clic droit sur la pelouse ou un objet :</strong> menu radial d’actions (s’asseoir, se coucher, sauter, courir, ballon…)</li>
+      </ul>
+    </details>
+    <details class="aide-section">
+      <summary>🎓 Progresser</summary>
+      <ul>
+        <li><strong>🎓 Compétences</strong> en haut</li>
+      </ul>
+    </details>
+    <details class="aide-section">
+      <summary>🏠 Habiter</summary>
+      <ul>
+        <li>Clique une parcelle libre pour la réserver, puis bâtis ta maison</li>
+      </ul>
+    </details>
+    <details class="aide-section">
+      <summary>💬 Communiquer</summary>
+      <ul>
+        <li><strong>📬 Boîte aux lettres :</strong> clique une boîte aux lettres pour le courrier secret</li>
+        <li><strong>🎙️ Voix de proximité :</strong> avec ton accord, aucun enregistrement</li>
+      </ul>
+    </details>
+    <details class="aide-section">
+      <summary>✨ Bien démarrer</summary>
+      <ul>
+        <li><strong>Départ :</strong> pain, livre, stylo, lampe, grand sac — ils s'usent à l'usage</li>
+        <li>S'il manque quelque chose, crée-le</li>
+      </ul>
+    </details>
+  </div>
   <div id="credits">MimsPark — Créer · Discuter · Explorer<br>Pensé et proposé par Micaël Lanoix.<br>Autre jeu du créateur : <a href="https://survivalsandbox.io/" target="_blank" rel="noopener">Survival Sandbox</a></div>
 </aside>
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
@@ -1458,6 +1543,31 @@ try {
            navigator.language.slice(0, 2) === 'en') LANGUE = 'en';
 } catch (e) {}
 var TRADUCTIONS_EN = [
+  ["Afficher les informations d’aide", "Show help information"],
+  ["Masquer les informations d’aide", "Hide help information"],
+  ["Information", "Information"],
+  ["Se déplacer", "Getting around"],
+  ["Clic gauche :", "Left click:"],
+  ["aller", "go there"],
+  ["Clic droit maintenu :", "Hold right click:"],
+  ["déplacer la carte", "move the map"],
+  ["Actions", "Actions"],
+  ["Clic droit sur la pelouse ou un objet :", "Right-click the lawn or an object:"],
+  ["menu radial d’actions (s’asseoir, se coucher, sauter, courir, ballon…)", "radial action menu (sit, lie down, jump, run, ball…)"],
+  ["Progresser", "Progress"],
+  ["Compétences", "Skills"],
+  ["en haut", "at the top"],
+  ["Habiter", "Living here"],
+  ["Clique une parcelle libre pour la réserver, puis bâtis ta maison", "Click a free plot to reserve it, then build your home"],
+  ["Communiquer", "Communicating"],
+  ["Boîte aux lettres :", "Mailbox:"],
+  ["clique une boîte aux lettres pour le courrier secret", "click a mailbox for secret mail"],
+  ["Voix de proximité :", "Proximity voice:"],
+  ["avec ton accord, aucun enregistrement", "with your consent, nothing recorded"],
+  ["Bien démarrer", "Getting started"],
+  ["Départ :", "Starting kit:"],
+  ["pain, livre, stylo, lampe, grand sac — ils s'usent à l'usage", "bread, book, pen, flashlight, large bag — they wear out with use"],
+  ["S'il manque quelque chose, crée-le", "If something is missing, create it"],
   ["Installer MimsPark", "Install MimsPark"],
   ["Maître du jeu", "Game master"],
   ["Boîte aux lettres du maître du jeu", "Game master mailbox"],
@@ -8324,6 +8434,22 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('sidebar-fermer').addEventListener('click',
     function () { majSidebar(false); });
+  /* v106 : l'aide compartimentee reste cachee derriere le
+     bouton (i) Information du menu ; un clic l'ouvre, un
+     second la referme, sans fermer le menu. */
+  var aideInfoBtn106 = document.getElementById('aide-info-btn');
+  var aide106 = document.getElementById('aide');
+  if (aideInfoBtn106 && aide106) {
+    aideInfoBtn106.addEventListener('click', function () {
+      var ouverte106 = aide106.hidden;
+      aide106.hidden = !ouverte106;
+      aideInfoBtn106.setAttribute('aria-expanded',
+        ouverte106 ? 'true' : 'false');
+      aideInfoBtn106.setAttribute('aria-label', ouverte106
+        ? 'Masquer les informations d’aide'
+        : 'Afficher les informations d’aide');
+    });
+  }
   sidebarEl.querySelectorAll('button.pill').forEach(function (b) {
     b.addEventListener('click', function () { majSidebar(false); });
   });
