@@ -64,3 +64,5 @@ v115 : mobile joystick au toucher prolongé sous le doigt, toucher court objet =
 v116 : Construction mobile remontable jusqu’à 92 % de l’écran, X de fermeture en haut à droite seulement, ⓘ discret, cartes objets carrées, grille sans scroll horizontal, sols verrouillés niveau 4 masqués avant le niveau 4 ; clic court pelouse = menu radial actions pelouse, appui prolongé = joystick conservé.
 
 v117 : menu contextuel du navigateur bloqué partout dans le jeu (monde, radial, panneaux, barres, accueil) ; au clic droit sur PC, seul le menu radial du jeu apparaît. Bouton plein écran discret ⛶ en haut à droite, à côté de la température.
+
+v118 : voix de proximité, chaque mim proche est listé par son apparence sans nom ; bouton Couper/Réactiver pour couper seulement chez soi le haut-parleur de cette personne, sans couper son micro pour les autres ; bouton général Couper/Réactiver toutes les voix en plus.

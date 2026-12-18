@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v118 — Couper un haut-parleur en voix de proximité
+
+Quand plusieurs mims proches ont leur micro ouvert, le panneau **Discussion vocale** liste chaque mim proche par **son apparence, sans nom**, avec sa distance. Chacun a son bouton **🔇 Couper** : il coupe **seulement chez soi** le haut-parleur de cette personne, sans couper son micro pour les autres et sans l’en avertir. **🔊 Réactiver** remet son volume selon la distance. En plus, **🔇 Couper toutes les voix** coupe généralement toutes les voix proches chez soi, y compris celles qui arrivent ensuite ; **🔊 Réactiver toutes les voix** les remet toutes, et un choix individuel reste possible ensuite. Le choix reste local au navigateur et s’applique immédiatement au flux pair à pair. Santé serveur version 118, cache service worker v118, boot v118.
+
 ## v117 — Menu contextuel du navigateur bloqué
 
 Retour sur capture PC : le menu contextuel du navigateur (Retour, Actualiser, Inspecter…) s’ouvrait **par-dessus le menu radial** au clic droit, parce que le blocage ne couvrait que le canvas du monde, pas le radial ni les panneaux affichés par-dessus. Le menu du navigateur est maintenant **bloqué partout dans le jeu** dès le démarrage : monde, menu radial, panneaux, barres et écran d’accueil. Au clic droit, **seul le radial du jeu** apparaît. Un **bouton plein écran discret ⛶** est en haut à droite, à côté de la température : un clic entre en plein écran, un clic en sort. Santé serveur version 117, cache service worker v117, boot v117.

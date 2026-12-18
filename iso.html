@@ -150,6 +150,20 @@
   #voix-proches li{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
   .voix-point{width:11px;height:11px;border-radius:50%;background:#c3d2de;flex:0 0 auto}
   .voix-point.parle{background:#1d9e75;box-shadow:0 0 0 5px rgba(29,158,117,.25)}
+  /* v118 : couper le haut-parleur d'un mim proche, chez soi seulement.
+     Reconnaissance par l'apparence, aucun nom affiche. */
+  .voix-tete{width:38px;height:38px;border-radius:50%;flex:0 0 auto;
+    background:rgba(127,227,212,.18);object-fit:cover}
+  .voix-proche-texte{flex:1;min-width:0}
+  .voix-haut-parleur{flex:0 0 auto;border:0;border-radius:999px;
+    padding:8px 11px;font:inherit;font-size:13px;font-weight:700;
+    background:#1d9e75;color:#fff;cursor:pointer}
+  .voix-haut-parleur.coupe{background:#64748b}
+  .voix-haut-parleur:focus-visible{outline:3px solid #f2b234;outline-offset:2px}
+  #voix-tout-basculer{width:100%;border:0;border-radius:999px;padding:10px 14px;
+    font:inherit;font-weight:800;background:#17324a;color:#fff;cursor:pointer}
+  #voix-tout-basculer.coupe{background:#64748b}
+  #voix-tout-basculer:focus-visible{outline:3px solid #f2b234;outline-offset:2px}
   #credits{font-size:12px;line-height:1.5;color:#cfe0ee;padding:10px 4px 2px}
   #credits a{color:#7fe3d4}
   #sidebar{position:fixed;z-index:14;top:0;right:0;height:100dvh;
@@ -1418,7 +1432,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v117">
+<script data-boot="v118">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1529,7 +1543,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '117');
+  var u = new URL(location.href); u.searchParams.set('v', '118');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1655,7 +1669,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v117</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v118</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1847,8 +1861,10 @@ setTimeout(function () {
   <p>Parle avec les mims proches de toi, comme dans un vrai parc : le volume
      baisse avec la distance. Ton micro ne s'ouvre qu'avec ton accord
      explicite, la voix voyage en pair à pair entre navigateurs, et
-     <strong>rien n'est enregistré</strong>. Coupe ton micro quand tu veux.</p>
+     <strong>rien n'est enregistré</strong>. Coupe ton micro quand tu veux.
+     Tu peux aussi couper le haut-parleur d'un mim proche, seulement chez toi.</p>
   <p id="voix-statut">Micro coupé. Personne ne t'entend.</p>
+  <button id="voix-tout-basculer" type="button" aria-pressed="false">🔇 Couper toutes les voix</button>
   <ul id="voix-proches"></ul>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="voix-fermer" type="button">Fermer</button>
@@ -2199,6 +2215,15 @@ var TRADUCTIONS_EN = [
   ["Aucun mim proche avec micro activé pour le moment.", "No nearby mim with microphone on yet."],
   ["parle", "speaking"],
   ["micro activé", "microphone on"],
+  ["Tu peux aussi couper le haut-parleur d'un mim proche, seulement chez toi.", "You can also turn off a nearby mim's speaker, only on your side."],
+  ["Un mim proche", "A nearby mim"],
+  ["coupé chez toi", "muted on your side"],
+  ["Couper", "Mute"],
+  ["Réactiver", "Unmute"],
+  ["Couper le haut-parleur de ce mim proche", "Mute this nearby mim's speaker"],
+  ["Réactiver le haut-parleur de ce mim proche", "Unmute this nearby mim's speaker"],
+  ["Couper toutes les voix", "Mute all voices"],
+  ["Réactiver toutes les voix", "Unmute all voices"],
   ["Pensé et proposé par Micaël Lanoix.", "Designed and offered by Micaël Lanoix."],
   ["Autre jeu du créateur :", "Another game by the creator:"],
   ["Que veux-tu faire ?", "What would you like to do?"],
@@ -2573,15 +2598,25 @@ function volumeVoix(distance) {
   var t = (distance - 2) / (VOIX_RAYON - 2);
   return Math.round((1 - t) * (1 - t) * 100) / 100;
 }
-function prochesVoix(presence, moi, lieu) {
+function volumeVoixEntendu(distance, hautParleurCoupe) {
+  return hautParleurCoupe ? 0 : volumeVoix(distance);
+}
+function prochesVoix(presence, moi, lieu, hautParleursCoupes, toutesVoixCoupees) {
   return (presence || []).filter(function (j) {
     return j && j.pseudo && j.pseudo !== moi.pseudo && j.voix === true &&
       j.lieu === lieu &&
       Math.hypot(j.x - moi.x, j.y - moi.y) <= VOIX_RAYON;
   }).map(function (j) {
     var d = Math.hypot(j.x - moi.x, j.y - moi.y);
-    return { pseudo: j.pseudo, x: j.x, y: j.y, distance: Math.round(d * 10) / 10,
-      volume: volumeVoix(d), parle: j.voixParle === true };
+    var coupe = hautParleursCoupes &&
+        Object.prototype.hasOwnProperty.call(hautParleursCoupes, j.pseudo)
+      ? !!hautParleursCoupes[j.pseudo] : !!toutesVoixCoupees;
+    return { pseudo: j.pseudo, x: j.x, y: j.y,
+      distance: Math.round(d * 10) / 10,
+      volume: volumeVoixEntendu(d, coupe),
+      hautParleurCoupe: coupe,
+      apparence: normaliserApparence(j.apparence),
+      parle: j.voixParle === true };
   }).sort(function (a, b) { return a.distance - b.distance; });
 }
 function traduireTexte(texte) {
@@ -12571,6 +12606,44 @@ if (typeof document !== 'undefined') {
     var voixActive = false, voixFlux = null, voixParleLocal = false;
     var voixPairs = {}; // pseudo -> {pc, audio, analyseur, parle}
     var voixProchesActuels = [];
+    /* v118 : choix strictement local, jamais envoye au serveur ni a
+       l'autre mim. La cle reste interne ; l'interface ne montre que
+       l'apparence, sans nom. */
+    var voixHautParleursCoupes = {}; // choix individuels explicites
+    var voixToutesCoupees = false; // reglage general local
+    function hautParleurCoupeVoix(pseudo) {
+      return Object.prototype.hasOwnProperty.call(
+        voixHautParleursCoupes, pseudo)
+        ? !!voixHautParleursCoupes[pseudo] : voixToutesCoupees;
+    }
+    function appliquerHautParleurVoix(pseudo) {
+      var pair = voixPairs[pseudo];
+      var proche = voixProchesActuels.filter(function (x) {
+        return x.pseudo === pseudo; })[0];
+      var coupe = hautParleurCoupeVoix(pseudo);
+      if (proche) {
+        proche.hautParleurCoupe = coupe;
+        proche.volume = volumeVoixEntendu(proche.distance, coupe);
+      }
+      if (pair && pair.audio) {
+        pair.audio.muted = coupe;
+        pair.audio.volume = proche ? proche.volume : (coupe ? 0 : 0.6);
+      }
+    }
+    function basculerHautParleurVoix(pseudo) {
+      voixHautParleursCoupes[pseudo] = !hautParleurCoupeVoix(pseudo);
+      appliquerHautParleurVoix(pseudo);
+      majBoutonVoix();
+    }
+    function basculerToutesVoix() {
+      voixToutesCoupees = !voixToutesCoupees;
+      voixHautParleursCoupes = {};
+      voixProchesActuels.forEach(function (p) {
+        appliquerHautParleurVoix(p.pseudo);
+      });
+      Object.keys(voixPairs).forEach(appliquerHautParleurVoix);
+      majBoutonVoix();
+    }
     var voixAudioCtx = null, voixAnalyseurLocal = null;
     function majBoutonVoix() {
       var b = document.getElementById('voix-btn');
@@ -12590,6 +12663,15 @@ if (typeof document !== 'undefined') {
       var basculer = document.getElementById('voix-basculer');
       if (basculer) basculer.textContent = voixActive
         ? '🔇 Couper mon micro' : '🎙️ Activer mon micro';
+      var tout = document.getElementById('voix-tout-basculer');
+      if (tout) {
+        tout.textContent = voixToutesCoupees
+          ? '🔊 Réactiver toutes les voix'
+          : '🔇 Couper toutes les voix';
+        tout.classList.toggle('coupe', voixToutesCoupees);
+        tout.setAttribute('aria-pressed',
+          voixToutesCoupees ? 'true' : 'false');
+      }
       var liste = document.getElementById('voix-proches');
       if (liste) {
         liste.innerHTML = '';
@@ -12600,13 +12682,38 @@ if (typeof document !== 'undefined') {
         }
         voixProchesActuels.forEach(function (p) {
           var li = document.createElement('li');
+          var tete = document.createElement('canvas');
+          tete.className = 'voix-tete';
+          tete.width = 76; tete.height = 76;
+          tete.setAttribute('aria-hidden', 'true');
+          li.appendChild(tete);
+          if (typeof dessinerTeteProfil112 === 'function')
+            dessinerTeteProfil112(tete, p.apparence);
           var point = document.createElement('span');
-          point.className = 'voix-point' + (p.parle ? ' parle' : '');
+          point.className = 'voix-point' +
+            (p.parle && !p.hautParleurCoupe ? ' parle' : '');
           li.appendChild(point);
           var txt = document.createElement('span');
-          txt.textContent = '🎙️ Un mim proche · micro activé' +
-            (p.parle ? ' · parle' : '') + ' · ' + p.distance + ' m';
+          txt.className = 'voix-proche-texte';
+          txt.textContent = '🎙️ Un mim proche · ' + p.distance + ' m' +
+            (p.hautParleurCoupe ? ' · coupé chez toi'
+              : (p.parle ? ' · parle' : ' · micro activé'));
           li.appendChild(txt);
+          var bouton = document.createElement('button');
+          bouton.type = 'button';
+          bouton.className = 'voix-haut-parleur' +
+            (p.hautParleurCoupe ? ' coupe' : '');
+          bouton.textContent = p.hautParleurCoupe
+            ? '🔊 Réactiver' : '🔇 Couper';
+          bouton.setAttribute('aria-pressed',
+            p.hautParleurCoupe ? 'true' : 'false');
+          bouton.setAttribute('aria-label', p.hautParleurCoupe
+            ? 'Réactiver le haut-parleur de ce mim proche'
+            : 'Couper le haut-parleur de ce mim proche');
+          bouton.addEventListener('click', function () {
+            basculerHautParleurVoix(p.pseudo);
+          });
+          li.appendChild(bouton);
           liste.appendChild(li);
         });
       }
@@ -12649,7 +12756,9 @@ if (typeof document !== 'undefined') {
         audio.srcObject = e.streams[0];
         var p = voixProchesActuels.filter(function (x) {
           return x.pseudo === pseudo; })[0];
-        audio.volume = p ? p.volume : 0.6;
+        audio.muted = hautParleurCoupeVoix(pseudo);
+        audio.volume = p ? p.volume
+          : (hautParleurCoupeVoix(pseudo) ? 0 : 0.6);
         audio.play().catch(function () {});
         try {
           voixAudioCtx = voixAudioCtx ||
@@ -12706,13 +12815,18 @@ if (typeof document !== 'undefined') {
     }
     function majVoixProximite(presence, lieu) {
       voixProchesActuels = voixActive
-        ? prochesVoix(presence, { pseudo: pseudoSync, x: joueur.x, y: joueur.y }, lieu)
+        ? prochesVoix(presence,
+            { pseudo: pseudoSync, x: joueur.x, y: joueur.y }, lieu,
+            voixHautParleursCoupes, voixToutesCoupees)
         : [];
       var prochesSet = {};
       voixProchesActuels.forEach(function (p) {
         prochesSet[p.pseudo] = p;
         var pair = voixPairs[p.pseudo];
-        if (pair && pair.audio) pair.audio.volume = p.volume;
+        if (pair && pair.audio) {
+          pair.audio.muted = p.hautParleurCoupe;
+          pair.audio.volume = p.volume;
+        }
         /* Initiateur deterministe : le pseudo le plus petit appelle,
            l'autre repond, jamais deux offres croisees. */
         if (voixActive && !pair && pseudoSync < p.pseudo)
@@ -12741,7 +12855,10 @@ if (typeof document !== 'undefined') {
         var pair = voixPairs[p.pseudo];
         if (pair && pair.analyseur)
           p.parle = niveauAnalyseur(pair.analyseur) > 0.045;
-        if (pair && pair.audio) pair.audio.volume = p.volume;
+        if (pair && pair.audio) {
+          pair.audio.muted = p.hautParleurCoupe;
+          pair.audio.volume = p.volume;
+        }
       });
     }, 300);
     function couperVoix(annoncerFin) {
@@ -12794,6 +12911,8 @@ if (typeof document !== 'undefined') {
     document.getElementById('voix-fermer').addEventListener('click', function () {
       panneauVoix.style.display = 'none';
     });
+    document.getElementById('voix-tout-basculer')
+      .addEventListener('click', basculerToutesVoix);
     document.getElementById('voix-basculer').addEventListener('click', function () {
       activerVoix();
       if (!voixActive) setTimeout(battementSync, 600);
