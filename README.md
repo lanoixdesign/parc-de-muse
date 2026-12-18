@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v110 — Récupération du compte par QCM d’historique
+
+Code de récupération oublié : depuis l’accueil, **« J’ai oublié mon code de récupération »** lance une procédure simple de **3 à 4 questions QCM sur les premières actions du joueur** (première action marquante, première création, premier bâtiment, première compétence, compagnon, parcelle, trésor ou arrivée). L’**historique par joueur est reconstruit côté serveur depuis le journal existant**, premières actions seulement ; les bonnes réponses ne quittent jamais le serveur, le client reçoit seulement les questions et des choix mélangés. Défi à usage unique lié au pseudo et à la machine, valable 10 minutes. Anti-abus : débit limité et **3 échecs en 24 heures ferment la procédure 24 heures**, échecs journalisés en privé sans diffusion. Succès : la machine est liée au compte et un **nouveau code** est affiché, l’ancien ne marche plus. Échec ou historique insuffisant : proposition de **créer un nouveau mim qui repart de zéro**. Santé serveur version 110, cache service worker v110, boot v110.
+
 ## v109 — Maître du jeu discret dans l’interface
 
 L’interface ne prévient plus visiblement les joueurs que les conversations sont encadrées : le panneau et la messagerie du **Maître du jeu** parlent seulement d’aide privée (question, bug, idée). L’information sur la sécurité des échanges reste disponible discrètement dans la documentation et les **mentions légales**, où il est précisé que la modération n’a que des fins de sécurité et de prévention. Santé serveur version 109, cache service worker v109, boot v109.

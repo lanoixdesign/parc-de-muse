@@ -330,6 +330,24 @@
   .accueil-note-id{display:flex;gap:9px;align-items:flex-start;margin:12px 0;
         font-size:14px;line-height:1.4;cursor:pointer}
   .accueil-note-id input{width:20px;height:20px;flex:0 0 auto}
+
+  /* v110 : recuperation code oublie par QCM premieres actions. */
+  #entree-qcm-zone{margin-top:12px;padding:14px;border:2px solid #ddd6fe;
+    border-radius:16px;background:#faf7ff}
+  #entree-qcm-zone h3{margin:0 0 6px;font-size:18px;color:#4c1d95}
+  .qcm110-question{margin:14px 0;padding:12px;border-radius:14px;background:#fff;
+    border:1px solid #e9e2ff}
+  .qcm110-question p{margin:0 0 9px;font-weight:800;color:#17324a}
+  .qcm110-choix{display:grid;gap:7px}
+  .qcm110-choix label{display:flex;gap:9px;align-items:flex-start;padding:10px;
+    border:1px solid #dbe7f3;border-radius:12px;cursor:pointer;font-size:14px}
+  .qcm110-choix label:has(input:checked){border-color:#7c3aed;background:#f5f0ff}
+  .qcm110-choix input{width:19px;height:19px;flex:0 0 auto}
+  #entree-qcm-valider,#entree-nouveau-mim{width:100%;border:0;border-radius:999px;
+    padding:12px;font:inherit;font-weight:800;cursor:pointer;margin-top:9px}
+  #entree-qcm-valider{background:#7c3aed;color:#fff}
+  #entree-nouveau-mim{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+  #entree-qcm-resultat{font-weight:700}
   #voile-entree img{width:92px;height:92px;object-fit:contain;display:block;margin:0 auto 4px}
   #voile-entree h2{margin:0 0 6px;text-align:center}
   #voile-entree p{font-size:14px;color:#4a6076;line-height:1.45}
@@ -1039,6 +1057,18 @@
         <input id="entree-code-recuperation" maxlength="32" placeholder="PARC-XXXX-XXXX-XXXX" autocomplete="off">
         <p>Il reliera ton pseudo à cet appareil et te donnera un nouvel ID.</p>
       </div>
+
+      <button class="accueil-lien" id="entree-qcm-bascule" type="button">J’ai oublié mon code de récupération</button>
+      <section id="entree-qcm-zone" hidden aria-label="Récupération du compte par questions">
+        <h3>🔐 Retrouver mon compte</h3>
+        <p>Écris ton pseudo ci-dessus, puis réponds à 3 ou 4 questions simples sur tes premières actions dans le parc. Toutes les réponses doivent être justes. Tentatives limitées.</p>
+        <button class="accueil-secondaire" id="entree-qcm-commencer" type="button">Commencer les questions</button>
+        <div id="entree-qcm-questions"></div>
+        <p id="entree-qcm-resultat" role="status"></p>
+        <button id="entree-qcm-valider" type="button" hidden>Valider mes réponses</button>
+        <button id="entree-nouveau-mim" type="button" hidden>Créer un nouveau mim de zéro</button>
+        <button class="accueil-lien" id="entree-qcm-fermer" type="button">Fermer</button>
+      </section>
       <button id="entree-valider-iso" type="button">Continuer</button>
     </section>
     <section class="etape-accueil" id="accueil-etape-2">
@@ -1063,7 +1093,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v109">
+<script data-boot="v110">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1113,7 +1143,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '109');
+  var u = new URL(location.href); u.searchParams.set('v', '110');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1240,7 +1270,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v109</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v110</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1698,6 +1728,11 @@ var TRADUCTIONS_EN = [
   ["Choisis le nom de ton mim. Il sera protégé et lié à cette machine.", "Choose your mim's name. It will be protected and linked to this device."],
   ["J'ai déjà un ID de récupération", "I already have a recovery ID"],
   ["ID de récupération", "Recovery ID"],
+  ["J’ai oublié mon code de récupération", "I forgot my recovery code"],
+  ["Retrouver mon compte", "Recover my account"],
+  ["Commencer les questions", "Start the questions"],
+  ["Valider mes réponses", "Check my answers"],
+  ["Créer un nouveau mim de zéro", "Create a new mim from scratch"],
   ["Il reliera ton pseudo à cet appareil et te donnera un nouvel ID.", "It will link your username to this device and give you a new ID."],
   ["Continuer", "Continue"], ["Ton apparence", "Your appearance"],
   ["Choisis comment les autres mims te reconnaîtront. Tu pourras la modifier plus tard dans le menu ☰, rubrique Apparence.", "Choose how other mims will recognise you. You can change it later in the ☰ menu, under Appearance."],
@@ -12199,6 +12234,112 @@ if (typeof document !== 'undefined') {
         zoneCode.hidden = !zoneCode.hidden;
         if (!zoneCode.hidden) champCode.focus();
       });
+
+    /* v110 : code oublie, QCM premieres actions. Le serveur garde
+       les bonnes reponses ; ici seulement questions et choix. */
+    var zoneQcm110 = voile.querySelector('#entree-qcm-zone');
+    var questionsQcm110 = voile.querySelector('#entree-qcm-questions');
+    var resultatQcm110 = voile.querySelector('#entree-qcm-resultat');
+    var boutonQcmValider110 = voile.querySelector('#entree-qcm-valider');
+    var boutonNouveauMim110 = voile.querySelector('#entree-nouveau-mim');
+    var jetonQcm110 = '';
+    function montrerNouveauMim110() {
+      boutonNouveauMim110.hidden = false;
+    }
+    voile.querySelector('#entree-qcm-bascule')
+      .addEventListener('click', function () {
+        zoneQcm110.hidden = !zoneQcm110.hidden;
+        if (!zoneQcm110.hidden) champPseudo.focus();
+      });
+    voile.querySelector('#entree-qcm-fermer')
+      .addEventListener('click', function () { zoneQcm110.hidden = true; });
+    voile.querySelector('#entree-qcm-commencer')
+      .addEventListener('click', function () {
+        var p = champPseudo.value.trim();
+        if (!p) {
+          erreurAccueil.textContent = 'Écris d’abord ton pseudo.';
+          champPseudo.focus(); return;
+        }
+        pseudoSync = p; joueur.nom = p;
+        resultatQcm110.textContent = 'Préparation des questions…';
+        erreurAccueil.textContent = '';
+        boutonNouveauMim110.hidden = true;
+        window.parcIsoApi('/api/pseudo/recuperation-qcm', {})
+          .then(function (d) {
+            jetonQcm110 = d.jetonQcm || '';
+            questionsQcm110.textContent = '';
+            (d.questions || []).forEach(function (q, qi) {
+              var bloc = document.createElement('div');
+              bloc.className = 'qcm110-question';
+              var titre = document.createElement('p');
+              titre.textContent = (qi + 1) + '. ' + q.question;
+              bloc.appendChild(titre);
+              var choix = document.createElement('div');
+              choix.className = 'qcm110-choix';
+              (q.choix || []).forEach(function (texte, ci) {
+                var label = document.createElement('label');
+                var radio = document.createElement('input');
+                radio.type = 'radio'; radio.name = 'qcm110-' + qi;
+                radio.value = String(ci);
+                var span = document.createElement('span');
+                span.textContent = texte;
+                label.appendChild(radio); label.appendChild(span);
+                choix.appendChild(label);
+              });
+              bloc.appendChild(choix);
+              questionsQcm110.appendChild(bloc);
+            });
+            boutonQcmValider110.hidden = false;
+            resultatQcm110.textContent = d.message || '';
+            statutAccueil.textContent = 'Questions de récupération prêtes.';
+          }).catch(function (e) {
+            resultatQcm110.textContent = e.message || 'Récupération impossible.';
+            if (e.donnees && e.donnees.nouveauMimPossible) montrerNouveauMim110();
+          });
+      });
+    boutonQcmValider110.addEventListener('click', function () {
+      var blocs = questionsQcm110.querySelectorAll('.qcm110-question');
+      var reponses = [];
+      for (var i = 0; i < blocs.length; i++) {
+        var coche = blocs[i].querySelector('input:checked');
+        if (!coche) {
+          resultatQcm110.textContent = 'Réponds à toutes les questions.';
+          return;
+        }
+        reponses.push(Number(coche.value));
+      }
+      boutonQcmValider110.disabled = true;
+      window.parcIsoApi('/api/pseudo/recuperation-qcm/repondre',
+        { jetonQcm: jetonQcm110, reponses: reponses })
+        .then(function (d) {
+          jetonQcm110 = '';
+          pseudoSync = d.pseudo || pseudoSync; joueur.nom = pseudoSync;
+          champPseudo.value = pseudoSync;
+          sauverAccueil({ termine: false, etape: 3, pseudo: pseudoSync,
+            apparence: joueur.apparence, codeRecuperation: d.codeRecuperation || '' });
+          resultatQcm110.textContent = '🎉 Compte récupéré !';
+          montrerId(pseudoSync, d.codeRecuperation || '');
+          statutAccueil.textContent = d.message || 'Compte récupéré.';
+        }).catch(function (e) {
+          jetonQcm110 = '';
+          boutonQcmValider110.disabled = false;
+          boutonQcmValider110.hidden = true;
+          questionsQcm110.textContent = '';
+          resultatQcm110.textContent = e.message || 'Ce n’est pas tout à fait ça.';
+          montrerNouveauMim110();
+        });
+    });
+    boutonNouveauMim110.addEventListener('click', function () {
+      zoneQcm110.hidden = true; zoneCode.hidden = true;
+      champCode.value = ''; champPseudo.value = '';
+      pseudoSync = ''; joueur.nom = '';
+      sauverAccueil({ termine: false, etape: 1, pseudo: '',
+        apparence: joueur.apparence, codeRecuperation: '' });
+      afficherEtapeAccueil(1);
+      statutAccueil.textContent = 'Nouveau mim : choisis un nouveau pseudo. Il repartira de zéro, sans l’ancien compte.';
+      erreurAccueil.textContent = '';
+      champPseudo.focus();
+    });
     voile.querySelector('#entree-apparence-ouvrir')
       .addEventListener('click', ouvrirEtapeApparence);
     voile.querySelector('#entree-retour-pseudo')
