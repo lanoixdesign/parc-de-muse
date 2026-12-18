@@ -1,5 +1,21 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v105 — Aperçus de messages fermables
+
+Les aperçus de messages affichés **fenêtre de discussion fermée** peuvent être fermés un par un : chaque aperçu porte un **✕ discret en haut à droite** (petit, semi-transparent, net au survol, au focus et au toucher, zone tactile large). Fermer un aperçu ne supprime pas le message : il reste dans la discussion, les pastilles de non-lus sont conservées, et l'aperçu fermé ne réapparaît pas à la fermeture de la fenêtre. Toucher le reste de l'aperçu ouvre toujours la conversation. Santé serveur version 105, cache service worker v105, boot v105.
+
+## v104 — Discussion vocale en bas à gauche
+
+Le bouton **🎙️ discussion vocale** quitte la ligne de saisie de la fenêtre Discuter et se place **à côté du bouton 💬 discussion, en bas à gauche, sous la fenêtre** : on peut activer ou couper le micro de proximité **fenêtre fermée**, sans ouvrir la discussion, et il reste visible sous la fenêtre quand elle est ouverte. Le micro reste unique ; état actif vert et pulsation quand on parle conservés. Santé serveur version 104, cache service worker v104, boot v104.
+
+## v103 — Discussion : disposition messagerie
+
+La fenêtre Discuter prend la disposition d'une messagerie : **barre de recherche en haut**, **liste des conversations** (avatar, aperçu du dernier message, heure, pastille de non-lus verte), **barre de menu en bas** 💬 Discussions / 👥 Groupes / 🌍 Monde, **bouton vert 💬＋** pour commencer une nouvelle conversation (nouveau groupe, discussion du monde, amis et proximité, mims proches), et **menu ⋮ en haut à droite** avec les interactions et les **paramètres de notifications** (notifications des messages, pastilles de non-lus, aperçus fenêtre fermée — réglages mémorisés sur l'appareil). Toucher une conversation ouvre le fil avec flèche retour ; la saisie et le micro restent uniques dans le fil. Santé serveur version 103, cache service worker v103, boot v103.
+
+## v102 — Discussion : une seule saisie, un seul micro
+
+Selon la capture de Micaël, les doublons barrés disparaissent : plus de champ « Dire quelque chose… » en barre basse (la barre bas-gauche ne garde que le bouton 💬 avec ses pastilles et les aperçus de messages), plus de micro en bas à droite. La **seule saisie** est « Écrire un message… » dans la fenêtre Discuter, avec le **seul micro** à côté de l'envoi ; le menu des interactions ☰ quitte la ligne de saisie pour l'en-tête de la fenêtre, à côté du ✕ discret. Santé serveur version 102, cache service worker v102, boot v102.
+
 ## v101 — Construction et création séparées
 
 La fenêtre **🏗️ Construction** (mode du bas) regroupe le catalogue de la bibliothèque de construction — éléments à taille fixe uniforme, glisser-déposer, détail à droite — et le bouton **Bâtir sur ma parcelle** (bâtiment sur sa parcelle seulement, aperçu, vote 24 h, échafaudage). La fenêtre **✨ Créer** est distincte : création libre par description (objet ou fonctionnalité, aperçu à confirmer, taille réglable, votes des objets lourds, intérieur/livre/sac), ouverte par le nouveau bouton **✨ Créer en bas à droite** (et par le menu). Les deux fenêtres ne s'ouvrent jamais ensemble ; fermer l'une ne ferme pas l'autre par erreur. Santé serveur version 101, cache service worker v101, boot v101.

@@ -753,6 +753,153 @@
   @media (max-height:520px) and (max-width:1000px) and (orientation:landscape){
     #creer-bas-droite{right:8px;bottom:118px;min-width:92px;min-height:44px}
   }
+
+  /* v102 : une seule saisie, un seul micro. La barre bas-gauche ne
+     garde que le bouton discussion (pastilles conservees) ; la saisie
+     unique est dans la fenetre, le micro unique aussi. Le menu des
+     interactions quitte la ligne de saisie pour l'en-tete. */
+  #barre-discussion{width:auto;padding:5px}
+  #discuter-apercus{width:min(320px,calc(100vw - 90px))}
+  #panneau-discuter .discuter-entete{padding-right:84px}
+  #discuter-menu-btn{position:absolute;top:8px;right:44px;width:32px;height:32px;
+    border-radius:50%;padding:0;font-size:16px;opacity:.75}
+  #discuter-menu-btn[aria-expanded="true"]{opacity:1}
+  #panneau-discuter #voix-btn{flex:0 0 auto;width:40px;height:40px;
+    border-radius:50%;padding:0;font-size:18px}
+  #panneau-discuter #voix-btn.actif{background:#005c4b!important;
+    border-color:#25d366!important}
+  @media (max-width:900px) and (orientation:portrait), (max-width:640px){
+    #barre-discussion{width:auto}
+    #discuter-apercus{width:min(320px,calc(100vw - 90px))}
+  }
+
+  /* v103 : disposition type messagerie (demande Micael, capture
+     WhatsApp) : recherche en haut, liste des conversations avec
+     apercu/heure/pastille, barre de menu en bas Discussions /
+     Groupes / Monde, bouton vert nouvelle conversation, menu
+     haut-droite avec parametres de notifications. */
+  #panneau-discuter{position:relative}
+  #panneau-discuter .discuter-entete{padding:10px 84px 8px 14px}
+  #discuter-retour{position:absolute;top:8px;left:8px;width:32px;height:32px;
+    border-radius:50%;padding:0;font-size:17px;opacity:.85;display:none}
+  #panneau-discuter[data-vue="conversation"] .discuter-entete,
+  #panneau-discuter[data-vue="nouvelle"] .discuter-entete{padding-left:48px}
+  #panneau-discuter[data-vue="conversation"] #discuter-retour,
+  #panneau-discuter[data-vue="nouvelle"] #discuter-retour{display:block}
+  #discuter-recherche-wrap{flex:0 0 auto;padding:8px 12px;background:#111b21}
+  #discuter-recherche{width:100%;box-sizing:border-box;padding:10px 16px;
+    border:0;border-radius:999px;background:#202c33;color:#e9edef;
+    font:inherit;font-size:14px;outline:none}
+  #discuter-recherche::placeholder{color:#8696a0}
+  #discuter-recherche:focus{box-shadow:0 0 0 2px #00a884}
+  #discuter-liste,#discuter-nouvelle-liste{flex:1 1 auto;min-height:90px;
+    overflow:auto;background:#111b21;scrollbar-width:none}
+  #discuter-liste::-webkit-scrollbar,#discuter-nouvelle-liste::-webkit-scrollbar{
+    display:none;width:0;height:0}
+  .discuter-conv{display:flex;align-items:center;gap:12px;width:100%;
+    box-sizing:border-box;padding:10px 14px;border:0;background:transparent;
+    color:#e9edef;font:inherit;text-align:left;cursor:pointer}
+  .discuter-conv:hover,.discuter-conv:focus-visible{background:#202c33;outline:none}
+  .discuter-avatar{flex:0 0 auto;width:48px;height:48px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:24px;
+    background:#005c4b}
+  .discuter-avatar.groupe{background:#7c3aed}
+  .discuter-avatar.monde{background:#0369a1}
+  .discuter-avatar.mim{background:#374151}
+  .discuter-conv-texte{flex:1 1 auto;min-width:0}
+  .discuter-conv-nom{display:block;font-size:16px;font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .discuter-conv-apercu{display:block;color:#8696a0;font-size:13px;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .discuter-conv-meta{flex:0 0 auto;text-align:right}
+  .discuter-conv-heure{display:block;color:#8696a0;font-size:11px;font-weight:600}
+  .discuter-conv-heure.non-lu{color:#25d366}
+  .discuter-conv .pastille-notif{margin:4px 0 0}
+  .discuter-liste-vide{padding:22px 18px;color:#8696a0;text-align:center}
+  #discuter-nouvelle-btn{position:absolute;z-index:6;right:16px;bottom:92px;
+    width:56px;height:56px;border:0;border-radius:18px;background:#00a884;
+    color:#fff;font-size:15px;font-weight:900;cursor:pointer;
+    box-shadow:0 8px 22px rgba(0,0,0,.45);display:none}
+  #discuter-nouvelle-btn:hover,#discuter-nouvelle-btn:focus-visible{
+    background:#25d366;outline:2px solid #fff;outline-offset:2px}
+  #panneau-discuter[data-vue="liste"] #discuter-nouvelle-btn{display:block}
+  #discuter-onglets{flex:0 0 auto;display:flex;gap:4px;margin:0;padding:6px 10px
+    calc(6px + env(safe-area-inset-bottom));background:#1f2c34;
+    border-top:1px solid rgba(255,255,255,.08);overflow:visible}
+  #discuter-onglets button{flex:1 1 0;display:flex;flex-direction:column;
+    align-items:center;gap:2px;padding:6px 4px;border:0;border-radius:14px;
+    background:transparent;color:#aebac1;font:inherit;font-size:12px;
+    font-weight:700;cursor:pointer;position:relative}
+  #discuter-onglets button .discuter-nav-icone{font-size:20px;line-height:1;
+    padding:3px 18px;border-radius:999px}
+  #discuter-onglets button.actif{color:#fff}
+  #discuter-onglets button.actif .discuter-nav-icone{background:#005c4b}
+  #discuter-onglets .pastille-notif{position:absolute;top:0;right:calc(50% - 30px);
+    margin:0}
+  #panneau-discuter[data-vue="liste"] #discuter-messages,
+  #panneau-discuter[data-vue="liste"] .discuter-bas,
+  #panneau-discuter[data-vue="nouvelle"] #discuter-messages,
+  #panneau-discuter[data-vue="nouvelle"] .discuter-bas,
+  #panneau-discuter[data-vue="nouvelle"] #discuter-onglets,
+  #panneau-discuter[data-vue="conversation"] #discuter-liste,
+  #panneau-discuter[data-vue="conversation"] #discuter-nouvelle-liste,
+  #panneau-discuter[data-vue="conversation"] #discuter-recherche-wrap,
+  #panneau-discuter[data-vue="conversation"] #discuter-onglets,
+  #panneau-discuter[data-vue="liste"] #discuter-nouvelle-liste{display:none!important}
+  #discuter-menu-interactions{position:absolute;z-index:8;top:52px;right:10px;
+    width:min(280px,calc(100% - 20px));margin:0;padding:8px;
+    background:#233138;border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.5);
+    display:block}
+  #discuter-menu-interactions[hidden]{display:none!important}
+  #discuter-menu-interactions>button{display:block;width:100%;min-height:42px;
+    margin:2px 0;border:0;border-radius:10px;background:transparent;color:#e9edef;
+    text-align:left;padding:9px 11px;font:inherit;cursor:pointer}
+  #discuter-menu-interactions>button:hover{background:#2a3942}
+  #discuter-notif-reglages{margin-top:8px;padding:10px 11px 4px;
+    border-top:1px solid rgba(255,255,255,.12);color:#e9edef}
+  #discuter-notif-reglages strong{display:block;margin-bottom:8px;font-size:14px}
+  #discuter-notif-reglages label{display:flex;align-items:center;gap:10px;
+    padding:7px 0;font-size:14px;cursor:pointer}
+  #discuter-notif-reglages input{width:19px;height:19px;accent-color:#00a884}
+  #discuter-notif-reglages small{display:block;color:#8696a0;margin:2px 0 8px 29px}
+
+  /* v104 : bouton discussion vocale deplace a cote du bouton
+     discussion, en bas a gauche, sous la fenetre : accessible
+     fenetre fermee comme ouverte, sans ouvrir la discussion.
+     Le micro reste unique, il quitte la ligne de saisie. */
+  #barre-discussion #voix-btn{position:relative;flex:0 0 auto;width:42px;height:42px;
+    border:0;border-radius:50%;background:#2a3942;color:#fff;font-size:19px;
+    padding:0;cursor:pointer}
+  #barre-discussion #voix-btn:hover,#barre-discussion #voix-btn:focus-visible{
+    background:#374954;outline:2px solid #25d366;outline-offset:2px}
+  #barre-discussion #voix-btn.actif{background:#005c4b!important;
+    box-shadow:inset 0 0 0 2px #25d366}
+  @media (max-width:900px) and (orientation:portrait), (max-width:640px){
+    #barre-discussion #voix-btn{width:40px;height:40px}
+  }
+
+  /* v105 : chaque apercu de message affiche fenetre fermee peut
+     etre ferme par l'utilisateur : X discret (v100) en haut a
+     droite de l'apercu. Fermer ne supprime pas le message, il
+     reste dans la discussion et les pastilles sont conservees. */
+  .discuter-apercu{position:relative;padding:0}
+  .discuter-apercu-ouvrir{display:block;width:100%;box-sizing:border-box;
+    padding:8px 40px 8px 11px;border:0;border-radius:inherit;
+    background:transparent;color:inherit;font:inherit;text-align:left;
+    cursor:pointer;overflow-wrap:anywhere}
+  .discuter-apercu-fermer{position:absolute;top:5px;right:5px;z-index:2;
+    width:24px;height:24px;min-width:24px;padding:0;border-radius:50%;
+    border:1px solid rgba(128,144,168,.32);background:rgba(128,144,168,.13);
+    color:#e9edef;font-size:11px;font-weight:600;line-height:1;opacity:.55;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:opacity .15s ease,background .15s ease,color .15s ease}
+  .discuter-apercu-fermer::after{content:'';position:absolute;inset:-7px;
+    border-radius:50%}
+  .discuter-apercu-fermer:hover,.discuter-apercu-fermer:focus-visible{
+    opacity:1;background:rgba(220,38,38,.88);color:#fff;
+    outline:2px solid rgba(34,211,238,.8);outline-offset:1px}
+  .discuter-apercu-fermer:active{opacity:1;
+    background:rgba(185,28,28,.92);color:#fff}
 </style>
 </head>
 <body>
@@ -807,7 +954,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v101">
+<script data-boot="v105">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -838,7 +985,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '101');
+  var u = new URL(location.href); u.searchParams.set('v', '105');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -874,7 +1021,6 @@ setTimeout(function () {
 <button class="pill" id="action" type="button">🚪 Entrer</button>
 <nav id="barre-bas" aria-label="Actions principales">
   <button class="icone-btn" id="inventaire-btn" type="button" aria-label="Inventaire" title="Inventaire">🎒</button>
-  <button class="icone-btn" id="voix-btn" type="button" aria-label="Discussion vocale de proximité, micro coupé" aria-pressed="false" title="Discussion vocale">🎙️</button>
   <button class="icone-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar" title="Menu">☰</button>
 </nav>
 <nav id="modes-bas" aria-label="Modes MimsPark">
@@ -892,21 +1038,37 @@ setTimeout(function () {
   <div class="ligne" style="justify-content:flex-end"><button id="explorer-carte" type="button">🗺️ Carte</button>
   <button id="explorer-fermer" class="valider" type="button">✓ Fermer</button></div>
 </div>
-<div class="panneau2 panneau-mode" id="panneau-discuter" role="dialog" aria-label="Discuter dans MimsPark">
-  <div class="discuter-entete"><h2>💬 Discuter</h2><p>Échanger · Rejoindre · Partager</p>
+<div class="panneau2 panneau-mode" id="panneau-discuter" role="dialog" aria-label="Discuter dans MimsPark" data-vue="liste">
+  <div class="discuter-entete">
+  <button id="discuter-retour" type="button" aria-label="Retour aux conversations" title="Retour">←</button>
+  <h2 id="discuter-titre">💬 Discuter</h2><p id="discuter-sous-titre">Échanger · Rejoindre · Partager</p>
+  <button id="discuter-menu-btn" type="button" aria-label="Menu discussion et paramètres de notifications" aria-expanded="false" aria-controls="discuter-menu-interactions" title="Menu et notifications">⋮</button>
   <button id="discuter-fermer-haut" type="button" aria-label="Fermer la discussion" title="Fermer">✕</button>
-  <div class="mode-onglets" id="discuter-onglets">
-    <button type="button" data-onglet="proximite" class="actif"><span class="discuter-onglet-libelle">Proximité</span><span class="pastille-notif" id="pastille-proximite" hidden>0</span></button>
-    <button type="button" data-onglet="groupe"><span class="discuter-onglet-libelle">Groupe</span><span class="pastille-notif" id="pastille-groupe" hidden>0</span></button>
-    <button type="button" data-onglet="amis"><span class="discuter-onglet-libelle">Amis</span><span class="pastille-notif" id="pastille-amis" hidden>0</span></button>
-    <button type="button" data-onglet="monde"><span class="discuter-onglet-libelle">Monde</span><span class="pastille-notif" id="pastille-monde" hidden>0</span></button>
-  </div></div>
+  </div>
+  <div id="discuter-recherche-wrap">
+    <input id="discuter-recherche" type="search" maxlength="40" placeholder="🔎 Rechercher une conversation…" aria-label="Rechercher une conversation">
+  </div>
+  <div id="discuter-menu-interactions" aria-label="Menu discussion et notifications" hidden>
+  <button class="fermer-fenetre99" type="button" data-fermer99="sous-menu-discussion" aria-label="Fermer le menu" title="Fermer">✕</button>
+    <button id="discuter-saluer" type="button">👋 Saluer</button>
+    <button id="discuter-reagir" type="button">❤️ Réagir</button>
+    <button id="discuter-inviter" type="button">✉️ Inviter</button>
+    <button id="discuter-groupe" type="button">👥 Groupe</button>
+    <div id="discuter-notif-reglages" aria-label="Paramètres de notifications">
+      <strong>🔔 Paramètres de notifications</strong>
+      <label><input id="notif-messages" type="checkbox" checked> Notifications des messages</label>
+      <small>Aperçus et pastilles quand un message arrive.</small>
+      <label><input id="notif-pastilles" type="checkbox" checked> Pastilles de non-lus</label>
+      <label><input id="notif-apercus" type="checkbox" checked> Aperçus fenêtre fermée</label>
+      <small>Les messages récents au-dessus du bouton 💬.</small>
+    </div>
+  </div>
+  <div id="discuter-liste" aria-label="Liste des conversations"></div>
+  <div id="discuter-nouvelle-liste" aria-label="Nouvelle conversation"></div>
   <div id="discuter-messages" aria-live="polite"></div>
   <div class="discuter-bas"><div class="discuter-saisie">
     <button id="discuter-emojis-btn" type="button" aria-label="Émojis" aria-expanded="false" aria-controls="discuter-emojis">😊</button>
     <input id="discuter-saisie" type="text" maxlength="90" placeholder="Écrire un message…">
-    <button id="discuter-menu-btn" type="button" aria-label="Menu des interactions" aria-expanded="false" aria-controls="discuter-menu-interactions">☰</button>
-    <button id="discuter-micro" type="button" aria-label="Micro de proximité">🎙️</button>
     <button id="discuter-envoyer" class="valider" type="button" aria-label="Envoyer">➤</button></div>
   <div id="discuter-emojis" aria-label="Émojis et réactions" hidden>
   <button class="fermer-fenetre99" type="button" data-fermer99="sous-menu-discussion" aria-label="Fermer les émojis" title="Fermer">✕</button>
@@ -917,14 +1079,6 @@ setTimeout(function () {
     <button type="button" data-reaction="🙏" aria-label="Merci">🙏</button><button type="button" data-reaction="😍" aria-label="Adorer">😍</button>
     <button type="button" data-reaction="🤔" aria-label="Réfléchir">🤔</button><button type="button" data-reaction="👀" aria-label="Regarder">👀</button>
   </div>
-  <div id="discuter-menu-interactions" aria-label="Interactions" hidden>
-  <button class="fermer-fenetre99" type="button" data-fermer99="sous-menu-discussion" aria-label="Fermer le menu des interactions" title="Fermer">✕</button>
-    <button id="discuter-saluer" type="button">👋 Saluer</button>
-    <button id="discuter-reagir" type="button">❤️ Réagir</button>
-    <button id="discuter-inviter" type="button">✉️ Inviter</button>
-    <button id="discuter-groupe" type="button">👥 Groupe</button>
-  </div>
-
   <div id="discuter-quitter-confirmation" role="alertdialog" aria-label="Confirmer la sortie du groupe" style="display:none">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:discuter-quitter-annuler" aria-label="Fermer la confirmation" title="Fermer">✕</button>
     <p id="discuter-quitter-texte">Quitter le groupe ?</p>
@@ -932,6 +1086,12 @@ setTimeout(function () {
     <button id="discuter-quitter-confirmer" type="button">Oui, quitter</button></div>
   </div>
   </div>
+  <button id="discuter-nouvelle-btn" type="button" aria-label="Nouvelle conversation" title="Nouvelle conversation">💬＋</button>
+  <nav class="mode-onglets" id="discuter-onglets" aria-label="Discussions, groupes et monde">
+    <button type="button" data-section="discussions" data-onglet="amis" class="actif"><span class="discuter-nav-icone">💬</span><span class="discuter-onglet-libelle">Discussions</span><span class="pastille-notif" id="pastille-amis" hidden>0</span></button>
+    <button type="button" data-section="groupes" data-onglet="groupe"><span class="discuter-nav-icone">👥</span><span class="discuter-nav-icone-libelle discuter-onglet-libelle">Groupes</span><span class="pastille-notif" id="pastille-groupe" hidden>0</span></button>
+    <button type="button" data-section="monde" data-onglet="monde"><span class="discuter-nav-icone">🌍</span><span class="discuter-onglet-libelle">Monde</span><span class="pastille-notif" id="pastille-monde" hidden>0</span></button>
+  </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
   <div id="sidebar-entete"><h2>☰ Menu</h2>
@@ -949,7 +1109,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v101</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v105</div>
   <div id="aide">Clic gauche : aller · clic droit maintenu : déplacer la carte · clic droit sur la pelouse ou un objet : menu radial d’actions (s’asseoir, se coucher, sauter, courir, ballon…) · 🎓 compétences en haut · clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret · 🎙️ voix de proximité avec ton accord, aucun enregistrement · ✨ départ : pain, livre, stylo, lampe, grand sac — ils s'usent à l'usage ; s'il manque quelque chose, crée-le</div>
   <div id="credits">MimsPark — Créer · Discuter · Explorer<br>Pensé et proposé par Micaël Lanoix.<br>Autre jeu du créateur : <a href="https://survivalsandbox.io/" target="_blank" rel="noopener">Survival Sandbox</a></div>
 </aside>
@@ -1204,7 +1364,7 @@ setTimeout(function () {
 <div id="discuter-apercus" aria-live="polite" aria-label="Messages récents"></div>
 <nav id="barre-discussion" aria-label="Barre de discussion">
   <button id="discuter-ouvrir" type="button" aria-label="Ouvrir la discussion" title="Discussion">💬<span class="pastille-notif" id="pastille-groupe-barre" hidden>0</span><span class="pastille-notif" id="pastille-amis-barre" hidden>0</span></button>
-  <input id="chat" type="text" maxlength="90" placeholder="Dire quelque chose…" autocomplete="off">
+  <button id="voix-btn" type="button" aria-label="Discussion vocale de proximité, micro coupé" aria-pressed="false" title="Micro de proximité">🎙️</button>
 </nav>
 <div id="parcelle-barre">
   <span id="parcelle-info"></span>
@@ -1402,7 +1562,6 @@ var TRADUCTIONS_EN = [
    "Only what is possible here, depending on nearby objects and what you carry. If something is missing, create it: the world starts clean, mims complete it."],
   ["Rien à faire ici pour l'instant. Approche-toi d'un banc, d'une table, d'un lit ou de la rivière — ou crée ce qui manque avec ✨ Créer.",
    "Nothing to do here yet. Move near a bench, a table, a bed or the river — or create what is missing with ✨ Create."],
-  ["Dire quelque chose…", "Say something…"],
   ["Bâtir sur ma parcelle", "Build on my plot"],
   ["Décris ce que tu veux construire. Aperçu fantôme dans le monde avant confirmation, vote de la communauté 24 h, échafaudage pendant le chantier.",
    "Describe what you want to build. Ghost preview in the world before confirming, 24-hour community vote, scaffolding during construction."],
@@ -7272,7 +7431,8 @@ if (typeof document !== 'undefined') {
       document.getElementById('profil-parler').addEventListener('click',
         function () {
           envoyerAction('parler', { cible: pseudo });
-          document.getElementById('chat').focus();
+          if (window.__ouvrirDiscuter93) window.__ouvrirDiscuter93('proximite');
+          document.getElementById('discuter-saisie').focus();
           document.getElementById('panneau-profil').style.display = 'none';
         });
       return;
@@ -7689,7 +7849,8 @@ if (typeof document !== 'undefined') {
             { id: 'fermer', libelle: '✕ Fermer' }] };
         surAction = function (a) {
           if (a === 'parler') { envoyerAction('parler', { cible: autre.pseudo });
-            document.getElementById('chat').focus(); }
+            if (window.__ouvrirDiscuter93) window.__ouvrirDiscuter93('proximite');
+          document.getElementById('discuter-saisie').focus(); }
           else if (a === 'profil') ouvrirProfil(autre.pseudo);
           else if (a === 'aller') aller(autre.x, autre.y + 0.7);
         };
@@ -8391,22 +8552,8 @@ if (typeof document !== 'undefined') {
 
   /* Chat : parole seulement, bulle rectangulaire au-dessus de la tete,
      aucun prenom. Les informations vont en haut via annoncer(). */
-  var champChat = document.getElementById('chat');
-  /* v98 : la barre reste fermee au focus ; les messages recents
-     apparaissent en apercus et le bouton discussion ouvre la fenetre. */
-  champChat.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && champChat.value.trim()) {
-      joueur.bulle = champChat.value.trim().slice(0, 90);
-      if (window.__mimsparkMessageDiscuter)
-        window.__mimsparkMessageDiscuter('Vous', joueur.bulle, 'proximite');
-      joueur.bulleJusqua = performance.now() + 4500;
-      if (window.parcIsoApi) window.parcIsoApi('/api/chat',
-        { message: joueur.bulle }).catch(function () {});
-      champChat.value = '';
-      champChat.blur();
-    }
-    e.stopPropagation();
-  });
+  /* v102 : une seule saisie, dans la fenetre Discuter
+     (discuter-saisie) ; plus de champ doublon en barre basse. */
 
   /* Panneau d'apparence : brouillon + apercu anime, validation explicite */
   var panneau = document.getElementById('panneau');
@@ -10229,7 +10376,12 @@ if (typeof document !== 'undefined') {
     return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   }
   function majPastilles98() {
-    ['proximite','groupe','amis','monde'].forEach(function (onglet98) {
+    var reglages103 = window.__notif103 || { messages: true, pastilles: true, apercus: true };
+    if (!reglages103.messages || !reglages103.pastilles) {
+      document.querySelectorAll('.pastille-notif').forEach(function (el103) { el103.hidden = true; });
+      return;
+    }
+    ['groupe','amis','monde'].forEach(function (onglet98) {
       var n98 = nonLusDiscuter93[onglet98] || 0;
       var pastille98 = document.getElementById('pastille-' + onglet98);
       if (pastille98) { pastille98.textContent = n98 > 99 ? '99+' : String(n98);
@@ -10253,23 +10405,48 @@ if (typeof document !== 'undefined') {
       (onglet98 === 'monde' || message98.onglet === onglet98 ||
        (onglet98 === 'amis' && message98.onglet === 'proximite'));
   }
+  /* v105 : l'utilisateur peut fermer chaque apercu affiche
+     fenetre fermee (X discret en haut a droite). L'apercu ferme
+     ne reapparait pas a la fermeture de la fenetre ; le message
+     reste dans la discussion, pastilles de non-lus conservees. */
+  var apercusFermes105 = {};
+  function cleApercu105(message105) {
+    return [message105.heure || '', message105.de || '',
+      message105.onglet || '', message105.texte || ''].join('|');
+  }
   function afficherApercu98(message98) {
     var zone98 = document.getElementById('discuter-apercus');
+    var reglages103 = window.__notif103 || { messages: true, pastilles: true, apercus: true };
+    if (!reglages103.messages || !reglages103.apercus) return;
     if (!zone98 || panneauDiscuter.style.display === 'block') return;
-    var apercu98 = document.createElement('button');
-    apercu98.type = 'button'; apercu98.className = 'discuter-apercu';
+    if (apercusFermes105[cleApercu105(message98)]) return;
+    var apercu98 = document.createElement('div');
+    apercu98.className = 'discuter-apercu';
     apercu98.dataset.onglet = message98.onglet;
+    var ouvrir98 = document.createElement('button');
+    ouvrir98.type = 'button'; ouvrir98.className = 'discuter-apercu-ouvrir';
     var auteur98 = document.createElement('strong');
     auteur98.textContent = message98.de + ' · ' +
       ({ proximite:'Proximité', groupe:'Groupe', amis:'Amis', monde:'Monde' }[message98.onglet] || 'Discussion');
     var texte98 = document.createElement('span'); texte98.textContent = message98.texte;
     var heure98 = document.createElement('small');
     heure98.textContent = heureDiscuter88(message98.heure) + ' · toucher pour ouvrir';
-    apercu98.appendChild(auteur98); apercu98.appendChild(texte98);
-    apercu98.appendChild(heure98);
-    apercu98.addEventListener('click', function () {
+    ouvrir98.appendChild(auteur98); ouvrir98.appendChild(texte98);
+    ouvrir98.appendChild(heure98);
+    ouvrir98.addEventListener('click', function () {
       ouvrirDiscuter93(message98.onglet === 'proximite' ? 'amis' : message98.onglet);
     });
+    var fermer105 = document.createElement('button');
+    fermer105.type = 'button'; fermer105.className = 'discuter-apercu-fermer';
+    fermer105.textContent = '✕';
+    fermer105.setAttribute('aria-label', 'Fermer cet aperçu de message');
+    fermer105.title = 'Fermer cet aperçu';
+    fermer105.addEventListener('click', function (e105) {
+      e105.stopPropagation();
+      apercusFermes105[cleApercu105(message98)] = true;
+      apercu98.remove();
+    });
+    apercu98.appendChild(ouvrir98); apercu98.appendChild(fermer105);
     zone98.appendChild(apercu98);
     while (zone98.children.length > 3) zone98.firstChild.remove();
     setTimeout(function () { apercu98.remove(); }, 12000);
@@ -10283,7 +10460,9 @@ if (typeof document !== 'undefined') {
   }
   function majDiscuter88() {
     document.querySelectorAll('#discuter-onglets button').forEach(function (b) {
-      var actif93 = b.dataset.onglet === ongletDiscuter88;
+      var actif93 = window.__section103
+        ? b.dataset.section === window.__section103
+        : b.dataset.onglet === ongletDiscuter88;
       b.classList.toggle('actif', actif93);
       b.setAttribute('aria-selected', actif93 ? 'true' : 'false');
     });
@@ -10316,6 +10495,7 @@ if (typeof document !== 'undefined') {
     });
     zone.scrollTop = zone.scrollHeight;
     majGroupe94();
+    if (window.__majListe103) window.__majListe103();
   }
   window.__mimsparkMessageDiscuter = function (de, texte, onglet) {
     var onglet93 = onglet || 'proximite';
@@ -10352,6 +10532,7 @@ if (typeof document !== 'undefined') {
   }
   function ouvrirDiscuter93(onglet98) {
     if (onglet98) ongletDiscuter88 = onglet98;
+    if (window.__vue103) window.__vue103(onglet98 ? 'conversation' : 'liste');
     fermerModes88(); majModeActif88('discuter');
     nonLusDiscuter93[ongletDiscuter88] = 0;
     if (ongletDiscuter88 === 'amis') nonLusDiscuter93.proximite = 0;
@@ -10403,7 +10584,8 @@ if (typeof document !== 'undefined') {
       return m.onglet !== 'groupe';
     });
     nonLusDiscuter93.groupe = 0;
-    ongletDiscuter88 = 'proximite';
+    ongletDiscuter88 = 'amis';
+    if (window.__vue103) window.__vue103('liste');
     document.getElementById('discuter-quitter-confirmation').style.display = 'none';
     majDiscuter88();
     annoncer(dissous94
@@ -10416,7 +10598,9 @@ if (typeof document !== 'undefined') {
     }
     var proches = mimsProches88().filter(function (m) { return m.metres <= 24; });
     groupeDiscuter88 = { nom: 'Groupe du parc', membres: proches.length + 1 };
-    ongletDiscuter88 = 'groupe'; majDiscuter88();
+    ongletDiscuter88 = 'groupe';
+    if (window.__vue103) window.__vue103('conversation');
+    majDiscuter88();
     annoncer('👥 Groupe créé avec ' + proches.length +
       ' mim(s) proche(s) : discuter ensemble, explorer à plusieurs.', 4000);
   }
@@ -10438,9 +10622,6 @@ if (typeof document !== 'undefined') {
     }
     e.stopPropagation();
   });
-  document.getElementById('discuter-micro').addEventListener('click', function () {
-    document.getElementById('voix-btn').click();
-  });
   document.getElementById('discuter-emojis-btn').addEventListener('click', function () {
     basculerSousMenu98('discuter-emojis', this);
   });
@@ -10449,8 +10630,8 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('discuter-ouvrir').addEventListener('click', function () {
     if (panneauDiscuter.style.display === 'block') fermerDiscuter98();
-    else ouvrirDiscuter93(nonLusDiscuter93.groupe ? 'groupe' :
-      (nonLusDiscuter93.amis ? 'amis' : ongletDiscuter88));
+    else if (window.__ouvrirListe103) window.__ouvrirListe103();
+    else ouvrirDiscuter93(ongletDiscuter88);
   });
   document.querySelectorAll('[data-reaction]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -10473,6 +10654,217 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('discuter-quitter-confirmer').addEventListener('click', quitterGroupe94);
   document.getElementById('discuter-fermer-haut').addEventListener('click', fermerDiscuter98);
+  /* v103 : disposition type messagerie. Liste des conversations
+     (apercu, heure, pastille), barre du bas Discussions / Groupes /
+     Monde, bouton vert nouvelle conversation, recherche en haut,
+     menu haut-droite avec parametres de notifications persistants. */
+  var section103 = 'discussions', vueActuelle103 = 'liste';
+  window.__section103 = section103;
+  var notif103 = { messages: true, pastilles: true, apercus: true };
+  try {
+    var notifSauve103 = JSON.parse(localStorage.getItem('mimsparkNotif103') || 'null');
+    if (notifSauve103) ['messages','pastilles','apercus'].forEach(function (k103) {
+      if (typeof notifSauve103[k103] === 'boolean') notif103[k103] = notifSauve103[k103];
+    });
+  } catch (e103) {}
+  window.__notif103 = notif103;
+  function appliquerNotif103() {
+    document.getElementById('notif-messages').checked = notif103.messages;
+    document.getElementById('notif-pastilles').checked = notif103.pastilles;
+    document.getElementById('notif-apercus').checked = notif103.apercus;
+    try { localStorage.setItem('mimsparkNotif103', JSON.stringify(notif103)); } catch (e103) {}
+    if (!notif103.messages || !notif103.apercus)
+      document.getElementById('discuter-apercus').innerHTML = '';
+    majPastilles98(); majListe103();
+  }
+  [['notif-messages','messages'],['notif-pastilles','pastilles'],
+   ['notif-apercus','apercus']].forEach(function (paire103) {
+    document.getElementById(paire103[0]).addEventListener('change', function () {
+      notif103[paire103[1]] = this.checked; appliquerNotif103();
+    });
+  });
+  var NOMS103 = { amis: 'Amis et proximité', proximite: 'Amis et proximité',
+    groupe: 'Groupe du parc', monde: 'Monde' };
+  function vue103(vue) {
+    vueActuelle103 = vue;
+    panneauDiscuter.dataset.vue = vue;
+    var titre103 = document.getElementById('discuter-titre');
+    var sous103 = document.getElementById('discuter-sous-titre');
+    if (vue === 'conversation') {
+      titre103.textContent = (ongletDiscuter88 === 'groupe' && groupeDiscuter88)
+        ? '👥 ' + groupeDiscuter88.nom
+        : ({ amis: '💬 Amis et proximité', proximite: '💬 Amis et proximité',
+             groupe: '👥 Groupe du parc', monde: '🌍 Monde' }[ongletDiscuter88] || '💬 Discuter');
+      sous103.textContent = ongletDiscuter88 === 'groupe' && groupeDiscuter88
+        ? groupeDiscuter88.membres + ' membre(s)'
+        : 'Échanger · Rejoindre · Partager';
+    } else if (vue === 'nouvelle') {
+      titre103.textContent = 'Nouvelle conversation';
+      sous103.textContent = 'Choisir un mim, un groupe ou le monde';
+    } else {
+      titre103.textContent = '💬 Discuter';
+      sous103.textContent = 'Échanger · Rejoindre · Partager';
+    }
+  }
+  window.__vue103 = vue103;
+  function dernierMessage103(onglet) {
+    var liste103 = messagesDiscuter88.filter(function (m) {
+      return onglet === 'monde' || m.onglet === onglet ||
+        (onglet === 'amis' && m.onglet === 'proximite');
+    });
+    return liste103.length ? liste103[liste103.length - 1] : null;
+  }
+  function ligneConv103(icone, classe, nom, apercu, heure, nonLus, action) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'discuter-conv';
+    var av = document.createElement('span');
+    av.className = 'discuter-avatar' + (classe ? ' ' + classe : '');
+    av.textContent = icone; b.appendChild(av);
+    var texte = document.createElement('span'); texte.className = 'discuter-conv-texte';
+    var n = document.createElement('span'); n.className = 'discuter-conv-nom';
+    n.textContent = nom; texte.appendChild(n);
+    var a = document.createElement('span'); a.className = 'discuter-conv-apercu';
+    a.textContent = apercu; texte.appendChild(a); b.appendChild(texte);
+    var meta = document.createElement('span'); meta.className = 'discuter-conv-meta';
+    var he = document.createElement('span');
+    he.className = 'discuter-conv-heure' + (nonLus ? ' non-lu' : '');
+    he.textContent = heure || ''; meta.appendChild(he);
+    if (nonLus && notif103.messages && notif103.pastilles) {
+      var pa = document.createElement('span'); pa.className = 'pastille-notif';
+      pa.textContent = nonLus > 99 ? '99+' : String(nonLus); meta.appendChild(pa);
+    }
+    b.appendChild(meta);
+    b.addEventListener('click', action);
+    return b;
+  }
+  function ouvrirConversation103(onglet) {
+    ongletDiscuter88 = onglet;
+    nonLusDiscuter93[onglet] = 0;
+    if (onglet === 'amis') nonLusDiscuter93.proximite = 0;
+    vue103('conversation'); majDiscuter88();
+    var champ103 = document.getElementById('discuter-saisie');
+    if (champ103) champ103.focus();
+  }
+  function conversations103() {
+    var lignes = [];
+    var dAmis = dernierMessage103('amis');
+    lignes.push({ section: 'discussions', icone: '💬', classe: '',
+      nom: 'Amis et proximité',
+      apercu: dAmis ? (dAmis.de === 'Vous' ? 'Vous : ' : dAmis.de + ' : ') + dAmis.texte
+                    : 'Salue les mims proches de toi',
+      heure: dAmis ? heureDiscuter88(dAmis.heure) : '',
+      nonLus: nonLusDiscuter93.amis || 0,
+      action: function () { ouvrirConversation103('amis'); } });
+    var dGroupe = dernierMessage103('groupe');
+    lignes.push({ section: 'groupes', icone: '👥', classe: 'groupe',
+      nom: groupeDiscuter88 ? groupeDiscuter88.nom : 'Créer un groupe',
+      apercu: groupeDiscuter88
+        ? (dGroupe ? (dGroupe.de === 'Vous' ? 'Vous : ' : dGroupe.de + ' : ') + dGroupe.texte
+                   : groupeDiscuter88.membres + ' membre(s) · écris le premier message')
+        : 'Avec les mims proches, pour explorer à plusieurs',
+      heure: dGroupe ? heureDiscuter88(dGroupe.heure) : '',
+      nonLus: nonLusDiscuter93.groupe || 0,
+      action: function () {
+        if (groupeDiscuter88) ouvrirConversation103('groupe'); else creerGroupe88();
+      } });
+    var dMonde = dernierMessage103('monde');
+    lignes.push({ section: 'monde', icone: '🌍', classe: 'monde', nom: 'Monde',
+      apercu: dMonde ? (dMonde.de === 'Vous' ? 'Vous : ' : dMonde.de + ' : ') + dMonde.texte
+                     : 'Tout ce qui se dit dans le parc',
+      heure: dMonde ? heureDiscuter88(dMonde.heure) : '',
+      nonLus: nonLusDiscuter93.monde || 0,
+      action: function () { ouvrirConversation103('monde'); } });
+    return lignes;
+  }
+  function majListe103() {
+    var zone = document.getElementById('discuter-liste');
+    if (!zone) return;
+    var recherche = (document.getElementById('discuter-recherche').value || '')
+      .trim().toLowerCase();
+    zone.innerHTML = '';
+    var lignes = conversations103().filter(function (l) {
+      if (section103 !== 'discussions' && l.section !== section103) return false;
+      if (!recherche) return true;
+      return (l.nom + ' ' + l.apercu).toLowerCase().indexOf(recherche) >= 0;
+    });
+    if (!lignes.length) {
+      var vide = document.createElement('p'); vide.className = 'discuter-liste-vide';
+      vide.textContent = recherche
+        ? 'Aucune conversation pour « ' + recherche + ' ».'
+        : 'Aucune conversation ici pour le moment.';
+      zone.appendChild(vide); return;
+    }
+    lignes.forEach(function (l) {
+      zone.appendChild(ligneConv103(l.icone, l.classe, l.nom, l.apercu,
+        l.heure, l.nonLus, l.action));
+    });
+  }
+  window.__majListe103 = majListe103;
+  function majNouvelle103() {
+    var zone = document.getElementById('discuter-nouvelle-liste');
+    var recherche = (document.getElementById('discuter-recherche').value || '')
+      .trim().toLowerCase();
+    zone.innerHTML = '';
+    var options = [
+      { icone: '👥', classe: 'groupe', nom: 'Nouveau groupe',
+        apercu: 'Créer un groupe avec les mims proches',
+        action: function () { creerGroupe88(); } },
+      { icone: '🌍', classe: 'monde', nom: 'Discussion du monde',
+        apercu: 'Écrire à tout le parc',
+        action: function () { ouvrirConversation103('monde'); } },
+      { icone: '💬', classe: '', nom: 'Amis et proximité',
+        apercu: 'Discuter avec les mims autour de toi',
+        action: function () { ouvrirConversation103('amis'); } }
+    ];
+    mimsProches88().filter(function (m) { return m.metres <= 24; })
+      .forEach(function (m) {
+        options.push({ icone: '🧍', classe: 'mim', nom: 'Un mim proche',
+          apercu: 'À ' + m.metres + ' m · toucher pour discuter',
+          action: function () { ouvrirConversation103('amis'); } });
+      });
+    options.filter(function (o) {
+      return !recherche ||
+        (o.nom + ' ' + o.apercu).toLowerCase().indexOf(recherche) >= 0;
+    }).forEach(function (o) {
+      zone.appendChild(ligneConv103(o.icone, o.classe, o.nom, o.apercu, '', 0, o.action));
+    });
+    if (!zone.children.length) {
+      var vide = document.createElement('p'); vide.className = 'discuter-liste-vide';
+      vide.textContent = 'Rien pour « ' + recherche + ' ».';
+      zone.appendChild(vide);
+    }
+  }
+  function ouvrirListe103() {
+    fermerModes88(); majModeActif88('discuter');
+    section103 = nonLusDiscuter93.groupe ? 'groupes'
+      : (nonLusDiscuter93.monde && !nonLusDiscuter93.amis ? 'monde' : 'discussions');
+    window.__section103 = section103;
+    document.getElementById('discuter-apercus').innerHTML = '';
+    fermerSousMenus98(); vue103('liste');
+    panneauDiscuter.style.display = 'block';
+    majDiscuter88(); majListe103();
+  }
+  window.__ouvrirListe103 = ouvrirListe103;
+  document.querySelectorAll('#discuter-onglets button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      section103 = b.dataset.section; window.__section103 = section103;
+      vue103('liste'); majDiscuter88(); majListe103();
+    });
+  });
+  document.getElementById('discuter-nouvelle-btn').addEventListener('click', function () {
+    vue103('nouvelle'); majNouvelle103();
+    document.getElementById('discuter-recherche').focus();
+  });
+  document.getElementById('discuter-retour').addEventListener('click', function () {
+    vue103('liste'); majDiscuter88(); majListe103();
+  });
+  document.getElementById('discuter-recherche').addEventListener('input', function () {
+    if (vueActuelle103 === 'nouvelle') majNouvelle103(); else majListe103();
+  });
+  document.getElementById('discuter-recherche').addEventListener('keydown',
+    function (e) { e.stopPropagation(); });
+  appliquerNotif103(); vue103('liste'); majListe103();
+
   document.getElementById('explorer-fermer').addEventListener('click', function () {
     panneauExplorer.style.display = 'none'; majModeActif88(null);
   });
