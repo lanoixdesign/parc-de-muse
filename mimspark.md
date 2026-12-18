@@ -211,9 +211,13 @@ dans le détail. Une fois posé, il garde ce même sprite, visible par
 tous les mims ; une création libre par texte sans sprite connu
 montre une grande icône lisible. Tous les objets posés sont
 déplaçables par tout le monde, en les glissant directement ou par la
-roue au clic (✋ Déplacer). En revanche, seul le créateur de l'objet
-ou le propriétaire de la parcelle où il se trouve peut le supprimer,
-même si c'est l'objet d'un autre mim.
+roue au clic (✋ Déplacer). Retouche v115 : **hors parcelle, c'est un
+bien public** — tout le monde peut interagir dessus : déplacer,
+tourner et supprimer. Le créateur reste connu (« Bien public · créé
+par … ») et est averti en privé si un autre mim le déplace, le
+modifie ou le supprime (notification journalisée, visible seulement
+par lui). Sur une parcelle, seul le créateur de l'objet ou le
+propriétaire de la parcelle où il se trouve peut le supprimer.
 
 
 Version v106 : aide du menu compartimentée en sections (Se déplacer, Actions, Progresser, Habiter, Communiquer, Bien démarrer), cachée derrière un bouton ⓘ Information ; logo officiel plein centre affiché de vraies 10 secondes à chaque démarrage ou rafraîchissement. Version v105 : aperçus de messages fenêtre fermée fermables un par un par un ✕ discret en haut à droite de chaque aperçu, message et pastilles conservés, aperçu fermé non réaffiché. Version v104 : bouton discussion vocale à côté du bouton discussion en bas à gauche, sous la fenêtre, accessible fenêtre fermée, micro unique hors de la ligne de saisie. Version v103 : discussion en disposition messagerie — recherche en haut, liste des conversations avec aperçus et pastilles, barre du bas Discussions/Groupes/Monde, bouton vert nouvelle conversation, menu haut-droite avec paramètres de notifications. Version v102 : discussion à saisie unique dans la fenêtre, un seul micro, barre bas-gauche réduite au bouton discussion, menu des interactions dans l'en-tête. Version v101 : fenêtre Construction (catalogue, bâtiment sur parcelle) et fenêtre Créer (création libre par description) séparées, bouton ✨ Créer en bas à droite. Version v100 : bouton X discret, petit et semi-transparent, fondu dans l’interface, net au survol et au focus. Version v99 : bouton X en haut à droite de toutes les fenêtres qui s’ouvrent (panneaux, popups, radial, discussion et sous-menus, création/info, inventaire, compétences, carte, profil, courrier, apparence) ; bouton Discuter des modes du bas supprimé, barre de discussion bas-gauche conservée, Explorer et Création restent. Version v98 : barre de discussion bas-gauche, émojis regroupés, interactions dans un menu, aperçus des messages récents fenêtre fermée, pastilles Groupe et Amis. Version v97 : fenêtre de discussion compacte, bas supprimé, scrollbar masquée. Version v96 : sprites de la bibliothèque de construction à taille fixe uniforme, sans redimensionnement au curseur, à la molette ou dans la roue ; création libre par description avec taille réglable. Version v94 : quitter le groupe de discussion.
@@ -221,7 +225,7 @@ Version v106 : aide du menu compartimentée en sections (Se déplacer, Actions, 
 
 ## v113 — Boîte aux lettres entre parcelles, MC joints
 
-Le courrier ne circule plus qu'**entre personnes ayant une parcelle** : il faut une parcelle pour écrire, et le destinataire doit aussi en avoir une (sa boîte aux lettres). On peut **joindre des MC à une lettre** : **150 MC maximum par envoi**, et **un envoi avec MC toutes les 6 heures** par expéditeur. Le serveur vérifie les parcelles des deux côtés, le solde et le délai ; le débit et le crédit sont atomiques dans l'événement lettre journalisé, revérifiés à la relecture du journal, et la lettre reçue affiche **« 🪙 +X MC joints à cette lettre »**. Retouche v113 : **seuls les niveaux élevés (présence 4, 3 jours vécus) envoient du courrier sans se déplacer** ; les autres doivent **aller jusqu’à la boîte aux lettres du destinataire** pour déposer leur lettre. La distance est vérifiée côté serveur depuis la présence fraîche du joueur, jamais depuis un champ client ; le panneau d’écriture annonce tout de suite si l’envoi peut partir d’ici ou s’il faut se déplacer. Santé serveur version 114, cache service worker v114, boot v114.
+Le courrier ne circule plus qu'**entre personnes ayant une parcelle** : il faut une parcelle pour écrire, et le destinataire doit aussi en avoir une (sa boîte aux lettres). On peut **joindre des MC à une lettre** : **150 MC maximum par envoi**, et **un envoi avec MC toutes les 6 heures** par expéditeur. Le serveur vérifie les parcelles des deux côtés, le solde et le délai ; le débit et le crédit sont atomiques dans l'événement lettre journalisé, revérifiés à la relecture du journal, et la lettre reçue affiche **« 🪙 +X MC joints à cette lettre »**. Retouche v113 : **seuls les niveaux élevés (présence 4, 3 jours vécus) envoient du courrier sans se déplacer** ; les autres doivent **aller jusqu’à la boîte aux lettres du destinataire** pour déposer leur lettre. La distance est vérifiée côté serveur depuis la présence fraîche du joueur, jamais depuis un champ client ; le panneau d’écriture annonce tout de suite si l’envoi peut partir d’ici ou s’il faut se déplacer. Santé serveur version 115, cache service worker v115, boot v115.
 
 ## v112 — Plusieurs comptes sur la même machine
 
@@ -290,3 +294,8 @@ Fenêtre Discuter compacte : plus de bas de fenêtre (aucun mim à proximité, c
 ## v96 — Actions dans le radial, compétences visibles
 
 Plus de bouton Actions : clic droit sur la pelouse ou un objet ouvre la roue avec toutes les actions de base et contextuelles (s'asseoir, se coucher, sauter, courir, jouer au ballon, danser, prier, saluer, manger, boire, tenir/utiliser un objet porté, écrire/lire ; près d'un bois, couper du bois et faire un feu sont préparés en suggestions, les mims créeront hache et foyer). Pendant un apprentissage de compétence, exploration comprise, une barre de progression visible montre le niveau visé, le pourcentage et le temps restant ; les compétences sont accessibles par le bouton 🎓 en haut et dans le menu.
+
+
+## Commandes mobile et panneaux v115
+
+Sur mobile, on ne se déplace pas au clic : un toucher prolongé fait apparaître un joystick sous le doigt et glisser déplace le mim. Un toucher court sur un objet ouvre son menu radial ; sur le sol, il ne se passe rien. Les panneaux Construction, Création et Explorer sont allégés (icônes, phrases très courtes, niveaux, police réduite, fond translucide) et occupent au maximum un demi-écran sur mobile portrait. Chaque lieu Explorer a **Voir sur la carte** (carte centrée sur sa position estimée, marqueur) et **Y aller**. Hors parcelle, les objets posés sont des **biens publics** : tout le monde peut les déplacer, tourner et supprimer ; leur créateur, toujours connu, est averti en privé de chaque déplacement, modification ou suppression par un autre mim.

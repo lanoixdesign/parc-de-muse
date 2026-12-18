@@ -58,3 +58,5 @@ Version v113 : boîte aux lettres seulement entre personnes ayant une parcelle ;
 
 
 v114 : badge MC à gauche près du cœur, aucune étiquette « Parc de la fontaine » au sol, boutons Explorer, Construction et Créer entièrement visibles en bas à droite.
+
+v115 : mobile joystick au toucher prolongé sous le doigt, toucher court objet = menu radial, sol = rien, aucun déplacement au clic ; Construction/Création/Explorer allégés, icônes et phrases courtes, niveaux, fond translucide, demi-écran mobile maximum ; Explorer : Voir sur la carte centrée avec marqueur + Y aller. Retouche v115 : hors parcelle, objet posé = bien public, tout le monde déplace/tourne/supprime, créateur connu et averti en privé (notification journalisée).

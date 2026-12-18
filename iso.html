@@ -54,6 +54,15 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#a8d4f0;font-family:system-ui,sans-serif}
   #jeu{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+  /* v115 : joystick mobile flottant, sous le doigt apres toucher prolonge. */
+  #joystick115{position:fixed;z-index:11;width:132px;height:132px;margin:-66px 0 0 -66px;
+        border-radius:50%;display:none;pointer-events:none;touch-action:none;
+        background:radial-gradient(circle,rgba(255,255,255,.10) 0 34%,rgba(13,17,42,.34) 35% 68%,rgba(124,58,237,.42) 69% 72%,rgba(13,17,42,.20) 73%);
+        border:2px solid rgba(255,255,255,.72);box-shadow:0 10px 34px rgba(20,8,60,.38),inset 0 0 0 2px rgba(34,211,238,.35)}
+  #joystick115.actif{display:block}
+  #joystick115 .bouton115{position:absolute;left:50%;top:50%;width:56px;height:56px;
+        margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c4b5fd 42%,#7c3aed 78%);
+        border:2px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(20,8,60,.45)}
   .pill{position:fixed;z-index:5;background:rgba(255,255,255,.92);color:#17324a;border-radius:999px;
         padding:8px 14px;font-size:14px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.18)}
   /* v65 : fenetre presque vide, telephone vertical prioritaire.
@@ -1130,6 +1139,155 @@
       width:44px;height:44px;min-width:44px;min-height:44px;flex-basis:44px}
   }
 
+
+  /* v115 : Construction/Création très allégés. Icônes, mots courts,
+     niveaux visibles ; explications seulement derrière ⓘ. */
+  #panneau-construction-catalogue .texte-info,#panneau-creation .texte-info,
+  #panneau-construction-catalogue .creation-choix small,
+  #panneau-creation .creation-choix small{display:none!important}
+  #panneau-construction-catalogue h2,#panneau-creation h2{margin:0;font-size:19px}
+  #creation-memoire{display:inline-flex;margin:6px 0;padding:4px 10px;border-radius:999px;
+        background:rgba(34,211,238,.14);color:#a5f3fc!important;font-size:12px}
+  #catalogue-recherche{padding:10px 12px;border-radius:999px}
+  #catalogue-categories{gap:6px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  #catalogue-categories button{flex:0 0 auto;padding:8px 10px;border-radius:999px;font-size:12px;font-weight:800}
+  #catalogue-grille{grid-template-columns:repeat(4,1fr);gap:7px}
+  .catalogue-tuile{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .catalogue-tuile img{width:52px;height:42px}
+  .catalogue-tuile span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700}
+  .catalogue-tuile small:not(.niveau){display:none!important}
+  .catalogue-tuile .niveau{font-size:10px}
+  #panneau-construction-catalogue .creation-choix,#panneau-creation .creation-choix{
+        min-height:46px;margin:7px 0;padding:10px 14px!important;text-align:center;font-size:15px}
+  #creation-description{width:100%;box-sizing:border-box;border-radius:16px;padding:12px;font:inherit;resize:none}
+  .choix-creation115{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .choix-creation115 .creation-choix{margin:0;padding:10px 4px!important;font-size:13px}
+  #creation-apercu{padding:10px;margin:8px 0}
+  #creation-apercu-icone{font-size:36px}
+  #creation-apercu-info{font-size:13px;font-weight:700;text-align:center}
+  #creation-detail .detail-aide{display:none!important}
+  #creation-detail .detail-etapes{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  #construction-statut,#creation-statut{min-height:0;margin:4px 0;font-size:13px;font-weight:700}
+  #construction-statut:empty,#creation-statut:empty{display:none}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    /* Demi-écran maximum, monde visible au-dessus. */
+    #panneau-construction-catalogue,#panneau-creation{
+      height:min(50dvh,520px)!important;max-height:50dvh!important;
+      padding-top:4px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+    #panneau-construction-catalogue[style*="display: block"],
+    #panneau-creation[style*="display: block"]{display:flex!important;flex-direction:column}
+    #catalogue-grille{flex:1 1 auto;min-height:76px;max-height:none;overflow-y:auto;
+      grid-template-columns:repeat(4,1fr)}
+    .catalogue-tuile{min-height:74px;padding:5px 2px!important}
+    .catalogue-tuile img{width:44px;height:36px}
+    #panneau-construction-catalogue p,#panneau-creation p{display:block}
+    #panneau-construction-catalogue .texte-info,#panneau-creation .texte-info{display:none!important}
+    #panneau-construction-catalogue .catalogue-tuile span,
+    #panneau-creation .catalogue-tuile span{display:block!important}
+    #panneau-construction-catalogue .creation-choix,
+    #panneau-creation .creation-choix{font-size:15px;min-height:44px}
+    #panneau-construction-catalogue .creation-choix::before,
+    #panneau-creation .creation-choix::before{content:none}
+    #catalogue-categories button{font-size:12px;width:auto;height:auto;padding:8px 10px}
+    #catalogue-categories button::before{content:none}
+    .choix-creation115 .creation-choix{font-size:12px;padding:9px 2px!important}
+    #creation-detail.detail-integre107{flex:0 0 auto;margin:6px 0;padding:7px 10px}
+    #creation-detail.detail-integre107 .detail-icone{font-size:24px}
+    #creation-detail.detail-integre107 .detail-icone img{max-height:44px!important}
+  }
+  @media (max-width:390px) and (orientation:portrait),
+         (max-height:700px) and (max-width:640px) and (orientation:portrait){
+    #panneau-construction-catalogue,#panneau-creation{
+      height:min(46dvh,460px)!important;max-height:46dvh!important}
+  }
+
+  /* v115 precision Construction : petit, translucide, mots minimum. */
+  #panneau-construction-catalogue{
+    background:rgba(13,17,42,.78)!important;backdrop-filter:blur(14px) saturate(1.25);
+    border:1px solid rgba(196,181,253,.38);box-shadow:0 14px 38px rgba(20,8,60,.30);
+    font-size:13px}
+  #panneau-construction-catalogue h2{font-size:16px}
+  #panneau-construction-catalogue button{font-size:12px}
+  #panneau-construction-catalogue .catalogue-tuile span{font-size:10px}
+  #panneau-construction-catalogue .catalogue-tuile .niveau{font-size:9px}
+  #panneau-construction-catalogue .creation-choix{font-size:13px;min-height:40px;padding:8px 12px!important}
+  #creation-niveau-badge{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(34,211,238,.14)}
+  #creation-info-btn{width:32px;height:32px;font-size:17px}
+  @media (min-width:901px){
+    #panneau-construction-catalogue{width:min(340px,32vw)}
+  }
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #panneau-construction-catalogue{
+      left:8px;right:8px;width:auto;max-width:calc(100vw - 16px);
+      bottom:calc(8px + env(safe-area-inset-bottom));
+      height:auto!important;max-height:46dvh!important;border-radius:22px;
+      padding:4px 11px 10px}
+    #panneau-construction-catalogue .catalogue-tuile{min-height:68px}
+    #panneau-construction-catalogue .catalogue-tuile img{width:40px;height:32px}
+  }
+
+  /* v115 Explorer : petit, translucide, informations courtes. */
+  #panneau-explorer{background:rgba(13,17,42,.78)!important;color:#fff!important;
+    backdrop-filter:blur(14px) saturate(1.25);border:1px solid rgba(196,181,253,.38);
+    box-shadow:0 14px 38px rgba(20,8,60,.30);font-size:13px}
+  #panneau-explorer h2{font-size:16px;margin:0 0 6px}
+  #explorer-amis{margin:4px 0 8px;font-size:13px;color:#a5f3fc!important}
+  #panneau-explorer .mode-ligne{padding:7px 9px;margin:5px 0;gap:8px;
+    background:rgba(255,255,255,.06);border-radius:13px}
+  #panneau-explorer .mode-ligne strong{font-size:13px}
+  #panneau-explorer .mode-ligne small{font-size:11px;margin-top:1px}
+  #panneau-explorer button{font-size:12px;padding:7px 10px}
+  @media (min-width:901px){#panneau-explorer{width:min(340px,32vw)}}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #panneau-explorer{left:8px;right:8px;width:auto;max-width:calc(100vw - 16px);
+      bottom:calc(8px + env(safe-area-inset-bottom));transform:none;
+      height:auto!important;max-height:46dvh!important;border-radius:22px;
+      padding:4px 11px 10px;overflow-y:auto}
+  }
+
+  #panneau-explorer .explorer-actions115{display:flex;gap:5px;flex:0 0 auto}
+  #panneau-explorer .explorer-actions115 button{white-space:nowrap}
+
+  /* v115 correction capture Construction mobile : une seule feuille
+     translucide. Le detail integre n'est plus une feuille imbriquee :
+     pas de poignee doublee, pas de fond/cadre propre, catalogue
+     visible immediatement. */
+  #creation-detail .poignee-panneau{display:none!important}
+  #creation-detail.detail-integre107{
+    background:transparent!important;box-shadow:none!important;border:0!important;
+    backdrop-filter:none!important}
+  #creation-detail.detail-integre107 .fermer-fenetre99{display:none!important}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #panneau-construction-catalogue{
+      height:min(46dvh,460px)!important;max-height:46dvh!important;overflow:hidden}
+    #panneau-construction-catalogue .creation-entete,
+    #panneau-construction-catalogue #creation-memoire,
+    #panneau-construction-catalogue #catalogue-recherche,
+    #panneau-construction-catalogue #catalogue-categories,
+    #panneau-construction-catalogue #creation-batir{flex:0 0 auto}
+    #catalogue-grille{flex:1 1 auto;min-height:132px!important;overflow-y:auto}
+    #creation-detail.detail-integre107{flex:0 0 auto;max-height:118px;overflow:hidden}
+  }
+
+  /* v115 precision : panneaux telephone remontables davantage par
+     la poignee (defaut demi-ecran, remonte jusqu'a 78 %). */
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    .panneau2.remonte115,#panneau.remonte115,#sidebar.remonte115{
+      max-height:78dvh!important}
+    #panneau-construction-catalogue.remonte115,
+    #panneau-creation.remonte115,#panneau-explorer.remonte115{
+      max-height:78dvh!important}
+    /* Aucun panneau detail avant pose sur mobile. */
+    #creation-detail.detail-integre107{display:none!important}
+  }
+  #placement115{position:fixed;z-index:13;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);display:none;gap:8px;padding:8px;border-radius:999px;
+    background:rgba(13,17,42,.82);backdrop-filter:blur(12px);
+    box-shadow:0 12px 34px rgba(20,8,60,.38)}
+  #placement115.visible{display:flex}
+  #placement115 button{border:0;border-radius:999px;padding:11px 18px;font:inherit;
+    font-size:14px;font-weight:900;cursor:pointer;background:#fff;color:#17324a}
+  #placement115 #placement115-placer{background:#f27d26;color:#fff}
 </style>
 </head>
 <body>
@@ -1210,7 +1368,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v114">
+<script data-boot="v115">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1312,7 +1470,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '114');
+  var u = new URL(location.href); u.searchParams.set('v', '115');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1359,7 +1517,6 @@ setTimeout(function () {
 <div class="panneau2 panneau-mode" id="panneau-explorer" role="dialog" aria-label="Explorer MimsPark">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:explorer-fermer" aria-label="Fermer Explorer" title="Fermer">✕</button>
   <h2>🧭 Explorer</h2>
-  <p>Un monde ouvert où l'on peut explorer et jouer ensemble. Découvrir des lieux uniques, jouer ensemble, partager vos moments.</p>
   <p id="explorer-amis" style="font-weight:800"></p>
   <div id="explorer-lieux"></div>
   <div class="ligne" style="justify-content:flex-end"><button id="explorer-carte" type="button">🗺️ Carte</button>
@@ -1438,20 +1595,22 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v114</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v115</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
       <summary>🧭 Se déplacer</summary>
       <ul>
-        <li><strong>Clic gauche :</strong> aller</li>
+        <li><strong>Ordinateur, clic gauche :</strong> aller</li>
+        <li><strong>Mobile :</strong> touche l’écran et maintiens, un joystick apparaît sous ton doigt ; glisse pour déplacer ton mim</li>
         <li><strong>Clic droit maintenu :</strong> déplacer la carte</li>
       </ul>
     </details>
     <details class="aide-section">
       <summary>🌻 Actions</summary>
       <ul>
-        <li><strong>Clic droit sur la pelouse ou un objet :</strong> menu radial d’actions (s’asseoir, se coucher, sauter, courir, ballon…)</li>
+        <li><strong>Mobile, toucher court sur un objet :</strong> menu radial de l’objet ; toucher court sur le sol : rien</li>
+        <li><strong>Ordinateur, clic droit sur la pelouse ou un objet :</strong> menu radial d’actions (s’asseoir, se coucher, sauter, courir, ballon…)</li>
       </ul>
     </details>
     <details class="aide-section">
@@ -1486,30 +1645,20 @@ setTimeout(function () {
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
 <div class="panneau2" id="panneau-construction-catalogue" role="dialog" aria-label="Construction dans MimsPark">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:construction-catalogue-fermer" aria-label="Fermer la construction" title="Fermer">✕</button>
-  <div class="creation-entete"><h2>🏗️ Construction</h2><span id="creation-niveau-badge">⭐ Niv. 1</span><button id="creation-info-btn" type="button" aria-label="Informations construction" title="Informations">ⓘ</button></div>
-  <p class="texte-info">La bibliothèque de construction : choisis un élément du
-     catalogue, glisse-le sur la carte, puis ✓ Placer. Sa taille est
-     fixe pour garder le monde uniforme. Un bâtiment se bâtit
-     uniquement sur ta parcelle, avec aperçu, vote de la communauté
-     24 h et échafaudage pendant le chantier.</p>
-  <p id="creation-memoire" style="font-weight:700">🧠 Mémoire du monde : …</p>
-  <p class="texte-info">Le vote de la communauté (24 h) concerne les constructions —
-     et un objet seulement s'il est lourd en mémoire (plus de 96 Ko estimés).</p>
-  <h2 style="font-size:16px;margin-top:14px">🧩 Catalogue</h2>
-  <p class="texte-info">Objets déjà construits par les autres mims et éléments du monde à poser, rangés par catégorie.</p>
-  <input id="catalogue-recherche" type="search" placeholder="🔎 Rechercher un élément…">
+  <div class="creation-entete"><h2 aria-label="Construction">🏗️</h2><span id="creation-niveau-badge">⭐ Niv. 1</span><button id="creation-info-btn" type="button" aria-label="Informations construction" title="Informations">ⓘ</button></div>
+  <p id="creation-memoire">🧠 …</p>
+  <input id="catalogue-recherche" type="search" placeholder="🔎 Chercher">
   <div id="catalogue-categories">
-    <button type="button" data-categorie="tout" data-icone="✨" class="actif">Tout</button>
-    <button type="button" data-categorie="mobilier" data-icone="🪑">🪑 Mobilier</button>
-    <button type="button" data-categorie="batiment" data-icone="🏠">🏠 Bâtiment</button>
+    <button type="button" data-categorie="tout" data-icone="✨" class="actif">✨ Tout</button>
+    <button type="button" data-categorie="mobilier" data-icone="🪑">🪑 Meubles</button>
+    <button type="button" data-categorie="batiment" data-icone="🏠" aria-label="Bâtiment" title="Bâtiment">🏠</button>
     <button type="button" data-categorie="nature" data-icone="🌿">🌿 Nature</button>
-    <button type="button" data-categorie="decoration" data-icone="🏮">🏮 Décoration</button>
+    <button type="button" data-categorie="decoration" data-icone="🏮">🏮 Déco</button>
     <button type="button" data-categorie="vehicules" data-icone="🚗">🚗 Véhicules</button>
-    <button type="button" data-categorie="communaute" data-icone="🌻">🌻 Communauté</button>
+    <button type="button" data-categorie="communaute" data-icone="🌻">🌻 Mims</button>
   </div>
   <div id="catalogue-grille"></div>
-  <button class="creation-choix" id="creation-batir" data-icone="🏠" type="button">🏠 Bâtir sur ma parcelle
-    <small>Maison ou bâtiment : aperçu, taille, vote 24 h, échafaudage.</small></button>
+  <button class="creation-choix" id="creation-batir" data-icone="🏠" type="button" aria-label="Bâtir sur ma parcelle" title="Bâtir sur ma parcelle">🏠 Bâtir</button>
   <p id="construction-statut" role="status" aria-live="polite"></p>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="construction-catalogue-fermer" class="valider" type="button">✓ Fermer</button>
@@ -1518,18 +1667,12 @@ setTimeout(function () {
 <div class="panneau2" id="panneau-creation" role="dialog" aria-label="Créer librement dans MimsPark">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:creation-fermer" aria-label="Fermer Créer" title="Fermer">✕</button>
   <div class="creation-entete"><h2>✨ Créer</h2></div>
-  <p class="texte-info">Crée librement avec tes mots : un objet ou une
-     fonctionnalité qui n'existe pas encore. Décris-le, vois
-     l'aperçu, règle sa taille, puis confirme. Rien n'est créé
-     avant ta confirmation. Pour un bâtiment, passe par
-     🏗️ Construction : il se bâtit sur ta parcelle.</p>
-  <textarea id="creation-description" rows="3" maxlength="240"
-    placeholder="Ex. un banc musical qui joue une mélodie quand on s'assoit, une cabane dans un arbre, une fontaine à bulles…"></textarea>
-  <div class="ligne"><span style="font-size:13px;font-weight:700">Taille</span>
+  <textarea id="creation-description" rows="2" maxlength="240"
+    placeholder="✨ Décris ton idée…"></textarea>
+  <div class="ligne"><span aria-hidden="true">⛶</span>
     <input id="creation-taille" type="range" min="40" max="250" value="100">
     <span id="creation-taille-valeur" style="font-size:13px">100 %</span></div>
-  <button class="creation-choix" id="creation-apercu-btn" type="button">👀 Voir l'aperçu
-    <small>Rien n'est créé avant que tu confirmes.</small></button>
+  <button class="creation-choix" id="creation-apercu-btn" type="button">👀 Aperçu</button>
   <div id="creation-apercu" style="display:none">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:creation-annuler" aria-label="Fermer l’aperçu" title="Fermer">✕</button>
     <div id="creation-apercu-icone">✨</div>
@@ -1541,12 +1684,11 @@ setTimeout(function () {
     </div>
   </div>
   <div id="creation-votes"></div>
-  <button class="creation-choix" id="creation-meubles" data-icone="🛋️" type="button">🛋️ Arranger mon intérieur
-    <small>Meubles à ajouter, déplacer et tourner chez toi.</small></button>
-  <button class="creation-choix" id="creation-livre" data-icone="✍️" type="button">✍️ Écrire un livre
-    <small>Ton livre, à ranger en bibliothèque ou à vendre.</small></button>
-  <button class="creation-choix" id="creation-sac" data-icone="🎒" type="button">🎒 Créer un sac
-    <small>Plus de capacité de portage, sans matériaux.</small></button>
+  <div class="choix-creation115">
+  <button class="creation-choix" id="creation-meubles" data-icone="🛋️" type="button">🛋️ Intérieur</button>
+  <button class="creation-choix" id="creation-livre" data-icone="✍️" type="button">✍️ Livre</button>
+  <button class="creation-choix" id="creation-sac" data-icone="🎒" type="button">🎒 Sac</button>
+  </div>
   <p id="creation-statut" role="status" aria-live="polite"></p>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="creation-fermer" class="valider" type="button">✓ Fermer</button>
@@ -1557,37 +1699,39 @@ setTimeout(function () {
   <div class="detail-icone" id="creation-detail-icone">🧩</div>
   <div id="creation-detail-nom">Choisis un objet</div>
   <div id="creation-detail-niveau">⭐ Niveau 1</div>
-  <p class="detail-aide" id="creation-detail-aide">Choisis un élément à gauche : son aperçu apparaîtra ici et sur la carte.</p>
+  <p class="detail-aide" id="creation-detail-aide">👆 Choisis</p>
   <div class="detail-etapes" aria-label="Étapes de placement">
-    <span>1 · Choisis un objet</span><span>2 · Glisse-le sur la carte</span>
-    <span id="creation-etape-taille" style="display:none">3 · Règle la taille</span><span id="creation-etape-placer">3 · ✓ Placer</span>
+    <span>1 · 👆 Choisir</span><span>2 · ↔️ Glisser</span>
+    <span id="creation-etape-taille" style="display:none">3 · ⛶ Taille</span><span id="creation-etape-placer">3 · ✓ Placer</span>
   </div>
   <label id="creation-taille-fantome-ligne" style="font-weight:800;display:none">⛶ <input id="creation-taille-fantome" type="range" min="40" max="250" value="100" aria-label="Taille de l’objet"></label>
   <div id="creation-outils" aria-label="Outils de création">
     <strong id="creation-outils-info" style="width:100%"></strong>
-    <button type="button" data-outil="deplacer" data-icone="↔️">↔️ Déplacer</button>
-    <button type="button" data-outil="pivoter" data-icone="🔄">🔄 Pivoter</button>
-    <button type="button" data-outil="redimensionner" data-icone="⛶">⛶ Redimensionner</button>
-    <button type="button" data-outil="couleur" data-icone="🎨">🎨 Couleur</button>
-    <button type="button" data-outil="materiau" data-icone="🧱">🧱 Matériau</button>
-    <button type="button" data-outil="grille" data-icone="▦">▦ Grille : activée</button>
+    <button type="button" data-outil="deplacer" data-icone="↔️" aria-label="Déplacer" title="Déplacer">↔️</button>
+    <button type="button" data-outil="pivoter" data-icone="🔄" aria-label="Pivoter" title="Pivoter">🔄</button>
+    <button type="button" data-outil="redimensionner" data-icone="⛶" aria-label="Taille" title="Taille">⛶</button>
+    <button type="button" data-outil="couleur" data-icone="🎨" aria-label="Couleur" title="Couleur">🎨</button>
+    <button type="button" data-outil="materiau" data-icone="🧱" aria-label="Matériau" title="Matériau">🧱</button>
+    <button type="button" data-outil="grille" data-icone="▦" aria-label="Grille" title="Grille">▦</button>
     <button type="button" id="creation-placer" class="valider">✓ Placer</button>
     <button type="button" id="creation-fantome-annuler">✕ Annuler</button>
   </div>
 </div>
+<div id="placement115" role="toolbar" aria-label="Placer l’objet">
+  <button id="placement115-placer" type="button">✓ Placer</button>
+  <button id="placement115-annuler" type="button">✕</button>
+</div>
 <div id="creation-info-popup" role="dialog" aria-label="Informations création">
   <button class="fermer-fenetre99" id="creation-info-fermer" type="button" aria-label="Fermer les informations" title="Fermer">✕</button>
-  <h2>ⓘ Construction et création</h2>
-  <p>🏗️ <strong>Construction</strong> : le catalogue et le bâtiment sur ta parcelle.</p>
-  <p>✨ <strong>Créer</strong> (bouton en bas à droite) : décris librement un objet ou une fonctionnalité.</p>
-  <p>⭐ <strong>Niveau 1</strong> dès l’arrivée : objets simples, posés tout de suite.</p>
-  <p>⭐ <strong>Niveau 2</strong> après 2 h de présence : mobilier.</p>
-  <p>⭐ <strong>Niveau 3</strong> après 8 h de présence : mobilier urbain.</p>
-  <p>⭐ <strong>Niveau 4</strong> après 3 jours de présence : routes et ville.</p>
-  <p>🏠 Les bâtiments se bâtissent uniquement sur ta parcelle.</p>
-  <p>👆 Choisis une icône, glisse l’objet sur la carte, puis ✓ Placer. Les objets de la bibliothèque ont une taille fixe pour garder le monde uniforme ; seule une création libre peut régler sa taille. Clic droit sur l’objet du catalogue : roue tourner / déplacer, sans redimensionner.</p>
-  <p>🗳️ Vote de la communauté seulement pour les constructions et les objets lourds en mémoire.</p>
-</div>
+  <h2>ⓘ Niveaux</h2>
+  <p>⭐ <strong>Niv. 1</strong> · arrivée · simple</p>
+  <p>⭐ <strong>Niv. 2</strong> · 2 h · meubles</p>
+  <p>⭐ <strong>Niv. 3</strong> · 8 h · ville</p>
+  <p>⭐ <strong>Niv. 4</strong> · 3 jours · routes</p>
+  <p>🏠 Bâtiment = ta parcelle</p>
+  <p>👆 Choisir · ↔️ Glisser · ✓ Placer</p>
+  <p>🗳️ Vote : construction / objet lourd</p>
+</div>>
 
 <div class="panneau2" id="panneau-maitre" role="dialog" aria-label="Boîte aux lettres du maître du jeu">
   <button class="fermer-fenetre99" type="button" data-fermer99="panneau" aria-label="Fermer le maître du jeu" title="Fermer">✕</button>
@@ -1682,11 +1826,10 @@ setTimeout(function () {
 </div>
 <div class="panneau2" id="panneau-carte" role="dialog" aria-label="Carte du monde">
   <button class="fermer-fenetre99" type="button" data-fermer99="panneau" aria-label="Fermer la carte" title="Fermer">✕</button>
-  <h2>🗺️ Carte — où tu es, ce que tu as exploré</h2>
+  <h2>🗺️ Carte</h2>
   <p id="carte-resume"></p>
   <canvas id="carte-canvas" width="560" height="560"></canvas>
-  <p>Parc central et parcelles au milieu, ta maison en orange. Le brouillard couvre la plaine et la forêt pas encore explorées :
-     marche pour les révéler. ⭐ découvertes, ● ta position, N le nord.</p>
+  <p>📍 lieu · ⭐ découvert · ● toi · N ↑</p>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="carte-fermer" class="valider" type="button">✓ Fermer</button>
   </div>
@@ -3832,13 +3975,17 @@ function dessinerCarte(ctx, vue) {
   var Wpx = vue.w, Hpx = vue.h, marge = 34;
   var taille = Math.min(Wpx, Hpx) - marge * 2;
   var ox = (Wpx - taille) / 2, oy = (Hpx - taille) / 2;
-  var echelle = taille / (CARTE.max - CARTE.min);
-  function px(x) { return ox + (x - CARTE.min) * echelle; }
-  function py(y) { return oy + (y - CARTE.min) * echelle; }
+  var centre115 = vue.centre115 || null;
+  var span115 = centre115 ? 76 : (CARTE.max - CARTE.min);
+  var minX115 = centre115 ? Math.max(CARTE.min, Math.min(CARTE.max - span115, centre115.x - span115 / 2)) : CARTE.min;
+  var minY115 = centre115 ? Math.max(CARTE.min, Math.min(CARTE.max - span115, centre115.y - span115 / 2)) : CARTE.min;
+  var echelle = taille / span115;
+  function px(x) { return ox + (x - minX115) * echelle; }
+  function py(y) { return oy + (y - minY115) * echelle; }
   ctx.fillStyle = '#79c25f'; ctx.fillRect(0, 0, Wpx, Hpx);
   // Plaine/foret : foret plus sombre loin du village
   ctx.fillStyle = '#4e9a4a';
-  ctx.fillRect(ox, oy, taille, taille);
+  ctx.fillRect(ox, oy, taille, taille); ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, taille, taille); ctx.clip();
   ctx.fillStyle = '#8fd07a';
   ctx.fillRect(px(-6), py(-6), 47 * echelle, 39 * echelle);
   // Parcelles
@@ -3865,7 +4012,8 @@ function dessinerCarte(ctx, vue) {
   ctx.fillStyle = 'rgba(52,64,84,0.82)';
   for (var cy = 0; cy < CARTE.nb; cy++) for (var cx = 0; cx < CARTE.nb; cx++)
     if (!set[cx + ',' + cy])
-      ctx.fillRect(ox + cx * pas, oy + cy * pas, pas + 1, pas + 1);
+      ctx.fillRect(px(CARTE.min + cx * CARTE.cellule),
+                   py(CARTE.min + cy * CARTE.cellule), pas + 1, pas + 1);
   // Decouvertes trouvees
   ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'center';
   decouvertesTrouvees(vue.explorees).forEach(function (d) {
@@ -3875,6 +4023,21 @@ function dessinerCarte(ctx, vue) {
     ctx.fillText(d.nom, px(d.x), py(d.y) + (d.id === 'fontaine' ? -12 : 16));
     ctx.font = '700 15px system-ui, sans-serif';
   });
+  if (centre115) {
+    var mx115 = px(centre115.x), my115 = py(centre115.y);
+    ctx.fillStyle = '#7c3aed'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(mx115, my115 - 12, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx115 - 9, my115 - 3); ctx.lineTo(mx115 + 9, my115 - 3);
+    ctx.lineTo(mx115, my115 + 13); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(mx115, my115 - 12, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '800 13px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(13,17,42,.88)';
+    var label115 = '📍 ' + centre115.nom;
+    var lw115 = ctx.measureText(label115).width + 18;
+    ctx.beginPath(); ctx.roundRect(mx115 - lw115 / 2, my115 + 17, lw115, 24, 12); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.fillText(label115, mx115, my115 + 33);
+  }
+  ctx.restore();
   // Position joueur + boussole nord
   ctx.fillStyle = '#f27d26';
   ctx.beginPath(); ctx.arc(px(vue.x), py(vue.y), 7, 0, Math.PI * 2); ctx.fill();
@@ -4040,9 +4203,10 @@ function filtrerCatalogue(liste, categorie, recherche) {
    v92, dont l'asset n'avait pas ete garde, le retrouvent depuis leur
    description quand c'est possible. Sans asset connu (creation libre
    par texte), grande icone lisible, plus jamais de rectangle violet.
-   Droits : tout le monde peut deplacer un objet pose ; seuls son
-   createur ou le proprietaire de la parcelle ou il se trouve peuvent
-   le supprimer (revérifie cote serveur). */
+   Droits v115 : hors parcelle, bien public, tout le monde peut
+   deplacer, tourner et supprimer ; le createur reste connu et est
+   averti en prive. Sur une parcelle, suppression reservee au
+   createur ou au proprietaire de la parcelle (serveur). */
 function assetCreation92(c) {
   if (!c) return null;
   if (/^[a-z0-9_-]{1,80}$/i.test(String(c.asset || '')))
@@ -4070,9 +4234,13 @@ function parcelleCreation92(parcelles, creation) {
   if (!creation) return null;
   return parcelleAuPoint(parcelles || [], creation.x, creation.y);
 }
+function estBienPublic115(creation, parcelles) {
+  return !!creation && !parcelleCreation92(parcelles, creation);
+}
 function peutSupprimerCreation92(etat, creation, pseudo, parcelles) {
   if (!creation || !pseudo) return false;
   if (creation.auteur === pseudo) return true;
+  if (estBienPublic115(creation, parcelles)) return true;
   var p = parcelleCreation92(parcelles, creation);
   var droits = p && etat && etat.parcelles ? etat.parcelles[p.id] : null;
   return !!(droits && droits.proprietaire === pseudo);
@@ -4788,6 +4956,10 @@ function dessiner(ctx, images, META, monde, vue) {
   file.forEach(function (e) {
     if (e.creationLibre) {
       var cl = e.creationLibre, pcl = ecran(cl.x, cl.y);
+      ctx.save();
+      if (cl.rotation) { ctx.translate(pcl[0], pcl[1]);
+        ctx.rotate((Number(cl.rotation) || 0) * Math.PI / 180);
+        ctx.translate(-pcl[0], -pcl[1]); }
       var ech = Math.max(0.5, (cl.taille || 100) / 100);
       var spriteCl = assetCreation92(cl);
       var dessineCl = spriteCl && spriteCreation92(spriteCl.asset,
@@ -4819,6 +4991,7 @@ function dessiner(ctx, images, META, monde, vue) {
         ctx.lineTo(pcl[0] + 24 * zoom * ech, pcl[1] - 48 * zoom * ech);
         ctx.stroke();
       }
+      ctx.restore();
     } else if (e.tableauAnnonces) {
       var ptab = ecran(e.tableauAnnonces.x, e.tableauAnnonces.y);
       ctx.fillStyle = '#8a5a2b';
@@ -7609,6 +7782,7 @@ if (typeof module !== 'undefined' && module.exports) {
                      decorationsChantier91: decorationsChantier91,
                      assetCreation92: assetCreation92,
                      peutSupprimerCreation92: peutSupprimerCreation92,
+                     estBienPublic115: estBienPublic115,
                      peutDeplacerCreation92: peutDeplacerCreation92,
                      celluleCarte: celluleCarte,
                      cellulesAutour: cellulesAutour,
@@ -8403,14 +8577,15 @@ if (typeof document !== 'undefined') {
     picnic_table: '🧺 Table de pique-nique', tree_round: '🌳 Arbre',
     tree_street: '🌲 Sapin', flowerbed: '🌻 Fleurs', hedge: '🌿 Haie',
     lamp: '💡 Lampadaire' };
-  function ouvrirMenuRadialObjet(e) {
+  function ouvrirMenuRadialObjet(e, objetSeulement115) {
     var m = ecranVersMonde(e.clientX, e.clientY), menu = null, surAction = null;
     function aller(x, y) { cameraLibre = false; allerVers(x, y, null); }
     if (mode === 'dehors' && fantomeCreation &&
         Math.hypot(m[0] - fantomeCreation.x, m[1] - fantomeCreation.y) < 1.6) {
       var actionsFantome95 = [
-          { id: 'deplacer', libelle: '✋ Déplacer', principal: true },
-          { id: 'tourner', libelle: '↻ Tourner' }];
+          { id: 'deplacer', libelle: '✋ Déplacer', principal: true }];
+      if (fantomeCreation.source !== 'catalogue')
+        actionsFantome95.push({ id: 'tourner', libelle: '↻ Tourner' });
       /* v95 : aucun redimensionnement pour un sprite du catalogue. */
       if (fantomeCreation.source !== 'catalogue') actionsFantome95.push(
           { id: 'agrandir', libelle: '➕ Agrandir' },
@@ -8506,29 +8681,39 @@ if (typeof document !== 'undefined') {
       var creation = !menu && (etat.creationsLibres || []).filter(function (c) {
         return Math.hypot(c.x - m[0], c.y - m[1]) < 1.15; })[0];
       if (creation) {
-        /* v92 : tout le monde peut deplacer ; supprimer seulement
-           createur ou proprietaire de la parcelle ou est l'objet. */
+        /* v115 : bien public hors parcelle, tout le monde deplace,
+           tourne et supprime ; createur connu et averti en prive. */
         var peutSupprimer92 = peutSupprimerCreation92(etat, creation,
           joueur.nom, monde.parcelles);
         var actionsCreation92 = [
           { id: 'deplacer', libelle: '✋ Déplacer', principal: true },
+          { id: 'tourner', libelle: '↻ Tourner' },
           { id: 'examiner', libelle: '🔎 Détails' }];
         if (peutSupprimer92)
           actionsCreation92.push({ id: 'supprimer', libelle: '🗑️ Supprimer' });
         actionsCreation92.push({ id: 'aller', libelle: '📍 Y aller' });
         actionsCreation92.push({ id: 'fermer', libelle: '✕ Fermer' });
+        var bienPublic115 = estBienPublic115(creation, monde.parcelles);
         menu = { titre: (creation.icone || '✨') + ' ' + creation.description,
-          detail: 'Création d’un mim.',
+          detail: bienPublic115
+            ? 'Bien public · créé par ' + (creation.auteur || 'un mim')
+            : 'Créé par ' + (creation.auteur || 'un mim'),
           actions: actionsCreation92 };
         surAction = function (a) {
-          if (a === 'deplacer') {
+          if (a === 'tourner') {
+            creation.rotation = ((Number(creation.rotation) || 0) + 45) % 360;
+            envoyerAction('deplacer-creation-libre',
+              { creationId: creation.id, x: creation.x, y: creation.y,
+                rotation: creation.rotation });
+            annoncer('↻ Objet tourné.', 2000);
+          } else if (a === 'deplacer') {
             deplacementCreation92 = { creation: creation,
               x0: creation.x, y0: creation.y, arme: false };
             annoncer('✋ Déplace l’objet, puis clique pour le déposer. Échap pour annuler.', 4000);
           } else if (a === 'supprimer') {
             if (!peutSupprimerCreation92(etat, creation, joueur.nom,
                                           monde.parcelles)) {
-              annoncer('🌿 Seul son créateur ou le propriétaire de la parcelle peut le supprimer.', 4000);
+              annoncer('🌿 Sur une parcelle, seul son créateur ou le propriétaire peut le supprimer.', 4000);
               return;
             }
             etat.creationsLibres = (etat.creationsLibres || []).filter(
@@ -8541,6 +8726,8 @@ if (typeof document !== 'undefined') {
               poidsMemoireCreation(creation.categorie, creation.taille,
                                    creation.description);
             annoncer((creation.icone || '✨') + ' ' + creation.description +
+              ' · créé par ' + (creation.auteur || 'un mim') +
+              (bienPublic115 ? ' · bien public' : '') +
               ' · 🧠 ' + formatOctets(poidsC * 1024) + ' · ' +
               (creation.vote ? 'vote de la communauté 24 h'
                              : 'créé librement, sans vote'), 4000);
@@ -8590,7 +8777,7 @@ if (typeof document !== 'undefined') {
           }
         };
       }
-      var parcelle = !menu && parcelleAuPoint(monde.parcelles, m[0], m[1]);
+      var parcelle = !menu && !objetSeulement115 && parcelleAuPoint(monde.parcelles, m[0], m[1]);
       if (parcelle) {
         menu = { titre: '🌱 Parcelle', detail: parcelle.batiment ? 'Maison d’un mim.'
             : parcelle.proprietaire ? 'Parcelle réservée.' : 'Parcelle libre.',
@@ -8604,6 +8791,7 @@ if (typeof document !== 'undefined') {
         };
       }
     }
+    if (!menu && objetSeulement115) return false; /* v115 sol mobile : rien */
     if (!menu) {
       /* v96 : clic droit sur la pelouse = toutes les actions de base
          et contextuelles, dans la roue. Plus de bouton Actions. */
@@ -8619,6 +8807,64 @@ if (typeof document !== 'undefined') {
       };
     }
     ouvrirMenuContextuel(menu, e.clientX, e.clientY, surAction);
+    return true;
+  }
+
+  /* v115 mobile : pas de deplacement au clic. Toucher prolonge
+     (300 ms) = joystick flottant sous le doigt ; glisser deplace
+     le mim. Toucher court sur un objet = menu radial ; sur le
+     sol = rien. Souris ordinateur inchangee. */
+  var joystick115 = { actif: false, enAttente: false, pointerId: null,
+    x0: 0, y0: 0, x: 0, y: 0, dx: 0, dy: 0, force: 0, timer: null };
+  var joystickEl115 = document.createElement('div');
+  joystickEl115.id = 'joystick115';
+  joystickEl115.setAttribute('aria-hidden', 'true');
+  joystickEl115.innerHTML = '<div class="bouton115"></div>';
+  document.body.appendChild(joystickEl115);
+  function vecteurJoystick115(sx, sy) {
+    var rayon115 = 56, zoneMorte115 = 12;
+    var d115 = Math.hypot(sx, sy);
+    if (d115 <= zoneMorte115) return { dx: 0, dy: 0, force: 0, kx: 0, ky: 0 };
+    var force115 = Math.min(1, (d115 - zoneMorte115) / (rayon115 - zoneMorte115));
+    var ux115 = sx / d115, uy115 = sy / d115;
+    var kx115 = ux115 * Math.min(d115, rayon115);
+    var ky115 = uy115 * Math.min(d115, rayon115);
+    /* Ecran -> monde isometrique : droite ecran = (+x,-y),
+       bas ecran = (+x,+y). */
+    return { dx: 0.7071 * (ux115 + uy115), dy: 0.7071 * (-ux115 + uy115),
+             force: force115, kx: kx115, ky: ky115 };
+  }
+  function majJoystick115() {
+    var v115 = vecteurJoystick115(joystick115.x - joystick115.x0,
+                                  joystick115.y - joystick115.y0);
+    joystick115.dx = v115.dx; joystick115.dy = v115.dy;
+    joystick115.force = v115.force;
+    joystickEl115.style.left = joystick115.x0 + 'px';
+    joystickEl115.style.top = joystick115.y0 + 'px';
+    joystickEl115.firstChild.style.transform =
+      'translate(' + v115.kx + 'px,' + v115.ky + 'px)';
+  }
+  function armerJoystick115(e) {
+    annulerJoystick115();
+    joystick115.enAttente = true; joystick115.pointerId = e.pointerId;
+    joystick115.x0 = joystick115.x = e.clientX;
+    joystick115.y0 = joystick115.y = e.clientY;
+    joystick115.timer = setTimeout(function () {
+      if (!joystick115.enAttente) return;
+      joystick115.enAttente = false; joystick115.actif = true;
+      cible = null; actionEnAttente = null; cameraLibre = false;
+      if (cheminExplorer) { cheminExplorer = null; majBoutonArretExploration90(); }
+      fermerMenuContextuel();
+      joystickEl115.classList.add('actif'); majJoystick115();
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {}
+    }, 300);
+  }
+  function annulerJoystick115() {
+    if (joystick115.timer) clearTimeout(joystick115.timer);
+    joystick115.timer = null; joystick115.enAttente = false;
+    joystick115.actif = false; joystick115.pointerId = null;
+    joystick115.dx = joystick115.dy = joystick115.force = 0;
+    joystickEl115.classList.remove('actif');
   }
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   canvas.addEventListener('pointerdown', function (e) {
@@ -8629,7 +8875,8 @@ if (typeof document !== 'undefined') {
       return;
     }
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    glisse = { x: e.clientX, y: e.clientY, t: Date.now(), meuble: false };
+    glisse = { x: e.clientX, y: e.clientY, t: Date.now(), meuble: false,
+      pointerType: e.pointerType, pointerId: e.pointerId };
     if (mode === 'dehors' && deplacementCreation92) {
       deplacementCreation92.arme = true;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -8645,7 +8892,7 @@ if (typeof document !== 'undefined') {
     }
     /* v92 : glisser directement un objet pose, par tout le monde.
        Un simple clic ouvre sa roue (Deplacer / Supprimer si droit). */
-    if (mode === 'dehors' && !fantomeCreation) {
+    if (mode === 'dehors' && !fantomeCreation && e.pointerType !== 'touch') {
       var mp92 = ecranVersMonde(e.clientX, e.clientY);
       var pose92 = (etat.creationsLibres || []).filter(function (c) {
         return Math.hypot(c.x - mp92[0], c.y - mp92[1]) < 1.15; })[0];
@@ -8656,7 +8903,7 @@ if (typeof document !== 'undefined') {
         return;
       }
     }
-    if (mode === 'dedans' && interieur && !animationMeuble) {
+    if (mode === 'dedans' && interieur && !animationMeuble && e.pointerType !== 'touch') {
       var m = ecranVersMonde(e.clientX, e.clientY);
       var meuble = meubleAuPoint(interieur, m[0], m[1]);
       if (meuble && !(selection && modeDeplacement && meuble !== selection)) {
@@ -8666,8 +8913,22 @@ if (typeof document !== 'undefined') {
         majBarreMeuble();
       }
     }
+    if (e.pointerType === 'touch' && e.isPrimary !== false &&
+        !deplacementCreation92 && !fantomeCreation && !glisse.creationPosee92 &&
+        !glisse.meuble) {
+      armerJoystick115(e);
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    } else if (e.pointerType === 'touch' && e.isPrimary === false) {
+      annulerJoystick115(); /* deux doigts : pince/zoom, pas joystick */
+    }
   });
   canvas.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch' && joystick115.pointerId === e.pointerId &&
+        (joystick115.enAttente || joystick115.actif)) {
+      joystick115.x = e.clientX; joystick115.y = e.clientY;
+      if (joystick115.actif) { majJoystick115(); e.preventDefault(); }
+      return;
+    }
     /* v84 : clic droit maintenu = deplacer la carte, regarder
        aux alentours sans bouger le mim. */
     if (glisseDroit && (e.buttons & 2)) {
@@ -8743,6 +9004,19 @@ if (typeof document !== 'undefined') {
       return;
     }
     if (glisse && glisse.creation) { glisserCreation90 = null; glisse = null; return; }
+    if (e.pointerType === 'touch') {
+      var etaitJoystick115 = joystick115.actif;
+      var duree115 = glisse ? Date.now() - glisse.t : 9999;
+      var bouge115 = glisse ? Math.hypot(e.clientX - glisse.x,
+                                        e.clientY - glisse.y) : 999;
+      annulerJoystick115();
+      glisse = null;
+      /* Toucher court sur un objet : radial. Sol : rien, jamais
+         de deplacement au clic sur mobile. */
+      if (!etaitJoystick115 && duree115 < 300 && bouge115 < 16)
+        ouvrirMenuRadialObjet(e, true);
+      return;
+    }
     var clic = glisse && Date.now() - glisse.t < 1200 &&
       Math.hypot(e.clientX - glisse.x, e.clientY - glisse.y) < 16;
     if (glisse && glisse.meuble) {
@@ -8835,6 +9109,10 @@ if (typeof document !== 'undefined') {
           annoncer('📍 Destination marquée : ton personnage s’y rend.', 3500);
       }
     }
+    glisse = null;
+  });
+  canvas.addEventListener('pointercancel', function (e) {
+    if (joystick115.pointerId === e.pointerId) annulerJoystick115();
     glisse = null;
   });
   document.getElementById('meuble-deplacer').addEventListener('click', function () {
@@ -8984,7 +9262,7 @@ if (typeof document !== 'undefined') {
      Clic : replie/deplie. Glisser : hauteur libre, jamais plus
      de la moitie de l'ecran. Desktop inchange (poignee masquee). */
   function installerPoignees89() {
-    document.querySelectorAll('#panneau,.panneau2,#sidebar').forEach(function (panneau) {
+    document.querySelectorAll('#panneau,.panneau2:not(#creation-detail),#sidebar').forEach(function (panneau) {
       if (panneau.querySelector(':scope > .poignee-panneau')) return;
       var poignee = document.createElement('button');
       poignee.type = 'button'; poignee.className = 'poignee-panneau';
@@ -9002,9 +9280,10 @@ if (typeof document !== 'undefined') {
         var delta = departY - e.clientY;
         if (Math.abs(delta) > 6) bouge = true;
         if (!bouge) return;
-        var maxH = Math.min(innerHeight * .5, 520);
+        var maxH = Math.min(innerHeight * .78, 760); /* remontable davantage */
         var h = Math.max(58, Math.min(maxH, departH + delta));
         panneau.classList.remove('replie');
+        panneau.classList.toggle('remonte115', h > innerHeight * .5);
         panneau.style.height = h + 'px';
       });
       poignee.addEventListener('pointerup', function () {
@@ -9025,7 +9304,8 @@ if (typeof document !== 'undefined') {
           ? panneau.classList.contains('ouverte')
           : panneau.style.display === 'block';
         if (visible && panneau.dataset.etaitVisible89 !== '1') {
-          panneau.classList.remove('replie'); panneau.style.height = '';
+          panneau.classList.remove('replie'); panneau.classList.remove('remonte115');
+          panneau.style.height = '';
           poignee.setAttribute('aria-expanded', 'true');
           panneau.scrollTop = 0;
         }
@@ -10665,8 +10945,8 @@ if (typeof document !== 'undefined') {
   function ouvrirConstructionCatalogue101() {
     panneauCreation.style.display = 'none'; majBoutonCreer101(false);
     statutCreation(''); majChoixCreation(); majVotesCreation();
-    majCatalogue88();
     panneauConstructionCatalogue.style.display = 'block';
+    majCatalogue88();
     majDetailCreation90(); majModeActif88('construction');
   }
   function ouvrirCreationLibre101() {
@@ -10688,6 +10968,11 @@ if (typeof document !== 'undefined') {
     var detail = document.getElementById('creation-detail');
     if (!detail) return;
     if (panneauConstructionCatalogue.style.display !== 'block' && !fantomeCreation) {
+      detail.style.display = 'none'; return;
+    }
+    /* Catalogue d'abord : aucun detail vide au-dessus des objets. */
+    if (panneauConstructionCatalogue.style.display === 'block' &&
+        !fantomeCreation && !entree) {
       detail.style.display = 'none'; return;
     }
     detail.style.display = 'block';
@@ -10731,11 +11016,8 @@ if (typeof document !== 'undefined') {
       ? fantomeCreation.source === 'catalogue' : true;
     var aideDetail93 = document.getElementById('creation-detail-aide');
     if (aideDetail93) aideDetail93.textContent = fantomeCreation
-      ? catalogue95
-        ? 'Aperçu sur la carte : glisse l’objet, puis ✓ Placer.'
-        : 'Aperçu sur la carte : glisse l’objet, règle sa taille, puis ✓ Placer.'
-      : entree ? 'Objet choisi : clique ou glisse la tuile pour voir son aperçu sur la carte.'
-      : 'Choisis un élément à gauche : son aperçu apparaîtra ici et sur la carte.';
+      ? '↔️ Glisse · ✓ Placer'
+      : '👆 Choisis';
     var ligneTaille95 = document.getElementById('creation-taille-fantome-ligne');
     if (ligneTaille95) ligneTaille95.style.display = catalogue95 ? 'none' : '';
     var outilTaille95 = document.querySelector('[data-outil="redimensionner"]');
@@ -10743,16 +11025,15 @@ if (typeof document !== 'undefined') {
     var etapeTaille95 = document.getElementById('creation-etape-taille');
     if (etapeTaille95) {
       etapeTaille95.style.display = catalogue95 ? 'none' : '';
-      etapeTaille95.textContent = '3 · Règle la taille';
+      etapeTaille95.textContent = '3 · ⛶ Taille';
     }
     var etapePlacer107 = document.getElementById('creation-etape-placer');
     if (etapePlacer107) etapePlacer107.textContent = catalogue95
       ? '3 · ✓ Placer' : '4 · ✓ Placer';
     document.getElementById('creation-detail-niveau').textContent =
-      (niveauCreation90 >= requis ? '⭐' : '🔒') + ' Niveau ' + requis +
-      ' · ' + texteNiveauCreation(requis) +
+      (niveauCreation90 >= requis ? '⭐' : '🔒') + ' Niv. ' + requis +
       (fantomeCreation && fantomeCreation.categorie === 'batiment'
-        ? ' · 🏠 parcelle seulement' : ' · ✓ tout de suite');
+        ? ' · 🏠' : '');
     var curseur = document.getElementById('creation-taille-fantome');
     if (curseur && fantomeCreation) curseur.value = catalogue95 ? 100 : fantomeCreation.taille;
   }
@@ -10811,10 +11092,8 @@ if (typeof document !== 'undefined') {
   function majMemoireCreation() {
     var m = etat.memoire || memoireMonde(etat);
     document.getElementById('creation-memoire').textContent =
-      '🧠 Mémoire du monde : ' + formatOctets(m.utiliseeKo * 1024) +
-      ' / ' + formatOctets(m.capaciteKo * 1024) +
-      ' · vote objet seulement au-delà de ' +
-      formatOctets(m.seuilVoteKo * 1024);
+      '🧠 ' + formatOctets(m.utiliseeKo * 1024) +
+      ' / ' + formatOctets(m.capaciteKo * 1024);
   }
   function majVotesCreation() {
     majMemoireCreation();
@@ -10824,7 +11103,7 @@ if (typeof document !== 'undefined') {
       return c.vote && c.vote.fin > Date.now(); });
     if (!enVote.length) return;
     var titre = document.createElement('p');
-    titre.innerHTML = '<strong>🗳️ Constructions et objets lourds en vote (24 h)</strong>';
+    titre.innerHTML = '<strong>🗳️ Votes · 24 h</strong>';
     zone.appendChild(titre);
     enVote.slice(-6).forEach(function (c) {
       var ligne = document.createElement('div');
@@ -10920,16 +11199,10 @@ if (typeof document !== 'undefined') {
         zoneIcone92.appendChild(imgApercu92);
       } else zoneIcone92.textContent = ap.icone;
       document.getElementById('creation-apercu-info').textContent =
-        'Aperçu — ' + ap.nomCategorie + ' : « ' + ap.description + ' » · ' +
-        'taille ' + ap.taille + ' % · ⭐ niveau ' + ap.niveauRequis + ' · ' +
-        (ap.categorie === 'batiment' ? 'chantier ' : 'posé ') + ap.delaiTexte +
-        ' · poids mémoire estimé ' + formatOctets(ap.poidsMemoireKo * 1024) + ' · ' +
-        (ap.categorie === 'batiment'
-          ? 'construction : vote de la communauté 24 h.'
-          : ap.voteRequis
-            ? 'objet lourd (plus de ' + formatOctets(MEMOIRE_SEUIL_VOTE_KO * 1024) +
-              ') : vote de la communauté 24 h.'
-            : 'objet léger : créé librement, sans vote.');
+        ap.icone + ' ' + ap.description + ' · ⛶ ' + ap.taille + ' % · ⭐ Niv. ' +
+        ap.niveauRequis + ' · ⏱ ' + ap.delaiTexte + ' · 🧠 ' +
+        formatOctets(ap.poidsMemoireKo * 1024) +
+        (ap.categorie === 'batiment' || ap.voteRequis ? ' · 🗳️ vote 24 h' : ' · ✓');
       zone.style.display = 'block';
     });
   document.getElementById('creation-modifier')
@@ -11063,8 +11336,8 @@ if (typeof document !== 'undefined') {
   function majExplorer88() {
     var proches = mimsProches88().filter(function (m) { return m.metres <= 24; });
     document.getElementById('explorer-amis').textContent =
-      '👥 Vous + ' + proches.length + ' ami(s) à proximité' +
-      (proches.length ? ' · le plus proche à ' + proches[0].metres + ' m' : '');
+      '👥 ' + proches.length +
+      (proches.length ? ' · ' + proches[0].metres + ' m' : '');
     var zone = document.getElementById('explorer-lieux');
     zone.innerHTML = '';
     var decouverts = etat.lieuxDecouverts || [];
@@ -11075,8 +11348,18 @@ if (typeof document !== 'undefined') {
       var texte = document.createElement('div'); texte.className = 'texte';
       texte.innerHTML = '<strong>◆ ' + e.lieu.nom + '</strong><small>' +
         formatDistance(e.metres) +
-        (decouverts.indexOf(e.lieu.id) >= 0 ? ' · ✓ découvert' : ' · à découvrir') +
+        (decouverts.indexOf(e.lieu.id) >= 0 ? ' · ✓' : ' · ○') +
         '</small>';
+      var actions115 = document.createElement('div');
+      actions115.className = 'explorer-actions115';
+      var voir115 = document.createElement('button'); voir115.type = 'button';
+      voir115.textContent = '🗺️ Voir';
+      voir115.setAttribute('aria-label', 'Voir sur la carte : ' + e.lieu.nom);
+      voir115.title = 'Voir sur la carte';
+      voir115.addEventListener('click', function () {
+        panneauExplorer.style.display = 'none';
+        ouvrirCarte(e.lieu);
+      });
       var b = document.createElement('button'); b.type = 'button';
       b.textContent = '🧭 Y aller';
       b.addEventListener('click', function () {
@@ -11084,10 +11367,10 @@ if (typeof document !== 'undefined') {
         cible = { x: e.lieu.x, y: e.lieu.y };
         majBoutonArretExploration90();
         panneauExplorer.style.display = 'none';
-        annoncer('🧭 Direction ' + e.lieu.nom + ' · ' +
-          formatDistance(e.metres) + ', suis le chemin pointillé.', 4000);
+        annoncer('🧭 ' + e.lieu.nom + ' · ' + formatDistance(e.metres), 3000);
       });
-      ligne.appendChild(texte); ligne.appendChild(b); zone.appendChild(ligne);
+      actions115.appendChild(voir115); actions115.appendChild(b);
+      ligne.appendChild(texte); ligne.appendChild(actions115); zone.appendChild(ligne);
     });
   }
   setInterval(function () {
@@ -11692,15 +11975,17 @@ if (typeof document !== 'undefined') {
   function majOutilsCreation88() {
     var outils = document.getElementById('creation-outils');
     outils.style.display = fantomeCreation ? 'flex' : 'none';
+    var barre115 = document.getElementById('placement115');
+    if (barre115) barre115.classList.toggle('visible',
+      !!(fantomeCreation && fantomeCreation.source === 'catalogue'));
     if (!fantomeCreation) { majDetailCreation90(); return; }
     document.getElementById('creation-outils-info').textContent =
-      'Aperçu fantôme : ' + fantomeCreation.nom +
-      (fantomeCreation.source === 'catalogue' ? ' · taille fixe'
-        : ' · taille ' + fantomeCreation.taille + ' %') +
-      ' · rotation ' + fantomeCreation.rotation +
-      '° · ' + fantomeCreation.materiau;
+      fantomeCreation.nom +
+      (fantomeCreation.source === 'catalogue' ? ''
+        : ' · ⛶ ' + fantomeCreation.taille + ' %') +
+      ' · ↻ ' + fantomeCreation.rotation + '°';
     document.querySelector('[data-outil="grille"]').textContent =
-      '▦ Grille : ' + (fantomeCreation.grille ? 'activée' : 'coupée');
+      fantomeCreation.grille ? '▦' : '□';
     majDetailCreation90();
   }
   function choisirCatalogue88(entree) {
@@ -11715,8 +12000,7 @@ if (typeof document !== 'undefined') {
       description: entree.description || entree.nom, source: 'catalogue' };
     /* v93 : recherche catalogue indépendante de la création libre. */
     majOutilsCreation88();
-    annoncer('🧩 Aperçu fantôme : ' + entree.nom +
-      '. Glisse-le sur la carte, puis ✓ Placer.', 4000);
+    annoncer('🧩 ↔️ Glisse · ✓ Placer', 3000);
   }
   function majCatalogue88() {
     var grille = document.getElementById('catalogue-grille');
@@ -11724,9 +12008,23 @@ if (typeof document !== 'undefined') {
     var recherche = document.getElementById('catalogue-recherche').value;
     var entrees = filtrerCatalogue(entreesCatalogue88(),
       categorieCatalogue88, recherche);
+    if (!entrees.length && !recherche && categorieCatalogue88 === 'tout') {
+      /* Jamais un catalogue vide a l'ouverture, meme si les
+         metadonnees arrivent juste apres. */
+      entrees = [
+        { nom: 'Banc', categorie: 'mobilier', icone: '🪑', asset: 'bench', description: 'banc' },
+        { nom: 'Arbre', categorie: 'nature', icone: '🌳', asset: 'tree_round', description: 'arbre' },
+        { nom: 'Fleurs', categorie: 'nature', icone: '🌻', asset: 'flowerbed', description: 'fleurs' },
+        { nom: 'Lampadaire', categorie: 'decoration', icone: '💡', asset: 'lamp', description: 'lampadaire' },
+        { nom: 'Boîte', categorie: 'decoration', icone: '📬', asset: 'mailbox', description: 'boite aux lettres' },
+        { nom: 'Fontaine', categorie: 'decoration', icone: '⛲', asset: 'fountain', description: 'fontaine' },
+        { nom: 'Buisson', categorie: 'nature', icone: '🌿', asset: 'bush', description: 'buisson' },
+        { nom: 'Maison', categorie: 'batiment', icone: '🏠', asset: 'house', description: 'maison' }
+      ];
+    }
     if (!entrees.length) {
       var vide = document.createElement('p');
-      vide.textContent = 'Rien dans cette catégorie pour cette recherche.';
+      vide.textContent = '🔎 Rien';
       grille.appendChild(vide); return;
     }
     entrees.forEach(function (entree) {
@@ -11752,7 +12050,7 @@ if (typeof document !== 'undefined') {
         ' Niv. ' + requis90;
       if (niveauCreation90 < requis90) b.classList.add('verrouillee');
       b.title = entree.nom + ' · niveau ' + requis90;
-      b.appendChild(nom); b.appendChild(source); b.appendChild(niveauEl);
+      b.appendChild(nom); b.appendChild(niveauEl);
       b.addEventListener('pointerdown', function () {
         if (niveauCreation90 < requis90) return;
         choisirCatalogue88(entree);
@@ -11761,8 +12059,7 @@ if (typeof document !== 'undefined') {
       b.addEventListener('click', function () {
         if (niveauCreation90 < requis90) {
           majDetailCreation90(entree, requis90);
-          statutCreation('🔒 Niveau ' + requis90 + ' (' +
-            texteNiveauCreation(requis90) + ') : continue à vivre dans MimsPark, ta présence te fera monter de niveau.');
+          statutCreation('🔒 Niv. ' + requis90 + ' requis');
           annoncer('🔒 Niveau ' + requis90 + ' requis pour ' + entree.nom + '.', 3500);
           return;
         }
@@ -11823,6 +12120,12 @@ if (typeof document !== 'undefined') {
     .addEventListener('click', function () {
       fantomeCreation = null; objetCatalogue88 = null; majOutilsCreation88();
     });
+  document.getElementById('placement115-placer').addEventListener('click', function () {
+    document.getElementById('creation-placer').click();
+  });
+  document.getElementById('placement115-annuler').addEventListener('click', function () {
+    document.getElementById('creation-fantome-annuler').click();
+  });
   document.getElementById('creation-placer').addEventListener('click', function () {
     if (!fantomeCreation || !objetCatalogue88) return;
     var description = fantomeCreation.description + ' ' +
@@ -11953,7 +12256,7 @@ if (typeof document !== 'undefined') {
     }
     return r;
   }
-  function ouvrirCarte() {
+  function ouvrirCarte(lieu115) {
     majExploration();
     var cvs = document.getElementById('carte-canvas');
     var parcellesCarte = monde.parcelles.map(function (p) {
@@ -11964,14 +12267,16 @@ if (typeof document !== 'undefined') {
       w: cvs.width, h: cvs.height, x: joueur.x, y: joueur.y,
       parcelles: parcellesCarte,
       maParcelle: parcelleDuJoueur(etat, joueur.nom),
-      explorees: etat.exploration });
-    document.getElementById('carte-resume').textContent =
-      'Tu as exploré ' + bilan.pourcentage + ' % de la carte · ' +
-      bilan.decouvertes + ' découverte(s) · ta maison en orange, ' +
-      'tu es le point orange.';
+      explorees: etat.exploration,
+      centre115: lieu115 ? { x: lieu115.x, y: lieu115.y, nom: lieu115.nom } : null });
+    document.getElementById('carte-resume').textContent = lieu115
+      ? '📍 ' + lieu115.nom + ' · ≈ ' +
+        formatDistance(distanceMetres(joueur.x, joueur.y, lieu115.x, lieu115.y)) +
+        ' · exploré ' + bilan.pourcentage + ' %'
+      : 'Exploré ' + bilan.pourcentage + ' % · ⭐ ' + bilan.decouvertes;
     panneauCarte.style.display = 'block';
   }
-  document.getElementById('carte-btn').addEventListener('click', ouvrirCarte);
+  document.getElementById('carte-btn').addEventListener('click', function () { ouvrirCarte(); });
   document.getElementById('carte-fermer').addEventListener('click', function () {
     panneauCarte.style.display = 'none';
   });
@@ -12026,6 +12331,7 @@ if (typeof document !== 'undefined') {
       var el = document.getElementById('titre');
       if (el) el.textContent = texte;
     }
+    var notificationsBiensVues115 = {};
     function appliquerEtatServeur(iso52) {
       if (!iso52) return;
       etat.parcelles = iso52.parcelles || {};
@@ -12079,6 +12385,26 @@ if (typeof document !== 'undefined') {
       }
       etat.objetsSol = []; /* v79 : sol propre, rien ne traine */
       if (iso52.creationsLibres) etat.creationsLibres = iso52.creationsLibres;
+      /* Retouche v115 : avertissement prive du createur quand un
+         autre mim deplace, modifie ou supprime son bien public.
+         Affiche une fois, puis marque lu cote serveur/journal. */
+      var notifs115 = (iso52.notificationsBiensPublics115 || [])
+        .filter(function (n) {
+          return n && !n.luLe && !notificationsBiensVues115[n.id]; });
+      if (notifs115.length) {
+        notifs115.forEach(function (n) {
+          notificationsBiensVues115[n.id] = true; });
+        var derniere115 = notifs115[0];
+        var geste115 = derniere115.type === 'supprime' ? 'supprimé'
+          : derniere115.type === 'modifie' ? 'modifié' : 'déplacé';
+        annoncer('🔔 Ton bien public « ' +
+          (derniere115.description || 'objet') + ' » a été ' + geste115 +
+          ' par ' + (derniere115.acteur || 'un mim') +
+          (notifs115.length > 1
+            ? ' · +' + (notifs115.length - 1) + ' autre(s)' : ''), 4000);
+        envoyerAction('notification-bien-public-lue',
+          { notificationIds: notifs115.map(function (n) { return n.id; }) });
+      }
       if (iso52.memoire) etat.memoire = iso52.memoire;
       if (iso52.rangements) etat.rangements = iso52.rangements;
       if (iso52.offresCompagnons)
@@ -13182,6 +13508,10 @@ if (typeof document !== 'undefined') {
     if (touches['arrowdown'] || touches['s'] || touches['keys']) { dx += 0.707; dy += 0.707; }
     if (touches['arrowleft'] || touches['q'] || touches['a'] || touches['keya']) { dx -= 0.707; dy += 0.707; }
     if (touches['arrowright'] || touches['d'] || touches['keyd']) { dx += 0.707; dy -= 0.707; }
+    if (joystick115.actif && joystick115.force > 0) {
+      dx = joystick115.dx; dy = joystick115.dy;
+      vitesse *= 0.35 + 0.65 * joystick115.force;
+    }
     if (dx || dy) { cible = null; actionEnAttente = null; cameraLibre = false;
       if (cheminExplorer) { cheminExplorer = null; majBoutonArretExploration90(); } }
     else if (cible) {
