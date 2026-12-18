@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v124 — Retest v123
+
+Vélo à **taille réaliste stable** au repos, monté et après conduite (fini le géant moitié d’écran), opaque dès **Monter**, avatar aligné selle/pédales/guidon au mieux du sprite. **Toute la zone du vélo** est prioritaire au clic avec radial **Monter/Descendre** explicite, sans tomber sur lampadaire ou parcelle. Catalogue : libellés sur **deux lignes**, orientations **NE/NO/SE/SO** et abréviations claires. Menu défilant jusqu’en bas, texte du Maître du jeu corrigé. Entrée : boot/rechargement **v124**, nouvel essai automatique unique sur échec réseau transitoire d’entrée et diagnostic HTTP conservé. Santé, boot et cache v124.
+
 ## v123 — Retest v122
 
 Badge **« IA non activée »** en texte brun très foncé sur fond orange clair avec bordure orange, contraste renforcé contre les règles générales des panneaux. La **couleur demandée** (rouge et couleurs courantes FR/EN) est détectée dans la description, appliquée au fantôme, à l’étiquette et à l’objet posé, et conservée côté serveur. Libellés du catalogue avec **ellipsis propre**. Diagnostic vélo : l’ancien rendu retombait sur l’emoji, petit et pâle ; le vélo est maintenant dessiné en canvas, **grand, traits épais, opaque**, cadre à la couleur demandée, selle/guidon/pédales alignés au mieux avec l’avatar assis. `llms.txt` vérifié en UTF-8, servi en `charset=utf-8`, version v123 annoncée. Santé, boot et cache v123.

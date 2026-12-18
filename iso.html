@@ -1523,6 +1523,34 @@
     width:100%!important;max-width:100%!important;box-sizing:border-box;
     white-space:nowrap!important;overflow:hidden!important;
     text-overflow:ellipsis!important;overflow-wrap:normal!important}
+  /* v124 : retest v123. Catalogue lisible sur deux lignes, menu
+     reellement defilant jusqu'en bas, etiquettes radiales bornees. */
+  #catalogue-grille{grid-auto-rows:98px!important}
+  #panneau-construction-catalogue .catalogue-tuile{
+    height:98px!important;min-height:98px!important;max-height:98px!important}
+  #panneau-construction-catalogue .catalogue-tuile img{
+    width:42px!important;height:34px!important}
+  #panneau-construction-catalogue .catalogue-tuile span:not(.niveau){
+    display:-webkit-box!important;-webkit-box-orient:vertical;
+    -webkit-line-clamp:2;white-space:normal!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+    overflow-wrap:anywhere!important;line-height:1.12!important;
+    min-height:2.24em}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #catalogue-grille{grid-auto-rows:94px!important}
+    #panneau-construction-catalogue .catalogue-tuile{
+      height:94px!important;min-height:94px!important;max-height:94px!important}
+  }
+  #sidebar{overflow-y:auto!important;overflow-x:hidden!important;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    touch-action:pan-y;scrollbar-width:none;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+  #sidebar::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+  #sidebar > *{flex:0 0 auto}
+  #menu-contextuel.radial .etiquette{width:24%;overflow:hidden}
+  #menu-contextuel.radial .etiquette .nom,
+  #menu-contextuel.radial .etiquette .sous{
+    overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1604,7 +1632,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v123">
+<script data-boot="v124">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1722,7 +1750,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot('Le parc a eu un souci de chargement.');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '121');
+  var u = new URL(location.href); u.searchParams.set('v', '124');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1848,7 +1876,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v123</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v124</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1991,9 +2019,7 @@ setTimeout(function () {
 <div class="panneau2" id="panneau-maitre" role="dialog" aria-label="Boîte aux lettres du maître du jeu">
   <button class="fermer-fenetre99" type="button" data-fermer99="panneau" aria-label="Fermer le maître du jeu" title="Fermer">✕</button>
   <h2>🛡️ Maître du jeu</h2>
-  <p>Une question, un bug, une idée ou besoin d’aide ? Écris au
-     <strong>Maître du jeu</strong> ici ou par la messagerie :
-     ton message reste privé.</p>
+  <p>Une question, un bug, une idée ou besoin d’aide ? Écris ici au Maître du jeu, ou par la messagerie : ton message reste privé.</p>
   <label for="maitre-type">Type de message</label>
   <select id="maitre-type">
     <option value="bug">🐞 Bug</option>
@@ -4364,7 +4390,7 @@ function nomAsset(nom) {
     tower:'Tour', traffic_light:'Feu de circulation', trash_bin:'Poubelle',
     tree_round:'Arbre rond', tree_street:'Sapin de rue', warehouse:'Entrepôt' };
   if (exacts[brut]) return exacts[brut];
-  var directions = { ne:'nord-est', nw:'nord-ouest', se:'sud-est', sw:'sud-ouest' };
+  var directions = { ne:'NE', nw:'NO', se:'SE', sw:'SO' }; /* v124 orientations lisibles */
   var vehicules = { bus:'Bus', pickup:'Pick-up', sedan:'Berline', taxi:'Taxi', truck:'Camion' };
   var morceaux = brut.split('_');
   if (vehicules[morceaux[0]] && directions[morceaux[1]])
@@ -4412,7 +4438,7 @@ function nomAsset(nom) {
     goods:'produits', pyramid:'pyramide', checkout:'caisse', conveyor:'tapis roulant',
     lane:'allée', grocery:'épicerie', gondola:'gondole', produce:'fruits et légumes',
     shopping:'courses', row:'rangée', pegboard:'panneau perforé', snack:'en-cas',
-    hooks:'crochets', x:'orientation X', y:'orientation Y' };
+    hooks:'crochets', x:'↔ X', y:'↕ Y' };
   var traduits = morceaux.map(function (m) { return mots[m] || m; });
   var texte = traduits.join(' ').replace(/\s+/g, ' ').trim();
   return texte.charAt(0).toUpperCase() + texte.slice(1);
@@ -5113,7 +5139,7 @@ function dessiner(ctx, images, META, monde, vue) {
      opacite 1 quand pose/monte, cadre a la couleur demandee, selle
      sous l'avatar assis, guidon et pedales alignes au mieux du sprite. */
   function dessinerVelo123(p, ech, couleur, alpha) {
-    var u = zoom * Math.max(.7, ech || 1);
+    var u = zoom * 0.62 * Math.max(.7, Math.min(1.15, ech || 1)); /* v124 taille realiste stable */
     var roueR = 34 * u, arriere = [p[0] - 62 * u, p[1] - roueR];
     var avant = [p[0] + 66 * u, p[1] - roueR];
     var pedalier = [p[0] - 2 * u, p[1] - 42 * u];
@@ -5338,9 +5364,7 @@ function dessiner(ctx, images, META, monde, vue) {
         ctx.rotate((Number(cl.rotation) || 0) * Math.PI / 180);
         ctx.translate(-pcl[0], -pcl[1]); }
       var ech = Math.max(0.5, (cl.taille || 100) / 100);
-      /* v121 : vehicule monte plus grand, avatar assis dessus. */
-      if (vue.vehiculeCreationId121 &&
-          cl.id === vue.vehiculeCreationId121) ech *= 2.35;
+      /* v124 : meme taille au repos, monte et apres conduite. */
       var bLumR120 = comportement120(cl, 'lumiere');
       if (bLumR120 && vue.lumieres120 && vue.lumieres120[cl.id]) {
         var rayon120 = (bLumR120.rayon || 4) * 34 * zoom;
@@ -5369,9 +5393,9 @@ function dessiner(ctx, images, META, monde, vue) {
       var monte122 = vue.vehiculeCreationId121 === cl.id;
       var dessineCl = false;
       if (!dessineIa120 && estVelo123(cl))
-        dessineCl = dessinerVelo123(pcl, ech * 1.25,
+        dessineCl = dessinerVelo123(pcl, ech,
           couleurCl123 ? couleurCl123.hex : '#2563eb',
-          monte122 ? 1 : cl.etat === 'chantier' ? .82 : 1);
+          1); /* v124 opaque des Monter, aussi au repos */
       else if (spriteCl)
         dessineCl = spriteCreation92(spriteCl.asset,
           cl.x, cl.y, 100 * ech,
@@ -5543,7 +5567,7 @@ function dessiner(ctx, images, META, monde, vue) {
     var spriteFg = assetCreation92(fg);
     var dessineFg = false;
     if (estVelo123(fg))
-      dessineFg = dessinerVelo123(pf, tailleFantome * 1.25,
+      dessineFg = dessinerVelo123(pf, tailleFantome,
         couleurFg123 ? couleurFg123.hex : (fg.couleur || '#2563eb'), .92);
     else if (spriteFg)
       dessineFg = spriteCreation92(spriteFg.asset,
@@ -8745,7 +8769,7 @@ if (typeof document !== 'undefined') {
     tenir: 'Dans la main', ecrire: 'Avec ton stylo', lire: 'Ouvrir le livre',
     pecher: 'Au bord de l’eau', 'entrer-eau': 'Se baigner',
     hache: 'Plus tard, à créer', feu: 'Plus tard, à créer',
-    soigner: 'Se sentir mieux', relever: 'Debout', nager: 'Dans l’eau',
+    soigner: 'Se sentir mieux', relever: 'Debout', nager: 'Dans l’eau', monter120: 'Monter / descendre',
     arranger: 'Chez toi', 'ramasser-detritus': 'Sol propre',
     'jeter-detritus': 'Poubelle des mims',
     'traiter-detritus': 'Incinérateur / recycleur' };
@@ -8838,9 +8862,11 @@ if (typeof document !== 'undefined') {
       et.children[0].textContent = icone;
       et.children[0].style.fontSize = Math.max(18, taille * .052) + 'px';
       et.children[1].textContent = morceaux.join(' ') || a.libelle;
-      et.children[1].style.fontSize = Math.max(10, taille * (toutes.length > 12 ? .026 : .034)) + 'px';
-      et.children[2].textContent = SOUS_LIBELLES_RADIAL[a.id] || '';
-      et.children[2].style.fontSize = Math.max(10, taille * .026) + 'px';
+      et.style.width = (toutes.length > 12 ? 16 : toutes.length > 8 ? 20 : 26) + '%';
+      et.children[1].style.fontSize = Math.max(9, taille * (toutes.length > 12 ? .022 : toutes.length > 8 ? .027 : .034)) + 'px';
+      et.children[2].textContent = toutes.length > 10 ? '' :
+        (SOUS_LIBELLES_RADIAL[a.id] || '');
+      et.children[2].style.fontSize = Math.max(9, taille * .023) + 'px';
       roue.appendChild(et);
     });
     var anneau = document.createElementNS(ns, 'circle');
@@ -9091,9 +9117,24 @@ if (typeof document !== 'undefined') {
       }
     }
     if (!menu && mode === 'dehors' && monde) {
-      var bete = beteAuPoint(betes, m[0], m[1], 1.35);
+      /* v124 : toute la zone dessinee d'un vehicule cree est prioritaire
+         a l'ecran (cadre, roues, selle, guidon), avant lampadaire,
+         parcelle, tableau ou boite. Le clic cadre ne tombe plus a cote. */
+      var creationPrioritaire124 = (etat.creationsLibres || []).filter(function (c) {
+        if (!comportement120(c, 'vehicule')) return false;
+        var pc124 = proj(c.x, c.y), pv124 = proj(vue.cx, vue.cy);
+        var sx124 = innerWidth / 2 + (pc124[0] - pv124[0]) * zoom;
+        var sy124 = innerHeight / 2 + (pc124[1] - pv124[1]) * zoom;
+        var dx124 = (e.clientX - sx124) / Math.max(58, 82 * zoom);
+        var dy124 = (e.clientY - (sy124 - 34 * zoom)) / Math.max(48, 66 * zoom);
+        return dx124 * dx124 + dy124 * dy124 <= 1;
+      }).sort(function (a, b) {
+        return Math.hypot(a.x - m[0], a.y - m[1]) -
+               Math.hypot(b.x - m[0], b.y - m[1]);
+      })[0] || null;
+      var bete = !creationPrioritaire124 && beteAuPoint(betes, m[0], m[1], 1.35);
       if (bete && !estZoneSure(bete.x, bete.y)) { ouvrirMenuBete(bete, e); return; }
-      var autre = autresJoueursVue.filter(function (j) {
+      var autre = !creationPrioritaire124 && autresJoueursVue.filter(function (j) {
         return Math.hypot(m[0] - j.x, m[1] - j.y) < 0.9; })[0];
       if (autre && autre.pseudo) {
         menu = { titre: '🌻 Un mim', detail: 'On se reconnaît à l’apparence.',
@@ -9109,7 +9150,7 @@ if (typeof document !== 'undefined') {
           else if (a === 'aller') aller(autre.x, autre.y + 0.7);
         };
       }
-      if (!menu && monde.tableau &&
+      if (!menu && !creationPrioritaire124 && monde.tableau &&
           Math.hypot(monde.tableau.x - m[0], monde.tableau.y - m[1]) < 1.1) {
         menu = { titre: '📣 Annonces du parc', detail: 'Affichage des mims.',
           actions: [{ id: 'lire', libelle: '📣 Lire / publier', principal: true },
@@ -9120,7 +9161,7 @@ if (typeof document !== 'undefined') {
           else if (a === 'aller') aller(monde.tableau.x, monde.tableau.y + 0.8);
         };
       }
-      var boite = !menu && (monde.boites || []).filter(function (b) {
+      var boite = !menu && !creationPrioritaire124 && (monde.boites || []).filter(function (b) {
         return Math.hypot(b.x - m[0], b.y - m[1]) < 0.95; })[0];
       if (boite) {
         menu = { titre: '📬 Boîte aux lettres', detail: 'Courrier secret entre mims.',
@@ -9134,8 +9175,9 @@ if (typeof document !== 'undefined') {
           else if (a === 'aller') aller(boite.x, boite.y + 0.8);
         };
       }
-      var creation = !menu && (etat.creationsLibres || []).filter(function (c) {
-        return Math.hypot(c.x - m[0], c.y - m[1]) < 1.15; })[0];
+      var creation = !menu && (creationPrioritaire124 ||
+        (etat.creationsLibres || []).filter(function (c) {
+          return Math.hypot(c.x - m[0], c.y - m[1]) < 1.15; })[0]);
       if (creation) {
         /* v115 : bien public hors parcelle, tout le monde deplace,
            tourne et supprime ; createur connu et averti en prive. */
@@ -10859,7 +10901,7 @@ if (typeof document !== 'undefined') {
     vehiculeCreation120 = { creationId: creation.id,
       terrain: bv122.terrain, vitesse: bv122.vitesse };
     joueur.x = creation.x; joueur.y = creation.y;
-    joueur.pose = 'assis'; joueur.hauteurAssise = 64;
+    joueur.pose = 'assis'; joueur.hauteurAssise = 24; /* v124 selle/pedales/guidon */
     joueur.surVehicule121 = true; joueur.enMarche = false;
     joueur.poseTransition = 0; cible = null; actionEnAttente = null;
     annoncer(bv122.terrain === 'eau'
@@ -12793,7 +12835,15 @@ if (typeof document !== 'undefined') {
         icone.style.fontSize = '34px'; icone.textContent = entree.icone || '✨';
         b.appendChild(icone);
       }
-      var nom = document.createElement('span'); nom.textContent = entree.nom;
+      var nom = document.createElement('span');
+      nom.textContent = String(entree.nom || '')
+        .replace(/nord-est/gi, 'NE').replace(/nord-ouest/gi, 'NO')
+        .replace(/sud-est/gi, 'SE').replace(/sud-ouest/gi, 'SO')
+        .replace(/orientation/gi, 'orient.')
+        .replace(/stationnement/gi, 'station.')
+        .replace(/bibliothèque/gi, 'biblio.')
+        .replace(/réfrigérateur/gi, 'frigo')
+        .replace(/ordinateur portable/gi, 'ordi portable');
       var source = document.createElement('small'); source.textContent = entree.source;
       var requis90 = niveauRequisCreation(entree.description || entree.nom,
         entree.categorie, entree.asset);
@@ -13075,19 +13125,45 @@ if (typeof document !== 'undefined') {
       corps.pseudo = pseudoSync; corps.machineId = machineIdSync;
       var controleur = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 15000) : null;
-      return fetch(chemin, { method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        signal: controleur ? controleur.signal : undefined,
-        body: JSON.stringify(corps) }).then(function (r) {
-        if (minuteur) clearTimeout(minuteur);
-        return r.json().then(function (d) {
-          if (!r.ok) {
-            var erreurApi = new Error(d.erreur || 'erreur serveur');
-            erreurApi.statut = r.status; erreurApi.donnees = d;
-            throw erreurApi;
-          }
-          return d;
+      var envoyer124 = function () {
+        return fetch(chemin, { method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          signal: controleur ? controleur.signal : undefined,
+          body: JSON.stringify(corps) }).then(function (r) {
+          return r.text().then(function (texte124) {
+            var d = {};
+            try { d = texte124 ? JSON.parse(texte124) : {}; }
+            catch (e124) {
+              var erreurJson124 = new Error('Réponse du serveur illisible (HTTP ' + r.status + '). Réessaie.');
+              erreurJson124.statut = r.status; erreurJson124.donnees = {};
+              throw erreurJson124;
+            }
+            if (!r.ok) {
+              var erreurApi = new Error(d.erreur ||
+                ('Le serveur a refusé la connexion (HTTP ' + r.status + '). Réessaie.'));
+              erreurApi.statut = r.status; erreurApi.donnees = d;
+              throw erreurApi;
+            }
+            return d;
+          });
         });
+      };
+      return envoyer124().catch(function (e124) {
+        /* v124 diagnostic entree : un echec reseau transitoire sur les
+           appels d'entree est retente une fois automatiquement, sans
+           masquer une vraie erreur serveur (statut conserve). */
+        var entree124 = ['/api/visite', '/api/iso/presence',
+          '/api/pseudo/profils'].indexOf(chemin) >= 0;
+        if (!entree124 || (e124 && e124.statut)) throw e124;
+        return new Promise(function (resoudre124) {
+          setTimeout(resoudre124, 700);
+        }).then(envoyer124);
+      }).then(function (d124) {
+        if (minuteur) clearTimeout(minuteur);
+        return d124;
+      }, function (e124) {
+        if (minuteur) clearTimeout(minuteur);
+        throw e124;
       });
     };
     function statutSync(texte) {
