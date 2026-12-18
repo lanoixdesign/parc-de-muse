@@ -2,7 +2,7 @@
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v115-joystick-panneaux';
+var VERSION = 'mimspark-v116-construction-mobile';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',

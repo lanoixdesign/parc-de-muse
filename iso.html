@@ -1288,6 +1288,44 @@
   #placement115 button{border:0;border-radius:999px;padding:11px 18px;font:inherit;
     font-size:14px;font-weight:900;cursor:pointer;background:#fff;color:#17324a}
   #placement115 #placement115-placer{background:#f27d26;color:#fff}
+
+  /* v116 retour capture annotee Construction mobile : panneau
+     remontable bien davantage (fleche haut), X de fermeture en
+     haut a droite seulement, info discrete, cartes objets
+     carrees dans une grille sans scroll horizontal, sols
+     niveau 4 masques avant le niveau 4. */
+  #panneau-construction-catalogue > .fermer-fenetre99{
+    position:absolute!important;top:10px;right:10px;left:auto!important;
+    float:none!important;align-self:flex-end;margin:0!important;z-index:26}
+  #panneau-construction-catalogue .fermeture-bas116{display:none!important}
+  #panneau-construction-catalogue #creation-info-btn{
+    width:26px;height:26px;min-width:26px;font-size:14px;opacity:.62;
+    background:transparent!important;border:0!important;box-shadow:none!important}
+  #panneau-construction-catalogue #creation-info-btn:hover,
+  #panneau-construction-catalogue #creation-info-btn:focus-visible{opacity:1}
+  #panneau-construction-catalogue .creation-entete{padding-right:40px}
+  #catalogue-grille{width:100%;max-width:100%;box-sizing:border-box;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;
+    overflow-x:hidden!important;overflow-y:auto}
+  #panneau-construction-catalogue{overflow-x:hidden}
+  #panneau-construction-catalogue .catalogue-tuile{
+    width:100%;height:auto;aspect-ratio:1/1;box-sizing:border-box;
+    min-width:0;min-height:0!important;max-height:none;overflow:hidden;
+    padding:4px 2px!important;border-radius:12px!important}
+  #panneau-construction-catalogue .catalogue-tuile img{width:40px;height:32px;max-width:72%}
+  #panneau-construction-catalogue .catalogue-tuile span{
+    max-width:100%;white-space:normal;overflow:hidden;font-size:10px;
+    line-height:1.12;overflow-wrap:anywhere}
+  #panneau-construction-catalogue .catalogue-tuile .niveau{font-size:9px}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    .panneau2.remonte116,#panneau.remonte116,#sidebar.remonte116{
+      max-height:92dvh!important}
+    #panneau-construction-catalogue.remonte116,
+    #panneau-creation.remonte116,#panneau-explorer.remonte116{
+      height:auto;max-height:92dvh!important}
+    #panneau-construction-catalogue .catalogue-tuile{min-height:0!important}
+    #panneau-construction-catalogue .catalogue-tuile img{width:38px;height:30px}
+  }
 </style>
 </head>
 <body>
@@ -1368,7 +1406,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v115">
+<script data-boot="v116">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1470,7 +1508,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '115');
+  var u = new URL(location.href); u.searchParams.set('v', '116');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1595,7 +1633,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v115</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v116</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1609,7 +1647,7 @@ setTimeout(function () {
     <details class="aide-section">
       <summary>🌻 Actions</summary>
       <ul>
-        <li><strong>Mobile, toucher court sur un objet :</strong> menu radial de l’objet ; toucher court sur le sol : rien</li>
+        <li><strong>Mobile, toucher court :</strong> menu radial de l’objet touché, ou actions de la pelouse sur l’herbe</li>
         <li><strong>Ordinateur, clic droit sur la pelouse ou un objet :</strong> menu radial d’actions (s’asseoir, se coucher, sauter, courir, ballon…)</li>
       </ul>
     </details>
@@ -1660,7 +1698,7 @@ setTimeout(function () {
   <div id="catalogue-grille"></div>
   <button class="creation-choix" id="creation-batir" data-icone="🏠" type="button" aria-label="Bâtir sur ma parcelle" title="Bâtir sur ma parcelle">🏠 Bâtir</button>
   <p id="construction-statut" role="status" aria-live="polite"></p>
-  <div class="ligne" style="justify-content:flex-end;margin-top:10px">
+  <div class="ligne fermeture-bas116" style="justify-content:flex-end;margin-top:10px">
     <button id="construction-catalogue-fermer" class="valider" type="button">✓ Fermer</button>
   </div>
 </div>
@@ -3773,7 +3811,7 @@ function niveauRequisCreation(description, categorie, asset) {
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ' +
     String(asset || '').toLowerCase().replace(/_/g, ' ') + ' ';
   t = t.replace(/tree street|street tree/g, ' arbre ');
-  if (/route|road|rue|avenue|boulevard|trottoir|sidewalk|passage pieton|crosswalk|asphalte|asphalt|pavement|plaza|place publique|rond point|roundabout|feu tricolore|traffic light|autoroute|highway|voirie|chausee|chaussee/.test(t))
+  if (/route|road|rue|avenue|boulevard|trottoir|sidewalk|passage pieton|crosswalk|asphalte|asphalt|pavement|plaza|place publique|rond point|roundabout|feu tricolore|traffic light|autoroute|highway|voirie|chausee|chaussee|sol en|dalle de sol|floor tile|ground tile/.test(t))
     return 4;
   if (/mobilier urbain|banc public|bench|lampadaire|street lamp| lamp |picnic|arret de bus|bus stop|poubelle|fontaine publique|panneau|poteau|hydrant|boite aux lettres|mailbox|abribus/.test(t))
     return 3;
@@ -8577,7 +8615,7 @@ if (typeof document !== 'undefined') {
     picnic_table: '🧺 Table de pique-nique', tree_round: '🌳 Arbre',
     tree_street: '🌲 Sapin', flowerbed: '🌻 Fleurs', hedge: '🌿 Haie',
     lamp: '💡 Lampadaire' };
-  function ouvrirMenuRadialObjet(e, objetSeulement115) {
+  function ouvrirMenuRadialObjet(e) {
     var m = ecranVersMonde(e.clientX, e.clientY), menu = null, surAction = null;
     function aller(x, y) { cameraLibre = false; allerVers(x, y, null); }
     if (mode === 'dehors' && fantomeCreation &&
@@ -8777,7 +8815,7 @@ if (typeof document !== 'undefined') {
           }
         };
       }
-      var parcelle = !menu && !objetSeulement115 && parcelleAuPoint(monde.parcelles, m[0], m[1]);
+      var parcelle = !menu && parcelleAuPoint(monde.parcelles, m[0], m[1]);
       if (parcelle) {
         menu = { titre: '🌱 Parcelle', detail: parcelle.batiment ? 'Maison d’un mim.'
             : parcelle.proprietaire ? 'Parcelle réservée.' : 'Parcelle libre.',
@@ -8791,7 +8829,6 @@ if (typeof document !== 'undefined') {
         };
       }
     }
-    if (!menu && objetSeulement115) return false; /* v115 sol mobile : rien */
     if (!menu) {
       /* v96 : clic droit sur la pelouse = toutes les actions de base
          et contextuelles, dans la roue. Plus de bouton Actions. */
@@ -8810,10 +8847,11 @@ if (typeof document !== 'undefined') {
     return true;
   }
 
-  /* v115 mobile : pas de deplacement au clic. Toucher prolonge
-     (300 ms) = joystick flottant sous le doigt ; glisser deplace
-     le mim. Toucher court sur un objet = menu radial ; sur le
-     sol = rien. Souris ordinateur inchangee. */
+  /* v115/v116 mobile : pas de deplacement au clic. Toucher
+     prolonge (300 ms) = joystick flottant sous le doigt ;
+     glisser deplace le mim. Toucher court sur un objet = menu
+     radial de l'objet ; toucher court sur la pelouse = menu
+     radial des actions pelouse. Souris ordinateur inchangee. */
   var joystick115 = { actif: false, enAttente: false, pointerId: null,
     x0: 0, y0: 0, x: 0, y: 0, dx: 0, dy: 0, force: 0, timer: null };
   var joystickEl115 = document.createElement('div');
@@ -9011,10 +9049,11 @@ if (typeof document !== 'undefined') {
                                         e.clientY - glisse.y) : 999;
       annulerJoystick115();
       glisse = null;
-      /* Toucher court sur un objet : radial. Sol : rien, jamais
-         de deplacement au clic sur mobile. */
+      /* Toucher court : radial de l'objet touche, ou actions
+         pelouse sur l'herbe. Jamais de deplacement au clic
+         mobile ; l'appui prolonge reste le joystick. */
       if (!etaitJoystick115 && duree115 < 300 && bouge115 < 16)
-        ouvrirMenuRadialObjet(e, true);
+        ouvrirMenuRadialObjet(e);
       return;
     }
     var clic = glisse && Date.now() - glisse.t < 1200 &&
@@ -9280,10 +9319,11 @@ if (typeof document !== 'undefined') {
         var delta = departY - e.clientY;
         if (Math.abs(delta) > 6) bouge = true;
         if (!bouge) return;
-        var maxH = Math.min(innerHeight * .78, 760); /* remontable davantage */
+        var maxH = Math.min(innerHeight * .92, 920); /* v116 : remontable bien davantage */
         var h = Math.max(58, Math.min(maxH, departH + delta));
         panneau.classList.remove('replie');
         panneau.classList.toggle('remonte115', h > innerHeight * .5);
+        panneau.classList.toggle('remonte116', h > innerHeight * .78);
         panneau.style.height = h + 'px';
       });
       poignee.addEventListener('pointerup', function () {
@@ -9305,6 +9345,7 @@ if (typeof document !== 'undefined') {
           : panneau.style.display === 'block';
         if (visible && panneau.dataset.etaitVisible89 !== '1') {
           panneau.classList.remove('replie'); panneau.classList.remove('remonte115');
+          panneau.classList.remove('remonte116');
           panneau.style.height = '';
           poignee.setAttribute('aria-expanded', 'true');
           panneau.scrollTop = 0;
@@ -12002,12 +12043,25 @@ if (typeof document !== 'undefined') {
     majOutilsCreation88();
     annoncer('🧩 ↔️ Glisse · ✓ Placer', 3000);
   }
+  function estSolNiveau4_116(entree) {
+    var texte116 = ' ' + String(entree.description || entree.nom || '')
+      .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') +
+      ' ' + String(entree.asset || '').toLowerCase().replace(/_/g, ' ') + ' ';
+    return niveauRequisCreation(entree.description || entree.nom,
+      entree.categorie, entree.asset) >= 4 &&
+      /sol|asphalte|asphalt|pavement|dalle|floor|ground|route|road|rue|trottoir|sidewalk|chaussee|voirie/.test(texte116);
+  }
   function majCatalogue88() {
     var grille = document.getElementById('catalogue-grille');
     grille.innerHTML = '';
     var recherche = document.getElementById('catalogue-recherche').value;
     var entrees = filtrerCatalogue(entreesCatalogue88(),
       categorieCatalogue88, recherche);
+    /* v116 : les sols verrouilles niveau 4 sont masques avant le
+       niveau 4 (pas de tuile grisee qui encombre le catalogue). */
+    if (niveauCreation90 < 4) entrees = entrees.filter(function (e) {
+      return !estSolNiveau4_116(e);
+    });
     if (!entrees.length && !recherche && categorieCatalogue88 === 'tout') {
       /* Jamais un catalogue vide a l'ouverture, meme si les
          metadonnees arrivent juste apres. */
