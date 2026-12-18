@@ -19,7 +19,7 @@ const IA = require('./ia-muse');
   assert.strictEqual(bateau.comportements[0].terrain, 'eau');
   const lampe = IA.specProcedurale('une lampe de poche avec une lumière rouge');
   assert.strictEqual(lampe.comportements[0].type, 'lumiere');
-  assert.strictEqual(lampe.comportements[0].couleur, '#ef4444');
+  assert.strictEqual(lampe.comportements[0].couleur, '#dc2626');
   const pipi = IA.specProcedurale('je veux faire pipi');
   assert.strictEqual(pipi.nouvelleAction, true);
   assert.strictEqual(pipi.voteRequis, true);
@@ -90,7 +90,7 @@ const IA = require('./ia-muse');
   };
   try {
     const sante = await attendre();
-    assert.strictEqual(sante.version, 122); // v121 : sante coherente
+    assert.strictEqual(sante.version, 123); // v121 : sante coherente
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.iaMock, true);
     const post = async corps => {

@@ -98,9 +98,16 @@ function cleCacheCreation(description) {
 const POSES_AUTORISEES = ['assis', 'couche', 'danser', 'prier', 'manger',
   'boire', 'lire', 'pecher', 'tenir', 'eau'];
 const EFFETS_AUTORISES = ['faim', 'soif', 'sante', 'fatigue', 'bonheur'];
-const COULEURS = { rouge: '#ef4444', bleu: '#3b82f6', vert: '#22c55e',
-  jaune: '#eab308', orange: '#f97316', violet: '#8b5cf6',
-  rose: '#ec4899', blanc: '#f8fafc', turquoise: '#14b8a6' };
+const COULEURS = { rouge: '#dc2626', red: '#dc2626', bleu: '#2563eb',
+  bleue: '#2563eb', blue: '#2563eb', vert: '#16a34a', verte: '#16a34a',
+  green: '#16a34a', jaune: '#eab308', yellow: '#eab308',
+  orange: '#f97316', violet: '#7c3aed', violette: '#7c3aed',
+  purple: '#7c3aed', rose: '#ec4899', pink: '#ec4899',
+  blanc: '#f8fafc', blanche: '#f8fafc', white: '#f8fafc',
+  noir: '#111827', noire: '#111827', black: '#111827',
+  gris: '#6b7280', grise: '#6b7280', gray: '#6b7280', grey: '#6b7280',
+  marron: '#92400e', brown: '#92400e', dore: '#d97706', gold: '#d97706',
+  turquoise: '#14b8a6', teal: '#14b8a6', cyan: '#14b8a6' };
 
 function borne(v, min, max, def) {
   const n = Number(v);
@@ -156,6 +163,16 @@ function validerComportement(b) {
       return null;
   }
 }
+function couleurDemandee(description, brut) {
+  const directe = brut && /^#[0-9a-f]{6}$/i.test(String(brut.couleur || ''))
+    ? String(brut.couleur).toLowerCase() : null;
+  const t = ' ' + normaliserDescription(
+    [description, brut && brut.nom, brut && brut.couleurNom]
+      .filter(Boolean).join(' ')) + ' ';
+  const mot = Object.keys(COULEURS).find(c =>
+    new RegExp('(^|[^a-z])' + c + 'e?s?([^a-z]|$)').test(t));
+  return { hex: directe || (mot ? COULEURS[mot] : null), nom: mot || null };
+}
 function validerSpec(brut, description) {
   if (!brut || typeof brut !== 'object') return null;
   const comportements = (Array.isArray(brut.comportements)
@@ -174,6 +191,8 @@ function validerSpec(brut, description) {
     nouvelleAction,
     // Une nouvelle fonctionnalité passe toujours par le vote 24 h.
     voteRequis: nouvelleAction || brut.voteRequis === true,
+    couleur: couleurDemandee(description, brut).hex,
+    couleurNom: couleurDemandee(description, brut).nom,
     spritePrompt: texteCourt(brut.spritePrompt, 300) || null,
   };
 }
@@ -184,14 +203,14 @@ function validerSpec(brut, description) {
 // le reste, décor utilisable au clic (détails/déplacer), sans mentir.
 function specProcedurale(description) {
   const t = ' ' + normaliserDescription(description) + ' ';
-  const couleurMot = Object.keys(COULEURS).find(c => t.includes(' ' + c + ' '));
+  const couleurMot = couleurDemandee(description).nom;
   let spec = null;
   if (/velo|bicyclette/.test(t))
-    spec = { nom: 'Vélo', icone: '🚲', categorie: 'fonctionnalite',
+    spec = { nom: couleurMot ? 'Vélo ' + couleurMot : 'Vélo', icone: '🚲', categorie: 'fonctionnalite',
       comportements: [{ type: 'vehicule', terrain: 'terre', vitesse: 7.5,
         places: 1, fatigueParMinute: 0.6 }] };
   else if (/bateau|barque|radeau|voilier|canoe|kayak/.test(t))
-    spec = { nom: 'Bateau', icone: '⛵', categorie: 'fonctionnalite',
+    spec = { nom: couleurMot ? 'Bateau ' + couleurMot : 'Bateau', icone: '⛵', categorie: 'fonctionnalite',
       comportements: [{ type: 'vehicule', terrain: 'eau', vitesse: 6.5,
         places: 2, fatigueParMinute: 0.2 }] };
   else if (/lampe|lanterne|torche|projecteur/.test(t))

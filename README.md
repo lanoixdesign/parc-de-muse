@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v123 — Retest v122
+
+Badge **« IA non activée »** en texte brun très foncé sur fond orange clair avec bordure orange, contraste renforcé contre les règles générales des panneaux. La **couleur demandée** (rouge et couleurs courantes FR/EN) est détectée dans la description, appliquée au fantôme, à l’étiquette et à l’objet posé, et conservée côté serveur. Libellés du catalogue avec **ellipsis propre**. Diagnostic vélo : l’ancien rendu retombait sur l’emoji, petit et pâle ; le vélo est maintenant dessiné en canvas, **grand, traits épais, opaque**, cadre à la couleur demandée, selle/guidon/pédales alignés au mieux avec l’avatar assis. `llms.txt` vérifié en UTF-8, servi en `charset=utf-8`, version v123 annoncée. Santé, boot et cache v123.
+
 ## v122 — Retest live v121
 
 La mention **« IA non activée »** est maintenant un badge clair et lisible dans le panneau **✨ Créer** et dans l’aperçu, affichée uniquement quand le serveur indique fiablement que l’IA n’est pas configurée ; si elle est configurée, le badge disparaît. Le catalogue **Construction** retrouve une vraie grille à cartes stables : lignes de hauteur fixe, défilement vertical réel, catégories sur plusieurs lignes, aucun défilement horizontal, bouton **🏠 Bâtir** accessible, mobile et desktop. Le vélo monté est opaque, nettement plus grand, avec le mim assis aligné dessus ; **Monter** depuis loin enchaîne automatiquement marche puis assise, sans second clic. Le menu s’arrête au-dessus de la barre d’outils. Santé serveur version 122, cache service worker v122, boot v122.

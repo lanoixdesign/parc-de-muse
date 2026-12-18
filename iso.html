@@ -1511,6 +1511,18 @@
     #sidebar.remonte115,#sidebar.remonte116{
       max-height:min(92dvh,calc(100dvh - 76px - env(safe-area-inset-bottom)))!important}
   }
+
+  /* v123 : badge IA tres contraste (specificite superieure aux <p> panneau),
+     libelles catalogue avec ellipsis propre. */
+  #panneau-creation #creation-ia-etat122,
+  #panneau-creation #creation-apercu #creation-apercu-ia-etat122{
+    background:#ffedd5!important;color:#431407!important;
+    border:2px solid #ea580c!important;opacity:1!important;
+    box-shadow:0 1px 0 rgba(67,20,7,.25)}
+  #panneau-construction-catalogue .catalogue-tuile span:not(.niveau){
+    width:100%!important;max-width:100%!important;box-sizing:border-box;
+    white-space:nowrap!important;overflow:hidden!important;
+    text-overflow:ellipsis!important;overflow-wrap:normal!important}
 </style>
 </head>
 <body>
@@ -1592,7 +1604,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v122">
+<script data-boot="v123">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1836,7 +1848,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v122</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v123</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -4494,6 +4506,42 @@ function assetCreation92(c) {
     return { asset: candidat, interieur: false };
   return null;
 }
+
+/* v123 : couleur demandee dans la description (FR/EN), appliquee au
+   fantome et a l'objet pose. */
+var COULEURS_CREATION123 = [
+  [/rouge|red/, '#dc2626', 'rouge'], [/bleue?|blue/, '#2563eb', 'bleu'],
+  [/verte?|green/, '#16a34a', 'vert'], [/jaune|yellow/, '#eab308', 'jaune'],
+  [/orange/, '#f97316', 'orange'], [/violette?|purple|violet/, '#7c3aed', 'violet'],
+  [/rose|pink/, '#ec4899', 'rose'], [/turquoise|teal|cyan/, '#14b8a6', 'turquoise'],
+  [/noire?|black/, '#111827', 'noir'], [/blanche?|white/, '#f8fafc', 'blanc'],
+  [/grise?|gray|grey/, '#6b7280', 'gris'], [/marron|brown/, '#92400e', 'marron'],
+  [/doree?|gold|golden/, '#d97706', 'doré'], [/argentee?|silver/, '#9ca3af', 'argenté']];
+function couleurDemandee123(source) {
+  var brut = source && typeof source === 'object'
+    ? [source.couleur, source.materiau, source.description,
+       source.nom, source.spec && source.spec.nom,
+       source.spec && source.spec.couleur,
+       source.spec && source.spec.couleurNom].filter(Boolean).join(' ')
+    : String(source || '');
+  if (/^#[0-9a-f]{6}$/i.test(String(source && source.couleur || '')))
+    return { hex: String(source.couleur).toLowerCase(),
+      nom: (source.materiau && source.materiau !== 'naturel')
+        ? source.materiau : 'couleur demandée' };
+  var t = ' ' + brut.toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') + ' ';
+  for (var i = 0; i < COULEURS_CREATION123.length; i++)
+    if (new RegExp('(^|[^a-z])(' + COULEURS_CREATION123[i][0].source + ')(e?s)?([^a-z]|$)').test(t))
+      return { hex: COULEURS_CREATION123[i][1], nom: COULEURS_CREATION123[i][2] };
+  return null;
+}
+function estVelo123(source) {
+  var t = ' ' + String(source && typeof source === 'object'
+    ? [source.description, source.nom, source.spec && source.spec.nom]
+      .filter(Boolean).join(' ') : source || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ';
+  return /velo|bicyclette|bicycle|bike/.test(t);
+}
 function parcelleCreation92(parcelles, creation) {
   if (!creation) return null;
   return parcelleAuPoint(parcelles || [], creation.x, creation.y);
@@ -5026,7 +5074,7 @@ function dessiner(ctx, images, META, monde, vue) {
   }
   /* v92 : vrai sprite d'un objet pose ou de sa preview, centre sur
      son point monde, meme rendu avant et apres la pose. */
-  function spriteCreation92(asset, x, y, taille, alpha) {
+  function spriteCreation92(asset, x, y, taille, alpha, teinte123) {
     var im = images[asset], m = META[asset];
     if (!im || !m || !im.naturalWidth) return false;
     var fw = (m.footprint && m.footprint[0]) || 1;
@@ -5035,8 +5083,71 @@ function dessiner(ctx, images, META, monde, vue) {
     var p = ecran(x + fw / 2, y + fh / 2);
     ctx.save();
     if (alpha !== undefined) ctx.globalAlpha = alpha;
-    ctx.drawImage(im, p[0] - m.anchor[0] * e, p[1] - m.anchor[1] * e,
+    var source123 = im;
+    if (teinte123 && /^#[0-9a-f]{6}$/i.test(teinte123)) {
+      /* Teinte coloree mise en cache : silhouette de l'asset en couleur
+         demandee, melangee au sprite (jamais un simple anneau). */
+      var cle123 = asset + '|' + teinte123;
+      spriteCreation92.cache123 = spriteCreation92.cache123 || {};
+      if (!spriteCreation92.cache123[cle123]) {
+        var cv123 = document.createElement('canvas');
+        cv123.width = im.naturalWidth; cv123.height = im.naturalHeight;
+        var cx123 = cv123.getContext('2d');
+        cx123.drawImage(im, 0, 0);
+        cx123.globalCompositeOperation = 'source-atop';
+        cx123.globalAlpha = .62; cx123.fillStyle = teinte123;
+        cx123.fillRect(0, 0, cv123.width, cv123.height);
+        spriteCreation92.cache123[cle123] = cv123;
+      }
+      source123 = spriteCreation92.cache123[cle123];
+    }
+    ctx.drawImage(source123, p[0] - m.anchor[0] * e, p[1] - m.anchor[1] * e,
                   m.size[0] * e, m.size[1] * e);
+    ctx.restore();
+    return true;
+  }
+
+  /* v123 : diagnostic velo — l'ancien rendu retombait sur l'emoji 🚲
+     (asset candidat absent des packs), donc petit, fin et pale malgre
+     l'echelle. On dessine un vrai velo canvas : grand, traits epais,
+     opacite 1 quand pose/monte, cadre a la couleur demandee, selle
+     sous l'avatar assis, guidon et pedales alignes au mieux du sprite. */
+  function dessinerVelo123(p, ech, couleur, alpha) {
+    var u = zoom * Math.max(.7, ech || 1);
+    var roueR = 34 * u, arriere = [p[0] - 62 * u, p[1] - roueR];
+    var avant = [p[0] + 66 * u, p[1] - roueR];
+    var pedalier = [p[0] - 2 * u, p[1] - 42 * u];
+    var selle = [p[0] - 24 * u, p[1] - 88 * u];
+    var guidon = [p[0] + 48 * u, p[1] - 92 * u];
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    [arriere, avant].forEach(function (c) {
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(5, 8 * u);
+      ctx.beginPath(); ctx.arc(c[0], c[1], roueR, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(226,232,240,.95)'; ctx.lineWidth = Math.max(2, 3 * u);
+      for (var k = 0; k < 6; k++) {
+        var a = k * Math.PI / 3;
+        ctx.beginPath(); ctx.moveTo(c[0], c[1]);
+        ctx.lineTo(c[0] + Math.cos(a) * roueR, c[1] + Math.sin(a) * roueR); ctx.stroke();
+      }
+      ctx.fillStyle = '#111827'; ctx.beginPath();
+      ctx.arc(c[0], c[1], Math.max(4, 6 * u), 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = couleur || '#dc2626'; ctx.lineWidth = Math.max(7, 11 * u);
+    [[arriere, pedalier], [pedalier, selle], [selle, guidon],
+     [pedalier, guidon], [guidon, avant], [arriere, selle]].forEach(function (seg) {
+      ctx.beginPath(); ctx.moveTo(seg[0][0], seg[0][1]);
+      ctx.lineTo(seg[1][0], seg[1][1]); ctx.stroke();
+    });
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(6, 9 * u);
+    ctx.beginPath(); ctx.moveTo(selle[0] - 17 * u, selle[1] - 5 * u);
+    ctx.lineTo(selle[0] + 15 * u, selle[1] - 5 * u); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(guidon[0] - 5 * u, guidon[1] + 12 * u);
+    ctx.lineTo(guidon[0] + 3 * u, guidon[1] - 8 * u);
+    ctx.lineTo(guidon[0] + 24 * u, guidon[1] - 13 * u); ctx.stroke();
+    ctx.lineWidth = Math.max(4, 6 * u);
+    ctx.beginPath(); ctx.moveTo(pedalier[0] - 17 * u, pedalier[1] + 15 * u);
+    ctx.lineTo(pedalier[0] + 17 * u, pedalier[1] - 15 * u); ctx.stroke();
     ctx.restore();
     return true;
   }
@@ -5229,7 +5340,7 @@ function dessiner(ctx, images, META, monde, vue) {
       var ech = Math.max(0.5, (cl.taille || 100) / 100);
       /* v121 : vehicule monte plus grand, avatar assis dessus. */
       if (vue.vehiculeCreationId121 &&
-          cl.id === vue.vehiculeCreationId121) ech *= 2.05;
+          cl.id === vue.vehiculeCreationId121) ech *= 2.35;
       var bLumR120 = comportement120(cl, 'lumiere');
       if (bLumR120 && vue.lumieres120 && vue.lumieres120[cl.id]) {
         var rayon120 = (bLumR120.rayon || 4) * 34 * zoom;
@@ -5253,15 +5364,23 @@ function dessiner(ctx, images, META, monde, vue) {
           dessineIa120 = true;
         }
       }
+      var couleurCl123 = couleurDemandee123(cl);
       var spriteCl = dessineIa120 ? null : assetCreation92(cl);
       var monte122 = vue.vehiculeCreationId121 === cl.id;
-      var dessineCl = spriteCl && spriteCreation92(spriteCl.asset,
-        cl.x, cl.y, 100 * ech,
-        monte122 ? 1 : cl.etat === 'chantier' ? .78 : 1);
+      var dessineCl = false;
+      if (!dessineIa120 && estVelo123(cl))
+        dessineCl = dessinerVelo123(pcl, ech * 1.25,
+          couleurCl123 ? couleurCl123.hex : '#2563eb',
+          monte122 ? 1 : cl.etat === 'chantier' ? .82 : 1);
+      else if (spriteCl)
+        dessineCl = spriteCreation92(spriteCl.asset,
+          cl.x, cl.y, 100 * ech,
+          monte122 ? 1 : cl.etat === 'chantier' ? .78 : 1,
+          couleurCl123 ? couleurCl123.hex : null);
       if (!dessineCl && !dessineIa120) {
         /* Creation libre par texte, sans sprite connu : grande icone
            lisible sur un anneau au sol, aucun rectangle. */
-        ctx.strokeStyle = 'rgba(20,184,166,.85)';
+        ctx.strokeStyle = couleurCl123 ? couleurCl123.hex : 'rgba(20,184,166,.85)';
         ctx.lineWidth = Math.max(1.5, 2.5 * zoom);
         ctx.beginPath();
         ctx.ellipse(pcl[0], pcl[1], 30 * zoom * ech, 13 * zoom * ech,
@@ -5420,16 +5539,23 @@ function dessiner(ctx, images, META, monde, vue) {
     ctx.beginPath(); ctx.ellipse(pf[0], pf[1], 52 * zoom * tailleFantome,
       24 * zoom * tailleFantome, (fg.rotation || 0) * Math.PI / 180, 0, Math.PI * 2); ctx.stroke();
     /* v92 : preview = le vrai sprite qui sera pose, en transparence. */
+    var couleurFg123 = couleurDemandee123(fg);
     var spriteFg = assetCreation92(fg);
-    var dessineFg = spriteFg && spriteCreation92(spriteFg.asset,
-      fg.x, fg.y, fg.source === 'catalogue' ? 100 : fg.taille || 100, .78);
+    var dessineFg = false;
+    if (estVelo123(fg))
+      dessineFg = dessinerVelo123(pf, tailleFantome * 1.25,
+        couleurFg123 ? couleurFg123.hex : (fg.couleur || '#2563eb'), .92);
+    else if (spriteFg)
+      dessineFg = spriteCreation92(spriteFg.asset,
+        fg.x, fg.y, fg.source === 'catalogue' ? 100 : fg.taille || 100, .86,
+        couleurFg123 ? couleurFg123.hex : null);
     if (!dessineFg) {
       ctx.font = Math.round(54 * zoom * tailleFantome) + 'px system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
     }
     ctx.restore();
     dessinerEtiquette(ctx, pf[0], pf[1] - 92 * zoom,
-      fg.nom + ' · ' + (fg.materiau || 'naturel'), zoom * .86,
+      fg.nom + ' · ' + ((couleurDemandee123(fg) || {}).nom || fg.materiau || 'naturel'), zoom * .86,
       'rgba(76,29,149,.92)');
   }
   if (vue.destination) {
@@ -10733,7 +10859,7 @@ if (typeof document !== 'undefined') {
     vehiculeCreation120 = { creationId: creation.id,
       terrain: bv122.terrain, vitesse: bv122.vitesse };
     joueur.x = creation.x; joueur.y = creation.y;
-    joueur.pose = 'assis'; joueur.hauteurAssise = 42;
+    joueur.pose = 'assis'; joueur.hauteurAssise = 64;
     joueur.surVehicule121 = true; joueur.enMarche = false;
     joueur.poseTransition = 0; cible = null; actionEnAttente = null;
     annoncer(bv122.terrain === 'eau'
@@ -11750,8 +11876,9 @@ if (typeof document !== 'undefined') {
       if (ap.categorie !== 'batiment') {
         fantomeCreation = { nom: ap.description, icone: ap.icone,
           x: Math.round((joueur.x + 1.2) * 10) / 10, y: joueur.y,
-          taille: ap.taille, rotation: 0, couleur: '#22d3ee',
-          materiau: 'naturel', grille: false, categorie: ap.categorie,
+          taille: ap.taille, rotation: 0,
+          couleur: (couleurDemandee123(ap) || {}).hex || '#22d3ee',
+          materiau: (couleurDemandee123(ap) || {}).nom || 'naturel', grille: false, categorie: ap.categorie,
           asset: assetApercu92 ? assetApercu92.asset : null,
           interieur: assetApercu92 ? assetApercu92.interieur : false,
           description: ap.description, source: 'libre',
@@ -11848,6 +11975,8 @@ if (typeof document !== 'undefined') {
       envoyerAction('creation-libre', { description: ap.description,
         taille: ap.taille, x: xApercu92, y: yApercu92,
         asset: posApercu92 ? posApercu92.asset : null,
+        couleur: posApercu92 ? posApercu92.couleur : null,
+        materiau: posApercu92 ? posApercu92.materiau : null,
         interieur: posApercu92 ? !!posApercu92.interieur : false });
       etat.creationsLibres = etat.creationsLibres || [];
       etat.creationsLibres.push({ id: 'locale-' + Date.now(),
@@ -11856,6 +11985,8 @@ if (typeof document !== 'undefined') {
         spriteIa: ap.spriteIa || null,
         categorie: ap.categorie, icone: ap.icone, taille: ap.taille,
         asset: posApercu92 ? posApercu92.asset : null,
+        couleur: posApercu92 ? posApercu92.couleur : null,
+        materiau: posApercu92 ? posApercu92.materiau : null,
         interieur: posApercu92 ? !!posApercu92.interieur : false,
         x: xApercu92, y: yApercu92, etat: ap.voteRequis ? 'chantier' : 'pret',
         poidsMemoireKo: ap.poidsMemoireKo,
