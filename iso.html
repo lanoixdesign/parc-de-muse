@@ -925,6 +925,67 @@
     outline:2px solid rgba(34,211,238,.8);outline-offset:1px}
   .discuter-apercu-fermer:active{opacity:1;
     background:rgba(185,28,28,.92);color:#fff}
+  /* v107 : retour capture telephone construction. Le catalogue ne
+     doit plus etre decale hors ecran (left:0 + translateX(-50%)
+     de la feuille basse), le detail ne chevauche plus le
+     catalogue, aucune scrollbar disgracieuse, boutons du bas
+     jamais tronques, aucune etape/curseur de taille au catalogue. */
+  *{scrollbar-width:none!important;-ms-overflow-style:none!important}
+  *::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+  /* Ordinateur : Construction = une seule sidebar a droite,
+     catalogue et detail fusionnes dedans (plus gauche + droite). */
+  #panneau-construction-catalogue{left:auto;right:0;
+    border-radius:18px 0 0 18px;border-right:0;
+    border-left:1px solid rgba(167,139,250,.65)}
+  #creation-detail.detail-integre107{position:static!important;
+    width:auto;height:auto;max-height:none;transform:none;
+    margin:10px 0;padding:12px;border-radius:16px;box-shadow:none;
+    background:rgba(255,255,255,.06);overflow:visible}
+  #creation-detail.detail-integre107 .detail-icone{font-size:40px}
+  #creation-detail.detail-integre107 .detail-icone img{max-height:84px!important}
+  #creation-detail.detail-integre107 .detail-etapes{display:flex;
+    flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0}
+  #creation-detail.detail-integre107 .detail-etapes span{
+    font-size:11px;padding:4px 8px}
+  #modes-bas,#modes-bas button,#creer-bas-droite{box-sizing:border-box}
+  #modes-bas button{overflow-wrap:anywhere}
+  @media (max-width:900px) and (orientation:portrait), (max-width:640px){
+    /* Feuille basse pleine largeur, sans decalage : catalogue et
+       creation libre restent entierement dans l'ecran. */
+    #panneau-construction-catalogue,#panneau-creation{
+      left:0;right:0;transform:none;width:100vw;max-width:100vw;
+      border-radius:22px 22px 0 0}
+    /* Detail compact au-dessus du catalogue, sans chevauchement :
+       carte pleine largeur sous la barre du haut, hauteur bornee
+       pour laisser la feuille catalogue libre en bas. */
+    #creation-detail{top:calc(58px + env(safe-area-inset-top));
+      left:8px;right:8px;bottom:auto;transform:none;
+      width:auto;max-width:none;height:auto;
+      max-height:calc(50dvh - 66px);border-radius:18px;padding:8px 12px}
+    #creation-detail .detail-icone{font-size:30px;line-height:1}
+    #creation-detail .detail-icone img{max-height:64px!important}
+    #creation-detail-nom{font-size:15px}
+    #creation-detail-niveau{font-size:12px}
+    #creation-detail .detail-etapes{display:flex;flex-wrap:wrap;gap:5px;
+      justify-content:center;margin:6px 0}
+    #creation-detail .detail-etapes span{font-size:11px;padding:4px 8px}
+    #creation-detail.detail-integre107{position:static!important;
+      width:auto;max-height:none;margin:8px 0;padding:8px 10px}
+    #creation-detail.detail-integre107 .detail-icone{font-size:28px}
+    #creation-detail.detail-integre107 .detail-icone img{max-height:56px!important}
+    /* Boutons du bas : dans l'ecran, texte entier, jamais tronque. */
+    #modes-bas{left:8px;right:8px;justify-content:flex-end;gap:6px;
+      max-width:calc(100vw - 16px)}
+    #modes-bas button{flex:0 1 118px;min-width:0;width:auto;
+      padding:6px 4px;font-size:12px;line-height:1.15;white-space:normal}
+    #modes-bas button small{font-size:9px;white-space:normal}
+    #creer-bas-droite{right:8px;max-width:calc(100vw - 16px)}
+  }
+  @media (max-width:390px) and (orientation:portrait){
+    #modes-bas button{flex-basis:104px;font-size:11px}
+    #creation-detail{max-height:calc(54dvh - 66px)}
+  }
+
 </style>
 </head>
 <body>
@@ -979,7 +1040,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v106">
+<script data-boot="v107">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1029,7 +1090,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '106');
+  var u = new URL(location.href); u.searchParams.set('v', '107');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1153,7 +1214,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v106</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v107</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1275,9 +1336,9 @@ setTimeout(function () {
   <p class="detail-aide" id="creation-detail-aide">Choisis un élément à gauche : son aperçu apparaîtra ici et sur la carte.</p>
   <div class="detail-etapes" aria-label="Étapes de placement">
     <span>1 · Choisis un objet</span><span>2 · Glisse-le sur la carte</span>
-    <span id="creation-etape-taille">3 · Taille fixe</span><span>4 · ✓ Placer</span>
+    <span id="creation-etape-taille" style="display:none">3 · Règle la taille</span><span id="creation-etape-placer">3 · ✓ Placer</span>
   </div>
-  <label id="creation-taille-fantome-ligne" style="font-weight:800">⛶ <input id="creation-taille-fantome" type="range" min="40" max="250" value="100" aria-label="Taille de l’objet"></label>
+  <label id="creation-taille-fantome-ligne" style="font-weight:800;display:none">⛶ <input id="creation-taille-fantome" type="range" min="40" max="250" value="100" aria-label="Taille de l’objet"></label>
   <div id="creation-outils" aria-label="Outils de création">
     <strong id="creation-outils-info" style="width:100%"></strong>
     <button type="button" data-outil="deplacer" data-icone="↔️">↔️ Déplacer</button>
@@ -10104,6 +10165,19 @@ if (typeof document !== 'undefined') {
       detail.style.display = 'none'; return;
     }
     detail.style.display = 'block';
+    /* v107 : detail fusionne dans la sidebar Construction (droite
+       sur ordinateur, feuille propre sur mobile) ; hors catalogue,
+       il redevient une carte autonome (creation libre). */
+    if (panneauConstructionCatalogue.style.display === 'block') {
+      var rech107 = document.getElementById('catalogue-recherche');
+      if (detail.parentNode !== panneauConstructionCatalogue)
+        panneauConstructionCatalogue.insertBefore(detail, rech107);
+      detail.classList.add('detail-integre107');
+    } else {
+      if (detail.parentNode !== document.body)
+        document.body.appendChild(detail);
+      detail.classList.remove('detail-integre107');
+    }
     var nom = fantomeCreation ? fantomeCreation.nom
       : entree ? entree.nom : 'Choisis un objet';
     var icone = fantomeCreation ? fantomeCreation.icone
@@ -10125,22 +10199,29 @@ if (typeof document !== 'undefined') {
       detailIcone92.appendChild(imgDetail92);
     } else detailIcone92.textContent = icone;
     document.getElementById('creation-detail-nom').textContent = nom;
+    /* v107 : sans fantome libre, le detail est celui du catalogue
+       (construction) : aucune taille a regler ni a afficher. */
     var catalogue95 = fantomeCreation
-      ? fantomeCreation.source === 'catalogue' : !!entree;
+      ? fantomeCreation.source === 'catalogue' : true;
     var aideDetail93 = document.getElementById('creation-detail-aide');
     if (aideDetail93) aideDetail93.textContent = fantomeCreation
       ? catalogue95
-        ? 'Aperçu sur la carte : glisse l’objet, taille fixe, puis ✓ Placer.'
+        ? 'Aperçu sur la carte : glisse l’objet, puis ✓ Placer.'
         : 'Aperçu sur la carte : glisse l’objet, règle sa taille, puis ✓ Placer.'
-      : entree ? 'Objet choisi : clique ou glisse la tuile pour voir son aperçu sur la carte. Sa taille est fixe.'
+      : entree ? 'Objet choisi : clique ou glisse la tuile pour voir son aperçu sur la carte.'
       : 'Choisis un élément à gauche : son aperçu apparaîtra ici et sur la carte.';
     var ligneTaille95 = document.getElementById('creation-taille-fantome-ligne');
     if (ligneTaille95) ligneTaille95.style.display = catalogue95 ? 'none' : '';
     var outilTaille95 = document.querySelector('[data-outil="redimensionner"]');
     if (outilTaille95) outilTaille95.style.display = catalogue95 ? 'none' : '';
     var etapeTaille95 = document.getElementById('creation-etape-taille');
-    if (etapeTaille95) etapeTaille95.textContent = catalogue95
-      ? '3 · Taille fixe' : '3 · Règle la taille';
+    if (etapeTaille95) {
+      etapeTaille95.style.display = catalogue95 ? 'none' : '';
+      etapeTaille95.textContent = '3 · Règle la taille';
+    }
+    var etapePlacer107 = document.getElementById('creation-etape-placer');
+    if (etapePlacer107) etapePlacer107.textContent = catalogue95
+      ? '3 · ✓ Placer' : '4 · ✓ Placer';
     document.getElementById('creation-detail-niveau').textContent =
       (niveauCreation90 >= requis ? '⭐' : '🔒') + ' Niveau ' + requis +
       ' · ' + texteNiveauCreation(requis) +

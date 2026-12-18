@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v107 — Construction téléphone sans chevauchement
+
+Retour capture téléphone : le catalogue de construction n'est plus décalé hors écran à gauche, il s'affiche en feuille basse pleine largeur ; sur ordinateur, Construction devient une seule sidebar à droite où catalogue et détail de l'objet sont fusionnés (plus de panneau à gauche et détail à droite), et sur mobile le détail s'intègre proprement dans la feuille catalogue sans chevauchement ; toutes les barres de défilement sont masquées partout tout en gardant le défilement au doigt ; les boutons du bas (Explorer, Construction, Créer) restent entièrement dans l'écran, texte jamais tronqué ; l'étape et le curseur de taille disparaissent du détail catalogue (taille fixe uniforme conservée côté serveur, création libre toujours réglable). Santé serveur version 107, cache service worker v107, boot v107.
+
 ## v106 — Aide du menu en sections, logo 10 secondes
 
 Le long texte d'aide du menu est **compartimenté en sections** (🧭 Se déplacer, 🌻 Actions, 🎓 Progresser, 🏠 Habiter, 💬 Communiquer, ✨ Bien démarrer) et **caché derrière un bouton ⓘ Information** dans le menu : il ne s'affiche plus en permanence, un clic l'ouvre en accordéon, un second le referme. À **chaque démarrage ou rafraîchissement**, le logo officiel **plein centre** reste affiché **le plus long des deux : de vraies 10 secondes, ou le temps nécessaire pour recharger toute la page** si elle met plus longtemps, puis disparaît. Santé serveur version 106, cache service worker v106, boot v106.
