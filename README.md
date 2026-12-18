@@ -1,5 +1,39 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v100 — X discret
+
+Le bouton **✕** de toutes les fenêtres devient discret : petit (28 px, 24–26 px dans les sous-menus), semi-transparent et fondu dans l’interface, sans bordure épaisse ni ombre. Au survol, au focus clavier ou au toucher, il devient net (fond rouge, ✕ blanc, contour visible). La zone tactile reste large grâce à une marge invisible autour du bouton. Santé serveur version 100, cache service worker v100, boot v100.
+
+## v99 — Bouton X partout, modes du bas simplifiés
+
+Toutes les fenêtres qui s’ouvrent ont un bouton **✕ visible en haut à droite** pour fermer rapidement : panneaux, popups, menu radial, discussion et ses sous-menus émojis/interactions/confirmation, création et détail/info, inventaire, compétences et progression, carte, profil, courrier, apparence, explorer, maître du jeu, installation, voix, prix, aventure, compagnon, maison, construction et mobilier. Le X réutilise les fermetures/annulations existantes quand elles ont un effet propre. Le bouton **Discuter** des modes du bas est supprimé, devenu inutile avec la barre de discussion bas-gauche ; **Explorer** et **Mode Création** restent. Santé serveur version 99, cache service worker v99, boot v99.
+
+## v98 — Barre de discussion et notifications
+
+Barre de discussion bas-gauche toujours visible avec bouton d’ouverture et saisie rapide. Dans la fenêtre, les émojis sont regroupés derrière le bouton 😊 et les quatre interactions Saluer/Réagir/Inviter/Groupe derrière le bouton menu ☰. Fenêtre fermée, les trois messages récents apparaissent en aperçus cliquables au-dessus de la barre ; pastilles de notification non-lus pour Groupe et Amis sur les onglets et sur le bouton de la barre. Santé serveur version 98, cache service worker v98, boot v98.
+
+## v97 — Discussion compacte
+
+Fenêtre Discuter allégée selon la capture de Micaël : suppression du bas de fenêtre (interaction/aucun mim à proximité, créer un groupe, fermer), scrollbar masquée proprement dans les messages, onglets, réactions et actions, hauteur réduite, saisie/réactions/actions compactes. Fermer par le ✕ en haut, créer/quitter le groupe depuis le bouton Groupe des actions avec confirmation compacte. Santé serveur version 97, cache service worker v97, boot v97.
+
+## v96 — Actions radial pelouse, compétences visibles
+
+Suppression du bouton Actions et de son panneau : clic droit sur la pelouse (ou un objet) ouvre la grande roue avec les actions de base retrouvées du monde 3D — s’asseoir/se coucher dans l’herbe, sauter, courir, jouer au ballon, danser, prier, saluer, manger, boire, tenir/utiliser un objet porté (sprite homme/femme mains devant + objet en main), écrire/lire — plus le contextuel (banc, table, lit, fontaine, rivière, soins, détritus, intérieur). Près d’un bois : couper du bois / faire un feu préparés en suggestions (hache et foyer à créer par les mims, plus tard). Apprentissage de compétence temporisé avec barre de progression visible en haut (niveau visé, %, temps restant), exploration comprise et reprise après reconnexion ; compétences accessibles 🎓 en haut et menu. Santé serveur version 96, cache service worker v96, boot v96.
+
+## v95 — Sprites du catalogue à taille fixe
+
+- Les sprites posés depuis la bibliothèque de construction gardent
+  une taille fixe uniforme de 100 % pour que le monde reste cohérent.
+- Pour ces objets, aucun redimensionnement : curseur du détail,
+  outil Redimensionner, molette sur l'objet et actions Agrandir /
+  Rapetissir de la roue sont retirés ; la molette zoome la carte.
+- Le serveur force aussi 100 % si un client envoie une autre taille
+  pour un objet du catalogue, et les anciens objets avec sprite sont
+  affichés à la taille fixe.
+- La création libre par description conserve son curseur de taille
+  quand elle ne vient pas du catalogue.
+- Santé serveur version 95, cache service worker v95, boot v95.
+
 ## v94 — Quitter le groupe de discussion
 
 - Bouton « 🚪 Quitter le groupe » visible dès qu'un groupe existe,

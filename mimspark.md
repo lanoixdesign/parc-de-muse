@@ -159,8 +159,9 @@ mims proches et distances en mètres, création de groupe et sortie du groupe av
 Création** (catalogue des objets déjà construits par les autres mims et
 des éléments du monde à poser rangés en catégories mobilier, bâtiment,
 nature, décoration, véhicules et communauté, recherche, aperçu fantôme,
-déplacer, pivoter, redimensionner, couleur, matériau, grille, puis
-placer ; vote de la communauté seulement pour les constructions et les
+déplacer, pivoter, couleur, matériau, grille, puis placer ;
+les sprites de la bibliothèque ont une taille fixe uniforme,
+sans redimensionnement ; vote de la communauté seulement pour les constructions et les
 objets lourds en mémoire).
 
 ## Panneaux selon l'appareil (v89)
@@ -187,9 +188,12 @@ La création monte en niveaux selon la présence réelle cumulée :
 routes et ville. Les bâtiments se bâtissent uniquement sur sa
 parcelle. Menu de construction à gauche, détail de l'objet à droite ;
 sur téléphone, icônes seulement et bouton ⓘ pour les explications.
-L'objet choisi apparaît sur la carte : on le glisse-dépose, on règle
-sa taille au curseur ou à la molette, clic droit pour la roue
-tourner / déplacer / redimensionner, puis ✓ Placer.
+L'objet choisi apparaît sur la carte : on le glisse-dépose, clic
+droit pour la roue tourner / déplacer, puis ✓ Placer. Les sprites
+de la bibliothèque gardent une taille fixe uniforme de 100 % :
+aucun curseur, aucune molette et aucune action de roue ne les
+redimensionne. Seule la création libre par description conserve
+un réglage de taille.
 
 ## Décorations de chantier automatiques (v91)
 
@@ -212,4 +216,25 @@ ou le propriétaire de la parcelle où il se trouve peut le supprimer,
 même si c'est l'objet d'un autre mim.
 
 
-Version v94 : quitter le groupe de discussion (bouton visible, confirmation, groupe dissous si dernier membre) ; v93 discussion bas-gauche rattachée au chat.
+Version v100 : bouton X discret, petit et semi-transparent, fondu dans l’interface, net au survol et au focus. Version v99 : bouton X en haut à droite de toutes les fenêtres qui s’ouvrent (panneaux, popups, radial, discussion et sous-menus, création/info, inventaire, compétences, carte, profil, courrier, apparence) ; bouton Discuter des modes du bas supprimé, barre de discussion bas-gauche conservée, Explorer et Création restent. Version v98 : barre de discussion bas-gauche, émojis regroupés, interactions dans un menu, aperçus des messages récents fenêtre fermée, pastilles Groupe et Amis. Version v97 : fenêtre de discussion compacte, bas supprimé, scrollbar masquée. Version v96 : sprites de la bibliothèque de construction à taille fixe uniforme, sans redimensionnement au curseur, à la molette ou dans la roue ; création libre par description avec taille réglable. Version v94 : quitter le groupe de discussion.
+
+
+## v100 — X discret
+
+Le ✕ de chaque fenêtre est petit, semi-transparent et fondu dans l’interface ; il devient net au survol, au focus clavier et au toucher, avec une zone tactile élargie invisible.
+
+## v99 — Bouton X partout
+
+Chaque fenêtre qui s’ouvre se ferme rapidement par le ✕ en haut à droite. Les modes du bas ne gardent que Explorer et Mode Création ; la discussion passe par la barre bas-gauche.
+
+## v98 — Barre de discussion et notifications
+
+Barre bas-gauche toujours visible ; émojis derrière 😊, interactions derrière ☰ ; fenêtre fermée, aperçus cliquables des messages récents et pastilles non-lus Groupe/Amis sur les onglets et la barre.
+
+## v97 — Discussion compacte
+
+Fenêtre Discuter compacte : plus de bas de fenêtre (aucun mim à proximité, créer un groupe, fermer), scrollbar masquée, saisie, réactions et actions resserrées ; fermer en haut, groupe depuis les actions.
+
+## v96 — Actions dans le radial, compétences visibles
+
+Plus de bouton Actions : clic droit sur la pelouse ou un objet ouvre la roue avec toutes les actions de base et contextuelles (s'asseoir, se coucher, sauter, courir, jouer au ballon, danser, prier, saluer, manger, boire, tenir/utiliser un objet porté, écrire/lire ; près d'un bois, couper du bois et faire un feu sont préparés en suggestions, les mims créeront hache et foyer). Pendant un apprentissage de compétence, exploration comprise, une barre de progression visible montre le niveau visé, le pourcentage et le temps restant ; les compétences sont accessibles par le bouton 🎓 en haut et dans le menu.
