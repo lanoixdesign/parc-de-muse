@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v101 — Construction et création séparées
+
+La fenêtre **🏗️ Construction** (mode du bas) regroupe le catalogue de la bibliothèque de construction — éléments à taille fixe uniforme, glisser-déposer, détail à droite — et le bouton **Bâtir sur ma parcelle** (bâtiment sur sa parcelle seulement, aperçu, vote 24 h, échafaudage). La fenêtre **✨ Créer** est distincte : création libre par description (objet ou fonctionnalité, aperçu à confirmer, taille réglable, votes des objets lourds, intérieur/livre/sac), ouverte par le nouveau bouton **✨ Créer en bas à droite** (et par le menu). Les deux fenêtres ne s'ouvrent jamais ensemble ; fermer l'une ne ferme pas l'autre par erreur. Santé serveur version 101, cache service worker v101, boot v101.
+
 ## v100 — X discret
 
 Le bouton **✕** de toutes les fenêtres devient discret : petit (28 px, 24–26 px dans les sous-menus), semi-transparent et fondu dans l’interface, sans bordure épaisse ni ombre. Au survol, au focus clavier ou au toucher, il devient net (fond rouge, ✕ blanc, contour visible). La zone tactile reste large grâce à une marge invisible autour du bouton. Santé serveur version 100, cache service worker v100, boot v100.

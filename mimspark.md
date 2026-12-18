@@ -216,8 +216,12 @@ ou le propriétaire de la parcelle où il se trouve peut le supprimer,
 même si c'est l'objet d'un autre mim.
 
 
-Version v100 : bouton X discret, petit et semi-transparent, fondu dans l’interface, net au survol et au focus. Version v99 : bouton X en haut à droite de toutes les fenêtres qui s’ouvrent (panneaux, popups, radial, discussion et sous-menus, création/info, inventaire, compétences, carte, profil, courrier, apparence) ; bouton Discuter des modes du bas supprimé, barre de discussion bas-gauche conservée, Explorer et Création restent. Version v98 : barre de discussion bas-gauche, émojis regroupés, interactions dans un menu, aperçus des messages récents fenêtre fermée, pastilles Groupe et Amis. Version v97 : fenêtre de discussion compacte, bas supprimé, scrollbar masquée. Version v96 : sprites de la bibliothèque de construction à taille fixe uniforme, sans redimensionnement au curseur, à la molette ou dans la roue ; création libre par description avec taille réglable. Version v94 : quitter le groupe de discussion.
+Version v101 : fenêtre Construction (catalogue, bâtiment sur parcelle) et fenêtre Créer (création libre par description) séparées, bouton ✨ Créer en bas à droite. Version v100 : bouton X discret, petit et semi-transparent, fondu dans l’interface, net au survol et au focus. Version v99 : bouton X en haut à droite de toutes les fenêtres qui s’ouvrent (panneaux, popups, radial, discussion et sous-menus, création/info, inventaire, compétences, carte, profil, courrier, apparence) ; bouton Discuter des modes du bas supprimé, barre de discussion bas-gauche conservée, Explorer et Création restent. Version v98 : barre de discussion bas-gauche, émojis regroupés, interactions dans un menu, aperçus des messages récents fenêtre fermée, pastilles Groupe et Amis. Version v97 : fenêtre de discussion compacte, bas supprimé, scrollbar masquée. Version v96 : sprites de la bibliothèque de construction à taille fixe uniforme, sans redimensionnement au curseur, à la molette ou dans la roue ; création libre par description avec taille réglable. Version v94 : quitter le groupe de discussion.
 
+
+## v101 — Construction et création séparées
+
+Construction et création ne partagent plus la même fenêtre. **🏗️ Construction** (mode du bas) : catalogue de la bibliothèque de construction à taille fixe, placement par glisser-déposer, détail de l'objet, et bâtir un bâtiment sur sa parcelle (aperçu, vote 24 h, échafaudage). **✨ Créer** (bouton en bas à droite) : création libre par description d'un objet ou d'une fonctionnalité, aperçu à confirmer, taille réglable, objets lourds en vote, intérieur, livre et sac. Une seule des deux fenêtres est ouverte à la fois.
 
 ## v100 — X discret
 
