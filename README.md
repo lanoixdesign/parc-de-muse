@@ -1,5 +1,13 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v109 — Maître du jeu discret dans l’interface
+
+L’interface ne prévient plus visiblement les joueurs que les conversations sont encadrées : le panneau et la messagerie du **Maître du jeu** parlent seulement d’aide privée (question, bug, idée). L’information sur la sécurité des échanges reste disponible discrètement dans la documentation et les **mentions légales**, où il est précisé que la modération n’a que des fins de sécurité et de prévention. Santé serveur version 109, cache service worker v109, boot v109.
+
+## v108 — Maître du jeu, modération, mentions légales, météo et Nouvel An
+
+Le **Maître du jeu** est visible sous ce nom dans le menu et épinglé en messagerie privée ; il ne participe jamais aux conversations publiques et n’annonce les événements que rarement, sans spam. Modération serveur : gros mots remplacés par des astérisques, anti-spam, rapports privés pour harcèlement, violence verbale et échanges douteux (notamment toute sollicitation visant un mineur), avertissement puis blocage temporaire puis bannissement progressif, signalement depuis la discussion et réexamen par sa boîte. Accessible par boîte aux lettres et messagerie. Archive 3D déconnectée : aucun élément de l’ancien monde n’est répertorié dans l’état isométrique. **Mentions légales et cookies** dans le menu et à `/mentions-legales` (jeu gratuit, aucune vente donc pas de CGV, aucun cookie publicitaire ni traceur tiers, stockage local nécessaire seulement). Compteur discret du Nouvel An toujours présent. Météo remise et lisible — soleil, nuages selon la couverture, pluie, orage, neige, brouillard — données réelles en arrière-plan rafraîchies toutes les **6 heures**, ville jamais affichée. Santé serveur version 108, cache service worker v108, boot v108.
+
 ## v107 — Construction téléphone sans chevauchement
 
 Retour capture téléphone : le catalogue de construction n'est plus décalé hors écran à gauche, il s'affiche en feuille basse pleine largeur ; sur ordinateur, Construction devient une seule sidebar à droite où catalogue et détail de l'objet sont fusionnés (plus de panneau à gauche et détail à droite), et sur mobile le détail s'intègre proprement dans la feuille catalogue sans chevauchement ; toutes les barres de défilement sont masquées partout tout en gardant le défilement au doigt ; les boutons du bas (Explorer, Construction, Créer) restent entièrement dans l'écran, texte jamais tronqué ; l'étape et le curseur de taille disparaissent du détail catalogue (taille fixe uniforme conservée côté serveur, création libre toujours réglable). Santé serveur version 107, cache service worker v107, boot v107.

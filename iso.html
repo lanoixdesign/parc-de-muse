@@ -986,6 +986,29 @@
     #creation-detail{max-height:calc(54dvh - 66px)}
   }
 
+  /* v108 : Maître du jeu visible en messagerie, mentions
+     légales, compteur Nouvel An discret, météo lisible. */
+  #compteur-nouvel-an108{position:fixed;z-index:18;left:50%;
+    top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);
+    max-width:calc(100vw - 24px);padding:5px 12px;border-radius:999px;
+    background:rgba(49,24,92,.72);color:#fff;font-size:12px;font-weight:800;
+    letter-spacing:.01em;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;pointer-events:none;
+    box-shadow:0 4px 16px rgba(49,24,92,.28)}
+  #meteo108{font-weight:900}
+  .discuter-avatar.maitre{background:#5b21b6;box-shadow:inset 0 0 0 2px #fbbf24}
+  .discuter-conv.maitre108{background:rgba(91,33,182,.16)}
+  .discuter-conv.maitre108 .discuter-conv-nom{color:#fde68a}
+  #panneau-legal108{max-width:min(620px,calc(100vw - 24px));
+    max-height:calc(100dvh - 90px);overflow:auto}
+  #panneau-legal108 section{margin:14px 0}
+  #panneau-legal108 h3{margin:0 0 6px;color:#5b21b6}
+  #panneau-legal108 p{margin:6px 0;line-height:1.5}
+  @media (max-width:640px){
+    #compteur-nouvel-an108{top:calc(54px + env(safe-area-inset-top));
+      font-size:11px;padding:4px 9px}
+  }
+
 </style>
 </head>
 <body>
@@ -1040,7 +1063,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v107">
+<script data-boot="v109">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1090,7 +1113,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '107');
+  var u = new URL(location.href); u.searchParams.set('v', '109');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1114,6 +1137,7 @@ setTimeout(function () {
   <button class="icone-btn" id="nuit" type="button" aria-label="Jour, affichage personnel" aria-pressed="false" title="Jour">☀️</button>
 </header>
 <div id="annonce-haut" role="status" aria-live="polite"><span class="texte"></span><button id="annonce-fermer" type="button" aria-label="Fermer le message" title="Fermer">✕</button></div>
+<div id="compteur-nouvel-an108" role="status" aria-label="Compte à rebours du Nouvel An">🎆 Nouvel An…</div>
 <div id="competence-progression" role="status" aria-live="polite">
   <button class="fermer-fenetre99" type="button" data-fermer99="competence-progression" aria-label="Fermer la progression" title="Fermer">✕</button><div class="titre"><span id="competence-progression-titre">🎓 Apprentissage</span><span id="competence-progression-temps"></span></div><div class="piste"><div class="remplissage" id="competence-progression-barre"></div></div><div class="detail" id="competence-progression-detail"></div></div>
 <div id="barriere-proposition" role="dialog" aria-label="Barrière d'exploration">
@@ -1159,6 +1183,7 @@ setTimeout(function () {
     <button id="discuter-reagir" type="button">❤️ Réagir</button>
     <button id="discuter-inviter" type="button">✉️ Inviter</button>
     <button id="discuter-groupe" type="button">👥 Groupe</button>
+    <button id="discuter-signaler" type="button">🛡️ Signaler au Maître du jeu</button>
     <div id="discuter-notif-reglages" aria-label="Paramètres de notifications">
       <strong>🔔 Paramètres de notifications</strong>
       <label><input id="notif-messages" type="checkbox" checked> Notifications des messages</label>
@@ -1210,11 +1235,12 @@ setTimeout(function () {
   <button class="pill" id="competences-btn" type="button">🎓 Compétences</button>
   <button class="pill" id="prix-btn" type="button">🏆 Prix</button>
   <button class="pill" id="voix-menu-btn" type="button">🎙️ Discussion vocale</button>
-  <button class="pill" id="maitre-btn" type="button">📬 Maître du jeu</button>
+  <button class="pill" id="maitre-btn" type="button">🛡️ Maître du jeu</button>
+  <button class="pill" id="legal-btn" type="button">⚖️ Mentions légales &amp; cookies</button>
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v107</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v109</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1257,7 +1283,7 @@ setTimeout(function () {
       </ul>
     </details>
   </div>
-  <div id="credits">MimsPark — Créer · Discuter · Explorer<br>Pensé et proposé par Micaël Lanoix.<br>Autre jeu du créateur : <a href="https://survivalsandbox.io/" target="_blank" rel="noopener">Survival Sandbox</a></div>
+  <div id="credits">MimsPark — Créer · Discuter · Explorer<br>Pensé et proposé par Micaël Lanoix.<br>Autre jeu du créateur : <a href="https://survivalsandbox.io/" target="_blank" rel="noopener">Survival Sandbox</a><br><a href="/mentions-legales">Mentions légales &amp; cookies</a></div>
 </aside>
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
 <div class="panneau2" id="panneau-construction-catalogue" role="dialog" aria-label="Construction dans MimsPark">
@@ -1367,13 +1393,16 @@ setTimeout(function () {
 
 <div class="panneau2" id="panneau-maitre" role="dialog" aria-label="Boîte aux lettres du maître du jeu">
   <button class="fermer-fenetre99" type="button" data-fermer99="panneau" aria-label="Fermer le maître du jeu" title="Fermer">✕</button>
-  <h2>📬 Maître du jeu</h2>
-  <p>Un bug, une idée, ou autre chose ? Écris au maître du jeu :
-     ton message reste privé, il n'apparaît ni dans le chat ni dans le parc.</p>
+  <h2>🛡️ Maître du jeu</h2>
+  <p>Une question, un bug, une idée ou besoin d’aide ? Écris au
+     <strong>Maître du jeu</strong> ici ou par la messagerie :
+     ton message reste privé.</p>
   <label for="maitre-type">Type de message</label>
   <select id="maitre-type">
     <option value="bug">🐞 Bug</option>
     <option value="idee">💡 Idée</option>
+    <option value="signalement">🛡️ Signalement</option>
+    <option value="moderation">💬 Demande d’aide</option>
     <option value="autre">💬 Autre</option>
   </select>
   <label for="maitre-message">Ton message</label>
@@ -1383,6 +1412,21 @@ setTimeout(function () {
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
     <button id="maitre-fermer" type="button">Fermer</button>
     <button id="maitre-envoyer" class="valider" type="button">📬 Envoyer au maître du jeu</button>
+  </div>
+</div>
+
+<div class="panneau2" id="panneau-legal108" role="dialog" aria-label="Mentions légales et cookies">
+  <button class="fermer-fenetre99" type="button" data-fermer99="panneau" aria-label="Fermer les mentions légales" title="Fermer">✕</button>
+  <h2>⚖️ Mentions légales &amp; cookies</h2>
+  <section><h3>Éditeur</h3><p><strong>MimsPark — un monde qui vous ressemble</strong>, pensé et proposé par <strong>Micaël Lanoix</strong>, responsable de la publication. Contact par la boîte du Maître du jeu.</p>
+  <p>Jeu gratuit, aucune vente sur le site : pas de conditions générales de vente. Les MC sont une monnaie de jeu sans valeur monétaire.</p></section>
+  <section><h3>Hébergement</h3><p>o2switch, sur l’espace d’hébergement de l’éditeur.</p></section>
+  <section><h3>Cookies</h3><p>Aucun cookie publicitaire ni traceur tiers. Stockage local nécessaire seulement : pseudo, apparence, position, langue, notifications et cache de l’application.</p></section>
+  <section><h3>Données et sécurité</h3><p>Le serveur journalise pseudo, constructions, courrier secret, messages au Maître du jeu et rapports de modération. Voix de proximité en pair à pair, avec ton accord, sans enregistrement.</p>
+  <p>La modération n’a que des fins de sécurité et de prévention. Le Maître du jeu ne participe pas aux conversations publiques. Il censure les gros mots, lutte contre spam, harcèlement, violence verbale et échanges douteux, et peut avertir, bloquer temporairement puis bannir.</p></section>
+  <p><a href="/mentions-legales" target="_blank" rel="noopener">Lire la page complète des mentions légales</a></p>
+  <div class="ligne" style="justify-content:flex-end;margin-top:10px">
+    <button id="legal-fermer" class="valider" type="button">✓ Fermer</button>
   </div>
 </div>
 <div class="panneau2" id="panneau-installer" role="dialog" aria-label="Installer MimsPark">
@@ -4145,15 +4189,76 @@ function dessiner(ctx, images, META, monde, vue) {
   if (vue.nuit) { g.addColorStop(0, '#16264d'); g.addColorStop(1, '#3a4a7a'); }
   else { g.addColorStop(0, '#8ec9ee'); g.addColorStop(0.55, '#c4e4f7'); g.addColorStop(1, '#e8f3e2'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, Wpx, Hpx);
-  // Soleil / lune et nuages : fond de ciel uniquement, au-dessus de l'horizon
-  ctx.fillStyle = vue.nuit ? '#f4ecd8' : '#ffe9a8';
-  ctx.beginPath(); ctx.arc(Wpx - 110, 84, 34, 0, Math.PI * 2); ctx.fill();
-  if (!vue.nuit) {
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    [[150, 70, 62], [215, 62, 44], [520, 52, 54], [580, 46, 38], [Wpx - 340, 96, 48]].forEach(function (c) {
-      ctx.beginPath(); ctx.ellipse(c[0], c[1], c[2], c[2] * 0.36, 0, 0, Math.PI * 2); ctx.fill();
-    });
-  } else {
+  /* v108 météo remise et lisible : soleil, nuages selon la
+     couverture réelle, pluie/neige/orage/brouillard. Données
+     serveur rafraîchies toutes les 6 h, ville jamais affichée. */
+  var meteoVue108 = vue.meteo || {};
+  var temps108 = meteoVue108.temps || (vue.nuit ? 'nuit' : 'soleil');
+  var couverture108 = Math.max(0, Math.min(100,
+    Number(meteoVue108.couvertureNuageuse) || (temps108 === 'soleil' ? 8 : 55)));
+  if (temps108 === 'pluie' || temps108 === 'orage' || temps108 === 'couvert') {
+    ctx.fillStyle = vue.nuit ? 'rgba(30,41,59,.34)' : 'rgba(71,85,105,.20)';
+    ctx.fillRect(0, 0, Wpx, Hpx);
+  }
+  if (temps108 === 'soleil' || couverture108 < 45) {
+    ctx.fillStyle = vue.nuit ? '#f4ecd8' : '#ffe9a8';
+    ctx.beginPath(); ctx.arc(Wpx - 110, 84, 34, 0, Math.PI * 2); ctx.fill();
+    if (!vue.nuit && temps108 === 'soleil') {
+      ctx.strokeStyle = 'rgba(255,214,90,.75)'; ctx.lineWidth = 4;
+      for (var rayon108 = 0; rayon108 < 8; rayon108++) {
+        var ang108 = rayon108 * Math.PI / 4 + (vue.temps || 0) * .04;
+        ctx.beginPath();
+        ctx.moveTo(Wpx - 110 + Math.cos(ang108) * 43, 84 + Math.sin(ang108) * 43);
+        ctx.lineTo(Wpx - 110 + Math.cos(ang108) * 58, 84 + Math.sin(ang108) * 58);
+        ctx.stroke();
+      }
+    }
+  } else if (vue.nuit) {
+    ctx.fillStyle = 'rgba(244,236,216,.55)';
+    ctx.beginPath(); ctx.arc(Wpx - 110, 84, 30, 0, Math.PI * 2); ctx.fill();
+  }
+  var nbNuages108 = Math.round(couverture108 / 14);
+  if (nbNuages108 > 0) {
+    ctx.fillStyle = temps108 === 'pluie' || temps108 === 'orage'
+      ? 'rgba(100,116,139,.88)' : vue.nuit
+        ? 'rgba(148,163,184,.34)' : 'rgba(255,255,255,.88)';
+    [[120,66,66],[205,56,48],[390,78,58],[520,52,54],[650,70,46],
+     [Wpx-350,96,52],[Wpx-230,58,44],[300,104,42]].slice(0, nbNuages108)
+      .forEach(function (c) {
+        ctx.beginPath(); ctx.ellipse(c[0], c[1], c[2], c[2] * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(c[0] - c[2] * .35, c[1] + 5, c[2] * .55, c[2] * .28, 0, 0, Math.PI * 2); ctx.fill();
+      });
+  }
+  if (temps108 === 'pluie' || temps108 === 'orage') {
+    ctx.strokeStyle = 'rgba(125,211,252,.72)'; ctx.lineWidth = 2;
+    var decalage108 = ((vue.temps || 0) * 260) % 46;
+    for (var goutte108 = 0; goutte108 < 90; goutte108++) {
+      var gx108 = (goutte108 * 97) % Math.max(1, Wpx);
+      var gy108 = (goutte108 * 61 + decalage108) % Math.max(1, Hpx);
+      ctx.beginPath(); ctx.moveTo(gx108, gy108);
+      ctx.lineTo(gx108 - 5, gy108 + 16); ctx.stroke();
+    }
+    if (temps108 === 'orage') {
+      ctx.fillStyle = 'rgba(250,204,21,.92)';
+      ctx.beginPath();
+      ctx.moveTo(Wpx * .68, 92); ctx.lineTo(Wpx * .64, 150);
+      ctx.lineTo(Wpx * .685, 150); ctx.lineTo(Wpx * .645, 218);
+      ctx.lineTo(Wpx * .73, 132); ctx.lineTo(Wpx * .695, 132);
+      ctx.closePath(); ctx.fill();
+    }
+  } else if (temps108 === 'neige') {
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    for (var flocon108 = 0; flocon108 < 80; flocon108++) {
+      var fx108 = (flocon108 * 83 + Math.sin((vue.temps || 0) + flocon108) * 12) % Math.max(1, Wpx);
+      var fy108 = (flocon108 * 47 + (vue.temps || 0) * 34) % Math.max(1, Hpx);
+      ctx.beginPath(); ctx.arc(fx108, fy108, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (temps108 === 'brouillard') {
+    ctx.fillStyle = 'rgba(226,232,240,.34)';
+    for (var brume108 = 0; brume108 < 5; brume108++)
+      ctx.fillRect(0, 90 + brume108 * 72, Wpx, 34);
+  }
+  if (vue.nuit && couverture108 < 55) {
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     for (var s = 0; s < 70; s++) {
       var sx = (s * 173) % Wpx, sy = (s * 97) % Math.max(120, Hpx * 0.4);
@@ -7268,7 +7373,7 @@ if (typeof document !== 'undefined') {
                  pose: null, hauteurAssise: 0, poseTransition: 1,
                  apparence: normaliserApparence(apparenceSauvee) };
   var cible = null, actionEnAttente = null, cheminExplorer = null, fantomeCreation = null, glisserCreation90 = null, deplacementCreation92 = null, minutesPresence90 = 0, niveauCreation90 = 1, zoom = Math.max(1.1, Math.min(1.55, innerWidth / 1050)),
-      zoomDehors = zoom, nuit = false, nuitManuelle = false, temperatureMeteo = null, touches = {};
+      zoomDehors = zoom, nuit = false, nuitManuelle = false, temperatureMeteo = null, meteo108 = null, nouvelAn108 = null, touches = {};
   if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 17.5; joueur.y = 14.6; }
   var vue = { cx: joueur.x, cy: joueur.y };
   function sauvegarderPosition() {
@@ -8468,10 +8573,16 @@ if (typeof document !== 'undefined') {
   addEventListener('blur', function () { touches = {}; });
   function majBoutonNuit() {
     var boutonNuit = document.getElementById('nuit');
-    boutonNuit.textContent = (nuit ? '🌙' : '☀️') +
+    var iconesMeteo108 = { soleil:'☀️', nuageux:'⛅', couvert:'☁️',
+      pluie:'🌧️', orage:'⛈️', neige:'❄️', brouillard:'🌫️' };
+    var icone108 = meteo108 && iconesMeteo108[meteo108.temps]
+      ? iconesMeteo108[meteo108.temps] : (nuit ? '🌙' : '☀️');
+    boutonNuit.textContent = icone108 +
       (temperatureMeteo != null ? ' ' + temperatureMeteo + '°' : '');
-    var libelleNuit = (nuit ? 'Nuit' : 'Jour') +
-      (temperatureMeteo != null ? ' · ' + temperatureMeteo + ' °C' : '');
+    var libelleNuit = (meteo108 && meteo108.libelle ? meteo108.libelle
+        : (nuit ? 'Nuit' : 'Jour')) +
+      (temperatureMeteo != null ? ' · ' + temperatureMeteo + ' °C' : '') +
+      ' · météo rafraîchie toutes les 6 h';
     boutonNuit.title = libelleNuit;
     boutonNuit.setAttribute('aria-label', libelleNuit + ', affichage personnel');
     boutonNuit.setAttribute('aria-pressed', nuit ? 'true' : 'false');
@@ -8631,6 +8742,12 @@ if (typeof document !== 'undefined') {
     statutMaitre.textContent = '';
     panneauMaitre.style.display = 'block';
     champMaitreMessage.focus();
+  });
+  document.getElementById('legal-btn').addEventListener('click', function () {
+    document.getElementById('panneau-legal108').style.display = 'block';
+  });
+  document.getElementById('legal-fermer').addEventListener('click', function () {
+    document.getElementById('panneau-legal108').style.display = 'none';
   });
   document.getElementById('maitre-fermer').addEventListener('click', function () {
     panneauMaitre.style.display = 'none';
@@ -10677,12 +10794,16 @@ if (typeof document !== 'undefined') {
     var zone = document.getElementById('discuter-messages');
     zone.innerHTML = '';
     var visibles = messagesDiscuter88.filter(function (m) {
+      if (ongletDiscuter88 === 'maitre') return m.onglet === 'maitre';
+      if (m.onglet === 'maitre') return false;
       return ongletDiscuter88 === 'monde' || m.onglet === ongletDiscuter88 ||
         (ongletDiscuter88 === 'amis' && m.onglet === 'proximite');
     }).slice(-30);
     if (!visibles.length) {
       var vide = document.createElement('p');
-      vide.textContent = ongletDiscuter88 === 'groupe'
+      vide.textContent = ongletDiscuter88 === 'maitre'
+        ? 'Écris en privé au Maître du jeu : une question, un bug, une idée ou besoin d’aide.'
+        : ongletDiscuter88 === 'groupe'
         ? (groupeDiscuter88 ? 'Ton groupe est prêt : écris le premier message.'
                             : 'Crée un groupe avec les mims proches pour discuter et explorer à plusieurs.')
         : 'Aucun message ici pour le moment : salue les mims proches !';
@@ -10708,7 +10829,7 @@ if (typeof document !== 'undefined') {
     var onglet93 = onglet || 'proximite';
     var message98 = { de: de, texte: texte, onglet: onglet93, heure: Date.now() };
     messagesDiscuter88.push(message98);
-    if (de !== 'Vous') {
+    if (de !== 'Vous' && onglet93 !== 'maitre') {
       ['proximite','groupe','amis','monde'].forEach(function (onglet98) {
         var concerne98 = onglet98 === 'monde' || onglet98 === onglet93 ||
           (onglet98 === 'amis' && onglet93 === 'proximite');
@@ -10754,12 +10875,38 @@ if (typeof document !== 'undefined') {
   window.__fermerDiscuter98 = fermerDiscuter98;
   window.__ouvrirDiscuter93 = ouvrirDiscuter93;
   function envoyerDiscuter88(texte) {
-    texte = String(texte || '').trim().slice(0, 90);
+    texte = String(texte || '').trim().slice(0, 500);
     if (!texte) return;
+    if (ongletDiscuter88 === 'maitre') {
+      /* v108 : messagerie privée du Maître du jeu, jamais le chat public. */
+      var type108 = /^signalement\b/i.test(texte) ? 'signalement'
+        : /^bug\b/i.test(texte) ? 'bug' : 'autre';
+      if (window.parcIsoApi) window.parcIsoApi('/api/iso/action', {
+        action: 'maitre-du-jeu', typeMessage: type108, texte: texte,
+        langue: 'fr', lieu: 'messagerie', x: joueur.x, y: joueur.y
+      }).then(function () {
+        annoncer('🛡️ Message privé reçu par le Maître du jeu.', 4000);
+      }).catch(function (e108) {
+        annoncer('🛡️ ' + (e108.message || 'Message non envoyé.'), 5000);
+      });
+      window.__mimsparkMessageDiscuter('Vous', texte, 'maitre');
+      return;
+    }
+    texte = texte.slice(0, 90);
     joueur.bulle = texte; joueur.bulleJusqua = performance.now() + 4500;
-    if (window.parcIsoApi) window.parcIsoApi('/api/chat',
-      { message: texte }).catch(function () {});
-    window.__mimsparkMessageDiscuter('Vous', texte, ongletDiscuter88);
+    if (window.parcIsoApi) {
+      window.parcIsoApi('/api/chat', { message: texte }).then(function (d108) {
+        joueur.bulle = d108.message || texte;
+        window.__mimsparkMessageDiscuter('Vous', d108.message || texte,
+          ongletDiscuter88);
+        if (d108.avertissement) annoncer(d108.avertissement, 6000);
+      }).catch(function (e108) {
+        joueur.bulle = null;
+        annoncer(e108.message || '🛡️ Message bloqué par la modération.', 6000);
+      });
+    } else {
+      window.__mimsparkMessageDiscuter('Vous', texte, ongletDiscuter88);
+    }
   }
   /* v94 : quitter le groupe. Bouton visible des qu'un groupe existe,
      confirmation integree, groupe dissous si on est le dernier membre. */
@@ -10851,6 +10998,14 @@ if (typeof document !== 'undefined') {
     function () { envoyerDiscuter88('❤️'); fermerSousMenus98(); });
   document.getElementById('discuter-inviter').addEventListener('click',
     function () { envoyerDiscuter88('✉️ Venez me rejoindre, on explore ensemble ?'); fermerSousMenus98(); });
+  document.getElementById('discuter-signaler').addEventListener('click', function () {
+    fermerSousMenus98(); fermerDiscuter98();
+    document.getElementById('maitre-type').value = 'signalement';
+    document.getElementById('maitre-message').placeholder =
+      'Qui signales-tu, et que s’est-il passé ? Ton signalement reste privé.';
+    document.getElementById('panneau-maitre').style.display = 'block';
+    document.getElementById('maitre-message').focus();
+  });
   document.getElementById('discuter-groupe').addEventListener('click', function () {
     fermerSousMenus98();
     if (groupeDiscuter88) demanderQuitterGroupe94(); else creerGroupe88();
@@ -10901,10 +11056,13 @@ if (typeof document !== 'undefined') {
       titre103.textContent = (ongletDiscuter88 === 'groupe' && groupeDiscuter88)
         ? '👥 ' + groupeDiscuter88.nom
         : ({ amis: '💬 Amis et proximité', proximite: '💬 Amis et proximité',
-             groupe: '👥 Groupe du parc', monde: '🌍 Monde' }[ongletDiscuter88] || '💬 Discuter');
-      sous103.textContent = ongletDiscuter88 === 'groupe' && groupeDiscuter88
-        ? groupeDiscuter88.membres + ' membre(s)'
-        : 'Échanger · Rejoindre · Partager';
+             groupe: '👥 Groupe du parc', monde: '🌍 Monde',
+             maitre: '🛡️ Maître du jeu' }[ongletDiscuter88] || '💬 Discuter');
+      sous103.textContent = ongletDiscuter88 === 'maitre'
+        ? 'Conversation privée'
+        : ongletDiscuter88 === 'groupe' && groupeDiscuter88
+          ? groupeDiscuter88.membres + ' membre(s)'
+          : 'Échanger · Rejoindre · Partager';
     } else if (vue === 'nouvelle') {
       titre103.textContent = 'Nouvelle conversation';
       sous103.textContent = 'Choisir un mim, un groupe ou le monde';
@@ -10916,6 +11074,8 @@ if (typeof document !== 'undefined') {
   window.__vue103 = vue103;
   function dernierMessage103(onglet) {
     var liste103 = messagesDiscuter88.filter(function (m) {
+      if (onglet === 'maitre') return m.onglet === 'maitre';
+      if (m.onglet === 'maitre') return false;
       return onglet === 'monde' || m.onglet === onglet ||
         (onglet === 'amis' && m.onglet === 'proximite');
     });
@@ -10954,6 +11114,15 @@ if (typeof document !== 'undefined') {
   }
   function conversations103() {
     var lignes = [];
+    var dMaitre108 = dernierMessage103('maitre');
+    lignes.push({ section: 'discussions', icone: '🛡️', classe: 'maitre',
+      nom: 'Maître du jeu', maitre108: true,
+      apercu: dMaitre108
+        ? (dMaitre108.de === 'Vous' ? 'Vous : ' : '') + dMaitre108.texte
+        : 'Privé : question, bug, idée, aide',
+      heure: dMaitre108 ? heureDiscuter88(dMaitre108.heure) : '',
+      nonLus: 0,
+      action: function () { ouvrirConversation103('maitre'); } });
     var dAmis = dernierMessage103('amis');
     lignes.push({ section: 'discussions', icone: '💬', classe: '',
       nom: 'Amis et proximité',
@@ -11002,8 +11171,10 @@ if (typeof document !== 'undefined') {
       zone.appendChild(vide); return;
     }
     lignes.forEach(function (l) {
-      zone.appendChild(ligneConv103(l.icone, l.classe, l.nom, l.apercu,
-        l.heure, l.nonLus, l.action));
+      var ligne108 = ligneConv103(l.icone, l.classe, l.nom, l.apercu,
+        l.heure, l.nonLus, l.action);
+      if (l.maitre108) ligne108.classList.add('maitre108');
+      zone.appendChild(ligne108);
     });
   }
   window.__majListe103 = majListe103;
@@ -11013,6 +11184,9 @@ if (typeof document !== 'undefined') {
       .trim().toLowerCase();
     zone.innerHTML = '';
     var options = [
+      { icone: '🛡️', classe: 'maitre', nom: 'Maître du jeu',
+        apercu: 'Conversation privée : question ou aide',
+        action: function () { ouvrirConversation103('maitre'); } },
       { icone: '👥', classe: 'groupe', nom: 'Nouveau groupe',
         apercu: 'Créer un groupe avec les mims proches',
         action: function () { creerGroupe88(); } },
@@ -11786,12 +11960,16 @@ if (typeof document !== 'undefined') {
         (d.chat || []).forEach(function (m) {
           if (m.id > dernierChatSeq) {
             dernierChatSeq = m.id;
-            if (m.pseudo !== pseudoSync)
-              bullesAutres[m.pseudo] = { texte: m.message,
-                jusqua: performance.now() + 6000 };
-            if (m.pseudo === 'Muse') annoncer('🧚 Muse : ' + m.message, 7000);
-            if (m.pseudo !== pseudoSync && window.__mimsparkMessageDiscuter)
-              window.__mimsparkMessageDiscuter('Mim proche', m.message, 'proximite');
+            if (m.pseudo === 'Maître du jeu' || m.pseudo === 'Muse' || m.systeme) {
+              /* Annonce système rare, jamais une conversation publique. */
+              annoncer('🛡️ Maître du jeu : ' + m.message, 7000);
+            } else {
+              if (m.pseudo !== pseudoSync)
+                bullesAutres[m.pseudo] = { texte: m.message,
+                  jusqua: performance.now() + 6000 };
+              if (m.pseudo !== pseudoSync && window.__mimsparkMessageDiscuter)
+                window.__mimsparkMessageDiscuter('Mim proche', m.message, 'proximite');
+            }
           }
         });
         autresJoueursVue = (d.presenceIso || [])
@@ -11819,8 +11997,19 @@ if (typeof document !== 'undefined') {
         if (d.meteo) {
           if (!nuitManuelle) nuit = d.meteo.phaseJour === 'nuit' ||
                  d.meteo.phaseJour === 'crepuscule';
+          meteo108 = d.meteo;
           temperatureMeteo = d.meteo.temperature;
           majBoutonNuit();
+        }
+        if (d.nouvelAn) {
+          nouvelAn108 = d.nouvelAn;
+          var compteur108 = document.getElementById('compteur-nouvel-an108');
+          if (compteur108) compteur108.textContent = d.nouvelAn.texte;
+        }
+        if (d.moderation && d.moderation.message &&
+            window.__moderation108 !== d.moderation.message) {
+          window.__moderation108 = d.moderation.message;
+          annoncer(d.moderation.message, 7000);
         }
         if (d.chronoscoin) {
           statutSync('🌻 MimsPark · 🪙 ' + d.chronoscoin.soldeCC + ' MC');
@@ -12105,6 +12294,20 @@ if (typeof document !== 'undefined') {
     window.__mimsparkPret = true;
   }
 
+  /* Compteur Nouvel An discret, toujours présent, mis à jour
+     localement chaque minute depuis la cible serveur. */
+  setInterval(function () {
+    var el108 = document.getElementById('compteur-nouvel-an108');
+    if (!el108 || !nouvelAn108 || !nouvelAn108.cible) return;
+    var reste108 = Math.max(0, Math.floor(
+      (Date.parse(nouvelAn108.cible) - Date.now()) / 1000));
+    var jours108 = Math.floor(reste108 / 86400);
+    var heures108 = Math.floor(reste108 % 86400 / 3600);
+    var minutes108 = Math.floor(reste108 % 3600 / 60);
+    el108.textContent = '🎆 Nouvel An ' + nouvelAn108.annee + ' dans ' +
+      (jours108 ? jours108 + ' j ' : '') + heures108 + ' h ' +
+      String(minutes108).padStart(2, '0') + ' min';
+  }, 30000);
   var dernier = performance.now(), boucleDemarree = false;
   function demarrerBoucle() {
     if (boucleDemarree) return;
@@ -12409,7 +12612,7 @@ if (typeof document !== 'undefined') {
     }
     dessiner(ctx, images, META, monde, {
       w: tailleEcran().w, h: tailleEcran().h, cx: vue.cx, cy: vue.cy,
-      zoom: zoom, nuit: nuit, joueur: joueur, pseudo: joueur.nom,
+      zoom: zoom, nuit: nuit, meteo: meteo108, joueur: joueur, pseudo: joueur.nom,
       interieur: mode === 'dedans' ? interieur : null,
       invite: invite, fondu: fondu,
       selection: mode === 'dedans' ? selection : null,
