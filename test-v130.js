@@ -11,14 +11,14 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v130'));
-assert.ok(iso.includes('<script data-boot="v130">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 130'));
-assert.ok(app.includes('const VERSION_SERVEUR130 = 130'));
-assert.ok(sw.includes('mimspark-v130-anti-cache'));
-assert.ok(llms.includes('Version actuelle : v130'));
+assert.ok(iso.includes('MimsPark · v131'));
+assert.ok(iso.includes('<script data-boot="v131">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 131'));
+assert.ok(app.includes('const VERSION_SERVEUR131 = 131'));
+assert.ok(sw.includes('mimspark-v131-maison-construction-mobile'));
+assert.ok(llms.includes('Version actuelle : v131'));
 // Headers serveur radicaux.
-assert.ok(app.includes('ENTETES_SANS_CACHE130'));
+assert.ok(app.includes('ENTETES_SANS_CACHE131'));
 assert.ok(app.includes("'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'"));
 assert.ok(app.includes("'pragma': 'no-cache'"));
 assert.ok(app.includes("'expires': '0'"));
@@ -50,7 +50,7 @@ assert.ok(iso.includes("['get-entete', 'post-json']"));
 assert.ok(iso.includes('delaiTotal129: 5500'));
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v130-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v131-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -75,7 +75,7 @@ assert.ok(iso.includes('delaiTotal129: 5500'));
     assert.ok(cc.includes('max-age=0'), nom + ' max-age=0');
     assert.strictEqual(r.headers.get('pragma'), 'no-cache', nom);
     assert.strictEqual(r.headers.get('expires'), '0', nom);
-    assert.strictEqual(r.headers.get('x-mimspark-version'), '130', nom);
+    assert.strictEqual(r.headers.get('x-mimspark-version'), '131', nom);
   };
   try {
     let sante = null;
@@ -87,7 +87,7 @@ assert.ok(iso.includes('delaiTotal129: 5500'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 130);
+    assert.strictEqual(sante.version, 131);
     for (const route of ['/', '/iso.html', '/sw.js',
         '/manifest.webmanifest', '/offline.html', '/llms.txt']) {
       const r = await fetch(base + route + '?t=' + Date.now());
@@ -95,11 +95,11 @@ assert.ok(iso.includes('delaiTotal129: 5500'));
       verifierSansCache(r, route);
       const texte = await r.text();
       if (route === '/' || route === '/iso.html') {
-        assert.ok(texte.includes('data-boot="v130"'), route);
+        assert.ok(texte.includes('data-boot="v131"'), route);
         assert.ok(texte.includes('__mimsparkVerifierVersion130'), route);
       }
       if (route === '/sw.js') {
-        assert.ok(texte.includes('mimspark-v130-anti-cache'));
+        assert.ok(texte.includes('mimspark-v131-maison-construction-mobile'));
         assert.ok(texte.includes('clients.claim'));
       }
     }

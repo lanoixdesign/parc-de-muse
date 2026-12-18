@@ -13,10 +13,10 @@ const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 const ia = require('./ia-muse');
 
 // Version 123 partout.
-assert.ok(iso.includes('MimsPark · v130'));
-assert.ok(iso.includes('<script data-boot="v130">'));
-assert.ok(app.includes('version: VERSION_SERVEUR130, iso: true'));
-assert.ok(sw.includes('mimspark-v130'));
+assert.ok(iso.includes('MimsPark · v131'));
+assert.ok(iso.includes('<script data-boot="v131">'));
+assert.ok(app.includes('version: VERSION_SERVEUR131, iso: true'));
+assert.ok(sw.includes('mimspark-v131'));
 
 // IA : etat serveur fiable expose, badge panneau + apercu, seulement si false.
 assert.ok(app.includes('ia122: { configuree: IA120.iaConfiguree()'));
@@ -73,7 +73,7 @@ assert.ok(iso.includes('dessinerVelo123(pf, tailleFantome,'));
 assert.ok(iso.includes('ctx.lineWidth = Math.max(7, 11 * u)'));
 assert.ok(iso.includes('v126 sens reel ecran'));
 // llms UTF-8 + version.
-assert.ok(llms.includes('Version actuelle : v130'));
+assert.ok(llms.includes('Version actuelle : v131'));
 assert.ok(llms.includes('v123 : retest v122'));
 assert.ok(!llms.includes('�'));
 assert.ok(app.includes("'text/plain'") && app.includes('charset=utf-8'));
@@ -107,17 +107,17 @@ assert.ok(app.includes("'text/plain'") && app.includes('charset=utf-8'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + erreurs);
-    assert.strictEqual(sante.version, 130);
+    assert.strictEqual(sante.version, 131);
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.archive3d, false);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v130'));
+    assert.ok(page.includes('MimsPark · v131'));
     assert.ok(page.includes('id="creation-ia-etat122"'));
     assert.ok(page.includes('grid-auto-rows:88px'));
     const repLlms = await fetch(base + '/llms.txt');
     assert.ok((repLlms.headers.get('content-type') || '').includes('charset=utf-8'));
     const txtLlms = await repLlms.text();
-    assert.ok(txtLlms.includes('Version actuelle : v130'));
+    assert.ok(txtLlms.includes('Version actuelle : v131'));
     assert.ok(txtLlms.includes('Micaël Lanoix'));
     console.log('test-v124 : OK (badge, couleur, catalogue, velo, llms, sante)');
   } finally {

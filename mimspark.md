@@ -320,6 +320,10 @@ Entrée diagnostiquée, clic gauche véhicule prioritaire, posture vélo recalé
 
 POST d’entrée qui pend : timeouts corps (4 s) et réponse (12 s), logs sûrs début/fin route/durée/code, `POST /api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine pour profils/visite/présence si les POST JSON sont bloqués, reload sur version dynamique et profil choisi conservé.
 
+## v131
+
+Maison plaçable : GET en-tête d'abord généralisé aux petites actions API quand les POST pendent selon l'origine (retry POST borné, anti-doublon, exclus photo/voix/secrets), Bâtir toujours visible avec guidance parcelle libre, réservation et chantier confirmés par le serveur, erreurs précises. Construction mobile : feuille 46 % extensible par poignée jusqu'à 92 %, catalogue/recherche/Bâtir/X visibles.
+
 ## v130
 
 Anti-cache radical : HTML racine/`/iso.html` et `/sw.js` en no-store/no-cache serveur, HTML jamais gardé par le service worker, purge des anciens caches, skipWaiting + clients.claim, vérification `/api/sante` au boot et rechargement unique horodaté vers la version serveur si écart, bouton Recharger sur version serveur + timestamp, menu sur version serveur. Entrée GET en-tête d'abord v129 conservée.

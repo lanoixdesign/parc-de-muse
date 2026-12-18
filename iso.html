@@ -1603,6 +1603,63 @@
   @media (max-width:390px) and (orientation:portrait){
     #panneau-discuter{height:min(50dvh,470px);max-height:50dvh}
   }
+
+  /* v131 Construction mobile extensible. Cause du bug : la
+     poignee ecrivait style.height en inline, mais les regles
+     mobile precedentes imposaient height/min(52dvh)!important
+     (et height:auto!important en remonte) : le glisser ne
+     changeait donc pas la hauteur reelle. Desormais la hauteur
+     vit dans --hauteur-construction131 (46dvh par defaut,
+     glisser/clic jusqu'a 92dvh), lue par cette regle finale. */
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #panneau-construction-catalogue{
+      --hauteur-construction131:46dvh;
+      left:8px;right:8px;width:auto;max-width:calc(100vw - 16px);
+      top:auto;bottom:calc(8px + env(safe-area-inset-bottom));
+      transform:none;box-sizing:border-box;
+      height:min(var(--hauteur-construction131),
+        calc(100dvh - 16px - env(safe-area-inset-top)
+          - env(safe-area-inset-bottom)))!important;
+      max-height:min(92dvh,
+        calc(100dvh - 16px - env(safe-area-inset-top)
+          - env(safe-area-inset-bottom)))!important;
+      min-height:0!important;overflow:hidden!important;
+      border-radius:22px;
+      padding:4px 11px calc(10px + env(safe-area-inset-bottom))}
+    #panneau-construction-catalogue[style*="display: block"]{
+      display:flex!important;flex-direction:column}
+    #panneau-construction-catalogue > .poignee-panneau{
+      flex:0 0 auto;position:relative;top:auto;z-index:5;
+      width:100%;height:34px;margin:0;padding:0;
+      touch-action:none;cursor:grab}
+    #panneau-construction-catalogue > .fermer-fenetre99{
+      position:absolute!important;top:8px;right:8px;z-index:27}
+    #panneau-construction-catalogue > .creation-entete,
+    #panneau-construction-catalogue > #creation-memoire,
+    #panneau-construction-catalogue > #catalogue-recherche,
+    #panneau-construction-catalogue > #catalogue-categories,
+    #panneau-construction-catalogue > #creation-detail,
+    #panneau-construction-catalogue > #creation-batir,
+    #panneau-construction-catalogue > #construction-statut{
+      flex:0 0 auto;min-width:0}
+    #panneau-construction-catalogue #catalogue-recherche{
+      width:100%;box-sizing:border-box}
+    #panneau-construction-catalogue #catalogue-grille{
+      flex:1 1 auto;min-height:0!important;max-height:none!important;
+      overflow-y:auto!important;overflow-x:hidden!important;
+      overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+      touch-action:pan-y}
+    #panneau-construction-catalogue #creation-batir{
+      margin-top:8px;margin-bottom:0}
+    #panneau-construction-catalogue.replie{
+      height:58px!important;max-height:58px!important}
+  }
+  /* v131 parcours maison : etapes et bouton toujours lisibles. */
+  #construction-etapes131{font-size:13px;font-weight:800;margin:6px 0}
+  #construction-valider{font-size:16px;font-weight:900;
+    padding:12px 18px}
+  #construction-valider:disabled{opacity:.55}
+  #parcelle-action:disabled{opacity:.65}
 </style>
 </head>
 <body>
@@ -1684,11 +1741,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v130">
+<script data-boot="v131">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 130; /* v130 version du client charge */
+window.__mimsparkVersion = 131; /* v131 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2054,7 +2111,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v130</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v131</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -2117,7 +2174,7 @@ setTimeout(function () {
     <button type="button" data-categorie="communaute" data-icone="🌻">🌻 Mims</button>
   </div>
   <div id="catalogue-grille"></div>
-  <button class="creation-choix" id="creation-batir" data-icone="🏠" type="button" aria-label="Bâtir sur ma parcelle" title="Bâtir sur ma parcelle">🏠 Bâtir</button>
+  <button class="creation-choix" id="creation-batir" data-icone="🏠" type="button" aria-label="Bâtir ma maison" title="Bâtir ma maison">🏠 Bâtir ma maison</button>
   <p id="construction-statut" role="status" aria-live="polite"></p>
   <div class="ligne fermeture-bas116" style="justify-content:flex-end;margin-top:10px">
     <button id="construction-catalogue-fermer" class="valider" type="button">✓ Fermer</button>
@@ -2365,9 +2422,9 @@ setTimeout(function () {
 </div>
 <div class="panneau2" id="panneau-construction" role="dialog" aria-label="Bâtir sur ma parcelle">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:construction-annuler" aria-label="Fermer la construction" title="Fermer">✕</button>
-  <h2>🏠 Bâtir sur ma parcelle</h2>
-  <p>Décris ce que tu veux construire. Aperçu fantôme dans le monde avant
-     confirmation, vote de la communauté 24 h, échafaudage pendant le chantier.</p>
+  <h2>🏠 Bâtir ma maison</h2>
+  <p id="construction-etapes131">1 · Parcelle réservée ✓ &nbsp; 2 · Décris ta maison &nbsp; 3 · Lance le chantier</p>
+  <p>Le fantôme vert sur ta parcelle montre l’emplacement. Vote de la communauté 24 h, échafaudage pendant le chantier.</p>
   <textarea id="construction-description" rows="2" maxlength="160"
     placeholder="Ex. une petite maison avec un jardin fleuri et un toit rouge…"></textarea>
   <div class="ligne" id="construction-types"></div>
@@ -2377,7 +2434,7 @@ setTimeout(function () {
   <p id="construction-apercu-info"></p>
   <div class="ligne" style="justify-content:flex-end;margin-top:14px">
     <button id="construction-annuler" type="button">Annuler</button>
-    <button id="construction-valider" class="valider" type="button">✓ Lancer le chantier</button>
+    <button id="construction-valider" class="valider" type="button">✓ Placer ma maison · lancer le chantier</button>
   </div>
 </div>
 <div class="panneau2" id="panneau-meubles" role="dialog" aria-label="Mobilier">
@@ -8536,8 +8593,24 @@ if (typeof document !== 'undefined') {
   var etat = creerEtatTerrain();
   var fileActionsServeur = [], envoyerActionReel = null;
   function envoyerAction(action, donnees) {
-    if (envoyerActionReel) envoyerActionReel(action, donnees || {});
-    else fileActionsServeur.push([action, donnees || {}]);
+    /* v131 : retourne une promesse pour que les parcours
+       importants (reserver/construire) attendent la confirmation
+       serveur au lieu d'afficher un succes optimiste silencieux.
+       Les anciens appels qui ignorent le retour restent proteges
+       des rejets non geres par le catch ci-dessous. */
+    if (envoyerActionReel) {
+      var p131 = envoyerActionReel(action, donnees || {});
+      if (p131 && p131.catch) p131.catch(function () {});
+      return p131;
+    }
+    var sync131 = location.pathname === '/' ||
+      location.pathname === '/iso' || location.pathname === '/iso/';
+    if (!sync131)
+      return Promise.resolve({ ok: true, local131: true });
+    return new Promise(function (resoudre131, rejeter131) {
+      fileActionsServeur.push([action, donnees || {},
+        resoudre131, rejeter131]);
+    });
   }
   var parcelleSelectionnee = null, apercuBatiment = null;
   function sauvegarderEtat() {
@@ -10187,27 +10260,54 @@ if (typeof document !== 'undefined') {
         departH = panneau.getBoundingClientRect().height;
         poignee.setPointerCapture(e.pointerId);
       });
+      function appliquerHauteur131(h) {
+        /* v131 : Construction lit --hauteur-construction131
+           (les height!important historiques ecrasaient l'inline). */
+        if (panneau.id === 'panneau-construction-catalogue')
+          panneau.style.setProperty('--hauteur-construction131',
+            h + 'px');
+        else panneau.style.height = h + 'px';
+        poignee.setAttribute('aria-valuenow',
+          String(Math.round(h / innerHeight * 100)));
+      }
       poignee.addEventListener('pointermove', function (e) {
         if (!glisse) return;
         var delta = departY - e.clientY;
         if (Math.abs(delta) > 6) bouge = true;
         if (!bouge) return;
-        var maxH = Math.min(innerHeight * .92, 920); /* v116 : remontable bien davantage */
-        var h = Math.max(58, Math.min(maxH, departH + delta));
+        e.preventDefault();
+        var maxH = Math.min(innerHeight * .92, 920);
+        var minH = panneau.id === 'panneau-construction-catalogue'
+          ? Math.min(innerHeight * .46, maxH) : 58;
+        var h = Math.max(minH, Math.min(maxH, departH + delta));
         panneau.classList.remove('replie');
         panneau.classList.toggle('remonte115', h > innerHeight * .5);
         panneau.classList.toggle('remonte116', h > innerHeight * .78);
-        panneau.style.height = h + 'px';
+        appliquerHauteur131(h);
       });
-      poignee.addEventListener('pointerup', function () {
+      function finirGlisse131() {
         glisse = false;
-        if (bouge && panneau.getBoundingClientRect().height <= 90) {
+        if (bouge && panneau.id !== 'panneau-construction-catalogue' &&
+            panneau.getBoundingClientRect().height <= 90) {
           panneau.classList.add('replie'); panneau.style.height = '';
           poignee.setAttribute('aria-expanded', 'false');
         }
-      });
+      }
+      poignee.addEventListener('pointerup', finirGlisse131);
+      poignee.addEventListener('pointercancel', finirGlisse131);
       poignee.addEventListener('click', function () {
         if (bouge) { bouge = false; return; }
+        if (panneau.id === 'panneau-construction-catalogue') {
+          /* v131 : clic poignee = bascule 46 % <-> 92 %. */
+          var grand131 = panneau.getBoundingClientRect().height >
+            innerHeight * .7;
+          panneau.classList.remove('replie');
+          appliquerHauteur131(innerHeight * (grand131 ? .46 : .92));
+          panneau.classList.toggle('remonte116', !grand131);
+          poignee.setAttribute('aria-expanded',
+            grand131 ? 'false' : 'true');
+          return;
+        }
         var replie = panneau.classList.toggle('replie');
         if (!replie) panneau.style.height = '';
         poignee.setAttribute('aria-expanded', replie ? 'false' : 'true');
@@ -10220,6 +10320,7 @@ if (typeof document !== 'undefined') {
           panneau.classList.remove('replie'); panneau.classList.remove('remonte115');
           panneau.classList.remove('remonte116');
           panneau.style.height = '';
+          panneau.style.removeProperty('--hauteur-construction131');
           poignee.setAttribute('aria-expanded', 'true');
           panneau.scrollTop = 0;
         }
@@ -10551,10 +10652,40 @@ if (typeof document !== 'undefined') {
     if (p.proprietaire === joueur.nom && !p.batiment) {
       ouvrirConstruction(p); return;
     }
-    var r = reserverParcelle(etat, monde.parcelles, p.id, joueur.nom, Date.now());
-    if (r.ok) envoyerAction('reserver', { parcelleId: p.id });
-    if (r.ok) { reconstruireMonde(); ouvrirConstruction(p); }
-    majBarreParcelle();
+    if (p.proprietaire || parcelleDuJoueur(etat, joueur.nom)) {
+      majBarreParcelle(); return;
+    }
+    /* v131 : reservation confirmee par le serveur AVANT d'ouvrir
+       Bâtir. Avant, l'optimiste local ouvrait le panneau meme si
+       le POST pendait/etait refuse, puis la parcelle disparaissait
+       sans explication : impossible de placer sa maison. */
+    var bouton131 = document.getElementById('parcelle-action');
+    var info131 = document.getElementById('parcelle-info');
+    bouton131.disabled = true;
+    bouton131.textContent = '⏳ Réservation…';
+    info131.textContent = '🌱 Réservation de ta parcelle…';
+    envoyerAction('reserver', { parcelleId: p.id }).then(function (d131) {
+      var confirmee131 = d131 && d131.iso52 && d131.iso52.parcelles &&
+        d131.iso52.parcelles[p.id] &&
+        d131.iso52.parcelles[p.id].proprietaire === joueur.nom;
+      if (!confirmee131 && !(d131 && d131.local131)) {
+        var r131 = reserverParcelle(etat, monde.parcelles, p.id,
+          joueur.nom, Date.now());
+        if (!r131.ok) throw new Error(r131.raison);
+      }
+      reconstruireMonde();
+      var p2 = monde.parcelles.filter(function (q) {
+        return q.id === p.id; })[0] || p;
+      annoncer('🌱 Parcelle réservée ! Décris ta maison, puis lance le chantier.', 6000);
+      ouvrirConstruction(p2);
+    }).catch(function (e131) {
+      info131.textContent = '⚠️ ' + (e131.message ||
+        'Réservation refusée, réessaie.');
+      annoncer('⚠️ ' + (e131.message ||
+        'Réservation refusée, réessaie.'), 7000);
+      bouton131.disabled = false;
+      majBarreParcelle();
+    });
   });
   function apercuDepuisPanneau() {
     var description = document.getElementById('construction-description').value;
@@ -10573,12 +10704,13 @@ if (typeof document !== 'undefined') {
     }
     apercuBatiment = { sprite: ap.analyse.sprite, x: ap.x, y: ap.y,
                        taille: ap.taille };
-    info.textContent = 'Aperçu : ' + NOMS_BATIMENT[ap.analyse.type] +
+    info.textContent = '👻 Fantôme sur ta parcelle : ' +
+      NOMS_BATIMENT[ap.analyse.type] +
       (ap.analyse.couleur ? ' · ' + ap.analyse.couleur : '') +
       (ap.analyse.jardin ? ' · avec jardin' : '') +
       ' · chantier environ ' + ap.delaiHeures + ' h' +
-      ' · poids mémoire estimé ' + formatOctets(ap.poidsMemoireKo * 1024) +
-      ' · construction : vote de la communauté 24 h.';
+      ' · 🧠 ' + formatOctets(ap.poidsMemoireKo * 1024) +
+      ' · 🗳️ vote 24 h. Clique « Placer ma maison » pour lancer.';
     document.getElementById('construction-valider').disabled = false;
     return ap;
   }
@@ -10607,6 +10739,9 @@ if (typeof document !== 'undefined') {
     var pl101 = document.getElementById('panneau-creation');
     if (pl101) pl101.style.display = 'none';
     panneauConstruction.style.display = 'block';
+    var desc131 = document.getElementById('construction-description');
+    if (!desc131.value.trim())
+      desc131.value = 'une petite maison avec un jardin fleuri';
     apercuDepuisPanneau();
     majBarreParcelle();
   }
@@ -10628,16 +10763,44 @@ if (typeof document !== 'undefined') {
   document.getElementById('construction-valider').addEventListener('click', function () {
     var ap = apercuDepuisPanneau();
     if (!ap) return;
-    /* Prototype : 1 heure de chantier reelle = 1 minute ici, annonce. */
-    var r = lancerConstruction(etat, ap, joueur.nom, Date.now(),
-                               ap.delaiHeures * 60 * 1000);
-    if (r.ok) envoyerAction('construire', { parcelleId: parcelleSelectionnee, description: ap.analyse.description, taille: ap.taille, sourceCatalogue: constructionCatalogueFixe95 });
-    if (r.ok) {
+    /* v131 : chantier confirme par le serveur avant de fermer.
+       Avant, le local fermait comme un succes pendant que le POST
+       pendait/etait refuse, puis la maison disparaissait. */
+    var bouton131 = document.getElementById('construction-valider');
+    var info131 = document.getElementById('construction-apercu-info');
+    var parcelleId131 = parcelleSelectionnee;
+    bouton131.disabled = true;
+    bouton131.textContent = '⏳ Lancement du chantier…';
+    envoyerAction('construire', { parcelleId: parcelleId131,
+      description: ap.analyse.description, taille: ap.taille,
+      sourceCatalogue: constructionCatalogueFixe95 })
+    .then(function (d131) {
+      var confirme131 = d131 && d131.iso52 &&
+        (d131.iso52.batiments || []).some(function (b131) {
+          return b131.parcelleId === parcelleId131; });
+      if (!confirme131) {
+        /* Prototype local hors serveur seulement. */
+        var r131 = lancerConstruction(etat, ap, joueur.nom,
+          Date.now(), ap.delaiHeures * 60 * 1000);
+        if (!r131.ok) throw new Error(r131.raison ||
+          'Chantier refusé, réessaie.');
+      }
       panneauConstruction.style.display = 'none';
       apercuBatiment = null; constructionCatalogueFixe95 = false;
+      bouton131.textContent =
+        '✓ Placer ma maison · lancer le chantier';
       reconstruireMonde();
       majBarreParcelle();
-    }
+      annoncer('🏗️ Chantier lancé sur ta parcelle ! Vote de la communauté 24 h, échafaudage en place.', 8000);
+    }).catch(function (e131) {
+      info131.textContent = '⚠️ ' + (e131.message ||
+        'Chantier refusé, réessaie.');
+      annoncer('⚠️ ' + (e131.message ||
+        'Chantier refusé, réessaie.'), 7000);
+      bouton131.disabled = false;
+      bouton131.textContent =
+        '✓ Placer ma maison · lancer le chantier';
+    });
   });
 
   /* Courrier secret : boite automatique par parcelle occupee, clic sur la
@@ -12164,8 +12327,15 @@ if (typeof document !== 'undefined') {
     var p = parcelleId && monde && monde.parcelles.filter(function (q) {
       return q.id === parcelleId; })[0];
     var inv = assurerInventaire(etat.inventaire);
-    document.getElementById('creation-batir').style.display =
-      p && !p.batiment ? '' : 'none';
+    /* v131 : Bâtir toujours visible. Avant, sans parcelle le
+       bouton disparaissait (ou ne faisait rien) : aucun chemin
+       visible vers la maison depuis Construction. */
+    var boutonBatir131 = document.getElementById('creation-batir');
+    boutonBatir131.style.display = '';
+    boutonBatir131.textContent = p && !p.batiment
+      ? '🏠 Bâtir ma maison'
+      : p && p.batiment ? '🏠 Voir ma maison'
+      : '🌱 Choisir une parcelle libre';
     document.getElementById('creation-meubles').style.display =
       mode === 'dedans' && interieur && auDomicile() ? '' : 'none';
     document.getElementById('creation-livre').style.display =
@@ -12345,7 +12515,44 @@ if (typeof document !== 'undefined') {
     var parcelleId = parcelleDuJoueur(etat, joueur.nom);
     var p = parcelleId && monde.parcelles.filter(function (q) {
       return q.id === parcelleId; })[0];
-    if (!p || p.batiment) { majChoixCreation(); return; }
+    if (p && p.batiment) {
+      panneauCreation.style.display = 'none';
+      panneauConstructionCatalogue.style.display = 'none';
+      majBoutonCreer101(false); fermerDetailCreation90();
+      parcelleSelectionnee = p.id;
+      vue.cx = p.x + p.w / 2; vue.cy = p.y + p.h / 2;
+      cameraLibre = true;
+      majBarreParcelle();
+      annoncer(p.batiment.etat === 'chantier'
+        ? '🏗️ Ta maison est en chantier · vote de la communauté 24 h.'
+        : '🏠 Voici ta maison.', 6000);
+      return;
+    }
+    if (!p) {
+      /* v131 : guider vers la parcelle libre la plus proche,
+         la selectionner et montrer le bouton Réserver. */
+      var libres131 = (monde.parcelles || []).filter(function (q) {
+        return !q.proprietaire && !q.batiment; }).sort(function (a, b) {
+          return Math.hypot(a.x + a.w / 2 - joueur.x,
+              a.y + a.h / 2 - joueur.y) -
+            Math.hypot(b.x + b.w / 2 - joueur.x,
+              b.y + b.h / 2 - joueur.y); });
+      panneauCreation.style.display = 'none';
+      panneauConstructionCatalogue.style.display = 'none';
+      majBoutonCreer101(false); fermerDetailCreation90();
+      if (!libres131.length) {
+        annoncer('🌱 Aucune parcelle libre pour le moment.', 6000);
+        return;
+      }
+      var libre131 = libres131[0];
+      parcelleSelectionnee = libre131.id;
+      vue.cx = libre131.x + libre131.w / 2;
+      vue.cy = libre131.y + libre131.h / 2;
+      cameraLibre = true;
+      majBarreParcelle();
+      annoncer('🌱 Voici une parcelle libre : clique « Réserver cette parcelle », puis décris ta maison.', 8000);
+      return;
+    }
     var description = document.getElementById('creation-description').value;
     if (description.trim())
       document.getElementById('construction-description').value = description;
@@ -13236,11 +13443,16 @@ if (typeof document !== 'undefined') {
       fantomeCreation.materiau;
     if (fantomeCreation.categorie === 'batiment') {
       document.getElementById('creation-description').value = description;
+      document.getElementById('construction-description').value =
+        description;
       constructionCatalogueFixe95 = true;
       document.getElementById('creation-taille').value = 100;
       document.getElementById('creation-taille-valeur').textContent = '100 %';
-      statutCreation('Construction choisie dans le catalogue, taille fixe : bâtis-la sur ta parcelle, vote de la communauté 24 h.');
-      majChoixCreation();
+      fantomeCreation = null; objetCatalogue88 = null;
+      majOutilsCreation88();
+      /* v131 : aller directement au parcours maison (parcelle
+         libre guidee si besoin), pas un statut sans suite. */
+      document.getElementById('creation-batir').click();
       return;
     }
     var ap = analyserCreationLibre(description, fantomeCreation.taille,
@@ -13414,6 +13626,10 @@ if (typeof document !== 'undefined') {
     window.parcIsoApi = function (chemin, corps, optionsEntree129) {
       corps = Object.assign({}, corps || {});
       corps.pseudo = pseudoSync; corps.machineId = machineIdSync;
+      /* v131 : id d'idempotence, identique pour GET et son retry
+         POST, pour ne jamais rejouer une action deja traitee. */
+      corps.__requeteId131 = 'r' + Date.now().toString(36) + '-' +
+        Math.random().toString(36).slice(2, 12);
       /* v129 : cause prouvee par le code v128 = 5 essais en serie
          (POST 3,5 s + formulaire 6 s + GET 6 s + POST 3,5 s + GET
          6 s + attentes = ~28 s par appel, profils puis visite puis
@@ -13424,6 +13640,15 @@ if (typeof document !== 'undefined') {
          5,5 s chacun = 11 s max les deux), jamais indefini. */
       var entree129 = ['/api/visite', '/api/iso/presence',
         '/api/pseudo/profils'].indexOf(chemin) >= 0;
+      /* v131 : GET en-tete d'abord pour toutes les petites
+         actions API (maison/parcelle/discussion/creation...),
+         pas seulement l'entree. Exclus POST seul : photo, voix
+         SDP, recuperation par code/QCM, reinitialisation admin. */
+      var getEntete131 = chemin.indexOf('/api/') === 0 &&
+        ['/api/photo/ajouter', '/api/iso/voix',
+         '/api/pseudo/recuperer',
+         '/api/pseudo/recuperation-qcm/repondre',
+         '/api/pseudo/reinitialiser'].indexOf(chemin) < 0;
       var budget129 = entree129
         ? Math.min(11000, Math.max(2000,
             Number(optionsEntree129 && optionsEntree129.delaiTotal129) || 8000))
@@ -13432,21 +13657,20 @@ if (typeof document !== 'undefined') {
       var codes129 = [];
       var corpsTexte129 = JSON.stringify(corps);
       var corpsEntete129 = '';
-      if (entree129) {
+      if (getEntete131) {
         var brut129 = new TextEncoder().encode(corpsTexte129);
         var binaire129 = '';
         brut129.forEach(function (octet129) {
           binaire129 += String.fromCharCode(octet129); });
         corpsEntete129 = btoa(binaire129)
           .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        /* En-tete borne : au-dela de ~8 Ko encodes, POST direct
-           (jamais d'en-tete geant bloque par proxy/WAF). Les corps
-           d'entree reels font quelques centaines d'octets. */
-        if (corpsEntete129.length > 8000) corpsEntete129 = '';
+        /* En-tete borne a 6000 caracteres encodes (~4,5 Ko
+           decodes) : au-dela (meubles, long livre...), POST direct,
+           jamais d'en-tete geant bloque par proxy/WAF. */
+        if (corpsEntete129.length > 6000) corpsEntete129 = '';
       }
-      var transports129 = entree129
-        ? (corpsEntete129 ? ['get-entete', 'post-json'] : ['post-json'])
-        : ['post-json'];
+      var transports129 = corpsEntete129
+        ? ['get-entete', 'post-json'] : ['post-json'];
       function progression129(numero129) {
         if (!entree129 || connecteSync) return;
         var el129 = document.getElementById('entree-statut');
@@ -13652,13 +13876,20 @@ if (typeof document !== 'undefined') {
       if (c) chargerFramesAnimal(c.animal);
     }
     envoyerActionReel = function (action, donnees) {
-      if (!connecteSync) { fileActionsServeur.push([action, donnees]); return; }
+      if (!connecteSync)
+        return new Promise(function (resoudre131, rejeter131) {
+          fileActionsServeur.push([action, donnees,
+            resoudre131, rejeter131]);
+        });
       var corps = Object.assign({ action: action }, donnees);
-      window.parcIsoApi('/api/iso/action', corps).then(function (d) {
-        appliquerEtatServeur(d.iso52);
-      }).catch(function (e) {
-        annoncer('🌿 ' + e.message, 4500);
-      });
+      return window.parcIsoApi('/api/iso/action', corps)
+        .then(function (d) {
+          appliquerEtatServeur(d.iso52);
+          return d;
+        }).catch(function (e) {
+          annoncer('🌿 ' + e.message, 4500);
+          throw e;
+        });
     };
     function lieuSync() {
       if (mode === 'dedans' && porteActuelle)
@@ -14084,7 +14315,11 @@ if (typeof document !== 'undefined') {
       annoncer('🌻 Bienvenue dans MimsPark, mim : bâtis ta maison, ' +
         'rencontre les autres mims, explore et entraide-toi.', 8000);
       var file = fileActionsServeur; fileActionsServeur = [];
-      file.forEach(function (a) { envoyerActionReel(a[0], a[1]); });
+      file.forEach(function (a) {
+        var p131 = envoyerActionReel(a[0], a[1]);
+        if (a[2]) p131.then(a[2], a[3]);
+        else if (p131.catch) p131.catch(function () {});
+      });
       battementSync();
       setInterval(battementSync, 1800);
     }

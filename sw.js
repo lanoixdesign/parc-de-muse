@@ -1,8 +1,8 @@
-/* MimsPark v130 — service worker anti-cache : HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
+/* MimsPark v131 — service worker anti-cache : HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v130-anti-cache';
+var VERSION = 'mimspark-v131-maison-construction-mobile';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 var SHELL = ['/offline.html', '/manifest.webmanifest',
@@ -18,7 +18,7 @@ function assetSur(url) {
      /^\/iso-meta\/(meta|meta-interieur|meta-joueurs)\.json$/.test(url.pathname));
 }
 self.addEventListener('install', function (e) {
-  /* v130 : prise de controle immediate, shell recharge sans cache
+  /* v131 (anti-cache v130 conserve) : prise de controle immediate, shell recharge sans cache
      HTTP et surtout sans '/' : le HTML perime ne peut plus revenir. */
   e.waitUntil(Promise.all([
     caches.open(CACHE).then(function (c) {
