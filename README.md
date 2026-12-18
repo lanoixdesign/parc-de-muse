@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v117 — Menu contextuel du navigateur bloqué
+
+Retour sur capture PC : le menu contextuel du navigateur (Retour, Actualiser, Inspecter…) s’ouvrait **par-dessus le menu radial** au clic droit, parce que le blocage ne couvrait que le canvas du monde, pas le radial ni les panneaux affichés par-dessus. Le menu du navigateur est maintenant **bloqué partout dans le jeu** dès le démarrage : monde, menu radial, panneaux, barres et écran d’accueil. Au clic droit, **seul le radial du jeu** apparaît. Un **bouton plein écran discret ⛶** est en haut à droite, à côté de la température : un clic entre en plein écran, un clic en sort. Santé serveur version 117, cache service worker v117, boot v117.
+
 ## v116 — Construction mobile relevée
 
 Retour sur capture annotée : sur téléphone, le panneau **Construction se remonte bien davantage** par la poignée (jusqu’à **92 %** de l’écran, contre 78 %), le **X de fermeture est en haut à droite seulement** (plus de X en haut à gauche, plus de bouton Fermer en bas), le bouton **ⓘ info est discret** (petit, sans fond), les **cartes des objets sont carrées, pas rectangulaires** (grille 4 colonnes qui tient entièrement dans la largeur, **aucun scroll horizontal** droite-gauche, noms entiers), et les **sols verrouillés niveau 4 sont masqués avant le niveau 4** au lieu d’encombrer le catalogue en grisé. Correction mobile : un **clic court sur la pelouse ouvre le menu radial des actions pelouse** ; l’**appui prolongé conserve le joystick** sous le doigt. Santé serveur version 116, cache service worker v116, boot v116.
