@@ -1,5 +1,32 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v94 — Quitter le groupe de discussion
+
+- Bouton « 🚪 Quitter le groupe » visible dès qu'un groupe existe,
+  dans la fenêtre Discuter, avec l'état du groupe (nom, membres).
+- Confirmation intégrée avant la sortie ; si on est le dernier
+  membre, quitter dissoud le groupe, annoncé en une ligne en haut.
+- Après la sortie : retour à l'onglet Proximité, messages du groupe
+  retirés, bouton « Créer un groupe » de nouveau proposé.
+- Santé serveur version 94, cache service worker v94, boot v94.
+
+## v93 — Test réel corrigé, discussion bas-gauche
+
+- `/llms.txt` et `/mimspark.md` : vrais fichiers texte, jamais le
+  fallback app shell du service worker, `no-store`.
+- Version v93 affichée dans le menu ; boot, santé et cache alignés.
+- Clavier flèches et ZQSD robustes (touche + position physique,
+  reset au blur), recherche catalogue indépendante de la création
+  libre, noms du catalogue en français.
+- Discussion en bas à gauche, rattachée au chat existant : vraie
+  fenêtre type messagerie, bulles, saisie, micro, réactions,
+  onglets Proximité/Groupe/Amis/Monde et non-lus.
+- Radial au sol strictement contextuel, manger debout sans chaise,
+  panneau création droit rempli, menus sans chevauchement,
+  jauges en % avec état explicite, condition/tuiles préservées.
+- Inclut v92 : objets posés avec vrai sprite, déplacement par
+  tout le monde, suppression créateur ou propriétaire de parcelle.
+
 ## v87 — Grande roue radiale
 
 - Menu radial refait comme l'image de Micaël : grande roue de segments
@@ -2986,4 +3013,30 @@ Santé serveur version 91, cache service worker v91, boot v91.
 Captures : `capture-v91-catalogue-sans-construction.png`,
 `capture-v91-chantier-maison.png`.
 Test : `test-v91.js`. Rien poussé ni déployé avant validation des
+captures par Micaël.
+
+## v92 — Objets posés reconnaissables, déplaçables par tous (2026-12-18)
+
+Retour réel de Micaël, capture à l'appui : les objets posés
+s'affichaient en rectangles violets incompréhensibles, sans preview
+d'affichage et sans bouton pour les déplacer. Cause : l'asset du
+catalogue n'était conservé ni dans l'objet posé local ni côté
+serveur, et le rendu dessinait un socle générique avec une icône.
+Désormais l'asset est conservé de bout en bout (preview fantôme sur
+la carte = le vrai sprite en transparence, détail avec image, objet
+posé, serveur, autres mims) ; les anciens objets retrouvent leur
+sprite depuis leur description quand c'est possible ; une création
+libre par texte sans sprite connu montre une grande icône lisible,
+plus jamais de rectangle violet. Tous les objets posés sont
+déplaçables par tout le monde : glisser directement l'objet, ou clic
+/ clic droit → roue ✋ Déplacer, puis déposer (Échap annule). La
+suppression est réservée au créateur de l'objet ou au propriétaire
+de la parcelle où il se trouve, même si c'est l'objet d'un autre ;
+droits revérifiés côté serveur, déplacement et suppression
+journalisés.
+
+Santé serveur version 92, cache service worker v92, boot v92.
+Captures : `capture-v92-preview-mobile.png`,
+`capture-v92-objet-pose-mobile.png`, `capture-v92-roue-mobile.png`.
+Test : `test-v92.js`. Rien poussé ni déployé avant validation des
 captures par Micaël.

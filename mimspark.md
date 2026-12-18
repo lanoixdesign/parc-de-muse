@@ -155,7 +155,7 @@ destination, nouveau lieu découvert, amis à proximité), **Discuter**
 (fenêtre discussion panneau sombre violet, onglets Proximité / Groupe /
 Amis / Monde, messages avec heures, saisie, micro de proximité,
 réactions, saluer / réagir / inviter / groupe, interactions avec les
-mims proches et distances en mètres, création de groupe) et **Mode
+mims proches et distances en mètres, création de groupe et sortie du groupe avec confirmation, groupe dissous si dernier membre) et **Mode
 Création** (catalogue des objets déjà construits par les autres mims et
 des éléments du monde à poser rangés en catégories mobilier, bâtiment,
 nature, décoration, véhicules et communauté, recherche, aperçu fantôme,
@@ -198,3 +198,18 @@ peuvent pas être posées par les utilisateurs. Quand une maison est en
 chantier sur sa parcelle, elles apparaissent automatiquement :
 échafaudage selon l'avancement, grue, cônes et barrières. Dès que la
 maison est finie, elles disparaissent.
+
+## Objets posés reconnaissables et déplaçables (v92)
+
+Un objet choisi dans le catalogue se voit avant la pose : preview
+fantôme sur la carte avec son vrai sprite en transparence et image
+dans le détail. Une fois posé, il garde ce même sprite, visible par
+tous les mims ; une création libre par texte sans sprite connu
+montre une grande icône lisible. Tous les objets posés sont
+déplaçables par tout le monde, en les glissant directement ou par la
+roue au clic (✋ Déplacer). En revanche, seul le créateur de l'objet
+ou le propriétaire de la parcelle où il se trouve peut le supprimer,
+même si c'est l'objet d'un autre mim.
+
+
+Version v94 : quitter le groupe de discussion (bouton visible, confirmation, groupe dissous si dernier membre) ; v93 discussion bas-gauche rattachée au chat.

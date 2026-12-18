@@ -1,8 +1,8 @@
-/* MimsPark v79 — service worker PWA, actions contextuelles, sol propre.
+/* MimsPark v94 — service worker PWA, fichiers texte jamais en fallback.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v91-chantier-maison';
+var VERSION = 'mimspark-v94-quitter-groupe';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 var SHELL = ['/', '/offline.html', '/manifest.webmanifest',
@@ -42,6 +42,9 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return;
   // Donnees vivantes et privees : reseau seulement, jamais en cache.
   if (url.pathname.indexOf('/api/') === 0 || url.pathname.indexOf('/data/') === 0) return;
+  /* v93 : vrais fichiers texte, jamais le fallback app shell. */
+  if (url.pathname === '/llms.txt' || url.pathname === '/mimspark.md' ||
+      url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') return;
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(function (rep) {
       if (rep.ok && url.pathname === '/') {

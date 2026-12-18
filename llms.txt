@@ -33,3 +33,6 @@ MimsPark est une expérience sociale et une simulation de vie douce, à l'oppos�
 ## Crédits
 
 MimsPark est pensé et proposé par Micaël Lanoix. Autre jeu du même créateur : [Survival Sandbox](https://survivalsandbox.io/).
+
+
+Version v94 : quitter le groupe de discussion (bouton visible, confirmation, groupe dissous si dernier membre) ; v93 discussion bas-gauche rattachée au chat.

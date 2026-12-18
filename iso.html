@@ -476,6 +476,73 @@
     #creation-outils #creation-placer,#creation-outils #creation-fantome-annuler{width:auto;font-size:14px;padding:0 12px}
     #creation-outils #creation-placer::before,#creation-outils #creation-fantome-annuler::before{content:''}
   }
+
+  /* v93 : discussion bas-gauche rattachee au chat, menus sans
+     troncature ni chevauchement, panneau droit creation rempli. */
+  #version-menu{font-size:12px;font-weight:800;color:#c4b5fd;text-align:center;margin:8px 0 2px}
+  #panneau-discuter{left:10px;right:auto;top:auto;bottom:66px;width:min(390px,calc(100vw - 20px));
+    height:min(640px,calc(100dvh - 142px));max-height:calc(100dvh - 142px);
+    border-radius:22px;border:1px solid rgba(167,139,250,.65);
+    box-shadow:0 18px 54px rgba(0,0,0,.42);padding:0;overflow:hidden;
+    flex-direction:column;background:#0b141a!important}
+  #panneau-discuter[style*="display: block"]{display:flex!important}
+  #panneau-discuter .discuter-entete{flex:0 0 auto;padding:13px 15px 9px;background:#1f2c34;color:#fff}
+  #panneau-discuter .discuter-entete h2{margin:0;font-size:19px}
+  #panneau-discuter .discuter-entete p{margin:2px 0 8px;color:#aebac1!important}
+  #discuter-onglets{margin:0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  #discuter-onglets button{flex:1 0 auto;white-space:nowrap}
+  #discuter-messages{flex:1 1 auto;min-height:120px;max-height:none;overflow:auto;
+    padding:12px 10px;background:radial-gradient(circle at 20% 10%,rgba(37,211,102,.10),transparent 28%),#0b141a;
+    display:flex;flex-direction:column;gap:6px}
+  .discuter-message{max-width:82%;width:fit-content;padding:8px 10px 6px;margin:0;
+    border-radius:10px 10px 10px 3px;background:#1f2c34;color:#e9edef;line-height:1.35;
+    overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .discuter-message.moi{align-self:flex-end;border-radius:10px 10px 3px 10px;background:#005c4b}
+  .discuter-message .heure{float:none;display:block;text-align:right;margin-top:3px;
+    color:#aebac1;font-size:10px;font-weight:600}
+  .discuter-message .auteur{display:block;color:#53bdeb;font-size:11px;font-weight:800;margin-bottom:2px}
+  .discuter-message.moi .auteur{display:none}
+  #panneau-discuter .discuter-bas{flex:0 0 auto;padding:8px 10px 10px;background:#111b21}
+  #panneau-discuter .discuter-saisie{margin:0}
+  #panneau-discuter .discuter-saisie input{background:#2a3942;color:#fff;border-color:transparent;min-width:0}
+  #discuter-envoyer{background:#00a884!important;border-color:#00a884!important;border-radius:50%;width:44px;height:44px}
+  #discuter-micro{border-radius:50%;width:44px;height:44px}
+  .discuter-reactions,.discuter-actions{margin:7px 0 0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .discuter-reactions button,.discuter-actions button{flex:0 0 auto;white-space:nowrap}
+  #panneau-discuter .discuter-secondaire{flex:0 0 auto;max-height:150px;overflow:auto;
+    padding:8px 12px;background:#111b21;border-top:1px solid rgba(255,255,255,.08)}
+  #panneau-discuter .discuter-secondaire h2{font-size:15px!important;margin:2px 0 6px!important}
+  /* v94 : quitter le groupe, bouton visible + confirmation. */
+  #discuter-groupe-etat{color:#e9edef;font-weight:800;margin:8px 0 6px}
+  #discuter-quitter-groupe{width:100%;padding:11px;border-radius:12px;cursor:pointer;
+    border:1px solid rgba(248,113,113,.75);background:rgba(127,29,29,.55);
+    color:#fecaca;font-weight:900;font-size:15px}
+  #discuter-quitter-confirmation{margin-top:8px;padding:11px;border-radius:12px;
+    background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.55);color:#fff}
+  #discuter-quitter-confirmation p{margin:0 0 9px;color:#fff!important;font-weight:700}
+  #discuter-quitter-confirmation .ligne{display:flex;gap:8px;justify-content:flex-end}
+  #discuter-quitter-confirmer{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;font-weight:900}
+  #chat{width:min(390px,calc(100vw - 258px))}
+  #creation-detail{background:rgba(13,17,42,.96)!important;color:#fff!important;
+    border-left:1px solid rgba(167,139,250,.65);overflow:auto}
+  #creation-detail p{color:#cbd5e1!important}
+  #creation-detail .detail-aide{font-size:13px;line-height:1.45}
+  #creation-detail .detail-etapes{display:grid;gap:7px;margin:12px 0}
+  #creation-detail .detail-etapes span{padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:700}
+  .panneau2 h2,.panneau2 p,.mode-ligne,.catalogue-tuile span{overflow-wrap:anywhere}
+  .panneau2 button{max-width:100%;white-space:normal}
+  #modes-bas{max-width:calc(100vw - 20px)}
+  #barre-bas{z-index:12}
+  @media (max-width:900px) and (orientation:portrait), (max-width:640px){
+    #panneau-discuter{left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));
+      width:auto;height:min(62dvh,560px);max-height:62dvh;transform:none;border-radius:22px}
+    #chat{width:calc(100vw - 224px)}
+    #creation-detail{max-height:52dvh}
+  }
+  @media (max-width:390px) and (orientation:portrait){
+    #panneau-discuter{height:min(58dvh,520px);max-height:58dvh}
+    #chat{width:calc(100vw - 206px)}
+  }
 </style>
 </head>
 <body>
@@ -530,7 +597,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v91">
+<script data-boot="v94">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -561,7 +628,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '84');
+  var u = new URL(location.href); u.searchParams.set('v', '93');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -581,7 +648,7 @@ setTimeout(function () {
   <span class="espace"></span>
   <button class="icone-btn" id="carte-btn" type="button" aria-label="Carte" title="Carte">🗺️</button>
   <button class="icone-btn" id="lampe-btn" type="button" aria-label="Lampe éteinte" title="Lampe éteinte">🔦</button>
-  <button class="icone-btn" id="nuit" type="button" aria-label="Jour ou nuit, affichage personnel" title="Jour / nuit">🌙</button>
+  <button class="icone-btn" id="nuit" type="button" aria-label="Jour, affichage personnel" aria-pressed="false" title="Jour">☀️</button>
 </header>
 <div id="annonce-haut" role="status" aria-live="polite"><span class="texte"></span><button id="annonce-fermer" type="button" aria-label="Fermer le message" title="Fermer">✕</button></div>
 <div id="barriere-proposition" role="dialog" aria-label="Barrière d'exploration">
@@ -612,15 +679,15 @@ setTimeout(function () {
   <button id="explorer-fermer" class="valider" type="button">✓ Fermer</button></div>
 </div>
 <div class="panneau2 panneau-mode" id="panneau-discuter" role="dialog" aria-label="Discuter dans MimsPark">
-  <h2>💬 Discuter</h2><p>Échanger · Rejoindre · Partager</p>
+  <div class="discuter-entete"><h2>💬 Discuter</h2><p>Échanger · Rejoindre · Partager</p>
   <div class="mode-onglets" id="discuter-onglets">
     <button type="button" data-onglet="proximite" class="actif">Proximité</button>
     <button type="button" data-onglet="groupe">Groupe</button>
     <button type="button" data-onglet="amis">Amis</button>
     <button type="button" data-onglet="monde">Monde</button>
-  </div>
+  </div></div>
   <div id="discuter-messages" aria-live="polite"></div>
-  <div class="discuter-saisie"><input id="discuter-saisie" type="text" maxlength="90" placeholder="Écrire un message…">
+  <div class="discuter-bas"><div class="discuter-saisie"><input id="discuter-saisie" type="text" maxlength="90" placeholder="Écrire un message…">
     <button id="discuter-micro" type="button" aria-label="Micro de proximité">🎙️</button>
     <button id="discuter-envoyer" class="valider" type="button" aria-label="Envoyer">➤</button></div>
   <div class="discuter-reactions" aria-label="Réactions">
@@ -633,11 +700,18 @@ setTimeout(function () {
     <button id="discuter-inviter" type="button">✉️ Inviter</button>
     <button id="discuter-groupe" type="button">👥 Groupe</button>
   </div>
-  <h2 style="font-size:16px;margin-top:14px">👥 Interaction</h2>
+  </div><div class="discuter-secondaire"><h2 style="font-size:16px;margin-top:14px">👥 Interaction</h2>
   <div id="discuter-interactions"></div>
   <button class="creation-choix" id="discuter-creer-groupe" type="button">👥 Créer un groupe
     <small>Discuter ensemble, explorer à plusieurs.</small></button>
-  <div class="ligne" style="justify-content:flex-end"><button id="discuter-fermer" class="valider" type="button">✓ Fermer</button></div>
+  <p id="discuter-groupe-etat" style="display:none"></p>
+  <button id="discuter-quitter-groupe" type="button" style="display:none">🚪 Quitter le groupe</button>
+  <div id="discuter-quitter-confirmation" role="alertdialog" aria-label="Confirmer la sortie du groupe" style="display:none">
+    <p id="discuter-quitter-texte">Quitter le groupe ?</p>
+    <div class="ligne"><button id="discuter-quitter-annuler" type="button">Annuler</button>
+    <button id="discuter-quitter-confirmer" type="button">Oui, quitter</button></div>
+  </div>
+  <div class="ligne" style="justify-content:flex-end"><button id="discuter-fermer" class="valider" type="button">✓ Fermer</button></div></div>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
   <div id="sidebar-entete"><h2>☰ Menu</h2>
@@ -655,6 +729,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v94</div>
   <div id="aide">Clic gauche : aller · clic droit maintenu : déplacer la carte · clic droit sur un objet : actions · clique une parcelle libre pour la réserver, puis bâtis ta maison · 📬 clique une boîte aux lettres pour le courrier secret · 🎙️ voix de proximité avec ton accord, aucun enregistrement · ✨ départ : pain, livre, stylo, lampe, grand sac — ils s'usent à l'usage ; s'il manque quelque chose, crée-le</div>
   <div id="credits">MimsPark — Créer · Discuter · Explorer<br>Pensé et proposé par Micaël Lanoix.<br>Autre jeu du créateur : <a href="https://survivalsandbox.io/" target="_blank" rel="noopener">Survival Sandbox</a></div>
 </aside>
@@ -719,7 +794,11 @@ setTimeout(function () {
   <div class="detail-icone" id="creation-detail-icone">🧩</div>
   <div id="creation-detail-nom">Choisis un objet</div>
   <div id="creation-detail-niveau">⭐ Niveau 1</div>
-  <p>Glisse l’objet sur la carte. Molette ou curseur : taille. Clic droit sur l’objet : tourner, déplacer, redimensionner.</p>
+  <p class="detail-aide" id="creation-detail-aide">Choisis un élément à gauche : son aperçu apparaîtra ici et sur la carte.</p>
+  <div class="detail-etapes" aria-label="Étapes de placement">
+    <span>1 · Choisis un objet</span><span>2 · Glisse-le sur la carte</span>
+    <span>3 · Règle la taille</span><span>4 · ✓ Placer</span>
+  </div>
   <label style="font-weight:800">⛶ <input id="creation-taille-fantome" type="range" min="40" max="250" value="100" aria-label="Taille de l’objet"></label>
   <div id="creation-outils" aria-label="Outils de création">
     <strong id="creation-outils-info" style="width:100%"></strong>
@@ -1247,6 +1326,9 @@ var TRADUCTIONS_EN = [
   ["Accepter", "Accept"],
   ["Annuler", "Cancel"],
   ["Fermer", "Close"],
+  ["Quitter le groupe", "Leave the group"],
+  ["Oui, quitter", "Yes, leave"],
+  ["Annuler", "Cancel"],
   ["Fermer le menu", "Close menu"],
   ["Indicateurs santé, fatigue, froid, faim et soif", "Health, tiredness, cold, hunger and thirst indicators"],
   ["Indicateurs", "Indicators"],
@@ -2898,8 +2980,73 @@ function categorieAsset(nom, interieur) {
   return 'decoration';
 }
 function nomAsset(nom) {
-  return String(nom || '').replace(/^(sunny|ta_fire|ta_hospital|ta_office|ta_police|ta_supermarket)_/, '')
-    .replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  var brut = String(nom || '').toLowerCase()
+    .replace(/^(sunny|ta_fire|ta_hospital|ta_office|ta_police|ta_supermarket)_/, '');
+  var exacts = { apartment:'Immeuble', bench:'Banc', billboard:'Panneau publicitaire',
+    bus_stop:'Arrêt de bus', bush:'Buisson', clinic:'Clinique', cones:'Cônes',
+    crane:'Grue', ev_charger:'Borne de recharge', factory:'Usine',
+    fire_station:'Caserne de pompiers', flowerbed:'Parterre de fleurs',
+    fountain:'Fontaine', gas_station:'Station-service', hedge:'Haie',
+    house:'Maison', house_b:'Maison B', hydrant:'Borne incendie', lamp:'Lampadaire',
+    mailbox:'Boîte aux lettres', office_mid:'Bureaux', palm_tree:'Palmier',
+    parking_meter:'Horodateur', picnic_table:'Table de pique-nique',
+    playground:'Aire de jeux', police:'Commissariat', power_pole:'Poteau électrique',
+    shop:'Boutique', solar_panel:'Panneau solaire', street_sign:'Panneau de rue',
+    tower:'Tour', traffic_light:'Feu de circulation', trash_bin:'Poubelle',
+    tree_round:'Arbre rond', tree_street:'Sapin de rue', warehouse:'Entrepôt' };
+  if (exacts[brut]) return exacts[brut];
+  var directions = { ne:'nord-est', nw:'nord-ouest', se:'sud-est', sw:'sud-ouest' };
+  var vehicules = { bus:'Bus', pickup:'Pick-up', sedan:'Berline', taxi:'Taxi', truck:'Camion' };
+  var morceaux = brut.split('_');
+  if (vehicules[morceaux[0]] && directions[morceaux[1]])
+    return vehicules[morceaux[0]] + ' · ' + directions[morceaux[1]];
+  if (/^road_\d+/.test(brut)) return 'Route ' + brut.replace('road_','').replace('_xw',' · passage');
+  if (/^ground_/.test(brut)) return ({ ground_asphalt:'Sol en asphalte',
+    ground_brick:'Sol en brique', ground_concrete:'Sol en béton',
+    ground_lawn:'Pelouse', ground_lot:'Terrain', ground_pavers:'Pavés',
+    ground_plaza:'Place pavée', ground_water:'Eau au sol' })[brut] || 'Sol';
+  if (/^parking_/.test(brut)) return 'Stationnement ' + brut.slice(-1).toUpperCase();
+  var mots = { armchair:'fauteuil', bath:'bain', mat:'tapis de bain', bathtub:'baignoire',
+    bed:'lit', books:'livres', bookshelf:'bibliothèque', candles:'bougies', chair:'chaise',
+    clock:'horloge', coat:'manteau', rack:'portemanteau', coffee:'café', table:'table',
+    console:'console', off:'éteinte', on:'allumée', counter:'plan de travail',
+    drawers:'tiroirs', sink:'évier', curtains:'rideaux', cushion:'coussin', desk:'bureau',
+    dining:'salle à manger', door:'porte', closed:'fermée', open:'ouverte',
+    dresser:'commode', floor:'sol', bathtile:'carrelage de bain', carpet:'moquette',
+    checker:'damier', herringbone:'chevrons', oak:'chêne', stone:'pierre',
+    frame:'cadre', fridge:'réfrigérateur', fruitbowl:'coupe de fruits', hood:'hotte',
+    laptop:'ordinateur portable', mirror:'miroir', round:'rond', mug:'tasse',
+    nightstand:'table de nuit', office:'bureau', painting:'tableau', abstract:'abstrait',
+    landscape:'paysage', plant:'plante', plates:'assiettes', poster:'affiche',
+    rug:'tapis', living:'salon', runner:'couloir', sconce:'applique', shelf:'étagère',
+    floating:'flottante', shoe:'chaussures', sofa:'canapé', blue:'bleu', stove:'cuisinière',
+    succulent:'plante grasse', teapot:'théière', toilet:'toilettes', towel:'serviette',
+    rail:'porte-serviettes', tv:'télévision', upper:'haut', cabinet:'placard',
+    vanity:'meuble-lavabo', vase:'vase', wall:'mur', cut:'coupé', post:'poteau',
+    tall:'haut', window:'fenêtre', cream:'crème', backsplash:'crédence', sage:'sauge',
+    wardrobe:'armoire', washer:'lave-linge', dalmatian:'dalmatien', sitting:'assis',
+    fire:'pompiers', hydrant:'borne incendie', display:'présentoir', firefighter:'pompier',
+    boot:'bottes', stand:'support', bay:'remise', concrete:'béton', hose:'tuyau',
+    reel:'dévidoir', cart:'chariot', scba:'appareil respiratoire', tank:'bouteille',
+    gear:'équipement', locker:'casier', bank:'rangée', alarm:'alarme', bell:'cloche',
+    left:'gauche', right:'droite', end:'extrémité', plain:'uni', bedside:'de chevet',
+    hospital:'hôpital', ward:'chambre', vinyl:'vinyle', iv:'perfusion', drip:'goutte-à-goutte',
+    teddy:'peluche', bear:'ours', waiting:'attente', chairs:'chaises', double:'double',
+    doors:'portes', wheelchair:'fauteuil roulant', copy:'copie', paper:'papier', box:'boîte',
+    stack:'pile', cubicle:'box', workstation:'poste de travail', ergonomic:'ergonomique',
+    multifunction:'multifonction', printer:'imprimante', planter:'jardinière',
+    divider:'cloison', standing:'debout', evidence:'preuves', interrogation:'interrogatoire',
+    set:'ensemble', mugshot:'photo d’identité', camera:'appareil photo', tripod:'trépied',
+    bicycle:'vélo', front:'accueil', sawhorse:'barrière', barricade:'barricade',
+    lineup:'alignement', height:'hauteur', lines:'lignes', banana:'bananes',
+    hanger:'présentoir', candy:'bonbons', impulse:'caisse', canned:'conserves',
+    goods:'produits', pyramid:'pyramide', checkout:'caisse', conveyor:'tapis roulant',
+    lane:'allée', grocery:'épicerie', gondola:'gondole', produce:'fruits et légumes',
+    shopping:'courses', row:'rangée', pegboard:'panneau perforé', snack:'en-cas',
+    hooks:'crochets', x:'orientation X', y:'orientation Y' };
+  var traduits = morceaux.map(function (m) { return mots[m] || m; });
+  var texte = traduits.join(' ').replace(/\s+/g, ' ').trim();
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 /* v91 : decorations de construction reservees aux chantiers de
    maison en cours. Jamais visibles ni posables dans le catalogue :
@@ -2954,6 +3101,54 @@ function filtrerCatalogue(liste, categorie, recherche) {
       .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return texte.indexOf(q) >= 0;
   });
+}
+
+
+/* v92 : un objet pose doit se reconnaitre. L'asset du catalogue est
+   conserve de bout en bout (preview, pose, serveur, autres mims) et
+   dessine avec son vrai sprite ; les anciens objets poses avant la
+   v92, dont l'asset n'avait pas ete garde, le retrouvent depuis leur
+   description quand c'est possible. Sans asset connu (creation libre
+   par texte), grande icone lisible, plus jamais de rectangle violet.
+   Droits : tout le monde peut deplacer un objet pose ; seuls son
+   createur ou le proprietaire de la parcelle ou il se trouve peuvent
+   le supprimer (revérifie cote serveur). */
+function assetCreation92(c) {
+  if (!c) return null;
+  if (/^[a-z0-9_-]{1,80}$/i.test(String(c.asset || '')))
+    return { asset: String(c.asset).toLowerCase(), interieur: !!c.interieur };
+  var t = ' ' + String(c.description || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ';
+  var connus = [[/table de pique|picnic/, 'picnic_table'],
+    [/banc|bench/, 'bench'], [/lampadaire|street lamp| lamp /, 'lamp'],
+    [/sapin|tree street/, 'tree_street'], [/arbre|tree round/, 'tree_round'],
+    [/fleur|flowerbed/, 'flowerbed'], [/haie|hedge/, 'hedge'],
+    [/fontaine|fountain/, 'fountain'], [/canape|sofa/, 'sunny_sofa_y'],
+    [/fauteuil|armchair/, 'sunny_armchair_y'],
+    [/chaise|chair/, 'sunny_chair_y'], [/plante|plant/, 'sunny_plant']];
+  for (var i = 0; i < connus.length; i++)
+    if (connus[i][0].test(t)) return { asset: connus[i][1],
+      interieur: connus[i][1].indexOf('sunny_') === 0 };
+  var candidat = t.trim()
+    .replace(/\s+(naturel|bois clair|pierre douce|metal|verre)$/, '')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  if (/^[a-z][a-z0-9_]{1,79}$/.test(candidat))
+    return { asset: candidat, interieur: false };
+  return null;
+}
+function parcelleCreation92(parcelles, creation) {
+  if (!creation) return null;
+  return parcelleAuPoint(parcelles || [], creation.x, creation.y);
+}
+function peutSupprimerCreation92(etat, creation, pseudo, parcelles) {
+  if (!creation || !pseudo) return false;
+  if (creation.auteur === pseudo) return true;
+  var p = parcelleCreation92(parcelles, creation);
+  var droits = p && etat && etat.parcelles ? etat.parcelles[p.id] : null;
+  return !!(droits && droits.proprietaire === pseudo);
+}
+function peutDeplacerCreation92(creation, pseudo) {
+  return !!(creation && pseudo);
 }
 
 /* ---------- Construction du monde (terrain vierge deterministe) ---------- */
@@ -3406,6 +3601,22 @@ function dessiner(ctx, images, META, monde, vue) {
     for (var i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
     ctx.closePath(); ctx.fill();
   }
+  /* v92 : vrai sprite d'un objet pose ou de sa preview, centre sur
+     son point monde, meme rendu avant et apres la pose. */
+  function spriteCreation92(asset, x, y, taille, alpha) {
+    var im = images[asset], m = META[asset];
+    if (!im || !m || !im.naturalWidth) return false;
+    var fw = (m.footprint && m.footprint[0]) || 1;
+    var fh = (m.footprint && m.footprint[1]) || 1;
+    var e = Math.max(.4, (taille || 100) / 100) * zoom;
+    var p = ecran(x + fw / 2, y + fh / 2);
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    ctx.drawImage(im, p[0] - m.anchor[0] * e, p[1] - m.anchor[1] * e,
+                  m.size[0] * e, m.size[1] * e);
+    ctx.restore();
+    return true;
+  }
   function bordureParcelle(p, couleur, epaisseur) {
     var e = epaisseur || 0.07, x0 = p.x, y0 = p.y, x1 = p.x + p.w, y1 = p.y + p.h;
     polygone([ecran(x0,y0), ecran(x1,y0), ecran(x1,y0+e), ecran(x0,y0+e)], couleur);
@@ -3589,18 +3800,23 @@ function dessiner(ctx, images, META, monde, vue) {
     if (e.creationLibre) {
       var cl = e.creationLibre, pcl = ecran(cl.x, cl.y);
       var ech = Math.max(0.5, (cl.taille || 100) / 100);
-      polygone([ecran(cl.x - 0.7 * ech, cl.y), ecran(cl.x, cl.y - 0.7 * ech),
-                ecran(cl.x + 0.7 * ech, cl.y), ecran(cl.x, cl.y + 0.7 * ech)],
-               'rgba(124,58,237,0.30)');
-      ctx.fillStyle = '#7c3aed';
-      ctx.beginPath();
-      ctx.arc(pcl[0], pcl[1] - 26 * zoom * ech, 17 * zoom * ech, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = Math.max(1.5, 2.5 * zoom);
-      ctx.stroke();
-      ctx.font = Math.max(14, 26 * zoom * ech) + 'px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(cl.icone || '✨', pcl[0], pcl[1] - 17 * zoom * ech);
+      var spriteCl = assetCreation92(cl);
+      var dessineCl = spriteCl && spriteCreation92(spriteCl.asset,
+        cl.x, cl.y, cl.taille || 100,
+        cl.etat === 'chantier' ? .78 : 1);
+      if (!dessineCl) {
+        /* Creation libre par texte, sans sprite connu : grande icone
+           lisible sur un anneau au sol, aucun rectangle. */
+        ctx.strokeStyle = 'rgba(20,184,166,.85)';
+        ctx.lineWidth = Math.max(1.5, 2.5 * zoom);
+        ctx.beginPath();
+        ctx.ellipse(pcl[0], pcl[1], 30 * zoom * ech, 13 * zoom * ech,
+                    0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = Math.max(22, 44 * zoom * ech) + 'px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(cl.icone || '✨', pcl[0], pcl[1] - 14 * zoom * ech);
+      }
       if (cl.etat === 'chantier') {
         ctx.strokeStyle = '#b45309'; ctx.lineWidth = Math.max(1.5, 2 * zoom);
         [-20, 20].forEach(function (dx) {
@@ -3748,8 +3964,14 @@ function dessiner(ctx, images, META, monde, vue) {
     ctx.strokeStyle = fg.couleur || '#22d3ee'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(pf[0], pf[1], 52 * zoom * tailleFantome,
       24 * zoom * tailleFantome, (fg.rotation || 0) * Math.PI / 180, 0, Math.PI * 2); ctx.stroke();
-    ctx.font = Math.round(54 * zoom * tailleFantome) + 'px system-ui, sans-serif';
-    ctx.textAlign = 'center'; ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
+    /* v92 : preview = le vrai sprite qui sera pose, en transparence. */
+    var spriteFg = assetCreation92(fg);
+    var dessineFg = spriteFg && spriteCreation92(spriteFg.asset,
+      fg.x, fg.y, fg.taille || 100, .78);
+    if (!dessineFg) {
+      ctx.font = Math.round(54 * zoom * tailleFantome) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
+    }
     ctx.restore();
     dessinerEtiquette(ctx, pf[0], pf[1] - 92 * zoom,
       fg.nom + ' · ' + (fg.materiau || 'naturel'), zoom * .86,
@@ -4938,27 +5160,42 @@ function dessinerPanneauInventaire(ctx, Wpx, Hpx, stock, auDomicile) {
   return { x: px, y: py, w: pw, h: ph };
 }
 function dessinerJauges(ctx, besoins, boussole) {
-  var jauges = [['Santé', besoins.sante, '#4caf50'],
-                ['Fatigue', besoins.fatigue, '#7a4fa3'],
-                ['Froid', besoins.froid, '#3a7bd5'],
-                ['Faim', besoins.faim, '#e86a4e'],
-                ['Soif', besoins.soif, '#2aa7b8']];
-  ctx.fillStyle = 'rgba(18,36,56,0.84)';
-  ctx.fillRect(10, 108, 218, 148);
+  /* v93 : sémantique claire. Santé = plus haut, mieux. Fatigue,
+     froid, faim et soif = plus haut, plus le besoin est fort.
+     Valeur et état écrits, couleur selon gravité. */
+  function etatJauge(nom, valeur) {
+    var v = Math.max(0, Math.min(100, Math.round(Number(valeur) || 0)));
+    if (nom === 'Santé') return v >= 70 ? 'bonne' : v >= 40 ? 'fragile' : 'faible';
+    return v < 35 ? 'léger' : v < 70 ? 'à surveiller' : 'fort';
+  }
+  var jauges = [['❤️ Santé', besoins.sante, '#4caf50', false],
+                ['😴 Fatigue', besoins.fatigue, '#7a4fa3', true],
+                ['🥶 Froid', besoins.froid, '#3a7bd5', true],
+                ['🍞 Faim', besoins.faim, '#e86a4e', true],
+                ['🥤 Soif', besoins.soif, '#2aa7b8', true]];
+  ctx.fillStyle = 'rgba(18,36,56,0.90)';
+  ctx.fillRect(10, 108, 252, 176);
   ctx.textAlign = 'left';
+  ctx.font = '800 12px system-ui, sans-serif'; ctx.fillStyle = '#cfe3f2';
+  ctx.fillText('État du mim · % du besoin', 22, 126);
   jauges.forEach(function (j, i) {
-    var y = 130 + i * 24;
+    var y = 148 + i * 24;
+    var v = Math.max(0, Math.min(100, Number(j[1]) || 0));
+    var grave = j[3] ? v >= 70 : v < 40;
     ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = '#ffffff';
     ctx.fillText(j[0], 22, y);
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    ctx.fillRect(88, y - 10, 118, 11);
-    ctx.fillStyle = j[2];
-    ctx.fillRect(88, y - 10, 118 * Math.max(0, Math.min(100, j[1])) / 100, 11);
+    ctx.fillRect(102, y - 10, 82, 11);
+    ctx.fillStyle = grave ? '#ef4444' : j[2];
+    ctx.fillRect(102, y - 10, 82 * v / 100, 11);
+    ctx.font = '700 11px system-ui, sans-serif'; ctx.fillStyle = '#ffffff';
+    ctx.fillText(Math.round(v) + ' % · ' +
+      etatJauge(j[0].replace(/^\S+\s/, ''), v), 190, y);
   });
   if (boussole) {
     ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = '#ffe9a8';
     ctx.fillText('Boussole maison : ' + boussole.direction + ' · ' +
-                 boussole.distance + ' m', 22, 250);
+                 boussole.distance + ' m', 22, 276);
   }
 }
 function dessinerPanneauCompetences(ctx, Wpx, Hpx, competences, proposition, ouverte) {
@@ -6168,7 +6405,9 @@ if (typeof module !== 'undefined' && module.exports) {
                      dessinerPlancheApparences: dessinerPlancheApparences,
                      dessinerPlanchePoses: dessinerPlanchePoses,
                      nomFramePose: nomFramePose, POSES_JOUEUR: POSES_JOUEUR,
-                     actionsDisponibles: actionsDisponibles,
+                     actionsDisponibles: actionsDisponibles, nomAsset: nomAsset,
+                     catalogueAssets: catalogueAssets, filtrerCatalogue: filtrerCatalogue,
+                     enregistrerMarche: enregistrerMarche, etatExercice: etatExercice,
                      estDansEau: estDansEau, ANIMAUX: ANIMAUX,
                      adopterCompagnon: adopterCompagnon,
                      actionCompagnon: actionCompagnon,
@@ -6315,6 +6554,9 @@ if (typeof module !== 'undefined' && module.exports) {
                      ASSETS_CHANTIER91: ASSETS_CHANTIER91,
                      estAssetChantier91: estAssetChantier91,
                      decorationsChantier91: decorationsChantier91,
+                     assetCreation92: assetCreation92,
+                     peutSupprimerCreation92: peutSupprimerCreation92,
+                     peutDeplacerCreation92: peutDeplacerCreation92,
                      celluleCarte: celluleCarte,
                      cellulesAutour: cellulesAutour,
                      explorerAutour: explorerAutour,
@@ -6379,7 +6621,7 @@ if (typeof document !== 'undefined') {
                  enMarche: false, phase: 0, bulle: null, bulleJusqua: 0,
                  pose: null, hauteurAssise: 0, poseTransition: 1,
                  apparence: normaliserApparence(apparenceSauvee) };
-  var cible = null, actionEnAttente = null, cheminExplorer = null, fantomeCreation = null, glisserCreation90 = null, minutesPresence90 = 0, niveauCreation90 = 1, zoom = Math.max(1.1, Math.min(1.55, innerWidth / 1050)),
+  var cible = null, actionEnAttente = null, cheminExplorer = null, fantomeCreation = null, glisserCreation90 = null, deplacementCreation92 = null, minutesPresence90 = 0, niveauCreation90 = 1, zoom = Math.max(1.1, Math.min(1.55, innerWidth / 1050)),
       zoomDehors = zoom, nuit = false, nuitManuelle = false, temperatureMeteo = null, touches = {};
   if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 17.5; joueur.y = 14.6; }
   var vue = { cx: joueur.x, cy: joueur.y };
@@ -6425,7 +6667,7 @@ if (typeof document !== 'undefined') {
     var el = document.getElementById('annonce-haut');
     if (el && el.style.display !== 'none' &&
         Date.now() - annonceAfficheeLe > 80 &&
-        !el.contains(e.target)) fermerAnnonce();
+        e.target === canvas && !el.contains(e.target)) fermerAnnonce();
   }, true);
   var boutonAction = document.getElementById('action');
   /* Sprites joueurs : frames chargees par genre/coiffure, recolorees en cache */
@@ -6766,7 +7008,8 @@ if (typeof document !== 'undefined') {
     courrier: 'Lettres secrètes', boire: 'Eau de la fontaine', danser: 'Près de la fontaine',
     asseoir: 'Se reposer', manger: 'Prendre un repas', parcelle: 'Voir le terrain',
     creer: 'Inventer la solution', recentrer: 'Revenir au mim',
-    agrandir: 'Plus grand', rapetissir: 'Plus petit', placer: 'Poser ici' };
+    agrandir: 'Plus grand', rapetissir: 'Plus petit', placer: 'Poser ici',
+    supprimer: 'Retirer cet objet' };
   function cheminSegmentRadial(debut, fin) {
     var rExt = 49, rInt = 21.5, pas = Math.max(2, Math.ceil((fin - debut) / .12)), d = '', i, a;
     for (i = 0; i <= pas; i++) { a = debut + (fin - debut) * i / pas;
@@ -7023,7 +7266,7 @@ if (typeof document !== 'undefined') {
       : '💡 Tu n’as rien à boire : va à la fontaine, ou crée une gourde avec ✨ Créer pour la remplir là-bas.', 4000);
     return false;
   }
-  function demanderManger() {
+  function demanderManger(aTable93) {
     var repas = mangerPain(etat.inventaire, etat, joueur.x, joueur.y, joueur.nom);
     if (!repas.ok) {
       annoncer('💡 Tu n’as rien à manger : et si tu créais un sandwich, du pain ou une boulangerie avec ✨ Créer ?', 4000);
@@ -7031,7 +7274,8 @@ if (typeof document !== 'undefined') {
     }
     besoins = actionBesoins(besoins, 'manger');
     envoyerAction('inventaire', { operation: 'manger', x: joueur.x, y: joueur.y });
-    joueur.pose = 'manger'; joueur.poseTransition = 0; cible = null;
+    joueur.pose = 'manger'; joueur.hauteurAssise = aTable93 ? 20 : 0;
+    joueur.poseTransition = 0; cible = null;
     if (repas.detritusAuSol)
       annoncer('🍽️ Bon appétit ! Des détritus restent au sol.', 3500);
     sauvegarderEtat(); return true;
@@ -7136,13 +7380,37 @@ if (typeof document !== 'undefined') {
       var creation = !menu && (etat.creationsLibres || []).filter(function (c) {
         return Math.hypot(c.x - m[0], c.y - m[1]) < 1.15; })[0];
       if (creation) {
+        /* v92 : tout le monde peut deplacer ; supprimer seulement
+           createur ou proprietaire de la parcelle ou est l'objet. */
+        var peutSupprimer92 = peutSupprimerCreation92(etat, creation,
+          joueur.nom, monde.parcelles);
+        var actionsCreation92 = [
+          { id: 'deplacer', libelle: '✋ Déplacer', principal: true },
+          { id: 'examiner', libelle: '🔎 Détails' }];
+        if (peutSupprimer92)
+          actionsCreation92.push({ id: 'supprimer', libelle: '🗑️ Supprimer' });
+        actionsCreation92.push({ id: 'aller', libelle: '📍 Y aller' });
+        actionsCreation92.push({ id: 'fermer', libelle: '✕ Fermer' });
         menu = { titre: (creation.icone || '✨') + ' ' + creation.description,
           detail: 'Création d’un mim.',
-          actions: [{ id: 'examiner', libelle: '🔎 Détails', principal: true },
-            { id: 'aller', libelle: '📍 Y aller' },
-            { id: 'fermer', libelle: '✕ Fermer' }] };
+          actions: actionsCreation92 };
         surAction = function (a) {
-          if (a === 'examiner') {
+          if (a === 'deplacer') {
+            deplacementCreation92 = { creation: creation,
+              x0: creation.x, y0: creation.y, arme: false };
+            annoncer('✋ Déplace l’objet, puis clique pour le déposer. Échap pour annuler.', 4000);
+          } else if (a === 'supprimer') {
+            if (!peutSupprimerCreation92(etat, creation, joueur.nom,
+                                          monde.parcelles)) {
+              annoncer('🌿 Seul son créateur ou le propriétaire de la parcelle peut le supprimer.', 4000);
+              return;
+            }
+            etat.creationsLibres = (etat.creationsLibres || []).filter(
+              function (c) { return c.id !== creation.id; });
+            envoyerAction('supprimer-creation-libre',
+              { creationId: creation.id });
+            annoncer('🗑️ Objet supprimé.', 3000);
+          } else if (a === 'examiner') {
             var poidsC = creation.poidsMemoireKo ||
               poidsMemoireCreation(creation.categorie, creation.taille,
                                    creation.description);
@@ -7183,7 +7451,7 @@ if (typeof document !== 'undefined') {
           else if (!proche) { aller(cx, cy);
             annoncer('📍 En route : refais un clic droit dessus à portée.', 3500); }
           else if (a === 'boire') demanderBoire();
-          else if (a === 'manger') demanderManger();
+          else if (a === 'manger') demanderManger(objet.nom === 'picnic_table');
           else if (a === 'asseoir' || a === 'danser') {
             joueur.pose = a === 'asseoir' ? 'assis' : 'danser';
             joueur.hauteurAssise = a === 'asseoir' ? 20 : 0;
@@ -7206,19 +7474,14 @@ if (typeof document !== 'undefined') {
       }
     }
     if (!menu) {
+      var actionsSol93 = [{ id: 'aller', libelle: '📍 Y aller', principal: true }];
+      if (cameraLibre) actionsSol93.push(
+        { id: 'recentrer', libelle: '🎯 Recentrer' });
+      actionsSol93.push({ id: 'fermer', libelle: '✕ Fermer' });
       menu = { titre: '🌻 Ici', detail: 'Que veux-tu faire ?',
-        actions: [{ id: 'aller', libelle: '📍 Y aller', principal: true },
-          { id: 'boire', libelle: '🥤 Boire' },
-          { id: 'manger', libelle: '🍽️ Manger' },
-          { id: 'creer', libelle: '✨ Créer ce qui manque' },
-          { id: 'recentrer', libelle: '🎯 Recentrer' },
-          { id: 'fermer', libelle: '✕ Fermer' }] };
+        actions: actionsSol93 };
       surAction = function (a) {
         if (a === 'aller') aller(m[0], m[1]);
-        else if (a === 'boire') demanderBoire();
-        else if (a === 'manger') demanderManger();
-        else if (a === 'creer')
-          document.getElementById('creation-btn').click();
         else if (a === 'recentrer') cameraLibre = false;
       };
     }
@@ -7234,10 +7497,28 @@ if (typeof document !== 'undefined') {
     }
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     glisse = { x: e.clientX, y: e.clientY, t: Date.now(), meuble: false };
+    if (mode === 'dehors' && deplacementCreation92) {
+      deplacementCreation92.arme = true;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
     if (mode === 'dehors' && fantomeCreation) {
       var mg = ecranVersMonde(e.clientX, e.clientY);
       if (Math.hypot(mg[0] - fantomeCreation.x, mg[1] - fantomeCreation.y) < 1.6) {
         glisse.creation = true; glisserCreation90 = { source: 'carte' };
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        return;
+      }
+    }
+    /* v92 : glisser directement un objet pose, par tout le monde.
+       Un simple clic ouvre sa roue (Deplacer / Supprimer si droit). */
+    if (mode === 'dehors' && !fantomeCreation) {
+      var mp92 = ecranVersMonde(e.clientX, e.clientY);
+      var pose92 = (etat.creationsLibres || []).filter(function (c) {
+        return Math.hypot(c.x - mp92[0], c.y - mp92[1]) < 1.15; })[0];
+      if (pose92) {
+        glisse.creationPosee92 = pose92;
+        glisse.x0 = pose92.x; glisse.y0 = pose92.y;
         try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
         return;
       }
@@ -7269,6 +7550,22 @@ if (typeof document !== 'undefined') {
       glisseDroit.x = e.clientX; glisseDroit.y = e.clientY;
       return;
     }
+    if (deplacementCreation92 && mode === 'dehors') {
+      var md92 = ecranVersMonde(e.clientX, e.clientY);
+      deplacementCreation92.creation.x =
+        Math.max(-80, Math.min(110, Math.round(md92[0] * 10) / 10));
+      deplacementCreation92.creation.y =
+        Math.max(-80, Math.min(110, Math.round(md92[1] * 10) / 10));
+      return;
+    }
+    if (glisse && glisse.creationPosee92 && mode === 'dehors') {
+      var mg92 = ecranVersMonde(e.clientX, e.clientY);
+      glisse.creationPosee92.x =
+        Math.max(-80, Math.min(110, Math.round(mg92[0] * 10) / 10));
+      glisse.creationPosee92.y =
+        Math.max(-80, Math.min(110, Math.round(mg92[1] * 10) / 10));
+      return;
+    }
     if (glisserCreation90 && fantomeCreation && mode === 'dehors') {
       var mc = ecranVersMonde(e.clientX, e.clientY);
       fantomeCreation.x = Math.max(-80, Math.min(110,
@@ -7290,6 +7587,26 @@ if (typeof document !== 'undefined') {
       var etaitDeplace = glisseDroit && glisseDroit.deplace;
       glisseDroit = null;
       if (!etaitDeplace) ouvrirMenuRadialObjet(e);
+      return;
+    }
+    if (deplacementCreation92 && deplacementCreation92.arme) {
+      var dep92 = deplacementCreation92; deplacementCreation92 = null;
+      envoyerAction('deplacer-creation-libre',
+        { creationId: dep92.creation.id,
+          x: dep92.creation.x, y: dep92.creation.y });
+      annoncer('✋ Objet déplacé.', 2500);
+      glisse = null; return;
+    }
+    if (glisse && glisse.creationPosee92) {
+      var poseUp92 = glisse.creationPosee92;
+      var bouge92 = Math.hypot(poseUp92.x - glisse.x0,
+                               poseUp92.y - glisse.y0) > .05;
+      glisse = null;
+      if (bouge92) {
+        envoyerAction('deplacer-creation-libre',
+          { creationId: poseUp92.id, x: poseUp92.x, y: poseUp92.y });
+        annoncer('✋ Objet déplacé.', 2500);
+      } else ouvrirMenuRadialObjet(e);
       return;
     }
     if (glisse && glisse.creation) { glisserCreation90 = null; glisse = null; return; }
@@ -7440,20 +7757,34 @@ if (typeof document !== 'undefined') {
   }, { passive: true });
   canvas.addEventListener('touchend', function () { pince = 0; });
   addEventListener('keydown', function (e) {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA'))
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' ||
+        e.target.tagName === 'SELECT' || e.target.isContentEditable))
       return;
-    touches[e.key.toLowerCase()] = 1;
+    var touche93 = String(e.key || '').toLowerCase();
+    touches[touche93] = 1;
+    if (e.code) touches[String(e.code).toLowerCase()] = 1;
     if (e.key.indexOf('Arrow') === 0) e.preventDefault();
     if (e.key.toLowerCase() === 'e' || e.key === 'Enter') {
       if (mode === 'dehors') entrer();
       else if (presEscalier()) escalier();
       else sortir();
     }
+    if (e.key === 'Escape' && deplacementCreation92) {
+      deplacementCreation92.creation.x = deplacementCreation92.x0;
+      deplacementCreation92.creation.y = deplacementCreation92.y0;
+      deplacementCreation92 = null;
+      annoncer('✋ Déplacement annulé.', 2500);
+      return;
+    }
     if (e.key === 'Escape' && mode === 'dedans') {
       if (selection) annulerMeuble(); else sortir();
     }
   });
-  addEventListener('keyup', function (e) { touches[e.key.toLowerCase()] = 0; });
+  addEventListener('keyup', function (e) {
+    touches[String(e.key || '').toLowerCase()] = 0;
+    if (e.code) touches[String(e.code).toLowerCase()] = 0;
+  });
+  addEventListener('blur', function () { touches = {}; });
   function majBoutonNuit() {
     var boutonNuit = document.getElementById('nuit');
     boutonNuit.textContent = (nuit ? '🌙' : '☀️') +
@@ -7461,7 +7792,8 @@ if (typeof document !== 'undefined') {
     var libelleNuit = (nuit ? 'Nuit' : 'Jour') +
       (temperatureMeteo != null ? ' · ' + temperatureMeteo + ' °C' : '');
     boutonNuit.title = libelleNuit;
-    boutonNuit.setAttribute('aria-label', libelleNuit);
+    boutonNuit.setAttribute('aria-label', libelleNuit + ', affichage personnel');
+    boutonNuit.setAttribute('aria-pressed', nuit ? 'true' : 'false');
   }
   document.getElementById('nuit').addEventListener('click', function () {
     nuit = !nuit; nuitManuelle = true; majBoutonNuit();
@@ -7674,6 +8006,9 @@ if (typeof document !== 'undefined') {
   /* Chat : parole seulement, bulle rectangulaire au-dessus de la tete,
      aucun prenom. Les informations vont en haut via annoncer(). */
   var champChat = document.getElementById('chat');
+  champChat.addEventListener('focus', function () {
+    if (window.__ouvrirDiscuter93) window.__ouvrirDiscuter93();
+  });
   champChat.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && champChat.value.trim()) {
       joueur.bulle = champChat.value.trim().slice(0, 90);
@@ -8113,7 +8448,7 @@ if (typeof document !== 'undefined') {
           sauvegarderEtat(); return;
         }
         if (action.demande === 'boire') { demanderBoire(); return; }
-        if (action.demande === 'manger') { demanderManger(); return; }
+        if (action.demande === 'manger') { demanderManger((action.hauteurAssise || 0) > 0); return; }
         if (action.entrerEau) { joueur.pose = 'eau'; return; }
         joueur.pose = action.pose;
         joueur.hauteurAssise = action.hauteurAssise || 0;
@@ -8620,7 +8955,8 @@ if (typeof document !== 'undefined') {
     boutonLampe.textContent = '🔦';
     var libelleLampe = lampeAllumee ? 'Lampe allumée' : 'Lampe éteinte';
     boutonLampe.title = libelleLampe;
-    boutonLampe.setAttribute('aria-label', libelleLampe);
+    boutonLampe.setAttribute('aria-label', libelleLampe + (nuit ? '' : ' · jour : aucun effet sur les bêtes'));
+    boutonLampe.setAttribute('aria-pressed', lampeAllumee ? 'true' : 'false');
     boutonLampe.className = 'icone-btn' + (lampeAllumee ? ' allumee' : '');
   }
   function basculerLampe() {
@@ -8978,8 +9314,25 @@ if (typeof document !== 'undefined') {
     var requis = niveauRequis || (fantomeCreation
       ? niveauRequisCreation(fantomeCreation.description,
           fantomeCreation.categorie, fantomeCreation.asset) : 1);
-    document.getElementById('creation-detail-icone').textContent = icone;
+    var detailIcone92 = document.getElementById('creation-detail-icone');
+    var assetDetail92 = fantomeCreation ? assetCreation92(fantomeCreation)
+      : entree ? assetCreation92(entree) : null;
+    if (assetDetail92 && META && META[assetDetail92.asset]) {
+      detailIcone92.innerHTML = '';
+      var imgDetail92 = document.createElement('img');
+      imgDetail92.alt = nom;
+      imgDetail92.style.cssText = 'max-width:150px;max-height:120px;object-fit:contain';
+      imgDetail92.src = (assetDetail92.interieur
+        ? '/iso-assets/assets-interieur/' : '/iso-assets/assets/') +
+        assetDetail92.asset + '.webp';
+      detailIcone92.appendChild(imgDetail92);
+    } else detailIcone92.textContent = icone;
     document.getElementById('creation-detail-nom').textContent = nom;
+    var aideDetail93 = document.getElementById('creation-detail-aide');
+    if (aideDetail93) aideDetail93.textContent = fantomeCreation
+      ? 'Aperçu sur la carte : glisse l’objet, règle sa taille, puis ✓ Placer.'
+      : entree ? 'Objet choisi : clique ou glisse la tuile pour voir son aperçu sur la carte.'
+      : 'Choisis un élément à gauche : son aperçu apparaîtra ici et sur la carte.';
     document.getElementById('creation-detail-niveau').textContent =
       (niveauCreation90 >= requis ? '⭐' : '🔒') + ' Niveau ' + requis +
       ' · ' + texteNiveauCreation(requis) +
@@ -9119,7 +9472,29 @@ if (typeof document !== 'undefined') {
         statutCreation(ap.raison); return;
       }
       apercuLibre = ap; statutCreation('');
-      document.getElementById('creation-apercu-icone').textContent = ap.icone;
+      /* v92 : preview sur la carte, vrai sprite si connu, glissable. */
+      var assetApercu92 = assetCreation92({ description: ap.description });
+      if (ap.categorie !== 'batiment') {
+        fantomeCreation = { nom: ap.description, icone: ap.icone,
+          x: Math.round((joueur.x + 1.2) * 10) / 10, y: joueur.y,
+          taille: ap.taille, rotation: 0, couleur: '#22d3ee',
+          materiau: 'naturel', grille: false, categorie: ap.categorie,
+          asset: assetApercu92 ? assetApercu92.asset : null,
+          interieur: assetApercu92 ? assetApercu92.interieur : false,
+          description: ap.description };
+        majOutilsCreation88();
+      }
+      var zoneIcone92 = document.getElementById('creation-apercu-icone');
+      if (assetApercu92 && META && META[assetApercu92.asset]) {
+        zoneIcone92.innerHTML = '';
+        var imgApercu92 = document.createElement('img');
+        imgApercu92.alt = ap.description;
+        imgApercu92.style.cssText = 'max-width:170px;max-height:130px;object-fit:contain';
+        imgApercu92.src = (assetApercu92.interieur
+          ? '/iso-assets/assets-interieur/' : '/iso-assets/assets/') +
+          assetApercu92.asset + '.webp';
+        zoneIcone92.appendChild(imgApercu92);
+      } else zoneIcone92.textContent = ap.icone;
       document.getElementById('creation-apercu-info').textContent =
         'Aperçu — ' + ap.nomCategorie + ' : « ' + ap.description + ' » · ' +
         'taille ' + ap.taille + ' % · ⭐ niveau ' + ap.niveauRequis + ' · ' +
@@ -9136,14 +9511,15 @@ if (typeof document !== 'undefined') {
   document.getElementById('creation-modifier')
     .addEventListener('click', function () {
       document.getElementById('creation-apercu').style.display = 'none';
-      apercuLibre = null;
+      apercuLibre = null; fantomeCreation = null; majOutilsCreation88();
       document.getElementById('creation-description').focus();
     });
   document.getElementById('creation-annuler')
     .addEventListener('click', function () {
       document.getElementById('creation-apercu').style.display = 'none';
       document.getElementById('creation-description').value = '';
-      apercuLibre = null; statutCreation('Création annulée, rien n’a été créé.');
+      apercuLibre = null; fantomeCreation = null; majOutilsCreation88();
+      statutCreation('Création annulée, rien n’a été créé.');
     });
   document.getElementById('creation-confirmer')
     .addEventListener('click', function () {
@@ -9167,19 +9543,28 @@ if (typeof document !== 'undefined') {
           texteNiveauCreation(ap.niveauRequis) + ') : ta présence dans MimsPark te fera monter de niveau.');
         return;
       }
+      var posApercu92 = fantomeCreation &&
+        fantomeCreation.description === ap.description
+        ? fantomeCreation : null;
+      var xApercu92 = posApercu92 ? posApercu92.x : joueur.x + 1.2;
+      var yApercu92 = posApercu92 ? posApercu92.y : joueur.y;
       envoyerAction('creation-libre', { description: ap.description,
-        taille: ap.taille, x: joueur.x + 1.2, y: joueur.y });
+        taille: ap.taille, x: xApercu92, y: yApercu92,
+        asset: posApercu92 ? posApercu92.asset : null,
+        interieur: posApercu92 ? !!posApercu92.interieur : false });
       etat.creationsLibres = etat.creationsLibres || [];
       etat.creationsLibres.push({ id: 'locale-' + Date.now(),
         auteur: joueur.nom, description: ap.description,
         categorie: ap.categorie, icone: ap.icone, taille: ap.taille,
-        x: joueur.x + 1.2, y: joueur.y, etat: ap.voteRequis ? 'chantier' : 'pret',
+        asset: posApercu92 ? posApercu92.asset : null,
+        interieur: posApercu92 ? !!posApercu92.interieur : false,
+        x: xApercu92, y: yApercu92, etat: ap.voteRequis ? 'chantier' : 'pret',
         poidsMemoireKo: ap.poidsMemoireKo,
         vote: ap.voteRequis
           ? { debut: Date.now(), fin: Date.now() + 24 * 3600 * 1000,
               pour: 0, contre: 0 }
           : null });
-      apercuLibre = null;
+      apercuLibre = null; fantomeCreation = null; majOutilsCreation88();
       document.getElementById('creation-apercu').style.display = 'none';
       panneauCreation.style.display = 'none'; fermerDetailCreation90();
       annoncer((ap.voteRequis ? '✨ Chantier lancé : ' : '✓ Posé tout de suite : ') + ap.description +
@@ -9288,14 +9673,19 @@ if (typeof document !== 'undefined') {
     });
   }, 2000);
 
-  var ongletDiscuter88 = 'proximite', messagesDiscuter88 = [], groupeDiscuter88 = null;
+  var ongletDiscuter88 = 'proximite', messagesDiscuter88 = [], groupeDiscuter88 = null, nonLusDiscuter93 = {};
   function heureDiscuter88(t) {
     var d = new Date(t || Date.now());
     return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   }
   function majDiscuter88() {
     document.querySelectorAll('#discuter-onglets button').forEach(function (b) {
-      b.classList.toggle('actif', b.dataset.onglet === ongletDiscuter88);
+      var actif93 = b.dataset.onglet === ongletDiscuter88;
+      b.classList.toggle('actif', actif93);
+      b.setAttribute('aria-selected', actif93 ? 'true' : 'false');
+      var base93 = { proximite:'Proximité', groupe:'Groupe', amis:'Amis', monde:'Monde' }[b.dataset.onglet];
+      var nonLus93 = nonLusDiscuter93[b.dataset.onglet] || 0;
+      b.textContent = base93 + (nonLus93 ? ' · ' + nonLus93 : '');
     });
     var zone = document.getElementById('discuter-messages');
     zone.innerHTML = '';
@@ -9317,8 +9707,11 @@ if (typeof document !== 'undefined') {
       var heure = document.createElement('span'); heure.className = 'heure';
       heure.textContent = heureDiscuter88(m.heure);
       var texte = document.createElement('span');
-      texte.textContent = m.de + ' : ' + m.texte;
-      div.appendChild(heure); div.appendChild(texte); zone.appendChild(div);
+      var auteur93 = document.createElement('span'); auteur93.className = 'auteur';
+      auteur93.textContent = m.de;
+      texte.textContent = m.texte;
+      div.appendChild(auteur93);
+      div.appendChild(texte); div.appendChild(heure); zone.appendChild(div);
     });
     zone.scrollTop = zone.scrollHeight;
     var interactions = document.getElementById('discuter-interactions');
@@ -9345,12 +9738,23 @@ if (typeof document !== 'undefined') {
       ligne.appendChild(texte); ligne.appendChild(parler);
       ligne.appendChild(inviter); interactions.appendChild(ligne);
     });
+    majGroupe94();
   }
   window.__mimsparkMessageDiscuter = function (de, texte, onglet) {
+    var onglet93 = onglet || 'proximite';
     messagesDiscuter88.push({ de: de, texte: texte,
-      onglet: onglet || 'proximite', heure: Date.now() });
+      onglet: onglet93, heure: Date.now() });
+    if (de !== 'Vous' && (panneauDiscuter.style.display !== 'block' ||
+        ongletDiscuter88 !== onglet93))
+      nonLusDiscuter93[onglet93] = (nonLusDiscuter93[onglet93] || 0) + 1;
     if (panneauDiscuter.style.display === 'block') majDiscuter88();
   };
+  function ouvrirDiscuter93() {
+    fermerModes88(); majModeActif88('discuter');
+    nonLusDiscuter93[ongletDiscuter88] = 0;
+    panneauDiscuter.style.display = 'block'; majDiscuter88();
+  }
+  window.__ouvrirDiscuter93 = ouvrirDiscuter93;
   function envoyerDiscuter88(texte) {
     texte = String(texte || '').trim().slice(0, 90);
     if (!texte) return;
@@ -9359,7 +9763,54 @@ if (typeof document !== 'undefined') {
       { message: texte }).catch(function () {});
     window.__mimsparkMessageDiscuter('Vous', texte, ongletDiscuter88);
   }
+  /* v94 : quitter le groupe. Bouton visible des qu'un groupe existe,
+     confirmation integree, groupe dissous si on est le dernier membre. */
+  function majGroupe94() {
+    var etat94 = document.getElementById('discuter-groupe-etat');
+    var quitter94 = document.getElementById('discuter-quitter-groupe');
+    var creer94 = document.getElementById('discuter-creer-groupe');
+    if (!etat94 || !quitter94 || !creer94) return;
+    if (groupeDiscuter88) {
+      etat94.style.display = 'block';
+      etat94.textContent = '👥 ' + groupeDiscuter88.nom + ' · ' +
+        groupeDiscuter88.membres + ' membre(s)';
+      quitter94.style.display = 'block';
+      creer94.style.display = 'none';
+    } else {
+      etat94.style.display = 'none';
+      quitter94.style.display = 'none';
+      creer94.style.display = '';
+      document.getElementById('discuter-quitter-confirmation').style.display = 'none';
+    }
+  }
+  function demanderQuitterGroupe94() {
+    if (!groupeDiscuter88) return;
+    var dernier94 = groupeDiscuter88.membres <= 1;
+    document.getElementById('discuter-quitter-texte').textContent = dernier94
+      ? 'Tu es le dernier membre : quitter dissoudra le groupe. Confirmer ?'
+      : 'Quitter le groupe ? Tu pourras en recréer un avec les mims proches.';
+    document.getElementById('discuter-quitter-confirmation').style.display = 'block';
+    document.getElementById('discuter-quitter-confirmer').focus();
+  }
+  function quitterGroupe94() {
+    if (!groupeDiscuter88) return;
+    var dissous94 = groupeDiscuter88.membres <= 1;
+    groupeDiscuter88 = null;
+    messagesDiscuter88 = messagesDiscuter88.filter(function (m) {
+      return m.onglet !== 'groupe';
+    });
+    nonLusDiscuter93.groupe = 0;
+    ongletDiscuter88 = 'proximite';
+    document.getElementById('discuter-quitter-confirmation').style.display = 'none';
+    majDiscuter88();
+    annoncer(dissous94
+      ? '👥 Groupe dissous : tu étais le dernier membre.'
+      : '🚪 Tu as quitté le groupe.', 4000);
+  }
   function creerGroupe88() {
+    if (groupeDiscuter88) {
+      ongletDiscuter88 = 'groupe'; majDiscuter88(); return;
+    }
     var proches = mimsProches88().filter(function (m) { return m.metres <= 24; });
     groupeDiscuter88 = { nom: 'Groupe du parc', membres: proches.length + 1 };
     ongletDiscuter88 = 'groupe'; majDiscuter88();
@@ -9368,7 +9819,8 @@ if (typeof document !== 'undefined') {
   }
   document.querySelectorAll('#discuter-onglets button').forEach(function (b) {
     b.addEventListener('click', function () {
-      ongletDiscuter88 = b.dataset.onglet; majDiscuter88();
+      ongletDiscuter88 = b.dataset.onglet;
+      nonLusDiscuter93[ongletDiscuter88] = 0; majDiscuter88();
     });
   });
   document.getElementById('discuter-envoyer').addEventListener('click', function () {
@@ -9395,6 +9847,11 @@ if (typeof document !== 'undefined') {
     function () { envoyerDiscuter88('✉️ Venez me rejoindre, on explore ensemble ?'); });
   document.getElementById('discuter-groupe').addEventListener('click', creerGroupe88);
   document.getElementById('discuter-creer-groupe').addEventListener('click', creerGroupe88);
+  document.getElementById('discuter-quitter-groupe').addEventListener('click', demanderQuitterGroupe94);
+  document.getElementById('discuter-quitter-annuler').addEventListener('click', function () {
+    document.getElementById('discuter-quitter-confirmation').style.display = 'none';
+  });
+  document.getElementById('discuter-quitter-confirmer').addEventListener('click', quitterGroupe94);
   document.getElementById('discuter-fermer').addEventListener('click', function () {
     panneauDiscuter.style.display = 'none'; majModeActif88(null);
   });
@@ -9419,7 +9876,9 @@ if (typeof document !== 'undefined') {
       if (c.auteur === joueur.nom || estAssetChantier91(c.asset)) return;
       liste.push({ id: 'communaute:' + c.id, nom: c.description,
         categorie: 'communaute', source: 'Créé par un mim',
-        icone: c.icone || '✨', auteur: c.auteur, description: c.description });
+        icone: c.icone || '✨', auteur: c.auteur, description: c.description,
+        asset: (assetCreation92(c) || {}).asset || null,
+        interieur: !!c.interieur });
     });
     (etat.batiments || []).forEach(function (b) {
       if (b.proprietaire === joueur.nom || estAssetChantier91(b.sprite)) return;
@@ -9449,9 +9908,9 @@ if (typeof document !== 'undefined') {
       taille: 100, rotation: 0, couleur: couleursCreation88[0],
       materiau: materiauxCreation88[0], grille: true,
       categorie: entree.categorie, asset: entree.asset || null,
+      interieur: !!entree.interieur,
       description: entree.description || entree.nom };
-    document.getElementById('creation-description').value =
-      entree.description || entree.nom;
+    /* v93 : recherche catalogue indépendante de la création libre. */
     majOutilsCreation88();
     annoncer('🧩 Aperçu fantôme : ' + entree.nom +
       '. Glisse-le sur la carte, puis ✓ Placer.', 4000);
@@ -9520,6 +9979,8 @@ if (typeof document !== 'undefined') {
   });
   document.getElementById('catalogue-recherche')
     .addEventListener('input', majCatalogue88);
+  document.getElementById('catalogue-recherche')
+    .addEventListener('keydown', function (e) { e.stopPropagation(); });
   document.querySelectorAll('#creation-outils [data-outil]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (!fantomeCreation) return;
@@ -9579,11 +10040,17 @@ if (typeof document !== 'undefined') {
     }
     envoyerAction('creation-libre', { description: ap.description,
       taille: ap.taille, x: fantomeCreation.x, y: fantomeCreation.y,
-      asset: fantomeCreation.asset, categorieCatalogue: fantomeCreation.categorie });
+      asset: fantomeCreation.asset, interieur: !!fantomeCreation.interieur,
+      rotation: fantomeCreation.rotation || 0,
+      couleur: fantomeCreation.couleur || null,
+      materiau: fantomeCreation.materiau || null,
+      categorieCatalogue: fantomeCreation.categorie });
     etat.creationsLibres = etat.creationsLibres || [];
     etat.creationsLibres.push({ id: 'locale-' + Date.now(),
       auteur: joueur.nom, description: ap.description,
       categorie: ap.categorie, icone: fantomeCreation.icone,
+      asset: fantomeCreation.asset, interieur: !!fantomeCreation.interieur,
+      rotation: fantomeCreation.rotation || 0,
       taille: ap.taille, x: fantomeCreation.x, y: fantomeCreation.y,
       etat: ap.voteRequis ? 'chantier' : 'pret', poidsMemoireKo: ap.poidsMemoireKo,
       vote: ap.voteRequis
@@ -9604,7 +10071,7 @@ if (typeof document !== 'undefined') {
       if (mode88 === 'explorer') {
         majExplorer88(); panneauExplorer.style.display = 'block';
       } else if (mode88 === 'discuter') {
-        majDiscuter88(); panneauDiscuter.style.display = 'block';
+        ouvrirDiscuter93();
       } else {
         statutCreation(''); majChoixCreation(); majVotesCreation();
         majCatalogue88(); panneauCreation.style.display = 'block'; majDetailCreation90();
@@ -9770,7 +10237,17 @@ if (typeof document !== 'undefined') {
       if (iso52.tresors) etat.tresors = iso52.tresors;
       if (iso52.chasse !== undefined) etat.chasse = iso52.chasse;
       if (iso52.equipement) etat.equipement = iso52.equipement;
-      if (iso52.inventaire) etat.inventaire = iso52.inventaire;
+      if (iso52.inventaire) {
+        var distanceLocale93 = etat.inventaire && etat.inventaire.exercice
+          ? Number(etat.inventaire.exercice.distance) || 0 : 0;
+        etat.inventaire = iso52.inventaire;
+        assurerInventaire(etat.inventaire);
+        if (distanceLocale93 > etat.inventaire.exercice.distance) {
+          etat.inventaire.exercice.distance = distanceLocale93;
+          etat.inventaire.exercice.niveau =
+            niveauExercice(distanceLocale93);
+        }
+      }
       etat.objetsSol = []; /* v79 : sol propre, rien ne traine */
       if (iso52.creationsLibres) etat.creationsLibres = iso52.creationsLibres;
       if (iso52.memoire) etat.memoire = iso52.memoire;
@@ -10441,10 +10918,10 @@ if (typeof document !== 'undefined') {
     var dx = 0, dy = 0, vitesse = mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) ? 1.15
       : mode === 'dehors' && vehiculeActif ? VEHICULES[vehiculeActif.type].vitesse
       : (touches['shift'] ? VITESSE_COURSE : VITESSE_MARCHE);
-    if (touches['arrowup'] || touches['z']) { dx -= 0.707; dy -= 0.707; }
-    if (touches['arrowdown'] || touches['s']) { dx += 0.707; dy += 0.707; }
-    if (touches['arrowleft'] || touches['q']) { dx -= 0.707; dy += 0.707; }
-    if (touches['arrowright'] || touches['d']) { dx += 0.707; dy -= 0.707; }
+    if (touches['arrowup'] || touches['z'] || touches['w'] || touches['keyw']) { dx -= 0.707; dy -= 0.707; }
+    if (touches['arrowdown'] || touches['s'] || touches['keys']) { dx += 0.707; dy += 0.707; }
+    if (touches['arrowleft'] || touches['q'] || touches['a'] || touches['keya']) { dx -= 0.707; dy += 0.707; }
+    if (touches['arrowright'] || touches['d'] || touches['keyd']) { dx += 0.707; dy -= 0.707; }
     if (dx || dy) { cible = null; actionEnAttente = null; cameraLibre = false;
       if (cheminExplorer) { cheminExplorer = null; majBoutonArretExploration90(); } }
     else if (cible) {
