@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v127 — POST d’entrée qui pend
+
+Preuve live v126 : navigateur en `E-RESEAU` répété, reload resté sur `?v=125`, et POST `/api/pseudo/profils` + `/api/visite` en timeout 15 s / 0 octet alors que GET `/api/sante` v126 répondait instantanément. Audit : profils ne touche ni journal `appendFileSync`, ni snapshot, ni `museAccueille` (no-op v108), et `debitOk` ne boucle que sur de petites listes bornées ; si profils pend aussi, le blocage est donc avant le handler métier (livraison du corps par Passenger/proxy/WAF, POST JSON) plutôt qu’un simple rate-limit. V127 : logs serveur sûrs début/corps reçu/fin avec route, transport, durée et code (jamais pseudo/machine/IP/corps), timeout corps d’entrée 4 s (`E-CORPS-DELAI`), watchdog réponse 12 s (`E-DELAI-SERVEUR`), phases lentes journal/snapshot/état présence signalées, `headersTimeout`/`keepAliveTimeout` sans `requestTimeout` global qui tuerait le SSE. Diagnostic `POST /api/ping` léger sans pseudo/machine/journal/snapshot (JSON, formulaire, texte ou vide ; GET aussi) pour distinguer hébergeur avant Node vs handler. Entrée robuste : profils/visite/présence acceptent JSON **ou** formulaire même origine, aucun secret en URL, mêmes validations/débits/session ; le client alterne JSON court puis formulaire au lieu de pendre sur un transport bloqué. Reload sur version dynamique v127 et profil choisi conservé au reload. Santé, boot et cache v127.
+
 ## v126 — Retest v125
 
 Entrée diagnostiquée : codes courts non sensibles visibles et journalisés serveur sans donnée personnelle, débits visite/profils corrigés, visite non dupliquée, 429 non réessayé en rafale, exception serveur codée au lieu d’une coupure muette. Clic gauche véhicule prioritaire sur la parcelle partout (selle, guidon, cadre, roues), radial Monter/Descendre, clic droit conservé. Posture vélo recalée sur selle/guidon/pédales, aucun membre sur le visage, personnage et vélo retournés selon le sens écran. Santé, boot et cache v126.
@@ -3190,3 +3194,7 @@ captures par Micaël.
 ## v126 — retest v125
 
 Entrée diagnostiquée (codes courts non sensibles, débits visite/profils corrigés, visite non dupliquée, erreur serveur codée), clic gauche véhicule prioritaire selle/guidon/cadre/roues, posture vélo recalée et retournement personnage+vélo.
+
+## v127 — POST d’entrée qui pend
+
+Timeouts corps/réponse, logs début/fin route/durée/code, `/api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine profils/visite/présence, reload v127 dynamique, profil choisi conservé.

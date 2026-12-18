@@ -13,10 +13,10 @@ const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 const ia = require('./ia-muse');
 
 // Version 123 partout.
-assert.ok(iso.includes('MimsPark · v126'));
-assert.ok(iso.includes('<script data-boot="v126">'));
-assert.ok(app.includes('version: 126, iso: true'));
-assert.ok(sw.includes('mimspark-v126'));
+assert.ok(iso.includes('MimsPark · v127'));
+assert.ok(iso.includes('<script data-boot="v127">'));
+assert.ok(app.includes('version: VERSION_SERVEUR127, iso: true'));
+assert.ok(sw.includes('mimspark-v127'));
 
 // IA : etat serveur fiable expose, badge panneau + apercu, seulement si false.
 assert.ok(app.includes('ia122: { configuree: IA120.iaConfiguree()'));
@@ -73,7 +73,7 @@ assert.ok(iso.includes('dessinerVelo123(pf, tailleFantome,'));
 assert.ok(iso.includes('ctx.lineWidth = Math.max(7, 11 * u)'));
 assert.ok(iso.includes('v126 sens reel ecran'));
 // llms UTF-8 + version.
-assert.ok(llms.includes('Version actuelle : v126'));
+assert.ok(llms.includes('Version actuelle : v127'));
 assert.ok(llms.includes('v123 : retest v122'));
 assert.ok(!llms.includes('�'));
 assert.ok(app.includes("'text/plain'") && app.includes('charset=utf-8'));
@@ -89,7 +89,7 @@ assert.ok(iso.includes("ne:'NE', nw:'NO', se:'SE', sw:'SO'"));
 assert.ok(iso.includes('#sidebar{overflow-y:auto!important'));
 assert.ok(iso.includes('Écris ici au Maître du jeu'));
 assert.ok(!iso.includes('Écris au\n     <strong>Maître du jeu</strong> ici'));
-assert.ok(iso.includes("u.searchParams.set('v', '126')"));
+assert.ok(iso.includes("window.__mimsparkVersion"));
 assert.ok(iso.includes('reprises bornees') || iso.includes('nouvel essai automatique'));
 assert.ok(iso.includes('HTTP '));
 
@@ -122,17 +122,17 @@ assert.ok(iso.includes('HTTP '));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + erreurs);
-    assert.strictEqual(sante.version, 126);
+    assert.strictEqual(sante.version, 127);
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.archive3d, false);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v126'));
+    assert.ok(page.includes('MimsPark · v127'));
     assert.ok(page.includes('id="creation-ia-etat122"'));
     assert.ok(page.includes('grid-auto-rows:88px'));
     const repLlms = await fetch(base + '/llms.txt');
     assert.ok((repLlms.headers.get('content-type') || '').includes('charset=utf-8'));
     const txtLlms = await repLlms.text();
-    assert.ok(txtLlms.includes('Version actuelle : v126'));
+    assert.ok(txtLlms.includes('Version actuelle : v127'));
     assert.ok(txtLlms.includes('Micaël Lanoix'));
     console.log('test-v124 : OK (velo stable/hitbox, catalogue, menu, MJ, entree, sante)');
   } finally {

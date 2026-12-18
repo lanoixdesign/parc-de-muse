@@ -315,3 +315,7 @@ Version v124 : retest v123. Vélo à taille réaliste stable au repos, monté et
 ## v126
 
 Entrée diagnostiquée, clic gauche véhicule prioritaire, posture vélo recalée.
+
+## v127
+
+POST d’entrée qui pend : timeouts corps (4 s) et réponse (12 s), logs sûrs début/fin route/durée/code, `POST /api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine pour profils/visite/présence si les POST JSON sont bloqués, reload sur version dynamique et profil choisi conservé.
