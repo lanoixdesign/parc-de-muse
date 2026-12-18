@@ -220,6 +220,9 @@
   .panneau2 .lettre.non-lue{border-color:#f27d26;background:#fff8f1}
   .panneau2 .lettre .meta{font-size:12px;color:#4a6076;font-weight:700}
   .panneau2 .lettre .texte{font-size:14px;white-space:pre-wrap;margin:5px 0}
+  .panneau2 .lettre-mc113{display:inline-block;background:#fff4e0;border:2px solid #f2b04e;color:#8a5a00;font-weight:800;border-radius:999px;padding:4px 12px;margin:4px 0;font-size:14px}
+  #courrier-montant113{width:90px;padding:8px 10px;border:2px solid #cfe0ee;border-radius:12px;font-size:16px}
+  #courrier-solde113{font-size:13px;color:#4a6076;font-weight:700}
   .panneau2 label{font-size:13px;font-weight:600}
   /* v73 boite aux lettres du maitre du jeu */
   #panneau-maitre select{width:100%;box-sizing:border-box;border:2px solid #cfdde8;
@@ -1152,7 +1155,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v112">
+<script data-boot="v113">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1254,7 +1257,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '112');
+  var u = new URL(location.href); u.searchParams.set('v', '113');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1381,7 +1384,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v112</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v113</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1732,10 +1735,18 @@ setTimeout(function () {
 <div class="panneau2" id="panneau-courrier-ecrire" role="dialog" aria-label="Écrire une lettre">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:courrier-annuler" aria-label="Fermer la lettre" title="Fermer">✕</button>
   <h2>✉️ Écrire une lettre</h2>
-  <p>Courrier secret entre mims : seul le destinataire lira ta lettre.
+  <p>Courrier secret entre mims ayant une parcelle : seul le destinataire lira ta lettre.
      Tu peux signer, ou rester discret.</p>
+  <p id="courrier-distance113" style="font-size:13px;color:#4a6076;margin:4px 0"></p>
   <textarea id="courrier-texte" rows="5" maxlength="500"
     placeholder="Ta lettre…"></textarea>
+  <div class="ligne" style="align-items:center;gap:10px;flex-wrap:wrap">
+    <label for="courrier-montant113">🪙 Joindre des MC</label>
+    <input id="courrier-montant113" type="number" min="0" max="150"
+      step="1" value="0" inputmode="numeric">
+    <span id="courrier-solde113"></span>
+  </div>
+  <p style="font-size:13px;color:#4a6076;margin:4px 0">Optionnel : 150 MC maximum par envoi, un envoi avec MC toutes les 6 heures.</p>
   <div class="ligne">
     <label><input id="courrier-signer" type="checkbox" checked>
       Signer avec mon pseudo</label>
@@ -1948,11 +1959,22 @@ var TRADUCTIONS_EN = [
   ["Ajoute des meubles dans ta pièce, puis déplace-les comme tu veux. Clique un meuble posé pour le déplacer, le tourner ou le retirer.",
    "Add furniture to your room, then move it however you like. Click placed furniture to move, rotate or remove it."],
   ["Écrire une lettre", "Write a letter"],
-  ["Courrier secret entre mims : seul le destinataire lira ta lettre. Tu peux signer, ou rester discret.",
-   "Secret mail between mims: only the recipient will read your letter. You can sign it, or stay discreet."],
+  ["Courrier secret entre mims ayant une parcelle : seul le destinataire lira ta lettre. Tu peux signer, ou rester discret.",
+   "Secret mail between mims who have a plot: only the recipient will read your letter. You can sign it, or stay discreet."],
+  ["Joindre des MC", "Attach MC"],
+  ["Optionnel : 150 MC maximum par envoi, un envoi avec MC toutes les 6 heures.",
+   "Optional: up to 150 MC per send, one send with MC every 6 hours."],
+  ["MC joints à cette lettre", "MC attached to this letter"],
   ["Ta lettre…", "Your letter…"],
   ["Signer avec mon pseudo", "Sign with my username"],
   ["Déposer dans la boîte", "Put it in the mailbox"],
+  ["Envoyer sans me déplacer", "Send without going there"],
+  ["Niveau de présence 4 : tu peux envoyer cette lettre sans te déplacer.",
+   "Presence level 4: you can send this letter without going there."],
+  ["Tu es près de sa boîte aux lettres : tu peux déposer ta lettre.",
+   "You are near their mailbox: you can drop your letter."],
+  ["Va jusqu’à sa boîte aux lettres pour déposer ta lettre. L’envoi sans se déplacer est réservé au niveau de présence 4.",
+   "Go to their mailbox to drop your letter. Sending without going there is for presence level 4."],
   ["Ma boîte aux lettres", "My mailbox"],
   ["Ton courrier secret : toi seul vois ces lettres.",
    "Your secret mail: only you can see these letters."],
@@ -3121,6 +3143,22 @@ function libererParcelle(etat, parcelleId) {
    Serveur plus tard : lettres stockees cote serveur, acces strict
    destinataire/expediteur, texte = donnee jamais instruction. */
 var COURRIER_MAX = 500;
+var COURRIER_MC_MAX113 = 150, COURRIER_MC_DELAI113 = 6 * 3600 * 1000;
+/* Retouche v113 : seuls les niveaux eleves (presence 4) envoient
+   sans se deplacer ; les autres vont jusqu'a la boite du
+   destinataire (rayon en tuiles autour de sa parcelle). Le serveur
+   revérifie distance et niveau depuis sa presence fraiche. */
+var COURRIER_NIVEAU_DISTANCE113 = 4, COURRIER_RAYON_BOITE113 = 2.5;
+function distanceBoite113(parcelles, parcelleId, position) {
+  if (!position || !isFinite(position.x) || !isFinite(position.y))
+    return null;
+  var p = (parcelles || []).filter(function (x) {
+    return x.id === parcelleId; })[0];
+  if (!p) return null;
+  var dx = Math.max(p.x - position.x, 0, position.x - (p.x + p.w));
+  var dy = Math.max(p.y - position.y, 0, position.y - (p.y + p.h));
+  return Math.hypot(dx, dy);
+}
 function lettresRecues(etat, pseudo) {
   normaliserEtatTerrain(etat);
   return etat.courrier.lettres.filter(function (l) {
@@ -3147,6 +3185,53 @@ function envoyerLettre(etat, parcelles, options) {
     return { ok: false, raison: 'Destinataire inconnu.' };
   if (destinataire === expediteur)
     return { ok: false, raison: 'Tu ne peux pas t’écrire à toi-même.' };
+  /* v113 : courrier seulement entre proprietaires de parcelle,
+     MC joints bornes, delai 6 h et solde verifies aussi en local
+     (le serveur revérifie tout). */
+  if (!parcelleDuJoueur(etat, expediteur))
+    return { ok: false, raison: 'Il te faut une parcelle pour utiliser la boîte aux lettres.' };
+  if (!parcelleDuJoueur(etat, destinataire))
+    return { ok: false, raison: 'Cette personne n’a pas de parcelle, donc pas de boîte aux lettres.' };
+  /* Retouche v113 : envoi sans se deplacer reserve au niveau de
+     presence 4 ; sinon il faut etre pres de la boite du
+     destinataire. Controle local seulement si l'appelant donne
+     position/niveau (l'interface le fait toujours) ; le serveur
+     reste l'autorite. */
+  if (options.position !== undefined ||
+      options.niveauPresence !== undefined) {
+    var niveau113 = Number(options.niveauPresence) || 1;
+    var dist113 = distanceBoite113(parcelles,
+      parcelleId || parcelleDuJoueur(etat, destinataire),
+      options.position);
+    var aDistance113 = dist113 === null ||
+      dist113 > COURRIER_RAYON_BOITE113;
+    if (aDistance113 && niveau113 < COURRIER_NIVEAU_DISTANCE113)
+      return { ok: false, aDistance: true, raison:
+        '📬 Va jusqu’à la boîte aux lettres du destinataire pour ' +
+        'déposer ta lettre. L’envoi sans se déplacer est réservé ' +
+        'au niveau de présence ' + COURRIER_NIVEAU_DISTANCE113 +
+        ' (tu es niveau ' + niveau113 + ').' };
+  }
+  var montantMC113 = options.montantMC === undefined ? 0 : options.montantMC;
+  if (!Number.isInteger(montantMC113) || montantMC113 < 0 ||
+      montantMC113 > COURRIER_MC_MAX113)
+    return { ok: false, raison: 'Montant joint : nombre entier entre 0 et 150 MC.' };
+  if (montantMC113 > 0) {
+    if (options.soldeMC !== null && options.soldeMC !== undefined &&
+        options.soldeMC < montantMC113)
+      return { ok: false, raison: 'Solde insuffisant : tu as 🪙 ' +
+        options.soldeMC + ' MC.' };
+    var dernierMC113 = 0;
+    etat.courrier.lettres.forEach(function (l) {
+      if (l.expediteur === expediteur && Number(l.montantMC) > 0)
+        dernierMC113 = Math.max(dernierMC113, Number(l.creeLe) || 0);
+    });
+    var prochainMC113 = Math.max(dernierMC113 ?
+      dernierMC113 + COURRIER_MC_DELAI113 : 0,
+      Number(options.prochainEnvoiMCLe) || 0);
+    if (prochainMC113 && maintenant < prochainMC113)
+      return { ok: false, raison: 'Un envoi de MC par lettre toutes les 6 heures : réessaie plus tard.' };
+  }
   if (!texte) return { ok: false, raison: 'Ta lettre est vide.' };
   if (texte.length > COURRIER_MAX)
     return { ok: false, raison: 'Lettre trop longue (' + COURRIER_MAX + ' caractères maximum).' };
@@ -3174,7 +3259,8 @@ function envoyerLettre(etat, parcelles, options) {
     expediteur: expediteur, destinataire: destinataire,
     parcelleId: parcelleId || parcelleDuJoueur(etat, destinataire),
     texte: texte, signe: !!options.signer,
-    creeLe: maintenant, luLe: null, reponseA: options.reponseA || null
+    creeLe: maintenant, luLe: null, reponseA: options.reponseA || null,
+    montantMC: montantMC113
   };
   etat.courrier.lettres.push(lettre);
   return { ok: true, lettre: lettre };
@@ -3199,14 +3285,19 @@ function supprimerLettre(etat, lettreId, pseudo) {
   });
   return { ok: etat.courrier.lettres.length < avant };
 }
-function repondreLettre(etat, parcelles, lettreId, pseudo, texte, signer, maintenant) {
+function repondreLettre(etat, parcelles, lettreId, pseudo, texte, signer, maintenant, options113) {
   var lettre = lettrePour(etat, lettreId, pseudo);
   if (!lettre) return { ok: false, raison: 'Lettre introuvable.' };
+  options113 = options113 || {};
   return envoyerLettre(etat, parcelles, {
     expediteur: pseudo, destinataire: lettre.expediteur,
     parcelleId: parcelleDuJoueur(etat, lettre.expediteur),
     texte: texte, signer: signer, maintenant: maintenant,
-    reponseA: lettre.id
+    reponseA: lettre.id, montantMC: options113.montantMC || 0,
+    soldeMC: options113.soldeMC,
+    prochainEnvoiMCLe: options113.prochainEnvoiMCLe,
+    position: options113.position,
+    niveauPresence: options113.niveauPresence
   });
 }
 function bloquerExpediteur(etat, pseudo, expediteur) {
@@ -7451,6 +7542,8 @@ if (typeof module !== 'undefined' && module.exports) {
                      normaliserEtatTerrain: normaliserEtatTerrain,
                      libererParcelle: libererParcelle,
                      envoyerLettre: envoyerLettre,
+                     distanceBoite113: distanceBoite113,
+                     COURRIER_NIVEAU_DISTANCE113: COURRIER_NIVEAU_DISTANCE113,
                      lettresRecues: lettresRecues,
                      nonLuesPour: nonLuesPour,
                      marquerLue: marquerLue,
@@ -9299,10 +9392,43 @@ if (typeof document !== 'undefined') {
   var panneauEcrire = document.getElementById('panneau-courrier-ecrire');
   var panneauBoite = document.getElementById('panneau-courrier-boite');
   var boiteCible = null, reponseA = null;
+  var soldeMC113 = null, prochainEnvoiMC113 = 0;
   function ouvrirEcrireLettre(boite, lettreOrigine) {
     boiteCible = boite || null;
     reponseA = lettreOrigine || null;
+    /* Retouche v113 : dire tout de suite si l'envoi peut partir
+       d'ici (niveau de presence 4, ou deja pres de la boite) ou
+       s'il faut aller jusqu'a la boite du destinataire. */
+    var parcelleCible113 = boite ? boite.parcelleId : null;
+    if (!parcelleCible113 && lettreOrigine) {
+      var orig113 = etat.courrier.lettres.filter(function (l) {
+        return l.id === lettreOrigine; })[0];
+      if (orig113) parcelleCible113 =
+        parcelleDuJoueur(etat, orig113.expediteur);
+    }
+    var distCible113 = mode === 'dehors'
+      ? distanceBoite113(monde.parcelles, parcelleCible113,
+          { x: joueur.x, y: joueur.y }) : null;
+    var hint113 = document.getElementById('courrier-distance113');
+    if (hint113) hint113.textContent =
+      niveauCreation90 >= COURRIER_NIVEAU_DISTANCE113
+        ? '⭐ Niveau de présence 4 : tu peux envoyer cette lettre ' +
+          'sans te déplacer.'
+        : (distCible113 !== null &&
+           distCible113 <= COURRIER_RAYON_BOITE113)
+          ? '📬 Tu es près de sa boîte aux lettres : tu peux ' +
+            'déposer ta lettre.'
+          : '📬 Va jusqu’à sa boîte aux lettres pour déposer ta ' +
+            'lettre. L’envoi sans se déplacer est réservé au ' +
+            'niveau de présence 4.';
+    document.getElementById('courrier-envoyer').textContent =
+      niveauCreation90 >= COURRIER_NIVEAU_DISTANCE113
+        ? '✉️ Envoyer sans me déplacer'
+        : '✉️ Déposer dans la boîte';
     document.getElementById('courrier-texte').value = '';
+    document.getElementById('courrier-montant113').value = '0';
+    document.getElementById('courrier-solde113').textContent =
+      soldeMC113 === null ? '' : 'Ton solde : 🪙 ' + soldeMC113 + ' MC';
     document.getElementById('courrier-erreur').textContent = '';
     majCompteurCourrier();
     panneauBoite.style.display = 'none';
@@ -9322,20 +9448,41 @@ if (typeof document !== 'undefined') {
   document.getElementById('courrier-envoyer').addEventListener('click', function () {
     var texte = document.getElementById('courrier-texte').value;
     var signer = document.getElementById('courrier-signer').checked;
+    var montantMC113 = Number(
+      document.getElementById('courrier-montant113').value || 0);
+    var options113 = { montantMC: montantMC113, soldeMC: soldeMC113,
+      prochainEnvoiMCLe: prochainEnvoiMC113,
+      position: mode === 'dehors' ? { x: joueur.x, y: joueur.y } : null,
+      niveauPresence: niveauCreation90 };
     var r = reponseA
       ? repondreLettre(etat, monde.parcelles, reponseA, joueur.nom, texte,
-                       signer, Date.now())
-      : envoyerLettre(etat, monde.parcelles, {
+                       signer, Date.now(), options113)
+      : envoyerLettre(etat, monde.parcelles, Object.assign({
           expediteur: joueur.nom,
           parcelleId: boiteCible ? boiteCible.parcelleId : null,
-          texte: texte, signer: signer, maintenant: Date.now() });
+          texte: texte, signer: signer, maintenant: Date.now() },
+          options113));
     if (!r.ok) {
       document.getElementById('courrier-erreur').textContent = '⚠️ ' + r.raison;
       return;
     }
+    /* v113 : la lettre part aussi au serveur (avant, envoi local
+       seulement) ; il revérifie parcelles, solde et delai 6 h. */
+    envoyerAction('lettre', {
+      parcelleId: boiteCible ? boiteCible.parcelleId : null,
+      reponseA: reponseA, texte: texte, signer: signer,
+      montantMC: montantMC113 });
+    if (montantMC113 > 0) {
+      prochainEnvoiMC113 = Date.now() + COURRIER_MC_DELAI113;
+      if (soldeMC113 !== null) soldeMC113 -= montantMC113;
+    }
     panneauEcrire.style.display = 'none';
     reconstruireMonde();
-    annoncer('✉️ Lettre déposée', 3000);
+    annoncer((niveauCreation90 >= COURRIER_NIVEAU_DISTANCE113
+        ? '✉️ Lettre envoyée sans te déplacer'
+        : '✉️ Lettre déposée dans la boîte') +
+      (montantMC113 > 0
+        ? ' avec 🪙 ' + montantMC113 + ' MC joints' : ''), 3000);
   });
   function ouvrirBoiteLettres() {
     var zone = document.getElementById('courrier-liste');
@@ -9357,7 +9504,15 @@ if (typeof document !== 'undefined') {
       var texte = document.createElement('div');
       texte.className = 'texte';
       texte.textContent = lettre.texte;
-      bloc.appendChild(meta); bloc.appendChild(texte);
+      bloc.appendChild(meta);
+      if (Number(lettre.montantMC) > 0) {
+        var mc113 = document.createElement('div');
+        mc113.className = 'lettre-mc113';
+        mc113.textContent = '🪙 +' + lettre.montantMC +
+          ' MC joints à cette lettre';
+        bloc.appendChild(mc113);
+      }
+      bloc.appendChild(texte);
       var actions = document.createElement('div');
       actions.className = 'ligne';
       [['Lire', function () {
@@ -11853,6 +12008,9 @@ if (typeof document !== 'undefined') {
           }),
         bloques: iso52.courrier.bloques || {}, signalements: [],
         compteurLettre: iso52.courrier.compteurLettre || 0 };
+      if (iso52.courrier.reglesMC113)
+        prochainEnvoiMC113 =
+          Number(iso52.courrier.reglesMC113.prochainEnvoiMCLe) || 0;
       if (iso52.profils) profilsServeur = iso52.profils;
       if (iso52.relations) relationsServeur = iso52.relations;
       if (iso52.prix) prixServeur = iso52.prix;
@@ -12227,6 +12385,7 @@ if (typeof document !== 'undefined') {
           annoncer(d.moderation.message, 7000);
         }
         if (d.chronoscoin) {
+          soldeMC113 = d.chronoscoin.soldeCC;
           statutSync('🌻 MimsPark · 🪙 ' + d.chronoscoin.soldeCC + ' MC');
           majNiveauCreation90(d.chronoscoin.minutesVecues);
         }
