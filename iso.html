@@ -325,6 +325,18 @@
         border-radius:999px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
   .accueil-lien{width:100%;margin-top:6px;background:transparent;color:#6d28d9;border:0;
         padding:7px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  /* v111 petite modification : compte existant discret sous Continuer. */
+  #entree-compte-existant{display:block;position:relative;z-index:1;min-height:34px;
+        color:#7a8794;font-size:13px;line-height:1.35;font-weight:600;margin:8px 0 0;padding:7px}
+  #entree-compte-existant:hover,#entree-compte-existant:focus-visible{color:#4a6076;text-decoration:underline}
+  /* La section ID reste fermee jusqu'au clic sur le compte existant. */
+  #entree-recuperation-zone{display:block;clear:both;margin-top:10px}
+  #entree-recuperation-zone[hidden],#entree-qcm-zone[hidden],
+  #entree-qcm-bascule[hidden],#entree-compte-existant[hidden],
+  #accueil-etape-1>[hidden]{display:none!important}
+  #entree-qcm-bascule{display:block;min-height:34px;color:#7a8794;
+        font-size:13px;line-height:1.35;font-weight:600;margin:8px 0 0;padding:7px}
+  #entree-qcm-bascule:hover,#entree-qcm-bascule:focus-visible{color:#4a6076;text-decoration:underline}
   #entree-code-recuperation,#entree-id{width:100%;box-sizing:border-box;padding:11px 14px;
         border:2px solid #cfdde8;border-radius:14px;font:inherit;margin-top:8px}
   #entree-id{font-weight:800;letter-spacing:.04em;text-align:center;background:#f5f0ff}
@@ -356,7 +368,7 @@
         border:2px solid #cfdde8;border-radius:999px;font:inherit}
   #entree-erreur-iso{color:#c23b4e;font-size:13px;min-height:1em}
   #entree-statut{font-size:13px;color:#4a6076}
-  #entree-valider-iso{width:100%;background:#f27d26;color:#fff;border:0;border-radius:999px;
+  #entree-valider-iso{width:100%;margin-top:10px;background:#f27d26;color:#fff;border:0;border-radius:999px;
         padding:12px;font:inherit;font-weight:700;cursor:pointer}
   #entree-valider-iso:disabled{opacity:.55;cursor:wait}
   #entree-recharger{width:100%;margin-top:8px;background:#17324a;color:#fff;border:0;
@@ -1057,25 +1069,25 @@
       <h3>1. Ton pseudo</h3>
       <p>Choisis le nom de ton mim. Il sera protégé et lié à cette machine.</p>
       <input id="entree-pseudo-iso" maxlength="24" placeholder="Ton pseudo" autocomplete="nickname">
-      <button class="accueil-lien" id="entree-recuperation-bascule" type="button">J'ai déjà un ID de récupération</button>
       <div id="entree-recuperation-zone" hidden>
         <label for="entree-code-recuperation">ID de récupération</label>
         <input id="entree-code-recuperation" maxlength="32" placeholder="PARC-XXXX-XXXX-XXXX" autocomplete="off">
-        <p>Il reliera ton pseudo à cet appareil et te donnera un nouvel ID.</p>
+        <p>Indique ton ID de récupération : il reliera ton pseudo à cet appareil et te donnera un nouvel ID, puis appuie sur Continuer.</p>
       </div>
-
-      <button class="accueil-lien" id="entree-qcm-bascule" type="button">J’ai oublié mon code de récupération</button>
+      <button id="entree-valider-iso" type="button">Continuer</button>
+      <button class="accueil-lien" id="entree-compte-existant" type="button" aria-expanded="false" aria-controls="entree-recuperation-zone">J'ai déjà un compte</button>
+      <button class="accueil-lien" id="entree-qcm-bascule" type="button" aria-expanded="false" aria-controls="entree-qcm-zone" hidden>J'ai oublié mon ID</button>
       <section id="entree-qcm-zone" hidden aria-label="Récupération du compte par questions">
         <h3>🔐 Retrouver mon compte</h3>
-        <p>Écris ton pseudo ci-dessus, puis réponds à 3 ou 4 questions simples sur tes premières actions dans le parc. Toutes les réponses doivent être justes. Tentatives limitées.</p>
+        <p id="entree-qcm-pseudo"></p>
+        <p>Réponds à 3 ou 4 questions simples sur tes premières actions dans le parc. Toutes les réponses doivent être justes. Tu as 3 tentatives sur 24 heures.</p>
         <button class="accueil-secondaire" id="entree-qcm-commencer" type="button">Commencer les questions</button>
         <div id="entree-qcm-questions"></div>
         <p id="entree-qcm-resultat" role="status"></p>
         <button id="entree-qcm-valider" type="button" hidden>Valider mes réponses</button>
         <button id="entree-nouveau-mim" type="button" hidden>Créer un nouveau mim de zéro</button>
-        <button class="accueil-lien" id="entree-qcm-fermer" type="button">Fermer</button>
+        <button class="accueil-lien" id="entree-qcm-fermer" type="button">← Retour</button>
       </section>
-      <button id="entree-valider-iso" type="button">Continuer</button>
     </section>
     <section class="etape-accueil" id="accueil-etape-2">
       <h3>2. Ton apparence</h3>
@@ -1788,10 +1800,12 @@ var TRADUCTIONS_EN = [
   ["Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.", "Welcome among the mims. Create, chat, explore: three small steps, then the park will remember you on this device."],
   ["Étape", "Step"], ["sur", "of"], ["Ton pseudo", "Your username"],
   ["Choisis le nom de ton mim. Il sera protégé et lié à cette machine.", "Choose your mim's name. It will be protected and linked to this device."],
-  ["J'ai déjà un ID de récupération", "I already have a recovery ID"],
+  ["J'ai déjà un compte", "I already have an account"],
+  ["Indique ton ID de récupération : il reliera ton pseudo à cet appareil et te donnera un nouvel ID, puis appuie sur Continuer.", "Enter your recovery ID: it will link your name to this device and give you a new ID, then press Continue."],
   ["ID de récupération", "Recovery ID"],
-  ["J’ai oublié mon code de récupération", "I forgot my recovery code"],
+  ["J'ai oublié mon ID", "I forgot my ID"],
   ["Retrouver mon compte", "Recover my account"],
+  ["Réponds à 3 ou 4 questions simples sur tes premières actions dans le parc. Toutes les réponses doivent être justes. Tu as 3 tentatives sur 24 heures.", "Answer 3 or 4 simple questions about your first actions in the park. Every answer must be correct. You have 3 attempts in 24 hours."],
   ["Commencer les questions", "Start the questions"],
   ["Valider mes réponses", "Check my answers"],
   ["Créer un nouveau mim de zéro", "Create a new mim from scratch"],
@@ -12334,10 +12348,15 @@ if (typeof document !== 'undefined') {
     }
     voile.querySelector('#entree-valider-iso')
       .addEventListener('click', validerPseudoAccueil);
-    voile.querySelector('#entree-recuperation-bascule')
+    var boutonCompteExistant111 = voile.querySelector('#entree-compte-existant');
+    var boutonQcmBascule111 = voile.querySelector('#entree-qcm-bascule');
+    boutonCompteExistant111
       .addEventListener('click', function () {
-        zoneCode.hidden = !zoneCode.hidden;
-        if (!zoneCode.hidden) champCode.focus();
+        zoneCode.hidden = false;
+        boutonCompteExistant111.hidden = true;
+        boutonQcmBascule111.hidden = false;
+        this.setAttribute('aria-expanded', 'true');
+        champCode.focus();
       });
 
     /* v110 : code oublie, QCM premieres actions. Le serveur garde
@@ -12351,13 +12370,31 @@ if (typeof document !== 'undefined') {
     function montrerNouveauMim110() {
       boutonNouveauMim110.hidden = false;
     }
-    voile.querySelector('#entree-qcm-bascule')
-      .addEventListener('click', function () {
-        zoneQcm110.hidden = !zoneQcm110.hidden;
-        if (!zoneQcm110.hidden) champPseudo.focus();
-      });
+    var etapePseudo111 = voile.querySelector('#accueil-etape-1');
+    var elementsAccueil111 = Array.prototype.slice.call(etapePseudo111.children)
+      .filter(function (el) { return el !== zoneQcm110; });
+    function montrerEcranRecuperation111() {
+      elementsAccueil111.forEach(function (el) { el.hidden = true; });
+      zoneQcm110.hidden = false;
+      var p = champPseudo.value.trim();
+      voile.querySelector('#entree-qcm-pseudo').textContent = p
+        ? 'Compte à retrouver : ' + p : 'Écris d’abord ton pseudo sur l’écran précédent.';
+      boutonQcmBascule111.setAttribute('aria-expanded', 'true');
+      voile.querySelector('#entree-qcm-commencer').focus();
+    }
+    function quitterEcranRecuperation111() {
+      zoneQcm110.hidden = true;
+      elementsAccueil111.forEach(function (el) { el.hidden = false; });
+      zoneCode.hidden = false;
+      boutonCompteExistant111.hidden = true;
+      boutonQcmBascule111.hidden = false;
+      boutonQcmBascule111.setAttribute('aria-expanded', 'false');
+      champCode.focus();
+    }
+    boutonQcmBascule111
+      .addEventListener('click', montrerEcranRecuperation111);
     voile.querySelector('#entree-qcm-fermer')
-      .addEventListener('click', function () { zoneQcm110.hidden = true; });
+      .addEventListener('click', quitterEcranRecuperation111);
     voile.querySelector('#entree-qcm-commencer')
       .addEventListener('click', function () {
         var p = champPseudo.value.trim();
