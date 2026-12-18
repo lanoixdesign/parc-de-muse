@@ -1,6 +1,6 @@
 # MimsPark
 
-Version actuelle : v124.
+Version actuelle : v125.
 
 > MimsPark - un monde qui vous ressemble. Un monde social isométrique gratuit dans le navigateur, où les joueurs sont des « mims » : ils bâtissent leur maison sur un terrain vierge, rencontrent les autres mims, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes, explorent une forêt, prennent soin de leur maison et s'entraident. Pensé et proposé par Micaël Lanoix.
 
@@ -77,4 +77,5 @@ v122 : retest live v121 — badge « IA non activée » clair dans Créer et l�
 
 v123 : retest v122 — badge « IA non activée » très contrasté (texte foncé, fond orange clair, bordure), couleur demandée FR/EN appliquée au fantôme, à l’étiquette et à l’objet posé, libellés catalogue avec ellipsis, vélo dessiné en canvas grand et opaque à la couleur demandée avec avatar assis aligné, llms.txt UTF-8 servi en charset=utf-8. Santé, boot et cache v123.
 
+v125 : retest v124 — entrée robuste même onglet (contrôleur par tentative, reprises bornées visite/présence/profils, session ancien onglet libérée puis reprise automatique, service worker différé pendant l’entrée, 99 % expliqué avec chien de garde images), vélo zone de clic complète selle/guidon, hanches sur selle bras guidon jambes pédales, orientation sens roulé, menu compact bas visible, texte Maître du jeu corrigé. Santé, boot et cache v125.
 v124 : retest v123 — vélo taille réaliste stable repos/monté/après conduite, opaque dès Monter, zone de clic entière prioritaire avec Monter/Descendre explicite, catalogue deux lignes et orientations NE/NO/SE/SO, menu défilant jusqu’en bas, texte Maître du jeu corrigé, entrée boot/rechargement v124 avec nouvel essai réseau transitoire et diagnostic HTTP. Santé, boot et cache v124.

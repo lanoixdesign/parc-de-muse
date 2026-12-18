@@ -12,12 +12,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 
 // Version coherente partout, plus aucun v119/v120 affiche comme courant.
-assert.ok(iso.includes('MimsPark · v124'));
+assert.ok(iso.includes('MimsPark · v125'));
 assert.ok(!iso.includes('MimsPark · v119'));
 assert.ok(!iso.includes('MimsPark · v121'));
-assert.ok(iso.includes('<script data-boot="v124">'));
-assert.ok(app.includes('version: 124, iso: true'));
-assert.ok(sw.includes('mimspark-v124'));
+assert.ok(iso.includes('<script data-boot="v125">'));
+assert.ok(app.includes('version: 125, iso: true'));
+assert.ok(sw.includes('mimspark-v125'));
 
 // Contraste apercu : fond fonce + texte blanc force.
 assert.ok(iso.includes('#creation-apercu{background:rgba(46,16,101,.96)!important'));
@@ -45,7 +45,7 @@ assert.ok(iso.includes('#creation-batir{margin-top:8px'));
 assert.ok(iso.includes('vehiculeCreationId121'));
 assert.ok(!iso.includes('ech *= 2.35'));
 assert.ok(iso.includes('joueur.surVehicule121 = true'));
-assert.ok(iso.includes("joueur.pose = 'assis'; joueur.hauteurAssise = 24;"));
+assert.ok(iso.includes("joueur.pose = 'assis'; joueur.hauteurAssise = 30;"));
 
 // Serveur isole : sante v122 + page servie v122, journal jetable.
 (async () => {
@@ -77,12 +77,12 @@ assert.ok(iso.includes("joueur.pose = 'assis'; joueur.hauteurAssise = 24;"));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + erreurs);
-    assert.strictEqual(sante.version, 124);
+    assert.strictEqual(sante.version, 125);
     assert.strictEqual(sante.iso, true);
     assert.strictEqual(sante.archive3d, false);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v124'));
-    assert.ok(page.includes('data-boot="v124"'));
+    assert.ok(page.includes('MimsPark · v125'));
+    assert.ok(page.includes('data-boot="v125"'));
     console.log('test-v121 : OK (version, contraste, pile haut, entree douce, catalogue, velo, sante)');
   } finally {
     serveur.kill();

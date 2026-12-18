@@ -1551,6 +1551,21 @@
   #menu-contextuel.radial .etiquette .nom,
   #menu-contextuel.radial .etiquette .sous{
     overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}
+  /* v125 menu compact : tout le bas (version, Information) visible
+     sans defiler sur les ecrans courants ; scroll seulement en
+     dernier recours sur tres petit ecran. */
+  #sidebar{padding:10px 12px calc(12px + env(safe-area-inset-bottom))!important}
+  #sidebar-entete{margin:0 0 6px!important}
+  #sidebar-entete h2{font-size:16px!important}
+  #sidebar-fermer{width:32px!important;height:32px!important;font-size:17px!important}
+  #sidebar .pill{margin:0 0 4px!important;padding:6px 10px!important;
+    font-size:13px!important;line-height:1.25!important}
+  #version-menu{margin:5px 0 4px!important}
+  #aide-info-btn{padding:6px 10px!important;font-size:13px!important}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #sidebar{height:min(86dvh,calc(100dvh - 76px - env(safe-area-inset-bottom)))!important;
+      max-height:min(86dvh,calc(100dvh - 76px - env(safe-area-inset-bottom)))!important}
+  }
 </style>
 </head>
 <body>
@@ -1632,7 +1647,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v124">
+<script data-boot="v125">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1699,7 +1714,21 @@ window.__mimsparkChargementMinuteur = setInterval(function () {
   if (!document.getElementById('chargement-logo')) {
     clearInterval(window.__mimsparkChargementMinuteur); return;
   }
-  window.__mimsparkMajPourcentage();
+  var affiche125 = window.__mimsparkMajPourcentage();
+  var ecoule125 = Date.now() - window.__mimsparkLogoDebut;
+  var libelle125 = document.getElementById('chargement-etape');
+  /* v125 : 99 % n'est plus un blocage muet. Le monde peut etre pret
+     pendant qu'une image ou la connexion traine : on le dit, puis le
+     chien de garde ci-dessous ouvre l'entree sans attendre l'asset. */
+  if (libelle125 && affiche125 >= 97 && ecoule125 > 10000 &&
+      !window.__mimsparkChargementTermine)
+    libelle125.textContent = window.__mimsparkPret
+      ? 'Parc prêt — dernières images en arrière-plan…'
+      : 'Connexion au parc en cours, nouvel essai automatique si besoin…';
+  if (ecoule125 > 18000 && window.__mimsparkPret &&
+      !window.__mimsparkChargementTermine)
+    window.__mimsparkChargementPret(
+      'Parc prêt — dernières images en arrière-plan.');
 }, 100);
 window.__mimsparkChargementPret = function (etapeFinale) {
   var c = document.getElementById('chargement-logo');
@@ -1750,7 +1779,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot('Le parc a eu un souci de chargement.');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '124');
+  var u = new URL(location.href); u.searchParams.set('v', '125');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1876,7 +1905,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v124</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v125</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -2019,7 +2048,7 @@ setTimeout(function () {
 <div class="panneau2" id="panneau-maitre" role="dialog" aria-label="Boîte aux lettres du maître du jeu">
   <button class="fermer-fenetre99" type="button" data-fermer99="panneau" aria-label="Fermer le maître du jeu" title="Fermer">✕</button>
   <h2>🛡️ Maître du jeu</h2>
-  <p>Une question, un bug, une idée ou besoin d’aide ? Écris ici au Maître du jeu, ou par la messagerie : ton message reste privé.</p>
+  <p>Une question, un bug, une idée ou un besoin d’aide ? Écris ici au Maître du jeu, ou par la messagerie : ton message reste privé.</p>
   <label for="maitre-type">Type de message</label>
   <select id="maitre-type">
     <option value="bug">🐞 Bug</option>
@@ -5138,7 +5167,7 @@ function dessiner(ctx, images, META, monde, vue) {
      l'echelle. On dessine un vrai velo canvas : grand, traits epais,
      opacite 1 quand pose/monte, cadre a la couleur demandee, selle
      sous l'avatar assis, guidon et pedales alignes au mieux du sprite. */
-  function dessinerVelo123(p, ech, couleur, alpha) {
+  function dessinerVelo123(p, ech, couleur, alpha, sens125) {
     var u = zoom * 0.62 * Math.max(.7, Math.min(1.15, ech || 1)); /* v124 taille realiste stable */
     var roueR = 34 * u, arriere = [p[0] - 62 * u, p[1] - roueR];
     var avant = [p[0] + 66 * u, p[1] - roueR];
@@ -5146,6 +5175,9 @@ function dessiner(ctx, images, META, monde, vue) {
     var selle = [p[0] - 24 * u, p[1] - 88 * u];
     var guidon = [p[0] + 48 * u, p[1] - 92 * u];
     ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    if (sens125 && sens125 < 0) {
+      ctx.translate(p[0], 0); ctx.scale(-1, 1); ctx.translate(-p[0], 0);
+    } /* v125 orientation conduite : guidon devant, dans le sens roule */
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     [arriere, avant].forEach(function (c) {
       ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(5, 8 * u);
@@ -5395,7 +5427,8 @@ function dessiner(ctx, images, META, monde, vue) {
       if (!dessineIa120 && estVelo123(cl))
         dessineCl = dessinerVelo123(pcl, ech,
           couleurCl123 ? couleurCl123.hex : '#2563eb',
-          1); /* v124 opaque des Monter, aussi au repos */
+          1, monte122 && ['o','so','no'].indexOf(joueur.direction) >= 0
+            ? -1 : 1); /* v124 opaque, v125 sens de conduite */
       else if (spriteCl)
         dessineCl = spriteCreation92(spriteCl.asset,
           cl.x, cl.y, 100 * ech,
@@ -6462,6 +6495,11 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
       POSES_JOUEUR.indexOf(joueur.pose) >= 0) ? joueur.pose : null;
   if (pose) { largeur = 99 * z; }
   var decalageY = pose ? (joueur.hauteurAssise || 0) * z : 0;
+  /* v125 hanches sur la selle : le sprite assis est decale vers
+     l'arriere du velo (selle a -24u), inverse selon le sens roule. */
+  var sensVelo125 = ['o','so','no'].indexOf(direction) >= 0 ? -1 : 1;
+  var decalageX125 = joueur.surVehicule121 && pose === 'assis'
+    ? -15 * z * sensVelo125 : 0;
   /* v96 saut : parabole courte, ancrage sol conserve a l'atterrissage. */
   if (joueur.sautJusqua && joueur.sautDebut) {
     var partSaut = (Date.now() - joueur.sautDebut) /
@@ -6494,12 +6532,41 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
       : !pose && direction === 'o' ? 0.055 : 0;
     if (pasVisuel) penche += pasVisuel.tangage;
     ctx.save();
-    ctx.translate(p[0] + (pasVisuel ? pasVisuel.balancement * z : 0),
+    ctx.translate(p[0] + decalageX125 + (pasVisuel ? pasVisuel.balancement * z : 0),
                   p[1] - decalageY - rebond);
     ctx.rotate(penche);
     ctx.scale(resserre, pasVisuel ? pasVisuel.ecrasement : 1);
     ctx.drawImage(source, -largeur / 2, -hauteur * (264 / 272),
                   largeur, hauteur);
+    ctx.restore();
+  }
+  /* v125 bras vers le guidon, jambes vers les pedales : traits
+     epais aux couleurs du mim, par-dessus le sprite assis generique.
+     Guidon/pedalier reprennent les coordonnees du velo dessine. */
+  if (joueur.surVehicule121 && pose === 'assis') {
+    var u125 = 0.62 * zoom;
+    var epaule125 = [p[0] + decalageX125 + 6 * z * sensVelo125,
+                     p[1] - decalageY - 82 * z];
+    var guidon125 = [p[0] + 58 * u125 * sensVelo125, p[1] - 100 * u125];
+    var hanche125 = [p[0] + decalageX125, p[1] - decalageY - 48 * z];
+    var pedale125 = [p[0] + 12 * u125 * sensVelo125, p[1] - 34 * u125];
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = apparence.bas; ctx.lineWidth = Math.max(5, 9 * z);
+    ctx.beginPath(); ctx.moveTo(hanche125[0], hanche125[1]);
+    ctx.lineTo((hanche125[0] + pedale125[0]) / 2 + 8 * z * sensVelo125,
+               (hanche125[1] + pedale125[1]) / 2);
+    ctx.lineTo(pedale125[0], pedale125[1]); ctx.stroke();
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(4, 7 * z);
+    ctx.beginPath(); ctx.moveTo(pedale125[0] - 6 * z * sensVelo125, pedale125[1]);
+    ctx.lineTo(pedale125[0] + 8 * z * sensVelo125, pedale125[1]); ctx.stroke();
+    ctx.strokeStyle = apparence.haut; ctx.lineWidth = Math.max(5, 8 * z);
+    ctx.beginPath(); ctx.moveTo(epaule125[0], epaule125[1]);
+    ctx.lineTo((epaule125[0] + guidon125[0]) / 2,
+               (epaule125[1] + guidon125[1]) / 2 + 6 * z);
+    ctx.lineTo(guidon125[0], guidon125[1]); ctx.stroke();
+    ctx.fillStyle = apparence.peau;
+    ctx.beginPath(); ctx.arc(guidon125[0], guidon125[1],
+      Math.max(3.5, 5 * z), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   /* v96 objet tenu en main (homme/femme, toutes apparences) et ballon. */
@@ -8399,8 +8466,14 @@ if (typeof document !== 'undefined') {
     }
     noms.forEach(function (nom) {
       if (framesJoueur[nom]) { frameTerminee111(); return; }
-      var im = new Image();
+      var im = new Image(), fini125 = false;
+      var minuteur125 = setTimeout(function () {
+        if (fini125) return; fini125 = true;
+        framesJoueur[nom] = im; frameTerminee111();
+      }, 8000); /* v125 : une frame bloquee ne bloque plus a 99 % */
       im.onload = im.onerror = function () {
+        if (fini125) return; fini125 = true;
+        clearTimeout(minuteur125);
         framesJoueur[nom] = im;
         frameTerminee111();
       };
@@ -8580,9 +8653,19 @@ if (typeof document !== 'undefined') {
       pret();
     }
     noms.forEach(function (nom) {
-      var im = new Image();
-      im.onload = imageTerminee111;
-      im.onerror = function () { echecsAssets++; imageTerminee111(); };
+      var im = new Image(), fini125 = false;
+      var minuteur125 = setTimeout(function () {
+        if (fini125) return; fini125 = true;
+        echecsAssets++; imageTerminee111();
+      }, 8000); /* v125 : image lente = arriere-plan, pas 99 % fige */
+      im.onload = function () {
+        if (fini125) return; fini125 = true;
+        clearTimeout(minuteur125); imageTerminee111();
+      };
+      im.onerror = function () {
+        if (fini125) return; fini125 = true;
+        clearTimeout(minuteur125); echecsAssets++; imageTerminee111();
+      };
       im.src = (metas[1][nom] ? '/iso-assets/assets-interieur/' : '/iso-assets/assets/') + nom + '.webp';
       images[nom] = im;
     });
@@ -9125,9 +9208,17 @@ if (typeof document !== 'undefined') {
         var pc124 = proj(c.x, c.y), pv124 = proj(vue.cx, vue.cy);
         var sx124 = innerWidth / 2 + (pc124[0] - pv124[0]) * zoom;
         var sy124 = innerHeight / 2 + (pc124[1] - pv124[1]) * zoom;
-        var dx124 = (e.clientX - sx124) / Math.max(58, 82 * zoom);
-        var dy124 = (e.clientY - (sy124 - 34 * zoom)) / Math.max(48, 66 * zoom);
-        return dx124 * dx124 + dy124 * dy124 <= 1;
+        /* v125 : zone complete genereuse, pas une ellipse qui perdait
+           la selle et l'extremite du guidon. Rectangle englobant du
+           vehicule dessine (roues, cadre, selle, guidon) + marge
+           tactile, rotation de l'objet prise en compte. */
+        var lx125 = e.clientX - sx124, ly125 = e.clientY - sy124;
+        var rot125 = -((Number(c.rotation) || 0) * Math.PI / 180);
+        var rx125 = lx125 * Math.cos(rot125) - ly125 * Math.sin(rot125);
+        var ry125 = lx125 * Math.sin(rot125) + ly125 * Math.cos(rot125);
+        var demiL125 = Math.max(78, 118 * zoom);
+        return rx125 >= -demiL125 && rx125 <= demiL125 &&
+          ry125 >= -Math.max(92, 132 * zoom) && ry125 <= Math.max(28, 34 * zoom);
       }).sort(function (a, b) {
         return Math.hypot(a.x - m[0], a.y - m[1]) -
                Math.hypot(b.x - m[0], b.y - m[1]);
@@ -9245,8 +9336,7 @@ if (typeof document !== 'undefined') {
           } else if (a === 'monter120' && vehiculeCreation120 &&
               vehiculeCreation120.creationId === creation.id) {
             vehiculeCreation120 = null;
-            joueur.pose = null; joueur.hauteurAssise = 0;
-            joueur.surVehicule121 = false;
+            joueur.pose = null; joueur.hauteurAssise = 0; joueur.surVehicule121 = false;
             creation.x = Math.round((joueur.x + 0.8) * 10) / 10;
             creation.y = Math.round(joueur.y * 10) / 10;
             envoyerAction('deplacer-creation-libre',
@@ -10109,14 +10199,24 @@ if (typeof document !== 'undefined') {
     var avaitControleur = !!navigator.serviceWorker.controller;
     var rechargeSW = false;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      /* v69 : nouveau service worker = recharger une seule fois,
-         jamais rester sur un ancien shell/assets melanges. */
-      if (avaitControleur && !rechargeSW) { rechargeSW = true; location.reload(); }
+      /* v125 : un nouveau service worker ne recharge plus pendant
+         l'entree (fetch interrompu = « petit souci » intermittent,
+         alors qu'un nouvel onglet reussissait). La mise a jour
+         s'appliquera au prochain demarrage naturel. */
+      if (!avaitControleur || rechargeSW) return;
+      if (window.__mimsparkEntreeEnCours125 || window.__mimsparkPret) {
+        window.__mimsparkMajEnAttente125 = true; return;
+      }
+      rechargeSW = true; location.reload();
     });
     addEventListener('load', function () {
       navigator.serviceWorker.register('/sw.js',
         { scope: '/', updateViaCache: 'none' })
-        .then(function (reg) { if (reg.update) reg.update(); })
+        .then(function (reg) {
+          if (reg.update) setTimeout(function () {
+            reg.update().catch(function () {});
+          }, 20000);
+        })
         .catch(function () {});
     });
   }
@@ -10901,7 +11001,7 @@ if (typeof document !== 'undefined') {
     vehiculeCreation120 = { creationId: creation.id,
       terrain: bv122.terrain, vitesse: bv122.vitesse };
     joueur.x = creation.x; joueur.y = creation.y;
-    joueur.pose = 'assis'; joueur.hauteurAssise = 24; /* v124 selle/pedales/guidon */
+    joueur.pose = 'assis'; joueur.hauteurAssise = 30; /* v125 hanches sur selle */
     joueur.surVehicule121 = true; joueur.enMarche = false;
     joueur.poseTransition = 0; cible = null; actionEnAttente = null;
     annoncer(bv122.terrain === 'eau'
@@ -12272,7 +12372,7 @@ if (typeof document !== 'undefined') {
     if (!visibles.length) {
       var vide = document.createElement('p');
       vide.textContent = ongletDiscuter88 === 'maitre'
-        ? 'Écris en privé au Maître du jeu : une question, un bug, une idée ou besoin d’aide.'
+        ? 'Écris en privé au Maître du jeu : une question, un bug, une idée ou un besoin d’aide.'
         : ongletDiscuter88 === 'groupe'
         ? (groupeDiscuter88 ? 'Ton groupe est prêt : écris le premier message.'
                             : 'Crée un groupe avec les mims proches pour discuter et explorer à plusieurs.')
@@ -13121,50 +13221,81 @@ if (typeof document !== 'undefined') {
     var pseudoSync = stockageSync('parc-pseudo') || '';
     var connecteSync = false, dernierChatSeq = 0;
     window.parcIsoApi = function (chemin, corps) {
-      corps = corps || {};
+      corps = Object.assign({}, corps || {});
       corps.pseudo = pseudoSync; corps.machineId = machineIdSync;
-      var controleur = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 15000) : null;
-      var envoyer124 = function () {
-        return fetch(chemin, { method: 'POST',
+      /* v125 diagnostic entree intermittente : l'ancien code partageait
+         UN AbortController entre l'essai et son unique retry. Apres un
+         timeout de 15 s, le retry partait deja annule ; un nouvel onglet
+         (controleur neuf, cache SW neuf) reussissait. Desormais chaque
+         tentative a son controleur et son delai, avec reprises bornees
+         et attente croissante sur les seuls appels d'entree. */
+      var entree125 = ['/api/visite', '/api/iso/presence',
+        '/api/pseudo/profils'].indexOf(chemin) >= 0;
+      var maxTentatives125 = entree125 ? 5 : 1;
+      function tentative125(numero125) {
+        var controleur125 = typeof AbortController !== 'undefined'
+          ? new AbortController() : null;
+        var delai125 = entree125 ? 8000 : 15000;
+        var minuteur125 = controleur125 ? setTimeout(function () {
+          controleur125.abort();
+        }, delai125) : null;
+        return fetch(chemin, { method: 'POST', cache: 'no-store',
+          credentials: 'same-origin',
           headers: { 'content-type': 'application/json' },
-          signal: controleur ? controleur.signal : undefined,
+          signal: controleur125 ? controleur125.signal : undefined,
           body: JSON.stringify(corps) }).then(function (r) {
-          return r.text().then(function (texte124) {
+          return r.text().then(function (texte125) {
             var d = {};
-            try { d = texte124 ? JSON.parse(texte124) : {}; }
-            catch (e124) {
-              var erreurJson124 = new Error('Réponse du serveur illisible (HTTP ' + r.status + '). Réessaie.');
-              erreurJson124.statut = r.status; erreurJson124.donnees = {};
-              throw erreurJson124;
+            try { d = texte125 ? JSON.parse(texte125) : {}; }
+            catch (e125) {
+              var erreurJson125 = new Error(
+                'Réponse du serveur illisible (HTTP ' + r.status + '). Réessaie.');
+              erreurJson125.statut = r.status; erreurJson125.donnees = {};
+              throw erreurJson125;
             }
             if (!r.ok) {
-              var erreurApi = new Error(d.erreur ||
+              var erreurApi125 = new Error(d.erreur ||
                 ('Le serveur a refusé la connexion (HTTP ' + r.status + '). Réessaie.'));
-              erreurApi.statut = r.status; erreurApi.donnees = d;
-              throw erreurApi;
+              erreurApi125.statut = r.status; erreurApi125.donnees = d;
+              throw erreurApi125;
             }
             return d;
           });
+        }).then(function (d125) {
+          if (minuteur125) clearTimeout(minuteur125);
+          return d125;
+        }, function (e125) {
+          if (minuteur125) clearTimeout(minuteur125);
+          var statut125 = e125 && e125.statut;
+          var donnees125 = e125 && e125.donnees || {};
+          var conflitSession125 = statut125 === 409 &&
+            (donnees125.compteActifMachine ||
+             donnees125.compteActifAutreMachine);
+          var transitoire125 = !statut125 || statut125 === 408 ||
+            statut125 === 425 || statut125 === 429 || statut125 >= 500;
+          /* Session verrouillee par un ancien onglet : le bail serveur
+             expire vite (voir app.js), on attend et on reprend dans le
+             MEME onglet. Si l'autre session bat encore, l'erreur exacte
+             finit par s'afficher, jamais un faux « petit souci ». */
+          if (numero125 + 1 < maxTentatives125 &&
+              (transitoire125 || conflitSession125)) {
+            var statutEl125 = document.getElementById('entree-statut');
+            if (statutEl125 && window.__mimsparkEntreeEnCours125)
+              statutEl125.textContent = conflitSession125
+                ? 'Session précédente en cours de libération, reprise automatique…'
+                : 'Connexion lente, nouvel essai automatique ' +
+                  (numero125 + 2) + '/' + maxTentatives125 + '…';
+            var attente125 = conflitSession125 ? 1800
+              : [450, 1000, 2000, 3500][numero125] || 3500;
+            return new Promise(function (resoudre125) {
+              setTimeout(resoudre125, attente125 +
+                Math.floor(Math.random() * 250));
+            }).then(function () { return tentative125(numero125 + 1); });
+          }
+          throw e125;
         });
-      };
-      return envoyer124().catch(function (e124) {
-        /* v124 diagnostic entree : un echec reseau transitoire sur les
-           appels d'entree est retente une fois automatiquement, sans
-           masquer une vraie erreur serveur (statut conserve). */
-        var entree124 = ['/api/visite', '/api/iso/presence',
-          '/api/pseudo/profils'].indexOf(chemin) >= 0;
-        if (!entree124 || (e124 && e124.statut)) throw e124;
-        return new Promise(function (resoudre124) {
-          setTimeout(resoudre124, 700);
-        }).then(envoyer124);
-      }).then(function (d124) {
-        if (minuteur) clearTimeout(minuteur);
-        return d124;
-      }, function (e124) {
-        if (minuteur) clearTimeout(minuteur);
-        throw e124;
-      });
+      }
+      return tentative125(0);
     };
     function statutSync(texte) {
       var el = document.getElementById('titre');
@@ -13925,9 +14056,15 @@ if (typeof document !== 'undefined') {
           if (tous.length) afficherSelecteur112(tous);
           else ouvrirCreation112();
           return tous;
-        }).catch(function () {
+        }).catch(function (e125) {
           if (locaux.length) afficherSelecteur112(locaux);
           else ouvrirCreation112();
+          /* v125 : echec reseau dit clairement, reprise meme onglet. */
+          erreurAccueil.textContent = messageErreurEntree121(e125);
+          statutAccueil.textContent =
+            'Profils non récupérés pour le moment, tu peux réessayer.';
+          dernierEssaiEntree121 = chargerProfils112;
+          voile.querySelector('#entree-reessayer').style.display = 'block';
           return locaux;
         });
     }
@@ -13981,7 +14118,11 @@ if (typeof document !== 'undefined') {
         erreurAccueil.textContent = '';
         dernierEssaiEntree121();
       });
+    var entreeEnCours125 = false;
     function entrerMonde(p, retourDirect, bouton) {
+      if (entreeEnCours125) return Promise.resolve();
+      entreeEnCours125 = true;
+      window.__mimsparkEntreeEnCours125 = true;
       if (bouton) bouton.disabled = true;
       statutAccueil.dataset.accueil = '1';
       statutAccueil.textContent = retourDirect
@@ -14000,12 +14141,16 @@ if (typeof document !== 'undefined') {
             enMarche: false, apparence: joueur.apparence })
           .then(function (d) { appliquerEtatServeur(d.iso52); });
         }).then(function () {
+          entreeEnCours125 = false;
+          window.__mimsparkEntreeEnCours125 = false;
           try { sessionStorage.removeItem('mimsparkDeconnecte'); }
           catch (e) {}
           marquerAccueilTermine(p);
           window.__mimsparkPret = true;
           voile.remove(); entrerSync(p);
         }).catch(function (e) {
+          entreeEnCours125 = false;
+          window.__mimsparkEntreeEnCours125 = false;
           if (bouton) bouton.disabled = false;
           erreurEntree(e, retourDirect);
         });
@@ -14508,7 +14653,7 @@ if (typeof document !== 'undefined') {
       if (creationMontee120) {
         creationMontee120.x = Math.round(joueur.x * 10) / 10;
         creationMontee120.y = Math.round(joueur.y * 10) / 10;
-      } else vehiculeCreation120 = null;
+      } else { vehiculeCreation120 = null; joueur.surVehicule121 = false; }
     }
     if (mode === 'dehors' && !vehiculeCreation120 &&
         estDansEau(monde, joueur.x, joueur.y)) {

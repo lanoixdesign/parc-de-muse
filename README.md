@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v125 — Retest v124
+
+Entrée **robuste dans le même onglet** : diagnostic de l’intermittence — un seul `AbortController` partagé entre l’essai et son retry rendait le retry déjà annulé après timeout, et un nouveau service worker pouvait recharger pendant l’entrée ; un nouvel onglet réussissait. Désormais contrôleur et délai **par tentative**, reprises bornées avec attente croissante sur visite/présence/profils, reprise automatique si une session d’ancien onglet se libère (bail serveur raccourci, battement 1,8 s), mise à jour du service worker différée pendant l’entrée, garde anti-double-entrée, profils en échec dits clairement avec réessai. Le **99 %** n’est plus muet : libellé explicite et chien de garde — images/frames bloquées comptées après 8 s, entrée ouverte avec les dernières images en arrière-plan. Vélo : **zone de clic complète et généreuse** (selle et extrémité du guidon incluses, rotation prise en compte), hanches sur la selle, bras vers le guidon et jambes vers les pédales dessinés aux couleurs du mim, vélo orienté dans le sens roulé. Menu compact, bas visible sans défiler sur les écrans courants. Texte Maître du jeu : « ou **un** besoin d’aide ». Santé, boot et cache v125.
+
 ## v124 — Retest v123
 
 Vélo à **taille réaliste stable** au repos, monté et après conduite (fini le géant moitié d’écran), opaque dès **Monter**, avatar aligné selle/pédales/guidon au mieux du sprite. **Toute la zone du vélo** est prioritaire au clic avec radial **Monter/Descendre** explicite, sans tomber sur lampadaire ou parcelle. Catalogue : libellés sur **deux lignes**, orientations **NE/NO/SE/SO** et abréviations claires. Menu défilant jusqu’en bas, texte du Maître du jeu corrigé. Entrée : boot/rechargement **v124**, nouvel essai automatique unique sur échec réseau transitoire d’entrée et diagnostic HTTP conservé. Santé, boot et cache v124.
