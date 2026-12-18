@@ -1684,11 +1684,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v128">
+<script data-boot="v129">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 128; /* v128 source unique reload */
+window.__mimsparkVersion = 129; /* v129 source unique reload */
 /* v117 retour capture PC : le menu contextuel du navigateur
    s'ouvrait par-dessus le menu radial (le blocage ne couvrait
    que le canvas, pas le radial ni les panneaux en DOM).
@@ -1943,7 +1943,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v128</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v129</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -13296,128 +13296,138 @@ if (typeof document !== 'undefined') {
     }
     var pseudoSync = stockageSync('parc-pseudo') || '';
     var connecteSync = false, dernierChatSeq = 0;
-    window.parcIsoApi = function (chemin, corps) {
+    window.parcIsoApi = function (chemin, corps, optionsEntree129) {
       corps = Object.assign({}, corps || {});
       corps.pseudo = pseudoSync; corps.machineId = machineIdSync;
-      /* v125 diagnostic entree intermittente : l'ancien code partageait
-         UN AbortController entre l'essai et son unique retry. Apres un
-         timeout de 15 s, le retry partait deja annule ; un nouvel onglet
-         (controleur neuf, cache SW neuf) reussissait. Desormais chaque
-         tentative a son controleur et son delai, avec reprises bornees
-         et attente croissante sur les seuls appels d'entree. */
-      var entree125 = ['/api/visite', '/api/iso/presence',
+      /* v129 : cause prouvee par le code v128 = 5 essais en serie
+         (POST 3,5 s + formulaire 6 s + GET 6 s + POST 3,5 s + GET
+         6 s + attentes = ~28 s par appel, profils puis visite puis
+         presence enchaines) : vecu comme un chargement indefini.
+         Desormais entree = GET en-tete D'ABORD (le transport qui
+         passe quand les POST sont filtres), UN seul retry POST JSON,
+         budget total borne (defaut 8 s, visite/presence d'entree
+         5,5 s chacun = 11 s max les deux), jamais indefini. */
+      var entree129 = ['/api/visite', '/api/iso/presence',
         '/api/pseudo/profils'].indexOf(chemin) >= 0;
-      var maxTentatives125 = entree125 ? 5 : 1;
-      function corpsFormulaire127() {
-        var params127 = new URLSearchParams();
-        Object.keys(corps).forEach(function (cle127) {
-          var valeur127 = corps[cle127];
-          if (valeur127 === undefined || valeur127 === null) return;
-          params127.set(cle127, typeof valeur127 === 'object'
-            ? JSON.stringify(valeur127) : String(valeur127));
-        });
-        return params127.toString();
+      var budget129 = entree129
+        ? Math.min(11000, Math.max(2000,
+            Number(optionsEntree129 && optionsEntree129.delaiTotal129) || 8000))
+        : 15000;
+      var debut129 = Date.now();
+      var codes129 = [];
+      var corpsTexte129 = JSON.stringify(corps);
+      var corpsEntete129 = '';
+      if (entree129) {
+        var brut129 = new TextEncoder().encode(corpsTexte129);
+        var binaire129 = '';
+        brut129.forEach(function (octet129) {
+          binaire129 += String.fromCharCode(octet129); });
+        corpsEntete129 = btoa(binaire129)
+          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        /* En-tete borne : au-dela de ~8 Ko encodes, POST direct
+           (jamais d'en-tete geant bloque par proxy/WAF). Les corps
+           d'entree reels font quelques centaines d'octets. */
+        if (corpsEntete129.length > 8000) corpsEntete129 = '';
       }
-      function tentative125(numero125) {
-        var controleur125 = typeof AbortController !== 'undefined'
-          ? new AbortController() : null;
-        /* v127 : preuve live = POST JSON 0 octet alors que GET
-           repond. Entree alterne JSON puis formulaire meme origine
-           (aucun secret en URL) ; delais courts pour basculer vite
-           au lieu de pendre 8 s x5 sur le meme transport bloque. */
-        var formulaire127 = entree125 && numero125 === 1;
-        /* v128 : si les POST sont filtres selon l'origine (WAF/IP),
-           essais 3 et 5 en GET, corps JSON base64url en en-tete,
-           aucun secret en URL, memes validations serveur. */
-        var getEntete128 = entree125 && (numero125 === 2 || numero125 === 4);
-        var delai125 = entree125
-          ? (getEntete128 ? 6000 : formulaire127 ? 6000 : 3500) : 15000;
-        var minuteur125 = controleur125 ? setTimeout(function () {
-          controleur125.abort();
-        }, delai125) : null;
-        var options128;
-        if (getEntete128) {
-          var brut128 = new TextEncoder().encode(JSON.stringify(corps));
-          var binaire128 = '';
-          brut128.forEach(function (octet128) {
-            binaire128 += String.fromCharCode(octet128); });
-          options128 = { method: 'GET', cache: 'no-store',
-            credentials: 'same-origin',
-            headers: { 'x-mimspark-transport': 'get-entete',
-              'x-mimspark-corps': btoa(binaire128)
-                .replace(/\+/g, '-').replace(/\//g, '_')
-                .replace(/=+$/, '') },
-            signal: controleur125 ? controleur125.signal : undefined };
-        } else {
-          options128 = { method: 'POST', cache: 'no-store',
-            credentials: 'same-origin',
-            headers: formulaire127
-              ? { 'content-type': 'application/x-www-form-urlencoded',
-                  'x-mimspark-transport': 'formulaire' }
-              : { 'content-type': 'application/json' },
-            signal: controleur125 ? controleur125.signal : undefined,
-            body: formulaire127 ? corpsFormulaire127()
-              : JSON.stringify(corps) };
+      var transports129 = entree129
+        ? (corpsEntete129 ? ['get-entete', 'post-json'] : ['post-json'])
+        : ['post-json'];
+      function progression129(numero129) {
+        if (!entree129 || connecteSync) return;
+        var el129 = document.getElementById('entree-statut');
+        if (el129) el129.textContent = numero129 === 0
+          ? 'Connexion au parc… (essai 1/' + transports129.length + ')'
+          : 'Connexion lente, nouvel essai automatique (' +
+            (numero129 + 1) + '/' + transports129.length + ')…';
+      }
+      function tentative129(numero129) {
+        var transport129 = transports129[numero129];
+        var restant129 = budget129 - (Date.now() - debut129);
+        if (restant129 <= 0) {
+          var epuise129 = new Error('Le serveur met trop de temps à répondre. Tu peux réessayer.');
+          epuise129.name = 'AbortError';
+          epuise129.code = codes129.join('+') || 'E-DELAI-ENTREE';
+          epuise129.transports129 = transports129.slice(0, numero129);
+          throw epuise129;
         }
-        return fetch(chemin, options128).then(function (r) {
-          return r.text().then(function (texte125) {
+        /* Premier essai : 55 % du budget, le retry garde le reste. */
+        var delai129 = numero129 + 1 < transports129.length
+          ? Math.max(800, Math.floor(restant129 * 0.55)) : restant129;
+        progression129(numero129);
+        var controleur129 = typeof AbortController !== 'undefined'
+          ? new AbortController() : null;
+        var minuteur129 = controleur129 ? setTimeout(function () {
+          controleur129.abort();
+        }, delai129) : null;
+        var options129 = transport129 === 'get-entete'
+          ? { method: 'GET', cache: 'no-store', credentials: 'same-origin',
+              headers: { 'x-mimspark-transport': 'get-entete',
+                'x-mimspark-corps': corpsEntete129 },
+              signal: controleur129 ? controleur129.signal : undefined }
+          : { method: 'POST', cache: 'no-store', credentials: 'same-origin',
+              headers: { 'content-type': 'application/json' },
+              signal: controleur129 ? controleur129.signal : undefined,
+              body: corpsTexte129 };
+        return fetch(chemin, options129).then(function (r) {
+          return r.text().then(function (texte129) {
             var d = {};
-            try { d = texte125 ? JSON.parse(texte125) : {}; }
-            catch (e125) {
-              var erreurJson125 = new Error(
+            try { d = texte129 ? JSON.parse(texte129) : {}; }
+            catch (eJson129) {
+              var erreurJson129 = new Error(
                 'Réponse du serveur illisible (HTTP ' + r.status + '). Réessaie.');
-              erreurJson125.statut = r.status; erreurJson125.donnees = {}; erreurJson125.code = 'E-REPONSE-' + r.status;
-              throw erreurJson125;
+              erreurJson129.statut = r.status; erreurJson129.donnees = {};
+              erreurJson129.code = 'E-REPONSE-' + r.status + '-' +
+                (transport129 === 'get-entete' ? 'GET' : 'POST');
+              throw erreurJson129;
             }
             if (!r.ok) {
-              var erreurApi125 = new Error(d.erreur ||
+              var erreurApi129 = new Error(d.erreur ||
                 ('Le serveur a refusé la connexion (HTTP ' + r.status + '). Réessaie.'));
-              erreurApi125.statut = r.status; erreurApi125.donnees = d; erreurApi125.code = d.code || ('E-HTTP-' + r.status);
-              throw erreurApi125;
+              erreurApi129.statut = r.status; erreurApi129.donnees = d;
+              erreurApi129.code = d.code || ('E-HTTP-' + r.status);
+              throw erreurApi129;
             }
             return d;
           });
-        }).then(function (d125) {
-          if (minuteur125) clearTimeout(minuteur125);
-          return d125;
-        }, function (e125) {
-          if (minuteur125) clearTimeout(minuteur125);
-          var statut125 = e125 && e125.statut;
-          var donnees125 = e125 && e125.donnees || {};
-          var conflitSession125 = statut125 === 409 &&
-            (donnees125.compteActifMachine ||
-             donnees125.compteActifAutreMachine);
-          /* v126 : un 429 ne se reessaie pas en rafale (il ne fait
-             qu'aggraver le debit) ; seul un delai serveur court
-             (session) est suivi. Le code reste visible a la fin. */
-          var delaiServeur126 = Number(donnees125.reessayerApresMs) || 0;
-          var transitoire125 = !statut125 || statut125 === 408 ||
-            statut125 === 425 || statut125 >= 500 ||
-            (statut125 === 429 && delaiServeur126 > 0 && delaiServeur126 <= 5000);
-          /* Session verrouillee par un ancien onglet : le bail serveur
-             expire vite (voir app.js), on attend et on reprend dans le
-             MEME onglet. Si l'autre session bat encore, l'erreur exacte
-             finit par s'afficher, jamais un faux « petit souci ». */
-          if (numero125 + 1 < maxTentatives125 &&
-              (transitoire125 || conflitSession125)) {
-            var statutEl125 = document.getElementById('entree-statut');
-            if (statutEl125 && window.__mimsparkEntreeEnCours125)
-              statutEl125.textContent = conflitSession125
-                ? 'Session précédente en cours de libération, reprise automatique…'
-                : 'Connexion lente, nouvel essai automatique ' +
-                  (numero125 + 2) + '/' + maxTentatives125 + '…';
-            var attente125 = delaiServeur126 > 0 && delaiServeur126 <= 5000
-              ? delaiServeur126 : conflitSession125 ? 1800
-              : [250, 500, 1000, 1800][numero125] || 1800;
-            return new Promise(function (resoudre125) {
-              setTimeout(resoudre125, attente125 +
-                Math.floor(Math.random() * 250));
-            }).then(function () { return tentative125(numero125 + 1); });
+        }).then(function (d129) {
+          if (minuteur129) clearTimeout(minuteur129);
+          return d129;
+        }, function (e129) {
+          if (minuteur129) clearTimeout(minuteur129);
+          var statut129 = e129 && e129.statut;
+          var donnees129 = e129 && e129.donnees || {};
+          var suffixe129 = transport129 === 'get-entete' ? 'GET' : 'POST';
+          if (!statut129)
+            codes129.push(e129 && e129.name === 'AbortError'
+              ? 'E-DELAI-' + suffixe129 : 'E-RESEAU-' + suffixe129);
+          var conflit129 = statut129 === 409 &&
+            (donnees129.compteActifMachine ||
+             donnees129.compteActifAutreMachine);
+          var delaiServeur129 = Number(donnees129.reessayerApresMs) || 0;
+          var transitoire129 = !statut129 || statut129 === 408 ||
+            statut129 === 425 || statut129 >= 500 ||
+            (statut129 === 429 && delaiServeur129 > 0 &&
+             delaiServeur129 <= 3000);
+          if (numero129 + 1 < transports129.length &&
+              (transitoire129 || conflit129)) {
+            var attente129 = conflit129 ? 1500
+              : (statut129 === 429 ? delaiServeur129 : 250);
+            var resteApres129 = budget129 - (Date.now() - debut129) -
+              attente129;
+            if (resteApres129 >= 400)
+              return new Promise(function (resoudre129) {
+                setTimeout(resoudre129, attente129);
+              }).then(function () { return tentative129(numero129 + 1); });
           }
-          throw e125;
+          /* Code precis par transport : E-DELAI-GET+E-DELAI-POST,
+             E-RESEAU-GET+E-RESEAU-POST, ou code serveur conserve. */
+          if (!statut129 && codes129.length)
+            e129.code = codes129.join('+');
+          e129.transports129 = transports129.slice(0, numero129 + 1);
+          throw e129;
         });
       }
-      return tentative125(0);
+      return tentative129(0);
     };
     function statutSync(texte) {
       var el = document.getElementById('titre');
@@ -13866,8 +13876,12 @@ if (typeof document !== 'undefined') {
     });
     window.addEventListener('beforeunload', function () { couperVoix(false); });
     majBoutonVoix();
+    var battementEnCours129 = false;
     function battementSync() {
-      if (!connecteSync) return;
+      /* v129 : jamais d'empilement si un battement pend (intervalle
+         1,8 s < budget entree) : on saute, le suivant repart. */
+      if (!connecteSync || battementEnCours129) return;
+      battementEnCours129 = true;
       var lieu = lieuSync();
       window.parcIsoApi('/api/iso/presence', {
         lieu: lieu, x: joueur.x, y: joueur.y,
@@ -13944,7 +13958,9 @@ if (typeof document !== 'undefined') {
           joueur.apparence = normaliserApparence(d.apparenceIso);
           chargerFramesJoueur(joueur.apparence);
         }
-      }).catch(function () { /* repli silencieux, prochain battement */ });
+      }).then(function () { battementEnCours129 = false; },
+        function () { battementEnCours129 = false;
+          /* repli silencieux, prochain battement */ });
     }
     function entrerSync(pseudo) {
       pseudoSync = pseudo; joueur.nom = pseudo;
@@ -14228,7 +14244,9 @@ if (typeof document !== 'undefined') {
         base126 = 'Le serveur met trop de temps à répondre. Tu peux réessayer.';
       else if (e && e.donnees && e.message) base126 = e.message;
       else base126 = 'La connexion au parc a eu un petit souci. Vérifie ta connexion, puis réessaie.';
-      return base126 + ' (code ' + code126 + ')';
+      return base126 + ' (code ' + code126 +
+        (e && e.transports129 ? ' · ' + e.transports129.join(' puis ') : '') +
+        ')';
     }
     function erreurEntree(e, retourDirect) {
       var donnees = e && e.donnees || {};
@@ -14272,12 +14290,13 @@ if (typeof document !== 'undefined') {
       };
       pseudoSync = p;
       return (visiteDejaFaite126 ? Promise.resolve()
-          : window.parcIsoApi('/api/visite', {}))
+          : window.parcIsoApi('/api/visite', {}, { delaiTotal129: 5500 }))
         .then(function () {
           return window.parcIsoApi('/api/iso/presence', { lieu: 'dehors',
             restaurer: true,
             x: joueur.x, y: joueur.y, direction: joueur.direction, frame: 0,
-            enMarche: false, apparence: joueur.apparence })
+            enMarche: false, apparence: joueur.apparence },
+            { delaiTotal129: 5500 })
           .then(function (d) { appliquerEtatServeur(d.iso52); });
         }).then(function () {
           entreeEnCours125 = false;

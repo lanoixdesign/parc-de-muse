@@ -12,16 +12,16 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v128'));
-assert.ok(iso.includes('<script data-boot="v128">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 128'));
+assert.ok(iso.includes('MimsPark · v129'));
+assert.ok(iso.includes('<script data-boot="v129">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 129'));
 assert.ok(iso.includes("u.searchParams.set('v', String(window.__mimsparkVersion"));
 assert.ok(!iso.includes("u.searchParams.set('v', '125')"));
 assert.ok(!iso.includes("u.searchParams.set('v', '126')"));
-assert.ok(app.includes('const VERSION_SERVEUR128 = 128'));
+assert.ok(app.includes('const VERSION_SERVEUR128 = 129'));
 assert.ok(app.includes('version: VERSION_SERVEUR128, iso: true'));
-assert.ok(sw.includes('mimspark-v128'));
-assert.ok(llms.includes('Version actuelle : v128'));
+assert.ok(sw.includes('mimspark-v129'));
+assert.ok(llms.includes('Version actuelle : v129'));
 
 // Diagnostic : debut/fin/duree/code, aucun champ perso dans les logs.
 for (const marqueur of ['[entree127] debut', '[entree127] corps recu',
@@ -34,13 +34,13 @@ assert.ok(!/console\.(info|warn)\('\[entree128\][^)]*(pseudo|machineId|adresse)/
 assert.ok(!/server\.requestTimeout\s*=/.test(app));
 
 // Client : fallback formulaire + profil conserve.
-assert.ok(iso.includes('corpsFormulaire127'));
-assert.ok(iso.includes('application/x-www-form-urlencoded'));
+assert.ok(iso.includes('budget129'));
+assert.ok(iso.includes('E-DELAI-'));
 assert.ok(iso.includes('parc-profil-choisi'));
-assert.ok(iso.includes('getEntete128 ? 6000 : formulaire127 ? 6000 : 3500'));
+assert.ok(iso.includes("['get-entete', 'post-json']"));
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v128-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v129-'));
   for (const f of ['app.js','ia-muse.js','iso.html','llms.txt','mimspark.md',
       'robots.txt','sitemap.xml','manifest.webmanifest','sw.js','offline.html'])
     fs.copyFileSync(path.join(__dirname, f), path.join(dossier, f));
@@ -75,13 +75,13 @@ assert.ok(iso.includes('getEntete128 ? 6000 : formulaire127 ? 6000 : 3500'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 128);
+    assert.strictEqual(sante.version, 129);
     assert.strictEqual(sante.archive3d, false);
 
     // Ping diagnostic : GET, JSON, formulaire, texte, vide.
     const pingGet = await (await fetch(base + '/api/ping')).json();
     assert.strictEqual(pingGet.ping, true);
-    assert.strictEqual(pingGet.version, 128);
+    assert.strictEqual(pingGet.version, 129);
     for (const [type, corps] of [
         ['application/json', '{}'],
         ['application/x-www-form-urlencoded', ''],

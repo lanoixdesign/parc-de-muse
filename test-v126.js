@@ -12,11 +12,11 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v128'));
-assert.ok(iso.includes('<script data-boot="v128">'));
+assert.ok(iso.includes('MimsPark · v129'));
+assert.ok(iso.includes('<script data-boot="v129">'));
 assert.ok(app.includes('version: VERSION_SERVEUR128, iso: true'));
-assert.ok(sw.includes('mimspark-v128'));
-assert.ok(llms.includes('Version actuelle : v128'));
+assert.ok(sw.includes('mimspark-v129'));
+assert.ok(llms.includes('Version actuelle : v129'));
 
 // Diagnostic entree : codes courts, log sans donnee perso.
 for (const code of ['E-PROFILS-MACHINE','E-PROFILS-DEBIT','E-DEBIT-',
@@ -27,13 +27,13 @@ assert.ok(app.includes("console.warn('[entree]', route, code, statut)"));
 assert.ok(!app.includes("console.warn('[entree]', route, code, statut, pseudo)"));
 assert.ok(iso.includes('code126'));
 assert.ok(iso.includes('(code '));
-assert.ok(iso.includes("'E-RESEAU'") && iso.includes("'E-DELAI'"));
+assert.ok(iso.includes("'E-RESEAU-'") && iso.includes("'E-DELAI-'")); // v129 codes par transport
 // Causes corrigees : debit visite/profils, visite non dupliquee,
 // 429 pas reessaye en rafale, exception serveur codee.
 assert.ok(app.includes('visite: 30,'));
 assert.ok(app.includes("debitOk('profils-machine:'"));
 assert.ok(iso.includes('visiteDejaFaite126'));
-assert.ok(iso.includes('un 429 ne se reessaie pas en rafale'));
+assert.ok(iso.includes('delaiServeur129')); // v129 429 seulement si delai court
 assert.ok(app.includes("catch (e126)"));
 // SW : POST jamais intercepte, /api jamais en cache.
 assert.ok(sw.includes("if (req.method !== 'GET') return;"));
@@ -86,7 +86,7 @@ assert.ok(!iso.includes('var epaule125'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 128);
+    assert.strictEqual(sante.version, 129);
     assert.strictEqual(sante.archive3d, false);
 
     const machineA = 'machine-test-a-1234567890';

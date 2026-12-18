@@ -1,6 +1,6 @@
 # MimsPark
 
-Version actuelle : v128.
+Version actuelle : v129.
 
 > MimsPark - un monde qui vous ressemble. Un monde social isométrique gratuit dans le navigateur, où les joueurs sont des « mims » : ils bâtissent leur maison sur un terrain vierge, rencontrent les autres mims, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes, explorent une forêt, prennent soin de leur maison et s'entraident. Pensé et proposé par Micaël Lanoix.
 
@@ -80,5 +80,5 @@ v123 : retest v122 — badge « IA non activée » très contrasté (texte fonc�
 v125 : retest v124 — entrée robuste même onglet (contrôleur par tentative, reprises bornées visite/présence/profils, session ancien onglet libérée puis reprise automatique, service worker différé pendant l’entrée, 99 % expliqué avec chien de garde images), vélo zone de clic complète selle/guidon, hanches sur selle bras guidon jambes pédales, orientation sens roulé, menu compact bas visible, texte Maître du jeu corrigé. Santé, boot et cache v125.
 v124 : retest v123 — vélo taille réaliste stable repos/monté/après conduite, opaque dès Monter, zone de clic entière prioritaire avec Monter/Descendre explicite, catalogue deux lignes et orientations NE/NO/SE/SO, menu défilant jusqu’en bas, texte Maître du jeu corrigé, entrée boot/rechargement v124 avec nouvel essai réseau transitoire et diagnostic HTTP. Santé, boot et cache v124.
 
-v128 : discussion desktop entièrement dans le viewport (liste scroll, saisie/envoyer toujours visibles) ; fallback GET en-tête profils/visite/présence si les POST sont filtrés selon l’origine, aucun secret en URL, mêmes validations. v127 : POST d’entrée qui pend diagnostiqué (timeouts corps/réponse, logs début/fin, /api/ping léger, fallback formulaire même origine profils/visite/présence, reload version dynamique, profil choisi conservé).
+v129 : entrée rapide fiable — GET en-tête d'abord pour profils/visite/présence, un seul retry POST JSON, budget total borné (jamais de chargement indéfini), progression essai 1/2 puis 2/2, codes précis par transport (E-DELAI-GET+E-DELAI-POST), heartbeat sans empilement. v128 : discussion desktop entièrement dans le viewport (liste scroll, saisie/envoyer toujours visibles) ; fallback GET en-tête profils/visite/présence si les POST sont filtrés selon l’origine, aucun secret en URL, mêmes validations. v127 : POST d’entrée qui pend diagnostiqué (timeouts corps/réponse, logs début/fin, /api/ping léger, fallback formulaire même origine profils/visite/présence, reload version dynamique, profil choisi conservé).
 v126 : entrée diagnostiquée par codes courts, clic gauche véhicule prioritaire, posture vélo recalée.
