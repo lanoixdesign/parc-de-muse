@@ -311,3 +311,7 @@ Version v123 : retest v122. Badge « IA non activée » très contrasté, couleu
 Version v125 : retest v124. Entrée robuste dans le même onglet : contrôleur d’annulation par tentative (l’ancien retry partait déjà annulé après timeout), reprises bornées sur visite/présence/profils, reprise automatique quand la session d’un ancien onglet se libère, service worker différé pendant l’entrée, 99 % expliqué et chien de garde sur les images bloquées. Vélo : zone de clic complète et généreuse selle/guidon incluses, hanches sur la selle, bras vers le guidon, jambes vers les pédales, orientation dans le sens roulé. Menu compact au bas visible sans défiler sur les écrans courants, texte du Maître du jeu corrigé. Santé, boot et cache v125.
 
 Version v124 : retest v123. Vélo à taille réaliste stable au repos, monté et après conduite, opaque dès Monter, avatar aligné au mieux selle/pédales/guidon. Toute la zone dessinée du vélo est prioritaire au clic, radial Monter/Descendre explicite sans ouvrir lampadaire ou parcelle. Catalogue en libellés deux lignes, orientations NE/NO/SE/SO et abréviations claires. Menu défilant jusqu’en bas, texte du Maître du jeu corrigé. Entrée boot/rechargement v124, nouvel essai automatique unique sur échec réseau transitoire et diagnostic HTTP conservé. Santé, boot et cache v124.
+
+## v126
+
+Entrée diagnostiquée, clic gauche véhicule prioritaire, posture vélo recalée.

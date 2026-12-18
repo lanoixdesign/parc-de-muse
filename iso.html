@@ -1647,7 +1647,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v125">
+<script data-boot="v126">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1779,7 +1779,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot('Le parc a eu un souci de chargement.');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '125');
+  var u = new URL(location.href); u.searchParams.set('v', '126');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1905,7 +1905,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v125</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v126</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -5427,8 +5427,7 @@ function dessiner(ctx, images, META, monde, vue) {
       if (!dessineIa120 && estVelo123(cl))
         dessineCl = dessinerVelo123(pcl, ech,
           couleurCl123 ? couleurCl123.hex : '#2563eb',
-          1, monte122 && ['o','so','no'].indexOf(joueur.direction) >= 0
-            ? -1 : 1); /* v124 opaque, v125 sens de conduite */
+          1, monte122 ? (joueur.sensVelo126 || 1) : 1); /* v126 sens reel ecran */
       else if (spriteCl)
         dessineCl = spriteCreation92(spriteCl.asset,
           cl.x, cl.y, 100 * ech,
@@ -6497,7 +6496,7 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   var decalageY = pose ? (joueur.hauteurAssise || 0) * z : 0;
   /* v125 hanches sur la selle : le sprite assis est decale vers
      l'arriere du velo (selle a -24u), inverse selon le sens roule. */
-  var sensVelo125 = ['o','so','no'].indexOf(direction) >= 0 ? -1 : 1;
+  var sensVelo125 = joueur.sensVelo126 || (['o','so','no','s'].indexOf(direction) >= 0 ? -1 : 1);
   var decalageX125 = joueur.surVehicule121 && pose === 'assis'
     ? -15 * z * sensVelo125 : 0;
   /* v96 saut : parabole courte, ancrage sol conserve a l'atterrissage. */
@@ -6535,7 +6534,7 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
     ctx.translate(p[0] + decalageX125 + (pasVisuel ? pasVisuel.balancement * z : 0),
                   p[1] - decalageY - rebond);
     ctx.rotate(penche);
-    ctx.scale(resserre, pasVisuel ? pasVisuel.ecrasement : 1);
+    ctx.scale(resserre * (joueur.surVehicule121 && pose === 'assis' ? sensVelo125 : 1), pasVisuel ? pasVisuel.ecrasement : 1); /* v126 personnage retourne */
     ctx.drawImage(source, -largeur / 2, -hauteur * (264 / 272),
                   largeur, hauteur);
     ctx.restore();
@@ -6544,29 +6543,45 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
      epais aux couleurs du mim, par-dessus le sprite assis generique.
      Guidon/pedalier reprennent les coordonnees du velo dessine. */
   if (joueur.surVehicule121 && pose === 'assis') {
-    var u125 = 0.62 * zoom;
-    var epaule125 = [p[0] + decalageX125 + 6 * z * sensVelo125,
-                     p[1] - decalageY - 82 * z];
-    var guidon125 = [p[0] + 58 * u125 * sensVelo125, p[1] - 100 * u125];
-    var hanche125 = [p[0] + decalageX125, p[1] - decalageY - 48 * z];
-    var pedale125 = [p[0] + 12 * u125 * sensVelo125, p[1] - 34 * u125];
+    /* v126 posture recalee sur la geometrie reelle du velo :
+       selle (-24u,-88u), guidon (48u,-92u), pedalier (-2u,-42u),
+       u=0,62z. Epaules sous le visage, hanches sur la selle,
+       mains au guidon, pieds sur les pedales. Aucun membre ne
+       traverse plus le visage. */
+    var u126 = 0.62 * z;
+    var selle126 = [p[0] - 24 * u126 * sensVelo125, p[1] - 88 * u126];
+    var guidon126 = [p[0] + 52 * u126 * sensVelo125, p[1] - 96 * u126];
+    var pedalier126 = [p[0] - 2 * u126 * sensVelo125, p[1] - 42 * u126];
+    var hanche126 = [selle126[0], selle126[1] - 4 * z];
+    var epaule126 = [hanche126[0] + 7 * z * sensVelo125,
+                     hanche126[1] - 34 * z];
+    var pedaleA126 = [pedalier126[0] + 15 * u126 * sensVelo125,
+                      pedalier126[1] - 13 * u126];
+    var pedaleB126 = [pedalier126[0] - 15 * u126 * sensVelo125,
+                      pedalier126[1] + 13 * u126];
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = apparence.bas; ctx.lineWidth = Math.max(5, 9 * z);
-    ctx.beginPath(); ctx.moveTo(hanche125[0], hanche125[1]);
-    ctx.lineTo((hanche125[0] + pedale125[0]) / 2 + 8 * z * sensVelo125,
-               (hanche125[1] + pedale125[1]) / 2);
-    ctx.lineTo(pedale125[0], pedale125[1]); ctx.stroke();
-    ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(4, 7 * z);
-    ctx.beginPath(); ctx.moveTo(pedale125[0] - 6 * z * sensVelo125, pedale125[1]);
-    ctx.lineTo(pedale125[0] + 8 * z * sensVelo125, pedale125[1]); ctx.stroke();
-    ctx.strokeStyle = apparence.haut; ctx.lineWidth = Math.max(5, 8 * z);
-    ctx.beginPath(); ctx.moveTo(epaule125[0], epaule125[1]);
-    ctx.lineTo((epaule125[0] + guidon125[0]) / 2,
-               (epaule125[1] + guidon125[1]) / 2 + 6 * z);
-    ctx.lineTo(guidon125[0], guidon125[1]); ctx.stroke();
-    ctx.fillStyle = apparence.peau;
-    ctx.beginPath(); ctx.arc(guidon125[0], guidon125[1],
-      Math.max(3.5, 5 * z), 0, Math.PI * 2); ctx.fill();
+    [[pedaleA126, 0], [pedaleB126, 5]].forEach(function (jambe) {
+      var pied = jambe[0], dec = jambe[1] * z;
+      ctx.strokeStyle = apparence.bas; ctx.lineWidth = Math.max(5, 9 * z);
+      ctx.beginPath(); ctx.moveTo(hanche126[0], hanche126[1] + dec * .3);
+      ctx.lineTo((hanche126[0] + pied[0]) / 2 + 10 * z * sensVelo125,
+                 (hanche126[1] + pied[1]) / 2 - 2 * z);
+      ctx.lineTo(pied[0], pied[1]); ctx.stroke();
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(4, 7 * z);
+      ctx.beginPath(); ctx.moveTo(pied[0] - 6 * z * sensVelo125, pied[1]);
+      ctx.lineTo(pied[0] + 9 * z * sensVelo125, pied[1]); ctx.stroke();
+    });
+    [0, 5].forEach(function (decPx) {
+      var dec = decPx * z;
+      ctx.strokeStyle = apparence.haut; ctx.lineWidth = Math.max(5, 8 * z);
+      ctx.beginPath(); ctx.moveTo(epaule126[0], epaule126[1] + dec * .4);
+      ctx.lineTo((epaule126[0] + guidon126[0]) / 2,
+                 (epaule126[1] + guidon126[1]) / 2 + 8 * z + dec * .3);
+      ctx.lineTo(guidon126[0], guidon126[1] + dec * .2); ctx.stroke();
+      ctx.fillStyle = apparence.peau;
+      ctx.beginPath(); ctx.arc(guidon126[0], guidon126[1] + dec * .2,
+        Math.max(3.5, 5 * z), 0, Math.PI * 2); ctx.fill();
+    });
     ctx.restore();
   }
   /* v96 objet tenu en main (homme/femme, toutes apparences) et ballon. */
@@ -9142,6 +9157,28 @@ if (typeof document !== 'undefined') {
     picnic_table: '🧺 Table de pique-nique', tree_round: '🌳 Arbre',
     tree_street: '🌲 Sapin', flowerbed: '🌻 Fleurs', hedge: '🌿 Haie',
     lamp: '💡 Lampadaire' };
+  /* v126 : zone vehicule unique, utilisee clic gauche, droit et
+     tactile. Selle, guidon, cadre et roues priment sur la parcelle. */
+  function vehiculeAuPoint126(e) {
+    if (mode !== 'dehors') return null;
+    var m126 = ecranVersMonde(e.clientX, e.clientY);
+    return (etat.creationsLibres || []).filter(function (c) {
+      if (!comportement120(c, 'vehicule')) return false;
+      var pc = proj(c.x, c.y), pv = proj(vue.cx, vue.cy);
+      var sx = innerWidth / 2 + (pc[0] - pv[0]) * zoom;
+      var sy = innerHeight / 2 + (pc[1] - pv[1]) * zoom;
+      var lx = e.clientX - sx, ly = e.clientY - sy;
+      var rot = -((Number(c.rotation) || 0) * Math.PI / 180);
+      var rx = lx * Math.cos(rot) - ly * Math.sin(rot);
+      var ry = lx * Math.sin(rot) + ly * Math.cos(rot);
+      var demiL = Math.max(84, 124 * zoom);
+      return rx >= -demiL && rx <= demiL &&
+        ry >= -Math.max(98, 138 * zoom) && ry <= Math.max(32, 38 * zoom);
+    }).sort(function (a, b) {
+      return Math.hypot(a.x - m126[0], a.y - m126[1]) -
+             Math.hypot(b.x - m126[0], b.y - m126[1]);
+    })[0] || null;
+  }
   function ouvrirMenuRadialObjet(e) {
     var m = ecranVersMonde(e.clientX, e.clientY), menu = null, surAction = null;
     function aller(x, y) { cameraLibre = false; allerVers(x, y, null); }
@@ -9203,26 +9240,7 @@ if (typeof document !== 'undefined') {
       /* v124 : toute la zone dessinee d'un vehicule cree est prioritaire
          a l'ecran (cadre, roues, selle, guidon), avant lampadaire,
          parcelle, tableau ou boite. Le clic cadre ne tombe plus a cote. */
-      var creationPrioritaire124 = (etat.creationsLibres || []).filter(function (c) {
-        if (!comportement120(c, 'vehicule')) return false;
-        var pc124 = proj(c.x, c.y), pv124 = proj(vue.cx, vue.cy);
-        var sx124 = innerWidth / 2 + (pc124[0] - pv124[0]) * zoom;
-        var sy124 = innerHeight / 2 + (pc124[1] - pv124[1]) * zoom;
-        /* v125 : zone complete genereuse, pas une ellipse qui perdait
-           la selle et l'extremite du guidon. Rectangle englobant du
-           vehicule dessine (roues, cadre, selle, guidon) + marge
-           tactile, rotation de l'objet prise en compte. */
-        var lx125 = e.clientX - sx124, ly125 = e.clientY - sy124;
-        var rot125 = -((Number(c.rotation) || 0) * Math.PI / 180);
-        var rx125 = lx125 * Math.cos(rot125) - ly125 * Math.sin(rot125);
-        var ry125 = lx125 * Math.sin(rot125) + ly125 * Math.cos(rot125);
-        var demiL125 = Math.max(78, 118 * zoom);
-        return rx125 >= -demiL125 && rx125 <= demiL125 &&
-          ry125 >= -Math.max(92, 132 * zoom) && ry125 <= Math.max(28, 34 * zoom);
-      }).sort(function (a, b) {
-        return Math.hypot(a.x - m[0], a.y - m[1]) -
-               Math.hypot(b.x - m[0], b.y - m[1]);
-      })[0] || null;
+      var creationPrioritaire124 = vehiculeAuPoint126(e);
       var bete = !creationPrioritaire124 && beteAuPoint(betes, m[0], m[1], 1.35);
       if (bete && !estZoneSure(bete.x, bete.y)) { ouvrirMenuBete(bete, e); return; }
       var autre = !creationPrioritaire124 && autresJoueursVue.filter(function (j) {
@@ -9579,6 +9597,16 @@ if (typeof document !== 'undefined') {
         return;
       }
     }
+    /* v126 clic gauche vehicule prioritaire partout (selle/guidon
+       inclus) : jamais la parcelle dessous. */
+    if (mode === 'dehors' && !fantomeCreation && e.pointerType !== 'touch') {
+      var vehicule126 = vehiculeAuPoint126(e);
+      if (vehicule126) {
+        glisse.vehicule126 = vehicule126;
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        return;
+      }
+    }
     /* v92 : glisser directement un objet pose, par tout le monde.
        Un simple clic ouvre sa roue (Deplacer / Supprimer si droit). */
     if (mode === 'dehors' && !fantomeCreation && e.pointerType !== 'touch') {
@@ -9680,6 +9708,13 @@ if (typeof document !== 'undefined') {
       annoncer('✋ Objet déplacé.', 2500);
       glisse = null; return;
     }
+    if (glisse && glisse.vehicule126) {
+      var clicVehicule126 = Date.now() - glisse.t < 1200 &&
+        Math.hypot(e.clientX - glisse.x, e.clientY - glisse.y) < 16;
+      glisse = null;
+      if (clicVehicule126) ouvrirMenuRadialObjet(e);
+      return;
+    }
     if (glisse && glisse.creationPosee92) {
       var poseUp92 = glisse.creationPosee92;
       var bouge92 = Math.hypot(poseUp92.x - glisse.x0,
@@ -9773,6 +9808,9 @@ if (typeof document !== 'undefined') {
               formatOctets(mClic.capaciteKo * 1024), 9000);
             glisse = null;
             return;
+          }
+          if (vehiculeAuPoint126(e)) {
+            ouvrirMenuRadialObjet(e); glisse = null; return;
           }
           var parcelle = parcelleAuPoint(monde.parcelles, m[0], m[1]);
           parcelleSelectionnee = parcelle ? parcelle.id : null;
@@ -11001,7 +11039,7 @@ if (typeof document !== 'undefined') {
     vehiculeCreation120 = { creationId: creation.id,
       terrain: bv122.terrain, vitesse: bv122.vitesse };
     joueur.x = creation.x; joueur.y = creation.y;
-    joueur.pose = 'assis'; joueur.hauteurAssise = 30; /* v125 hanches sur selle */
+    joueur.pose = 'assis'; joueur.hauteurAssise = 12; /* v126 hanches sur selle */
     joueur.surVehicule121 = true; joueur.enMarche = false;
     joueur.poseTransition = 0; cible = null; actionEnAttente = null;
     annoncer(bv122.terrain === 'eau'
@@ -13250,13 +13288,13 @@ if (typeof document !== 'undefined') {
             catch (e125) {
               var erreurJson125 = new Error(
                 'Réponse du serveur illisible (HTTP ' + r.status + '). Réessaie.');
-              erreurJson125.statut = r.status; erreurJson125.donnees = {};
+              erreurJson125.statut = r.status; erreurJson125.donnees = {}; erreurJson125.code = 'E-REPONSE-' + r.status;
               throw erreurJson125;
             }
             if (!r.ok) {
               var erreurApi125 = new Error(d.erreur ||
                 ('Le serveur a refusé la connexion (HTTP ' + r.status + '). Réessaie.'));
-              erreurApi125.statut = r.status; erreurApi125.donnees = d;
+              erreurApi125.statut = r.status; erreurApi125.donnees = d; erreurApi125.code = d.code || ('E-HTTP-' + r.status);
               throw erreurApi125;
             }
             return d;
@@ -13271,8 +13309,13 @@ if (typeof document !== 'undefined') {
           var conflitSession125 = statut125 === 409 &&
             (donnees125.compteActifMachine ||
              donnees125.compteActifAutreMachine);
+          /* v126 : un 429 ne se reessaie pas en rafale (il ne fait
+             qu'aggraver le debit) ; seul un delai serveur court
+             (session) est suivi. Le code reste visible a la fin. */
+          var delaiServeur126 = Number(donnees125.reessayerApresMs) || 0;
           var transitoire125 = !statut125 || statut125 === 408 ||
-            statut125 === 425 || statut125 === 429 || statut125 >= 500;
+            statut125 === 425 || statut125 >= 500 ||
+            (statut125 === 429 && delaiServeur126 > 0 && delaiServeur126 <= 5000);
           /* Session verrouillee par un ancien onglet : le bail serveur
              expire vite (voir app.js), on attend et on reprend dans le
              MEME onglet. Si l'autre session bat encore, l'erreur exacte
@@ -13285,7 +13328,8 @@ if (typeof document !== 'undefined') {
                 ? 'Session précédente en cours de libération, reprise automatique…'
                 : 'Connexion lente, nouvel essai automatique ' +
                   (numero125 + 2) + '/' + maxTentatives125 + '…';
-            var attente125 = conflitSession125 ? 1800
+            var attente125 = delaiServeur126 > 0 && delaiServeur126 <= 5000
+              ? delaiServeur126 : conflitSession125 ? 1800
               : [450, 1000, 2000, 3500][numero125] || 3500;
             return new Promise(function (resoudre125) {
               setTimeout(resoudre125, attente125 +
@@ -14087,10 +14131,14 @@ if (typeof document !== 'undefined') {
       });
     var dernierEssaiEntree121 = null;
     function messageErreurEntree121(e) {
+      var code126 = e && (e.code || (e.donnees && e.donnees.code)) ||
+        (e && e.name === 'AbortError' ? 'E-DELAI' : 'E-RESEAU');
+      var base126;
       if (e && e.name === 'AbortError')
-        return 'Le serveur met trop de temps à répondre. Tu peux réessayer.';
-      if (e && e.donnees && e.message) return e.message;
-      return 'La connexion au parc a eu un petit souci. Vérifie ta connexion, puis réessaie.';
+        base126 = 'Le serveur met trop de temps à répondre. Tu peux réessayer.';
+      else if (e && e.donnees && e.message) base126 = e.message;
+      else base126 = 'La connexion au parc a eu un petit souci. Vérifie ta connexion, puis réessaie.';
+      return base126 + ' (code ' + code126 + ')';
     }
     function erreurEntree(e, retourDirect) {
       var donnees = e && e.donnees || {};
@@ -14119,7 +14167,7 @@ if (typeof document !== 'undefined') {
         dernierEssaiEntree121();
       });
     var entreeEnCours125 = false;
-    function entrerMonde(p, retourDirect, bouton) {
+    function entrerMonde(p, retourDirect, bouton, visiteDejaFaite126) {
       if (entreeEnCours125) return Promise.resolve();
       entreeEnCours125 = true;
       window.__mimsparkEntreeEnCours125 = true;
@@ -14130,10 +14178,11 @@ if (typeof document !== 'undefined') {
       erreurAccueil.textContent = '';
       voile.querySelector('#entree-reessayer').style.display = 'none';
       dernierEssaiEntree121 = function () {
-        entrerMonde(p, retourDirect, bouton);
+        entrerMonde(p, retourDirect, bouton, visiteDejaFaite126);
       };
       pseudoSync = p;
-      return window.parcIsoApi('/api/visite', {})
+      return (visiteDejaFaite126 ? Promise.resolve()
+          : window.parcIsoApi('/api/visite', {}))
         .then(function () {
           return window.parcIsoApi('/api/iso/presence', { lieu: 'dehors',
             restaurer: true,
@@ -14252,7 +14301,7 @@ if (typeof document !== 'undefined') {
           joueur.apparence = normaliserApparence(identite.profil.apparence);
           chargerFramesJoueur(joueur.apparence);
         }
-        entrerMonde(p, false, bouton);
+        entrerMonde(p, false, bouton, true); /* v126 visite deja faite */
         return 'entree-directe-112';
       }).then(function (resultat) {
         if (resultat === 'entree-directe-112') return;
@@ -14671,6 +14720,8 @@ if (typeof document !== 'undefined') {
           formatPoids(marcheExercice.capaciteCorps) +
           ', même sans sac.', 8000);
       joueur.direction = directionDepuis(bougeX, bougeY) || joueur.direction;
+      if (vehiculeCreation120 && Math.abs(bougeX - bougeY) > 0.0005)
+        joueur.sensVelo126 = bougeX - bougeY < 0 ? -1 : 1; /* v126 retournement */
       joueur.phase = avancerPhaseMarche(joueur.phase, distance);
       joueur.frame = frameMarche(joueur.phase);
     }

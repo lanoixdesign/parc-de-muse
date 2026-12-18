@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v126 — Retest v125
+
+Entrée diagnostiquée : codes courts non sensibles visibles et journalisés serveur sans donnée personnelle, débits visite/profils corrigés, visite non dupliquée, 429 non réessayé en rafale, exception serveur codée au lieu d’une coupure muette. Clic gauche véhicule prioritaire sur la parcelle partout (selle, guidon, cadre, roues), radial Monter/Descendre, clic droit conservé. Posture vélo recalée sur selle/guidon/pédales, aucun membre sur le visage, personnage et vélo retournés selon le sens écran. Santé, boot et cache v126.
+
 ## v125 — Retest v124
 
 Entrée **robuste dans le même onglet** : diagnostic de l’intermittence — un seul `AbortController` partagé entre l’essai et son retry rendait le retry déjà annulé après timeout, et un nouveau service worker pouvait recharger pendant l’entrée ; un nouvel onglet réussissait. Désormais contrôleur et délai **par tentative**, reprises bornées avec attente croissante sur visite/présence/profils, reprise automatique si une session d’ancien onglet se libère (bail serveur raccourci, battement 1,8 s), mise à jour du service worker différée pendant l’entrée, garde anti-double-entrée, profils en échec dits clairement avec réessai. Le **99 %** n’est plus muet : libellé explicite et chien de garde — images/frames bloquées comptées après 8 s, entrée ouverte avec les dernières images en arrière-plan. Vélo : **zone de clic complète et généreuse** (selle et extrémité du guidon incluses, rotation prise en compte), hanches sur la selle, bras vers le guidon et jambes vers les pédales dessinés aux couleurs du mim, vélo orienté dans le sens roulé. Menu compact, bas visible sans défiler sur les écrans courants. Texte Maître du jeu : « ou **un** besoin d’aide ». Santé, boot et cache v125.
@@ -3182,3 +3186,7 @@ Captures : `capture-v92-preview-mobile.png`,
 `capture-v92-objet-pose-mobile.png`, `capture-v92-roue-mobile.png`.
 Test : `test-v92.js`. Rien poussé ni déployé avant validation des
 captures par Micaël.
+
+## v126 — retest v125
+
+Entrée diagnostiquée (codes courts non sensibles, débits visite/profils corrigés, visite non dupliquée, erreur serveur codée), clic gauche véhicule prioritaire selle/guidon/cadre/roues, posture vélo recalée et retournement personnage+vélo.

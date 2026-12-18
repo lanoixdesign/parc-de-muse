@@ -90,7 +90,7 @@ const IA = require('./ia-muse');
   };
   try {
     const sante = await attendre();
-    assert.strictEqual(sante.version, 125); // v121 : sante coherente
+    assert.strictEqual(sante.version, 126); // v121 : sante coherente
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.iaMock, true);
     const post = async corps => {
