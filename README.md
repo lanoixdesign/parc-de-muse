@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v128 — Discussion desktop et fallback GET en-tête
+
+Capture PC de Micaël : panneau Discuter coupé en bas, titre seul visible, barre/champ hors écran. Cause : `position:relative` v103 écrasait le `fixed` des panneaux. Desktop corrigé : panneau fixe bas-gauche entièrement dans le viewport, hauteur bornée safe-area, liste/messages en scroll interne, saisie + envoyer et onglets toujours visibles en bas ; mobile inchangé. Preuve live v127 : GET santé OK, POST `/api/ping` JSON et profils formulaire en timeout depuis l’IP datacenter de Muse, alors que Micaël entre sur son PC — hypothèse WAF/IP filtrant les POST selon l’origine, pas serveur cassé pour tous. Fallback sûr : essais d’entrée en GET pour profils/visite/présence seulement, corps JSON base64url en en-tête `x-mimspark-corps` (aucun secret en URL), même handler, mêmes validations/débits/session, transport `get-entete` journalisé sans donnée personnelle. Santé, boot et cache v128.
+
 ## v127 — POST d’entrée qui pend
 
 Preuve live v126 : navigateur en `E-RESEAU` répété, reload resté sur `?v=125`, et POST `/api/pseudo/profils` + `/api/visite` en timeout 15 s / 0 octet alors que GET `/api/sante` v126 répondait instantanément. Audit : profils ne touche ni journal `appendFileSync`, ni snapshot, ni `museAccueille` (no-op v108), et `debitOk` ne boucle que sur de petites listes bornées ; si profils pend aussi, le blocage est donc avant le handler métier (livraison du corps par Passenger/proxy/WAF, POST JSON) plutôt qu’un simple rate-limit. V127 : logs serveur sûrs début/corps reçu/fin avec route, transport, durée et code (jamais pseudo/machine/IP/corps), timeout corps d’entrée 4 s (`E-CORPS-DELAI`), watchdog réponse 12 s (`E-DELAI-SERVEUR`), phases lentes journal/snapshot/état présence signalées, `headersTimeout`/`keepAliveTimeout` sans `requestTimeout` global qui tuerait le SSE. Diagnostic `POST /api/ping` léger sans pseudo/machine/journal/snapshot (JSON, formulaire, texte ou vide ; GET aussi) pour distinguer hébergeur avant Node vs handler. Entrée robuste : profils/visite/présence acceptent JSON **ou** formulaire même origine, aucun secret en URL, mêmes validations/débits/session ; le client alterne JSON court puis formulaire au lieu de pendre sur un transport bloqué. Reload sur version dynamique v127 et profil choisi conservé au reload. Santé, boot et cache v127.
@@ -3198,3 +3202,5 @@ Entrée diagnostiquée (codes courts non sensibles, débits visite/profils corri
 ## v127 — POST d’entrée qui pend
 
 Timeouts corps/réponse, logs début/fin route/durée/code, `/api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine profils/visite/présence, reload v127 dynamique, profil choisi conservé.
+
+## v128 — Discussion desktop dans le viewport, fallback GET en-tête profils/visite/présence si POST filtré selon l’origine.

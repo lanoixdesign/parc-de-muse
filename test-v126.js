@@ -12,11 +12,11 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v127'));
-assert.ok(iso.includes('<script data-boot="v127">'));
-assert.ok(app.includes('version: VERSION_SERVEUR127, iso: true'));
-assert.ok(sw.includes('mimspark-v127'));
-assert.ok(llms.includes('Version actuelle : v127'));
+assert.ok(iso.includes('MimsPark · v128'));
+assert.ok(iso.includes('<script data-boot="v128">'));
+assert.ok(app.includes('version: VERSION_SERVEUR128, iso: true'));
+assert.ok(sw.includes('mimspark-v128'));
+assert.ok(llms.includes('Version actuelle : v128'));
 
 // Diagnostic entree : codes courts, log sans donnee perso.
 for (const code of ['E-PROFILS-MACHINE','E-PROFILS-DEBIT','E-DEBIT-',
@@ -86,7 +86,7 @@ assert.ok(!iso.includes('var epaule125'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 127);
+    assert.strictEqual(sante.version, 128);
     assert.strictEqual(sante.archive3d, false);
 
     const machineA = 'machine-test-a-1234567890';
@@ -104,7 +104,7 @@ assert.ok(!iso.includes('var epaule125'));
     assert.strictEqual(jsonKo.d.code, 'E-JSON');
     const contenuKo = await post('/api/visite', '{}',
       { 'content-type': 'text/plain' });
-    assert.strictEqual(contenuKo.d.code, 'E-PSEUDO'); // v127: text/plain accepte sur entree, corps {} sans pseudo
+    assert.strictEqual(contenuKo.d.code, 'E-PSEUDO'); // v128: text/plain accepte sur entree, corps {} sans pseudo
 
     // Entree complete repetee (visite + presence) x10 : debit visite
     // ne bloque plus une entree saine repetee.

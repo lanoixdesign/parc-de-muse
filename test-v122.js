@@ -11,10 +11,10 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 
 // Version 122 partout.
-assert.ok(iso.includes('MimsPark · v127'));
-assert.ok(iso.includes('<script data-boot="v127">'));
-assert.ok(app.includes('version: VERSION_SERVEUR127, iso: true'));
-assert.ok(sw.includes('mimspark-v127'));
+assert.ok(iso.includes('MimsPark · v128'));
+assert.ok(iso.includes('<script data-boot="v128">'));
+assert.ok(app.includes('version: VERSION_SERVEUR128, iso: true'));
+assert.ok(sw.includes('mimspark-v128'));
 
 // IA : etat serveur fiable expose, badge panneau + apercu, seulement si false.
 assert.ok(app.includes('ia122: { configuree: IA120.iaConfiguree()'));
@@ -78,11 +78,11 @@ assert.ok(iso.includes('bottom:calc(76px + env(safe-area-inset-bottom))!importan
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + erreurs);
-    assert.strictEqual(sante.version, 127);
+    assert.strictEqual(sante.version, 128);
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.archive3d, false);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v127'));
+    assert.ok(page.includes('MimsPark · v128'));
     assert.ok(page.includes('id="creation-ia-etat122"'));
     assert.ok(page.includes('grid-auto-rows:88px'));
     console.log('test-v122 : OK (IA fiable, catalogue, velo auto, menu, sante)');

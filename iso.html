@@ -904,7 +904,7 @@
      apercu/heure/pastille, barre de menu en bas Discussions /
      Groupes / Monde, bouton vert nouvelle conversation, menu
      haut-droite avec parametres de notifications. */
-  #panneau-discuter{position:relative}
+  #panneau-discuter{position:fixed}
   #panneau-discuter .discuter-entete{padding:10px 84px 8px 14px}
   #discuter-retour{position:absolute;top:8px;left:8px;width:32px;height:32px;
     border-radius:50%;padding:0;font-size:17px;opacity:.85;display:none}
@@ -1566,6 +1566,43 @@
     #sidebar{height:min(86dvh,calc(100dvh - 76px - env(safe-area-inset-bottom)))!important;
       max-height:min(86dvh,calc(100dvh - 76px - env(safe-area-inset-bottom)))!important}
   }
+
+  /* v128 capture PC Micael : panneau Discuter coupe en bas, titre
+     seul visible. Cause : position:relative (v103) ecrasait le
+     fixed des panneaux, le panneau partait dans le flux sous le
+     canvas. Desktop : fixe bas-gauche entierement dans le viewport,
+     liste/messages scrollent, saisie/envoyer et onglets toujours
+     visibles en bas, safe-area respectee. Mobile inchange ci-dessous. */
+  #panneau-discuter{position:fixed!important;z-index:14;
+    left:calc(10px + env(safe-area-inset-left));right:auto;top:auto;
+    bottom:calc(66px + env(safe-area-inset-bottom));
+    width:min(390px,calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    height:min(560px,calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    max-height:calc(100dvh - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    box-sizing:border-box;overflow:hidden;flex-direction:column}
+  #panneau-discuter[style*="display: block"]{display:flex!important}
+  #panneau-discuter > .discuter-entete,
+  #panneau-discuter > #discuter-recherche-wrap,
+  #panneau-discuter > .discuter-bas,
+  #panneau-discuter > #discuter-onglets{flex:0 0 auto}
+  #panneau-discuter > #discuter-liste,
+  #panneau-discuter > #discuter-nouvelle-liste,
+  #panneau-discuter > #discuter-messages{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #panneau-discuter .discuter-bas{
+    padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+  #panneau-discuter .discuter-saisie{min-width:0}
+  #panneau-discuter #discuter-saisie{flex:1 1 auto;min-width:0}
+  #panneau-discuter #discuter-envoyer{flex:0 0 auto}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #panneau-discuter{left:8px;right:8px;width:auto;
+      bottom:calc(64px + env(safe-area-inset-bottom));
+      height:min(54dvh,500px);max-height:54dvh}
+  }
+  @media (max-width:390px) and (orientation:portrait){
+    #panneau-discuter{height:min(50dvh,470px);max-height:50dvh}
+  }
 </style>
 </head>
 <body>
@@ -1647,11 +1684,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v127">
+<script data-boot="v128">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 127; /* v127 source unique reload */
+window.__mimsparkVersion = 128; /* v128 source unique reload */
 /* v117 retour capture PC : le menu contextuel du navigateur
    s'ouvrait par-dessus le menu radial (le blocage ne couvrait
    que le canvas, pas le radial ni les panneaux en DOM).
@@ -1780,7 +1817,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot('Le parc a eu un souci de chargement.');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', String(window.__mimsparkVersion || 127));
+  var u = new URL(location.href); u.searchParams.set('v', String(window.__mimsparkVersion || 128));
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1906,7 +1943,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v127</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v128</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -13288,20 +13325,41 @@ if (typeof document !== 'undefined') {
            repond. Entree alterne JSON puis formulaire meme origine
            (aucun secret en URL) ; delais courts pour basculer vite
            au lieu de pendre 8 s x5 sur le meme transport bloque. */
-        var formulaire127 = entree125 && numero125 % 2 === 1;
-        var delai125 = entree125 ? (formulaire127 ? 6000 : 3500) : 15000;
+        var formulaire127 = entree125 && numero125 === 1;
+        /* v128 : si les POST sont filtres selon l'origine (WAF/IP),
+           essais 3 et 5 en GET, corps JSON base64url en en-tete,
+           aucun secret en URL, memes validations serveur. */
+        var getEntete128 = entree125 && (numero125 === 2 || numero125 === 4);
+        var delai125 = entree125
+          ? (getEntete128 ? 6000 : formulaire127 ? 6000 : 3500) : 15000;
         var minuteur125 = controleur125 ? setTimeout(function () {
           controleur125.abort();
         }, delai125) : null;
-        return fetch(chemin, { method: 'POST', cache: 'no-store',
-          credentials: 'same-origin',
-          headers: formulaire127
-            ? { 'content-type': 'application/x-www-form-urlencoded',
-                'x-mimspark-transport': 'formulaire' }
-            : { 'content-type': 'application/json' },
-          signal: controleur125 ? controleur125.signal : undefined,
-          body: formulaire127 ? corpsFormulaire127()
-            : JSON.stringify(corps) }).then(function (r) {
+        var options128;
+        if (getEntete128) {
+          var brut128 = new TextEncoder().encode(JSON.stringify(corps));
+          var binaire128 = '';
+          brut128.forEach(function (octet128) {
+            binaire128 += String.fromCharCode(octet128); });
+          options128 = { method: 'GET', cache: 'no-store',
+            credentials: 'same-origin',
+            headers: { 'x-mimspark-transport': 'get-entete',
+              'x-mimspark-corps': btoa(binaire128)
+                .replace(/\+/g, '-').replace(/\//g, '_')
+                .replace(/=+$/, '') },
+            signal: controleur125 ? controleur125.signal : undefined };
+        } else {
+          options128 = { method: 'POST', cache: 'no-store',
+            credentials: 'same-origin',
+            headers: formulaire127
+              ? { 'content-type': 'application/x-www-form-urlencoded',
+                  'x-mimspark-transport': 'formulaire' }
+              : { 'content-type': 'application/json' },
+            signal: controleur125 ? controleur125.signal : undefined,
+            body: formulaire127 ? corpsFormulaire127()
+              : JSON.stringify(corps) };
+        }
+        return fetch(chemin, options128).then(function (r) {
           return r.text().then(function (texte125) {
             var d = {};
             try { d = texte125 ? JSON.parse(texte125) : {}; }

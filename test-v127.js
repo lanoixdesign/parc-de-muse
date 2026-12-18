@@ -1,4 +1,4 @@
-// Tests v127 — POST entree qui pend : ping, formulaire, timeouts.
+// Tests v128 — POST entree qui pend : ping, formulaire, timeouts.
 // Serveur isole /tmp, aucun journal reel touche.
 'use strict';
 const assert = require('assert');
@@ -12,16 +12,16 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v127'));
-assert.ok(iso.includes('<script data-boot="v127">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 127'));
+assert.ok(iso.includes('MimsPark · v128'));
+assert.ok(iso.includes('<script data-boot="v128">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 128'));
 assert.ok(iso.includes("u.searchParams.set('v', String(window.__mimsparkVersion"));
 assert.ok(!iso.includes("u.searchParams.set('v', '125')"));
 assert.ok(!iso.includes("u.searchParams.set('v', '126')"));
-assert.ok(app.includes('const VERSION_SERVEUR127 = 127'));
-assert.ok(app.includes('version: VERSION_SERVEUR127, iso: true'));
-assert.ok(sw.includes('mimspark-v127'));
-assert.ok(llms.includes('Version actuelle : v127'));
+assert.ok(app.includes('const VERSION_SERVEUR128 = 128'));
+assert.ok(app.includes('version: VERSION_SERVEUR128, iso: true'));
+assert.ok(sw.includes('mimspark-v128'));
+assert.ok(llms.includes('Version actuelle : v128'));
 
 // Diagnostic : debut/fin/duree/code, aucun champ perso dans les logs.
 for (const marqueur of ['[entree127] debut', '[entree127] corps recu',
@@ -29,7 +29,7 @@ for (const marqueur of ['[entree127] debut', '[entree127] corps recu',
     '/api/ping', 'analyserCorpsEntree127', 'phaseEntree127',
     'server.headersTimeout', 'server.keepAliveTimeout'])
   assert.ok(app.includes(marqueur), marqueur);
-assert.ok(!/console\.(info|warn)\('\[entree127\][^)]*(pseudo|machineId|adresse)/.test(app));
+assert.ok(!/console\.(info|warn)\('\[entree128\][^)]*(pseudo|machineId|adresse)/.test(app));
 // Pas de requestTimeout global bas (tuerait le SSE).
 assert.ok(!/server\.requestTimeout\s*=/.test(app));
 
@@ -37,10 +37,10 @@ assert.ok(!/server\.requestTimeout\s*=/.test(app));
 assert.ok(iso.includes('corpsFormulaire127'));
 assert.ok(iso.includes('application/x-www-form-urlencoded'));
 assert.ok(iso.includes('parc-profil-choisi'));
-assert.ok(iso.includes('formulaire127 ? 6000 : 3500'));
+assert.ok(iso.includes('getEntete128 ? 6000 : formulaire127 ? 6000 : 3500'));
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v127-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v128-'));
   for (const f of ['app.js','ia-muse.js','iso.html','llms.txt','mimspark.md',
       'robots.txt','sitemap.xml','manifest.webmanifest','sw.js','offline.html'])
     fs.copyFileSync(path.join(__dirname, f), path.join(dossier, f));
@@ -75,13 +75,13 @@ assert.ok(iso.includes('formulaire127 ? 6000 : 3500'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 127);
+    assert.strictEqual(sante.version, 128);
     assert.strictEqual(sante.archive3d, false);
 
     // Ping diagnostic : GET, JSON, formulaire, texte, vide.
     const pingGet = await (await fetch(base + '/api/ping')).json();
     assert.strictEqual(pingGet.ping, true);
-    assert.strictEqual(pingGet.version, 127);
+    assert.strictEqual(pingGet.version, 128);
     for (const [type, corps] of [
         ['application/json', '{}'],
         ['application/x-www-form-urlencoded', ''],
@@ -98,7 +98,7 @@ assert.ok(iso.includes('formulaire127 ? 6000 : 3500'));
       postJson('/api/ping', {})));
     assert.ok(pings.every(r => r.statut === 200 && r.d.ping));
 
-    const machine = 'machine-test-127-1234567890';
+    const machine = 'machine-test-128-1234567890';
     // Profils JSON + formulaire + concurrent.
     const profilsJson = await postJson('/api/pseudo/profils',
       { pseudo: '', machineId: machine });
@@ -115,11 +115,11 @@ assert.ok(iso.includes('formulaire127 ? 6000 : 3500'));
     // Visite formulaire (creation liaison) puis presence formulaire
     // avec types coerces (nombres/booleens/apparence JSON).
     const visite = await postForm('/api/visite',
-      { pseudo: 'Test127', machineId: machine });
+      { pseudo: 'Test128', machineId: machine });
     assert.strictEqual(visite.statut, 200, JSON.stringify(visite.d).slice(0, 300));
-    assert.strictEqual(visite.d.identite.pseudo, 'Test127');
+    assert.strictEqual(visite.d.identite.pseudo, 'Test128');
     const presence = await postForm('/api/iso/presence', {
-      pseudo: 'Test127', machineId: machine, lieu: 'dehors',
+      pseudo: 'Test128', machineId: machine, lieu: 'dehors',
       x: '17.5', y: '14.6', direction: 'se', frame: '0',
       enMarche: 'false', restaurer: 'true',
       apparence: JSON.stringify({ genre: 'femme' }) });
@@ -128,11 +128,11 @@ assert.ok(iso.includes('formulaire127 ? 6000 : 3500'));
     assert.ok(presence.d.iso52);
     // JSON toujours accepte apres formulaire.
     const visiteJson = await postJson('/api/visite',
-      { pseudo: 'Test127', machineId: machine });
+      { pseudo: 'Test128', machineId: machine });
     assert.strictEqual(visiteJson.statut, 200);
     // Formulaire refuse hors routes d'entree.
     const formChat = await postForm('/api/chat',
-      { pseudo: 'Test127', machineId: machine, message: 'salut' });
+      { pseudo: 'Test128', machineId: machine, message: 'salut' });
     assert.strictEqual(formChat.statut, 415);
     assert.strictEqual(formChat.d.code, 'E-CONTENU');
 
@@ -160,10 +160,10 @@ assert.ok(iso.includes('formulaire127 ? 6000 : 3500'));
     await new Promise(r => setTimeout(r, 300));
     assert.ok(sortie.includes('[entree127] debut /api/ping'), sortie.slice(-2000));
     assert.ok(sortie.includes('[entree127] fin /api/pseudo/profils'));
-    assert.ok(!sortie.includes('Test127'), 'pseudo dans les logs entree');
+    assert.ok(!sortie.includes('Test128'), 'pseudo dans les logs entree');
     assert.ok(!sortie.includes(machine), 'machine dans les logs entree');
 
-    console.log('test-v127 : OK (ping, formulaire entree, concurrence, corps partiel 408, logs surs, sante)');
+    console.log('test-v128 : OK (ping, formulaire entree, concurrence, corps partiel 408, logs surs, sante)');
   } finally {
     serveur.kill();
   }

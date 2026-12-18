@@ -319,3 +319,7 @@ Entrée diagnostiquée, clic gauche véhicule prioritaire, posture vélo recalé
 ## v127
 
 POST d’entrée qui pend : timeouts corps (4 s) et réponse (12 s), logs sûrs début/fin route/durée/code, `POST /api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine pour profils/visite/présence si les POST JSON sont bloqués, reload sur version dynamique et profil choisi conservé.
+
+## v128
+
+Discussion desktop dans le viewport, saisie toujours visible ; fallback GET en-tête pour profils/visite/présence si les POST sont filtrés selon l’origine (WAF/IP), aucun secret en URL, mêmes validations serveur.
