@@ -1472,7 +1472,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v119">
+<script data-boot="v120">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1583,7 +1583,7 @@ addEventListener('unhandledrejection', function (e) {
     window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '119');
+  var u = new URL(location.href); u.searchParams.set('v', '120');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -5096,11 +5096,34 @@ function dessiner(ctx, images, META, monde, vue) {
         ctx.rotate((Number(cl.rotation) || 0) * Math.PI / 180);
         ctx.translate(-pcl[0], -pcl[1]); }
       var ech = Math.max(0.5, (cl.taille || 100) / 100);
-      var spriteCl = assetCreation92(cl);
+      var bLumR120 = comportement120(cl, 'lumiere');
+      if (bLumR120 && vue.lumieres120 && vue.lumieres120[cl.id]) {
+        var rayon120 = (bLumR120.rayon || 4) * 34 * zoom;
+        var halo120 = ctx.createRadialGradient(pcl[0], pcl[1] - 30 * zoom,
+          2, pcl[0], pcl[1] - 30 * zoom, rayon120);
+        halo120.addColorStop(0, (bLumR120.couleur || '#ffe9a8') + 'cc');
+        halo120.addColorStop(1, (bLumR120.couleur || '#ffe9a8') + '00');
+        ctx.fillStyle = halo120;
+        ctx.beginPath();
+        ctx.ellipse(pcl[0], pcl[1] - 30 * zoom, rayon120,
+          rayon120 * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      var dessineIa120 = false;
+      if (cl.spriteIa && vue.spriteIa120) {
+        var imgIa120 = vue.spriteIa120(cl.spriteIa);
+        if (imgIa120) {
+          var hIa120 = 92 * zoom * ech;
+          ctx.drawImage(imgIa120, pcl[0] - hIa120 / 2,
+            pcl[1] - hIa120, hIa120, hIa120);
+          dessineIa120 = true;
+        }
+      }
+      var spriteCl = dessineIa120 ? null : assetCreation92(cl);
       var dessineCl = spriteCl && spriteCreation92(spriteCl.asset,
         cl.x, cl.y, 100,
         cl.etat === 'chantier' ? .78 : 1);
-      if (!dessineCl) {
+      if (!dessineCl && !dessineIa120) {
         /* Creation libre par texte, sans sprite connu : grande icone
            lisible sur un anneau au sol, aucun rectangle. */
         ctx.strokeStyle = 'rgba(20,184,166,.85)';
@@ -5909,6 +5932,38 @@ function nomFramePose(apparence, pose, direction) {
   return a.genre + '-' + cheveux + '-pose-' +
     (pose === 'tenir' ? 'lire' : pose) + '-' + dir;
 }
+/* v120 : fiche de comportements sûrs (IA Muse serveur ou procédural
+   étiqueté). Le client n'exécute que ces briques connues. */
+function comportements120(creation) {
+  return creation && creation.spec &&
+    Array.isArray(creation.spec.comportements)
+    ? creation.spec.comportements : [];
+}
+function comportement120(creation, type) {
+  return comportements120(creation).filter(function (b) {
+    return b.type === type; })[0] || null;
+}
+function libelleSpec120(spec) {
+  if (!spec || !Array.isArray(spec.comportements)) return '';
+  var noms = { vehicule: '🚲 monter et conduire',
+    lumiere: '🔦 lumière', siege: '🪑 s’asseoir',
+    porter: '✋ porter', consommer: '🍽️ consommer',
+    ouvrir: '🧰 ouvrir', action: '✨ nouvelle action',
+    decor: '🌿 décor' };
+  return spec.comportements.map(function (b) {
+    if (b.type === 'vehicule' && b.terrain === 'eau')
+      return '⛵ monter et naviguer';
+    if (b.type === 'lumiere')
+      return '🔦 lumière ' + (b.couleur || '');
+    if (b.type === 'action') return (b.icone || '✨') + ' ' + b.libelle;
+    return noms[b.type] || b.type;
+  }).join(' · ');
+}
+function creationUtilisable120(c) {
+  if (!c) return false;
+  if (c.vote && c.vote.fin > Date.now()) return false;
+  return c.etat !== 'chantier' || !c.vote;
+}
 function estDansEau(monde, x, y) {
   if (monde && monde.sol[cle(Math.floor(x), Math.floor(y))] === 'water')
     return true;
@@ -5993,6 +6048,11 @@ function actionsDisponibles(contexte) {
   if (contexte.chezSoiDedans)
     ajouter('arranger', null, '🛋️ Arranger mon intérieur',
             { action: 'arranger-interieur' });
+  (contexte.actionsCreees120 || []).forEach(function (ac) {
+    ajouter('action-creee-' + ac.creationId, ac.pose,
+      (ac.icone || '✨') + ' ' + ac.libelle,
+      { actionCreee120: ac });
+  });
   if (contexte.poseActive)
     ajouter('relever', null, '🧍 Se relever', { action: 'relever' });
   ajouter('fermer', null, '✕ Fermer');
@@ -8820,10 +8880,50 @@ if (typeof document !== 'undefined') {
            tourne et supprime ; createur connu et averti en prive. */
         var peutSupprimer92 = peutSupprimerCreation92(etat, creation,
           joueur.nom, monde.parcelles);
-        var actionsCreation92 = [
-          { id: 'deplacer', libelle: '✋ Déplacer', principal: true },
+        var actionsCreation92 = [];
+        /* v120 : actions réelles selon la fiche validée. */
+        var bVeh120 = comportement120(creation, 'vehicule');
+        var bLum120 = comportement120(creation, 'lumiere');
+        var bSiege120 = comportement120(creation, 'siege');
+        var bConso120 = comportement120(creation, 'consommer');
+        var bOuvrir120 = comportement120(creation, 'ouvrir');
+        var bPorter120 = comportement120(creation, 'porter');
+        var bAction120 = comportement120(creation, 'action');
+        var utilisable120 = creationUtilisable120(creation);
+        if (bVeh120 && utilisable120)
+          actionsCreation92.push({ id: 'monter120', principal: true,
+            libelle: vehiculeCreation120 &&
+              vehiculeCreation120.creationId === creation.id
+              ? '⬇ Descendre'
+              : (bVeh120.terrain === 'eau' ? '⛵ Monter à bord'
+                                           : '🚲 Monter') });
+        if (bLum120 && utilisable120)
+          actionsCreation92.push({ id: 'lumiere120', principal: !bVeh120,
+            libelle: lumieres120[creation.id]
+              ? '🔦 Éteindre' : '🔦 Allumer' });
+        if (bSiege120 && utilisable120)
+          actionsCreation92.push({ id: 'asseoir120',
+            libelle: '🪑 S’asseoir' });
+        if (bConso120 && utilisable120)
+          actionsCreation92.push({ id: 'consommer120',
+            libelle: '🍽️ Consommer' });
+        if (bOuvrir120 && utilisable120)
+          actionsCreation92.push({ id: 'ouvrir120',
+            libelle: '🧰 Ouvrir' });
+        if (bPorter120 && utilisable120 && !bLum120)
+          actionsCreation92.push({ id: 'porter120',
+            libelle: '✋ Prendre' });
+        if (bAction120 && utilisable120)
+          actionsCreation92.push({ id: 'action120',
+            libelle: (bAction120.icone || '✨') + ' ' + bAction120.libelle });
+        if (creation.vote && creation.vote.fin > Date.now())
+          actionsCreation92.push({ id: 'vote120',
+            libelle: '🗳️ Vote 24 h en cours' });
+        actionsCreation92.push(
+          { id: 'deplacer', libelle: '✋ Déplacer',
+            principal: !actionsCreation92.length },
           { id: 'tourner', libelle: '↻ Tourner' },
-          { id: 'examiner', libelle: '🔎 Détails' }];
+          { id: 'examiner', libelle: '🔎 Détails' });
         if (peutSupprimer92)
           actionsCreation92.push({ id: 'supprimer', libelle: '🗑️ Supprimer' });
         actionsCreation92.push({ id: 'aller', libelle: '📍 Y aller' });
@@ -8835,7 +8935,74 @@ if (typeof document !== 'undefined') {
             : 'Créé par ' + (creation.auteur || 'un mim'),
           actions: actionsCreation92 };
         surAction = function (a) {
-          if (a === 'tourner') {
+          var proche120 = Math.hypot(creation.x - joueur.x,
+            creation.y - joueur.y) < 2.6;
+          if (a === 'vote120') {
+            annoncer('🗳️ Nouvelle fonctionnalité : vote de la communauté pendant 24 h, puis elle devient utilisable.', 4500);
+          } else if (a === 'monter120' && vehiculeCreation120 &&
+              vehiculeCreation120.creationId === creation.id) {
+            vehiculeCreation120 = null;
+            creation.x = Math.round((joueur.x + 0.8) * 10) / 10;
+            creation.y = Math.round(joueur.y * 10) / 10;
+            envoyerAction('deplacer-creation-libre',
+              { creationId: creation.id, x: creation.x, y: creation.y });
+            annoncer('⬇ Tu descends.', 2500);
+          } else if (['monter120','lumiere120','asseoir120',
+              'consommer120','ouvrir120','porter120','action120']
+              .indexOf(a) >= 0 && !proche120) {
+            aller(creation.x, creation.y + 0.8);
+            annoncer('📍 En route : refais un clic dessus à portée.', 3500);
+          } else if (a === 'monter120') {
+            var bv120 = comportement120(creation, 'vehicule');
+            if (bv120.terrain === 'eau' &&
+                !estDansEau(monde, creation.x, creation.y)) {
+              annoncer('⛵ Pose-le sur l’eau pour naviguer.', 4000);
+              return;
+            }
+            vehiculeCreation120 = { creationId: creation.id,
+              terrain: bv120.terrain, vitesse: bv120.vitesse };
+            joueur.x = creation.x; joueur.y = creation.y;
+            joueur.pose = null; cible = null;
+            annoncer(bv120.terrain === 'eau'
+              ? '⛵ À bord ! Flèches/ZQSD ou joystick pour naviguer, clic sur le bateau pour descendre.'
+              : '🚲 En selle ! Flèches/ZQSD ou joystick pour avancer, clic sur le vélo pour descendre.', 5000);
+          } else if (a === 'lumiere120') {
+            lumieres120[creation.id] = !lumieres120[creation.id];
+            var bl120 = comportement120(creation, 'lumiere');
+            annoncer(lumieres120[creation.id]
+              ? '🔦 Lumière allumée (' + (bl120.couleur || '') + ').'
+              : '🔦 Lumière éteinte.', 3000);
+          } else if (a === 'asseoir120') {
+            joueur.x = creation.x; joueur.y = creation.y;
+            joueur.pose = 'assis';
+            joueur.hauteurAssise =
+              comportement120(creation, 'siege').hauteur || 20;
+            joueur.poseTransition = 0; cible = null;
+          } else if (a === 'consommer120') {
+            var bc120 = comportement120(creation, 'consommer');
+            if (besoins[bc120.effet] != null) {
+              var sensC120 = bc120.effet === 'bonheur' ||
+                bc120.effet === 'sante' ? 1 : -1;
+              besoins[bc120.effet] = Math.max(0, Math.min(100,
+                besoins[bc120.effet] + sensC120 * bc120.quantite));
+            }
+            joueur.pose = bc120.effet === 'soif' ? 'boire' : 'manger';
+            joueur.poseTransition = 0;
+            annoncer('🍽️ Miam, merci aux mims créateurs !', 3000);
+          } else if (a === 'ouvrir120') {
+            annoncer('🧰 Ouvert : l’intérieur est libre, les mims y rangeront leurs trésors.', 4000);
+          } else if (a === 'porter120') {
+            joueur.pose = 'tenir';
+            joueur.objetMain = creation.icone || '✨';
+            joueur.poseTransition = 0;
+            annoncer('✋ Tu tiens ' +
+              ((creation.spec && creation.spec.nom) || creation.description) + '.', 3000);
+          } else if (a === 'action120') {
+            var ba120 = comportement120(creation, 'action');
+            joueur.pose = ba120.pose || 'tenir';
+            joueur.poseTransition = 0; cible = null;
+            annoncer((ba120.icone || '✨') + ' ' + ba120.libelle + ' ✓', 3500);
+          } else if (a === 'tourner') {
             creation.rotation = ((Number(creation.rotation) || 0) + 45) % 360;
             envoyerAction('deplacer-creation-libre',
               { creationId: creation.id, x: creation.x, y: creation.y,
@@ -9574,10 +9741,13 @@ if (typeof document !== 'undefined') {
       lieu: (typeof mode !== 'undefined' ? mode : 'dehors'),
       x: (typeof joueur !== 'undefined' ? Math.round(joueur.x * 10) / 10 : null),
       y: (typeof joueur !== 'undefined' ? Math.round(joueur.y * 10) / 10 : null)
-    }).then(function () {
+    }).then(function (d120) {
       champMaitreMessage.value = '';
-      panneauMaitre.style.display = 'none';
-      annoncer('📬 Merci ! Message reçu par le maître du jeu.', 6500);
+      /* v120 : réponse privée du Maître du jeu, affichée ici même. */
+      statutMaitre.textContent = d120 && d120.reponse
+        ? '🛡️ ' + d120.reponse
+        : '📬 Merci ! Message reçu par le maître du jeu.';
+      annoncer('🛡️ Le Maître du jeu t’a répondu en privé.', 5000);
     }).catch(function (e) {
       statutMaitre.textContent = '🌿 ' + (e.message ||
         "Ton message n'est pas parti, réessaie dans un instant.");
@@ -10115,6 +10285,15 @@ if (typeof document !== 'undefined') {
                  if ((inv.objets[ordre[i][0]] || 0) > 0)
                    return { icone: ordre[i][1], nom: ordre[i][2] };
                return null; })(),
+             actionsCreees120: (etat.creationsLibres || [])
+               .filter(creationUtilisable120)
+               .map(function (c) {
+                 var b = comportement120(c, 'action');
+                 return b ? { creationId: c.id, libelle: b.libelle,
+                   icone: b.icone, pose: b.pose, effet: b.effet,
+                   quantite: b.quantite, dureeSecondes: b.dureeSecondes }
+                   : null;
+               }).filter(Boolean).slice(0, 4),
              poseActive: !!joueur.pose,
              chezSoiDedans: mode === 'dedans' && !!interieur && auDomicile(),
              dansEau: mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) };
@@ -10193,6 +10372,19 @@ if (typeof document !== 'undefined') {
         ? '🗑️ Jetés à la poubelle, le sol reste propre.'
         : '♻️ Détritus traités par la création des mims.', 4000);
       sauvegarderEtat(); return;
+    }
+    if (action.actionCreee120) {
+      var ac120 = action.actionCreee120;
+      joueur.pose = ac120.pose || 'tenir';
+      joueur.poseTransition = 0; cible = null;
+      if (ac120.effet && besoins[ac120.effet] != null) {
+        var sens120 = ac120.effet === 'bonheur' ||
+          ac120.effet === 'sante' ? 1 : -1;
+        besoins[ac120.effet] = Math.max(0, Math.min(100,
+          besoins[ac120.effet] + sens120 * (ac120.quantite || 5)));
+      }
+      annoncer((ac120.icone || '✨') + ' ' + ac120.libelle + ' ✓', 3500);
+      return;
     }
     if (action.demande === 'boire') { demanderBoire(); return; }
     if (action.demande === 'manger') {
@@ -10399,6 +10591,7 @@ if (typeof document !== 'undefined') {
      campement, boussole maison, mort douce sans graphique. */
   var besoins = besoinsInitiaux();
   var vehiculeActif = null, campement = null;
+  var vehiculeCreation120 = null, lumieres120 = {};
   var betes = [
     { id: 'bete-loup-1', animal: 'loup', x: -14, y: 6, direction: 'se', frame: 0, pose: 'assis', confiance: 0, ancre: { x: -14, y: 6 } },
     { id: 'bete-ours-1', animal: 'ours', x: 48, y: 34, direction: 'so', frame: 0, pose: 'assis', confiance: 0, ancre: { x: 48, y: 34 } },
@@ -11377,7 +11570,9 @@ if (typeof document !== 'undefined') {
         apercuLibre = null; zone.style.display = 'none';
         statutCreation(ap.raison); return;
       }
-      apercuLibre = ap; statutCreation('');
+      apercuLibre = ap; statutCreation('✨ Je prépare ton aperçu…');
+      var afficherApercu120 = function () {
+      statutCreation('');
       /* v92 : preview sur la carte, vrai sprite si connu, glissable. */
       var assetApercu92 = assetCreation92({ description: ap.description });
       if (ap.categorie !== 'batiment') {
@@ -11387,7 +11582,8 @@ if (typeof document !== 'undefined') {
           materiau: 'naturel', grille: false, categorie: ap.categorie,
           asset: assetApercu92 ? assetApercu92.asset : null,
           interieur: assetApercu92 ? assetApercu92.interieur : false,
-          description: ap.description, source: 'libre' };
+          description: ap.description, source: 'libre',
+          spec: ap.spec || null, spriteIa: ap.spriteIa || null };
         majOutilsCreation88();
       }
       var zoneIcone92 = document.getElementById('creation-apercu-icone');
@@ -11402,12 +11598,36 @@ if (typeof document !== 'undefined') {
         zoneIcone92.appendChild(imgApercu92);
       } else zoneIcone92.textContent = ap.icone;
       document.getElementById('creation-apercu-info').textContent =
-        ap.icone + ' ' + ap.description +
+        (ap.spec ? ap.spec.icone + ' ' + ap.spec.nom
+                 : ap.icone + ' ' + ap.description) +
+        (ap.spec ? ' · ' + libelleSpec120(ap.spec) : '') +
         (ap.categorie === 'batiment' ? ' · 🏠 ta parcelle'
           : ap.voteRequis ? ' · 🗳️ vote 24 h' : ' · ✓ tout de suite') +
-        (ap.categorie === 'batiment' ? '' : ' · 👆 glisse le fantôme, puis ✓ Poser');
+        (ap.sourceIa === 'procedural' ? ' · IA non activée'
+          : ap.sourceIa === 'mock' ? ' · test local' : '') +
+        (ap.categorie === 'batiment' ? '' : ' · 👆 glisse, puis ✓ Poser');
       zone.style.display = 'block';
       panneauCreation.classList.add('apercu-actif119');
+      };
+      /* v120 : fiche de comportements depuis le serveur (IA Muse si
+         configurée, sinon procédural étiqueté). Hors-ligne : aperçu
+         local v119 inchangé. */
+      if (window.parcIsoApi && ap.categorie !== 'batiment') {
+        window.parcIsoApi('/api/iso/action', {
+          action: 'creation-apercu-ia', description: ap.description,
+          taille: ap.taille
+        }).then(function (d120) {
+          if (d120 && d120.spec) {
+            ap.spec = d120.spec; ap.sourceIa = d120.source;
+            ap.spriteIa = d120.spriteIa || null;
+            ap.icone = d120.spec.icone || ap.icone;
+            ap.voteRequis = !!d120.voteRequis;
+            if (d120.spec.categorie === 'fonctionnalite')
+              ap.categorie = 'fonctionnalite';
+          }
+          afficherApercu120();
+        }).catch(function () { afficherApercu120(); });
+      } else afficherApercu120();
     });
   document.getElementById('creation-modifier')
     .addEventListener('click', function () {
@@ -11458,6 +11678,8 @@ if (typeof document !== 'undefined') {
       etat.creationsLibres = etat.creationsLibres || [];
       etat.creationsLibres.push({ id: 'locale-' + Date.now(),
         auteur: joueur.nom, description: ap.description,
+        spec: ap.spec || null, sourceIa: ap.sourceIa || null,
+        spriteIa: ap.spriteIa || null,
         categorie: ap.categorie, icone: ap.icone, taille: ap.taille,
         asset: posApercu92 ? posApercu92.asset : null,
         interieur: posApercu92 ? !!posApercu92.interieur : false,
@@ -11472,9 +11694,11 @@ if (typeof document !== 'undefined') {
       panneauCreation.classList.remove('apercu-actif119');
       panneauCreation.style.display = 'none'; fermerDetailCreation90();
       majBoutonCreer101(false);
-      annoncer((ap.voteRequis ? '✨ Chantier lancé : ' : '✓ Posé tout de suite : ') + ap.description +
-        (ap.voteRequis ? ' · objet lourd : vote de la communauté 24 h'
-                       : ' · objet léger, sans vote'), 7000);
+      annoncer((ap.voteRequis ? '🗳️ Vote 24 h : ' : '✓ Posé : ') +
+        (ap.spec ? ap.spec.nom + ' · ' + libelleSpec120(ap.spec)
+                 : ap.description) +
+        (ap.voteRequis ? ' · utilisable après le vote'
+                       : ' · clique dessus pour l’utiliser'), 7000);
     });
   document.getElementById('creation-fermer').addEventListener('click',
     function () { panneauCreation.style.display = 'none';
@@ -11783,8 +12007,11 @@ if (typeof document !== 'undefined') {
       if (window.parcIsoApi) window.parcIsoApi('/api/iso/action', {
         action: 'maitre-du-jeu', typeMessage: type108, texte: texte,
         langue: 'fr', lieu: 'messagerie', x: joueur.x, y: joueur.y
-      }).then(function () {
-        annoncer('🛡️ Message privé reçu par le Maître du jeu.', 4000);
+      }).then(function (d120) {
+        if (d120 && d120.reponse)
+          window.__mimsparkMessageDiscuter('Maître du jeu',
+            d120.reponse, 'maitre');
+        else annoncer('🛡️ Message privé reçu par le Maître du jeu.', 4000);
       }).catch(function (e108) {
         annoncer('🛡️ ' + (e108.message || 'Message non envoyé.'), 5000);
       });
@@ -13815,7 +14042,9 @@ if (typeof document !== 'undefined') {
     if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 17.5; joueur.y = 14.6; }
     if (!isFinite(vue.cx) || !isFinite(vue.cy)) { vue.cx = joueur.x; vue.cy = joueur.y; }
     if (!isFinite(zoom) || zoom <= 0) zoom = 1.3;
-    var dx = 0, dy = 0, vitesse = mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) ? 1.15
+    var dx = 0, dy = 0, vitesse = mode === 'dehors' && vehiculeCreation120
+      ? vehiculeCreation120.vitesse
+      : mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) ? 1.15
       : mode === 'dehors' && vehiculeActif ? VEHICULES[vehiculeActif.type].vitesse
       : (touches['shift'] || Date.now() < (joueur.courseJusqua || 0)
         ? VITESSE_COURSE : VITESSE_MARCHE);
@@ -13838,6 +14067,11 @@ if (typeof document !== 'undefined') {
       var nx = joueur.x + dx * vitesse * dt, ny = joueur.y + dy * vitesse * dt;
       var libre = mode === 'dedans'
         ? function (x, y) { return estLibreInterieur(interieur, x, y); }
+        : vehiculeCreation120 && vehiculeCreation120.terrain === 'eau'
+        ? function (x, y) { return estDansEau(monde, x, y); }
+        : vehiculeCreation120
+        ? function (x, y) { return estLibre(monde, x, y) &&
+            !estDansEau(monde, x, y); }
         : function (x, y) { return estLibre(monde, x, y) || estDansEau(monde, x, y); };
       if (mode === 'dehors' && monde && !libre(joueur.x, joueur.y)) {
         /* Piege dans un solide : on se degage vers la position libre
@@ -13864,7 +14098,16 @@ if (typeof document !== 'undefined') {
     if (joueur.enMarche && joueur.pose && joueur.pose !== 'eau') {
       joueur.pose = null; joueur.hauteurAssise = 0; // bouger releve
     }
-    if (mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y)) {
+    if (vehiculeCreation120) {
+      var creationMontee120 = (etat.creationsLibres || []).filter(
+        function (c) { return c.id === vehiculeCreation120.creationId; })[0];
+      if (creationMontee120) {
+        creationMontee120.x = Math.round(joueur.x * 10) / 10;
+        creationMontee120.y = Math.round(joueur.y * 10) / 10;
+      } else vehiculeCreation120 = null;
+    }
+    if (mode === 'dehors' && !vehiculeCreation120 &&
+        estDansEau(monde, joueur.x, joueur.y)) {
       if (joueur.pose !== 'eau') { joueur.pose = 'eau'; joueur.poseTransition = 0; }
     } else if (joueur.pose === 'eau') joueur.pose = null;
     if (joueur.poseTransition < 1)
@@ -14092,6 +14335,14 @@ if (typeof document !== 'undefined') {
       betes: mode === 'dehors' ? betes : [],
       objetsSol: [], /* v79 : aucun objet au sol */
       creationsLibres: mode === 'dehors' ? etat.creationsLibres : [],
+      lumieres120: lumieres120,
+      spriteIa120: function (chemin) {
+        if (!images[chemin]) {
+          var im120 = new Image(); im120.src = chemin;
+          images[chemin] = im120;
+        }
+        return images[chemin].naturalWidth ? images[chemin] : null;
+      },
       detritus: mode === 'dehors' ? etat.detritus : [],
       destination: mode === 'dehors' ? cible : null, temps: now / 1000,
       cheminExplorer: mode === 'dehors' ? cheminExplorer : null,
