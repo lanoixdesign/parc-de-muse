@@ -7123,9 +7123,10 @@ const server = http.createServer((req, res) => {
         message: 'Compte récupéré 🎉 Cette machine est maintenant liée à ton pseudo. Note ton nouveau code de récupération : l’ancien ne marche plus.' });
     }
     if (url.pathname === '/api/pseudo/recuperer') {
-      // Changement d'appareil ou de navigateur : le code de
-      // récupération relie le pseudo à la nouvelle machine, et un
-      // nouveau code remplace l'ancien. L'ancienne machine perd le pseudo.
+      // v111 : compte existant avec son ID : on sort completement
+      // des trois etapes. L'ID relie le pseudo a cette machine et
+      // reste le meme, aucun nouvel ID n'est genere, rien n'est
+      // ecrase. Seul le QCM (ID oublie) genere un nouvel ID.
       if (!debitOk('recuperation-ip:' + adresse, 10))
         return send(res, 429, { erreur: 'trop de tentatives, réessaie dans une minute' });
       const liaisonRecup = liaisonPourPseudo(pseudo);
@@ -7146,15 +7147,13 @@ const server = http.createServer((req, res) => {
         return send(res, 403, { erreur: 'code de récupération incorrect pour « ' +
           liaisonRecup.pseudo + ' » : vérifie le code noté lors de la liaison, ' +
           'ou demande une réinitialisation à l’administrateur du parc' });
-      const nouveauCode = genererCodeRecuperation();
+      // Pas d'empreinteRecuperation dans l'evenement : applyEvent
+      // conserve l'ancienne empreinte, donc le meme ID reste valable.
       record({ type: 'pseudo-lie', player: liaisonRecup.pseudo, recuperation: true,
-        empreinteMachine: empreinteNouvelle,
-        empreinteRecuperation: empreinteCodeRecuperation(nouveauCode) });
+        idConserve: true, empreinteMachine: empreinteNouvelle });
       return send(res, 200, { ok: true, pseudo: liaisonRecup.pseudo,
-        codeRecuperation: nouveauCode,
-        message: 'Pseudo récupéré sur cette machine 🔐. Note ton nouveau code de ' +
-          'récupération (⚙️ Paramètres) : l’ancien ne marche plus, et l’ancienne ' +
-          'machine ne peut plus utiliser ce pseudo.' });
+        idConserve: true,
+        message: 'Compte retrouvé 🎉 Tu entres directement dans MimsPark, avec le même ID.' });
     }
     const liaison = liaisonPourPseudo(pseudo);
     if (liaison) {

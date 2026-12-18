@@ -369,9 +369,9 @@
         border:2px solid #cfdde8;border-radius:999px;font:inherit}
   #entree-erreur-iso{color:#c23b4e;font-size:13px;min-height:1em}
   #entree-statut{font-size:13px;color:#4a6076}
-  #entree-valider-iso{width:100%;margin-top:10px;background:#f27d26;color:#fff;border:0;border-radius:999px;
+  #entree-valider-iso,#entree-final-iso{width:100%;margin-top:10px;background:#f27d26;color:#fff;border:0;border-radius:999px;
         padding:12px;font:inherit;font-weight:700;cursor:pointer}
-  #entree-valider-iso:disabled{opacity:.55;cursor:wait}
+  #entree-valider-iso:disabled,#entree-final-iso:disabled{opacity:.55;cursor:wait}
   #entree-recharger{width:100%;margin-top:8px;background:#17324a;color:#fff;border:0;
         border-radius:999px;padding:11px;font:inherit;font-weight:700;cursor:pointer;display:none}
   @media(max-width:640px){
@@ -1073,7 +1073,7 @@
       <div id="entree-recuperation-zone" hidden>
         <label for="entree-code-recuperation">ID de récupération</label>
         <input id="entree-code-recuperation" maxlength="32" placeholder="PARC-XXXX-XXXX-XXXX" autocomplete="off">
-        <p>Indique ton ID de récupération : il reliera ton pseudo à cet appareil et te donnera un nouvel ID, puis appuie sur Continuer.</p>
+        <p>Indique ton ID : tu entreras directement dans le parc, avec le même ID.</p>
       </div>
       <button id="entree-valider-iso" type="button">Continuer</button>
       <button class="accueil-lien" id="entree-compte-existant" type="button" aria-expanded="false" aria-controls="entree-recuperation-zone">J'ai déjà un compte</button>
@@ -1803,7 +1803,7 @@ var TRADUCTIONS_EN = [
   ["Étape", "Step"], ["sur", "of"], ["Ton pseudo", "Your username"],
   ["Choisis le nom de ton mim. Il sera protégé et lié à cette machine.", "Choose your mim's name. It will be protected and linked to this device."],
   ["J'ai déjà un compte", "I already have an account"],
-  ["Indique ton ID de récupération : il reliera ton pseudo à cet appareil et te donnera un nouvel ID, puis appuie sur Continuer.", "Enter your recovery ID: it will link your name to this device and give you a new ID, then press Continue."],
+  ["Indique ton ID : tu entreras directement dans le parc, avec le même ID.", "Enter your ID: you will go straight into the park, with the same ID."],
   ["ID de récupération", "Recovery ID"],
   ["J'ai oublié mon ID", "I forgot my ID"],
   ["Retrouver mon compte", "Recover my account"],
@@ -1811,7 +1811,7 @@ var TRADUCTIONS_EN = [
   ["Commencer les questions", "Start the questions"],
   ["Valider mes réponses", "Check my answers"],
   ["Créer un nouveau mim de zéro", "Create a new mim from scratch"],
-  ["Il reliera ton pseudo à cet appareil et te donnera un nouvel ID.", "It will link your username to this device and give you a new ID."],
+  ["Tu entreras directement dans le parc, avec le même ID.", "You will go straight into the park, with the same ID."],
   ["Continuer", "Continue"], ["Ton apparence", "Your appearance"],
   ["Choisis comment les autres mims te reconnaîtront. Tu pourras la modifier plus tard dans le menu ☰, rubrique Apparence.", "Choose how other mims will recognise you. You can change it later in the ☰ menu, under Appearance."],
   ["Choisir mon apparence", "Choose my appearance"],
@@ -12278,10 +12278,9 @@ if (typeof document !== 'undefined') {
         });
     }
     function montrerId(pseudo, code, recuperation) {
-      /* v111 retouche : une recuperation reussie (ID ou QCM) ne
-         passe pas par l'etape apparence. On va directement au
-         nouvel ID (etape 3), puis dans le jeu. Aucune phrase
-         sur l'apparence : ecran fluide, charge minimale. */
+      /* v111 : seul le QCM (ID oublie) arrive ici avec un nouvel
+         ID, sans etape apparence. Avec un ID existant, on ne
+         passe jamais par cette etape : entree directe. */
       afficherEtapeAccueil(3);
       voile.querySelector('#entree-id-resume').textContent = recuperation
         ? 'Compte récupéré, ' + pseudo + '. Voici ton nouvel ID de récupération.'
@@ -12324,15 +12323,30 @@ if (typeof document !== 'undefined') {
       statutAccueil.textContent = 'Vérification de ton pseudo…';
       erreurAccueil.textContent = '';
       pseudoSync = p; joueur.nom = p;
-      sauverAccueil({ termine: false, etape: 1, pseudo: p,
-        apparence: joueur.apparence, recuperation: !!codeSaisi });
-      var codeObtenu = '';
-      var depart = codeSaisi
-        ? window.parcIsoApi('/api/pseudo/recuperer',
+      if (codeSaisi) {
+        /* v111 gros probleme corrige : compte existant avec son
+           ID = sortie complete des trois etapes. Continuer
+           entre directement dans la partie, aucun nouvel ID
+           n'est genere, l'ancien ID reste le meme. */
+        sauverAccueil({ termine: false, etape: 1, pseudo: p,
+          apparence: joueur.apparence, recuperation: false,
+          codeRecuperation: '' });
+        window.parcIsoApi('/api/pseudo/recuperer',
             { codeRecuperation: codeSaisi })
-            .then(function (d) { codeObtenu = d.codeRecuperation || ''; })
-        : Promise.resolve();
-      depart.then(function () {
+          .then(function (d) {
+            p = d.pseudo || p; pseudoSync = p; joueur.nom = p;
+            champPseudo.value = p; champCode.value = '';
+            entrerMonde(p, false, bouton);
+          }).catch(function (e) {
+            bouton.disabled = false;
+            erreurEntree(e, false);
+          });
+        return;
+      }
+      sauverAccueil({ termine: false, etape: 1, pseudo: p,
+        apparence: joueur.apparence, recuperation: false });
+      var codeObtenu = '';
+      Promise.resolve().then(function () {
         return window.parcIsoApi('/api/visite', {});
       }).then(function (d) {
         var identite = d.identite || {};
@@ -12350,15 +12364,6 @@ if (typeof document !== 'undefined') {
       }).then(function () {
         stockageSync('parc-pseudo', p);
         bouton.disabled = false;
-        if (codeSaisi) {
-          /* Recuperation par ID reussie : pas d'etape apparence,
-             directement le nouvel ID, puis le jeu. */
-          sauverAccueil({ termine: false, etape: 3, pseudo: p,
-            apparence: joueur.apparence, recuperation: true,
-            codeRecuperation: codeObtenu });
-          montrerId(p, codeObtenu, true);
-          return;
-        }
         sauverAccueil({ termine: false, etape: 2, pseudo: p,
           apparence: joueur.apparence, recuperation: false,
           codeRecuperation: codeObtenu });

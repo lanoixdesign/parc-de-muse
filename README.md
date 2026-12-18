@@ -2,7 +2,7 @@
 
 ## v111 — Pourcentage de chargement dès l’écran logo
 
-À chaque démarrage ou rafraîchissement, l’écran logo plein centre affiche désormais un **grand pourcentage et une barre de progression réelle**, pour que personne n’attende sans indication. Les tâches de chargement comptent pour **90 %** : ouverture, interface, métadonnées du monde, construction du parc, **images du parc comptées une à une**, puis préparation du mim. Les **10 % restants** correspondent à l’affichage du logo pendant les vraies 10 secondes demandées. Le pourcentage ne recule jamais et **n’atteint 100 % que lorsque le parc est réellement prêt et les 10 secondes écoulées** ; si le chargement dure plus longtemps, il continue d’indiquer l’avancement réel des images. Santé serveur version 111, cache service worker v111, boot v111. Petite modification d’accueil, toujours en v111 : sous Continuer, « J’ai déjà un compte » en gris fait apparaître l’ID de récupération entre le pseudo et Continuer, puis « J’ai oublié mon ID » sous Continuer ouvre un autre écran de procédure QCM expliquant les 3 tentatives sur 24 heures. À l’étape 3, l’ID n’est pas un bouton : juste dessous, **« Copier mon ID »** le copie dans le presse-papier et affiche une confirmation, sans cocher à la place du joueur la case « J’ai noté mon ID ». Aucun envoi par mail n’est simulé. Une récupération réussie, par ID ou par QCM, ne passe pas par l’étape de modification de l’apparence : elle va directement au nouvel ID (étape 3), puis dans le jeu.
+À chaque démarrage ou rafraîchissement, l’écran logo plein centre affiche désormais un **grand pourcentage et une barre de progression réelle**, pour que personne n’attende sans indication. Les tâches de chargement comptent pour **90 %** : ouverture, interface, métadonnées du monde, construction du parc, **images du parc comptées une à une**, puis préparation du mim. Les **10 % restants** correspondent à l’affichage du logo pendant les vraies 10 secondes demandées. Le pourcentage ne recule jamais et **n’atteint 100 % que lorsque le parc est réellement prêt et les 10 secondes écoulées** ; si le chargement dure plus longtemps, il continue d’indiquer l’avancement réel des images. Santé serveur version 111, cache service worker v111, boot v111. Petite modification d’accueil, toujours en v111 : sous Continuer, « J’ai déjà un compte » en gris fait apparaître l’ID de récupération entre le pseudo et Continuer, puis « J’ai oublié mon ID » sous Continuer ouvre un autre écran de procédure QCM expliquant les 3 tentatives sur 24 heures. À l’étape 3, l’ID n’est pas un bouton : juste dessous, **« Copier mon ID »** le copie dans le presse-papier et affiche une confirmation, sans cocher à la place du joueur la case « J’ai noté mon ID ». Aucun envoi par mail n’est simulé. **Compte existant avec son ID : sortie complète des trois étapes** — Continuer entre directement dans la partie, **aucun nouvel ID n’est généré, l’ancien ID reste le même** (rien n’est écrasé). Seul le QCM « J’ai oublié mon ID » génère un nouvel ID, affiché directement à l’étape 3 sans passer par l’apparence. À l’étape 3, **« Entrer dans MimsPark »** est un grand bouton orange pleine largeur, comme Continuer.
 
 ## v110 — Récupération du compte par QCM d’historique
 
@@ -1544,7 +1544,9 @@ dans le journal.
   montré à la liaison et dans ⚙️ Paramètres, seule son empreinte est
   journalisée. Sur l'écran d'entrée, « J'ai déjà un pseudo sur un
   autre appareil » + le code déménage le pseudo sur la nouvelle
-  machine, l'ancienne le perd, et un nouveau code remplace l'ancien.
+  machine, l'ancienne le perd, et le même code reste valable : aucun
+  nouvel ID n'est généré sur ce chemin (v111). Seul le QCM d'ID
+  oublié, ou une régénération volontaire, remplace le code.
   Le code se régénère aussi depuis la machine liée (l'ancien meurt).
   Tentatives bornées (débit par pseudo et par adresse).
 - **Réinitialisation par l'administrateur** : si `PARC_CODE_ADMIN`
