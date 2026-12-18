@@ -68,3 +68,5 @@ v117 : menu contextuel du navigateur bloqué partout dans le jeu (monde, radial,
 
 v119 : un seul panneau à la fois, détail catalogue intégré dans Construction sans superposition ; Créer simple sans écran détail/taille/outils, aperçu fantôme avant pose, modification au clic après pose, X en haut à droite seulement.
 v118 : voix de proximité, chaque mim proche est listé par son apparence sans nom ; bouton Couper/Réactiver pour couper seulement chez soi le haut-parleur de cette personne, sans couper son micro pour les autres ; bouton général Couper/Réactiver toutes les voix en plus.
+
+v121 : corrections du test navigateur live v120 — version v121 cohérente partout (menu, boot, santé, cache), aperçu Créer contrasté (texte blanc sur violet foncé, étiquette IA non activée lisible), pastille Nouvel An et messages haut centre sans chevauchement, erreur d’entrée en français doux avec bouton Réessayer sans recharger, catalogue Construction bas toujours visible sans barre horizontale (catégories sur plusieurs lignes, grille verticale flexible), vélo monté agrandi avec mim assis dessus.

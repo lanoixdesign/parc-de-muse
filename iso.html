@@ -1392,6 +1392,56 @@
     #creation-detail.detail-integre119 .detail-icone{font-size:28px}
     #creation-detail.detail-integre119 .detail-icone img{max-height:52px!important}
   }
+
+  /* v121 : corrections du test navigateur live v120. */
+  #creation-apercu{background:rgba(46,16,101,.96)!important;color:#fff!important;
+    border-color:#22d3ee!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  #panneau-creation #creation-apercu-info{color:#fff!important;opacity:1!important;
+    text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  #creation-apercu .ligne button{background:#fff!important;color:#2e1065!important;
+    border:2px solid #c4b5fd!important;font-weight:900}
+  #creation-apercu .ligne button.valider{background:#f27d26!important;color:#fff!important;
+    border-color:#fdba74!important}
+  /* Pile haut centre sans chevauchement : barre, Nouvel An, toast,
+     progression/barriere seulement dessous. */
+  #compteur-nouvel-an108{top:calc(58px + env(safe-area-inset-top))!important;z-index:17}
+  #annonce-haut{top:calc(92px + env(safe-area-inset-top))!important;z-index:18}
+  #competence-progression{top:calc(142px + env(safe-area-inset-top))!important}
+  #barriere-proposition{top:calc(148px + env(safe-area-inset-top))!important}
+  @media (max-width:640px){
+    #compteur-nouvel-an108{top:calc(54px + env(safe-area-inset-top))!important}
+    #annonce-haut{top:calc(86px + env(safe-area-inset-top))!important}
+    #competence-progression{top:calc(134px + env(safe-area-inset-top))!important}
+    #barriere-proposition{top:calc(140px + env(safe-area-inset-top))!important}
+  }
+  #entree-reessayer{width:100%;margin-top:8px;background:#f27d26;color:#fff;border:0;
+    border-radius:999px;padding:11px;font:inherit;font-weight:900;cursor:pointer;display:none}
+  /* Construction : categories sur plusieurs lignes, jamais de barre
+     horizontale ; grille verticale flexible et bouton du bas toujours
+     dans le panneau, y compris quand il est remonte. */
+  #catalogue-categories{display:flex;flex-wrap:wrap!important;overflow:visible!important;
+    max-width:100%;box-sizing:border-box}
+  #catalogue-categories button{flex:1 1 auto;min-width:0}
+  #panneau-construction-catalogue{box-sizing:border-box;overflow-x:hidden!important}
+  #panneau-construction-catalogue[style*="display: block"]{
+    display:flex!important;flex-direction:column}
+  #panneau-construction-catalogue .creation-entete,
+  #panneau-construction-catalogue #creation-memoire,
+  #panneau-construction-catalogue #catalogue-recherche,
+  #panneau-construction-catalogue #catalogue-categories,
+  #panneau-construction-catalogue #creation-batir,
+  #panneau-construction-catalogue #construction-statut{flex:0 0 auto}
+  #catalogue-grille{flex:1 1 auto;min-height:0!important;max-height:none!important;
+    overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none}
+  #catalogue-grille::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+  #creation-batir{margin-top:8px;margin-bottom:calc(2px + env(safe-area-inset-bottom))}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #panneau-construction-catalogue{height:min(52dvh,540px)!important;
+      max-height:52dvh!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+    #panneau-construction-catalogue.remonte115,
+    #panneau-construction-catalogue.remonte116{height:auto!important;max-height:92dvh!important}
+    #catalogue-grille{min-height:64px!important}
+  }
 </style>
 </head>
 <body>
@@ -1469,10 +1519,11 @@
     </section>
     <p id="entree-erreur-iso" role="alert"></p>
     <p id="entree-statut">Chargement du parc…</p>
+    <button id="entree-reessayer" type="button">↻ Réessayer d’entrer</button>
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v120">
+<script data-boot="v121">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1565,7 +1616,14 @@ window.__mimsparkChargementPret = function (etapeFinale) {
   setTimeout(function () { c.remove(); }, 260);
 };
 window.__mimsparkChargementProgression(5, 'Ouverture de MimsPark…');
+window.__mimsparkMessageDoux121 = function (message) {
+  var m = String(message || '');
+  return /failed to fetch|load failed|network|abort|http \d|typeerror|syntaxerror/i.test(m)
+    ? 'La connexion au parc a eu un petit souci. Vérifie ta connexion, puis réessaie.'
+    : m;
+};
 window.__mimsparkErreurBoot = function (message) {
+  message = window.__mimsparkMessageDoux121(message);
   window.__mimsparkChargementPret('Chargement interrompu.');
   var e = document.getElementById('entree-erreur-iso');
   var s = document.getElementById('entree-statut');
@@ -1576,14 +1634,14 @@ window.__mimsparkErreurBoot = function (message) {
 };
 addEventListener('error', function (e) {
   if (!window.__mimsparkPret)
-    window.__mimsparkErreurBoot(e.message || 'erreur de chargement');
+    window.__mimsparkErreurBoot('Le parc a eu un souci de chargement.');
 });
 addEventListener('unhandledrejection', function (e) {
   if (!window.__mimsparkPret)
-    window.__mimsparkErreurBoot((e.reason && e.reason.message) || 'erreur de chargement');
+    window.__mimsparkErreurBoot('Le parc a eu un souci de chargement.');
 });
 document.getElementById('entree-recharger').addEventListener('click', function () {
-  var u = new URL(location.href); u.searchParams.set('v', '120');
+  var u = new URL(location.href); u.searchParams.set('v', '121');
   location.replace(u.toString());
 });
 setTimeout(function () {
@@ -1709,7 +1767,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v119</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v121</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -5096,6 +5154,9 @@ function dessiner(ctx, images, META, monde, vue) {
         ctx.rotate((Number(cl.rotation) || 0) * Math.PI / 180);
         ctx.translate(-pcl[0], -pcl[1]); }
       var ech = Math.max(0.5, (cl.taille || 100) / 100);
+      /* v121 : vehicule monte plus grand, avatar assis dessus. */
+      if (vue.vehiculeCreationId121 &&
+          cl.id === vue.vehiculeCreationId121) ech *= 1.45;
       var bLumR120 = comportement120(cl, 'lumiere');
       if (bLumR120 && vue.lumieres120 && vue.lumieres120[cl.id]) {
         var rayon120 = (bLumR120.rayon || 4) * 34 * zoom;
@@ -6173,8 +6234,8 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   /* v60 : aucune ombre sous le personnage (demande Micael). */
   var apparence = normaliserApparence(joueur.apparence);
   var direction = joueur.direction || 'se';
-  var pose = !joueur.enMarche && POSES_JOUEUR.indexOf(joueur.pose) >= 0
-    ? joueur.pose : null;
+  var pose = ((!joueur.enMarche || joueur.surVehicule121) &&
+      POSES_JOUEUR.indexOf(joueur.pose) >= 0) ? joueur.pose : null;
   if (pose) { largeur = 99 * z; }
   var decalageY = pose ? (joueur.hauteurAssise || 0) * z : 0;
   /* v96 saut : parabole courte, ancrage sol conserve a l'atterrissage. */
@@ -8309,9 +8370,9 @@ if (typeof document !== 'undefined') {
       });
   }).catch(function (e) {
     window.__mimsparkPret = true;
-    annoncer('⚠️ Métadonnées du monde non chargées : ' + e.message, 9000);
+    annoncer('⚠️ Le monde met du temps à arriver, réessaie dans un instant.', 9000);
     if (window.__mimsparkErreurBoot)
-      window.__mimsparkErreurBoot('Métadonnées du monde non chargées : ' + e.message);
+      window.__mimsparkErreurBoot('Le monde met du temps à arriver, réessaie dans un instant.');
     META = {}; META_EXT = {};
     monde = construireMonde({}, etat);
     demarrerBoucle();
@@ -8942,6 +9003,8 @@ if (typeof document !== 'undefined') {
           } else if (a === 'monter120' && vehiculeCreation120 &&
               vehiculeCreation120.creationId === creation.id) {
             vehiculeCreation120 = null;
+            joueur.pose = null; joueur.hauteurAssise = 0;
+            joueur.surVehicule121 = false;
             creation.x = Math.round((joueur.x + 0.8) * 10) / 10;
             creation.y = Math.round(joueur.y * 10) / 10;
             envoyerAction('deplacer-creation-libre',
@@ -8962,7 +9025,9 @@ if (typeof document !== 'undefined') {
             vehiculeCreation120 = { creationId: creation.id,
               terrain: bv120.terrain, vitesse: bv120.vitesse };
             joueur.x = creation.x; joueur.y = creation.y;
-            joueur.pose = null; cible = null;
+            joueur.pose = 'assis'; joueur.hauteurAssise = 30;
+            joueur.surVehicule121 = true;
+            joueur.poseTransition = 0; cible = null;
             annoncer(bv120.terrain === 'eau'
               ? '⛵ À bord ! Flèches/ZQSD ou joystick pour naviguer, clic sur le bateau pour descendre.'
               : '🚲 En selle ! Flèches/ZQSD ou joystick pour avancer, clic sur le vélo pour descendre.', 5000);
@@ -13566,11 +13631,17 @@ if (typeof document !== 'undefined') {
         champPseudo.value = pseudoSync;
         entrerMonde(pseudoSync, false, this);
       });
+    var dernierEssaiEntree121 = null;
+    function messageErreurEntree121(e) {
+      if (e && e.name === 'AbortError')
+        return 'Le serveur met trop de temps à répondre. Tu peux réessayer.';
+      if (e && e.donnees && e.message) return e.message;
+      return 'La connexion au parc a eu un petit souci. Vérifie ta connexion, puis réessaie.';
+    }
     function erreurEntree(e, retourDirect) {
       var donnees = e && e.donnees || {};
       statutAccueil.textContent = 'La connexion a échoué, tu peux réessayer.';
-      erreurAccueil.textContent = e && e.name === 'AbortError'
-        ? 'Le serveur met trop de temps à répondre.' : (e && e.message || 'erreur');
+      erreurAccueil.textContent = messageErreurEntree121(e);
       if (donnees.recuperationPossible || donnees.pseudoPris) {
         zoneCode.hidden = false;
         var r = lireAccueil() || {};
@@ -13582,14 +13653,27 @@ if (typeof document !== 'undefined') {
       } else if (retourDirect) {
         afficherEtapeAccueil(1);
       }
+      voile.querySelector('#entree-reessayer').style.display =
+        dernierEssaiEntree121 ? 'block' : 'none';
       voile.querySelector('#entree-recharger').style.display = 'block';
     }
+    voile.querySelector('#entree-reessayer')
+      .addEventListener('click', function () {
+        if (!dernierEssaiEntree121) return;
+        this.style.display = 'none';
+        erreurAccueil.textContent = '';
+        dernierEssaiEntree121();
+      });
     function entrerMonde(p, retourDirect, bouton) {
       if (bouton) bouton.disabled = true;
       statutAccueil.dataset.accueil = '1';
       statutAccueil.textContent = retourDirect
         ? 'Retour direct dans MimsPark…' : 'Connexion au parc…';
       erreurAccueil.textContent = '';
+      voile.querySelector('#entree-reessayer').style.display = 'none';
+      dernierEssaiEntree121 = function () {
+        entrerMonde(p, retourDirect, bouton);
+      };
       pseudoSync = p;
       return window.parcIsoApi('/api/visite', {})
         .then(function () {
@@ -13651,6 +13735,8 @@ if (typeof document !== 'undefined') {
       }
       var codeSaisi = zoneCode.hidden ? '' : champCode.value.trim();
       bouton.disabled = true;
+      dernierEssaiEntree121 = validerPseudoAccueil;
+      voile.querySelector('#entree-reessayer').style.display = 'none';
       statutAccueil.dataset.accueil = '1';
       statutAccueil.textContent = 'Vérification de ton pseudo…';
       erreurAccueil.textContent = '';
@@ -13808,7 +13894,7 @@ if (typeof document !== 'undefined') {
             resultatQcm110.textContent = d.message || '';
             statutAccueil.textContent = 'Questions de récupération prêtes.';
           }).catch(function (e) {
-            resultatQcm110.textContent = e.message || 'Récupération impossible.';
+            resultatQcm110.textContent = messageErreurEntree121(e);
             if (e.donnees && e.donnees.nouveauMimPossible) montrerNouveauMim110();
           });
       });
@@ -13847,7 +13933,7 @@ if (typeof document !== 'undefined') {
           boutonQcmValider110.disabled = false;
           boutonQcmValider110.hidden = true;
           questionsQcm110.textContent = '';
-          resultatQcm110.textContent = e.message || 'Ce n’est pas tout à fait ça.';
+          resultatQcm110.textContent = messageErreurEntree121(e);
           montrerNouveauMim110();
         });
     });
@@ -14095,7 +14181,8 @@ if (typeof document !== 'undefined') {
     var bougeX = joueur.x - avantX, bougeY = joueur.y - avantY;
     var distance = Math.hypot(bougeX, bougeY);
     joueur.enMarche = distance > 0.0005;
-    if (joueur.enMarche && joueur.pose && joueur.pose !== 'eau') {
+    if (joueur.enMarche && joueur.pose && joueur.pose !== 'eau' &&
+        !vehiculeCreation120) {
       joueur.pose = null; joueur.hauteurAssise = 0; // bouger releve
     }
     if (vehiculeCreation120) {
@@ -14335,6 +14422,8 @@ if (typeof document !== 'undefined') {
       betes: mode === 'dehors' ? betes : [],
       objetsSol: [], /* v79 : aucun objet au sol */
       creationsLibres: mode === 'dehors' ? etat.creationsLibres : [],
+      vehiculeCreationId121: vehiculeCreation120
+        ? vehiculeCreation120.creationId : null,
       lumieres120: lumieres120,
       spriteIa120: function (chemin) {
         if (!images[chemin]) {

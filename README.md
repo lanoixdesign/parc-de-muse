@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v121 — Corrections du test navigateur live
+
+Retour du test réel v120 : le menu client affichait encore **v119** alors que le serveur répondait v120 — version **v121 cohérente partout** (menu, boot, santé serveur, cache service worker). L’étiquette **« IA non activée »** de l’aperçu Créer était blanche sur lavande, quasi illisible : aperçu violet foncé, texte blanc contrasté, boutons lisibles. La pastille **Nouvel An** recouvrait les messages haut centre : pile verticale sans chevauchement (barre, Nouvel An, message, puis progression). L’entrée d’un ancien profil pouvait afficher **« Failed to fetch »** en anglais brut : message français doux et bouton **↻ Réessayer d’entrer** qui relance la même entrée sans recharger. Le bas du catalogue **Construction** pouvait être tronqué avec une barre horizontale : catégories sur plusieurs lignes, grille verticale flexible, bouton **🏠 Bâtir** toujours visible dans le panneau. Vélo monté plus lisible : véhicule agrandi et mim assis dessus pendant qu’il roule. Santé serveur version 121, cache service worker v121, boot v121.
+
 ## v120 — Vraie IA Muse branchée, prête à activer
 
 Créer devient honnête : la description du joueur produit une **fiche de comportements structurée et validée côté serveur**, et le moteur exécute uniquement des **briques sûres** — véhicule terre/eau (un vélo s'enfourche et avance, un bateau se conduit sur l'eau), lumière colorée (une lampe de poche rouge éclaire en rouge), siège, porter, consommer, ouvrir, et **nouvelle action inventée** (pose + effet doux, **vote communautaire 24 h** avant usage, comme les objets lourds et les constructions). L'IA ne produit **jamais de code** et n'exécute rien ; le texte des joueurs est une donnée, jamais une instruction système.
