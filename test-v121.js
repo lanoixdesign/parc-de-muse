@@ -12,11 +12,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 
 // Version coherente partout, plus aucun v119/v120 affiche comme courant.
-assert.ok(iso.includes('MimsPark · v121'));
+assert.ok(iso.includes('MimsPark · v122'));
 assert.ok(!iso.includes('MimsPark · v119'));
-assert.ok(iso.includes('<script data-boot="v121">'));
-assert.ok(app.includes('version: 121, iso: true'));
-assert.ok(sw.includes('mimspark-v121'));
+assert.ok(!iso.includes('MimsPark · v121'));
+assert.ok(iso.includes('<script data-boot="v122">'));
+assert.ok(app.includes('version: 122, iso: true'));
+assert.ok(sw.includes('mimspark-v122'));
 
 // Contraste apercu : fond fonce + texte blanc force.
 assert.ok(iso.includes('#creation-apercu{background:rgba(46,16,101,.96)!important'));
@@ -42,11 +43,11 @@ assert.ok(iso.includes('#creation-batir{margin-top:8px'));
 
 // Velo monte : plus grand + avatar assis conserve en roulant.
 assert.ok(iso.includes('vehiculeCreationId121'));
-assert.ok(iso.includes('ech *= 1.45'));
+assert.ok(iso.includes('ech *= 2.05'));
 assert.ok(iso.includes('joueur.surVehicule121 = true'));
-assert.ok(iso.includes("joueur.pose = 'assis'; joueur.hauteurAssise = 30;"));
+assert.ok(iso.includes("joueur.pose = 'assis'; joueur.hauteurAssise = 42;"));
 
-// Serveur isole : sante v121 + page servie v121, journal jetable.
+// Serveur isole : sante v122 + page servie v122, journal jetable.
 (async () => {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v121-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
@@ -76,12 +77,12 @@ assert.ok(iso.includes("joueur.pose = 'assis'; joueur.hauteurAssise = 30;"));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + erreurs);
-    assert.strictEqual(sante.version, 121);
+    assert.strictEqual(sante.version, 122);
     assert.strictEqual(sante.iso, true);
     assert.strictEqual(sante.archive3d, false);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v121'));
-    assert.ok(page.includes('data-boot="v121"'));
+    assert.ok(page.includes('MimsPark · v122'));
+    assert.ok(page.includes('data-boot="v122"'));
     console.log('test-v121 : OK (version, contraste, pile haut, entree douce, catalogue, velo, sante)');
   } finally {
     serveur.kill();

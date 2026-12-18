@@ -1442,6 +1442,75 @@
     #panneau-construction-catalogue.remonte116{height:auto!important;max-height:92dvh!important}
     #catalogue-grille{min-height:64px!important}
   }
+
+  /* v122 : retest live v121. */
+  #creation-ia-etat122,#creation-apercu-ia-etat122{display:none;
+    margin:7px 0;padding:7px 10px;border-radius:999px;text-align:center;
+    background:#fff7ed!important;color:#7c2d12!important;border:2px solid #f27d26;
+    font-size:13px;font-weight:900;line-height:1.2}
+  #creation-ia-etat122.visible122,#creation-apercu-ia-etat122.visible122{display:block}
+  #creation-apercu-ia-etat122{margin:8px auto 2px;width:fit-content;max-width:100%}
+  #panneau-creation.apercu-actif119 #creation-ia-etat122{display:none!important}
+  /* Catalogue : les lignes ont une hauteur stable. Sans grid-auto-rows,
+     le navigateur compressait les 120+ tuiles dans la hauteur visible. */
+  #panneau-construction-catalogue[style*="display: block"]{
+    display:flex!important;flex-direction:column;overflow:hidden!important}
+  #panneau-construction-catalogue > .creation-entete,
+  #panneau-construction-catalogue > #creation-memoire,
+  #panneau-construction-catalogue > #catalogue-recherche,
+  #panneau-construction-catalogue > #catalogue-categories,
+  #panneau-construction-catalogue > #creation-detail,
+  #panneau-construction-catalogue > #creation-batir,
+  #panneau-construction-catalogue > #construction-statut{flex:0 0 auto}
+  #catalogue-categories{display:flex;flex-wrap:wrap!important;
+    overflow:visible!important;max-width:100%;box-sizing:border-box}
+  #catalogue-categories button{flex:1 1 30%;min-width:0;white-space:normal}
+  #catalogue-grille{flex:1 1 0!important;min-height:0!important;
+    max-height:none!important;width:100%;max-width:100%;box-sizing:border-box;
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-auto-rows:88px!important;align-content:start!important;
+    align-items:stretch!important;gap:7px!important;padding:2px 2px 10px!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  #panneau-construction-catalogue .catalogue-tuile{
+    width:100%!important;height:88px!important;min-height:88px!important;
+    max-height:88px!important;aspect-ratio:auto!important;box-sizing:border-box;
+    overflow:hidden;padding:5px 3px!important;gap:2px!important}
+  #panneau-construction-catalogue .catalogue-tuile img{
+    width:46px!important;height:38px!important;max-width:82%!important;
+    object-fit:contain;flex:0 0 auto}
+  #panneau-construction-catalogue .catalogue-tuile span{
+    display:block!important;max-width:100%;white-space:normal!important;
+    overflow:hidden;text-overflow:clip;font-size:10.5px!important;
+    line-height:1.08!important;overflow-wrap:anywhere}
+  #panneau-construction-catalogue .catalogue-tuile .niveau{
+    display:block!important;font-size:9.5px!important;line-height:1.05}
+  #creation-batir{flex:0 0 auto;margin-top:8px!important}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #catalogue-grille{grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      grid-auto-rows:82px!important}
+    #panneau-construction-catalogue .catalogue-tuile{
+      height:82px!important;min-height:82px!important;max-height:82px!important}
+    #panneau-construction-catalogue .catalogue-tuile img{
+      width:42px!important;height:34px!important}
+  }
+  @media (max-width:390px) and (orientation:portrait){
+    #catalogue-grille{grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      grid-auto-rows:86px!important}
+    #panneau-construction-catalogue .catalogue-tuile{
+      height:86px!important;min-height:86px!important;max-height:86px!important}
+  }
+  /* Menu : il s'arrête au-dessus de la barre d'outils du bas. */
+  #sidebar{height:calc(100dvh - 76px - env(safe-area-inset-bottom))!important;
+    max-height:calc(100dvh - 76px - env(safe-area-inset-bottom))!important;
+    border-radius:0 0 0 18px}
+  @media (max-width:900px) and (orientation:portrait),(max-width:640px){
+    #sidebar{height:min(50dvh,calc(100dvh - 76px - env(safe-area-inset-bottom)))!important;
+      max-height:min(50dvh,calc(100dvh - 76px - env(safe-area-inset-bottom)))!important;
+      bottom:calc(76px + env(safe-area-inset-bottom))!important;border-radius:22px}
+    #sidebar.remonte115,#sidebar.remonte116{
+      max-height:min(92dvh,calc(100dvh - 76px - env(safe-area-inset-bottom)))!important}
+  }
 </style>
 </head>
 <body>
@@ -1523,7 +1592,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v121">
+<script data-boot="v122">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -1767,7 +1836,7 @@ setTimeout(function () {
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v121</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v122</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <details class="aide-section" open>
@@ -1839,6 +1908,7 @@ setTimeout(function () {
 <div class="panneau2" id="panneau-creation" role="dialog" aria-label="Créer librement dans MimsPark">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:creation-fermer" aria-label="Fermer Créer" title="Fermer">✕</button>
   <div class="creation-entete"><h2>✨ Créer</h2></div>
+  <p id="creation-ia-etat122" role="status">IA non activée</p>
   <textarea id="creation-description" rows="2" maxlength="240"
     placeholder="✨ Décris ton idée…"></textarea>
   <div class="ligne ligne-taille119"><span aria-hidden="true">⛶</span>
@@ -1848,6 +1918,7 @@ setTimeout(function () {
   <div id="creation-apercu" style="display:none">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:creation-annuler" aria-label="Fermer l’aperçu" title="Fermer">✕</button>
     <div id="creation-apercu-icone">✨</div>
+    <p id="creation-apercu-ia-etat122" role="status">IA non activée</p>
     <p id="creation-apercu-info" style="margin:8px 0"></p>
     <div class="ligne" style="justify-content:flex-end">
       <button id="creation-annuler" type="button">✕ Annuler</button>
@@ -5116,7 +5187,9 @@ function dessiner(ctx, images, META, monde, vue) {
   /* v78 : creations libres, sprite generique propre (socle iso +
      icone) en attendant le sprite genere ; echafaudage en chantier. */
   (vue.creationsLibres || []).forEach(function (c) {
-    file.push({ d: profondeurGrille(c.x, c.y), gx: c.x, gy: c.y,
+    file.push({ d: profondeurGrille(c.x, c.y) -
+                  (vue.vehiculeCreationId121 === c.id ? 0.02 : 0),
+                gx: c.x, gy: c.y,
                 nomTri: 'creation-libre', creationLibre: c });
   });
   /* v82 : detritus au sol tant qu'aucune poubelle creee par un mim
@@ -5156,7 +5229,7 @@ function dessiner(ctx, images, META, monde, vue) {
       var ech = Math.max(0.5, (cl.taille || 100) / 100);
       /* v121 : vehicule monte plus grand, avatar assis dessus. */
       if (vue.vehiculeCreationId121 &&
-          cl.id === vue.vehiculeCreationId121) ech *= 1.45;
+          cl.id === vue.vehiculeCreationId121) ech *= 2.05;
       var bLumR120 = comportement120(cl, 'lumiere');
       if (bLumR120 && vue.lumieres120 && vue.lumieres120[cl.id]) {
         var rayon120 = (bLumR120.rayon || 4) * 34 * zoom;
@@ -5181,9 +5254,10 @@ function dessiner(ctx, images, META, monde, vue) {
         }
       }
       var spriteCl = dessineIa120 ? null : assetCreation92(cl);
+      var monte122 = vue.vehiculeCreationId121 === cl.id;
       var dessineCl = spriteCl && spriteCreation92(spriteCl.asset,
-        cl.x, cl.y, 100,
-        cl.etat === 'chantier' ? .78 : 1);
+        cl.x, cl.y, 100 * ech,
+        monte122 ? 1 : cl.etat === 'chantier' ? .78 : 1);
       if (!dessineCl && !dessineIa120) {
         /* Creation libre par texte, sans sprite connu : grande icone
            lisible sur un anneau au sol, aucun rectangle. */
@@ -9010,27 +9084,17 @@ if (typeof document !== 'undefined') {
             envoyerAction('deplacer-creation-libre',
               { creationId: creation.id, x: creation.x, y: creation.y });
             annoncer('⬇ Tu descends.', 2500);
+          } else if (a === 'monter120' && !proche120) {
+            allerVers(creation.x, creation.y + 0.8,
+              { type: 'monter122', creationId: creation.id });
+            annoncer('🚲 En route : tu monteras automatiquement à l’arrivée.', 3500);
           } else if (['monter120','lumiere120','asseoir120',
               'consommer120','ouvrir120','porter120','action120']
               .indexOf(a) >= 0 && !proche120) {
             aller(creation.x, creation.y + 0.8);
             annoncer('📍 En route : refais un clic dessus à portée.', 3500);
           } else if (a === 'monter120') {
-            var bv120 = comportement120(creation, 'vehicule');
-            if (bv120.terrain === 'eau' &&
-                !estDansEau(monde, creation.x, creation.y)) {
-              annoncer('⛵ Pose-le sur l’eau pour naviguer.', 4000);
-              return;
-            }
-            vehiculeCreation120 = { creationId: creation.id,
-              terrain: bv120.terrain, vitesse: bv120.vitesse };
-            joueur.x = creation.x; joueur.y = creation.y;
-            joueur.pose = 'assis'; joueur.hauteurAssise = 30;
-            joueur.surVehicule121 = true;
-            joueur.poseTransition = 0; cible = null;
-            annoncer(bv120.terrain === 'eau'
-              ? '⛵ À bord ! Flèches/ZQSD ou joystick pour naviguer, clic sur le bateau pour descendre.'
-              : '🚲 En selle ! Flèches/ZQSD ou joystick pour avancer, clic sur le vélo pour descendre.', 5000);
+            monterCreation122(creation);
           } else if (a === 'lumiere120') {
             lumieres120[creation.id] = !lumieres120[creation.id];
             var bl120 = comportement120(creation, 'lumiere');
@@ -10657,6 +10721,48 @@ if (typeof document !== 'undefined') {
   var besoins = besoinsInitiaux();
   var vehiculeActif = null, campement = null;
   var vehiculeCreation120 = null, lumieres120 = {};
+  /* v122 : monter en un seul geste, même depuis loin. */
+  function monterCreation122(creation) {
+    var bv122 = comportement120(creation, 'vehicule');
+    if (!bv122) return false;
+    if (bv122.terrain === 'eau' &&
+        !estDansEau(monde, creation.x, creation.y)) {
+      annoncer('⛵ Pose-le sur l’eau pour naviguer.', 4000);
+      return false;
+    }
+    vehiculeCreation120 = { creationId: creation.id,
+      terrain: bv122.terrain, vitesse: bv122.vitesse };
+    joueur.x = creation.x; joueur.y = creation.y;
+    joueur.pose = 'assis'; joueur.hauteurAssise = 42;
+    joueur.surVehicule121 = true; joueur.enMarche = false;
+    joueur.poseTransition = 0; cible = null; actionEnAttente = null;
+    annoncer(bv122.terrain === 'eau'
+      ? '⛵ À bord ! Flèches/ZQSD ou joystick pour naviguer, clic sur le bateau pour descendre.'
+      : '🚲 En selle ! Flèches/ZQSD ou joystick pour avancer, clic sur le vélo pour descendre.', 5000);
+    return true;
+  }
+  /* v122 : état IA fiable venu du serveur, jamais deviné. */
+  function majEtatIa122(configuree) {
+    if (typeof configuree === 'boolean')
+      etat.ia122 = { configuree: configuree };
+    var connu = etat.ia122 && typeof etat.ia122.configuree === 'boolean';
+    var afficher = connu && etat.ia122.configuree === false;
+    ['creation-ia-etat122', 'creation-apercu-ia-etat122'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle('visible122', afficher);
+    });
+    return afficher;
+  }
+  function rafraichirEtatIa122() {
+    majEtatIa122();
+    if (!window.fetch) return;
+    fetch('/api/sante', { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      if (d && typeof d.iaConfiguree === 'boolean')
+        majEtatIa122(d.iaConfiguree);
+    }).catch(function () { /* on garde le dernier état serveur connu */ });
+  }
   var betes = [
     { id: 'bete-loup-1', animal: 'loup', x: -14, y: 6, direction: 'se', frame: 0, pose: 'assis', confiance: 0, ancre: { x: -14, y: 6 } },
     { id: 'bete-ours-1', animal: 'ours', x: 48, y: 34, direction: 'so', frame: 0, pose: 'assis', confiance: 0, ancre: { x: 48, y: 34 } },
@@ -11384,6 +11490,7 @@ if (typeof document !== 'undefined') {
     panneauConstructionCatalogue.style.display = 'none';
     statutCreation(''); majChoixCreation(); majVotesCreation();
     panneauCreation.style.display = 'block';
+    rafraichirEtatIa122();
     majDetailCreation90(); majModeActif88(null); majBoutonCreer101(true);
     document.getElementById('creation-description').focus();
   }
@@ -11668,9 +11775,10 @@ if (typeof document !== 'undefined') {
         (ap.spec ? ' · ' + libelleSpec120(ap.spec) : '') +
         (ap.categorie === 'batiment' ? ' · 🏠 ta parcelle'
           : ap.voteRequis ? ' · 🗳️ vote 24 h' : ' · ✓ tout de suite') +
-        (ap.sourceIa === 'procedural' ? ' · IA non activée'
-          : ap.sourceIa === 'mock' ? ' · test local' : '') +
+        (ap.sourceIa === 'mock' ? ' · test local' : '') +
         (ap.categorie === 'batiment' ? '' : ' · 👆 glisse, puis ✓ Poser');
+      majEtatIa122(typeof ap.iaConfiguree === 'boolean'
+        ? ap.iaConfiguree : undefined);
       zone.style.display = 'block';
       panneauCreation.classList.add('apercu-actif119');
       };
@@ -11684,6 +11792,7 @@ if (typeof document !== 'undefined') {
         }).then(function (d120) {
           if (d120 && d120.spec) {
             ap.spec = d120.spec; ap.sourceIa = d120.source;
+            ap.iaConfiguree = d120.iaConfiguree;
             ap.spriteIa = d120.spriteIa || null;
             ap.icone = d120.spec.icone || ap.icone;
             ap.voteRequis = !!d120.voteRequis;
@@ -12929,6 +13038,7 @@ if (typeof document !== 'undefined') {
           { notificationIds: notifs115.map(function (n) { return n.id; }) });
       }
       if (iso52.memoire) etat.memoire = iso52.memoire;
+      if (iso52.ia122) { etat.ia122 = iso52.ia122; majEtatIa122(); }
       if (iso52.rangements) etat.rangements = iso52.rangements;
       if (iso52.offresCompagnons)
         etat.offresCompagnons = iso52.offresCompagnons;
@@ -14214,7 +14324,20 @@ if (typeof document !== 'undefined') {
     }
     if (actionEnAttente && mode === 'dehors') {
       var attente = actionEnAttente;
-      if (attente.type === 'ramasser') {
+      if (attente.type === 'monter122') {
+        var creationAttente122 = (etat.creationsLibres || []).filter(
+          function (c) { return c.id === attente.creationId; })[0];
+        if (!creationAttente122 || !creationUtilisable120(creationAttente122)) {
+          actionEnAttente = null;
+        } else if (Math.hypot(creationAttente122.x - joueur.x,
+                              creationAttente122.y - joueur.y) <= 2.6) {
+          actionEnAttente = null; cible = null;
+          monterCreation122(creationAttente122);
+        } else if (!cible) {
+          cible = { x: creationAttente122.x,
+                    y: creationAttente122.y + 0.8 };
+        }
+      } else if (attente.type === 'ramasser') {
         actionEnAttente = null; /* v79 : plus rien au sol a ramasser */
       } else {
         var beteAttente = betes.filter(function (b) {

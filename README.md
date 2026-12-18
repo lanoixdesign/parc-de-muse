@@ -1,5 +1,9 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v122 — Retest live v121
+
+La mention **« IA non activée »** est maintenant un badge clair et lisible dans le panneau **✨ Créer** et dans l’aperçu, affichée uniquement quand le serveur indique fiablement que l’IA n’est pas configurée ; si elle est configurée, le badge disparaît. Le catalogue **Construction** retrouve une vraie grille à cartes stables : lignes de hauteur fixe, défilement vertical réel, catégories sur plusieurs lignes, aucun défilement horizontal, bouton **🏠 Bâtir** accessible, mobile et desktop. Le vélo monté est opaque, nettement plus grand, avec le mim assis aligné dessus ; **Monter** depuis loin enchaîne automatiquement marche puis assise, sans second clic. Le menu s’arrête au-dessus de la barre d’outils. Santé serveur version 122, cache service worker v122, boot v122.
+
 ## v121 — Corrections du test navigateur live
 
 Retour du test réel v120 : le menu client affichait encore **v119** alors que le serveur répondait v120 — version **v121 cohérente partout** (menu, boot, santé serveur, cache service worker). L’étiquette **« IA non activée »** de l’aperçu Créer était blanche sur lavande, quasi illisible : aperçu violet foncé, texte blanc contrasté, boutons lisibles. La pastille **Nouvel An** recouvrait les messages haut centre : pile verticale sans chevauchement (barre, Nouvel An, message, puis progression). L’entrée d’un ancien profil pouvait afficher **« Failed to fetch »** en anglais brut : message français doux et bouton **↻ Réessayer d’entrer** qui relance la même entrée sans recharger. Le bas du catalogue **Construction** pouvait être tronqué avec une barre horizontale : catégories sur plusieurs lignes, grille verticale flexible, bouton **🏠 Bâtir** toujours visible dans le panneau. Vélo monté plus lisible : véhicule agrandi et mim assis dessus pendant qu’il roule. Santé serveur version 121, cache service worker v121, boot v121.
