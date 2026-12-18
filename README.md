@@ -2888,3 +2888,39 @@ bundle `parc-iso-assets.zip` dans `parc/` sur la lune et l'extraire
 (`python3 -m zipfile -e parc-iso-assets.zip .`), puis `git pull`
 et redémarrage. Sans le bundle, `/iso` répond mais les sprites
 manquent (404 explicite).
+
+## v88 — trois modes des visuels : Explorer, Discuter, Mode Création (2026-12-18)
+
+Orientation demandée par Micaël à partir de ses visuels, violet sombre :
+trois boutons de mode en bas (🧭 Explorer, 💬 Discuter, 🔨 Mode Création),
+actif en violet lumineux bord turquoise, panneaux en sidebar droite,
+fenêtre du jeu visible.
+
+- **Explorer** : lieux du monde avec distances affichées (m/km), triés du
+  plus proche, « Y aller » pose la destination et dessine le **chemin
+  pointillé** jusqu'au lieu avec étiquette nom + distance ; arrivée à
+  moins de 3 tuiles = **« Nouveau lieu découvert »** annoncé une ligne en
+  haut et mémorisé ; **amis à proximité** comptés avec distance du plus
+  proche ; accès carte.
+- **Discuter** : fenêtre discussion **panneau sombre violet**, onglets
+  **Proximité / Groupe / Amis / Monde**, messages avec **heures**, saisie
+  + **micro** de proximité + envoi, **réactions** 👋❤️😂👍, actions
+  **Saluer / Réagir / Inviter / Groupe**, section **Interaction** à droite
+  du panneau avec les mims proches et leurs **distances en mètres**,
+  boutons parler/inviter, **créer un groupe** avec les mims proches.
+  Aucun prénom affiché (reconnaissance à l'apparence, règle v52).
+- **Mode Création** : **catalogue des objets déjà construits par les
+  autres mims** (créations libres et bâtiments, catégorie Communauté) +
+  **tous les éléments du monde rangés en catégories** Mobilier /
+  Bâtiment / Nature / Décoration / Véhicules, **recherche** d'élément,
+  vignettes, sélection = **aperçu fantôme** dans le monde avec outils
+  **Déplacer / Pivoter / Redimensionner / Couleur / Matériau / Grille**
+  (activée/coupée, accrochage), puis **Placer** : objet léger sans vote,
+  objet lourd ou construction avec vote 24 h (règle v80 inchangée).
+  Création libre par description conservée.
+
+Santé serveur version 88, cache service worker v88, boot v88.
+Captures : `capture-v88-explorer-mobile.png`,
+`capture-v88-discuter-mobile.png`, `capture-v88-creation-mobile.png`.
+Test : `test-v88.js`. Rien poussé ni déployé avant validation des
+captures par Micaël.

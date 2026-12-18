@@ -318,6 +318,52 @@
     .panneau2,#panneau{width:min(300px,78vw)}
     #panneau.accueil{width:calc(100vw - 20px)}
   }
+
+  /* v88 : trois modes des visuels de Micael, violet sombre. */
+  #modes-bas{position:fixed;z-index:11;right:10px;bottom:72px;display:flex;gap:7px}
+  #modes-bas button{width:92px;min-height:58px;border:1px solid rgba(167,139,250,.75);
+    border-radius:15px;background:rgba(13,17,42,.9);color:#fff;font:inherit;
+    font-size:13px;font-weight:800;line-height:1.15;cursor:pointer;
+    box-shadow:0 8px 24px rgba(13,17,42,.38);backdrop-filter:blur(8px)}
+  #modes-bas button small{display:block;margin-top:3px;font-size:10px;font-weight:600;color:#c4b5fd}
+  #modes-bas button.actif{background:linear-gradient(145deg,#7c3aed,#4c1d95);
+    border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.35),0 10px 28px rgba(124,58,237,.5)}
+  .panneau-mode,#panneau-creation{background:rgba(13,17,42,.94)!important;color:#fff!important;
+    border-left:1px solid rgba(167,139,250,.65)}
+  .panneau-mode p,#panneau-creation p{color:#cbd5e1!important}
+  .panneau-mode button,#panneau-creation button{background:rgba(30,27,75,.92);color:#fff;
+    border-color:rgba(167,139,250,.65)}
+  .panneau-mode button.actif,#panneau-creation button.actif{background:#7c3aed;border-color:#22d3ee}
+  .panneau-mode .valider,#panneau-creation .valider{background:#7c3aed;border-color:#a78bfa}
+  .mode-ligne{display:flex;align-items:center;gap:9px;padding:10px 11px;margin:7px 0;
+    border:1px solid rgba(167,139,250,.38);border-radius:14px;background:rgba(255,255,255,.06)}
+  .mode-ligne .texte{flex:1}.mode-ligne small{display:block;color:#c4b5fd;margin-top:2px}
+  .mode-onglets{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+  .mode-onglets button.actif{background:#7c3aed}
+  #discuter-messages{min-height:150px;max-height:38dvh;overflow:auto;padding:4px 2px}
+  .discuter-message{padding:8px 10px;margin:7px 0;border-radius:13px;background:rgba(255,255,255,.08)}
+  .discuter-message.moi{background:rgba(124,58,237,.55)}
+  .discuter-message .heure{float:right;color:#c4b5fd;font-size:11px;font-weight:700}
+  .discuter-saisie{display:flex;gap:6px;align-items:center;margin:10px 0}
+  .discuter-saisie input{flex:1;min-width:0;border:1px solid rgba(167,139,250,.65);
+    border-radius:999px;padding:10px 12px;font:inherit;background:rgba(255,255,255,.1);color:#fff}
+  .discuter-reactions,.discuter-actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  #catalogue-recherche{width:100%;box-sizing:border-box;border:1px solid rgba(167,139,250,.65);
+    border-radius:999px;padding:10px 13px;font:inherit;background:rgba(255,255,255,.1);color:#fff}
+  #catalogue-categories{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+  #catalogue-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-height:42dvh;overflow:auto;padding:2px}
+  .catalogue-tuile{min-height:92px;border-radius:14px!important;padding:7px 4px!important;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .catalogue-tuile img{width:58px;height:48px;object-fit:contain;pointer-events:none}
+  .catalogue-tuile span{font-size:11px;line-height:1.15;text-align:center}
+  .catalogue-tuile small{font-size:9px;color:#c4b5fd}
+  #creation-outils{display:none;gap:5px;flex-wrap:wrap;margin:9px 0;padding:9px;
+    border:1px solid rgba(34,211,238,.55);border-radius:14px;background:rgba(34,211,238,.08)}
+  @media (max-width:560px){
+    #modes-bas{right:8px;bottom:70px;gap:5px}
+    #modes-bas button{width:82px;min-height:54px;font-size:12px}
+    #chat{width:calc(100vw - 238px)}
+  }
 </style>
 </head>
 <body>
@@ -372,7 +418,7 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v87">
+<script data-boot="v88">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
@@ -439,6 +485,47 @@ setTimeout(function () {
   <button class="icone-btn" id="voix-btn" type="button" aria-label="Discussion vocale de proximité, micro coupé" aria-pressed="false" title="Discussion vocale">🎙️</button>
   <button class="icone-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar" title="Menu">☰</button>
 </nav>
+<nav id="modes-bas" aria-label="Modes MimsPark">
+  <button type="button" data-mode="explorer">🧭 Explorer<small>Découvrir</small></button>
+  <button type="button" data-mode="discuter">💬 Discuter<small>Proximité</small></button>
+  <button type="button" data-mode="creation">🔨 Mode Création<small>Créer</small></button>
+</nav>
+<div class="panneau2 panneau-mode" id="panneau-explorer" role="dialog" aria-label="Explorer MimsPark">
+  <h2>🧭 Explorer</h2>
+  <p>Un monde ouvert où l'on peut explorer et jouer ensemble. Découvrir des lieux uniques, jouer ensemble, partager vos moments.</p>
+  <p id="explorer-amis" style="font-weight:800"></p>
+  <div id="explorer-lieux"></div>
+  <div class="ligne" style="justify-content:flex-end"><button id="explorer-carte" type="button">🗺️ Carte</button>
+  <button id="explorer-fermer" class="valider" type="button">✓ Fermer</button></div>
+</div>
+<div class="panneau2 panneau-mode" id="panneau-discuter" role="dialog" aria-label="Discuter dans MimsPark">
+  <h2>💬 Discuter</h2><p>Échanger · Rejoindre · Partager</p>
+  <div class="mode-onglets" id="discuter-onglets">
+    <button type="button" data-onglet="proximite" class="actif">Proximité</button>
+    <button type="button" data-onglet="groupe">Groupe</button>
+    <button type="button" data-onglet="amis">Amis</button>
+    <button type="button" data-onglet="monde">Monde</button>
+  </div>
+  <div id="discuter-messages" aria-live="polite"></div>
+  <div class="discuter-saisie"><input id="discuter-saisie" type="text" maxlength="90" placeholder="Écrire un message…">
+    <button id="discuter-micro" type="button" aria-label="Micro de proximité">🎙️</button>
+    <button id="discuter-envoyer" class="valider" type="button" aria-label="Envoyer">➤</button></div>
+  <div class="discuter-reactions" aria-label="Réactions">
+    <button type="button" data-reaction="👋">👋</button><button type="button" data-reaction="❤️">❤️</button>
+    <button type="button" data-reaction="😂">😂</button><button type="button" data-reaction="👍">👍</button>
+  </div>
+  <div class="discuter-actions">
+    <button id="discuter-saluer" type="button">👋 Saluer</button>
+    <button id="discuter-reagir" type="button">❤️ Réagir</button>
+    <button id="discuter-inviter" type="button">✉️ Inviter</button>
+    <button id="discuter-groupe" type="button">👥 Groupe</button>
+  </div>
+  <h2 style="font-size:16px;margin-top:14px">👥 Interaction</h2>
+  <div id="discuter-interactions"></div>
+  <button class="creation-choix" id="discuter-creer-groupe" type="button">👥 Créer un groupe
+    <small>Discuter ensemble, explorer à plusieurs.</small></button>
+  <div class="ligne" style="justify-content:flex-end"><button id="discuter-fermer" class="valider" type="button">✓ Fermer</button></div>
+</div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
   <div id="sidebar-entete"><h2>☰ Menu</h2>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu">✕</button></div>
@@ -472,6 +559,30 @@ setTimeout(function () {
   <p>Un objet se crée librement, sans vote. Le vote de la communauté
      (24 h) concerne les constructions — et un objet seulement s'il
      est lourd en mémoire (plus de 96 Ko estimés).</p>
+  <h2 style="font-size:16px;margin-top:14px">🧩 Catalogue</h2>
+  <p>Objets déjà construits par les autres mims et tous les éléments du monde, rangés par catégorie.</p>
+  <input id="catalogue-recherche" type="search" placeholder="🔎 Rechercher un élément…">
+  <div id="catalogue-categories">
+    <button type="button" data-categorie="tout" class="actif">Tout</button>
+    <button type="button" data-categorie="mobilier">🪑 Mobilier</button>
+    <button type="button" data-categorie="batiment">🏠 Bâtiment</button>
+    <button type="button" data-categorie="nature">🌿 Nature</button>
+    <button type="button" data-categorie="decoration">🏮 Décoration</button>
+    <button type="button" data-categorie="vehicules">🚗 Véhicules</button>
+    <button type="button" data-categorie="communaute">🌻 Communauté</button>
+  </div>
+  <div id="catalogue-grille"></div>
+  <div id="creation-outils" aria-label="Outils de création">
+    <strong id="creation-outils-info" style="width:100%"></strong>
+    <button type="button" data-outil="deplacer">↔️ Déplacer</button>
+    <button type="button" data-outil="pivoter">🔄 Pivoter</button>
+    <button type="button" data-outil="redimensionner">⛶ Redimensionner</button>
+    <button type="button" data-outil="couleur">🎨 Couleur</button>
+    <button type="button" data-outil="materiau">🧱 Matériau</button>
+    <button type="button" data-outil="grille">▦ Grille : activée</button>
+    <button type="button" id="creation-placer" class="valider">✓ Placer</button>
+    <button type="button" id="creation-fantome-annuler">✕ Annuler</button>
+  </div>
   <textarea id="creation-description" rows="3" maxlength="240"
     placeholder="Ex. un banc musical qui joue une mélodie quand on s'assoit, une cabane dans un arbre, une fontaine à bulles…"></textarea>
   <div class="ligne"><span style="font-size:13px;font-weight:700">Taille</span>
@@ -2603,6 +2714,54 @@ function dessinerCarte(ctx, vue) {
            decouvertes: decouvertesTrouvees(vue.explorees).length };
 }
 
+
+/* v88 : trois modes des visuels (Explorer, Discuter, Mode Creation),
+   violet sombre. Distances affichees, catalogue complet des elements
+   du monde + creations des autres mims, categories du visuel Creer. */
+function distanceMetres(x1, y1, x2, y2) {
+  return Math.round(Math.hypot(x2 - x1, y2 - y1) * 25);
+}
+function formatDistance(metres) {
+  if (metres < 1000) return metres + ' m';
+  return (Math.round(metres / 100) / 10).toString().replace('.', ',') + ' km';
+}
+function categorieAsset(nom, interieur) {
+  var n = String(nom || '').toLowerCase();
+  if (/^(bus|pickup|sedan|taxi|truck)_/.test(n)) return 'vehicules';
+  if (/tree|bush|hedge|flower|palm|ground_water/.test(n)) return 'nature';
+  if (/house|apartment|clinic|factory|fire_station|gas_station|office|police|shop|tower|warehouse|bus_stop/.test(n))
+    return 'batiment';
+  if (interieur || /bench|picnic_table/.test(n)) return 'mobilier';
+  return 'decoration';
+}
+function nomAsset(nom) {
+  return String(nom || '').replace(/^(sunny|ta_fire|ta_hospital|ta_office|ta_police|ta_supermarket)_/, '')
+    .replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+}
+function catalogueAssets(metaExt, metaInt) {
+  var liste = [];
+  Object.keys(metaExt || {}).forEach(function (nom) {
+    liste.push({ id: 'asset:' + nom, nom: nomAsset(nom), asset: nom,
+      categorie: categorieAsset(nom, false), source: 'Monde', interieur: false });
+  });
+  Object.keys(metaInt || {}).forEach(function (nom) {
+    liste.push({ id: 'asset-int:' + nom, nom: nomAsset(nom), asset: nom,
+      categorie: categorieAsset(nom, true), source: 'Intérieur', interieur: true });
+  });
+  return liste;
+}
+function filtrerCatalogue(liste, categorie, recherche) {
+  var q = String(recherche || '').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  return (liste || []).filter(function (e) {
+    if (categorie && categorie !== 'tout' && e.categorie !== categorie) return false;
+    if (!q) return true;
+    var texte = (e.nom + ' ' + (e.asset || '') + ' ' + (e.auteur || ''))
+      .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return texte.indexOf(q) >= 0;
+  });
+}
+
 /* ---------- Construction du monde (terrain vierge deterministe) ---------- */
 function construireMonde(META, etat) {
   etat = etat || creerEtatTerrain();
@@ -3362,6 +3521,47 @@ function dessiner(ctx, images, META, monde, vue) {
       '🚪 Entrer · ' + NOMS_INTERIEUR[vue.invite.type], zoom);
   }
 
+
+  if (vue.cheminExplorer && vue.joueur) {
+    var depart = ecran(vue.joueur.x, vue.joueur.y);
+    var arrivee = ecran(vue.cheminExplorer.x, vue.cheminExplorer.y);
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    for (var pasChemin = 0; pasChemin <= 28; pasChemin++) {
+      var tChemin = pasChemin / 28;
+      var cxChemin = depart[0] + (arrivee[0] - depart[0]) * tChemin;
+      var cyChemin = depart[1] + (arrivee[1] - depart[1]) * tChemin -
+        Math.sin(tChemin * Math.PI) * 18 * zoom;
+      ctx.beginPath(); ctx.arc(cxChemin, cyChemin, Math.max(2, 3.2 * zoom), 0, Math.PI * 2); ctx.fill();
+    }
+    dessinerEtiquette(ctx, arrivee[0], arrivee[1] - 72 * zoom,
+      '◆ ' + vue.cheminExplorer.nom + ' · ' +
+      formatDistance(distanceMetres(vue.joueur.x, vue.joueur.y,
+        vue.cheminExplorer.x, vue.cheminExplorer.y)), zoom * .9,
+      'rgba(76,29,149,.92)');
+  }
+  if (vue.fantomeCreation) {
+    var fg = vue.fantomeCreation, pf = ecran(fg.x, fg.y);
+    var tailleFantome = (fg.taille || 100) / 100;
+    ctx.save(); ctx.globalAlpha = .72;
+    if (fg.grille) {
+      ctx.strokeStyle = 'rgba(34,211,238,.8)'; ctx.lineWidth = 1.5;
+      for (var gx = -2; gx <= 2; gx++) {
+        var a1 = ecran(fg.x + gx, fg.y - 2), a2 = ecran(fg.x + gx, fg.y + 2);
+        ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke();
+        var b1 = ecran(fg.x - 2, fg.y + gx), b2 = ecran(fg.x + 2, fg.y + gx);
+        ctx.beginPath(); ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = fg.couleur || '#22d3ee'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(pf[0], pf[1], 52 * zoom * tailleFantome,
+      24 * zoom * tailleFantome, (fg.rotation || 0) * Math.PI / 180, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = Math.round(54 * zoom * tailleFantome) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
+    ctx.restore();
+    dessinerEtiquette(ctx, pf[0], pf[1] - 92 * zoom,
+      fg.nom + ' · ' + (fg.materiau || 'naturel'), zoom * .86,
+      'rgba(76,29,149,.92)');
+  }
   if (vue.destination) {
     var pd = ecran(vue.destination.x, vue.destination.y);
     var pulsation = 1 + Math.sin((vue.temps || 0) * 5) * 0.12;
@@ -5914,7 +6114,9 @@ if (typeof module !== 'undefined' && module.exports) {
                      signalerLettre: signalerLettre,
                      dessinerPanneauCourrier: dessinerPanneauCourrier,
                      CATALOGUE_MEUBLES: CATALOGUE_MEUBLES,
-                     CARTE: CARTE, DECOUVERTES: DECOUVERTES,
+                     CARTE: CARTE, DECOUVERTES: DECOUVERTES, distanceMetres: distanceMetres,
+                     formatDistance: formatDistance, categorieAsset: categorieAsset,
+                     catalogueAssets: catalogueAssets, filtrerCatalogue: filtrerCatalogue,
                      celluleCarte: celluleCarte,
                      cellulesAutour: cellulesAutour,
                      explorerAutour: explorerAutour,
@@ -5979,7 +6181,7 @@ if (typeof document !== 'undefined') {
                  enMarche: false, phase: 0, bulle: null, bulleJusqua: 0,
                  pose: null, hauteurAssise: 0, poseTransition: 1,
                  apparence: normaliserApparence(apparenceSauvee) };
-  var cible = null, actionEnAttente = null, zoom = Math.max(1.1, Math.min(1.55, innerWidth / 1050)),
+  var cible = null, actionEnAttente = null, cheminExplorer = null, fantomeCreation = null, zoom = Math.max(1.1, Math.min(1.55, innerWidth / 1050)),
       zoomDehors = zoom, nuit = false, nuitManuelle = false, temperatureMeteo = null, touches = {};
   if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 17.5; joueur.y = 14.6; }
   var vue = { cx: joueur.x, cy: joueur.y };
@@ -7161,6 +7363,8 @@ if (typeof document !== 'undefined') {
   champChat.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && champChat.value.trim()) {
       joueur.bulle = champChat.value.trim().slice(0, 90);
+      if (window.__mimsparkMessageDiscuter)
+        window.__mimsparkMessageDiscuter('Vous', joueur.bulle, 'proximite');
       joueur.bulleJusqua = performance.now() + 4500;
       if (window.parcIsoApi) window.parcIsoApi('/api/chat',
         { message: joueur.bulle }).catch(function () {});
@@ -8611,6 +8815,378 @@ if (typeof document !== 'undefined') {
     panneauCreation.style.display = 'none'; ouvrirInventaire();
   });
 
+
+  /* v88 : trois modes des visuels de Micael. Explorer (lieux,
+     distances, chemin pointille, decouverte, amis a proximite),
+     Discuter (panneau sombre violet, onglets Proximite/Groupe/Amis/
+     Monde, messages et heures, saisie, micro, reactions, saluer/
+     reagir/inviter/groupe, interactions a droite en metres),
+     Mode Creation (catalogue des objets deja construits par les
+     autres mims + tous les elements du monde ranges en categories,
+     recherche, apercu fantome, deplacer/pivoter/redimensionner/
+     couleur/materiau/grille). Panneaux en sidebar, monde visible. */
+  var panneauExplorer = document.getElementById('panneau-explorer');
+  var panneauDiscuter = document.getElementById('panneau-discuter');
+  var modeActif88 = null;
+  function majModeActif88(mode88) {
+    modeActif88 = mode88;
+    document.querySelectorAll('#modes-bas button').forEach(function (b) {
+      b.classList.toggle('actif', b.dataset.mode === mode88);
+    });
+  }
+  window.__majModeActif88 = majModeActif88;
+  function fermerModes88() {
+    panneauExplorer.style.display = 'none';
+    panneauDiscuter.style.display = 'none';
+    panneauCreation.style.display = 'none';
+  }
+  function mimsProches88() {
+    return (autresJoueursVue || []).map(function (j) {
+      return { joueur: j, metres: Math.max(1,
+        Math.round(Math.hypot(j.x - joueur.x, j.y - joueur.y) * 2)) };
+    }).sort(function (a, b) { return a.metres - b.metres; });
+  }
+  function majExplorer88() {
+    var proches = mimsProches88().filter(function (m) { return m.metres <= 24; });
+    document.getElementById('explorer-amis').textContent =
+      '👥 Vous + ' + proches.length + ' ami(s) à proximité' +
+      (proches.length ? ' · le plus proche à ' + proches[0].metres + ' m' : '');
+    var zone = document.getElementById('explorer-lieux');
+    zone.innerHTML = '';
+    var decouverts = etat.lieuxDecouverts || [];
+    DECOUVERTES.map(function (lieu) {
+      return { lieu: lieu, metres: distanceMetres(joueur.x, joueur.y, lieu.x, lieu.y) };
+    }).sort(function (a, b) { return a.metres - b.metres; }).forEach(function (e) {
+      var ligne = document.createElement('div'); ligne.className = 'mode-ligne';
+      var texte = document.createElement('div'); texte.className = 'texte';
+      texte.innerHTML = '<strong>◆ ' + e.lieu.nom + '</strong><small>' +
+        formatDistance(e.metres) +
+        (decouverts.indexOf(e.lieu.id) >= 0 ? ' · ✓ découvert' : ' · à découvrir') +
+        '</small>';
+      var b = document.createElement('button'); b.type = 'button';
+      b.textContent = '🧭 Y aller';
+      b.addEventListener('click', function () {
+        cheminExplorer = { x: e.lieu.x, y: e.lieu.y, nom: e.lieu.nom };
+        cible = { x: e.lieu.x, y: e.lieu.y };
+        panneauExplorer.style.display = 'none';
+        annoncer('🧭 Direction ' + e.lieu.nom + ' · ' +
+          formatDistance(e.metres) + ', suis le chemin pointillé.', 4000);
+      });
+      ligne.appendChild(texte); ligne.appendChild(b); zone.appendChild(ligne);
+    });
+  }
+  setInterval(function () {
+    if (mode !== 'dehors') return;
+    etat.lieuxDecouverts = etat.lieuxDecouverts || [];
+    DECOUVERTES.forEach(function (lieu) {
+      if (etat.lieuxDecouverts.indexOf(lieu.id) < 0 &&
+          Math.hypot(lieu.x - joueur.x, lieu.y - joueur.y) < 3) {
+        etat.lieuxDecouverts.push(lieu.id); sauvegarderEtat();
+        annoncer('📷 Nouveau lieu découvert : ' + lieu.nom + ' !', 4000);
+        if (panneauExplorer.style.display === 'block') majExplorer88();
+      }
+    });
+  }, 2000);
+
+  var ongletDiscuter88 = 'proximite', messagesDiscuter88 = [], groupeDiscuter88 = null;
+  function heureDiscuter88(t) {
+    var d = new Date(t || Date.now());
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function majDiscuter88() {
+    document.querySelectorAll('#discuter-onglets button').forEach(function (b) {
+      b.classList.toggle('actif', b.dataset.onglet === ongletDiscuter88);
+    });
+    var zone = document.getElementById('discuter-messages');
+    zone.innerHTML = '';
+    var visibles = messagesDiscuter88.filter(function (m) {
+      return ongletDiscuter88 === 'monde' || m.onglet === ongletDiscuter88 ||
+        (ongletDiscuter88 === 'amis' && m.onglet === 'proximite');
+    }).slice(-30);
+    if (!visibles.length) {
+      var vide = document.createElement('p');
+      vide.textContent = ongletDiscuter88 === 'groupe'
+        ? (groupeDiscuter88 ? 'Ton groupe est prêt : écris le premier message.'
+                            : 'Crée un groupe avec les mims proches pour discuter et explorer à plusieurs.')
+        : 'Aucun message ici pour le moment : salue les mims proches !';
+      zone.appendChild(vide);
+    }
+    visibles.forEach(function (m) {
+      var div = document.createElement('div');
+      div.className = 'discuter-message' + (m.de === 'Vous' ? ' moi' : '');
+      var heure = document.createElement('span'); heure.className = 'heure';
+      heure.textContent = heureDiscuter88(m.heure);
+      var texte = document.createElement('span');
+      texte.textContent = m.de + ' : ' + m.texte;
+      div.appendChild(heure); div.appendChild(texte); zone.appendChild(div);
+    });
+    zone.scrollTop = zone.scrollHeight;
+    var interactions = document.getElementById('discuter-interactions');
+    interactions.innerHTML = '';
+    var proches = mimsProches88();
+    if (!proches.length) {
+      var aucun = document.createElement('p');
+      aucun.textContent = 'Aucun mim à proximité pour le moment.';
+      interactions.appendChild(aucun);
+    }
+    proches.slice(0, 8).forEach(function (m) {
+      var ligne = document.createElement('div'); ligne.className = 'mode-ligne';
+      var texte = document.createElement('div'); texte.className = 'texte';
+      texte.innerHTML = '<strong>🌻 Mim</strong><small>À ' + m.metres +
+        ' m · ' + (m.metres <= 8 ? 'tout près' : 'dans le parc') + '</small>';
+      var parler = document.createElement('button'); parler.type = 'button';
+      parler.textContent = '💬'; parler.title = 'Parler';
+      parler.addEventListener('click', function () {
+        document.getElementById('discuter-saisie').focus();
+      });
+      var inviter = document.createElement('button'); inviter.type = 'button';
+      inviter.textContent = '👥'; inviter.title = 'Inviter dans le groupe';
+      inviter.addEventListener('click', function () { creerGroupe88(); });
+      ligne.appendChild(texte); ligne.appendChild(parler);
+      ligne.appendChild(inviter); interactions.appendChild(ligne);
+    });
+  }
+  window.__mimsparkMessageDiscuter = function (de, texte, onglet) {
+    messagesDiscuter88.push({ de: de, texte: texte,
+      onglet: onglet || 'proximite', heure: Date.now() });
+    if (panneauDiscuter.style.display === 'block') majDiscuter88();
+  };
+  function envoyerDiscuter88(texte) {
+    texte = String(texte || '').trim().slice(0, 90);
+    if (!texte) return;
+    joueur.bulle = texte; joueur.bulleJusqua = performance.now() + 4500;
+    if (window.parcIsoApi) window.parcIsoApi('/api/chat',
+      { message: texte }).catch(function () {});
+    window.__mimsparkMessageDiscuter('Vous', texte, ongletDiscuter88);
+  }
+  function creerGroupe88() {
+    var proches = mimsProches88().filter(function (m) { return m.metres <= 24; });
+    groupeDiscuter88 = { nom: 'Groupe du parc', membres: proches.length + 1 };
+    ongletDiscuter88 = 'groupe'; majDiscuter88();
+    annoncer('👥 Groupe créé avec ' + proches.length +
+      ' mim(s) proche(s) : discuter ensemble, explorer à plusieurs.', 4000);
+  }
+  document.querySelectorAll('#discuter-onglets button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      ongletDiscuter88 = b.dataset.onglet; majDiscuter88();
+    });
+  });
+  document.getElementById('discuter-envoyer').addEventListener('click', function () {
+    var champ = document.getElementById('discuter-saisie');
+    envoyerDiscuter88(champ.value); champ.value = '';
+  });
+  document.getElementById('discuter-saisie').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      envoyerDiscuter88(this.value); this.value = '';
+    }
+    e.stopPropagation();
+  });
+  document.getElementById('discuter-micro').addEventListener('click', function () {
+    document.getElementById('voix-btn').click();
+  });
+  document.querySelectorAll('[data-reaction]').forEach(function (b) {
+    b.addEventListener('click', function () { envoyerDiscuter88(b.dataset.reaction); });
+  });
+  document.getElementById('discuter-saluer').addEventListener('click',
+    function () { envoyerDiscuter88('👋 Salut !'); });
+  document.getElementById('discuter-reagir').addEventListener('click',
+    function () { envoyerDiscuter88('❤️'); });
+  document.getElementById('discuter-inviter').addEventListener('click',
+    function () { envoyerDiscuter88('✉️ Venez me rejoindre, on explore ensemble ?'); });
+  document.getElementById('discuter-groupe').addEventListener('click', creerGroupe88);
+  document.getElementById('discuter-creer-groupe').addEventListener('click', creerGroupe88);
+  document.getElementById('discuter-fermer').addEventListener('click', function () {
+    panneauDiscuter.style.display = 'none'; majModeActif88(null);
+  });
+  document.getElementById('explorer-fermer').addEventListener('click', function () {
+    panneauExplorer.style.display = 'none'; majModeActif88(null);
+  });
+  document.getElementById('explorer-carte').addEventListener('click', function () {
+    panneauExplorer.style.display = 'none';
+    document.getElementById('carte-btn').click();
+  });
+
+  var categorieCatalogue88 = 'tout', objetCatalogue88 = null;
+  var couleursCreation88 = ['#22d3ee', '#a78bfa', '#f27d26', '#34d399', '#f472b6'];
+  var materiauxCreation88 = ['naturel', 'bois clair', 'pierre douce', 'métal', 'verre'];
+  function entreesCatalogue88() {
+    var metaInt = {};
+    Object.keys(META || {}).forEach(function (nom) {
+      if (!(META_EXT || {})[nom]) metaInt[nom] = META[nom];
+    });
+    var liste = catalogueAssets(META_EXT || {}, metaInt);
+    (etat.creationsLibres || []).forEach(function (c) {
+      if (c.auteur === joueur.nom) return;
+      liste.push({ id: 'communaute:' + c.id, nom: c.description,
+        categorie: 'communaute', source: 'Créé par un mim',
+        icone: c.icone || '✨', auteur: c.auteur, description: c.description });
+    });
+    (etat.batiments || []).forEach(function (b) {
+      if (b.proprietaire === joueur.nom) return;
+      liste.push({ id: 'batiment-communaute:' + b.id,
+        nom: b.description || nomAsset(b.sprite), categorie: 'communaute',
+        source: 'Construit par un mim', icone: '🏠', auteur: b.proprietaire,
+        description: b.description || nomAsset(b.sprite), asset: b.sprite });
+    });
+    return liste;
+  }
+  function majOutilsCreation88() {
+    var outils = document.getElementById('creation-outils');
+    outils.style.display = fantomeCreation ? 'flex' : 'none';
+    if (!fantomeCreation) return;
+    document.getElementById('creation-outils-info').textContent =
+      'Aperçu fantôme : ' + fantomeCreation.nom + ' · taille ' +
+      fantomeCreation.taille + ' % · rotation ' + fantomeCreation.rotation +
+      '° · ' + fantomeCreation.materiau;
+    document.querySelector('[data-outil="grille"]').textContent =
+      '▦ Grille : ' + (fantomeCreation.grille ? 'activée' : 'coupée');
+  }
+  function choisirCatalogue88(entree) {
+    objetCatalogue88 = entree;
+    fantomeCreation = { nom: entree.nom, icone: entree.icone || '🧩',
+      x: Math.round(joueur.x + 2), y: Math.round(joueur.y + 1),
+      taille: 100, rotation: 0, couleur: couleursCreation88[0],
+      materiau: materiauxCreation88[0], grille: true,
+      categorie: entree.categorie, description: entree.description || entree.nom };
+    document.getElementById('creation-description').value =
+      entree.description || entree.nom;
+    majOutilsCreation88();
+    annoncer('🧩 Aperçu fantôme : ' + entree.nom +
+      '. Déplace, pivote, redimensionne, puis Placer.', 4000);
+  }
+  function majCatalogue88() {
+    var grille = document.getElementById('catalogue-grille');
+    grille.innerHTML = '';
+    var recherche = document.getElementById('catalogue-recherche').value;
+    var entrees = filtrerCatalogue(entreesCatalogue88(),
+      categorieCatalogue88, recherche);
+    if (!entrees.length) {
+      var vide = document.createElement('p');
+      vide.textContent = 'Rien dans cette catégorie pour cette recherche.';
+      grille.appendChild(vide); return;
+    }
+    entrees.forEach(function (entree) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'catalogue-tuile';
+      if (entree.asset) {
+        var img = document.createElement('img');
+        img.loading = 'lazy'; img.alt = '';
+        img.src = (entree.interieur ? '/iso-assets/assets-interieur/'
+          : '/iso-assets/assets/') + entree.asset + '.webp';
+        b.appendChild(img);
+      } else {
+        var icone = document.createElement('span');
+        icone.style.fontSize = '34px'; icone.textContent = entree.icone || '✨';
+        b.appendChild(icone);
+      }
+      var nom = document.createElement('span'); nom.textContent = entree.nom;
+      var source = document.createElement('small'); source.textContent = entree.source;
+      b.appendChild(nom); b.appendChild(source);
+      b.addEventListener('click', function () { choisirCatalogue88(entree); });
+      grille.appendChild(b);
+    });
+  }
+  document.querySelectorAll('#catalogue-categories button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      categorieCatalogue88 = b.dataset.categorie;
+      document.querySelectorAll('#catalogue-categories button').forEach(function (x) {
+        x.classList.toggle('actif', x === b);
+      });
+      majCatalogue88();
+    });
+  });
+  document.getElementById('catalogue-recherche')
+    .addEventListener('input', majCatalogue88);
+  document.querySelectorAll('#creation-outils [data-outil]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!fantomeCreation) return;
+      var outil = b.dataset.outil;
+      if (outil === 'deplacer') {
+        fantomeCreation.x += 1;
+        if (fantomeCreation.x > joueur.x + 4) {
+          fantomeCreation.x = Math.round(joueur.x - 2);
+          fantomeCreation.y += 1;
+        }
+      } else if (outil === 'pivoter') {
+        fantomeCreation.rotation = (fantomeCreation.rotation + 45) % 360;
+      } else if (outil === 'redimensionner') {
+        var tailles = [60, 100, 140, 180];
+        fantomeCreation.taille = tailles[
+          (tailles.indexOf(fantomeCreation.taille) + 1) % tailles.length];
+      } else if (outil === 'couleur') {
+        fantomeCreation.couleur = couleursCreation88[
+          (couleursCreation88.indexOf(fantomeCreation.couleur) + 1) %
+          couleursCreation88.length];
+      } else if (outil === 'materiau') {
+        fantomeCreation.materiau = materiauxCreation88[
+          (materiauxCreation88.indexOf(fantomeCreation.materiau) + 1) %
+          materiauxCreation88.length];
+      } else if (outil === 'grille') {
+        fantomeCreation.grille = !fantomeCreation.grille;
+        if (fantomeCreation.grille) {
+          fantomeCreation.x = Math.round(fantomeCreation.x);
+          fantomeCreation.y = Math.round(fantomeCreation.y);
+        }
+      }
+      majOutilsCreation88();
+    });
+  });
+  document.getElementById('creation-fantome-annuler')
+    .addEventListener('click', function () {
+      fantomeCreation = null; objetCatalogue88 = null; majOutilsCreation88();
+    });
+  document.getElementById('creation-placer').addEventListener('click', function () {
+    if (!fantomeCreation || !objetCatalogue88) return;
+    var description = fantomeCreation.description + ' ' +
+      fantomeCreation.materiau;
+    if (fantomeCreation.categorie === 'batiment') {
+      document.getElementById('creation-description').value = description;
+      document.getElementById('creation-taille').value =
+        Math.min(140, fantomeCreation.taille);
+      statutCreation('Construction choisie dans le catalogue : bâtis-la sur ta parcelle, vote de la communauté 24 h.');
+      majChoixCreation();
+      return;
+    }
+    var ap = analyserCreationLibre(description, fantomeCreation.taille);
+    if (!ap.ok) { statutCreation(ap.raison); return; }
+    envoyerAction('creation-libre', { description: ap.description,
+      taille: ap.taille, x: fantomeCreation.x, y: fantomeCreation.y });
+    etat.creationsLibres = etat.creationsLibres || [];
+    etat.creationsLibres.push({ id: 'locale-' + Date.now(),
+      auteur: joueur.nom, description: ap.description,
+      categorie: ap.categorie, icone: fantomeCreation.icone,
+      taille: ap.taille, x: fantomeCreation.x, y: fantomeCreation.y,
+      etat: 'chantier', poidsMemoireKo: ap.poidsMemoireKo,
+      vote: ap.voteRequis
+        ? { debut: Date.now(), fin: Date.now() + 24 * 3600 * 1000,
+            pour: 0, contre: 0 } : null });
+    annoncer('✨ Chantier lancé : ' + fantomeCreation.nom +
+      (ap.voteRequis ? ' · objet lourd : vote 24 h' : ' · sans vote'), 4000);
+    fantomeCreation = null; objetCatalogue88 = null; majOutilsCreation88();
+    panneauCreation.style.display = 'none'; majModeActif88(null);
+  });
+
+  document.querySelectorAll('#modes-bas button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode88 = b.dataset.mode;
+      fermerModes88(); majModeActif88(mode88);
+      if (mode88 === 'explorer') {
+        majExplorer88(); panneauExplorer.style.display = 'block';
+      } else if (mode88 === 'discuter') {
+        majDiscuter88(); panneauDiscuter.style.display = 'block';
+      } else {
+        statutCreation(''); majChoixCreation(); majVotesCreation();
+        majCatalogue88(); panneauCreation.style.display = 'block';
+      }
+    });
+  });
+  document.getElementById('creation-btn').addEventListener('click', function () {
+    majModeActif88('creation'); majCatalogue88();
+  });
+  document.getElementById('creation-fermer').addEventListener('click', function () {
+    majModeActif88(null);
+  });
+
   /* v75 : se deconnecter. Retour a l'accueil sans effacer
      l'identite locale (pseudo, apparence, accueil termine gardes) ;
      le drapeau de session empeche le retour direct automatique
@@ -9072,6 +9648,8 @@ if (typeof document !== 'undefined') {
               bullesAutres[m.pseudo] = { texte: m.message,
                 jusqua: performance.now() + 6000 };
             if (m.pseudo === 'Muse') annoncer('🧚 Muse : ' + m.message, 7000);
+            if (m.pseudo !== pseudoSync && window.__mimsparkMessageDiscuter)
+              window.__mimsparkMessageDiscuter('Mim proche', m.message, 'proximite');
           }
         });
         autresJoueursVue = (d.presenceIso || [])
@@ -9697,6 +10275,8 @@ if (typeof document !== 'undefined') {
       creationsLibres: mode === 'dehors' ? etat.creationsLibres : [],
       detritus: mode === 'dehors' ? etat.detritus : [],
       destination: mode === 'dehors' ? cible : null, temps: now / 1000,
+      cheminExplorer: mode === 'dehors' ? cheminExplorer : null,
+      fantomeCreation: mode === 'dehors' ? fantomeCreation : null,
       lampeAllumee: mode === 'dehors' && possedeLampe() && lampeAllumee,
       vehicules: mode === 'dehors' && vehiculeActif
         ? [{ type: vehiculeActif.type, x: joueur.x - 0.7, y: joueur.y + 0.5 }] : [],

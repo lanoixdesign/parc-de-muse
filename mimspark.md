@@ -146,3 +146,19 @@ Chaque mim commence avec pain, livre, stylo, lampe de poche et grand sac ; ces u
 ## Déplacement et marche (v84)
 
 Le mim se tourne toujours vers là où il va, en 8 directions écran : clic à gauche, il marche de profil vers la gauche ; vers le haut-droite, de dos vers la droite ; vers le bas, de face. L'animation de marche (jambes et bras opposés, rebond, balancement et tangage à chaque pas) est calée sur la distance réellement parcourue au sol : un cycle complet par environ 0,74 tuile, elle accélère en course et s'arrête net à l'arrêt. Clic droit maintenu : la carte se déplace pour regarder aux alentours sans bouger le mim. Clic droit sur un objet : menu radial d'interactions contextuelles. Boire et manger vérifient l'eau et la nourriture au moment de la demande ; les suggestions (remplir sa gourde à la fontaine, créer un sandwich ou du pain) ne viennent qu'à ce moment-là, jamais avant. Les messages flash en haut se ferment par la croix ou un clic ailleurs et durent 3 à 4 secondes maximum. Carte de partage OpenGraph/Twitter 1200×630 au logo officiel. Le menu radial du clic droit est une grande roue de segments sombres translucides au bord violet et turquoise : le segment survolé devient violet lumineux, chaque action porte icône, libellé et sous-libellé, et l'objet visé est au centre. Le titre du site, dans l'onglet du navigateur à côté du favicon comme dans les cartes de partage OpenGraph/Twitter et les données structurées, est « MimsPark - un monde qui vous ressemble » ; le slogan du logo reste « Créer · Discuter · Explorer ».
+
+## Trois modes (v88)
+
+MimsPark s'oriente en trois modes, boutons en bas de l'écran, violet
+sombre : **Explorer** (lieux avec distances, chemin pointillé vers la
+destination, nouveau lieu découvert, amis à proximité), **Discuter**
+(fenêtre discussion panneau sombre violet, onglets Proximité / Groupe /
+Amis / Monde, messages avec heures, saisie, micro de proximité,
+réactions, saluer / réagir / inviter / groupe, interactions avec les
+mims proches et distances en mètres, création de groupe) et **Mode
+Création** (catalogue des objets déjà construits par les autres mims et
+de tous les éléments du monde rangés en catégories mobilier, bâtiment,
+nature, décoration, véhicules et communauté, recherche, aperçu fantôme,
+déplacer, pivoter, redimensionner, couleur, matériau, grille, puis
+placer ; vote de la communauté seulement pour les constructions et les
+objets lourds en mémoire).
