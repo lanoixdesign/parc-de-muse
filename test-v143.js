@@ -8,11 +8,11 @@ const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const offline = lire('offline.html');
 
-assert.ok(iso.includes('MimsPark · v143'));
-assert.ok(iso.includes('<script data-boot="v143">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 143'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 143'));
-assert.ok(sw.includes('mimspark-v143-navigation-reseau-patient'));
+assert.ok(iso.includes('MimsPark · v144'));
+assert.ok(iso.includes('<script data-boot="v144">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 144'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 144'));
+assert.ok(sw.includes('mimspark-v144-creation-droite-bascule-panneaux'));
 assert.ok(sw.includes('DELAIS_NAVIGATION143 = [15000, 10000, 10000]'));
 assert.ok(!sw.includes("fetch(req.url, { cache: 'no-store',\n      credentials: 'same-origin' }).catch(function () {\n      return caches.match('/offline.html');"),
   'ancien fallback immediat supprime');
@@ -46,8 +46,8 @@ async function simuler(fetchImpl, cachesImpl) {
 }
 const cachesBase = () => {
   const noms = ['mimspark-v142-enclos-sport-fonctionnel-shell',
-    'mimspark-v143-navigation-reseau-patient-shell',
-    'mimspark-v143-navigation-reseau-patient-assets', 'vieux-cache'];
+    'mimspark-v144-creation-droite-bascule-panneaux-shell',
+    'mimspark-v144-creation-droite-bascule-panneaux-assets', 'vieux-cache'];
   return {
     noms,
     keys: async () => noms.slice(),
@@ -106,13 +106,13 @@ const cachesBase = () => {
   assert.strictEqual(appels, 3);
   console.log('test-v143 vrai hors-ligne OK');
 
-  // 5. Purge : anciens caches supprimes, caches v143 conserves.
+  // 5. Purge : anciens caches supprimes, caches v144 conserves.
   const caches = cachesBase();
   sim = await simuler(async () => new Response('x'), caches);
   await sim.api.purgerAnciensCaches143();
   assert.deepStrictEqual(caches.noms.sort(), [
-    'mimspark-v143-navigation-reseau-patient-assets',
-    'mimspark-v143-navigation-reseau-patient-shell']);
+    'mimspark-v144-creation-droite-bascule-panneaux-assets',
+    'mimspark-v144-creation-droite-bascule-panneaux-shell']);
   console.log('test-v143 purge anciens caches OK');
   console.log('test-v143 OK');
 })().catch(e => { console.error(e); process.exit(1); });

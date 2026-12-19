@@ -16,12 +16,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v143'));
-assert.ok(iso.includes('<script data-boot="v143">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 143'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 143'));
-assert.ok(sw.includes('mimspark-v143-navigation-reseau-patient'));
-assert.ok(llms.includes('Version actuelle : v143'));
+assert.ok(iso.includes('MimsPark · v144'));
+assert.ok(iso.includes('<script data-boot="v144">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 144'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 144'));
+assert.ok(sw.includes('mimspark-v144-creation-droite-bascule-panneaux'));
+assert.ok(llms.includes('Version actuelle : v144'));
 
 // Profils : jamais de mot coupe, taille selon longueur.
 assert.ok(iso.includes('overflow-wrap:normal!important;\n    word-break:normal!important;hyphens:none;text-wrap:balance'));
@@ -171,9 +171,9 @@ for (const poignee of poigneesMobile) {
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 143);
+    assert.strictEqual(sante.version, 144);
     const page = await (await fetch('http://127.0.0.1:' + port + '/')).text();
-    assert.ok(page.includes('MimsPark · v143'));
+    assert.ok(page.includes('MimsPark · v144'));
     assert.ok(page.includes('⤢ Agrandir'));
     console.log('test-v136 : OK (profils sans mot coupe, Agrandir explicite desktop/mobile Construction/Discussion, user-select panneaux sauf champs, micro cercles egaux, discussion entiere, HUD visible, un seul Placer, etiquettes relevees, sante 141)');
   } finally { serveur.kill(); }

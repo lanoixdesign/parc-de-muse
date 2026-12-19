@@ -8,8 +8,8 @@ const vm = require('vm');
 const iso = fs.readFileSync(path.join(__dirname, 'iso.html'), 'utf8');
 const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const readme = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8');
-assert.ok(iso.includes('MimsPark · v143'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 143'));
+assert.ok(iso.includes('MimsPark · v144'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 144'));
 assert.ok(iso.includes('id="hud-sport142"'));
 assert.ok(iso.includes('ancragesSport142'));
 assert.ok(readme.includes('Antahonist') && readme.includes('ThirdAngle'));
@@ -167,7 +167,7 @@ assert.ok(iso.includes('montant-loin142') && iso.includes('barre142'),
   'cadre foot en couches profondeur');
 assert.ok(readme.includes('cadre de but 4,4 m') &&
   readme.includes('cerceau à 2,58 m') &&
-  readme.includes('capacité 76 places'));
+  readme.includes('capacité 70 places'));
 // Echelle ancrages client = serveur.
 const bacIso = { Math, console };
 vm.createContext(bacIso);
@@ -187,7 +187,7 @@ assert.strictEqual(ancFoot[0].bouche, 2.2);
 assert.strictEqual(ancBasket[0].z, 2.45);
 assert.strictEqual(ancBasket[0].rayon, .30);
 const places142 = bacIso.__places();
-assert.strictEqual(places142.length, 76, 'capacite gradins');
+assert.strictEqual(places142.length, 70, 'capacite gradins');
 assert.ok(places142.every(p => p.x >= 1 && p.x <= 34 &&
   p.y >= 28.3 && p.y <= 37.7), 'gradins dans enclos');
 assert.ok(!bacIso.__gradins.some(g => g.cote === 'nord' &&
@@ -228,7 +228,7 @@ const assis142 = bac.__action('SpectGradin', { geste:'gradin',
 assert.ok(assis142.ok && assis142.place.id === place142.id);
 assert.strictEqual(mFoot.joueurs.SpectGradin, 'spectateur');
 let etatGradins142 = bac.__etat('SpectGradin', now);
-assert.strictEqual(etatGradins142.gradins.capacite, 76);
+assert.strictEqual(etatGradins142.gradins.capacite, 70);
 assert.strictEqual(etatGradins142.gradins.occupes, 1);
 assert.strictEqual(etatGradins142.gradins.maPlace, place142.id);
 presence('AutreGradin', place142.x, place142.y + .8);
@@ -247,7 +247,7 @@ assert.deepStrictEqual(
   { cote:'nord', centre:17.5 }, 'entree foot nord distincte');
 assert.deepStrictEqual(
   { cote:clBasket142.entree.cote, centre:clBasket142.entree.centre },
-  { cote:'ouest', centre:32.5 }, 'entree basket ouest distincte');
+  { cote:'sud', centre:29 }, 'entree basket sud distincte v144');
 for (const p of bac.__places()) {
   const t = p.terrainId === foot.id ? foot : basket;
   assert.ok(bac.__dansCloture(t, p.x, p.y),
