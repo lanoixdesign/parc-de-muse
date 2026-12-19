@@ -144,7 +144,29 @@
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* v68 voix de proximite : bouton micro bas, actif vert, parle pulse */
   #voix-btn.actif{background:#1d9e75;color:#fff}
+  #voix-btn.transcription{background:#7c3aed;color:#fff}
+  #voix-btn.deux{background:linear-gradient(135deg,#1d9e75 50%,#7c3aed 50%);color:#fff}
+  .voix-modes135{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+  .voix-modes135 button{border:2px solid #cbd5e1;border-radius:14px;padding:9px 5px;background:#fff;color:#17324a;font:inherit;font-weight:800;cursor:pointer}
+  .voix-modes135 button[aria-pressed="true"]{border-color:#7c3aed;background:#ede9fe}
+  .voix-modes135 button:focus-visible{outline:3px solid #f2b234;outline-offset:2px}
+  #voix-interim135{min-height:22px;border-radius:12px;padding:7px 10px;background:#f5f3ff;color:#4c1d95;font-weight:700}
+  @media (max-width:480px){.voix-modes135{grid-template-columns:1fr}.voix-modes135 button{text-align:left;padding:10px 12px}}
   #voix-btn.parle{animation:voixPulse .7s ease-in-out infinite alternate}
+  /* v135 : petit rond T a cote du micro. Plein violet = transcription
+     active ; T barre en diagonale = inactive. */
+  #transcription-btn135{position:relative;flex:0 0 auto;width:34px;height:34px;
+    border:2px solid #94a3b8;border-radius:50%;background:#2a3942;color:#cbd5e1;
+    font:inherit;font-size:16px;font-weight:900;line-height:1;padding:0;
+    cursor:pointer;overflow:hidden}
+  #transcription-btn135.actif{background:#7c3aed;border-color:#c4b5fd;color:#fff;
+    box-shadow:0 0 0 2px rgba(124,58,237,.35)}
+  #transcription-btn135.inactif::after{content:"";position:absolute;left:-18%;
+    top:50%;width:136%;height:3px;border-radius:999px;background:#f87171;
+    transform:rotate(-45deg);transform-origin:center;pointer-events:none}
+  #transcription-btn135:hover,#transcription-btn135:focus-visible{
+    outline:2px solid #c4b5fd;outline-offset:2px}
+  @media (max-width:640px){#transcription-btn135{width:32px;height:32px}}
   @keyframes voixPulse{from{box-shadow:0 0 0 0 rgba(29,158,117,.55)}to{box-shadow:0 0 0 12px rgba(29,158,117,0)}}
   #voix-proches{list-style:none;margin:8px 0;padding:0}
   #voix-proches li{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
@@ -1949,11 +1971,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v134">
+<script data-boot="v135">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 134; /* v134 version du client charge */
+window.__mimsparkVersion = 135; /* v135 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2303,7 +2325,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v134</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v135</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -2489,7 +2511,7 @@ setTimeout(function () {
   <p>Jeu gratuit, aucune vente sur le site : pas de conditions générales de vente. Les MC sont une monnaie de jeu sans valeur monétaire.</p></section>
   <section><h3>Hébergement</h3><p>o2switch, sur l’espace d’hébergement de l’éditeur.</p></section>
   <section><h3>Cookies</h3><p>Aucun cookie publicitaire ni traceur tiers. Stockage local nécessaire seulement : pseudo, apparence, position, langue, notifications et cache de l’application.</p></section>
-  <section><h3>Données et sécurité</h3><p>Le serveur journalise pseudo, constructions, courrier secret, messages au Maître du jeu et rapports de modération. Voix de proximité en pair à pair, avec ton accord, sans enregistrement.</p>
+  <section><h3>Données et sécurité</h3><p>Le serveur journalise pseudo, constructions, courrier secret, messages au Maître du jeu et rapports de modération. Voix de proximité en pair à pair, avec ton accord, sans enregistrement. Transcription optionnelle : phrase finale affichée seulement en bulle éphémère aux mims proches du même lieu, jamais journalisée ni stockée par MimsPark ; selon le navigateur, la reconnaissance peut être traitée par son fournisseur.</p>
   <p>La modération n’a que des fins de sécurité et de prévention. Le Maître du jeu ne participe pas aux conversations publiques. Il censure les gros mots, lutte contre spam, harcèlement, violence verbale et échanges douteux, et peut avertir, bloquer temporairement puis bannir.</p></section>
   <p><a href="/mentions-legales" target="_blank" rel="noopener">Lire la page complète des mentions légales</a></p>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
@@ -2514,7 +2536,15 @@ setTimeout(function () {
      explicite, la voix voyage en pair à pair entre navigateurs, et
      <strong>rien n'est enregistré</strong>. Coupe ton micro quand tu veux.
      Tu peux aussi couper le haut-parleur d'un mim proche, seulement chez toi.</p>
-  <p id="voix-statut">Micro coupé. Personne ne t'entend.</p>
+  <p><strong>Choisis comment parler aux mims proches :</strong></p>
+  <div class="voix-modes135" role="group" aria-label="Mode micro">
+    <button id="voix-mode-voix135" type="button" aria-pressed="true">🎙️ Voix de proximité</button>
+    <button id="voix-mode-transcription135" type="button" aria-pressed="false">💬 Transcription en bulle</button>
+    <button id="voix-mode-deux135" type="button" aria-pressed="false">🎙️💬 Les deux</button>
+  </div>
+  <p>En transcription, tes phrases finales apparaissent seulement en bulle au-dessus de ton mim pour les personnes proches, dans le même lieu. Elles ne vont ni dans la discussion publique ni dans le journal. Aucun audio n’est enregistré.</p>
+  <p id="voix-statut" aria-live="polite">Micro coupé. Personne ne t'entend.</p>
+  <p id="voix-interim135" aria-live="polite" hidden></p>
   <button id="voix-tout-basculer" type="button" aria-pressed="false">🔇 Couper toutes les voix</button>
   <ul id="voix-proches"></ul>
   <div class="ligne" style="justify-content:flex-end;margin-top:10px">
@@ -2623,6 +2653,7 @@ setTimeout(function () {
 <nav id="barre-discussion" aria-label="Barre de discussion">
   <button id="discuter-ouvrir" type="button" aria-label="Ouvrir la discussion" title="Discussion">💬<span class="pastille-notif" id="pastille-groupe-barre" hidden>0</span><span class="pastille-notif" id="pastille-amis-barre" hidden>0</span></button>
   <button id="voix-btn" type="button" aria-label="Discussion vocale de proximité, micro coupé" aria-pressed="false" title="Micro de proximité">🎙️</button>
+  <button id="transcription-btn135" class="inactif" type="button" aria-label="Transcription inactive, cliquer pour activer" aria-pressed="false" title="Transcription inactive, cliquer pour activer"><span aria-hidden="true">T</span></button>
 </nav>
 <div id="parcelle-barre">
   <span id="parcelle-info"></span>
@@ -3116,6 +3147,27 @@ var TRADUCTIONS_EN = [
   ["Réactiver le haut-parleur de ce mim proche", "Unmute this nearby mim's speaker"],
   ["Couper toutes les voix", "Mute all voices"],
   ["Réactiver toutes les voix", "Unmute all voices"],
+  ["Choisis comment parler aux mims proches :", "Choose how to talk to nearby mims:"],
+  ["Voix de proximité", "Proximity voice"],
+  ["Transcription en bulle", "Bubble transcription"],
+  ["Les deux", "Both"],
+  ["En transcription, tes phrases finales apparaissent seulement en bulle au-dessus de ton mim pour les personnes proches, dans le même lieu. Elles ne vont ni dans la discussion publique ni dans le journal. Aucun audio n’est enregistré.", "With transcription, your final sentences only appear in a bubble above your mim for nearby people in the same place. They do not go to public chat or the journal. No audio is recorded."],
+  ["Mode micro", "Microphone mode"],
+  ["Activer la transcription", "Turn on transcription"],
+  ["Arrêter la transcription", "Stop transcription"],
+  ["Activer voix + transcription", "Turn on voice + transcription"],
+  ["Arrêter voix + transcription", "Stop voice + transcription"],
+  ["Transcription active : parle, ta phrase apparaîtra en bulle pour les mims proches. Aucun enregistrement.", "Transcription on: speak and your sentence will appear in a bubble for nearby mims. Nothing is recorded."],
+  ["Voix + transcription actives : les mims proches t’entendent et voient ta bulle. Aucun enregistrement.", "Voice + transcription on: nearby mims hear you and see your bubble. Nothing is recorded."],
+  ["Transcription arrêtée.", "Transcription stopped."],
+  ["Micro et transcription arrêtés.", "Microphone and transcription stopped."],
+  ["Ton navigateur ne propose pas la transcription vocale ici. Essaie Chrome ou Edge, ou utilise la voix de proximité.", "Your browser does not offer speech transcription here. Try Chrome or Edge, or use proximity voice."],
+  ["Transcription refusée : autorise le micro dans ton navigateur si tu changes d’avis.", "Transcription denied: allow the microphone in your browser if you change your mind."],
+  ["La transcription s’est arrêtée. Tu peux la relancer.", "Transcription stopped. You can start it again."],
+  ["Je t’écoute…", "Listening…"],
+  ["transcription active", "transcription on"],
+  ["Transcription active, cliquer pour arrêter", "Transcription on, click to stop"],
+  ["Transcription inactive, cliquer pour activer", "Transcription off, click to turn on"],
   ["Pensé et proposé par Micaël Lanoix.", "Designed and offered by Micaël Lanoix."],
   ["Autre jeu du créateur :", "Another game by the creator:"],
   ["Que veux-tu faire ?", "What would you like to do?"],
@@ -3495,7 +3547,8 @@ function volumeVoixEntendu(distance, hautParleurCoupe) {
 }
 function prochesVoix(presence, moi, lieu, hautParleursCoupes, toutesVoixCoupees) {
   return (presence || []).filter(function (j) {
-    return j && j.pseudo && j.pseudo !== moi.pseudo && j.voix === true &&
+    return j && j.pseudo && j.pseudo !== moi.pseudo &&
+      (j.voix === true || j.transcription === true) &&
       j.lieu === lieu &&
       Math.hypot(j.x - moi.x, j.y - moi.y) <= VOIX_RAYON;
   }).map(function (j) {
@@ -3508,7 +3561,9 @@ function prochesVoix(presence, moi, lieu, hautParleursCoupes, toutesVoixCoupees)
       volume: volumeVoixEntendu(d, coupe),
       hautParleurCoupe: coupe,
       apparence: normaliserApparence(j.apparence),
-      parle: j.voixParle === true };
+      parle: j.voixParle === true,
+      transcription: j.transcription === true,
+      voix: j.voix === true };
   }).sort(function (a, b) { return a.distance - b.distance; });
 }
 function traduireTexte(texte) {
@@ -14661,6 +14716,39 @@ if (typeof document !== 'undefined') {
        aucun enregistrement, volume selon distance, mims proches du
        meme lieu seulement. Refus propre, mobile et bureau. */
     var voixActive = false, voixFlux = null, voixParleLocal = false;
+    /* v135 : choix explicite dans le panneau micro. Le mode est
+       memorise localement, mais rien ne demarre sans le bouton
+       Activer (consentement a chaque session). */
+    var modeMicro135 = 'voix';
+    try {
+      var modeSauve135 = localStorage.getItem('mimsparkModeMicro135');
+      if (['voix','transcription','deux'].indexOf(modeSauve135) >= 0)
+        modeMicro135 = modeSauve135;
+    } catch (e135) {}
+    var transcriptionActive135 = false, reconnaissance135 = null;
+    /* Preference de session seulement : on se souvient du choix T
+       dans l'onglet, mais on ne rouvre jamais le micro tout seul
+       apres un rechargement (nouveau clic = nouveau consentement). */
+    var transcriptionPrefereeSession135 = false;
+    try {
+      transcriptionPrefereeSession135 =
+        sessionStorage.getItem('mimsparkTranscriptionSession135') === '1';
+      if (transcriptionPrefereeSession135 && modeMicro135 === 'voix')
+        modeMicro135 = 'transcription';
+    } catch (e135) {}
+    function memoriserTranscriptionSession135(active135) {
+      transcriptionPrefereeSession135 = !!active135;
+      try {
+        sessionStorage.setItem('mimsparkTranscriptionSession135',
+          active135 ? '1' : '0');
+      } catch (e135) {}
+    }
+    var transcriptionVoulue135 = false, interim135 = '';
+    var dernierEnvoiTranscription135 = 0, fileTranscription135 = null;
+    var minuteurTranscription135 = null, erreurFatale135 = false;
+    function microQuelqueChose135() {
+      return voixActive || transcriptionActive135;
+    }
     var voixPairs = {}; // pseudo -> {pc, audio, analyseur, parle}
     var voixProchesActuels = [];
     /* v118 : choix strictement local, jamais envoye au serveur ni a
@@ -14705,21 +14793,68 @@ if (typeof document !== 'undefined') {
     function majBoutonVoix() {
       var b = document.getElementById('voix-btn');
       if (b) {
-        b.classList.toggle('actif', voixActive);
-        b.classList.toggle('parle', voixActive && voixParleLocal);
-        b.setAttribute('aria-pressed', voixActive ? 'true' : 'false');
-        b.setAttribute('aria-label', voixActive
-          ? 'Discussion vocale de proximité, micro activé'
-          : 'Discussion vocale de proximité, micro coupé');
-        b.textContent = voixActive ? '🎙️' : '🎙️';
+        b.classList.toggle('actif', voixActive && !transcriptionActive135);
+        b.classList.toggle('transcription',
+          transcriptionActive135 && !voixActive);
+        b.classList.toggle('deux', voixActive && transcriptionActive135);
+        b.classList.toggle('parle',
+          (voixActive && voixParleLocal) || !!interim135);
+        b.setAttribute('aria-pressed',
+          microQuelqueChose135() ? 'true' : 'false');
+        b.setAttribute('aria-label', voixActive && transcriptionActive135
+          ? 'Voix et transcription de proximité activées'
+          : transcriptionActive135
+            ? 'Transcription de proximité activée'
+            : voixActive
+              ? 'Discussion vocale de proximité, micro activé'
+              : 'Discussion vocale de proximité, micro coupé');
+        b.textContent = transcriptionActive135 && !voixActive
+          ? '💬' : voixActive && transcriptionActive135 ? '🎙️💬' : '🎙️';
+      }
+      var boutonT135 = document.getElementById('transcription-btn135');
+      if (boutonT135) {
+        boutonT135.classList.toggle('actif', transcriptionActive135);
+        boutonT135.classList.toggle('inactif', !transcriptionActive135);
+        boutonT135.setAttribute('aria-pressed',
+          transcriptionActive135 ? 'true' : 'false');
+        var libelleT135 = transcriptionActive135
+          ? 'Transcription active, cliquer pour arrêter'
+          : 'Transcription inactive, cliquer pour activer';
+        boutonT135.setAttribute('aria-label', libelleT135);
+        boutonT135.title = libelleT135;
       }
       var statut = document.getElementById('voix-statut');
-      if (statut) statut.textContent = voixActive
-        ? "Micro activé : les mims proches peuvent t'entendre. Aucun enregistrement."
-        : 'Micro coupé. Personne ne t\'entend.';
+      if (statut) statut.textContent =
+        voixActive && transcriptionActive135
+          ? 'Voix + transcription actives : les mims proches t’entendent et voient ta bulle. Aucun enregistrement.'
+          : transcriptionActive135
+            ? 'Transcription active : parle, ta phrase apparaîtra en bulle pour les mims proches. Aucun enregistrement.'
+            : voixActive
+              ? "Micro activé : les mims proches peuvent t'entendre. Aucun enregistrement."
+              : 'Micro coupé. Personne ne t\'entend.';
+      ['voix','transcription','deux'].forEach(function (m135) {
+        var bm135 = document.getElementById('voix-mode-' + m135 + '135');
+        if (bm135) bm135.setAttribute('aria-pressed',
+          modeMicro135 === m135 ? 'true' : 'false');
+      });
+      var zoneInterim135 = document.getElementById('voix-interim135');
+      if (zoneInterim135) {
+        zoneInterim135.hidden = !transcriptionActive135;
+        zoneInterim135.textContent = transcriptionActive135
+          ? (interim135 ? '💬 ' + interim135 : '💬 Je t’écoute…') : '';
+      }
       var basculer = document.getElementById('voix-basculer');
-      if (basculer) basculer.textContent = voixActive
-        ? '🔇 Couper mon micro' : '🎙️ Activer mon micro';
+      if (basculer) basculer.textContent = microQuelqueChose135()
+        ? (modeMicro135 === 'transcription'
+            ? '⏹️ Arrêter la transcription'
+            : modeMicro135 === 'deux'
+              ? '⏹️ Arrêter voix + transcription'
+              : '🔇 Couper mon micro')
+        : (modeMicro135 === 'transcription'
+            ? '💬 Activer la transcription'
+            : modeMicro135 === 'deux'
+              ? '🎙️💬 Activer voix + transcription'
+              : '🎙️ Activer mon micro');
       var tout = document.getElementById('voix-tout-basculer');
       if (tout) {
         tout.textContent = voixToutesCoupees
@@ -14734,7 +14869,7 @@ if (typeof document !== 'undefined') {
         liste.innerHTML = '';
         if (!voixProchesActuels.length) {
           var vide = document.createElement('li');
-          vide.textContent = 'Aucun mim proche avec micro activé pour le moment.';
+          vide.textContent = 'Aucun mim proche avec micro ou transcription activé pour le moment.';
           liste.appendChild(vide);
         }
         voixProchesActuels.forEach(function (p) {
@@ -14752,9 +14887,12 @@ if (typeof document !== 'undefined') {
           li.appendChild(point);
           var txt = document.createElement('span');
           txt.className = 'voix-proche-texte';
-          txt.textContent = '🎙️ Un mim proche · ' + p.distance + ' m' +
+          txt.textContent = (p.transcription ? '💬 ' : '🎙️ ') +
+            'Un mim proche · ' + p.distance + ' m' +
             (p.hautParleurCoupe ? ' · coupé chez toi'
-              : (p.parle ? ' · parle' : ' · micro activé'));
+              : (p.parle ? ' · parle'
+                : p.transcription ? ' · transcription active'
+                  : ' · micro activé'));
           li.appendChild(txt);
           var bouton = document.createElement('button');
           bouton.type = 'button';
@@ -14871,7 +15009,7 @@ if (typeof document !== 'undefined') {
       });
     }
     function majVoixProximite(presence, lieu) {
-      voixProchesActuels = voixActive
+      voixProchesActuels = microQuelqueChose135()
         ? prochesVoix(presence,
             { pseudo: pseudoSync, x: joueur.x, y: joueur.y }, lieu,
             voixHautParleursCoupes, voixToutesCoupees)
@@ -14886,7 +15024,7 @@ if (typeof document !== 'undefined') {
         }
         /* Initiateur deterministe : le pseudo le plus petit appelle,
            l'autre repond, jamais deux offres croisees. */
-        if (voixActive && !pair && pseudoSync < p.pseudo)
+        if (voixActive && p.voix !== false && !pair && pseudoSync < p.pseudo)
           appelerPairVoix(p.pseudo);
       });
       Object.keys(voixPairs).forEach(function (pseudo) {
@@ -14918,24 +15056,194 @@ if (typeof document !== 'undefined') {
         }
       });
     }, 300);
-    function couperVoix(annoncerFin) {
+
+    /* v135 transcription : Web Speech API du navigateur seulement.
+       Interim = local (bulle + panneau), jamais envoye. Final =
+       petite action API GET en-tete, bulle ephemere proches meme
+       lieu/rayon voix, jamais discussion publique/journal. Aucun
+       audio n'est enregistre ni envoye par MimsPark ; selon le
+       navigateur, la reconnaissance peut etre traitee par son
+       fournisseur (limite dite dans le rapport/README). */
+    function nettoyerPhrase135(texte) {
+      return String(texte || '').replace(/[<>\u0000-\u001f]/g, ' ')
+        .replace(/\s+/g, ' ').trim().slice(0, 180);
+    }
+    function envoyerTranscription135(texte) {
+      texte = nettoyerPhrase135(texte);
+      if (!texte || !transcriptionActive135) return;
+      var attente135 = 900 - (Date.now() - dernierEnvoiTranscription135);
+      if (attente135 > 0) {
+        fileTranscription135 = texte;
+        if (!minuteurTranscription135)
+          minuteurTranscription135 = setTimeout(function () {
+            minuteurTranscription135 = null;
+            var enFile135 = fileTranscription135;
+            fileTranscription135 = null;
+            if (enFile135) envoyerTranscription135(enFile135);
+          }, attente135);
+        return;
+      }
+      dernierEnvoiTranscription135 = Date.now();
+      joueur.bulle = texte;
+      joueur.bulleJusqua = performance.now() + 6000;
+      window.parcIsoApi('/api/iso/transcription', { texte: texte })
+        .then(function (d135) {
+          if (d135 && d135.texte) {
+            joueur.bulle = d135.texte;
+            joueur.bulleJusqua = performance.now() + 6000;
+          }
+        }).catch(function (e135) {
+          annoncer('💬 ' + (e135 && e135.message
+            ? e135.message : 'Phrase non transmise, réessaie.'), 5000);
+        });
+    }
+    function arreterTranscription135(annoncerFin) {
+      memoriserTranscriptionSession135(false);
+      transcriptionVoulue135 = false;
+      transcriptionActive135 = false;
+      interim135 = ''; fileTranscription135 = null;
+      if (minuteurTranscription135) {
+        clearTimeout(minuteurTranscription135);
+        minuteurTranscription135 = null;
+      }
+      if (reconnaissance135) {
+        try { reconnaissance135.onresult = null; } catch (e135) {}
+        try { reconnaissance135.onerror = null; } catch (e135) {}
+        try { reconnaissance135.onend = null; } catch (e135) {}
+        try { reconnaissance135.stop(); } catch (e135) {}
+        reconnaissance135 = null;
+      }
+      majBoutonVoix();
+      if (annoncerFin) annoncer('💬 Transcription arrêtée.', 4000);
+    }
+    function demarrerTranscription135() {
+      var Constructeur135 = window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+      if (!Constructeur135) {
+        annoncer('💬 Ton navigateur ne propose pas la transcription vocale ici. Essaie Chrome ou Edge, ou utilise la voix de proximité.', 8000);
+        return false;
+      }
+      if (transcriptionActive135) return true;
+      erreurFatale135 = false;
+      transcriptionVoulue135 = true;
+      transcriptionActive135 = true;
+      var reco135 = new Constructeur135();
+      reconnaissance135 = reco135;
+      reco135.lang = (typeof LANGUE !== 'undefined' && LANGUE === 'en')
+        ? 'en-GB' : 'fr-FR';
+      reco135.continuous = true;
+      reco135.interimResults = true;
+      reco135.maxAlternatives = 1;
+      reco135.onresult = function (ev135) {
+        var interim = '', finales = [];
+        for (var i135 = ev135.resultIndex; i135 < ev135.results.length; i135++) {
+          var r135 = ev135.results[i135];
+          var t135 = r135 && r135[0] ? r135[0].transcript : '';
+          if (r135.isFinal) finales.push(t135);
+          else interim += t135;
+        }
+        interim135 = nettoyerPhrase135(interim);
+        if (interim135) {
+          joueur.bulle = interim135 + ' …';
+          joueur.bulleJusqua = performance.now() + 2500;
+        }
+        finales.forEach(function (f135) {
+          interim135 = '';
+          envoyerTranscription135(f135);
+        });
+        majBoutonVoix();
+      };
+      reco135.onerror = function (ev135) {
+        var code135 = ev135 && ev135.error;
+        if (code135 === 'not-allowed' || code135 === 'service-not-allowed' ||
+            code135 === 'audio-capture') {
+          erreurFatale135 = true;
+          arreterTranscription135(false);
+          annoncer('💬 Transcription refusée : autorise le micro dans ton navigateur si tu changes d’avis.', 8000);
+          battementSync();
+        }
+        /* no-speech/aborted/network : onend relancera si voulu. */
+      };
+      reco135.onend = function () {
+        if (!transcriptionVoulue135 || erreurFatale135) return;
+        setTimeout(function () {
+          if (!transcriptionVoulue135 || erreurFatale135) return;
+          try { reco135.start(); }
+          catch (e135) {
+            arreterTranscription135(false);
+            annoncer('💬 La transcription s’est arrêtée. Tu peux la relancer.', 6000);
+            battementSync();
+          }
+        }, 350);
+      };
+      try { reco135.start(); }
+      catch (e135) {
+        arreterTranscription135(false);
+        annoncer('💬 La transcription s’est arrêtée. Tu peux la relancer.', 6000);
+        return false;
+      }
+      memoriserTranscriptionSession135(true);
+      majBoutonVoix();
+      annoncer('💬 Transcription active : parle, ta phrase apparaîtra en bulle pour les mims proches. Aucun enregistrement.', 6500);
+      battementSync();
+      return true;
+    }
+    function basculerTranscription135() {
+      if (transcriptionActive135) {
+        /* Recliquer le rond T : reconnaissance arretee tout de
+           suite, T barre ; la voix seule continue si elle tournait. */
+        arreterTranscription135(true);
+        modeMicro135 = 'voix';
+        try { localStorage.setItem('mimsparkModeMicro135', modeMicro135); }
+        catch (e135) {}
+        majBoutonVoix(); battementSync();
+        return;
+      }
+      modeMicro135 = voixActive ? 'deux' : 'transcription';
+      try { localStorage.setItem('mimsparkModeMicro135', modeMicro135); }
+      catch (e135) {}
+      demarrerTranscription135();
+      majBoutonVoix();
+    }
+    function choisirModeMicro135(mode135) {
+      if (['voix','transcription','deux'].indexOf(mode135) < 0) return;
+      var etaitActif135 = microQuelqueChose135();
+      modeMicro135 = mode135;
+      try { localStorage.setItem('mimsparkModeMicro135', mode135); }
+      catch (e135) {}
+      majBoutonVoix();
+      if (!etaitActif135) return;
+      /* Bascule en direct, sans rouvrir ce qui tourne deja. */
+      if (mode135 === 'voix' && transcriptionActive135)
+        arreterTranscription135(false);
+      if (mode135 === 'transcription' && voixActive)
+        couperVoixAudio135(false);
+      if ((mode135 === 'voix' || mode135 === 'deux') && !voixActive)
+        demarrerVoixAudio135();
+      if ((mode135 === 'transcription' || mode135 === 'deux') &&
+          !transcriptionActive135)
+        demarrerTranscription135();
+      majBoutonVoix(); battementSync();
+    }
+    function couperVoixAudio135(annoncerFin) {
       Object.keys(voixPairs).forEach(function (pseudo) {
         fermerPairVoix(pseudo, true);
       });
       if (voixFlux) voixFlux.getTracks().forEach(function (t) { t.stop(); });
       voixFlux = null; voixActive = false; voixParleLocal = false;
-      voixAnalyseurLocal = null; voixProchesActuels = [];
+      voixAnalyseurLocal = null;
+      if (!transcriptionActive135) voixProchesActuels = [];
       majBoutonVoix();
       if (annoncerFin) annoncer('🔇 Micro coupé, à bientôt pour discuter.', 4500);
     }
-    function activerVoix() {
-      if (voixActive) { couperVoix(true); return; }
+    function demarrerVoixAudio135() {
+      if (voixActive) return true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
           !window.RTCPeerConnection) {
         annoncer('🎙️ Ton navigateur ne permet pas le micro ici (HTTPS requis). Le chat texte reste là.', 7000);
-        return;
+        return false;
       }
-      navigator.mediaDevices.getUserMedia({ audio: {
+      return navigator.mediaDevices.getUserMedia({ audio: {
           echoCancellation: true, noiseSuppression: true,
           autoGainControl: true }, video: false })
         .then(function (flux) {
@@ -14950,18 +15258,46 @@ if (typeof document !== 'undefined') {
             source.connect(voixAnalyseurLocal);
           } catch (e) { /* indicateur local optionnel */ }
           majBoutonVoix();
-          annoncer("🎙️ Micro activé : les mims proches peuvent t'entendre. Aucun enregistrement.", 6500);
+          annoncer(transcriptionActive135
+            ? '🎙️💬 Voix + transcription actives : les mims proches t’entendent et voient ta bulle. Aucun enregistrement.'
+            : "🎙️ Micro activé : les mims proches peuvent t'entendre. Aucun enregistrement.", 6500);
           battementSync();
+          return true;
         }).catch(function () {
           voixActive = false; voixFlux = null; majBoutonVoix();
           annoncer("🎙️ Micro refusé : pas de souci, le chat texte reste là. Autorise le micro dans ton navigateur si tu changes d'avis.", 8000);
+          return false;
         });
+    }
+    function couperVoix(annoncerFin) {
+      var avaitTranscription135 = transcriptionActive135;
+      if (transcriptionActive135) arreterTranscription135(false);
+      couperVoixAudio135(false);
+      voixProchesActuels = [];
+      majBoutonVoix();
+      if (annoncerFin) annoncer(avaitTranscription135
+        ? '🔇 Micro et transcription arrêtés.'
+        : '🔇 Micro coupé, à bientôt pour discuter.', 4500);
+    }
+    function activerVoix() {
+      if (microQuelqueChose135()) {
+        couperVoix(true); battementSync(); return;
+      }
+      /* Consentement explicite : ce clic seulement ouvre micro et/ou
+         reconnaissance, selon le mode choisi dans le panneau. */
+      if (modeMicro135 === 'voix' || modeMicro135 === 'deux')
+        demarrerVoixAudio135();
+      if (modeMicro135 === 'transcription' || modeMicro135 === 'deux')
+        demarrerTranscription135();
+      majBoutonVoix();
     }
     var panneauVoix = document.getElementById('panneau-voix');
     document.getElementById('voix-btn').addEventListener('click', function () {
-      if (voixActive) { couperVoix(true); battementSync(); }
+      if (microQuelqueChose135()) { couperVoix(true); battementSync(); }
       else { panneauVoix.style.display = 'block'; majBoutonVoix(); }
     });
+    document.getElementById('transcription-btn135')
+      .addEventListener('click', basculerTranscription135);
     document.getElementById('voix-menu-btn').addEventListener('click', function () {
       panneauVoix.style.display = 'block'; majBoutonVoix();
     });
@@ -14970,9 +15306,15 @@ if (typeof document !== 'undefined') {
     });
     document.getElementById('voix-tout-basculer')
       .addEventListener('click', basculerToutesVoix);
+    ['voix','transcription','deux'].forEach(function (m135) {
+      document.getElementById('voix-mode-' + m135 + '135')
+        .addEventListener('click', function () {
+          choisirModeMicro135(m135);
+        });
+    });
     document.getElementById('voix-basculer').addEventListener('click', function () {
       activerVoix();
-      if (!voixActive) setTimeout(battementSync, 600);
+      setTimeout(battementSync, 600);
     });
     window.addEventListener('beforeunload', function () { couperVoix(false); });
     majBoutonVoix();
@@ -14989,6 +15331,7 @@ if (typeof document !== 'undefined') {
         enMarche: joueur.enMarche, apparence: joueur.apparence,
         pose: joueur.pose, voix: voixActive === true,
         voixParle: voixActive && voixParleLocal === true,
+        transcription: transcriptionActive135 === true,
         animalX: compagnonPos.x, animalY: compagnonPos.y,
         animalDirection: compagnonPos.direction,
         animalFrame: Math.floor(compagnonPos.frame || 0) % 4,
@@ -15027,9 +15370,16 @@ if (typeof document !== 'undefined') {
               frame: anim134.frame, enMarche: anim134.enMarche,
               phase: anim134.phase, pose: anim134.enMarche ? null : j.pose,
               voix: j.voix === true, voixParle: j.voixParle === true,
+              transcription: j.transcription === true,
               apparence: normaliserApparence(j.apparence),
               bulle: b && performance.now() < b.jusqua ? b.texte : null };
           });
+        (d.transcriptions135 || []).forEach(function (t135) {
+          if (!t135 || !t135.de || t135.de === pseudoSync) return;
+          if (hautParleurCoupeVoix(t135.de)) return;
+          bullesAutres[t135.de] = { texte: t135.texte,
+            jusqua: performance.now() + 6000 };
+        });
         majVoixProximite(d.presenceIso || [], lieu);
         traiterSignauxVoix(d.voix || []);
         compagnonsAutresVue = (d.presenceIso || [])
