@@ -2175,11 +2175,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v144">
+<script data-boot="v145">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 144; /* v144 version du client charge */
+window.__mimsparkVersion = 145; /* v145 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2571,7 +2571,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v144</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v145</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -2910,7 +2910,7 @@ setTimeout(function () {
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:construction-annuler" aria-label="Fermer la construction" title="Fermer">✕</button>
   <h2>🏠 Bâtir ma maison</h2>
   <p id="construction-etapes131">1 · Parcelle réservée ✓ &nbsp; 2 · Décris ta maison &nbsp; 3 · Lance le chantier</p>
-  <p>Le fantôme vert sur ta parcelle montre l’emplacement. Vote de la communauté 24 h, échafaudage pendant le chantier.</p>
+  <p>Le fantôme vert sur ta parcelle montre l’emplacement. Ta maison personnelle : aucun vote, chantier environ 3 h. Autres bâtiments : vote de la communauté 24 h. Échafaudage pendant le chantier.</p>
   <textarea id="construction-description" rows="2" maxlength="160"
     placeholder="Ex. une petite maison avec un jardin fleuri et un toit rouge…"></textarea>
   <div class="ligne" id="construction-types"></div>
@@ -3422,8 +3422,8 @@ var TRADUCTIONS_EN = [
   ["Rien à faire ici pour l'instant. Approche-toi d'un banc, d'une table, d'un lit ou de la rivière — ou crée ce qui manque avec ✨ Créer.",
    "Nothing to do here yet. Move near a bench, a table, a bed or the river — or create what is missing with ✨ Create."],
   ["Bâtir sur ma parcelle", "Build on my plot"],
-  ["Décris ce que tu veux construire. Aperçu fantôme dans le monde avant confirmation, vote de la communauté 24 h, échafaudage pendant le chantier.",
-   "Describe what you want to build. Ghost preview in the world before confirming, 24-hour community vote, scaffolding during construction."],
+  ["Le fantôme vert sur ta parcelle montre l’emplacement. Ta maison personnelle : aucun vote, chantier environ 3 h. Autres bâtiments : vote de la communauté 24 h. Échafaudage pendant le chantier.",
+   "The green ghost on your plot shows the spot. Your personal house: no vote, about 3 hours to build. Other buildings: 24-hour community vote. Scaffolding during construction."],
   ["Ex. une petite maison avec un jardin fleuri et un toit rouge…",
    "E.g. a small house with a flower garden and a red roof…"],
   ["Lancer le chantier", "Start building"],
@@ -4008,7 +4008,7 @@ function cle(x, y) { return x + ',' + y; }
    Boite aux lettres automatique des qu'une parcelle est occupee, courrier
    secret entre joueurs : seul le destinataire voit ses lettres. */
 var BATIMENTS_CATALOGUE = {
-  maison:      { sprite: 'house',       interieur: 'maison',      delaiHeures: 6 },
+  maison:      { sprite: 'house',       interieur: 'maison',      delaiHeures: 3 },
   appartement: { sprite: 'apartment',   interieur: 'appartement', delaiHeures: 18 },
   boutique:    { sprite: 'shop',        interieur: 'boutique',    delaiHeures: 10 },
   atelier:     { sprite: 'warehouse',   interieur: 'entrepot',    delaiHeures: 8 },
@@ -4145,18 +4145,17 @@ function ancragesSport142(t) {
    portail et du vide des gradins, basket au SUD (v144 retour
    live : l'ouest, coince entre les deux stades, etait
    introuvable ; le sud est visible depuis le chemin principal,
-   passage libre au centre des gradins sud). Le portillon
-   laisse passer les mims ;
-   sa grille anti-balle reste fermee pour le ballon, qui
-   rebondit donc aussi sur l'entree controlee. */
+   passage libre au centre des gradins sud). v145 : aucune
+   porte ni portillon, ouverture libre pour les mims ; le
+   ballon reste contenu par la limite invisible du stade. */
 function clotureSport142(t) {
   if (!t || t.type === 'jeux') return null;
   if (t.type === 'foot') return { terrainId:t.id, type:t.type,
     x:8.6, y:28, w:14.8, h:10, hauteur:2.2,
-    entree:{ cote:'nord', centre:17.5, largeur:1.2, icone:'⚽' } };
+    entree:{ cote:'nord', centre:17.5, largeur:1.8, icone:'⚽' } };
   return { terrainId:t.id, type:t.type,
     x:24.6, y:28.3, w:8.8, h:8.5, hauteur:2.75,
-    entree:{ cote:'sud', centre:29, largeur:1.6, icone:'🏀' } };
+    entree:{ cote:'sud', centre:29, largeur:2.0, icone:'🏀' } };
 }
 function dansClotureSport142(t, x, y) {
   var c = clotureSport142(t);
@@ -5481,7 +5480,8 @@ function apercuConstruction(etat, parcelles, parcelleId, pseudo, description, ta
   return { ok: true, parcelle: p, analyse: analyse, taille: taille,
            empreinte: empreinte, delaiHeures: delaiHeures,
            poidsMemoireKo: poidsMemoireCreation('batiment', taille, description),
-           voteRequis: true, voteHeures: 24,
+           voteRequis: analyse.type !== 'maison',
+           voteHeures: analyse.type !== 'maison' ? 24 : 0,
            x: p.x + Math.max(0, Math.floor((p.w - 2) / 2)),
            y: p.y + Math.max(0, Math.floor((p.h - 2) / 2)) };
 }
@@ -5498,8 +5498,9 @@ function lancerConstruction(etat, apercu, pseudo, maintenant, dureeMs) {
     poidsMemoireKo: apercu.poidsMemoireKo,
     x: apercu.x, y: apercu.y, etat: 'chantier',
     debut: maintenant, fin: maintenant + dureeMs,
-    vote: { debut: maintenant, fin: maintenant + 24 * 3600 * 1000,
-            pour: 0, contre: 0 }
+    vote: apercu.analyse.type === 'maison' ? null
+      : { debut: maintenant, fin: maintenant + 24 * 3600 * 1000,
+          pour: 0, contre: 0 }
   };
   etat.batiments.push(batiment);
   etat.interieurs[batiment.id] = { items: [] }; // piece vide au depart
@@ -5513,6 +5514,13 @@ function progressionChantier(batiment, maintenant) {
 function avancerConstructions(etat, maintenant) {
   var termines = [];
   (etat.batiments || []).forEach(function (b) {
+    /* v145 migration affichage : maison sans vote, fin <= debut+3 h. */
+    if (b.type === 'maison') {
+      b.vote = null;
+      if (b.etat === 'chantier' && Number(b.debut) > 0)
+        b.fin = Math.min(Number(b.fin) || Infinity,
+          Number(b.debut) + 3 * 3600 * 1000);
+    }
     if (b.etat === 'chantier' && maintenant >= b.fin) {
       b.etat = 'fini'; termines.push(b);
     }
@@ -7619,9 +7627,9 @@ function dessiner(ctx, images, META, monde, vue) {
   /* Panneau de cloture anti-balle v142, trie en profondeur par
      segment. Arriere nord/ouest : vert opaque. Avant sud/est :
      vert en transparence legere, jeu et gradins visibles a
-     travers. Portillon distinct : deux vantaux en chicane vers
-     l'interieur, passage mim libre, grille anti-balle pour le
-     ballon, icone du sport au-dessus de l'entree. */
+     travers. Entree libre v145 : aucune porte visible, passage mim
+     grand ouvert, limite invisible anti-balle pour le ballon,
+     icone du sport au-dessus de l'ouverture. */
   function dessinerClotureSport142(t, s) {
     var c = clotureSport142(t);
     if (!c) return;
@@ -7669,17 +7677,13 @@ function dessiner(ctx, images, META, monde, vue) {
     if (!s.entree) {
       panneau(s.x1, s.y1, s.x2, s.y2, s.avant, false);
     } else {
-      /* Chicane de portillon : vantaux vers l'interieur, passage
-         central libre pour les mims. */
+      /* v145 entree libre : aucune porte ni portillon visible
+         ou bloquant, passage grand ouvert pour les mims. Les
+         panneaux verts s'arretent aux bords de l'ouverture ;
+         seul le signe du sport flotte au-dessus. Le ballon,
+         lui, reste contenu par la limite invisible du stade
+         (rebond sur le rectangle complet, ouverture comprise). */
       var mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;
-      var versX = Math.sign(c.x + c.w / 2 - mx);
-      var versY = Math.sign(c.y + c.h / 2 - my);
-      var fx1 = s.x1 + (mx - s.x1) * .58 + versX * .72;
-      var fy1 = s.y1 + (my - s.y1) * .58 + versY * .72;
-      var fx2 = s.x2 + (mx - s.x2) * .58 + versX * .72;
-      var fy2 = s.y2 + (my - s.y2) * .58 + versY * .72;
-      panneau(s.x1, s.y1, fx1, fy1, s.avant, true);
-      panneau(s.x2, s.y2, fx2, fy2, s.avant, true);
       var signe = pointSport142(mx, my, c.hauteur + .38);
       ctx.fillStyle = 'rgba(255,255,255,.94)';
       ctx.beginPath();
@@ -8134,7 +8138,7 @@ function dessiner(ctx, images, META, monde, vue) {
   /* Clotures stades v142 dans la meme file de profondeur :
      arriere opaque avant terrain/gradins/joueurs, avant
      transparent apres eux. Segments courts pour un tri juste
-     aux coins et autour des portillons. */
+     aux coins et autour des entrees libres. */
   (monde.terrains141 || []).forEach(function (t) {
     var c142 = clotureSport142(t);
     if (!c142 || !dansZone141(zone141, c142.x, c142.y, c142.w, c142.h))
@@ -8450,7 +8454,7 @@ function dessiner(ctx, images, META, monde, vue) {
       fg.nom + ' · ' + ((couleurDemandee123(fg) || {}).nom || fg.materiau || 'naturel'), zoom * .86,
       'rgba(76,29,149,.92)');
   }
-  /* v144 fleche guide vers le portillon du stade proche. */
+  /* v144 fleche guide vers l'entree libre du stade proche. */
   if (vue.guideSport144 && vue.joueur) {
     var pg144 = ecran(vue.guideSport144.x, vue.guideSport144.y);
     var pj144 = ecran(vue.joueur.x, vue.joueur.y);
@@ -11145,7 +11149,7 @@ function estLibre(monde, x, y) {
      objets, fontaine et arbres compris (v53). */
   var r = 0.30;
   /* Clotures stades v142 : panneaux infranchissables, passage
-     seulement par le portillon distinct de chaque stade. Le
+     seulement par l'entree libre de chaque stade. Le
      segment d'entree n'est pas solide pour le mim ; la grille
      anti-balle, elle, bloque le ballon cote physique. */
   if (typeof SEGMENTS_CLOTURES142 !== 'undefined')
@@ -11518,7 +11522,7 @@ if (typeof document !== 'undefined') {
   }
   /* v144 : entree lisible + guide. Basket sud visible depuis le
      chemin principal, foot nord. Point exterieur/interieur du
-     portillon pour l'itineraire automatique et la fleche guide. */
+     entree libre pour l'itineraire automatique et la fleche guide. */
   function entreeSport144(t) {
     var c = clotureSport142(t);
     if (!c) return null;
@@ -11567,7 +11571,7 @@ if (typeof document !== 'undefined') {
     if (!t) return null;
     var e = entreeSport144(t);
     return e ? { x:e.x, y:e.y, terrain:t,
-      texte:(t.type === 'foot' ? '⚽ Entrée foot' : '🏀 Entrée basket') +
+      texte:(t.type === 'foot' ? '⚽ Entrée libre foot' : '🏀 Entrée libre basket') +
         ' · par ici !' } : null;
   }
   window.__mimsparkMajHud142 = function () { majHudSport142(); };
@@ -11603,7 +11607,7 @@ if (typeof document !== 'undefined') {
     var texteEtape144, montrerTirer144 = false;
     if (!tDedans) {
       var e144 = entreeSport144(t);
-      texteEtape144 = '1️⃣ Entre par le portillon ' +
+      texteEtape144 = '1️⃣ Entre par l’ouverture libre ' +
         (e144.cote === 'sud' ? 'sud, devant toi 🏀' : 'nord ⚽') +
         ' — suis la flèche, ou clique dans le terrain : je t’y emmène.';
     } else if (!m.monRole && !surTerrain144) {
@@ -11885,8 +11889,8 @@ if (typeof document !== 'undefined') {
         b.x += b.vx * h; b.y += b.vy * h; b.vz -= 8 * h; b.z += b.vz * h;
         if (b.z <= 0) { b.z = 0; b.vz = Math.abs(b.vz) > .8 ? -b.vz * .55 : 0; }
         var f = Math.exp(-(b.z > .02 ? .12 : .7) * h); b.vx *= f; b.vy *= f;
-        /* Rebond sur les panneaux anti-balle du stade, portillon
-           controle compris (grille fermee pour le ballon). */
+        /* Rebond sur les panneaux anti-balle du stade et sur la
+           limite invisible de l'ouverture libre (ballon contenu). */
         var cl142 = clotureSport142(t), r142 = .23;
         if (cl142) {
           if (b.y < cl142.y + r142) { b.y = cl142.y + r142; b.vy = Math.abs(b.vy) * .72; }
@@ -12687,8 +12691,8 @@ if (typeof document !== 'undefined') {
   }
   /* v144 itineraire clic : si la destination est dans un stade
      cloture (ou dehors alors qu'on est dedans), on passe
-     automatiquement par le portillon au lieu de pousser la
-     cloture. Etapes : devant l'entree, portillon, dedans, but. */
+     automatiquement par l'ouverture libre au lieu de pousser
+     la cloture. Etapes : devant l'entree, ouverture, dedans, but. */
   function itineraireSport144(dest) {
     if (mode !== 'dehors') return [dest];
     for (var i = 0; i < TERRAINS141.length; i++) {
@@ -14230,7 +14234,7 @@ if (typeof document !== 'undefined') {
       var prog133 = Math.round(progressionChantier(p.batiment,
         Date.now()) * 100);
       info.textContent = '🏗️ Chantier ' + prog133 +
-        ' % · vote de la communauté 24 h · 🧠 ' +
+        ' % · ' + (p.batiment.vote ? 'vote de la communauté 24 h' : 'sans vote') + ' · 🧠 ' +
         formatOctets((p.batiment.poidsMemoireKo ||
           poidsMemoireCreation('batiment', p.batiment.taille,
             p.batiment.description)) * 1024);
@@ -14275,7 +14279,7 @@ if (typeof document !== 'undefined') {
         : Math.max(1, Math.ceil(reste133 / 60000)) + ' min';
       annoncer('🏗️ Chantier à ' + Math.round(progClic133 * 100) +
         ' % · encore environ ' + resteTexte133 +
-        ' · vote de la communauté 24 h.', 7000);
+        ' · ' + (p.batiment.vote ? 'vote de la communauté 24 h.' : 'sans vote, ta maison avance.'), 7000);
       majBarreParcelle(); return;
     }
     if (p.batiment && p.batiment.vacant141) {
@@ -14356,7 +14360,8 @@ if (typeof document !== 'undefined') {
       (ap.analyse.jardin ? ' · avec jardin' : '') +
       ' · chantier environ ' + ap.delaiHeures + ' h' +
       ' · 🧠 ' + formatOctets(ap.poidsMemoireKo * 1024) +
-      ' · 🗳️ vote 24 h. Clique « Placer ma maison » pour lancer.';
+      ' · ' + (ap.voteRequis ? '🗳️ vote 24 h' : '✓ sans vote') +
+      '. Clique « Placer ma maison » pour lancer.';
     document.getElementById('construction-valider').disabled = false;
     return ap;
   }
@@ -14437,7 +14442,9 @@ if (typeof document !== 'undefined') {
         '✓ Placer ma maison · lancer le chantier';
       reconstruireMonde();
       majBarreParcelle();
-      annoncer('🏗️ Chantier lancé sur ta parcelle ! Vote de la communauté 24 h, échafaudage en place.', 8000);
+      annoncer(ap.voteRequis
+        ? '🏗️ Chantier lancé sur ta parcelle ! Vote de la communauté 24 h, échafaudage en place.'
+        : '🏗️ Chantier de ta maison lancé ! Aucun vote, environ 3 h, échafaudage en place.', 8000);
     }).catch(function (e131) {
       info131.textContent = '⚠️ ' + (e131.message ||
         'Chantier refusé, réessaie.');
@@ -16196,7 +16203,7 @@ if (typeof document !== 'undefined') {
       cameraLibre = true;
       majBarreParcelle();
       annoncer(p.batiment.etat === 'chantier'
-        ? '🏗️ Ta maison est en chantier · vote de la communauté 24 h.'
+        ? (p.batiment.vote ? '🏗️ Ton bâtiment est en chantier · vote de la communauté 24 h.' : '🏗️ Ta maison est en chantier · sans vote, environ 3 h au total.')
         : '🏠 Voici ta maison.', 6000);
       return;
     }

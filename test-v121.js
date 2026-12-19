@@ -12,12 +12,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 
 // Version coherente partout, plus aucun v119/v120 affiche comme courant.
-assert.ok(iso.includes('MimsPark · v144'));
+assert.ok(iso.includes('MimsPark · v145'));
 assert.ok(!iso.includes('MimsPark · v119'));
 assert.ok(!iso.includes('MimsPark · v121'));
-assert.ok(iso.includes('<script data-boot="v144">'));
+assert.ok(iso.includes('<script data-boot="v145">'));
 assert.ok(app.includes('version: VERSION_SERVEUR138, iso: true'));
-assert.ok(sw.includes('mimspark-v144'));
+assert.ok(sw.includes('mimspark-v145'));
 
 // Contraste apercu : fond fonce + texte blanc force.
 assert.ok(iso.includes('#creation-apercu{background:rgba(46,16,101,.96)!important'));
@@ -77,12 +77,12 @@ assert.ok(iso.includes('joueur.hauteurAssise = assise138'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + erreurs);
-    assert.strictEqual(sante.version, 144);
+    assert.strictEqual(sante.version, 145);
     assert.strictEqual(sante.iso, true);
     assert.strictEqual(sante.archive3d, false);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v144'));
-    assert.ok(page.includes('data-boot="v144"'));
+    assert.ok(page.includes('MimsPark · v145'));
+    assert.ok(page.includes('data-boot="v145"'));
     console.log('test-v121 : OK (version, contraste, pile haut, entree douce, catalogue, velo, sante)');
   } finally {
     serveur.kill();

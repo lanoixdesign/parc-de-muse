@@ -8,12 +8,12 @@ const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const llms = lire('llms.txt');
 
-assert.ok(iso.includes('MimsPark · v144'));
-assert.ok(iso.includes('<script data-boot="v144">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 144'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 144'));
-assert.ok(sw.includes('mimspark-v144-creation-droite-bascule-panneaux'));
-assert.ok(llms.includes('Version actuelle : v144'));
+assert.ok(iso.includes('MimsPark · v145'));
+assert.ok(iso.includes('<script data-boot="v145">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 145'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 145'));
+assert.ok(sw.includes('mimspark-v145-maison-sans-vote-3h'));
+assert.ok(llms.includes('Version actuelle : v145'));
 
 // Creation a droite, comme Construction (desktop + mobile).
 assert.ok(iso.includes('#panneau-creation{left:auto;right:0;'));
@@ -144,7 +144,7 @@ assert.ok(passe, 'panneau ferme : ouverture laisse passer');
 // Sport v144 : entree basket sud, guide, itineraire, profondeur, HUD.
 const app144 = app;
 for (const src of [iso, app144]) {
-  assert.ok(src.includes("entree:{ cote:'sud', centre:29, largeur:1.6"),
+  assert.ok(src.includes("entree:{ cote:'sud', centre:29, largeur:2.0"),
     'entree basket sud client+serveur');
   assert.ok(src.includes("id:'gradin-basket-sud-ouest'"));
   assert.ok(src.includes("id:'gradin-basket-sud-est'"));
@@ -156,14 +156,14 @@ assert.ok(iso.includes('function itineraireSport144'));
 assert.ok((iso.match(/etapesCible144\.shift\(\)/g) || []).length >= 3,
   'etapes itineraire consommees, blocage compris');
 assert.ok(iso.includes('vue.guideSport144'), 'fleche guide dessinee');
-assert.ok(iso.includes('Entrée basket'), 'etiquette entree basket');
+assert.ok(iso.includes('Entrée libre basket'), 'etiquette entree basket');
 assert.ok(iso.includes('function profondeurJoueur144'));
 assert.ok(iso.includes('return d + 30;'), 'joueur au-dessus du terrain');
 assert.ok(iso.includes('profondeurJoueur144(vue.joueur.x'));
 assert.ok(iso.includes('id="hud-sport-etape144"'));
 assert.ok(iso.includes('id="hud-sport-tirer144"'));
 assert.ok(iso.includes('🎯 Tirer !'));
-for (const etape of ['1️⃣ Entre par le portillon', '2️⃣ Choisis ton équipe',
+for (const etape of ['1️⃣ Entre par l’ouverture libre', '2️⃣ Choisis ton équipe',
   '3️⃣ Maintiens le clic', '4️⃣ relâche'])
   assert.ok(iso.includes(etape), 'etape HUD ' + etape);
 assert.ok(iso.includes('function tirerSport144'));

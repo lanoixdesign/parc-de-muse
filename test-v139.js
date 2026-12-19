@@ -17,12 +17,12 @@ const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 const ia = require('./ia-muse.js');
 
-assert.ok(iso.includes('MimsPark · v144'));
-assert.ok(iso.includes('<script data-boot="v144">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 144'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 144'));
-assert.ok(sw.includes('mimspark-v144'));
-assert.ok(llms.includes('Version actuelle : v144'));
+assert.ok(iso.includes('MimsPark · v145'));
+assert.ok(iso.includes('<script data-boot="v145">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 145'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 145'));
+assert.ok(sw.includes('mimspark-v145'));
+assert.ok(llms.includes('Version actuelle : v145'));
 assert.ok(iso.includes('function recettePose139'));
 assert.ok(iso.includes('function dessinerJoueurSprite139'));
 assert.ok(iso.includes('function dessinerPieceSprite139'));
@@ -211,11 +211,11 @@ assert.ok(iso.includes('spriteJoueur: vue && vue.spriteJoueur'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 144);
+    assert.strictEqual(sante.version, 145);
     assert.strictEqual(sante.iaConfiguree, false,
       'sans cle, IA honnetement non configuree');
     const page = await (await fetch('http://127.0.0.1:' + port + '/')).text();
-    assert.ok(page.includes('MimsPark · v144'));
+    assert.ok(page.includes('MimsPark · v145'));
     assert.ok(page.includes('recettePose139'));
     assert.ok(!page.includes('dessinerJoueurArticule138'));
     console.log('test-v139 : OK (sprite joueur existant decoupe en pieces, recette parametrique conduire velo moto voiture bateau assis porter, mains ancrages pieds pedales, hostile recette forcee existant, sans frame aucun generique, apercu superpose, sante 141)');

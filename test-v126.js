@@ -12,11 +12,11 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v144'));
-assert.ok(iso.includes('<script data-boot="v144">'));
+assert.ok(iso.includes('MimsPark · v145'));
+assert.ok(iso.includes('<script data-boot="v145">'));
 assert.ok(app.includes('version: VERSION_SERVEUR138, iso: true'));
-assert.ok(sw.includes('mimspark-v144'));
-assert.ok(llms.includes('Version actuelle : v144'));
+assert.ok(sw.includes('mimspark-v145'));
+assert.ok(llms.includes('Version actuelle : v145'));
 
 // Diagnostic entree : codes courts, log sans donnee perso.
 for (const code of ['E-PROFILS-MACHINE','E-PROFILS-DEBIT','E-DEBIT-',
@@ -86,7 +86,7 @@ assert.ok(!iso.includes('var epaule125'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 144);
+    assert.strictEqual(sante.version, 145);
     assert.strictEqual(sante.archive3d, false);
 
     const machineA = 'machine-test-a-1234567890';

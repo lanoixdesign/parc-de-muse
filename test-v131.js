@@ -12,12 +12,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v144'));
-assert.ok(iso.includes('<script data-boot="v144">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 144'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 144'));
-assert.ok(sw.includes('mimspark-v144-creation-droite-bascule-panneaux'));
-assert.ok(llms.includes('Version actuelle : v144'));
+assert.ok(iso.includes('MimsPark · v145'));
+assert.ok(iso.includes('<script data-boot="v145">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 145'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 145'));
+assert.ok(sw.includes('mimspark-v145-maison-sans-vote-3h'));
+assert.ok(llms.includes('Version actuelle : v145'));
 // Transport generalise + exclusions + seuil + anti-doublon.
 assert.ok(app.includes('ROUTES_GET_ENTETE_INTERDITES131'));
 assert.ok(app.includes('LIMITE_ENTETE_ENCODE131 = 6000'));
@@ -103,7 +103,7 @@ function fabriquerApi() {
       'gros corps = POST direct');
   }
 
-  // Serveur isole : maison complete parcelle libre -> chantier/vote.
+  // Serveur isole : maison complete parcelle libre -> chantier sans vote v145.
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v131-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
@@ -143,7 +143,7 @@ function fabriquerApi() {
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 144);
+    assert.strictEqual(sante.version, 145);
 
     const visite = await getEntete('/api/visite', {});
     assert.strictEqual(visite.statut, 200,
@@ -157,7 +157,7 @@ function fabriquerApi() {
     assert.strictEqual(
       reserve.d.iso52.parcelles['parcelle-1'].proprietaire, pseudo);
 
-    // 2) Placer la maison : chantier + vote 24 h.
+    // 2) Placer la maison : chantier 3 h sans vote v145.
     const construire = await getEntete('/api/iso/action',
       { action: 'construire', parcelleId: 'parcelle-1',
         description: 'une petite maison avec un jardin fleuri',
@@ -169,9 +169,9 @@ function fabriquerApi() {
     assert.strictEqual(batiments.length, 1);
     assert.strictEqual(batiments[0].etat, 'chantier');
     assert.strictEqual(batiments[0].type, 'maison');
-    assert.ok(batiments[0].vote);
-    assert.ok(Math.abs((batiments[0].vote.fin -
-      batiments[0].vote.debut) - 24 * 3600 * 1000) < 5000);
+    assert.strictEqual(batiments[0].vote, null);
+    assert.ok(Math.abs((batiments[0].fin - batiments[0].debut) -
+      3 * 3600 * 1000) < 5000);
 
     // 3) Retry POST meme id : meme reponse, pas de 2e maison.
     const retry = await fetch(base + '/api/iso/action', {
@@ -203,7 +203,7 @@ function fabriquerApi() {
     await new Promise(r => setTimeout(r, 300));
     assert.ok(!sortie.includes(pseudo), 'pseudo dans les logs');
     assert.ok(!sortie.includes(machine), 'machine dans les logs');
-    console.log('test-v131 : OK (maison parcelle libre -> chantier/vote 24 h par GET, anti-doublon POST, discussion GET, voix exclue, mobile 46-92)');
+    console.log('test-v131 : OK (maison parcelle libre -> chantier 3 h sans vote par GET, anti-doublon POST, discussion GET, voix exclue, mobile 46-92)');
   } finally {
     serveur.kill();
   }
