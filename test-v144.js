@@ -8,12 +8,12 @@ const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const llms = lire('llms.txt');
 
-assert.ok(iso.includes('MimsPark · v146'));
-assert.ok(iso.includes('<script data-boot="v146">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 146'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 146'));
-assert.ok(sw.includes('mimspark-v146-hud-match-discret-haut'));
-assert.ok(llms.includes('Version actuelle : v146'));
+assert.ok(iso.includes('MimsPark · v147'));
+assert.ok(iso.includes('<script data-boot="v147">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 147'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 147'));
+assert.ok(sw.includes('mimspark-v147-hud-sans-consigne-info'));
+assert.ok(llms.includes('Version actuelle : v147'));
 
 // Creation a droite, comme Construction (desktop + mobile).
 assert.ok(iso.includes('#panneau-creation{left:auto;right:0;'));
@@ -160,13 +160,13 @@ assert.ok(iso.includes('Entrée libre basket'), 'etiquette entree basket');
 assert.ok(iso.includes('function profondeurJoueur144'));
 assert.ok(iso.includes('return d + 30;'), 'joueur au-dessus du terrain');
 assert.ok(iso.includes('profondeurJoueur144(vue.joueur.x'));
-assert.ok(iso.includes('id="hud-sport-etape144"'));
+assert.ok(!iso.includes('id="hud-sport-etape144"'), 'v147 aucune consigne permanente');
+assert.ok(iso.includes('id="hud-sport-info-btn147"'), 'v147 bouton info');
 assert.ok(iso.includes('id="hud-sport-tirer144"'));
 assert.ok(iso.includes('id="hud-sport-bascule146"'));
 assert.ok(iso.includes('id="hud-sport-plus146"'));
-for (const etape of ['Entre par l’ouverture libre', 'Choisis ton équipe',
-  'Maintiens pour dribbler', 'relâche pour lancer'])
-  assert.ok(iso.includes(etape), 'etape HUD ' + etape);
+for (const etape of ['Choisis ton équipe', 'ballon au centre'])
+  assert.ok(!iso.includes(etape), 'v147 consigne retiree ' + etape);
 assert.ok(iso.includes('function tirerSport144'));
 assert.ok(iso.includes("getElementById('hud-sport-tirer144')"));
 
@@ -175,7 +175,7 @@ for (const s144 of ['controleMatch144', 'demarrerControle144',
   'relacherControle144', "demarrerControle144('souris')",
   "demarrerControle144('joystick')", '? 3.6 : 4.2',
   "geste:'prendre144'", "geste:'dribble144'", "geste:'lacher144'",
-  'jePossede144', 'Tu dribbles'])
+  'jePossede144'])
   assert.ok(iso.includes(s144) || iso.includes(s144.replace("geste:'", "'")),
     'controle ' + s144);
 assert.ok(app.includes("geste === 'prendre144'"));

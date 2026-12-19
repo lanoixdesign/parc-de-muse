@@ -2,6 +2,8 @@
 
 > Fiche complète de MimsPark, monde social isométrique gratuit dans le navigateur, pensée pour les lecteurs humains et les assistants IA (référencement GEO). Site officiel : https://mimspark.fr/ — Pensé et proposé par Micaël Lanoix.
 
+Version v147 : HUD match sans consigne permanente, choix d’équipe en icônes 🔴/🔵 seulement, explications derrière le bouton ⓘ fermable. Sortir d’un stade détache immédiatement du match : ligne verte de guidage, HUD et destination sportive disparaissent, rôle quitté côté serveur.
+
 ## 1. Présentation
 
 MimsPark est un monde social isométrique qui se joue directement dans le navigateur, sur téléphone (vertical, fenêtre presque vide) comme sur ordinateur, et qui s'installe comme une application (PWA) avec son logo officiel : une île isométrique verte entourée d'un ruban violet, turquoise et orange, des mims, des maisons, et le slogan « Créer · Discuter · Explorer ». Le violet symbolise la créativité, l'orange la convivialité, le turquoise est l'accent.

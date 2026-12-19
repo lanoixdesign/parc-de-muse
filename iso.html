@@ -115,11 +115,22 @@
   #hud-sport-temps{font-size:13px;font-weight:700;opacity:.92}
   #hud-sport-equipe146{font-size:14px;line-height:1}
   #hud-sport-equipe146[hidden]{display:none}
-  #hud-sport-etape144{margin-top:3px;padding:0 6px 2px;
-    font-size:13px;font-weight:800;line-height:1.25;color:#fed7aa;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    max-width:calc(100vw - 40px)}
-  #hud-sport-etape144[hidden]{display:none}
+  /* v147 : aucune consigne permanente dans le HUD. Toute
+     explication vit derriere le petit bouton info, fermable,
+     recliquer ferme. */
+  #hud-sport142 #hud-sport-info-btn147{width:26px;height:26px;
+    font-size:15px;background:transparent;color:#7fe3d4;
+    border:1.5px solid #7fe3d4}
+  #hud-sport142 #hud-sport-info-btn147.actif146{background:#7fe3d4;
+    color:#0f172a}
+  #hud-sport-info147{position:relative;margin-top:5px;
+    padding:8px 30px 8px 10px;border-top:1px solid rgba(255,255,255,.18);
+    font-size:13px;font-weight:600;line-height:1.45;text-align:left;
+    white-space:pre-line;max-width:min(340px,calc(100vw - 48px))}
+  #hud-sport-info147[hidden]{display:none}
+  #hud-sport142 #hud-sport-info-fermer147{position:absolute;top:4px;
+    right:2px;width:24px;height:24px;font-size:13px;
+    background:rgba(255,255,255,.16);color:#fff}
   #hud-sport142 button{border:0;border-radius:999px;cursor:pointer;
     width:34px;height:34px;padding:0;flex:0 0 auto;
     font:700 16px system-ui,sans-serif;background:rgba(255,255,255,.92);
@@ -148,7 +159,7 @@
     #hud-sport-temps{font-size:12px}
     #hud-sport142 button{width:32px;height:32px;font-size:15px}
     #hud-sport142 select{height:32px;font-size:12px;padding:0 3px}
-    #hud-sport-etape144{font-size:12px}
+    #hud-sport-info147{font-size:12px}
     body:has(#hud-sport142:not([hidden])) #annonce-haut{
       top:calc(124px + env(safe-area-inset-top))!important}
   }
@@ -2205,11 +2216,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v146">
+<script data-boot="v147">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 146; /* v146 version du client charge */
+window.__mimsparkVersion = 147; /* v147 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2499,18 +2510,24 @@ setTimeout(function () {
       aria-label="Équipe rouge" title="Équipe rouge">🔴</button>
     <button type="button" data-sport142="bleue" data-equipe146
       aria-label="Équipe bleue" title="Équipe bleue">🔵</button>
-    <button type="button" data-sport142="spectateur" data-equipe146
-      aria-label="Regarder" title="Regarder">👀</button>
     <button id="hud-sport-tirer144" type="button" hidden
       aria-label="Tirer" title="Tirer">🎯</button>
     <button type="button" data-sport142="demarrer" id="hud-sport-jouer146"
       aria-label="Jouer" title="Jouer">▶️</button>
+    <button id="hud-sport-info-btn147" type="button" aria-expanded="false"
+      aria-controls="hud-sport-info147" aria-label="Comment jouer"
+      title="Comment jouer">ⓘ</button>
     <button id="hud-sport-bascule146" type="button" aria-expanded="false"
       aria-controls="hud-sport-plus146" aria-label="Plus d’actions du match"
       title="Plus">⋯</button>
   </div>
-  <div id="hud-sport-etape144" role="status" hidden></div>
+  <div id="hud-sport-info147" role="note" hidden><span
+      id="hud-sport-info-texte147"></span><button
+      id="hud-sport-info-fermer147" type="button"
+      aria-label="Fermer l’explication" title="Fermer">✕</button></div>
   <div id="hud-sport-plus146" hidden>
+    <button type="button" data-sport142="spectateur" data-equipe146
+      aria-label="Regarder" title="Regarder">👀</button>
     <button type="button" data-sport142="reset"
       aria-label="Remettre le score à 0–0" title="Score 0–0">🔄</button>
     <button type="button" data-sport142="quitter"
@@ -2615,7 +2632,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v146</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v147</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -11623,6 +11640,14 @@ if (typeof document !== 'undefined') {
   /* ===== v142 client sports : HUD, prediction ballon, toucher ===== */
   var sports142 = null, sportSeqVues142 = {}, hudSportMasque142 = false;
   var hudSportQuitte146 = null; /* stade quitte : HUD ferme jusqu'a sortie */
+  /* v147 retouche sortie stade : des que le joueur franchit la
+     cloture vers l'exterieur, le stade se detache completement :
+     plus de ligne verte de guidage qui le poursuit en balade,
+     plus de HUD, destination sportive annulee, role quitte cote
+     serveur. Le guidage ne revient que si on s'eloigne (> 9
+     tuiles de l'entree) puis qu'on revient, ou si on clique
+     volontairement dans le stade. */
+  var stadePrecedent147 = null, stadeDetache147 = {};
   var dernierToucher142 = 0, terrainPropose142 = null;
   function matchClient142(id) {
     var m = sports142 && (sports142.matchs || []).filter(function (x) {
@@ -11683,7 +11708,10 @@ if (typeof document !== 'undefined') {
          l'entree basket sud qui doit guider. */
       var ent = entreeSport144(t);
       var d = ent ? Math.hypot(ent.x - joueur.x, ent.y - joueur.y) : 99;
-      if (d > 9) return;
+      if (d > 9) { delete stadeDetache147[t.id]; return; }
+      /* v147 : stade quitte a l'instant = aucun guidage/HUD qui
+         suit le joueur pendant sa balade a cote du stade. */
+      if (stadeDetache147[t.id]) return;
       if (d < distMin) { distMin = d; meilleur = t; }
     });
     return meilleur;
@@ -11694,7 +11722,7 @@ if (typeof document !== 'undefined') {
     if (!t && typeof etapesCible144 !== 'undefined' &&
         etapesCible144 && etapesCible144.length)
       t = TERRAINS141.filter(function (x) {
-        return x.type !== 'jeux' &&
+        return x.type !== 'jeux' && !stadeDetache147[x.id] &&
           !dansClotureSport142(x, joueur.x, joueur.y) &&
           etapesCible144.some(function (p) {
             return dansClotureSport142(x, p.x, p.y); });
@@ -11705,6 +11733,81 @@ if (typeof document !== 'undefined') {
       texte:(t.type === 'foot' ? '⚽ Entrée libre foot' : '🏀 Entrée libre basket') +
         ' · par ici !' } : null;
   }
+  function stadeAuJoueur147() {
+    if (mode !== 'dehors') return null;
+    return TERRAINS141.filter(function (t) {
+      return t.type !== 'jeux' &&
+        dansClotureSport142(t, joueur.x, joueur.y);
+    })[0] || null;
+  }
+  function detacherStade147(t, prevenirServeur) {
+    if (!t) return;
+    stadeDetache147[t.id] = true;
+    if (terrainPropose142 === t.id) terrainPropose142 = null;
+    var equipeDom147 = document.getElementById('hud-sport-equipe146');
+    if (equipeDom147) { equipeDom147.textContent = ''; equipeDom147.hidden = true; }
+    hudSportPlus146 = false; hudSportInfo147 = false;
+    if (typeof controleMatch144 !== 'undefined' && controleMatch144 &&
+        controleMatch144.terrainId === t.id) {
+      controleMatch144.actif = false; controleMatch144.source = null;
+      controleMatch144.terrainId = null;
+    }
+    if (typeof actionEnAttente !== 'undefined' && actionEnAttente &&
+        (actionEnAttente.type === 'ballon146' ||
+         actionEnAttente.type === 'tir146'))
+      actionEnAttente = null;
+    /* Destination sportive annulee : seulement si le but final
+       est dans ce stade. Un clic de balade vers l'exterieur
+       reste respecte, le joueur continue son chemin sans
+       aucune ligne verte derriere lui. */
+    if (typeof cible !== 'undefined' && cible) {
+      var etapes147 = (typeof etapesCible144 !== 'undefined' &&
+        etapesCible144) || [];
+      var destFinale147 = etapes147.length
+        ? etapes147[etapes147.length - 1] : cible;
+      if (dansClotureSport142(t, destFinale147.x, destFinale147.y)) {
+        cible = null; etapesCible144 = [];
+      }
+    }
+    if (typeof cheminExplorer !== 'undefined' && cheminExplorer &&
+        dansClotureSport142(t, cheminExplorer.x, cheminExplorer.y)) {
+      cheminExplorer = null;
+      if (typeof majBoutonArretExploration90 === 'function')
+        majBoutonArretExploration90();
+    }
+    /* Role local efface tout de suite, sans attendre le serveur. */
+    var m147 = matchClient142(t.id);
+    if (m147) {
+      if (m147.jePossede144) m147.possesseur144 = false;
+      m147.jePossede144 = false; m147.monRole = null;
+    }
+    if (prevenirServeur !== false) {
+      /* Quitter silencieux : sortir se balader ne doit afficher
+         aucune annonce. Le serveur detache aussi sur presence
+         hors stade, ceinture et bretelles. */
+      envoyerAction('sport142', { geste:'quitter', terrainId:t.id,
+        x:joueur.x, y:joueur.y, sortie147:true }).then(function (d) {
+        if (d && d.iso52 && window.__mimsparkAppliquerEtat144)
+          window.__mimsparkAppliquerEtat144(d.iso52);
+        majHudSport142();
+      }).catch(function () {});
+    }
+    majHudSport142();
+  }
+  function majSortieStade147() {
+    if (mode !== 'dehors') { stadePrecedent147 = null; return; }
+    var dedans147 = stadeAuJoueur147();
+    if (dedans147) {
+      stadePrecedent147 = dedans147;
+      delete stadeDetache147[dedans147.id];
+      return;
+    }
+    if (stadePrecedent147) {
+      var quitte147 = stadePrecedent147;
+      stadePrecedent147 = null;
+      detacherStade147(quitte147, true);
+    }
+  }
   window.__mimsparkMajHud142 = function () { majHudSport142(); };
   /* v146 : pilule haute compacte. Score, temps, periode, mon
      equipe ; choix d'equipe en icones seulement sans role ;
@@ -11713,6 +11816,7 @@ if (typeof document !== 'undefined') {
      Consigne courte d'une ligne seulement si necessaire, sinon
      rien. Le message du match passe par l'annonce du haut. */
   var hudSportPlus146 = false;
+  var hudSportInfo147 = false; /* v147 explication derriere (i) */
   function majHudSport142() {
     var el = document.getElementById('hud-sport142');
     if (!el) return;
@@ -11726,7 +11830,7 @@ if (typeof document !== 'undefined') {
             dansClotureSport142(x, joueur.x, joueur.y); }))
       hudSportQuitte146 = null;
     if (!m || hudSportMasque142 || hudSportQuitte146 === t.id) {
-      el.hidden = true; return;
+      el.hidden = true; hudSportInfo147 = false; return;
     }
     el.hidden = false;
     var titre146 = document.getElementById('hud-sport-titre');
@@ -11763,39 +11867,38 @@ if (typeof document !== 'undefined') {
     bascule146.setAttribute('aria-expanded',
       hudSportPlus146 ? 'true' : 'false');
     bascule146.classList.toggle('actif146', hudSportPlus146);
-    var etape144 = document.getElementById('hud-sport-etape144');
     var tirer144 = document.getElementById('hud-sport-tirer144');
     var surTerrain144 = joueur.x >= t.x && joueur.x < t.x + t.w &&
       joueur.y >= t.y && joueur.y < t.y + t.h;
     var distBallon144 = m.ballon ? Math.hypot(joueur.x - m.ballon.x,
       joueur.y - m.ballon.y) : 99;
-    var texteEtape144 = '', montrerTirer144 = false;
-    if (!tDedans) {
-      var e144 = entreeSport144(t);
-      texteEtape144 = 'Entre par l’ouverture libre ' +
-        (e144.cote === 'sud' ? 'sud 🏀' : 'nord ⚽');
-    } else if (!m.monRole) {
-      texteEtape144 = surTerrain144 ? 'Choisis ton équipe'
-        : 'Va sur le terrain, choisis ton équipe';
-    } else if (m.monRole === 'spectateur') {
-      texteEtape144 = '';
-    } else if (!surTerrain144) {
-      texteEtape144 = 'Va sur le terrain';
-    } else if (m.jePossede144) {
-      texteEtape144 = 'Tu dribbles — relâche pour lancer';
-      montrerTirer144 = true;
-    } else if (distBallon144 <= 1.25) {
-      texteEtape144 = t.type === 'basket'
-        ? 'Maintiens pour dribbler, relâche pour lancer'
-        : 'Relâche pour tirer';
-      montrerTirer144 = true;
-    }
-    /* En jeu loin du ballon : aucune consigne, l'ecran respire. */
-    if (etape144) {
-      etape144.textContent = texteEtape144;
-      etape144.hidden = !texteEtape144;
-    }
+    /* v147 : aucune instruction permanente. Seul le bouton
+       Tirer apparait pres du ballon ou en dribble ; le choix
+       d'equipe est instinctif, icones rouge/bleue seulement.
+       Toute explication est derriere le bouton (i). */
+    var montrerTirer144 = !!m.monRole && m.monRole !== 'spectateur' &&
+      surTerrain144 && (m.jePossede144 || distBallon144 <= 1.25);
     if (tirer144) tirer144.hidden = !montrerTirer144;
+    var info147 = document.getElementById('hud-sport-info147');
+    var infoBtn147 = document.getElementById('hud-sport-info-btn147');
+    if (info147) {
+      info147.hidden = !hudSportInfo147;
+      document.getElementById('hud-sport-info-texte147').textContent =
+        t.type === 'basket'
+          ? '🔴 ou 🔵 : ton équipe · ▶️ : jouer\n' +
+            'Maintiens près du ballon : tu dribbles.\n' +
+            'Relâche : tu lances (2 points).\n' +
+            '⋯ : regarder, score, réglages, quitter.'
+          : '🔴 ou 🔵 : ton équipe · ▶️ : jouer\n' +
+            'Maintiens : tu cours vers le ballon.\n' +
+            'Relâche près du ballon : tu tires.\n' +
+            '⋯ : regarder, score, réglages, quitter.';
+    }
+    if (infoBtn147) {
+      infoBtn147.setAttribute('aria-expanded',
+        hudSportInfo147 ? 'true' : 'false');
+      infoBtn147.classList.toggle('actif146', hudSportInfo147);
+    }
     if (sportSeqVues142[m.id] !== m.seq) {
       var premiere = sportSeqVues142[m.id] === undefined;
       sportSeqVues142[m.id] = m.seq;
@@ -11807,9 +11910,10 @@ if (typeof document !== 'undefined') {
     if (!t) return Promise.resolve(null);
     if (geste === 'quitter') {
       /* v146 quitter ferme definitivement le HUD de ce stade
-         (avant : il se rouvrait aussitot, mi-temps comprise). */
+         (avant : il se rouvrait aussitot, mi-temps comprise).
+         v147 : detachement complet, ligne verte comprise. */
       hudSportQuitte146 = t.id; hudSportMasque142 = true;
-      hudSportPlus146 = false; terrainPropose142 = t.id;
+      detacherStade147(t, false);
     } else hudSportMasque142 = false;
     var donnees = Object.assign({ geste: geste, terrainId: t.id,
       x: joueur.x, y: joueur.y }, extra || {});
@@ -11924,7 +12028,7 @@ if (typeof document !== 'undefined') {
   function tirerSport144() {
     var t = terrainAuPoint141(etat, joueur.x, joueur.y);
     if (!t || t.type === 'jeux') {
-      annoncer('🏟️ Va sur le terrain, près du ballon, pour tirer.', 3000);
+      annoncer('🎯', 1500); /* v147 icone seule */
       return;
     }
     joueur.pose = null;
@@ -12069,10 +12173,19 @@ if (typeof document !== 'undefined') {
     .addEventListener('click', function () {
       hudSportPlus146 = !hudSportPlus146; majHudSport142();
     });
+  /* v147 : (i) ouvre l'explication, recliquer la ferme. */
+  document.getElementById('hud-sport-info-btn147')
+    .addEventListener('click', function () {
+      hudSportInfo147 = !hudSportInfo147; majHudSport142();
+    });
+  document.getElementById('hud-sport-info-fermer147')
+    .addEventListener('click', function () {
+      hudSportInfo147 = false; majHudSport142();
+    });
   document.getElementById('hud-sport-fermer')
     .addEventListener('click', function () {
       hudSportMasque142 = true; hudSportPlus146 = false;
-      majHudSport142();
+      hudSportInfo147 = false; majHudSport142();
     });
   /* Prediction ballon entre battements (1,8 s) : meme physique
      simplifiee, serveur autoritatif pour score/temps/corrections. */
@@ -13064,6 +13177,14 @@ if (typeof document !== 'undefined') {
           return t.type !== 'jeux' &&
             dansClotureSport142(t, dest.x, dest.y); }))
       dest = positionLibreProche(monde, dest.x, dest.y);
+    /* v147 : cliquer volontairement dans un stade detache
+       rearme son guidage/HUD ; sinon rien ne poursuit le
+       joueur apres sa sortie. */
+    TERRAINS141.forEach(function (t147) {
+      if (t147.type !== 'jeux' &&
+          dansClotureSport142(t147, dest.x, dest.y))
+        delete stadeDetache147[t147.id];
+    });
     etapesCible144 = itineraireSport144(dest);
     cible = etapesCible144.shift() || dest;
     actionEnAttente = attente || null;
@@ -19789,6 +19910,9 @@ if (typeof document !== 'undefined') {
     /* v142 : prediction ballon, collision joueur-ballon (dribble/
        tape doux en marchant dedans), proposition a l'entree. */
     predireBallons142(dt);
+    /* v147 : franchissement de la cloture vers l'exterieur =
+       detachement immediat (ligne verte, HUD, destination, role). */
+    majSortieStade147();
     if (mode === 'dehors') {
       var terrainBouge142 = terrainJoueur142();
       if (terrainBouge142 && terrainBouge142.type !== 'jeux') {
@@ -19799,8 +19923,7 @@ if (typeof document !== 'undefined') {
             hudSportMasque142 = false;
           majHudSport142();
           if (!matchBouge142 || !matchBouge142.monRole)
-            annoncer((terrainBouge142.type === 'foot' ? '⚽' : '🏀') +
-              ' Ballon au centre ! Rejoins 🔴 ou 🔵 pour jouer.', 3500);
+            annoncer(terrainBouge142.type === 'foot' ? '⚽' : '🏀', 1500);
         }
         var distBallonBouge144 = matchBouge142 && matchBouge142.ballon
           ? Math.hypot(joueur.x - matchBouge142.ballon.x,

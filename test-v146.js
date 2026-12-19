@@ -9,12 +9,12 @@ const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const llms = lire('llms.txt');
 
-assert.ok(iso.includes('MimsPark · v146'));
-assert.ok(iso.includes('<script data-boot="v146">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 146'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 146'));
-assert.ok(sw.includes('mimspark-v146-hud-match-discret-haut'));
-assert.ok(llms.includes('Version actuelle : v146'));
+assert.ok(iso.includes('MimsPark · v147'));
+assert.ok(iso.includes('<script data-boot="v147">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 147'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 147'));
+assert.ok(sw.includes('mimspark-v147-hud-sans-consigne-info'));
+assert.ok(llms.includes('Version actuelle : v147'));
 
 // Pilule en haut, plus aucun positionnement en bas du HUD sport.
 const cssHud = iso.slice(iso.indexOf('#hud-sport142{position:fixed'),
@@ -27,8 +27,8 @@ assert.ok(!/bottom:/.test(cssHud), 'aucun grand panneau en bas');
 assert.ok(cssHud.includes('width:fit-content'), 'pilule compacte');
 assert.ok(cssHud.includes('#hud-sport-plus146[hidden]{display:none}'),
   'reglages replies par defaut');
-assert.ok(cssHud.includes('#hud-sport-etape144[hidden]{display:none}'),
-  'consigne masquee si inutile');
+assert.ok(cssHud.includes('#hud-sport-info147[hidden]{display:none}'),
+  'v147 explication masquee par defaut');
 assert.ok(cssHud.includes(
   'body:has(#hud-sport142:not([hidden])) #compteur-nouvel-an108'),
   'compte a rebours cede la place pendant le match');
@@ -36,7 +36,7 @@ assert.ok(cssHud.includes(
 // Structure : une ligne score/temps/equipe/icones, plus replie.
 for (const id of ['hud-sport-ligne146', 'hud-sport-titre',
   'hud-sport-score', 'hud-sport-temps', 'hud-sport-equipe146',
-  'hud-sport-etape144', 'hud-sport-tirer144', 'hud-sport-jouer146',
+  'hud-sport-info-btn147', 'hud-sport-info147', 'hud-sport-tirer144', 'hud-sport-jouer146',
   'hud-sport-bascule146', 'hud-sport-plus146', 'hud-sport-config',
   'hud-sport-fermer'])
   assert.ok(iso.includes('id="' + id + '"'), 'id ' + id);
@@ -67,14 +67,11 @@ assert.ok(iso.includes('b.hidden = !!m.monRole && !hudSportPlus146'),
 assert.ok(iso.includes(
   "!(m.phase === 'attente' || m.phase === 'pause')"),
   'jouer seulement avant depart/mi-temps');
-assert.ok(iso.includes('etape144.hidden = !texteEtape144'),
-  'consigne seulement si necessaire');
-for (const courte of ['Entre par l’ouverture libre ',
-  'Choisis ton équipe', 'Va sur le terrain',
-  'Tu dribbles — relâche pour lancer',
-  'Maintiens pour dribbler, relâche pour lancer',
-  'Relâche pour tirer'])
-  assert.ok(iso.includes(courte), 'consigne courte ' + courte);
+assert.ok(!iso.includes('texteEtape144'),
+  'v147 aucune consigne permanente');
+for (const courte of ['Choisis ton équipe', 'Va sur le terrain',
+  'Tu dribbles — relâche pour lancer'])
+  assert.ok(!iso.includes(courte), 'v147 consigne retiree ' + courte);
 for (const longue of ['suis la flèche, ou clique dans le terrain',
   'tu cours vite dans cette direction', 'Ballon au sol : maintiens'])
   assert.ok(!iso.includes(longue), 'consigne longue retiree ' + longue);

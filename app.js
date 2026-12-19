@@ -42,7 +42,7 @@ function ia120() {
 }
 
 const PORT = process.env.PORT || 3000;
-const VERSION_SERVEUR138 = 146;
+const VERSION_SERVEUR138 = 147;
 /* v130 : un client perime ne doit jamais survivre a un deploiement.
    HTML, service worker et reponses send() partent sans aucun cache
    navigateur/proxy ; les assets publics images gardent leur cache. */
@@ -1054,13 +1054,36 @@ function nouveauMatch142(t, maintenant) {
     dernierTouche:null, derniereEquipe:null, dernierToucherPos:null,
     cooldowns:{}, panierEnCours142:null, cerceauBloqueJusqua142:0,
     possesseur144:null, dribbleDir144:{ x:1, y:0 }, dribbleLe144:0,
-    message:(t.type === 'foot' ? '⚽' : '🏀') +
-      ' Ballon au centre — rejoins une équipe !',
+    message:t.type === 'foot' ? '⚽' : '🏀', /* v147 icone seule */
     seq:1, majLe:maintenant };
 }
 function match142(t, maintenant) {
   if (!sports142.has(t.id)) sports142.set(t.id, nouveauMatch142(t, maintenant));
   return sports142.get(t.id);
+}
+/* v147 retouche sortie stade : un joueur dont la presence est
+   hors de la cloture d'un stade n'y est plus attache — role,
+   gradin, possession et organisation retires. Sortir se balader
+   detache du match, sans annonce. */
+function detacherJoueurSport147(pseudo, x, y, lieu) {
+  for (const m of sports142.values()) {
+    if (!m.joueurs[pseudo] && m.possesseur144 !== pseudo &&
+        m.organisateur !== pseudo) continue;
+    const t = m.terrain;
+    if (lieu === 'dehors' && dansClotureSport142(t, x, y)) continue;
+    delete m.joueurs[pseudo];
+    const place147 = gradinsOccupes142.get(pseudo);
+    if (place147 && placesGradins142().some(pl =>
+        pl.id === place147 && pl.terrainId === t.id))
+      gradinsOccupes142.delete(pseudo);
+    if (m.possesseur144 === pseudo) {
+      m.possesseur144 = null;
+      m.ballon.z = 0; m.ballon.vx = 0; m.ballon.vy = 0; m.ballon.vz = 0;
+    }
+    if (m.organisateur === pseudo)
+      m.organisateur = Object.keys(m.joueurs)
+        .find(q => m.joueurs[q] !== 'spectateur') || null;
+  }
 }
 function recentrerBallon142(m) {
   const t = m.terrain;
@@ -1378,9 +1401,10 @@ function actionSport142(pseudo, body, maintenant) {
     annoncerMatch142(m, choix === 'spectateur'
       ? '👀 Un spectateur regarde le match.'
       : (choix === 'rouge' ? '🔴' : '🔵') + ' Un mim rejoint — score ' + scoreTexte142(m));
-    return { ok:true, message:choix === 'spectateur'
-      ? '👀 Tu regardes le match.' : '🏟️ Tu joues ' +
-        (choix === 'rouge' ? '🔴 Rouge' : '🔵 Bleue') + ' — ballon au centre !' };
+    /* v147 : choix d'equipe instinctif, retour en icone seule,
+       aucune explication affichee. */
+    return { ok:true, message:choix === 'spectateur' ? '👀'
+      : choix === 'rouge' ? '🔴' : '🔵' };
   }
   if (geste === 'quitter') {
     delete m.joueurs[pseudo]; gradinsOccupes142.delete(pseudo);
@@ -1391,7 +1415,7 @@ function actionSport142(pseudo, body, maintenant) {
     if (m.organisateur === pseudo)
       m.organisateur = Object.keys(m.joueurs)
         .find(p => m.joueurs[p] !== 'spectateur') || null;
-    return { ok:true, message:'Tu quittes le match.' };
+    return { ok:true, message:body.sortie147 ? '' : 'Tu quittes le match.' };
   }
   if (!role) return { statut:403, erreur:'Rejoins d’abord une équipe ou les spectateurs.' };
   const peutGerer = m.organisateur === pseudo ||
@@ -1481,7 +1505,7 @@ function actionSport142(pseudo, body, maintenant) {
       m.dribbleDir144 = { x:dx, y:dy }; m.dribbleLe144 = now;
       m.dernierTouche = pseudo; m.derniereEquipe = role;
       m.dernierToucherPos = { x:presence.x, y:presence.y };
-      return { ok:true, message:'🏀 Ballon récupéré : dribble, relâche pour tirer !' };
+      return { ok:true, message:'🏀' }; /* v147 icone seule */
     }
     if (m.possesseur144 !== pseudo)
       return { statut:409, erreur:'Tu ne possèdes pas le ballon.' };
@@ -11019,6 +11043,10 @@ const server = http.createServer((req, res) => {
               pose: ['assis','couche','dort','action'].includes(body.animalPose)
                 ? body.animalPose : null } : null,
         vu: Date.now() });
+      /* v147 : presence hors stade = detache du match (role,
+         possession, gradin), meme si le client n'a pas envoye
+         son quitter silencieux. */
+      detacherJoueurSport147(pseudo, posX144, posY144, lieu);
       if (lieu !== 'dehors' || true) {
         const cx = Math.floor((Number(body.x) + 64) / 8);
         const cy = Math.floor((Number(body.y) + 64) / 8);

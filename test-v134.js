@@ -18,12 +18,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v146'));
-assert.ok(iso.includes('<script data-boot="v146">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 146'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 146'));
-assert.ok(sw.includes('mimspark-v146-hud-match-discret-haut'));
-assert.ok(llms.includes('Version actuelle : v146'));
+assert.ok(iso.includes('MimsPark · v147'));
+assert.ok(iso.includes('<script data-boot="v147">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 147'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 147'));
+assert.ok(sw.includes('mimspark-v147-hud-sans-consigne-info'));
+assert.ok(llms.includes('Version actuelle : v147'));
 
 // Version dans l'en-tete du menu, visible sans defilement.
 assert.ok(iso.indexOf('id="version-menu"') <
@@ -294,10 +294,10 @@ simulerPoignees(1920, 959);
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 146);
+    assert.strictEqual(sante.version, 147);
     const page = await (await fetch('http://127.0.0.1:' + port +
       '/')).text();
-    assert.ok(page.includes('MimsPark · v146'));
+    assert.ok(page.includes('MimsPark · v147'));
     assert.ok(page.includes('⤢ Agrandir') ||
       page.includes('data-libelle134'));
     console.log('test-v134 : OK (500x619/390x844/1920x959 poignees ' +

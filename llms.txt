@@ -1,6 +1,8 @@
 # MimsPark
 
-Version actuelle : v146.
+Version actuelle : v147.
+
+v147 : HUD match sans aucune consigne permanente — plus de texte type « ballon au centre » ou « choisis ton équipe » ; choix d’équipe instinctif en icônes 🔴/🔵 seulement, toute explication claire et concise derrière le petit bouton ⓘ (recliquer ou ✕ ferme). Sortir d’un stade (foot ou basket) détache immédiatement : la ligne verte de guidage disparaît, HUD fermé, destination sportive annulée, rôle quitté côté serveur — aucune traînée pendant la balade.
 
 v146 : monde fortement aere (parcelles espacees de 4 tuiles, stades eloignes au sud, grand vert, zoom plus proche, migration sure des anciennes maisons/chantiers journal intact), HUD match discret en haut, pilule compacte score/temps/période/équipe, actions essentielles en icônes, réglages repliés derrière ⋯, consigne courte seulement si nécessaire, aucun grand panneau en bas (moins d’éléments, moins de surcharge cognitive). Maisons libres : échelle recalée sans chevauchement, maisons système espacées, badge « 🏠 Libre » seulement pour la plus proche du joueur. Sport : collisions gradins/clôtures, routage par l’ouverture libre sans téléport, possession/dribble/tir visé arceau, reset replace les joueurs, quitter ferme le HUD, ballon/arceau recalés, un panneau droite à la fois.
 
