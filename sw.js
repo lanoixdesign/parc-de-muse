@@ -1,14 +1,70 @@
-/* MimsPark v142 — service worker anti-cache : HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
+/* MimsPark v143 — navigation network-first patiente : un reseau lent ou un echec transitoire ne sert jamais la page hors-ligne. HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v142-enclos-sport-fonctionnel';
+var VERSION = 'mimspark-v143-navigation-reseau-patient';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 /* v140 : shell minimal a l'installation (4 requetes, pas 14) ;
    icones/meta-interieur en cache a l'usage, apres l'entree. */
 var SHELL = ['/offline.html', '/manifest.webmanifest',
   '/pwa/logo-mimspark-transparent.png', '/iso-meta/meta.json'];
+
+/* v143 retour live Micael : page hors-ligne affichee alors que le
+   serveur repondait. Une navigation ne tombe donc sur offline.html
+   qu'apres plusieurs essais reseau patients. Le fetch se resout des
+   les en-tetes recus : un serveur lent mais vivant gagne toujours
+   contre la page hors-ligne. Toute reponse HTTP, meme en erreur,
+   est rendue telle quelle : elle prouve que le serveur repond. */
+var DELAIS_NAVIGATION143 = [15000, 10000, 10000];
+var PAUSES_NAVIGATION143 = [700, 1800];
+function attendre143(ms) {
+  return new Promise(function (resoudre) { setTimeout(resoudre, ms); });
+}
+function fetchPatient143(url, delai) {
+  var controleur = typeof AbortController !== 'undefined'
+    ? new AbortController() : null;
+  var minuteur = controleur ? setTimeout(function () {
+    controleur.abort(); }, delai) : null;
+  return fetch(url, { cache: 'no-store', credentials: 'same-origin',
+    signal: controleur ? controleur.signal : undefined })
+    .then(function (rep) {
+      if (minuteur) clearTimeout(minuteur);
+      return rep;
+    }, function (err) {
+      if (minuteur) clearTimeout(minuteur);
+      throw err;
+    });
+}
+function navigationReseau143(url) {
+  var essai = function (i) {
+    return fetchPatient143(url, DELAIS_NAVIGATION143[i])
+      .catch(function (err) {
+        if (i + 1 >= DELAIS_NAVIGATION143.length) throw err;
+        return attendre143(PAUSES_NAVIGATION143[i] || 1800)
+          .then(function () { return essai(i + 1); });
+      });
+  };
+  return essai(0).catch(function () {
+    return caches.match('/offline.html').then(function (horsLigne) {
+      return horsLigne || new Response(
+        'MimsPark est momentanement injoignable. Reessaie dans un instant.',
+        { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    });
+  });
+}
+function purgerAnciensCaches143() {
+  return caches.keys().then(function (noms) {
+    return Promise.all(noms.filter(function (n) {
+      return n !== CACHE && n !== CACHE_ASSETS;
+    }).map(function (n) { return caches.delete(n); }));
+  });
+}
+self.__mimsparkSw143 = { navigationReseau143: navigationReseau143,
+  fetchPatient143: fetchPatient143,
+  purgerAnciensCaches143: purgerAnciensCaches143,
+  DELAIS_NAVIGATION143: DELAIS_NAVIGATION143 };
+
 function assetSur(url) {
   return url.origin === self.location.origin &&
     (/^\/iso-assets\/(assets|assets-interieur|joueurs|animaux|betes)\/[a-z0-9_-]+\.webp$/i.test(url.pathname) ||
@@ -30,20 +86,14 @@ self.addEventListener('install', function (e) {
   ]));
 });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (noms) {
-    return Promise.all(noms.filter(function (n) {
-      return n !== CACHE && n !== CACHE_ASSETS;
-    }).map(function (n) { return caches.delete(n); }));
-  }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(purgerAnciensCaches143()
+    .then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('message', function (e) {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
-  if (e.data && e.data.type === 'PURGE_CACHES130') {
-    e.waitUntil(caches.keys().then(function (noms) {
-      return Promise.all(noms.filter(function (n) {
-        return n !== CACHE && n !== CACHE_ASSETS;
-      }).map(function (n) { return caches.delete(n); }));
-    }));
+  if (e.data && (e.data.type === 'PURGE_CACHES130' ||
+      e.data.type === 'PURGE_CACHES143')) {
+    e.waitUntil(purgerAnciensCaches143());
   }
 });
 self.addEventListener('fetch', function (e) {
@@ -58,17 +108,15 @@ self.addEventListener('fetch', function (e) {
   if (url.pathname === '/llms.txt' || url.pathname === '/mimspark.md' ||
       url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') return;
   if (url.pathname === '/sw.js' || url.pathname === '/iso.html') {
-    e.respondWith(fetch(req.url, { cache: 'no-store',
-      credentials: 'same-origin' }));
+    e.respondWith(fetchPatient143(req.url, 15000).catch(function () {
+      return fetchPatient143(req.url, 10000);
+    }));
     return;
   }
   if (req.mode === 'navigate') {
-    /* v130 : navigation toujours reseau no-store, jamais de HTML
-       en cache ; hors-ligne, seule la page offline dediee repond. */
-    e.respondWith(fetch(req.url, { cache: 'no-store',
-      credentials: 'same-origin' }).catch(function () {
-      return caches.match('/offline.html');
-    }));
+    /* v143 : navigation network-first patiente, jamais de HTML en
+       cache ; offline.html seulement apres 3 echecs reseau. */
+    e.respondWith(navigationReseau143(req.url));
     return;
   }
   if (url.pathname === '/manifest.webmanifest' ||

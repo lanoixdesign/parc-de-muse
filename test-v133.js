@@ -15,12 +15,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v142'));
-assert.ok(iso.includes('<script data-boot="v142">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 142'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 142'));
-assert.ok(sw.includes('mimspark-v142-enclos-sport-fonctionnel'));
-assert.ok(llms.includes('Version actuelle : v142'));
+assert.ok(iso.includes('MimsPark · v143'));
+assert.ok(iso.includes('<script data-boot="v143">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 143'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 143'));
+assert.ok(sw.includes('mimspark-v143-navigation-reseau-patient'));
+assert.ok(llms.includes('Version actuelle : v143'));
 
 // Annonces/toasts : largeur bornee viewport, texte replie, sous le
 // compte a rebours, jamais sur coeur/MC.
@@ -241,7 +241,7 @@ assert.strictEqual(api.memoireMonde({
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 142);
+    assert.strictEqual(sante.version, 143);
     assert.strictEqual((await getEntete('/api/visite', {})).statut, 200);
     assert.strictEqual((await getEntete('/api/iso/action',
       { action: 'reserver', parcelleId: 'parcelle-1' })).statut, 200);
@@ -258,7 +258,7 @@ assert.strictEqual(api.memoireMonde({
       'memoire serveur stockee exacte');
     assert.ok(construire.d.iso52.memoire.utiliseeKo >= 263);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v142'));
+    assert.ok(page.includes('MimsPark · v143'));
     assert.ok(page.includes('🏗️ Construction'));
     await new Promise(r => setTimeout(r, 300));
     assert.ok(!sortie.includes(pseudo), 'pseudo dans les logs');

@@ -1,8 +1,101 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MimsPark — hors ligne</title><link rel="icon" href="/pwa/favicon-32.png">
+<title>MimsPark — connexion lente</title><link rel="icon" href="/pwa/favicon-32.png">
 <meta name="theme-color" content="#4c1d95">
-<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(#ede9fe,#ccfbf1);font-family:system-ui,sans-serif;color:#4c1d95;text-align:center;padding:24px;box-sizing:border-box}main{max-width:420px;background:rgba(255,255,255,.92);border-radius:28px;padding:30px 24px;box-shadow:0 12px 44px rgba(0,0,0,.18)}img{width:min(230px,76vw);height:auto;object-fit:contain}button{border:0;border-radius:999px;background:#f97316;color:#fff;font:inherit;font-weight:700;padding:12px 24px;cursor:pointer}</style></head>
+<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(#ede9fe,#ccfbf1);font-family:system-ui,sans-serif;color:#4c1d95;text-align:center;padding:24px;box-sizing:border-box}main{max-width:420px;background:rgba(255,255,255,.92);border-radius:28px;padding:30px 24px;box-shadow:0 12px 44px rgba(0,0,0,.18)}img{width:min(230px,76vw);height:auto;object-fit:contain}button{border:0;border-radius:999px;background:#f97316;color:#fff;font:inherit;font-weight:700;padding:12px 24px;cursor:pointer}button:disabled{opacity:.65;cursor:wait}#statut143{min-height:1.4em;font-size:.95rem}</style></head>
 <body><main><img src="/pwa/logo-mimspark-transparent.png" alt="Logo MimsPark">
-<h1>MimsPark t'attend 🌻</h1><p>Tu es hors ligne pour le moment. Le parc, les mims et ta maison reviennent dès que ta connexion revient.</p>
-<button onclick="location.reload()">↻ Réessayer</button></main></body></html>
+<h1>MimsPark t'attend 🌻</h1>
+<p>La connexion est lente ou interrompue pour le moment. Le parc, les mims et ta maison reviennent dès que le serveur répond.</p>
+<p id="statut143" role="status" aria-live="polite">Nouvel essai automatique…</p>
+<button id="reessayer143" type="button">↻ Réessayer</button></main>
+<script>
+/* v143 : cette page ne doit jamais etre une impasse. Elle sonde la
+   sante du serveur, reessaie automatiquement, purge les anciens
+   caches, met a jour le service worker, puis recharge la version
+   serveur horodatee des que le reseau repond. */
+(function () {
+  var bouton = document.getElementById('reessayer143');
+  var statut = document.getElementById('statut143');
+  var enCours = false, essais = 0, minuteur = null;
+  function dire(texte) { if (statut) statut.textContent = texte; }
+  function attendre(ms) {
+    return new Promise(function (resoudre) { setTimeout(resoudre, ms); });
+  }
+  function sonderSante143() {
+    var controleur = typeof AbortController !== 'undefined'
+      ? new AbortController() : null;
+    var limite = controleur ? setTimeout(function () {
+      controleur.abort(); }, 6000) : null;
+    return fetch('/api/sante?t=' + Date.now(), { cache: 'no-store',
+      credentials: 'same-origin',
+      signal: controleur ? controleur.signal : undefined })
+      .then(function (rep) {
+        if (limite) clearTimeout(limite);
+        if (!rep.ok) throw new Error('sante HTTP ' + rep.status);
+        return rep.json();
+      }, function (err) {
+        if (limite) clearTimeout(limite);
+        throw err;
+      });
+  }
+  function purgerAnciensCaches143(versionServeur) {
+    if (!window.caches || !caches.keys) return Promise.resolve();
+    var prefixe = versionServeur ? 'mimspark-v' + versionServeur + '-' : null;
+    return caches.keys().then(function (noms) {
+      return Promise.all(noms.filter(function (nom) {
+        return !prefixe || nom.indexOf(prefixe) !== 0;
+      }).map(function (nom) { return caches.delete(nom); }));
+    }).catch(function () {});
+  }
+  function majServiceWorker143() {
+    if (!('serviceWorker' in navigator) ||
+        !navigator.serviceWorker.getRegistration)
+      return Promise.resolve();
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return;
+      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      if (reg.active) reg.active.postMessage({ type: 'PURGE_CACHES143' });
+      return reg.update ? reg.update().catch(function () {}) : null;
+    }).catch(function () {});
+  }
+  function rechargerVersionServeur143(versionServeur) {
+    var url = new URL('/', location.href);
+    if (versionServeur) {
+      url.searchParams.set('v', String(versionServeur));
+      url.searchParams.set('maj130', String(versionServeur));
+    }
+    url.searchParams.set('t', String(Date.now()));
+    location.replace(url.toString());
+  }
+  function essayer143(manuel) {
+    if (enCours) return;
+    enCours = true; essais++;
+    if (bouton) bouton.disabled = true;
+    dire(manuel ? 'Connexion au parc…' :
+      'Nouvel essai automatique ' + essais + '…');
+    sonderSante143().then(function (sante) {
+      var versionServeur = Number(sante && sante.version) || null;
+      dire('Le parc répond, on y retourne…');
+      return Promise.race([
+        Promise.all([purgerAnciensCaches143(versionServeur),
+          majServiceWorker143()]),
+        attendre(2500)
+      ]).then(function () { rechargerVersionServeur143(versionServeur); });
+    }).catch(function () {
+      enCours = false;
+      if (bouton) bouton.disabled = false;
+      dire('Serveur pas encore joignable, nouvel essai automatique…');
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () { essayer143(false); },
+        Math.min(15000, 3000 + essais * 2000));
+    });
+  }
+  if (bouton) bouton.addEventListener('click', function () {
+    clearTimeout(minuteur); essayer143(true);
+  });
+  addEventListener('online', function () {
+    clearTimeout(minuteur); essayer143(false);
+  });
+  setTimeout(function () { essayer143(false); }, 800);
+})();
+</script></body></html>

@@ -11,12 +11,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v142'));
-assert.ok(iso.includes('<script data-boot="v142">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 142'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 142'));
-assert.ok(sw.includes('mimspark-v142-enclos-sport-fonctionnel'));
-assert.ok(llms.includes('Version actuelle : v142'));
+assert.ok(iso.includes('MimsPark · v143'));
+assert.ok(iso.includes('<script data-boot="v143">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 143'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 143'));
+assert.ok(sw.includes('mimspark-v143-navigation-reseau-patient'));
+assert.ok(llms.includes('Version actuelle : v143'));
 // Headers serveur radicaux.
 assert.ok(app.includes('ENTETES_SANS_CACHE131'));
 assert.ok(app.includes("'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'"));
@@ -40,14 +40,15 @@ assert.ok(!iso.includes('window.__mimsparkVersion || 128'));
 assert.ok(!sw.includes("var SHELL = ['/',"));
 assert.ok(sw.includes('self.skipWaiting()'));
 assert.ok(sw.includes('self.clients.claim()'));
-assert.ok(sw.includes("fetch(req.url, { cache: 'no-store'"));
+assert.ok(sw.includes('navigationReseau143(req.url)')); // v143 network-first patient
+assert.ok(sw.includes("cache: 'no-store'"));
 assert.ok(sw.includes("caches.match('/offline.html')"));
 assert.ok(!sw.includes("caches.match('/')"));
 assert.ok(sw.includes('PURGE_CACHES130'));
 assert.ok(iso.includes("updateViaCache: 'none'"));
 // Entree GET d'abord v129 conservee.
 assert.ok(iso.includes("['get-entete', 'post-json']"));
-assert.ok(iso.includes('delaiTotal129: 5500'));
+assert.ok(iso.includes('delaiTotal129: 7000'));
 
 (async () => {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v131-'));
@@ -75,7 +76,7 @@ assert.ok(iso.includes('delaiTotal129: 5500'));
     assert.ok(cc.includes('max-age=0'), nom + ' max-age=0');
     assert.strictEqual(r.headers.get('pragma'), 'no-cache', nom);
     assert.strictEqual(r.headers.get('expires'), '0', nom);
-    assert.strictEqual(r.headers.get('x-mimspark-version'), '142', nom);
+    assert.strictEqual(r.headers.get('x-mimspark-version'), '143', nom);
   };
   try {
     let sante = null;
@@ -87,7 +88,7 @@ assert.ok(iso.includes('delaiTotal129: 5500'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 142);
+    assert.strictEqual(sante.version, 143);
     for (const route of ['/', '/iso.html', '/sw.js',
         '/manifest.webmanifest', '/offline.html', '/llms.txt']) {
       const r = await fetch(base + route + '?t=' + Date.now());
@@ -95,11 +96,11 @@ assert.ok(iso.includes('delaiTotal129: 5500'));
       verifierSansCache(r, route);
       const texte = await r.text();
       if (route === '/' || route === '/iso.html') {
-        assert.ok(texte.includes('data-boot="v142"'), route);
+        assert.ok(texte.includes('data-boot="v143"'), route);
         assert.ok(texte.includes('__mimsparkVerifierVersion130'), route);
       }
       if (route === '/sw.js') {
-        assert.ok(texte.includes('mimspark-v142-enclos-sport-fonctionnel'));
+        assert.ok(texte.includes('mimspark-v143-navigation-reseau-patient'));
         assert.ok(texte.includes('clients.claim'));
       }
     }

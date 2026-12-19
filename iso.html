@@ -2129,11 +2129,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v142">
+<script data-boot="v143">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 142; /* v142 version du client charge */
+window.__mimsparkVersion = 143; /* v143 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2186,7 +2186,7 @@ window.__mimsparkUrlRecharge130 = function (versionServeur130) {
 window.__mimsparkRecharger130 = function () {
   /* v130 : jamais la version cliente perimee. Version serveur si
      sante repond, sinon aucun v ; timestamp toujours present. */
-  return window.__mimsparkSante130(1200).then(function (d130) {
+  return window.__mimsparkSante130(6000).then(function (d130) { /* v143 reseau lent: patience */
     var v130 = Number(d130 && d130.version) || null;
     if (v130) window.__mimsparkVersionServeur = v130;
     return v130;
@@ -2211,7 +2211,7 @@ window.__mimsparkRecharger130 = function () {
   });
 };
 window.__mimsparkVerifierVersion130 = function () {
-  return window.__mimsparkSante130(1800).then(function (d130) {
+  return window.__mimsparkSante130(6000).then(function (d130) { /* v143 reseau lent: patience */
     var serveur130 = Number(d130 && d130.version) || null;
     if (!serveur130) return;
     window.__mimsparkVersionServeur = serveur130;
@@ -2241,7 +2241,15 @@ window.__mimsparkVerifierVersion130 = function () {
     return window.__mimsparkPurgerCaches130().then(function () {
       location.replace(window.__mimsparkUrlRecharge130(serveur130));
     });
-  }).catch(function () { /* entree GET v129 reste le chemin normal */ });
+  }).catch(function () {
+    /* v143 : un echec transitoire de sante ne conclut rien. Nouveaux
+       essais automatiques bornes, sans rechargement aveugle. */
+    window.__mimsparkEssaisVersion143 =
+      (window.__mimsparkEssaisVersion143 || 0) + 1;
+    if (window.__mimsparkEssaisVersion143 <= 3)
+      setTimeout(window.__mimsparkVerifierVersion130,
+        3000 * window.__mimsparkEssaisVersion143);
+  });
 };
 document.addEventListener('DOMContentLoaded',
   window.__mimsparkMajVersionMenu130);
@@ -2515,7 +2523,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v142</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v143</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>

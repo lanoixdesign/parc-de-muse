@@ -1,6 +1,10 @@
 # MimsPark
 
-Version actuelle : v142.
+Version actuelle : v143.
+
+v143 : Navigation patiente, fini le faux hors-ligne
+
+Retour live du 2026-12-19 : la page « hors ligne » s'affichait alors que le serveur répondait. Cause : un seul échec transitoire de navigation dans le service worker servait immédiatement `offline.html`. Correction : navigation **network-first patiente** (3 essais, délais généreux 15 s puis 10 s + 10 s, pauses entre essais, `no-store`) ; toute réponse HTTP du serveur est rendue telle quelle, `offline.html` seulement après l'échec des 3 essais. Activation et message `PURGE_CACHES143` purgent tous les anciens caches (seuls les caches de la version courante restent). La page hors-ligne n'est plus une impasse : elle sonde `/api/sante`, réessaie automatiquement avec attente croissante, réagit au retour du réseau, purge les anciens caches, met à jour le service worker et recharge la **version serveur** horodatée ; le bouton Réessayer fait la même chose immédiatement. Au boot, la vérification de version attend 6 s et réessaie automatiquement jusqu'à 3 fois au lieu de conclure sur un échec transitoire.
 
 v142 : Enclos sportif fonctionnel (foot, basket, aire de jeux)
 
