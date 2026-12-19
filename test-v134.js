@@ -18,12 +18,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v135'));
-assert.ok(iso.includes('<script data-boot="v135">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 135'));
-assert.ok(app.includes('const VERSION_SERVEUR135 = 135'));
-assert.ok(sw.includes('mimspark-v135-transcription-proximite'));
-assert.ok(llms.includes('Version actuelle : v135'));
+assert.ok(iso.includes('MimsPark · v136'));
+assert.ok(iso.includes('<script data-boot="v136">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 136'));
+assert.ok(app.includes('const VERSION_SERVEUR136 = 136'));
+assert.ok(sw.includes('mimspark-v136-panneaux-hud'));
+assert.ok(llms.includes('Version actuelle : v136'));
 
 // Version dans l'en-tete du menu, visible sans defilement.
 assert.ok(iso.indexOf('id="version-menu"') <
@@ -235,16 +235,24 @@ function simulerPoignees(largeur, hauteur) {
     assert.ok(defaut > hauteur * .45,
       panneau.id + ' defaut visible ' + defaut);
     assert.ok(!panneau.classList.contains('replie'));
-    poignee.dispatch('click'); // Agrandir : 92 %, jamais repli
-    assert.ok(Math.abs(panneau.getBoundingClientRect().height -
-      hauteur * .92) < 1, panneau.id + ' agrandi 92%');
+    poignee.dispatch('click'); // Agrandir : 92 % mobile, classe desktop v136
+    if (largeur > 700)
+      assert.ok(panneau.classList.contains('agrandi136'),
+        panneau.id + ' agrandi136 desktop');
+    else
+      assert.ok(Math.abs(panneau.getBoundingClientRect().height -
+        hauteur * .92) < 1, panneau.id + ' agrandi 92%');
     assert.ok(!panneau.classList.contains('replie'),
       panneau.id + ' pas replie apres Agrandir');
     assert.strictEqual(poignee.attrs['aria-expanded'], 'true');
     assert.ok(poignee.dataset.libelle134.includes('Réduire'));
     poignee.dispatch('click'); // Reduire : retour defaut
-    assert.ok(Math.abs(panneau.getBoundingClientRect().height -
-      defaut) < 1, panneau.id + ' retour defaut');
+    if (largeur > 700)
+      assert.ok(!panneau.classList.contains('agrandi136'),
+        panneau.id + ' reduit desktop');
+    else
+      assert.ok(Math.abs(panneau.getBoundingClientRect().height -
+        defaut) < 1, panneau.id + ' retour defaut');
     assert.ok(poignee.dataset.libelle134.includes('Agrandir'));
     // Glisser vers le haut : hauteur libre bornee 92 %.
     poignee.dispatch('pointerdown',
@@ -262,7 +270,7 @@ simulerPoignees(500, 619);
 simulerPoignees(1920, 959);
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v135-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v136-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -286,10 +294,10 @@ simulerPoignees(1920, 959);
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 135);
+    assert.strictEqual(sante.version, 136);
     const page = await (await fetch('http://127.0.0.1:' + port +
       '/')).text();
-    assert.ok(page.includes('MimsPark · v135'));
+    assert.ok(page.includes('MimsPark · v136'));
     assert.ok(page.includes('⤢ Agrandir') ||
       page.includes('data-libelle134'));
     console.log('test-v134 : OK (500x619/390x844/1920x959 poignees ' +

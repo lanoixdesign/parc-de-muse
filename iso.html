@@ -1890,6 +1890,144 @@
     #profils-liste{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important}
   }
 
+  /* v136 retours live v135 : panneaux lisibles sans couvrir le HUD,
+     bouton Agrandir/Reduire explicite partout (desktop compris),
+     aucun texte selectionne en glissant un bord/panneau. */
+  #panneau,.panneau2,#sidebar,#menu-contextuel,#parcelle-barre,
+  #placement115,#barre-discussion,#barre-bas,#barre-haut{
+    -webkit-user-select:none;user-select:none}
+  #panneau input,#panneau textarea,#panneau select,
+  .panneau2 input,.panneau2 textarea,.panneau2 select,
+  #sidebar input,#sidebar textarea,#sidebar select,
+  [contenteditable="true"]{-webkit-user-select:text;user-select:text}
+  #barre-haut,#barre-bas,#barre-discussion{z-index:30!important}
+  #panneau>.poignee-panneau,
+  .panneau2:not(#creation-detail)>.poignee-panneau,
+  #sidebar>.poignee-panneau{
+    display:flex!important;position:sticky!important;top:0!important;
+    z-index:35;flex:0 0 auto;align-self:flex-start;
+    width:fit-content!important;min-width:112px;height:34px;
+    margin:0 0 8px!important;padding:7px 12px!important;
+    border:1px solid rgba(167,139,250,.75)!important;
+    border-radius:999px!important;background:rgba(30,27,75,.94)!important;
+    color:#fff!important;align-items:center;justify-content:center;gap:8px;
+    cursor:grab;touch-action:none;font:inherit;font-size:12px;
+    font-weight:900;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28);
+    -webkit-user-select:none;user-select:none}
+  #panneau>.poignee-panneau::before,
+  .panneau2:not(#creation-detail)>.poignee-panneau::before,
+  #sidebar>.poignee-panneau::before{
+    content:'';width:28px;height:5px;border-radius:999px;
+    background:currentColor;opacity:.55}
+  #panneau>.poignee-panneau::after,
+  .panneau2:not(#creation-detail)>.poignee-panneau::after,
+  #sidebar>.poignee-panneau::after{content:none!important}
+  #panneau>.poignee-panneau:active,
+  .panneau2:not(#creation-detail)>.poignee-panneau:active,
+  #sidebar>.poignee-panneau:active{cursor:grabbing}
+  #panneau>.poignee-panneau:focus-visible,
+  .panneau2:not(#creation-detail)>.poignee-panneau:focus-visible,
+  #sidebar>.poignee-panneau:focus-visible{
+    outline:3px solid #22d3ee;outline-offset:2px}
+  #panneau-discuter>.poignee-panneau{
+    margin:8px 0 0 10px!important;background:#1f2c34!important}
+  /* Profils : une ou deux lignes propres, jamais un mot coupe. La
+     taille est aussi reduite en JS selon la longueur du pseudo. */
+  #profils-liste{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))!important}
+  .profil-carte{padding:12px 8px 10px;min-width:0}
+  .profil-nom{max-width:100%;font-size:15px;line-height:1.18;
+    min-height:2.36em;display:flex;align-items:center;justify-content:center;
+    text-align:center;white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;overflow-wrap:normal!important;
+    word-break:normal!important;hyphens:none;text-wrap:balance}
+  /* Micro : libelles entiers, cercles egaux. */
+  .voix-modes135{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .voix-modes135 button{min-width:0;min-height:58px;box-sizing:border-box;
+    padding:9px 6px;font-size:13px;line-height:1.2;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance}
+  #panneau-voix h2{padding-right:42px;overflow-wrap:normal;
+    word-break:normal}
+  #barre-discussion #discuter-ouvrir,#barre-discussion #voix-btn,
+  #barre-discussion #transcription-btn135{
+    width:42px!important;height:42px!important;min-width:42px;
+    aspect-ratio:1/1;flex:0 0 42px;box-sizing:border-box}
+  /* Discussion : sous-titre entier, menu et X entierement dedans. */
+  #panneau-discuter .discuter-entete{box-sizing:border-box;min-height:58px;
+    padding:10px 92px 8px 14px!important}
+  #panneau-discuter[data-vue="conversation"] .discuter-entete,
+  #panneau-discuter[data-vue="nouvelle"] .discuter-entete{
+    padding-left:48px!important}
+  #discuter-titre,#discuter-sous-titre{max-width:100%;
+    white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;overflow-wrap:normal!important;
+    word-break:normal!important;hyphens:none;line-height:1.2}
+  #discuter-sous-titre{font-size:13px}
+  #discuter-menu-btn{top:10px!important;right:48px!important;
+    width:34px!important;height:34px!important}
+  #discuter-fermer-haut{top:10px!important;right:8px!important;
+    width:34px!important;height:34px!important}
+  #discuter-menu-interactions,#discuter-emojis{box-sizing:border-box;
+    max-width:calc(100% - 20px);padding:42px 10px 10px!important}
+  #discuter-menu-interactions{top:58px;right:10px}
+  #discuter-menu-interactions .fermer-fenetre99,
+  #discuter-emojis .fermer-fenetre99{position:absolute!important;
+    top:6px!important;right:6px!important;margin:0!important;
+    width:28px!important;height:28px!important;min-width:28px!important}
+  #parcelle-barre{bottom:calc(132px + env(safe-area-inset-bottom))!important}
+  #placement115{bottom:calc(132px + env(safe-area-inset-bottom))}
+  @media (min-width:701px){
+    /* Desktop : panneaux/menu entre barre haute et HUD bas, les
+       icones haut-droite et bas-droite restent visibles. */
+    #panneau:not(.accueil),.panneau2:not(#creation-detail),#sidebar{
+      top:64px!important;bottom:76px!important;height:auto!important;
+      max-height:calc(100dvh - 140px)!important;border-radius:18px!important}
+    #panneau:not(.accueil),.panneau2:not(#creation-detail){right:8px}
+    #panneau-creation{left:8px;right:auto}
+    #sidebar{right:8px;height:calc(100dvh - 140px)!important;
+      max-height:calc(100dvh - 140px)!important}
+    #creation-detail{top:64px!important;bottom:76px!important;
+      height:auto!important;max-height:calc(100dvh - 140px)!important}
+    #panneau-discuter{top:auto!important;left:10px;right:auto;
+      bottom:76px!important;
+      height:min(560px,calc(100dvh - 140px))!important;
+      max-height:calc(100dvh - 140px)!important}
+    #panneau:not(.accueil).agrandi136,
+    .panneau2:not(#creation-detail).agrandi136{
+      width:min(560px,92vw)!important}
+    #sidebar.agrandi136{width:min(360px,92vw)!important}
+    #panneau-discuter.agrandi136{top:64px!important;bottom:76px!important;
+      width:min(560px,calc(100vw - 20px))!important;height:auto!important;
+      max-height:calc(100dvh - 140px)!important}
+  }
+  @media (max-width:900px) and (orientation:portrait),(max-width:700px){
+    /* Mobile : feuille au-dessus du HUD bas, Agrandir toujours vu. */
+    #panneau:not(.accueil),.panneau2:not(#creation-detail),#sidebar{
+      bottom:calc(76px + env(safe-area-inset-bottom))!important;
+      max-height:min(92dvh,calc(100dvh - 92px
+        - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important}
+    #panneau-construction-catalogue{
+      bottom:calc(76px + env(safe-area-inset-bottom))!important;
+      max-height:min(92dvh,calc(100dvh - 92px
+        - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important}
+    #panneau-discuter{bottom:calc(76px + env(safe-area-inset-bottom))!important;
+      height:min(54dvh,500px,calc(100dvh - 92px))!important;
+      max-height:min(54dvh,calc(100dvh - 92px))!important}
+    #panneau-discuter.agrandi136{
+      height:min(92dvh,calc(100dvh - 92px))!important;
+      max-height:min(92dvh,calc(100dvh - 92px))!important}
+    #barre-discussion #discuter-ouvrir,#barre-discussion #voix-btn,
+    #barre-discussion #transcription-btn135{
+      width:40px!important;height:40px!important;min-width:40px;flex-basis:40px}
+    .voix-modes135{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .voix-modes135 button{font-size:12px;padding:8px 4px}
+  }
+  @media (max-width:420px){
+    #profils-liste{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))!important}
+    .voix-modes135{grid-template-columns:1fr}
+    .voix-modes135 button{min-height:46px;text-align:left;padding:9px 12px}
+  }
+
 </style>
 </head>
 <body>
@@ -1971,11 +2109,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v135">
+<script data-boot="v136">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 135; /* v135 version du client charge */
+window.__mimsparkVersion = 136; /* v136 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2325,7 +2463,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v135</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v136</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -6510,7 +6648,7 @@ function dessiner(ctx, images, META, monde, vue) {
       ctx.textAlign = 'center'; ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
     }
     ctx.restore();
-    dessinerEtiquette(ctx, pf[0], pf[1] - 92 * zoom,
+    dessinerEtiquette(ctx, pf[0], pf[1] - 136 * zoom,
       fg.nom + ' · ' + ((couleurDemandee123(fg) || {}).nom || fg.materiau || 'naturel'), zoom * .86,
       'rgba(76,29,149,.92)');
   }
@@ -6531,7 +6669,7 @@ function dessiner(ctx, images, META, monde, vue) {
     ctx.closePath(); ctx.fill();
     ctx.fillRect(pd[0] - 1.5 * zoom, pd[1] - 42 * zoom,
                  3 * zoom, 42 * zoom);
-    dessinerEtiquette(ctx, pd[0], pd[1] - 58 * zoom,
+    dessinerEtiquette(ctx, pd[0], pd[1] - 82 * zoom,
       '📍 Destination', zoom * 0.86, 'rgba(122,58,10,0.92)');
   }
   if (vue.menuContextuel)
@@ -6539,7 +6677,7 @@ function dessiner(ctx, images, META, monde, vue) {
   if (vue.parcelleEtiquette) {
     var pe = vue.parcelleEtiquette;
     var pp2 = ecran(pe.x + pe.w / 2, pe.y + pe.h + 0.55);
-    dessinerEtiquette(ctx, pp2[0], pp2[1], pe.texte, zoom);
+    dessinerEtiquette(ctx, pp2[0], pp2[1] - 56 * zoom, pe.texte, zoom);
   }
   /* v114 : etiquettes de lieux supprimees du monde ; noms
      seulement dans Explorer, la carte ou au clic. */
@@ -11029,7 +11167,7 @@ if (typeof document !== 'undefined') {
        La hauteur vit dans --hauteur-panneau134, lue par le CSS final
        (les height!important historiques ecrasaient l'inline). */
     document.querySelectorAll(
-      '#panneau,.panneau2:not(#creation-detail):not(#panneau-discuter),#sidebar'
+      '#panneau,.panneau2:not(#creation-detail),#sidebar'
     ).forEach(function (panneau) {
       if (panneau.querySelector(':scope > .poignee-panneau')) return;
       var poignee = document.createElement('button');
@@ -11037,6 +11175,7 @@ if (typeof document !== 'undefined') {
       poignee.setAttribute('aria-label', 'Agrandir le panneau');
       poignee.setAttribute('aria-expanded', 'false');
       poignee.dataset.libelle134 = '⤢ Agrandir';
+      poignee.textContent = '⤢ Agrandir';
       panneau.insertBefore(poignee, panneau.firstChild);
       var departY = 0, departH = 0, glisse = false, bouge = false;
       function hauteurDefaut134() {
@@ -11047,6 +11186,13 @@ if (typeof document !== 'undefined') {
         poignee.setAttribute('aria-label',
           grand ? 'Réduire le panneau' : 'Agrandir le panneau');
         poignee.dataset.libelle134 = grand ? '⤡ Réduire' : '⤢ Agrandir';
+        poignee.textContent = poignee.dataset.libelle134;
+      }
+      function estFeuille136() {
+        return window.matchMedia
+          ? window.matchMedia('(max-width:900px) and ' +
+              '(orientation:portrait), (max-width:700px)').matches
+          : innerWidth <= 700;
       }
       function appliquerHauteur134(h) {
         panneau.style.setProperty('--hauteur-panneau134', h + 'px');
@@ -11063,7 +11209,7 @@ if (typeof document !== 'undefined') {
         if (poignee.setPointerCapture) poignee.setPointerCapture(e.pointerId);
       });
       poignee.addEventListener('pointermove', function (e) {
-        if (!glisse) return;
+        if (!glisse || !estFeuille136()) return;
         var delta = departY - e.clientY;
         if (Math.abs(delta) > 6) bouge = true;
         if (!bouge) return;
@@ -11088,6 +11234,12 @@ if (typeof document !== 'undefined') {
       poignee.addEventListener('pointercancel', finirGlisse134);
       poignee.addEventListener('click', function () {
         if (bouge) { bouge = false; return; }
+        if (!estFeuille136()) {
+          var agrandi136 = panneau.classList.toggle('agrandi136');
+          panneau.classList.remove('replie');
+          majLibelle134(agrandi136);
+          return;
+        }
         var grand = panneau.getBoundingClientRect().height >
           innerHeight * .7 && !panneau.classList.contains('replie');
         panneau.classList.remove('replie');
@@ -11102,6 +11254,7 @@ if (typeof document !== 'undefined') {
             panneau.style.display === 'flex';
         if (visible && panneau.dataset.etaitVisible89 !== '1') {
           panneau.classList.remove('replie');
+          panneau.classList.remove('agrandi136');
           panneau.classList.remove('remonte115');
           panneau.classList.remove('remonte116');
           panneau.style.height = '';
@@ -14063,9 +14216,10 @@ if (typeof document !== 'undefined') {
     var outils = document.getElementById('creation-outils');
     outils.style.display = fantomeCreation ? 'flex' : 'none';
     var barre115 = document.getElementById('placement115');
-    if (barre115) barre115.classList.toggle('visible',
-      !!(fantomeCreation && fantomeCreation.source === 'catalogue'));
-    if (!fantomeCreation) { majDetailCreation90(); return; }
+    if (!fantomeCreation) {
+      if (barre115) barre115.classList.remove('visible');
+      majDetailCreation90(); return;
+    }
     document.getElementById('creation-outils-info').textContent =
       fantomeCreation.nom +
       (fantomeCreation.source === 'catalogue' ? ''
@@ -14074,6 +14228,15 @@ if (typeof document !== 'undefined') {
     document.querySelector('[data-outil="grille"]').textContent =
       fantomeCreation.grille ? '▦' : '□';
     majDetailCreation90();
+    /* v136 : un seul Placer. Si le detail integre est visible, son
+       bouton suffit ; la barre flottante ne sert que lorsqu'il est
+       masque (mobile), jamais les deux ensemble. */
+    var detail136 = document.getElementById('creation-detail');
+    var detailVisible136 = !!(detail136 &&
+      detail136.style.display === 'block' &&
+      window.getComputedStyle(detail136).display !== 'none');
+    if (barre115) barre115.classList.toggle('visible',
+      !!(fantomeCreation.source === 'catalogue' && !detailVisible136));
   }
   function choisirCatalogue88(entree) {
     constructionCatalogueFixe95 = false;
@@ -15570,6 +15733,11 @@ if (typeof document !== 'undefined') {
       };
       im.src = '/iso-assets/joueurs/' + a.genre + '-' + cheveux + '-se-0.webp';
     }
+    function tailleNomProfil136(pseudo) {
+      var n = String(pseudo || '').length;
+      return n > 18 ? 11 : n > 14 ? 12 : n >= 11 ? 13 :
+        n > 8 ? 14 : 15;
+    }
     function afficherSelecteur112(profils) {
       profils = profils && profils.length ? profils : profilsLocaux112();
       var selecteur = voile.querySelector('#accueil-selecteur');
@@ -15612,6 +15780,7 @@ if (typeof document !== 'undefined') {
         tete.appendChild(canvas);
         var nom = document.createElement('span');
         nom.className = 'profil-nom'; nom.textContent = profil.pseudo;
+        nom.style.fontSize = tailleNomProfil136(profil.pseudo) + 'px';
         nom.title = profil.pseudo;
         carte.setAttribute('aria-label', profil.pseudo);
         var date = document.createElement('span');
@@ -15636,6 +15805,7 @@ if (typeof document !== 'undefined') {
       rond.setAttribute('aria-hidden', 'true');
       var libellePlus = document.createElement('span');
       libellePlus.className = 'profil-nom';
+      libellePlus.style.fontSize = '14px';
       libellePlus.textContent = 'Nouveau compte';
       plus.appendChild(rond); plus.appendChild(libellePlus);
       plus.addEventListener('click', ouvrirCreation112);

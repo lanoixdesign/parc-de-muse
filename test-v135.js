@@ -14,12 +14,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v135'));
-assert.ok(iso.includes('<script data-boot="v135">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 135'));
-assert.ok(app.includes('const VERSION_SERVEUR135 = 135'));
-assert.ok(sw.includes('mimspark-v135-transcription-proximite'));
-assert.ok(llms.includes('Version actuelle : v135'));
+assert.ok(iso.includes('MimsPark · v136'));
+assert.ok(iso.includes('<script data-boot="v136">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 136'));
+assert.ok(app.includes('const VERSION_SERVEUR136 = 136'));
+assert.ok(sw.includes('mimspark-v136-panneaux-hud'));
+assert.ok(llms.includes('Version actuelle : v136'));
 
 // Panneau : trois choix clairs + explication ephemere.
 for (const id of ['voix-mode-voix135', 'voix-mode-transcription135',
@@ -68,7 +68,7 @@ assert.ok(route.includes('analyserModeration108'));
 assert.ok(route.includes('filtrer(brut135)'));
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v135-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v136-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -108,7 +108,7 @@ assert.ok(route.includes('filtrer(brut135)'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 135);
+    assert.strictEqual(sante.version, 136);
     const page = await (await fetch(base + '/')).text();
     assert.ok(page.includes('Transcription en bulle'));
 
@@ -178,6 +178,6 @@ assert.ok(route.includes('filtrer(brut135)'));
       assert.ok(!contenu.includes('oh *** alors'), 'bulle stockee: ' + f);
     }
     assert.ok(!sortie.includes(phrase), 'phrase dans logs serveur');
-    console.log('test-v135 : OK (choix voix/transcription/deux, Web Speech FR/EN interim local, bulle proche meme lieu rayon 12, loin/autre lieu exclus, lue une fois, anti-spam, asterisques, aucun chat/journal/stockage, sante 135)');
+    console.log('test-v135 : OK (choix voix/transcription/deux, Web Speech FR/EN interim local, bulle proche meme lieu rayon 12, loin/autre lieu exclus, lue une fois, anti-spam, asterisques, aucun chat/journal/stockage, sante 136)');
   } finally { serveur.kill(); }
 })().catch(e => { console.error(e); process.exit(1); });

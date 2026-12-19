@@ -1,8 +1,8 @@
-/* MimsPark v135 — service worker anti-cache : HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
+/* MimsPark v136 — service worker anti-cache : HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v135-transcription-proximite';
+var VERSION = 'mimspark-v136-panneaux-hud';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 var SHELL = ['/offline.html', '/manifest.webmanifest',

@@ -320,6 +320,10 @@ Entrée diagnostiquée, clic gauche véhicule prioritaire, posture vélo recalé
 
 POST d’entrée qui pend : timeouts corps (4 s) et réponse (12 s), logs sûrs début/fin route/durée/code, `POST /api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine pour profils/visite/présence si les POST JSON sont bloqués, reload sur version dynamique et profil choisi conservé.
 
+## v136
+
+Retours live v135 : noms de profils sur une ou deux lignes propres sans mot coupé (taille selon longueur), bouton **Agrandir / Réduire** explicite et visible desktop et mobile sur Construction, Discussion et les autres panneaux, aucun texte sélectionné en glissant un panneau (champs toujours sélectionnables), panneau micro aux libellés entiers et cercles égaux, discussion au sous-titre entier avec menu ⋮ et X dans le panneau, HUD haut/bas toujours visible (panneaux et menu entre les barres, feuille mobile au-dessus du HUD), un seul bouton Placer à la fois, étiquettes relevées pour dégager les pieds.
+
 ## v135
 
 Transcription vocale de proximité : dans le panneau micro, choix **Voix de proximité / Transcription en bulle / Les deux**, consentement explicite à chaque session et arrêt facile, notamment par le petit rond **T** à côté du micro (plein = active, barré = inactive, recliquer bascule et arrête la reconnaissance). Web Speech API FR/EN selon la langue choisie ; interim local seulement, phrase finale en bulle éphémère au-dessus du mim pour les seuls joueurs proches dans le même lieu (rayon de voix 12 tuiles, validations serveur session/présence/distance). Jamais dans la discussion publique, jamais dans le journal, aucun stockage serveur du texte, aucun audio enregistré ni envoyé par MimsPark. Modération existante sans stockage (astérisques, blocage des catégories graves), anti-spam longueur/débit/doublons. Limite : support navigateur variable (surtout Chrome/Edge) et reconnaissance parfois traitée par le fournisseur du navigateur.
