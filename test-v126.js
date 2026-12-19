@@ -12,11 +12,11 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v136'));
-assert.ok(iso.includes('<script data-boot="v136">'));
-assert.ok(app.includes('version: VERSION_SERVEUR136, iso: true'));
-assert.ok(sw.includes('mimspark-v136'));
-assert.ok(llms.includes('Version actuelle : v136'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(app.includes('version: VERSION_SERVEUR138, iso: true'));
+assert.ok(sw.includes('mimspark-v142'));
+assert.ok(llms.includes('Version actuelle : v142'));
 
 // Diagnostic entree : codes courts, log sans donnee perso.
 for (const code of ['E-PROFILS-MACHINE','E-PROFILS-DEBIT','E-DEBIT-',
@@ -48,12 +48,12 @@ assert.ok(iso.includes("if (!etaitDeplace) ouvrirMenuRadialObjet(e);"));
 assert.ok(iso.includes("'⬇ Descendre'") && iso.includes("'🚲 Monter'"));
 
 // Posture : geometrie selle/guidon/pedales, retournement.
-assert.ok(iso.includes('posture recalee sur la geometrie reelle'));
-assert.ok(iso.includes('var selle126 ='));
-assert.ok(iso.includes('var guidon126 ='));
-assert.ok(iso.includes('pedaleA126') && iso.includes('pedaleB126'));
+assert.ok(iso.includes('moteur generique CALQUES'));
+assert.ok(iso.includes('selle: [-20, -64]'));
+assert.ok(iso.includes('guidon: [30, -69]'));
+assert.ok(iso.includes("animationPieds === 'pedaler'"));
 assert.ok(iso.includes('joueur.sensVelo126 = bougeX - bougeY < 0 ? -1 : 1'));
-assert.ok(iso.includes('personnage retourne'));
+assert.ok(iso.includes('sensVelo125'));
 assert.ok(!iso.includes('var epaule125'));
 
 (async () => {
@@ -86,7 +86,7 @@ assert.ok(!iso.includes('var epaule125'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 136);
+    assert.strictEqual(sante.version, 142);
     assert.strictEqual(sante.archive3d, false);
 
     const machineA = 'machine-test-a-1234567890';

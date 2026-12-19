@@ -16,12 +16,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v140'));
-assert.ok(iso.includes('<script data-boot="v140">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 140'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 140'));
-assert.ok(sw.includes('mimspark-v140-epingle-avatar'));
-assert.ok(llms.includes('Version actuelle : v140'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 142'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 142'));
+assert.ok(sw.includes('mimspark-v142-enclos-sport-fonctionnel'));
+assert.ok(llms.includes('Version actuelle : v142'));
 
 // Client : epingle degrade orange/rose/violet, tete sprite existant,
 // pointe basse, aucun nom dessine, monde + carte.
@@ -68,7 +68,7 @@ assert.ok(!swTexte.includes('meta-interieur.json\'];'),
   'meta interieur encore dans le shell SW');
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v140-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v142-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -142,7 +142,7 @@ assert.ok(!swTexte.includes('meta-interieur.json\'];'),
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 140);
+    assert.strictEqual(sante.version, 142);
     const page = await (await fetch(base + '/')).text();
     assert.ok(page.includes('dessinerEpingle140'));
     // Mesure critique avant/apres : page gzip + meta gzip + 304.
@@ -252,6 +252,6 @@ assert.ok(!swTexte.includes('meta-interieur.json\'];'),
     assert.ok(parPseudo(dedans.d, 'Coloc140'), 'coloc invisible dedans');
     assert.ok(!parPseudo(dedans.d, 'Ami140'), 'dehors envoye dedans');
 
-    console.log('test-v140 : OK (ami epingles batiment+vehicule position batiment/vehicule sans lieu interieur, groupe mutuel pin, unilateral/inconnu aucune identite ni interieur vehicule anonyme seulement, occupant interieur+coloc, aucun groupe140 renvoye, sante 140)');
+    console.log('test-v140 : OK (ami epingles batiment+vehicule position batiment/vehicule sans lieu interieur, groupe mutuel pin, unilateral/inconnu aucune identite ni interieur vehicule anonyme seulement, occupant interieur+coloc, aucun groupe140 renvoye, sante 141)');
   } finally { serveur.kill(); }
 })().catch(e => { console.error(e); process.exit(1); });

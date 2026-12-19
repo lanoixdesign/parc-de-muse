@@ -17,12 +17,12 @@ const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 const ia = require('./ia-muse.js');
 
-assert.ok(iso.includes('MimsPark · v140'));
-assert.ok(iso.includes('<script data-boot="v140">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 140'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 140'));
-assert.ok(sw.includes('mimspark-v140'));
-assert.ok(llms.includes('Version actuelle : v140'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 142'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 142'));
+assert.ok(sw.includes('mimspark-v142'));
+assert.ok(llms.includes('Version actuelle : v142'));
 assert.ok(iso.includes('function recettePose139'));
 assert.ok(iso.includes('function dessinerJoueurSprite139'));
 assert.ok(iso.includes('function dessinerPieceSprite139'));
@@ -187,7 +187,7 @@ assert.ok((iso.match(/spriteJoueur: vue\.spriteJoueur/g) || []).length >= 2);
 assert.ok(iso.includes('spriteJoueur: vue && vue.spriteJoueur'));
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v140-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v142-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -211,13 +211,13 @@ assert.ok(iso.includes('spriteJoueur: vue && vue.spriteJoueur'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 140);
+    assert.strictEqual(sante.version, 142);
     assert.strictEqual(sante.iaConfiguree, false,
       'sans cle, IA honnetement non configuree');
     const page = await (await fetch('http://127.0.0.1:' + port + '/')).text();
-    assert.ok(page.includes('MimsPark · v140'));
+    assert.ok(page.includes('MimsPark · v142'));
     assert.ok(page.includes('recettePose139'));
     assert.ok(!page.includes('dessinerJoueurArticule138'));
-    console.log('test-v139 : OK (sprite joueur existant decoupe en pieces, recette parametrique conduire velo moto voiture bateau assis porter, mains ancrages pieds pedales, hostile recette forcee existant, sans frame aucun generique, apercu superpose, sante 140)');
+    console.log('test-v139 : OK (sprite joueur existant decoupe en pieces, recette parametrique conduire velo moto voiture bateau assis porter, mains ancrages pieds pedales, hostile recette forcee existant, sans frame aucun generique, apercu superpose, sante 141)');
   } finally { serveur.kill(); }
 })().catch(e => { console.error(e); process.exit(1); });

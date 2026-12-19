@@ -15,12 +15,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v136'));
-assert.ok(iso.includes('<script data-boot="v136">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 136'));
-assert.ok(app.includes('const VERSION_SERVEUR136 = 136'));
-assert.ok(sw.includes('mimspark-v136-panneaux-hud'));
-assert.ok(llms.includes('Version actuelle : v136'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 142'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 142'));
+assert.ok(sw.includes('mimspark-v142-enclos-sport-fonctionnel'));
+assert.ok(llms.includes('Version actuelle : v142'));
 // Boutons rejouer menu + aide, traduction EN.
 assert.ok(iso.includes('id="tuto-rejouer-btn"'));
 assert.ok(iso.includes('id="tuto-rejouer-aide-btn"'));
@@ -203,7 +203,7 @@ function fabriquerTuto({ langue = 'fr', mobile = false } = {}) {
 
 (async () => {
   // Serveur isole : sante v133 + page servie avec le tuto.
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v136-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v142-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -227,9 +227,9 @@ function fabriquerTuto({ langue = 'fr', mobile = false } = {}) {
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 136);
+    assert.strictEqual(sante.version, 142);
     const page = await (await fetch('http://127.0.0.1:' + port + '/')).text();
-    assert.ok(page.includes('MimsPark · v136'));
+    assert.ok(page.includes('MimsPark · v142'));
     assert.ok(page.includes('id="tuto132"'));
     assert.ok(page.includes('🎓 Rejouer le tuto'));
   } finally {

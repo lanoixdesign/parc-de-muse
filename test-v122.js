@@ -11,17 +11,17 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 
 // Version 122 partout.
-assert.ok(iso.includes('MimsPark · v136'));
-assert.ok(iso.includes('<script data-boot="v136">'));
-assert.ok(app.includes('version: VERSION_SERVEUR136, iso: true'));
-assert.ok(sw.includes('mimspark-v136'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(app.includes('version: VERSION_SERVEUR138, iso: true'));
+assert.ok(sw.includes('mimspark-v142'));
 
 // IA : etat serveur fiable expose, badge panneau + apercu, seulement si false.
-assert.ok(app.includes('ia122: { configuree: IA120.iaConfiguree()'));
+assert.ok(app.includes('ia122: { configuree: IA_ENV141.configuree'));
 assert.ok(iso.includes('id="creation-ia-etat122"'));
 assert.ok(iso.includes('id="creation-apercu-ia-etat122"'));
 assert.ok(iso.includes('etat.ia122.configuree === false'));
-assert.ok(iso.includes("fetch('/api/sante', { cache: 'no-store' })"));
+assert.ok(!iso.includes("fetch('/api/sante', { cache: 'no-store' })"), 'v141: pas de fetch sante a l ouverture Creer');
 assert.ok(iso.includes('ap.iaConfiguree = d120.iaConfiguree'));
 assert.ok(!iso.includes("ap.sourceIa === 'procedural' ? ' · IA non activée'"));
 
@@ -37,9 +37,9 @@ assert.ok(iso.includes('#creation-batir{flex:0 0 auto'));
 
 // Velo : opaque, grand, avatar assis aligne, monter depuis loin automatique.
 assert.ok(!iso.includes('ech *= 2.35'));
-assert.ok(iso.includes('cl.x, cl.y, 100 * ech'));
-assert.ok(iso.includes('v126 sens reel ecran'));
-assert.ok(iso.includes("joueur.pose = 'assis'; joueur.hauteurAssise = 12;"));
+assert.ok(iso.includes('dessinerEnsembleMonde138(cl, pcl, ech,'));
+assert.ok(iso.includes('vue.joueur.sensVelo126'));
+assert.ok(iso.includes('joueur.hauteurAssise = assise138'));
 assert.ok(iso.includes("{ type: 'monter122', creationId: creation.id }"));
 assert.ok(iso.includes("attente.type === 'monter122'"));
 assert.ok(iso.includes('monterCreation122(creationAttente122);'));
@@ -78,11 +78,11 @@ assert.ok(iso.includes('bottom:calc(76px + env(safe-area-inset-bottom))!importan
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + erreurs);
-    assert.strictEqual(sante.version, 136);
+    assert.strictEqual(sante.version, 142);
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.archive3d, false);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v136'));
+    assert.ok(page.includes('MimsPark · v142'));
     assert.ok(page.includes('id="creation-ia-etat122"'));
     assert.ok(page.includes('grid-auto-rows:88px'));
     console.log('test-v122 : OK (IA fiable, catalogue, velo auto, menu, sante)');

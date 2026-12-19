@@ -13,17 +13,17 @@ const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 const ia = require('./ia-muse');
 
 // Version 123 partout.
-assert.ok(iso.includes('MimsPark · v136'));
-assert.ok(iso.includes('<script data-boot="v136">'));
-assert.ok(app.includes('version: VERSION_SERVEUR136, iso: true'));
-assert.ok(sw.includes('mimspark-v136'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(app.includes('version: VERSION_SERVEUR138, iso: true'));
+assert.ok(sw.includes('mimspark-v142'));
 
 // IA : etat serveur fiable expose, badge panneau + apercu, seulement si false.
-assert.ok(app.includes('ia122: { configuree: IA120.iaConfiguree()'));
+assert.ok(app.includes('ia122: { configuree: IA_ENV141.configuree'));
 assert.ok(iso.includes('id="creation-ia-etat122"'));
 assert.ok(iso.includes('id="creation-apercu-ia-etat122"'));
 assert.ok(iso.includes('etat.ia122.configuree === false'));
-assert.ok(iso.includes("fetch('/api/sante', { cache: 'no-store' })"));
+assert.ok(!iso.includes("fetch('/api/sante', { cache: 'no-store' })"), 'v141: pas de fetch sante a l ouverture Creer');
 assert.ok(iso.includes('ap.iaConfiguree = d120.iaConfiguree'));
 assert.ok(!iso.includes("ap.sourceIa === 'procedural' ? ' · IA non activée'"));
 
@@ -39,9 +39,9 @@ assert.ok(iso.includes('#creation-batir{flex:0 0 auto'));
 
 // Velo : opaque, grand, avatar assis aligne, monter depuis loin automatique.
 assert.ok(!iso.includes('ech *= 2.35'));
-assert.ok(iso.includes('cl.x, cl.y, 100 * ech'));
-assert.ok(iso.includes('v126 sens reel ecran'));
-assert.ok(iso.includes("joueur.pose = 'assis'; joueur.hauteurAssise = 12;"));
+assert.ok(iso.includes('dessinerEnsembleMonde138(cl, pcl, ech,'));
+assert.ok(iso.includes('vue.joueur.sensVelo126'));
+assert.ok(iso.includes('joueur.hauteurAssise = assise138'));
 assert.ok(iso.includes("{ type: 'monter122', creationId: creation.id }"));
 assert.ok(iso.includes("attente.type === 'monter122'"));
 assert.ok(iso.includes('monterCreation122(creationAttente122);'));
@@ -67,19 +67,19 @@ assert.ok(iso.includes('couleur: posApercu92 ? posApercu92.couleur : null'));
 assert.ok(app.includes('creation.couleur = fiche.spec.couleur'));
 assert.ok(!iso.includes("fg.nom + ' · ' + (fg.materiau || 'naturel')"));
 // Velo canvas grand opaque, plus emoji.
-assert.ok(iso.includes('function dessinerVelo123'));
-assert.ok(iso.includes('dessinerVelo123(pcl, ech,'));
-assert.ok(iso.includes('dessinerVelo123(pf, tailleFantome,'));
-assert.ok(iso.includes('ctx.lineWidth = Math.max(7, 11 * u)'));
-assert.ok(iso.includes('v126 sens reel ecran'));
+assert.ok(iso.includes('function dessinerEnsemble138'));
+assert.ok(iso.includes('dessinerEnsembleMonde138(cl, pcl, ech,'));
+assert.ok(iso.includes('dessinerPostureApercu138(ctx, pf,'));
+assert.ok(iso.includes('trait(t, couleur, 3.9)'));
+assert.ok(iso.includes('vue.joueur.sensVelo126'));
 // llms UTF-8 + version.
-assert.ok(llms.includes('Version actuelle : v136'));
+assert.ok(llms.includes('Version actuelle : v142'));
 assert.ok(llms.includes('v123 : retest v122'));
 assert.ok(!llms.includes('�'));
 assert.ok(app.includes("'text/plain'") && app.includes('charset=utf-8'));
 
 // v124 retest v123.
-assert.ok(iso.includes('0.62 * Math.max(.7, Math.min(1.15, ech || 1))'));
+assert.ok(iso.includes('zoom * Math.max(.7, Math.min(1.15, ech || 1))'));
 assert.ok(!iso.includes('ech *= 2.35'));
 assert.ok(iso.includes('creationPrioritaire124'));
 assert.ok(iso.includes("monter120: 'Monter / descendre'"));
@@ -107,16 +107,17 @@ assert.ok(app.includes('reessayerApresMs: 1800'));
 // 99 % explique + chien de garde assets.
 assert.ok(iso.includes('dernières images en arrière-plan'));
 assert.ok(iso.includes('Connexion au parc en cours, nouvel essai automatique'));
-assert.ok(iso.includes('une frame bloquee ne bloque plus a 99 %'));
-assert.ok(iso.includes('image lente = arriere-plan, pas 99 % fige'));
+assert.ok(iso.includes('file bornee a 6'));
+assert.ok(iso.includes('Jamais bloque sur un asset : 6 s max'));
+assert.ok(iso.includes('Connexion prioritaire, images en arrière-plan'));
 // Velo zone complete, posture, orientation.
 assert.ok(iso.includes('zone vehicule unique'));
 assert.ok(iso.includes('Math.max(84, 124 * zoom)'));
 assert.ok(iso.includes('Math.max(98, 138 * zoom)'));
 assert.ok(iso.includes('hanches sur la selle'));
-assert.ok(iso.includes('posture recalee'));
+assert.ok(iso.includes('var ensemble138'));
 assert.ok(iso.includes('sensVelo126'));
-assert.ok(iso.includes("joueur.hauteurAssise = 12;"));
+assert.ok(iso.includes("joueur.hauteurAssise = assise138"));
 // Menu compact + MJ grammaire.
 assert.ok(iso.includes('menu compact : tout le bas'));
 assert.ok(iso.includes('height:min(86dvh'));
@@ -152,17 +153,17 @@ assert.ok(!iso.includes('ou besoin d’aide'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + erreurs);
-    assert.strictEqual(sante.version, 136);
+    assert.strictEqual(sante.version, 142);
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.archive3d, false);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v136'));
+    assert.ok(page.includes('MimsPark · v142'));
     assert.ok(page.includes('id="creation-ia-etat122"'));
     assert.ok(page.includes('grid-auto-rows:88px'));
     const repLlms = await fetch(base + '/llms.txt');
     assert.ok((repLlms.headers.get('content-type') || '').includes('charset=utf-8'));
     const txtLlms = await repLlms.text();
-    assert.ok(txtLlms.includes('Version actuelle : v136'));
+    assert.ok(txtLlms.includes('Version actuelle : v142'));
     assert.ok(txtLlms.includes('Micaël Lanoix'));
     console.log('test-v125 : OK (entree robuste, 99%, velo complet, menu, MJ, sante)');
   } finally {

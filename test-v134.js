@@ -18,12 +18,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v136'));
-assert.ok(iso.includes('<script data-boot="v136">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 136'));
-assert.ok(app.includes('const VERSION_SERVEUR136 = 136'));
-assert.ok(sw.includes('mimspark-v136-panneaux-hud'));
-assert.ok(llms.includes('Version actuelle : v136'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 142'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 142'));
+assert.ok(sw.includes('mimspark-v142-enclos-sport-fonctionnel'));
+assert.ok(llms.includes('Version actuelle : v142'));
 
 // Version dans l'en-tete du menu, visible sans defilement.
 assert.ok(iso.indexOf('id="version-menu"') <
@@ -270,7 +270,7 @@ simulerPoignees(500, 619);
 simulerPoignees(1920, 959);
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v136-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v142-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -294,10 +294,10 @@ simulerPoignees(1920, 959);
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 136);
+    assert.strictEqual(sante.version, 142);
     const page = await (await fetch('http://127.0.0.1:' + port +
       '/')).text();
-    assert.ok(page.includes('MimsPark · v136'));
+    assert.ok(page.includes('MimsPark · v142'));
     assert.ok(page.includes('⤢ Agrandir') ||
       page.includes('data-libelle134'));
     console.log('test-v134 : OK (500x619/390x844/1920x959 poignees ' +

@@ -11,17 +11,17 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v136'));
-assert.ok(iso.includes('<script data-boot="v136">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 136'));
-assert.ok(app.includes('const VERSION_SERVEUR136 = 136'));
-assert.ok(sw.includes('mimspark-v136'));
-assert.ok(llms.includes('Version actuelle : v136'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 142'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 142'));
+assert.ok(sw.includes('mimspark-v142'));
+assert.ok(llms.includes('Version actuelle : v142'));
 // Sequence : GET d'abord, un seul retry, budget borne, progression.
 assert.ok(iso.includes("['get-entete', 'post-json']"));
 assert.ok(!iso.includes('maxTentatives125'));
 assert.ok(!iso.includes('corpsFormulaire127'));
-assert.ok(iso.includes('delaiTotal129: 5500'));
+assert.ok(iso.includes('delaiTotal129: 7000'));
 assert.ok(iso.includes('battementEnCours129'));
 assert.ok(iso.includes('essai 1/'));
 assert.ok(iso.includes('E-DELAI-'));
@@ -66,7 +66,7 @@ const reponseOk = () => Promise.resolve({ ok: true, status: 200,
   text: () => Promise.resolve('{"ok":true}') });
 
 (async () => {
-  // 1) GET repond : aucun POST, progression essai 1/2.
+  // 1) GET repond : aucun POST, progression essai 1/3.
   {
     const statuts = [];
     const { api, appels } = fabriquerApi(reponseOk, statuts);
@@ -77,7 +77,7 @@ const reponseOk = () => Promise.resolve({ ok: true, status: 200,
     assert.strictEqual(appels[0].headers['x-mimspark-transport'],
       'get-entete');
     assert.ok(!appels[0].chemin.includes('x-mimspark'));
-    assert.ok(statuts.some(t => t.includes('essai 1/2')), statuts.join('|'));
+    assert.ok(statuts.some(t => t.includes('essai 1/3')), statuts.join('|'));
   }
   // 2) GET pend, POST repond : un seul retry, dans le budget.
   {
@@ -119,7 +119,7 @@ const reponseOk = () => Promise.resolve({ ok: true, status: 200,
       Promise.reject(new TypeError('Failed to fetch')), []);
     let erreur = null;
     try { await api('/api/pseudo/profils', {}); } catch (e) { erreur = e; }
-    assert.strictEqual(erreur.code, 'E-RESEAU-GET+E-RESEAU-POST');
+    assert.strictEqual(erreur.code, 'E-RESEAU-GET+E-RESEAU-POST+E-RESEAU-GET');
   }
   // 5) Refus serveur non transitoire : aucun retry, code conserve.
   {
@@ -166,7 +166,7 @@ const reponseOk = () => Promise.resolve({ ok: true, status: 200,
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 136);
+    assert.strictEqual(sante.version, 142);
     const machine = 'machine-test-129-1234567890';
     const profils = await getEntete('/api/pseudo/profils',
       { pseudo: '', machineId: machine });

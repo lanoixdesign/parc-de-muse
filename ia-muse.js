@@ -29,8 +29,56 @@ const MOCK = process.env.MIMSPARK_IA_MOCK === '1';
 const MODELE_TEXTE = process.env.MIMSPARK_IA_MODELE_TEXTE || 'muse-ember-1.1';
 const MODELE_COMPLEXE = process.env.MIMSPARK_IA_MODELE_COMPLEXE || 'muse-spark-1.3';
 const MODELE_IMAGE = process.env.MIMSPARK_IA_MODELE_IMAGE || 'muse-image-2.0';
-const DELAI_MS = Math.max(2000, Math.min(60000,
-  Number(process.env.MIMSPARK_IA_DELAI_MS) || 25000));
+const DELAI_MS = Math.max(2000, Math.min(30000,
+  Number(process.env.MIMSPARK_IA_DELAI_MS) || 15000));
+const DELAI_IMAGE_MS = Math.max(3000, Math.min(45000,
+  Number(process.env.MIMSPARK_IA_DELAI_IMAGE_MS) || 25000));
+/* v141 architecture bornee avec cle future : concurrence globale,
+   file courte, attente bornee, reponses plafonnees. Un apercu lent
+   ne peut ni saturer Node ni bloquer entree/presence/sante. */
+const MAX_CONCURRENCE = Math.max(1, Math.min(4,
+  Number(process.env.MIMSPARK_IA_CONCURRENCE) || 2));
+const MAX_FILE = Math.max(0, Math.min(32,
+  Number(process.env.MIMSPARK_IA_FILE) || 8));
+let appelsActifs141 = 0; const fileAppels141 = [];
+const compteursAppels141 = { demandes:0, acceptes:0, refusesFile:0,
+  timeouts:0, maxActifs:0, maxFile:0 };
+function acquérirAppel141() {
+  compteursAppels141.demandes++;
+  if (appelsActifs141 < MAX_CONCURRENCE) {
+    appelsActifs141++; compteursAppels141.acceptes++;
+    compteursAppels141.maxActifs = Math.max(
+      compteursAppels141.maxActifs, appelsActifs141);
+    return Promise.resolve(true);
+  }
+  if (fileAppels141.length >= MAX_FILE) {
+    compteursAppels141.refusesFile++; return Promise.resolve(false);
+  }
+  compteursAppels141.maxFile = Math.max(compteursAppels141.maxFile,
+    fileAppels141.length + 1);
+  return new Promise(resolve => {
+    const entree = { resolve, minuteur:null };
+    entree.minuteur = setTimeout(() => {
+      const i = fileAppels141.indexOf(entree);
+      if (i >= 0) fileAppels141.splice(i, 1);
+      compteursAppels141.refusesFile++; resolve(false);
+    }, 3000);
+    fileAppels141.push(entree);
+  });
+}
+function libererAppel141() {
+  const suivant = fileAppels141.shift();
+  if (suivant) {
+    clearTimeout(suivant.minuteur);
+    compteursAppels141.acceptes++;
+    suivant.resolve(true); /* le slot est transfere, actifs inchanges */
+  } else appelsActifs141 = Math.max(0, appelsActifs141 - 1);
+}
+function etatAppels141() {
+  return { ...compteursAppels141, actifs:appelsActifs141,
+    enFile:fileAppels141.length, maxConcurrence:MAX_CONCURRENCE,
+    maxFile:MAX_FILE };
+}
 const MAX_JOUR = Math.max(0, Number(process.env.MIMSPARK_IA_MAX_JOUR) || 300);
 const MAX_JOUEUR_HEURE = Math.max(0,
   Number(process.env.MIMSPARK_IA_MAX_PAR_JOUEUR_HEURE) || 20);
@@ -74,7 +122,7 @@ function etatIa() {
     modeleImage: MODELE_IMAGE, maxJour: MAX_JOUR,
     maxImagesJour: MAX_IMAGES_JOUR,
     utiliseAujourdhui: compteurs.texte,
-    imagesAujourdhui: compteurs.images };
+    imagesAujourdhui: compteurs.images, appels: etatAppels141() };
 }
 
 // ---------- Normalisation / cache ----------
@@ -176,20 +224,23 @@ function validerComportement(b) {
 // Licences : aucun sprite internet redistribue sans licence claire ;
 // sources admises = generation IA propre, catalogue du jeu, licence
 // libre documentee, ou repli procedural honnete sans cle.
-const POSES_RENDU138 = ['conduire', 'assis', 'porter', 'tenir',
+const POSES_RENDU138 = ['conduire', 'califourchon', 'assis', 'porter', 'tenir',
   'couche', 'debout'];
 const POSES_LEGACY138 = { velo: 'conduire', vehicule: 'conduire' };
 const SOURCES_SPRITE138 = ['ia-propre', 'licence-libre', 'catalogue',
   'procedural'];
 const FORMES_RENDU138 = ['deux-roues', 'voiture', 'bateau', 'assise',
-  'portable', 'generique'];
+  'portable', 'monture', 'generique'];
 const ANCRES138 = ['hanches', 'assise', 'selle', 'guidon', 'volant',
-  'pedalier', 'reposePieds', 'poignee', 'appui', 'dossier'];
+  'pedalier', 'reposePieds', 'poignee', 'appui', 'dossier', 'renes',
+  'etriers'];
 const COUCHES138 = ['roue-arriere', 'cadre', 'moteur', 'dossier',
   'coque-arriere', 'mat', 'voile', 'assise-arriere', 'objet-arriere',
   'roue-avant', 'fourche', 'guidon', 'carenage-avant', 'portiere',
   'pare-brise', 'proue', 'accoudoir', 'assise-avant', 'poignee',
-  'objet-avant', 'sprite-arriere', 'sprite-avant'];
+  'objet-avant', 'sprite-arriere', 'sprite-avant', 'pattes-loin',
+  'queue', 'corps', 'tapis-selle', 'pattes-proche', 'tete', 'trompe',
+  'selle-avant'];
 function validerAncre138(v) {
   if (!Array.isArray(v) || v.length !== 2) return null;
   const x = Number(v[0]), y = Number(v[1]);
@@ -209,6 +260,8 @@ function couchesParForme138(forme) {
       avant: ['accoudoir', 'assise-avant'] },
     portable: { arriere: ['objet-arriere'],
       avant: ['poignee', 'objet-avant'] },
+    monture: { arriere: ['pattes-loin', 'queue', 'corps', 'tapis-selle'],
+      avant: ['pattes-proche', 'tete', 'trompe', 'selle-avant'] },
     generique: { arriere: ['sprite-arriere'], avant: ['sprite-avant'] },
   };
   return table[forme] || table.generique;
@@ -218,6 +271,22 @@ function renduParDefaut138(comportements, description) {
   const a = type => comportements.some(c => c.type === type);
   const base = { sourceSprite: 'procedural', licence: 'repli procedural',
     echelle: 1, orientation: 'profil' };
+  if (/elephant|chameau|dromadaire|lama|alpaga|dragon|cheval|poney|ane|mule/.test(t)) {
+    const cheval = /cheval|poney|ane|mule/.test(t);
+    return { ...base, licence: 'dessin propre du jeu', forme: 'monture',
+      variante: cheval ? 'cheval' : 'elephant',
+      poseJoueur: 'califourchon',
+      couches: couchesParForme138('monture'),
+      parametres: { inclinaisonTorse: 10, animationPieds: 'fixes',
+        mains: 'renes', ecartMembres: 10 },
+      ancres: cheval
+        ? { hanches: [-6, -72], selle: [-6, -66], assise: [-6, -66],
+            renes: [36, -64], poignee: [36, -64], etriers: [4, -34],
+            reposePieds: [4, -34] }
+        : { hanches: [-4, -84], selle: [-4, -78], assise: [-4, -78],
+            renes: [34, -76], poignee: [34, -76], etriers: [8, -40],
+            reposePieds: [8, -40] } };
+  }
   if (/velo|bicyclette|bicycle|bike/.test(t))
     return { ...base, licence: 'dessin propre du jeu', forme: 'deux-roues',
       variante: 'velo', poseJoueur: 'conduire',
@@ -311,6 +380,8 @@ function validerMasqueAvant138(brut, defaut) {
 const PIECES_RECETTE139 = {
   conduire: ['cuisseLoin', 'tibiaLoin', 'brasLoin', 'torse',
     'cuisseProche', 'tibiaProche', 'brasProche'],
+  califourchon: ['cuisseLoin', 'tibiaLoin', 'brasLoin', 'torse',
+    'cuisseProche', 'tibiaProche', 'brasProche'],
   porter: ['brasLoin', 'jambes', 'torse', 'brasProche'],
 };
 function recettePose139(pose) {
@@ -334,8 +405,10 @@ function validerRendu138(brut, comportements, description) {
   const forme = FORMES_RENDU138.includes(r.forme) ? r.forme : defaut.forme;
   const p = r.parametres && typeof r.parametres === 'object'
     ? r.parametres : {};
-  const poseFinale = POSES_RENDU138.includes(poseBrute)
-    ? poseBrute : defaut.poseJoueur;
+  const poseFinale = defaut.poseJoueur === 'califourchon'
+    ? 'califourchon'
+    : POSES_RENDU138.includes(poseBrute)
+      ? poseBrute : defaut.poseJoueur;
   return {
     sourceSprite: source,
     licence: texteCourt(String(r.licence || '').replace(/https?:\/\/\S+/gi, ''), 80)
@@ -361,7 +434,7 @@ function validerRendu138(brut, comportements, description) {
       animationPieds: ['pedaler', 'fixes', 'pendants']
         .includes(p.animationPieds) ? p.animationPieds
         : defaut.parametres.animationPieds,
-      mains: ['guidon', 'volant', 'poignee', 'cuisses'].includes(p.mains)
+      mains: ['guidon', 'volant', 'poignee', 'cuisses', 'renes'].includes(p.mains)
         ? p.mains : defaut.parametres.mains,
       ecartMembres: Math.round(borne(p.ecartMembres, 0, 12,
         defaut.parametres.ecartMembres) * 10) / 10,
@@ -472,8 +545,12 @@ function specProcedurale(description) {
 
 // ---------- Appels Muse API (serveur uniquement) ----------
 async function appelJson(chemin, corps) {
+  if (!(await acquérirAppel141())) return null;
+  const image141 = chemin.includes('/images/');
   const controleur = new AbortController();
-  const minuteur = setTimeout(() => controleur.abort(), DELAI_MS);
+  const minuteur = setTimeout(() => {
+    compteursAppels141.timeouts++; controleur.abort();
+  }, image141 ? DELAI_IMAGE_MS : DELAI_MS);
   try {
     const reponse = await fetch(BASE_API + chemin, {
       method: 'POST', signal: controleur.signal,
@@ -482,9 +559,16 @@ async function appelJson(chemin, corps) {
       body: JSON.stringify(corps),
     });
     if (!reponse.ok) return null;
-    return await reponse.json().catch(() => null);
+    const longueur = Number(reponse.headers.get('content-length'));
+    const plafond = image141 ? 9 * 1024 * 1024 : 512 * 1024;
+    if (Number.isFinite(longueur) && longueur > plafond) {
+      controleur.abort(); return null;
+    }
+    const texte = await reponse.text();
+    if (texte.length > plafond) return null;
+    try { return JSON.parse(texte); } catch { return null; }
   } catch { return null; }
-  finally { clearTimeout(minuteur); }
+  finally { clearTimeout(minuteur); libererAppel141(); }
 }
 function extraireJson(texte) {
   if (!texte) return null;
@@ -498,7 +582,7 @@ const SYSTEME_CREATION = [
   'Tu réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, sans code.',
   'Schéma exact : {"nom": string court, "icone": un emoji, "categorie": "objet"|"fonctionnalite",',
   '"comportements": [briques], "voteRequis": boolean, "spritePrompt": string en anglais décrivant le sprite isométrique,',
-  '"rendu": {"sourceSprite":"ia-propre","licence":"generation propre","forme":"deux-roues"|"voiture"|"bateau"|"assise"|"portable"|"generique","variante":string court,"poseJoueur":"conduire"|"assis"|"porter"|"tenir"|"couche"|"debout","echelle":0.5-1.8,"orientation":"profil"|"iso"|"face","couches":{"arriere":[noms],"avant":[noms]},"masqueAvant":{"x":0-1,"y":0-1,"w":0-1,"h":0-1},"parametres":{"inclinaisonTorse":degres,"animationPieds":"pedaler"|"fixes"|"pendants","mains":"guidon"|"volant"|"poignee"|"cuisses"},"ancres":{"hanches":[x,y],"assise":[x,y],"selle":[x,y],"guidon":[x,y],"volant":[x,y],"pedalier":[x,y],"reposePieds":[x,y],"poignee":[x,y],"appui":[x,y],"dossier":[x,y]}}}.',
+  '"rendu": {"sourceSprite":"ia-propre","licence":"generation propre","forme":"deux-roues"|"voiture"|"bateau"|"assise"|"portable"|"monture"|"generique","variante":string court,"poseJoueur":"conduire"|"califourchon"|"assis"|"porter"|"tenir"|"couche"|"debout","echelle":0.5-1.8,"orientation":"profil"|"iso"|"face","couches":{"arriere":[noms],"avant":[noms]},"masqueAvant":{"x":0-1,"y":0-1,"w":0-1,"h":0-1},"parametres":{"inclinaisonTorse":degres,"animationPieds":"pedaler"|"fixes"|"pendants","mains":"guidon"|"volant"|"poignee"|"cuisses"|"renes"},"ancres":{"hanches":[x,y],"assise":[x,y],"selle":[x,y],"guidon":[x,y],"volant":[x,y],"pedalier":[x,y],"reposePieds":[x,y],"poignee":[x,y],"appui":[x,y],"dossier":[x,y]}}}.',
   'Calques : couche arriere dessinee derriere le joueur, couche avant devant lui ; masqueAvant = rectangle normalise du sprite unique qui doit passer devant le joueur. Ancres en unites locales : origine au sol sous l\'objet, +x vers l\'avant, y negatif vers le haut, joueur de 112 unites. Donne les vraies places hanches/selle/guidon/volant/pedalier/reposePieds/poignee/assise/dossier. La pose conduire est generique : velo pedaler, moto/voiture/bateau pieds fixes. Personnage : toujours le sprite joueur existant du jeu, jamais un nouveau personnage ; ta fiche donne seulement la recette de pose parametrique (famille de pose, inclinaison, mains, animation des pieds, ancrages), le client decoupe le sprite existant en pieces et place ses articulations sur tes ancrages.',
   'Sprite : toujours une creation propre generee pour le jeu, jamais la copie d\'un sprite internet sans licence libre claire ; une reference visuelle ne sert qu\'a comprendre la forme.',
   'Briques autorisées uniquement :',
@@ -670,4 +754,5 @@ module.exports = { iaConfiguree, iaActive, etatIa, cleCacheCreation,
   specProcedurale, ficheCreation, spriteDepuisIa, validerRendu137, renduParDefaut137, validerRendu138,
   renduParDefaut138, recettePose139,
   reponseMaitreDuJeu, reponseMaitreProcedurale, suggestionModerationIa,
+  etatAppels141,
   POSES_AUTORISEES, EFFETS_AUTORISES };

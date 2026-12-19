@@ -15,12 +15,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v136'));
-assert.ok(iso.includes('<script data-boot="v136">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 136'));
-assert.ok(app.includes('const VERSION_SERVEUR136 = 136'));
-assert.ok(sw.includes('mimspark-v136-panneaux-hud'));
-assert.ok(llms.includes('Version actuelle : v136'));
+assert.ok(iso.includes('MimsPark · v142'));
+assert.ok(iso.includes('<script data-boot="v142">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 142'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 142'));
+assert.ok(sw.includes('mimspark-v142-enclos-sport-fonctionnel'));
+assert.ok(llms.includes('Version actuelle : v142'));
 
 // Annonces/toasts : largeur bornee viewport, texte replie, sous le
 // compte a rebours, jamais sur coeur/MC.
@@ -204,7 +204,7 @@ assert.strictEqual(api.memoireMonde({
 
 (async () => {
   // Serveur isole : sante 133 + maison + memoire stockee exacte.
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v136-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v142-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -241,7 +241,7 @@ assert.strictEqual(api.memoireMonde({
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 136);
+    assert.strictEqual(sante.version, 142);
     assert.strictEqual((await getEntete('/api/visite', {})).statut, 200);
     assert.strictEqual((await getEntete('/api/iso/action',
       { action: 'reserver', parcelleId: 'parcelle-1' })).statut, 200);
@@ -258,7 +258,7 @@ assert.strictEqual(api.memoireMonde({
       'memoire serveur stockee exacte');
     assert.ok(construire.d.iso52.memoire.utiliseeKo >= 263);
     const page = await (await fetch(base + '/')).text();
-    assert.ok(page.includes('MimsPark · v136'));
+    assert.ok(page.includes('MimsPark · v142'));
     assert.ok(page.includes('🏗️ Construction'));
     await new Promise(r => setTimeout(r, 300));
     assert.ok(!sortie.includes(pseudo), 'pseudo dans les logs');
