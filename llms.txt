@@ -1,6 +1,8 @@
 # MimsPark
 
-Version actuelle : v148.
+Version actuelle : v149.
+
+v149 : pendant chargement, bienvenue et sélecteur de profils, aucune icône du jeu n’est affichée ; le HUD n’apparaît qu’après l’entrée réussie, carte mobile propre sans chevauchement. Explorer fontaine arrive au bord libre du bassin et le pointillé suit l’itinéraire contourné. Retour terrain avec tuiles lisibles dès la première image et sprites redemandés pendant le fondu. Aperçu de création en sprite IA/catalogue préchargé, sinon icône claire de l’objet, jamais placeholder étincelles. Lampe de poche du kit de départ dans le sac à dos, pas en main : prise depuis l’inventaire pour l’utiliser, rangée ensuite ; profils existants migrés piles conservées.
 
 v148 : suppression de la grande forme ovale translucide restée au nord de la fontaine (ancien cercle de conversation aux coordonnées d’avant l’aération) ; aucun marquage permanent au sol. Fermer ou changer de panneau annule l’aperçu de création : aucun fantôme ni nom permanent dans le monde, le nom reste dans le panneau puis au clic sur l’objet posé. Objet posé repérable par un petit socle discret même si son sprite est très transparent.
 

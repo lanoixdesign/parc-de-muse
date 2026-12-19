@@ -42,7 +42,7 @@ function ia120() {
 }
 
 const PORT = process.env.PORT || 3000;
-const VERSION_SERVEUR138 = 148;
+const VERSION_SERVEUR138 = 149;
 /* v130 : un client perime ne doit jamais survivre a un deploiement.
    HTML, service worker et reponses send() partent sans aucun cache
    navigateur/proxy ; les assets publics images gardent leur cache. */
@@ -746,7 +746,7 @@ function assurerInventaireIso59(e, pseudo) {
       objets: { pain: 1, livre: 1, stylo: 1, lampe: 1 },
       ages: { pain: ISO60_OBJETS_NES_LE, livre: ISO60_OBJETS_NES_LE,
               stylo: ISO60_OBJETS_NES_LE, lampe: ISO60_OBJETS_NES_LE },
-      usure: { stylo: 100, lampe: 100 },
+      usure: { stylo: 100, lampe: 100 }, lampeDansSac149: true,
       exercice: { distance: 0, niveau: 0 }, livresEcrits: [] };
   if (!e.inventaires[pseudo].ages) e.inventaires[pseudo].ages = {};
   /* v75 : anciens materiaux (bois/pierre...) retires des inventaires,
@@ -790,6 +790,14 @@ function assurerInventaireIso59(e, pseudo) {
     e.rangements[pseudo].ages = { bibliotheque: {}, coffre: {} };
   purgerMateriaux(e.rangements[pseudo].bibliotheque);
   purgerMateriaux(e.rangements[pseudo].coffre);
+  /* v149 retouche : lampe du kit dans le sac a dos, pas en main.
+     Migration profils existants sans marqueur : lampe portee
+     retourne dans le sac, usure/piles strictement conservees. */
+  const inv149 = e.inventaires[pseudo];
+  if (!inv149.objets) inv149.objets = {};
+  if (typeof inv149.lampeDansSac149 !== 'boolean')
+    inv149.lampeDansSac149 = true;
+  if ((inv149.objets.lampe || 0) < 1) inv149.lampeDansSac149 = true;
   return e.inventaires[pseudo];
 }
 function peutPorterIso59(inv, type, quantite) {
@@ -2465,7 +2473,12 @@ function appliquerIso52(ev, p) {
       const type = String(d.type || '');
       const quantite = Math.max(1, Math.min(20,
         Math.floor(Number(d.quantite) || 1)));
-      if (d.operation === 'creer-sac') {
+      if (d.operation === 'prendre-lampe') {
+        if ((inv.objets.lampe || 0) < 1) return;
+        inv.lampeDansSac149 = false;
+      } else if (d.operation === 'ranger-lampe-sac') {
+        inv.lampeDansSac149 = true;
+      } else if (d.operation === 'creer-sac') {
         if (!ISO59_SACS[d.sac] || d.sac === 'aucun' ||
             (ISO59_SACS[inv.sac] || 0) >= ISO59_SACS[d.sac]) return;
         inv.sac = d.sac;
@@ -2544,6 +2557,7 @@ function appliquerIso52(ev, p) {
           ISO60_OBJETS_NES_LE;
         inv.objets[type] -= quantite;
         if (!inv.objets[type]) delete inv.objets[type];
+        if (type === 'lampe') inv.lampeDansSac149 = true;
         rang[d.lieu][type] = (rang[d.lieu][type] || 0) + quantite;
         if (!rang.ages) rang.ages = { bibliotheque: {}, coffre: {} };
         if (!rang.ages[d.lieu]) rang.ages[d.lieu] = {};
@@ -2560,6 +2574,7 @@ function appliquerIso52(ev, p) {
         rang[d.lieu][type] -= quantite;
         if (!rang[d.lieu][type]) delete rang[d.lieu][type];
         inv.objets[type] = (inv.objets[type] || 0) + quantite;
+        if (type === 'lampe') inv.lampeDansSac149 = true;
       }
       break; }
     case 'compagnon-dresser': {
@@ -11629,6 +11644,13 @@ const server = http.createServer((req, res) => {
         const rang = e52.rangements[pseudo];
         const type = String(body.type || '');
         const pr = presenceIso.get(pseudo);
+        if (body.operation === 'prendre-lampe' ||
+            body.operation === 'ranger-lampe-sac') {
+          if (body.operation === 'prendre-lampe' &&
+              (inv.objets.lampe || 0) < 1)
+            return refuser(409, '🔦 Plus de lampe dans ton sac.');
+          return journaliser({ operation: body.operation });
+        }
         if (body.operation === 'creer-sac') {
           if (!ISO59_SACS[body.sac] || body.sac === 'aucun')
             return refuser(400, 'Sac inconnu.');

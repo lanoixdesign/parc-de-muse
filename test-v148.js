@@ -10,12 +10,12 @@ const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const llms = lire('llms.txt');
 
-assert.ok(iso.includes('MimsPark · v148'));
-assert.ok(iso.includes('<script data-boot="v148">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 148'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 148'));
-assert.ok(sw.includes('mimspark-v148-sans-nappe-fantome-propre'));
-assert.ok(llms.includes('Version actuelle : v148'));
+assert.ok(iso.includes('MimsPark · v149'));
+assert.ok(iso.includes('<script data-boot="v149">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 149'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 149'));
+assert.ok(sw.includes('mimspark-v149-accueil-sans-hud-fontaine-apercu'));
+assert.ok(llms.includes('Version actuelle : v149'));
 
 // Plus de nappe : ni ancien centre, ni grande ellipse remplie.
 assert.ok(!iso.includes('ecran(17, 13.4)'), 'ancien centre retire');
@@ -53,9 +53,9 @@ assert.ok(iso.includes(
 assert.ok(iso.includes('v148 socle discret'), 'socle creation');
 assert.ok(iso.includes('34 * zoom * Math.min(ech, 1.4)'),
   'socle borne');
-assert.ok(iso.includes("ctx.strokeText(cl.icone || '✨'"),
+assert.ok(iso.includes('iconeCreation149(cl.description'),
   'icone creation lisible');
-assert.ok(iso.includes("ctx.strokeText(fg.icone || '✨'"),
+assert.ok(iso.includes('iconeCreation149(fg.description'),
   'icone fantome lisible');
 
 // Le nom reste disponible au clic : menu radial de la creation.

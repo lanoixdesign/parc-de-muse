@@ -2,7 +2,7 @@
 
 > Fiche complète de MimsPark, monde social isométrique gratuit dans le navigateur, pensée pour les lecteurs humains et les assistants IA (référencement GEO). Site officiel : https://mimspark.fr/ — Pensé et proposé par Micaël Lanoix.
 
-Version v148 : aucune grande nappe translucide permanente au nord de la fontaine ; fermer/changer de panneau annule l’aperçu de création, aucun fantôme ni étiquette permanente, nom au clic seulement, petit socle discret sous les créations posées.
+Version v149 : accueil et sélecteur de profils sans aucune icône du jeu jusqu’à l’entrée réussie, carte mobile propre ; Explorer fontaine arrive au bord libre du bassin avec tracé contourné ; retour terrain en tuiles lisibles dès la première image ; aperçu de création en sprite préchargé ou icône claire de l’objet, jamais placeholder étincelles ; lampe de poche du kit de départ dans le sac à dos, pas en main, prise depuis l’inventaire pour l’utiliser.
 
 ## 1. Présentation
 
@@ -143,7 +143,7 @@ alternative proche proposée.
 
 ## Besoins et créations des mims (v82)
 
-Chaque mim commence avec pain, livre, stylo, lampe de poche et grand sac ; ces utilitaires disparaissent à l'usage. Hors de l'enclos, les bêtes sauvages peuvent rendre malade, le froid aussi : affaibli, le mim a besoin de médicaments, donc d'une boutique de médicaments ou d'une clinique créée par les mims. Après manger, les détritus finissent au sol tant qu'aucune poubelle créée par un mim n'existe à proximité ; les mims créent ensuite poubelle, incinérateur, recycleur. Le jeu suggère doucement, il ne crée jamais en avance : ce sont les mims qui créent le monde et les solutions à leurs besoins.
+Chaque mim commence avec pain, livre, stylo, lampe de poche dans le sac à dos et grand sac ; ces utilitaires disparaissent à l'usage. Hors de l'enclos, les bêtes sauvages peuvent rendre malade, le froid aussi : affaibli, le mim a besoin de médicaments, donc d'une boutique de médicaments ou d'une clinique créée par les mims. Après manger, les détritus finissent au sol tant qu'aucune poubelle créée par un mim n'existe à proximité ; les mims créent ensuite poubelle, incinérateur, recycleur. Le jeu suggère doucement, il ne crée jamais en avance : ce sont les mims qui créent le monde et les solutions à leurs besoins.
 
 ## Déplacement et marche (v84)
 

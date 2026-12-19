@@ -11,12 +11,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v148'));
-assert.ok(iso.includes('<script data-boot="v148">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 148'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 148'));
-assert.ok(sw.includes('mimspark-v148'));
-assert.ok(llms.includes('Version actuelle : v148'));
+assert.ok(iso.includes('MimsPark · v149'));
+assert.ok(iso.includes('<script data-boot="v149">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 149'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 149'));
+assert.ok(sw.includes('mimspark-v149'));
+assert.ok(llms.includes('Version actuelle : v149'));
 // Sequence : GET d'abord, un seul retry, budget borne, progression.
 assert.ok(iso.includes("['get-entete', 'post-json']"));
 assert.ok(!iso.includes('maxTentatives125'));
@@ -166,7 +166,7 @@ const reponseOk = () => Promise.resolve({ ok: true, status: 200,
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 148);
+    assert.strictEqual(sante.version, 149);
     const machine = 'machine-test-129-1234567890';
     const profils = await getEntete('/api/pseudo/profils',
       { pseudo: '', machineId: machine });

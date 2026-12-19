@@ -16,12 +16,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v148'));
-assert.ok(iso.includes('<script data-boot="v148">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 148'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 148'));
-assert.ok(sw.includes('mimspark-v148-sans-nappe-fantome-propre'));
-assert.ok(llms.includes('Version actuelle : v148'));
+assert.ok(iso.includes('MimsPark · v149'));
+assert.ok(iso.includes('<script data-boot="v149">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 149'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 149'));
+assert.ok(sw.includes('mimspark-v149-accueil-sans-hud-fontaine-apercu'));
+assert.ok(llms.includes('Version actuelle : v149'));
 
 // Profils : jamais de mot coupe, taille selon longueur.
 assert.ok(iso.includes('overflow-wrap:normal!important;\n    word-break:normal!important;hyphens:none;text-wrap:balance'));
@@ -75,7 +75,7 @@ assert.ok(iso.includes('max-width:calc(100% - 20px);padding:42px 10px 10px!impor
 // Un seul Placer + etiquettes relevees.
 assert.ok(iso.includes('var detailVisible136 = !!(detail136 &&'));
 assert.ok(iso.includes("fantomeCreation.source === 'catalogue' && !detailVisible136"));
-assert.ok(iso.includes('pf[1] - 136 * zoom'));
+assert.ok(iso.includes('pf[1] - 42 * zoom * tailleFantome')); // v149 badge apercu, plus d'etiquette fantome
 assert.ok(iso.includes('pp2[1] - 56 * zoom, pe.texte'));
 assert.ok(iso.includes('pd[1] - 82 * zoom'));
 assert.ok(iso.includes('#parcelle-barre{bottom:calc(132px'));
@@ -171,9 +171,9 @@ for (const poignee of poigneesMobile) {
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 148);
+    assert.strictEqual(sante.version, 149);
     const page = await (await fetch('http://127.0.0.1:' + port + '/')).text();
-    assert.ok(page.includes('MimsPark · v148'));
+    assert.ok(page.includes('MimsPark · v149'));
     assert.ok(page.includes('⤢ Agrandir'));
     console.log('test-v136 : OK (profils sans mot coupe, Agrandir explicite desktop/mobile Construction/Discussion, user-select panneaux sauf champs, micro cercles egaux, discussion entiere, HUD visible, un seul Placer, etiquettes relevees, sante 141)');
   } finally { serveur.kill(); }

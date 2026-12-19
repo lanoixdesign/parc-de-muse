@@ -1,5 +1,13 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v149 — accueil sans HUD, fontaine contournée, aperçu lisible
+
+- Capture téléphone Micaël : pendant chargement, bienvenue et sélecteur de profils, aucune icône du jeu n’est affichée ; le HUD n’apparaît qu’après l’entrée réussie. Carte mobile bornée aux zones sûres, défilement interne, boutons et champs accessibles sans chevauchement.
+- Explorer « Parc de la fontaine » arrive au bord libre du bassin, du côté du joueur, au lieu du centre solide. Le pointillé suit l’itinéraire réel contourné, jamais une droite à travers le bassin ; arrivée et blocage ferment proprement le guidage.
+- Retour sur le terrain : tuiles d’herbe alternées discrètes et vraie place pavée de la fontaine dès la première image ; les sprites extérieurs sont redemandés pendant le fondu de sortie d’intérieur, pas après l’ouverture sur un sol vert uni.
+- Aperçu de création : sprite IA affiché dans le panneau et préchargé pour le fantôme, sprite catalogue demandé en priorité ; à défaut, grande icône de l’objet demandé dans un badge blanc, jamais le placeholder étincelles.
+- Lampe de poche du kit de départ dans le sac à dos, pas en main ni allumée à l’entrée : le joueur la prend depuis l’inventaire (✋ Prendre), l’allume/éteint, puis la range (🎒 Ranger) ; le bouton 🔦 du HUD n’apparaît que lampe en main. Migration des profils existants : lampe portée retournée dans le sac, piles conservées.
+
 ## v148 — sans nappe translucide, fantôme de création propre
 
 - Suppression de la grande forme ovale translucide au nord de la fontaine : c’était l’ancien cercle de conversation resté aux coordonnées d’avant l’aération v146.
@@ -333,7 +341,7 @@ Suppression du bouton Actions et de son panneau : clic droit sur la pelouse (ou 
 
 ## v82 — Les besoins poussent à créer
 
-- Kit de départ : pain, livre, stylo (au lieu de la plume), lampe de poche, grand sac. Utilitaires initiaux disparus à l’usage (pain mangé, encre, piles, livre écrit).
+- Kit de départ : pain, livre, stylo (au lieu de la plume), lampe de poche dans le sac à dos, grand sac. Utilitaires initiaux disparus à l’usage (pain mangé, encre, piles, livre écrit).
 - Hors de l’enclos, les bêtes peuvent rendre malade ; le froid aussi. Affaibli, besoin de médicaments : boutique ou clinique créée par les mims, jamais pré-créée.
 - Après manger, détritus au sol tant qu’aucune poubelle créée par un mim n’est proche ; ensuite poubelle, incinérateur, recycleur créés par les mims.
 - Suggestions douces seulement : le jeu ne crée jamais en avance, les mims créent ce qui manque.

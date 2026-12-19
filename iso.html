@@ -2135,9 +2135,45 @@
   #sidebar .pill.bascule144.actif{background:linear-gradient(145deg,#7c3aed,#f27d26)!important;color:#fff!important}
   .icone-btn.bascule144.actif{background:linear-gradient(145deg,#7c3aed,#f27d26)!important;color:#fff!important}
 
+  /* v149 retour capture telephone Micael : pendant chargement,
+     bienvenue et selecteur de profils, les icones du jeu ne sont
+     pas encore affichees. Elles restent cachees derriere l'ecran
+     de bienvenue et n'apparaissent qu'apres l'entree reussie.
+     Seuls le logo, la bienvenue et l'apparence d'accueil vivent. */
+  body.entree149 > *:not(#chargement-logo):not(#voile-entree):not(#panneau.accueil){
+    visibility:hidden!important;pointer-events:none!important}
+  #chargement-logo{z-index:90!important}
+  #voile-entree{z-index:80!important;
+    padding:calc(12px + env(safe-area-inset-top))
+      calc(12px + env(safe-area-inset-right))
+      calc(12px + env(safe-area-inset-bottom))
+      calc(12px + env(safe-area-inset-left))!important}
+  #panneau.accueil{z-index:85!important}
+  #voile-entree .carte{
+    width:min(420px,calc(100vw - 24px - env(safe-area-inset-left)
+      - env(safe-area-inset-right)))!important;
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top)
+      - env(safe-area-inset-bottom))!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #voile-entree button{min-height:48px}
+  #voile-entree .accueil-lien{min-height:44px}
+  #voile-entree input:not([type="checkbox"]){
+    min-height:48px;font-size:16px}
+  #voile-entree button:focus-visible,#voile-entree input:focus-visible{
+    outline:3px solid #22d3ee;outline-offset:2px}
+  #profil-entrer,#profil-creer-nouveau{min-height:52px}
+  .profil-carte{min-height:132px}
+  @media (max-width:640px){
+    #voile-entree .carte{padding:18px 16px;border-radius:22px}
+    #voile-entree img{width:72px;height:72px}
+    #voile-entree h2{font-size:24px;line-height:1.15}
+    #profils-liste{gap:10px}
+  }
+
 </style>
 </head>
-<body>
+<body class="entree149">
 <h1 class="sr-only">MimsPark — Créer, Discuter, Explorer : monde social isométrique des mims</h1>
 <p class="sr-only">MimsPark, pensé et proposé par Micaël Lanoix, est un monde social isométrique gratuit dans le navigateur : les mims bâtissent leur maison sur une parcelle, discutent en texte et en voix de proximité, apprennent des compétences, exercent des métiers incarnés par de vraies personnes sans bots, explorent la forêt, gagnent des MimsCoins (MC) et s'entraident. Fiche complète : <a href="/mimspark.md">mimspark.md</a>, résumé pour assistants IA : <a href="/llms.txt">llms.txt</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p>
 <noscript><div style="max-width:640px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;color:#17324a"><h2>MimsPark - un monde qui vous ressemble</h2><p>Monde social isométrique des mims, pensé et proposé par Micaël Lanoix. Active JavaScript pour entrer dans le parc, ou lis la <a href="/mimspark.md">fiche complète MimsPark</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p></div></noscript>
@@ -2216,11 +2252,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v148">
+<script data-boot="v149">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 148; /* v148 version du client charge */
+window.__mimsparkVersion = 149; /* v149 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2632,7 +2668,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v148</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v149</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -2689,7 +2725,7 @@ setTimeout(function () {
     <details class="aide-section">
       <summary>✨ Bien démarrer</summary>
       <ul>
-        <li><strong>Départ :</strong> pain, livre, stylo, lampe, grand sac — ils s'usent à l'usage</li>
+        <li><strong>Départ :</strong> pain, livre, stylo, lampe dans le sac à dos, grand sac — ils s'usent à l'usage</li>
         <li>S'il manque quelque chose, crée-le</li>
       </ul>
     </details>
@@ -3330,7 +3366,7 @@ var TRADUCTIONS_EN = [
   ["avec ton accord, aucun enregistrement", "with your consent, nothing recorded"],
   ["Bien démarrer", "Getting started"],
   ["Départ :", "Starting kit:"],
-  ["pain, livre, stylo, lampe, grand sac — ils s'usent à l'usage", "bread, book, pen, flashlight, large bag — they wear out with use"],
+  ["pain, livre, stylo, lampe dans le sac à dos, grand sac — ils s'usent à l'usage", "bread, book, pen, flashlight, large bag — they wear out with use"],
   ["S'il manque quelque chose, crée-le", "If something is missing, create it"],
   ["Installer MimsPark", "Install MimsPark"],
   ["Maître du jeu", "Game master"],
@@ -4630,7 +4666,40 @@ function assurerInventaire(inventaire) {
   inventaire.exercice.niveau = niveauExercice(inventaire.exercice.distance);
   if (!Array.isArray(inventaire.livresEcrits)) inventaire.livresEcrits = [];
   if (!inventaire.usure) inventaire.usure = {};
+  /* v149 retouche Micael : la lampe du kit de depart vit dans le
+     sac a dos, pas en main. Migration des profils existants :
+     sans marqueur, une lampe portee retourne dans le sac, piles
+     (usure) strictement conservees. Le joueur la prend ensuite
+     depuis l'inventaire pour l'utiliser. */
+  if (typeof inventaire.lampeDansSac149 !== 'boolean')
+    inventaire.lampeDansSac149 = true;
+  if ((inventaire.objets.lampe || 0) < 1)
+    inventaire.lampeDansSac149 = true;
   return inventaire;
+}
+function lampeDansSac149(inventaire) {
+  assurerInventaire(inventaire);
+  return (inventaire.objets.lampe || 0) > 0 &&
+    inventaire.lampeDansSac149 !== false;
+}
+function lampeEnMain149(inventaire) {
+  assurerInventaire(inventaire);
+  return (inventaire.objets.lampe || 0) > 0 &&
+    inventaire.lampeDansSac149 === false;
+}
+function prendreLampe149(inventaire) {
+  assurerInventaire(inventaire);
+  if ((inventaire.objets.lampe || 0) < 1)
+    return { ok: false, raison: '🔦 Plus de lampe dans ton sac.' };
+  inventaire.lampeDansSac149 = false;
+  return { ok: true, piles: inventaire.usure.lampe == null ? 100
+    : inventaire.usure.lampe };
+}
+function rangerLampe149(inventaire) {
+  assurerInventaire(inventaire);
+  inventaire.lampeDansSac149 = true;
+  return { ok: true, piles: inventaire.usure.lampe == null ? 100
+    : inventaire.usure.lampe };
 }
 function etatExercice(inventaire) {
   assurerInventaire(inventaire);
@@ -4672,6 +4741,7 @@ function inventaireInitial() {
            ages: { pain: OBJETS_NES_LE, livre: OBJETS_NES_LE,
                    stylo: OBJETS_NES_LE, lampe: OBJETS_NES_LE },
            usure: { stylo: 100, lampe: 100 },
+           lampeDansSac149: true,
            exercice: { distance: 0, niveau: 0 }, livresEcrits: [] };
 }
 /* Usure d'un utilitaire : a zero il disparait, suggestion douce de
@@ -4689,6 +4759,8 @@ function utiliserUtilitaire(inventaire, type, quantite) {
   if (!inventaire.objets[type]) delete inventaire.objets[type];
   if ((inventaire.objets[type] || 0) > 0) inventaire.usure[type] = 100;
   else delete inventaire.usure[type];
+  if (type === 'lampe' && (inventaire.objets.lampe || 0) < 1)
+    inventaire.lampeDansSac149 = true;
   var nom = (OBJETS_INVENTAIRE[type] || {}).nom || type;
   return { ok: true, disparu: true, reste: 0,
     suggestion: '💡 Ton ' + nom.toLowerCase() + ' est fini. ' +
@@ -4960,6 +5032,8 @@ function rangerDomicile(stock, lieu, type, quantite, auDomicile) {
       def.nom + ' plein : ' + formatPoids(def.capacite) + ' max.' };
   var creeLe = ageObjet(stock.inventaire, type);
   var retrait = retirerInventaire(stock.inventaire, type, quantite);
+  if (retrait.ok && type === 'lampe')
+    stock.inventaire.lampeDansSac149 = true;
   if (!retrait.ok) return retrait;
   stock.rangements[lieu][type] =
     (stock.rangements[lieu][type] || 0) + quantite;
@@ -4981,6 +5055,7 @@ function reprendreDomicile(stock, lieu, type, quantite, auDomicile) {
     return { ok: false, raison: 'Cet objet n’est pas dans ce rangement.' };
   var ajout = ajouterInventaire(stock.inventaire, type, quantite);
   if (!ajout.ok) return ajout;
+  if (type === 'lampe') stock.inventaire.lampeDansSac149 = true;
   noterAgeObjet(stock.inventaire, type,
     stock.rangements.ages && stock.rangements.ages[lieu] &&
     stock.rangements.ages[lieu][type]);
@@ -5502,6 +5577,53 @@ function niveauRequisCreation(description, categorie, asset) {
 function texteNiveauCreation(niveau) {
   return ['','objets simples','mobilier','mobilier urbain','routes et ville'][niveau] || '';
 }
+/* v149 : apercu lisible. Si aucun sprite n'est encore charge,
+   l'icone doit dire l'objet demande, jamais un placeholder
+   etincelles generique. Repli neutre : piece de puzzle. */
+function iconeCreation149(texte) {
+  var t = ' ' + String(texte || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ';
+  var icones = [
+    [/elephant/, '🐘'], [/cheval|poney|horse/, '🐴'],
+    [/chien|dog/, '🐶'], [/chat( |$)|cat/, '🐱'],
+    [/lapin|rabbit/, '🐰'], [/oiseau|bird/, '🐦'],
+    [/poisson|fish/, '🐠'], [/voiture|auto|car( |$)/, '🚗'],
+    [/moto|motorcycle/, '🏍️'], [/velo|bicyclette|bicycle|bike/, '🚲'],
+    [/trottinette|scooter/, '🛴'], [/skate|roller/, '🛹'],
+    [/bateau|barque|radeau|voilier|boat/, '⛵'],
+    [/avion|plane/, '✈️'], [/train/, '🚆'], [/bus/, '🚌'],
+    [/ballon|balle|ball/, '⚽'], [/banc|chaise|fauteuil|siege/, '🪑'],
+    [/table|bureau|desk/, '🪵'], [/lit|bed/, '🛏️'],
+    [/canape|sofa/, '🛋️'], [/armoire|etagere|bibliotheque/, '🗄️'],
+    [/fontaine|bassin|piscine/, '⛲'], [/arbre|cabane/, '🌳'],
+    [/fleur|jardin|potager|plante/, '🌻'],
+    [/lampe|lanterne|lumiere|torche/, '🏮'],
+    [/musique|piano|guitare|chant|radio/, '🎵'],
+    [/livre|book/, '📚'], [/pont|bridge/, '🌉'],
+    [/balancoire|toboggan|trampoline|manège|manege/, '🎠'],
+    [/feu|cheminee|camp|barbecue/, '🔥'], [/tente|tent/, '⛺'],
+    [/maison|chalet|villa|manoir|house/, '🏠'],
+    [/chateau|tour|phare|castle/, '🏰'],
+    [/boutique|magasin|cafe|shop/, '🏪'],
+    [/etoile|telescope/, '🔭'], [/horloge|pendule|clock/, '🕰️'],
+    [/miroir|mirror/, '🪞'], [/scene|theatre|estrade/, '🎭'],
+    [/statue|sculpture/, '🗿'], [/parapluie|umbrella/, '☂️'],
+    [/tasse|cafe|the( |$)|cup/, '☕'], [/gateau|cake/, '🍰'],
+    [/pain|bread/, '🍞'], [/pomme|fruit|apple/, '🍎'],
+    [/cadeau|gift/, '🎁'], [/cle|key/, '🔑'],
+    [/coffre|tresor|chest/, '🧰'], [/sac|bag/, '🎒'],
+    [/chapeau|hat/, '🎩'], [/lunettes|glasses/, '👓'],
+    [/telephone|phone/, '📱'], [/ordinateur|computer/, '💻'],
+    [/appareil photo|camera/, '📷'], [/drapeau|flag/, '🚩'],
+    [/panneau|enseigne|sign/, '🪧'], [/poubelle|bin/, '🗑️'],
+    [/boite aux lettres|mailbox|courrier/, '📬'],
+    [/haie|hedge/, '🌿'], [/rocher|pierre|rock|stone/, '🪨'],
+    [/glace|neige|snow|ice/, '❄️'], [/soleil|sun/, '☀️'],
+    [/lune|moon/, '🌙'], [/arc en ciel|rainbow/, '🌈']];
+  for (var i = 0; i < icones.length; i++)
+    if (icones[i][0].test(t)) return icones[i][1];
+  return '🧩';
+}
 function analyserCreationLibre(texte, taille, asset, categorieCatalogue) {
   var description = String(texte || '').trim().slice(0, 240);
   /* v95 : sprite de la bibliotheque = taille fixe uniforme (100 %).
@@ -5525,17 +5647,7 @@ function analyserCreationLibre(texte, taille, asset, categorieCatalogue) {
   var fonctionnalite = /pouvoir|permet|fonction|qui (joue|chante|s allume|distribue|arrose|ouvre|ferme|sonne|brille|tourne)|quand on|chaque fois|automatiquement/.test(t);
   var categorie = batiment ? 'batiment'
     : (fonctionnalite ? 'fonctionnalite' : 'objet');
-  var icones = [[/banc|chaise|fauteuil/,'🪑'],[/fontaine/,'⛲'],[/arbre|cabane/,'🌳'],
-    [/fleur|jardin|potager/,'🌻'],[/lampe|lanterne|lumiere/,'🏮'],[/musique|piano|guitare|chant/,'🎵'],
-    [/livre|bibliotheque/,'📚'],[/bateau|barque|radeau/,'⛵'],[/pont/,'🌉'],
-    [/balancoire|toboggan|trampoline/,'🎠'],[/feu|cheminee|camp/,'🔥'],
-    [/maison|chalet|villa|manoir/,'🏠'],[/chateau|tour|phare/,'🏰'],
-    [/boutique|magasin|cafe/,'🏪'],[/etoile|telescope/,'🔭'],[/velo/,'🚲'],
-    [/table|pique-nique/,'🧺'],[/horloge|pendule/,'🕰️'],[/miroir/,'🪞'],
-    [/fontaine|bassin|piscine/,'💧'],[/scene|theatre|estrade/,'🎭']];
-  var icone = '✨';
-  for (var j = 0; j < icones.length; j++)
-    if (icones[j][0].test(t)) { icone = icones[j][1]; break; }
+  var icone = iconeCreation149(description);
   var base = 360;
   var delaiMinutes = categorie === 'batiment'
     ? Math.max(5, Math.min(1440, Math.round(base * Math.pow(taille / 100, 2))))
@@ -5652,6 +5764,29 @@ var DECOUVERTES = [
   { id: 'terrain-basket141', nom: 'Terrain de basket', x: 37, y: 66 },
   { id: 'bois-lointain', nom: 'Bois lointain', x: -44, y: -30 }
 ];
+/* v149 : le lieu fontaine vise le parc, mais l'arrivee se fait
+   au bord libre du bassin, du cote du joueur. Le centre (28,24)
+   est dans l'empreinte solide 2x2 de la fontaine : le tracer et
+   le mim ne doivent jamais traverser ni pousser le bassin. */
+function arriveeExplorer149(lieu, depart, monde) {
+  if (!lieu) return null;
+  if (lieu.id !== 'fontaine') return { x: lieu.x, y: lieu.y };
+  var candidats = [
+    { x: 28, y: 25.65 }, { x: 28, y: 22.35 },
+    { x: 26.35, y: 24 }, { x: 29.65, y: 24 },
+    { x: 26.55, y: 25.55 }, { x: 29.45, y: 25.55 },
+    { x: 26.55, y: 22.45 }, { x: 29.45, y: 22.45 }];
+  var libres = candidats.filter(function (p) {
+    return !monde || estLibre(monde, p.x, p.y);
+  });
+  var liste = libres.length ? libres : candidats;
+  var d = depart || { x: 28, y: 26.5 };
+  liste.sort(function (a, b) {
+    return Math.hypot(a.x - d.x, a.y - d.y) -
+      Math.hypot(b.x - d.x, b.y - d.y);
+  });
+  return { x: liste[0].x, y: liste[0].y };
+}
 function celluleCarte(x, y) {
   var cx = Math.floor((x - CARTE.min) / CARTE.cellule);
   var cy = Math.floor((y - CARTE.min) / CARTE.cellule);
@@ -7891,8 +8026,27 @@ function dessiner(ctx, images, META, monde, vue) {
   var y0 = Math.floor(vue.cy) - rayonVue, y1 = Math.ceil(vue.cy) + rayonVue;
   polygone([ecran(x0, y0), ecran(x1, y0), ecran(x1, y1), ecran(x0, y1)],
     vue.nuit ? '#2f7049' : '#7fc463');
-  polygone([ecran(15, 12), ecran(20, 12), ecran(20, 15), ecran(15, 15)],
-    vue.nuit ? 'rgba(214,196,160,0.20)' : 'rgba(238,222,188,0.55)');
+  /* v149 retour terrain : les tuiles sont lisibles des la premiere
+     image, meme si les sprites visibles se rechargent apres un
+     interieur. Alternance tres douce, aucun quadrillage dur, et
+     vraie place pavee autour de la fontaine (26..30, 23..25). */
+  for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) {
+    var pt149 = ecran(x, y);
+    if (pt149[0] < -150 * zoom || pt149[0] > Wpx + 150 * zoom ||
+        pt149[1] < -110 * zoom || pt149[1] > Hpx + 110 * zoom) continue;
+    if (x >= 26 && x <= 30 && y >= 23 && y <= 25) {
+      if (images['ground_pavers'] && images['ground_pavers'].naturalWidth)
+        ctx.drawImage(images['ground_pavers'], pt149[0] - 64 * zoom,
+          pt149[1], TW * zoom, TH * zoom);
+      else polygone([ecran(x, y), ecran(x + 1, y),
+        ecran(x + 1, y + 1), ecran(x, y + 1)],
+        vue.nuit ? 'rgba(214,196,160,0.28)' : 'rgba(238,222,188,0.62)');
+    } else if (((x + y) & 1) === 0) {
+      polygone([ecran(x, y), ecran(x + 1, y),
+        ecran(x + 1, y + 1), ecran(x, y + 1)],
+        vue.nuit ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.055)');
+    }
+  }
   /* v141 terrains (sol propre, lignes/buts/panier manquants du
      catalogue ; playground existant dessine comme objet). */
   /* v142 enclos sportif : cloture + portail nord, terrains aux
@@ -8368,18 +8522,24 @@ function dessiner(ctx, images, META, monde, vue) {
             phase: vue.joueur.phase, enMarche: vue.joueur.enMarche,
             image: imageCl138 });
       if (!dessineCl) {
+        var iconeCl149 = cl.icone && cl.icone !== '✨' ? cl.icone
+          : iconeCreation149(cl.description || cl.nom || '');
         ctx.strokeStyle = couleurCl123 ? couleurCl123.hex : 'rgba(20,184,166,.85)';
         ctx.lineWidth = Math.max(1.5, 2.5 * zoom);
         ctx.beginPath();
         ctx.ellipse(pcl[0], pcl[1], 30 * zoom * ech, 13 * zoom * ech,
                     0, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.94)';
+        ctx.beginPath();
+        ctx.arc(pcl[0], pcl[1] - 34 * zoom * ech,
+          34 * zoom * ech, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(124,58,237,.9)';
+        ctx.lineWidth = Math.max(2, 3 * zoom); ctx.stroke();
         ctx.font = Math.max(22, 44 * zoom * ech) + 'px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.lineWidth = Math.max(3, 5 * zoom);
-        ctx.strokeStyle = 'rgba(255,255,255,.9)';
-        ctx.strokeText(cl.icone || '✨', pcl[0], pcl[1] - 14 * zoom * ech);
-        ctx.fillText(cl.icone || '✨', pcl[0], pcl[1] - 14 * zoom * ech);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(iconeCl149, pcl[0], pcl[1] - 32 * zoom * ech);
+        ctx.textBaseline = 'alphabetic';
       }
       if (cl.etat === 'chantier') {
         ctx.strokeStyle = '#b45309'; ctx.lineWidth = Math.max(1.5, 2 * zoom);
@@ -8525,15 +8685,25 @@ function dessiner(ctx, images, META, monde, vue) {
 
 
   if (vue.cheminExplorer && vue.joueur) {
-    var depart = ecran(vue.joueur.x, vue.joueur.y);
     var arrivee = ecran(vue.cheminExplorer.x, vue.cheminExplorer.y);
+    /* v149 : le pointille suit l'itineraire reel (contournement
+       fontaine/obstacles), jamais une droite a travers le bassin. */
+    var pointsChemin149 = (vue.cheminPoints149 &&
+      vue.cheminPoints149.length > 1) ? vue.cheminPoints149
+      : [{ x: vue.joueur.x, y: vue.joueur.y }, vue.cheminExplorer];
     ctx.fillStyle = 'rgba(255,255,255,.95)';
-    for (var pasChemin = 0; pasChemin <= 28; pasChemin++) {
-      var tChemin = pasChemin / 28;
-      var cxChemin = depart[0] + (arrivee[0] - depart[0]) * tChemin;
-      var cyChemin = depart[1] + (arrivee[1] - depart[1]) * tChemin -
-        Math.sin(tChemin * Math.PI) * 18 * zoom;
-      ctx.beginPath(); ctx.arc(cxChemin, cyChemin, Math.max(2, 3.2 * zoom), 0, Math.PI * 2); ctx.fill();
+    for (var seg149 = 0; seg149 < pointsChemin149.length - 1; seg149++) {
+      var a149 = pointsChemin149[seg149], b149 = pointsChemin149[seg149 + 1];
+      var longueur149 = Math.hypot(b149.x - a149.x, b149.y - a149.y);
+      var pas149 = Math.max(1, Math.ceil(longueur149 / .45));
+      for (var i149 = seg149 ? 1 : 0; i149 <= pas149; i149++) {
+        var u149 = i149 / pas149;
+        var p149 = ecran(a149.x + (b149.x - a149.x) * u149,
+          a149.y + (b149.y - a149.y) * u149);
+        ctx.beginPath();
+        ctx.arc(p149[0], p149[1], Math.max(2, 3.2 * zoom), 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     dessinerEtiquette(ctx, arrivee[0], arrivee[1] - 72 * zoom,
       '◆ ' + vue.cheminExplorer.nom + ' · ' +
@@ -8586,12 +8756,18 @@ function dessiner(ctx, images, META, monde, vue) {
             (fg.couleur || '#2563eb'), alpha: .92, direction: 'se',
           image: imageFg138, spriteJoueur: vue.spriteJoueur || null });
     if (!dessineFg) {
-      ctx.font = Math.round(54 * zoom * tailleFantome) + 'px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = Math.max(3, 5 * zoom);
-      ctx.strokeStyle = 'rgba(255,255,255,.9)';
-      ctx.strokeText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
-      ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
+      var iconeFg149 = fg.icone && fg.icone !== '✨' ? fg.icone
+        : iconeCreation149(fg.description || fg.nom || '');
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath();
+      ctx.arc(pf[0], pf[1] - 42 * zoom * tailleFantome,
+        40 * zoom * tailleFantome, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(124,58,237,.95)';
+      ctx.lineWidth = Math.max(2, 3.5 * zoom); ctx.stroke();
+      ctx.font = Math.round(52 * zoom * tailleFantome) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(iconeFg149, pf[0], pf[1] - 40 * zoom * tailleFantome);
+      ctx.textBaseline = 'alphabetic';
     }
     ctx.restore();
     /* v148 : aucun nom permanent sur le fantome. Le nom reste
@@ -11404,6 +11580,8 @@ if (typeof module !== 'undefined' && module.exports) {
                      dessinerPanneauSocial: dessinerPanneauSocial,
                      genererChunk: genererChunk, tuileSauvage: tuileSauvage,
                      analyserCreationLibre: analyserCreationLibre,
+                     iconeCreation149: iconeCreation149,
+                     arriveeExplorer149: arriveeExplorer149,
                      niveauPresenceCreation: niveauPresenceCreation,
                      niveauRequisCreation: niveauRequisCreation,
                      poidsMemoireCreation: poidsMemoireCreation,
@@ -11437,6 +11615,11 @@ if (typeof module !== 'undefined' && module.exports) {
                      OBJETS_INVENTAIRE: OBJETS_INVENTAIRE, SACS: SACS,
                      RANGEMENTS_DOMICILE: RANGEMENTS_DOMICILE,
                      inventaireInitial: inventaireInitial,
+                     lampeDansSac149: lampeDansSac149,
+                     lampeEnMain149: lampeEnMain149,
+                     prendreLampe149: prendreLampe149,
+                     rangerLampe149: rangerLampe149,
+                     assurerInventaire: assurerInventaire,
                      utiliserUtilitaire: utiliserUtilitaire,
                      solutionProche: solutionProche,
                      deposerDetritus: deposerDetritus,
@@ -12483,6 +12666,25 @@ if (typeof document !== 'undefined') {
     return majCompteursLazy141();
   }
   window.__mimsparkDemanderAssets141 = demanderAssets141;
+  /* v149 : l'aperçu demande son sprite tout de suite, en priorité,
+     au lieu d'attendre le prochain balayage lazy de la zone. */
+  function demanderSpriteApercu149(apercu, asset, x, y) {
+    if (apercu && apercu.spriteIa && !images[apercu.spriteIa]) {
+      var imIa149 = new Image();
+      imIa149.decoding = 'async';
+      imIa149.src = apercu.spriteIa;
+      images[apercu.spriteIa] = imIa149;
+    }
+    if (!asset || !asset.asset || !META || !META[asset.asset]) return;
+    if (!images[asset.asset]) images[asset.asset] = new Image();
+    if (images[asset.asset].naturalWidth) return;
+    chargerImage140(images[asset.asset],
+      (asset.interieur ? '/iso-assets/assets-interieur/'
+        : '/iso-assets/assets/') + asset.asset + '.webp',
+      true, null, { x: x, y: y, w: 2, h: 2,
+        interieur: !!asset.interieur });
+    pomperImages140();
+  }
   window.__mimsparkEntreePrete140 = function () {
     if (entreePrete140) return;
     entreePrete140 = true; pomperImages140();
@@ -12804,12 +13006,18 @@ if (typeof document !== 'undefined') {
   }
   function sortir() {
     if (mode !== 'dedans') return;
+    /* v149 : recharger les tuiles/sprites exterieurs pendant le
+       fondu, pas apres l'ouverture sur un sol vert uni. */
+    if (retour) demanderAssets141(zoneVisible141(retour.x, retour.y,
+      zoomDehors || zoom, innerWidth, innerHeight, null), false);
     lancerTransition(function () {
       annulerMeuble();
       mode = 'dehors'; interieur = null;
       joueur.x = retour.x; joueur.y = retour.y; cible = null;
       zoom = zoomDehors;
       vue.cx = joueur.x; vue.cy = joueur.y;
+      demanderAssets141(zoneVisible141(joueur.x, joueur.y, zoom,
+        innerWidth, innerHeight, null), false);
       document.getElementById('titre').textContent = '🌻 MimsPark';
     });
   }
@@ -13072,7 +13280,10 @@ if (typeof document !== 'undefined') {
   function cheminSport146(dest) {
     var depart = { x:joueur.x, y:joueur.y };
     if (ligneLibre146(depart, dest)) return [dest];
-    var pas = .5, marge = 3;
+    /* v149 : longs trajets Explorer en grille 1 tuile + tas
+       prioritaire, au lieu d'abandonner le contournement. */
+    var pas = Math.hypot(dest.x - depart.x, dest.y - depart.y) > 34
+      ? 1 : .5, marge = 3;
     var minX = Math.floor(Math.min(depart.x, dest.x) - marge);
     var maxX = Math.ceil(Math.max(depart.x, dest.x) + marge);
     var minY = Math.floor(Math.min(depart.y, dest.y) - marge);
@@ -13091,16 +13302,43 @@ if (typeof document !== 'undefined') {
         maxY = Math.max(maxY, Math.ceil(c.y + c.h + 2));
       }
     });
-    if ((maxX - minX) * (maxY - minY) > 2600) return null;
+    if ((maxX - minX) * (maxY - minY) / (pas * pas) > 12000)
+      return null;
     function noeud(x, y) { return Math.round(x / pas) + ',' +
       Math.round(y / pas); }
     var ouvert = [{ x:depart.x, y:depart.y, g:0,
       f:Math.hypot(dest.x - depart.x, dest.y - depart.y), parent:null }];
+    function pousser149(n) {
+      ouvert.push(n);
+      var i = ouvert.length - 1;
+      while (i > 0) {
+        var p = (i - 1) >> 1;
+        if (ouvert[p].f <= ouvert[i].f) break;
+        var tmp = ouvert[p]; ouvert[p] = ouvert[i]; ouvert[i] = tmp;
+        i = p;
+      }
+    }
+    function retirer149() {
+      var racine = ouvert[0], dernier = ouvert.pop();
+      if (ouvert.length) {
+        ouvert[0] = dernier;
+        var i = 0;
+        for (;;) {
+          var g = i * 2 + 1, d = g + 1, m = i;
+          if (g < ouvert.length && ouvert[g].f < ouvert[m].f) m = g;
+          if (d < ouvert.length && ouvert[d].f < ouvert[m].f) m = d;
+          if (m === i) break;
+          var tmp = ouvert[m]; ouvert[m] = ouvert[i]; ouvert[i] = tmp;
+          i = m;
+        }
+      }
+      return racine;
+    }
     var vus = {}; vus[noeud(depart.x, depart.y)] = ouvert[0];
     var but = null, garde = 0;
-    while (ouvert.length && garde++ < 4000) {
-      ouvert.sort(function (a, b) { return a.f - b.f; });
-      var cur = ouvert.shift();
+    while (ouvert.length && garde++ < 12000) {
+      var cur = retirer149();
+      if (vus[noeud(cur.x, cur.y)] !== cur) continue;
       if (Math.hypot(dest.x - cur.x, dest.y - cur.y) < .55 &&
           ligneLibre146(cur, dest)) { but = cur; break; }
       for (var d = 0; d < 8; d++) {
@@ -13116,7 +13354,7 @@ if (typeof document !== 'undefined') {
         if (vus[cleN] && vus[cleN].g <= g) continue;
         var n = { x:nx, y:ny, g:g,
           f:g + Math.hypot(dest.x - nx, dest.y - ny), parent:cur };
-        vus[cleN] = n; ouvert.push(n);
+        vus[cleN] = n; pousser149(n);
       }
     }
     if (!but) return null;
@@ -15935,16 +16173,18 @@ if (typeof document !== 'undefined') {
      Surcharge refusee et annoncee en haut, jamais d'objet perdu. */
   normaliserEtatTerrain(etat);
   var lampeAllumee = false;
-  try { lampeAllumee = localStorage.getItem('parcIsoLampe') === '1'; }
-  catch (e) {}
   var boutonLampe = document.getElementById('lampe-btn');
   function possedeLampe() {
-    /* v82 : lampe du kit de depart, utilisable tout de suite ;
-       ses piles s'usent a l'usage. */
     return (etat.inventaire.objets.lampe || 0) > 0;
   }
+  /* v149 : lampe dans le sac par defaut, jamais en main ni
+     allumee a l'entree ; le joueur la prend dans l'inventaire. */
+  function lampeEnMain() { return lampeEnMain149(etat.inventaire); }
+  try { lampeAllumee = lampeEnMain() &&
+    localStorage.getItem('parcIsoLampe') === '1'; } catch (e) {}
   function majBoutonLampe() {
-    boutonLampe.style.display = possedeLampe() ? 'flex' : 'none';
+    if (!lampeEnMain()) lampeAllumee = false;
+    boutonLampe.style.display = lampeEnMain() ? 'flex' : 'none';
     boutonLampe.textContent = '🔦';
     var libelleLampe = lampeAllumee ? 'Lampe allumée' : 'Lampe éteinte';
     boutonLampe.title = libelleLampe;
@@ -15952,10 +16192,35 @@ if (typeof document !== 'undefined') {
     boutonLampe.setAttribute('aria-pressed', lampeAllumee ? 'true' : 'false');
     boutonLampe.className = 'icone-btn' + (lampeAllumee ? ' allumee' : '');
   }
+  function prendreLampeSac() {
+    var r = prendreLampe149(etat.inventaire);
+    if (!r.ok) { annoncer(r.raison, 5000); return; }
+    envoyerAction('inventaire', { operation: 'prendre-lampe' });
+    sauvegarderEtat(); majBoutonLampe();
+    annoncer('🔦 Lampe prise dans le sac · piles ' +
+      Math.round(r.piles) + ' %.', 4000);
+    if (panneauInventaire.style.display === 'block') ouvrirInventaire();
+  }
+  function rangerLampeSac() {
+    lampeAllumee = false;
+    try { localStorage.setItem('parcIsoLampe', '0'); } catch (e) {}
+    var r = rangerLampe149(etat.inventaire);
+    envoyerAction('inventaire', { operation: 'ranger-lampe-sac' });
+    sauvegarderEtat(); majBoutonLampe();
+    annoncer('🎒 Lampe rangée dans le sac · piles ' +
+      Math.round(r.piles) + ' %.', 4000);
+    if (panneauInventaire.style.display === 'block') ouvrirInventaire();
+  }
   function basculerLampe() {
     if (!possedeLampe()) {
       annoncer('🔦 Plus de lampe : et si un mim en créait une avec ✨ Créer ?',
         6000);
+      return;
+    }
+    if (!lampeEnMain()) {
+      annoncer('🎒 Ta lampe est dans ton sac : prends-la dans ' +
+        'l’inventaire.', 5000);
+      ouvrirInventaire();
       return;
     }
     lampeAllumee = !lampeAllumee;
@@ -16077,16 +16342,20 @@ if (typeof document !== 'undefined') {
         ' · indice 🪙 ' + valeurLivreEcrit(livre) + ' MC · ' +
         livre.rarete + ' · ' + joursExistence(livre.creeLe) + ' j', 9000);
     }
-    categorie('🎒 Porté sur toi', section !== 'livres');
+    categorie('🎒 Sac à dos', section !== 'livres');
     var typesSac = Object.keys(inv.objets);
     if (!typesSac.length) ligne('Rien porté', '', []);
     typesSac.forEach(function (type) {
       var def = OBJETS_INVENTAIRE[type]; if (!def) return;
       var boutonsSac = [['🔎 Détails', function () {
         detailObjet(type, inv.objets[type], ageObjet(inv, type)); }]];
-      if (type === 'lampe')
+      if (type === 'lampe' && lampeDansSac149(inv))
+        boutonsSac.push(['✋ Prendre', prendreLampeSac]);
+      if (type === 'lampe' && lampeEnMain149(inv)) {
         boutonsSac.push([lampeAllumee ? 'Éteindre' : 'Allumer',
           basculerLampe]);
+        boutonsSac.push(['🎒 Ranger', rangerLampeSac]);
+      }
       /* v79 : rien au sol. Ranger seulement chez soi, boutons absents
          sinon (on ne presente que ce qui est possible ici). */
       if (domicile && type === 'livre')
@@ -16101,7 +16370,12 @@ if (typeof document !== 'undefined') {
             rangerDomicile(stockJoueur(), 'coffre', type, 1, domicile),
             '🔐 ' + def.nom + ' rangé dans ton coffre-fort.');
         }]);
-      ligne(def.icone + ' ' + def.nom + ' ×' + inv.objets[type],
+      ligne(def.icone + ' ' + def.nom + ' ×' + inv.objets[type] +
+        (type === 'lampe'
+          ? (lampeEnMain149(inv) ? ' · en main' : ' · dans le sac') +
+            ' · 🔋 ' + Math.round(inv.usure.lampe == null ? 100
+              : inv.usure.lampe) + ' %'
+          : ''),
         valeurObjetTexte(type, ageObjet(inv, type)), boutonsSac);
     });
     categorie('📚 Livres', section === 'livres');
@@ -16606,10 +16880,19 @@ if (typeof document !== 'undefined') {
           interieur: assetApercu92 ? assetApercu92.interieur : false,
           description: ap.description, source: 'libre',
           spec: ap.spec || null, spriteIa: ap.spriteIa || null };
+        demanderSpriteApercu149(ap, assetApercu92,
+          fantomeCreation.x, fantomeCreation.y);
         majOutilsCreation88();
       }
       var zoneIcone92 = document.getElementById('creation-apercu-icone');
-      if (assetApercu92 && META && META[assetApercu92.asset]) {
+      if (ap.spriteIa) {
+        zoneIcone92.innerHTML = '';
+        var imgIa149 = document.createElement('img');
+        imgIa149.alt = ap.description;
+        imgIa149.style.cssText = 'max-width:170px;max-height:130px;object-fit:contain';
+        imgIa149.src = ap.spriteIa;
+        zoneIcone92.appendChild(imgIa149);
+      } else if (assetApercu92 && META && META[assetApercu92.asset]) {
         zoneIcone92.innerHTML = '';
         var imgApercu92 = document.createElement('img');
         imgApercu92.alt = ap.description;
@@ -16618,7 +16901,9 @@ if (typeof document !== 'undefined') {
           ? '/iso-assets/assets-interieur/' : '/iso-assets/assets/') +
           assetApercu92.asset + '.webp';
         zoneIcone92.appendChild(imgApercu92);
-      } else zoneIcone92.textContent = ap.icone;
+      } else zoneIcone92.textContent =
+        ap.icone && ap.icone !== '✨' ? ap.icone
+          : iconeCreation149(ap.description);
       document.getElementById('creation-apercu-info').textContent =
         (ap.spec ? ap.spec.icone + ' ' + ap.spec.nom
                  : ap.icone + ' ' + ap.description) +
@@ -16644,7 +16929,8 @@ if (typeof document !== 'undefined') {
             ap.spec = d120.spec; ap.sourceIa = d120.source;
             ap.iaConfiguree = d120.iaConfiguree;
             ap.spriteIa = d120.spriteIa || null;
-            ap.icone = d120.spec.icone || ap.icone;
+            ap.icone = d120.spec.icone && d120.spec.icone !== '✨'
+              ? d120.spec.icone : iconeCreation149(ap.description);
             ap.voteRequis = !!d120.voteRequis;
             if (d120.spec.categorie === 'fonctionnalite')
               ap.categorie = 'fonctionnalite';
@@ -16861,8 +17147,10 @@ if (typeof document !== 'undefined') {
       var b = document.createElement('button'); b.type = 'button';
       b.textContent = '🧭 Y aller';
       b.addEventListener('click', function () {
-        allerVers(e.lieu.x, e.lieu.y, null);
-        cheminExplorer = { x: e.lieu.x, y: e.lieu.y, nom: e.lieu.nom };
+        var arrivee149 = arriveeExplorer149(e.lieu, joueur, monde);
+        allerVers(arrivee149.x, arrivee149.y, null);
+        cheminExplorer = { x: arrivee149.x, y: arrivee149.y,
+          nom: e.lieu.nom };
         majBoutonArretExploration90();
         panneauExplorer.style.display = 'none';
         annoncer('🧭 ' + e.lieu.nom + ' · ' + formatDistance(e.metres), 3000);
@@ -17513,6 +17801,10 @@ if (typeof document !== 'undefined') {
       categorie: entree.categorie, asset: entree.asset || null,
       interieur: !!entree.interieur,
       description: entree.description || entree.nom, source: 'catalogue' };
+    demanderSpriteApercu149(null,
+      entree.asset ? { asset: entree.asset,
+        interieur: !!entree.interieur } : null,
+      fantomeCreation.x, fantomeCreation.y);
     /* v93 : recherche catalogue indépendante de la création libre. */
     majOutilsCreation88();
     annoncer('🧩 ↔️ Glisse · ✓ Placer', 3000);
@@ -19311,6 +19603,7 @@ if (typeof document !== 'undefined') {
           catch (e) {}
           marquerAccueilTermine(p);
           window.__mimsparkPret = true;
+          document.body.classList.remove('entree149');
           voile.remove(); entrerSync(p);
           if (window.__mimsparkTuto132)
             window.__mimsparkTuto132.proposerSiNouveau(p);
@@ -19710,9 +20003,13 @@ if (typeof document !== 'undefined') {
         .addEventListener('click', function () {
           try { sessionStorage.removeItem('mimsparkDeconnecte'); }
           catch (e) {}
+          document.body.classList.remove('entree149');
           voilePrototype.style.display = 'none';
         });
-    } else if (voilePrototype) voilePrototype.style.display = 'none';
+    } else if (voilePrototype) {
+      document.body.classList.remove('entree149');
+      voilePrototype.style.display = 'none';
+    }
     window.__mimsparkPret = true;
   }
 
@@ -19900,14 +20197,20 @@ if (typeof document !== 'undefined') {
             if (nouveau146 && nouveau146.length) {
               etapesCible144 = nouveau146;
               cible = etapesCible144.shift();
-            } else { cible = null; etapesCible144 = []; }
+            } else {
+              cible = null; etapesCible144 = [];
+              if (cheminExplorer) {
+                cheminExplorer = null; majBoutonArretExploration90();
+              }
+            }
           }
         } else bloqueCible144 = 0;
       }
     }
     if (cheminExplorer && Math.hypot(cheminExplorer.x - joueur.x,
-          cheminExplorer.y - joueur.y) < 0.35) {
-      cheminExplorer = null; cible = null; majBoutonArretExploration90();
+          cheminExplorer.y - joueur.y) < 0.45) {
+      cheminExplorer = null; cible = null; etapesCible144 = [];
+      majBoutonArretExploration90();
     }
     var bougeX = joueur.x - avantX, bougeY = joueur.y - avantY;
     var distance = majMarche134(joueur, bougeX, bougeY);
@@ -20128,7 +20431,7 @@ if (typeof document !== 'undefined') {
           maintenant: Date.now(),
           feu: campement && campement.feu &&
                Math.hypot(campement.x - joueur.x, campement.y - joueur.y) < 3,
-          faisceauLampe: possedeLampe() &&
+          faisceauLampe: lampeEnMain() &&
             dansFaisceauLampe(joueur, bete, lampeAllumee, nuit)
         });
         if (pas.attaque && now - (boucle.derniereAttaque || 0) > 2500) {
@@ -20158,7 +20461,7 @@ if (typeof document !== 'undefined') {
         annoncer('🎓 Exploration niveau ' + majBarriere.etat.niveau +
           ' appris : passage normal jusqu’à la prochaine barrière.' +
           (majBarriere.etat.niveau === 1
-            ? ' 🔦 Ta lampe éclaire plus loin en exploration.' : ''), 8000);
+            ? ' 🔦 Ta lampe, dans ton sac, éclaire plus loin une fois prise en main.' : ''), 8000);
         majBoutonLampe();
       }
       if (majBarriere.penalite &&
@@ -20185,7 +20488,7 @@ if (typeof document !== 'undefined') {
             'faut des médicaments et te réchauffer.', 9000);
       }
       if (!besoins.malade) boucle.maladieAnnoncee = null;
-      if (lampeAllumee && possedeLampe()) {
+      if (lampeAllumee && lampeEnMain()) {
         var usureL = utiliserUtilitaire(etat.inventaire, 'lampe',
           dt * 0.08);
         if (usureL.disparu) {
@@ -20294,12 +20597,15 @@ if (typeof document !== 'undefined') {
       detritus: mode === 'dehors' ? etat.detritus : [],
       destination: mode === 'dehors' ? cible : null, temps: now / 1000,
       cheminExplorer: mode === 'dehors' ? cheminExplorer : null,
+      cheminPoints149: mode === 'dehors' && cheminExplorer && cible
+        ? [{ x: joueur.x, y: joueur.y }, cible].concat(etapesCible144)
+        : null,
       guideSport144: mode === 'dehors' ? guideSport144() : null,
       sport141: mode === 'dehors' ? sport141 : null,
       sports142: mode === 'dehors' ? sports142 : null,
       monRoleSport142: mode === 'dehors' && terrainJoueur142() && matchClient142(terrainJoueur142().id) ? matchClient142(terrainJoueur142().id).monRole : null,
       fantomeCreation: mode === 'dehors' ? fantomeCreation : null,
-      lampeAllumee: mode === 'dehors' && possedeLampe() && lampeAllumee,
+      lampeAllumee: mode === 'dehors' && lampeEnMain() && lampeAllumee,
       vehicules: mode === 'dehors' && vehiculeActif
         ? [{ type: vehiculeActif.type, x: joueur.x - 0.7, y: joueur.y + 0.5 }] : [],
       campement: mode === 'dehors' ? campement : null,
