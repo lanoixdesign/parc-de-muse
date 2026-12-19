@@ -9,11 +9,11 @@ const { spawn } = require('child_process');
 const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const llms = lire('llms.txt');
-assert.ok(iso.includes('MimsPark · v147'));
-assert.ok(iso.includes('<script data-boot="v147">'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 147'));
-assert.ok(sw.includes('mimspark-v147-hud-sans-consigne-info'));
-assert.ok(llms.includes('Version actuelle : v147'));
+assert.ok(iso.includes('MimsPark · v148'));
+assert.ok(iso.includes('<script data-boot="v148">'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 148'));
+assert.ok(sw.includes('mimspark-v148-sans-nappe-fantome-propre'));
+assert.ok(llms.includes('Version actuelle : v148'));
 assert.ok(app.includes('const ISO52_TYPES = { maison: 3,'));
 assert.ok(iso.includes("delaiHeures: 3 }"));
 assert.ok(iso.includes('Ta maison personnelle : aucun vote, chantier environ 3 h'));
@@ -22,7 +22,7 @@ assert.ok(iso.includes("voteRequis: analyse.type !== 'maison'"));
 assert.ok(app.includes("vote: analyse.type === 'maison' ? null"));
 
 (async () => {
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v147-'));
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v148-'));
   for (const f of ['app.js','ia-muse.js','iso.html','llms.txt','mimspark.md',
       'robots.txt','sitemap.xml','manifest.webmanifest','sw.js','offline.html'])
     fs.copyFileSync(path.join(__dirname, f), path.join(dossier, f));
@@ -55,7 +55,7 @@ assert.ok(app.includes("vote: analyse.type === 'maison' ? null"));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 147);
+    assert.strictEqual(sante.version, 148);
 
     // Parcelle -> maison personnelle : chantier 3 h, vote null.
     await post('/api/visite', 'Maison145', {});

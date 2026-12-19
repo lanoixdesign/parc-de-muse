@@ -2216,11 +2216,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v147">
+<script data-boot="v148">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 147; /* v147 version du client charge */
+window.__mimsparkVersion = 148; /* v148 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2632,7 +2632,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v147</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v148</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -8128,13 +8128,11 @@ function dessiner(ctx, images, META, monde, vue) {
         (ab.taille || 100) / 100, .48);
   }
 
-  /* Cercle de conversation a la fontaine : bulles de proximite, aucun
-     prenom, reconnaissance a l'apparence. Tableau d'annonces communautaire. */
-  var pcercle = ecran(17, 13.4);
-  ctx.fillStyle = 'rgba(255,255,255,0.20)';
-  ctx.beginPath();
-  ctx.ellipse(pcercle[0], pcercle[1], 230 * zoom, 105 * zoom, 0, 0, Math.PI * 2);
-  ctx.fill();
+  /* v148 : aucune nappe translucide permanente au sol. L'ancien
+     cercle de conversation etait reste aux coordonnees d'avant
+     l'aeration v146 (17,13.4), au nord de la fontaine actuelle :
+     grande forme ovale illisible. La proximite reste geree par
+     les bulles/discussion, sans marquage au sol. */
   // Objets et joueur tries par profondeur monde (x+y), ancres au monde
   var file = monde.objets.filter(function (o) {
     return !o.sol && dansZone141(zone141,o.x,o.y,o.fw,o.fh);
@@ -8300,7 +8298,7 @@ function dessiner(ctx, images, META, monde, vue) {
       if (cl.rotation) { ctx.translate(pcl[0], pcl[1]);
         ctx.rotate((Number(cl.rotation) || 0) * Math.PI / 180);
         ctx.translate(-pcl[0], -pcl[1]); }
-      var ech = Math.max(0.5, (cl.taille || 100) / 100);
+      var ech = Math.min(1.8, Math.max(0.5, (cl.taille || 100) / 100)); /* v148 borne visuelle */
       /* v124 : meme taille au repos, monte et apres conduite. */
       var bLumR120 = comportement120(cl, 'lumiere');
       if (bLumR120 && vue.lumieres120 && vue.lumieres120[cl.id]) {
@@ -8340,6 +8338,23 @@ function dessiner(ctx, images, META, monde, vue) {
              metaCl138.size[0], metaCl138.size[1]]);
         }
       }
+      /* v148 socle discret : meme si le sprite IA est tres
+         transparent ou pas encore charge, l'objet pose reste
+         reperable et cliquable, sans etiquette permanente. */
+      if (!portee138) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,.75)';
+        ctx.lineWidth = Math.max(1.5, 2.2 * zoom);
+        ctx.beginPath();
+        ctx.ellipse(pcl[0], pcl[1], 34 * zoom * Math.min(ech, 1.4),
+          15 * zoom * Math.min(ech, 1.4), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(20,184,166,.85)';
+        ctx.beginPath();
+        ctx.ellipse(pcl[0], pcl[1], 30 * zoom * Math.min(ech, 1.4),
+          13 * zoom * Math.min(ech, 1.4), 0, 0, Math.PI * 2);
+        ctx.stroke(); ctx.restore();
+      }
       var dessineCl = false;
       if (portee138) dessineCl = true; /* dessine sur le joueur */
       else if (imageCl138 || renduCl138.forme !== 'generique' ||
@@ -8361,6 +8376,9 @@ function dessiner(ctx, images, META, monde, vue) {
         ctx.stroke();
         ctx.font = Math.max(22, 44 * zoom * ech) + 'px system-ui, sans-serif';
         ctx.textAlign = 'center';
+        ctx.lineWidth = Math.max(3, 5 * zoom);
+        ctx.strokeStyle = 'rgba(255,255,255,.9)';
+        ctx.strokeText(cl.icone || '✨', pcl[0], pcl[1] - 14 * zoom * ech);
         ctx.fillText(cl.icone || '✨', pcl[0], pcl[1] - 14 * zoom * ech);
       }
       if (cl.etat === 'chantier') {
@@ -8525,7 +8543,7 @@ function dessiner(ctx, images, META, monde, vue) {
   }
   if (vue.fantomeCreation) {
     var fg = vue.fantomeCreation, pf = ecran(fg.x, fg.y);
-    var tailleFantome = fg.source === 'catalogue' ? 1 : (fg.taille || 100) / 100;
+    var tailleFantome = fg.source === 'catalogue' ? 1 : Math.min(1.4, (fg.taille || 100) / 100); /* v148 jamais de grande nappe */
     ctx.save(); ctx.globalAlpha = .72;
     if (fg.grille) {
       ctx.strokeStyle = 'rgba(34,211,238,.8)'; ctx.lineWidth = 1.5;
@@ -8537,8 +8555,8 @@ function dessiner(ctx, images, META, monde, vue) {
       }
     }
     ctx.strokeStyle = fg.couleur || '#22d3ee'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(pf[0], pf[1], 52 * zoom * tailleFantome,
-      24 * zoom * tailleFantome, (fg.rotation || 0) * Math.PI / 180, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(pf[0], pf[1], 42 * zoom * tailleFantome,
+      19 * zoom * tailleFantome, (fg.rotation || 0) * Math.PI / 180, 0, Math.PI * 2); ctx.stroke();
     /* v138 apercu avant pose : ensemble calques + joueur superpose
        selon la fiche (conduire/assis/porter/tenir/couche), ancrages
        visibles. Sprite IA/catalogue decoupe par masqueAvant. */
@@ -8569,12 +8587,15 @@ function dessiner(ctx, images, META, monde, vue) {
           image: imageFg138, spriteJoueur: vue.spriteJoueur || null });
     if (!dessineFg) {
       ctx.font = Math.round(54 * zoom * tailleFantome) + 'px system-ui, sans-serif';
-      ctx.textAlign = 'center'; ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
+      ctx.textAlign = 'center';
+      ctx.lineWidth = Math.max(3, 5 * zoom);
+      ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      ctx.strokeText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
+      ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
     }
     ctx.restore();
-    dessinerEtiquette(ctx, pf[0], pf[1] - 136 * zoom,
-      fg.nom + ' · ' + ((couleurDemandee123(fg) || {}).nom || fg.materiau || 'naturel'), zoom * .86,
-      'rgba(76,29,149,.92)');
+    /* v148 : aucun nom permanent sur le fantome. Le nom reste
+       dans le panneau d'aperçu, puis au clic sur l'objet pose. */
   }
   /* v144 fleche guide vers l'entree libre du stade proche. */
   if (vue.guideSport144 && vue.joueur) {
@@ -14173,6 +14194,11 @@ if (typeof document !== 'undefined') {
       annoncer('✋ Déplacement annulé.', 2500);
       return;
     }
+    if (e.key === 'Escape' && fantomeCreation) {
+      annulerFantomeCreation148();
+      annoncer('✨ Aperçu annulé.', 2000);
+      return;
+    }
     if (e.key === 'Escape' && mode === 'dedans') {
       if (selection) annulerMeuble(); else sortir();
     }
@@ -16270,11 +16296,25 @@ if (typeof document !== 'undefined') {
     b.classList.toggle('actif', !!ouvert);
     b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
   }
+  /* v148 : fermer/changer de panneau annule toujours l'aperçu.
+     Avant, la croix et le re-clic masquaient le panneau mais
+     laissaient le fantome et son etiquette dans le monde. */
+  function annulerFantomeCreation148() {
+    if (!fantomeCreation && !apercuLibre) return;
+    fantomeCreation = null; apercuLibre = null;
+    if (typeof objetCatalogue88 !== 'undefined') objetCatalogue88 = null;
+    var zone148 = document.getElementById('creation-apercu');
+    if (zone148) zone148.style.display = 'none';
+    panneauCreation.classList.remove('apercu-actif119');
+    majOutilsCreation88();
+  }
   function fermerConstructionCatalogue101() {
+    annulerFantomeCreation148();
     panneauConstructionCatalogue.style.display = 'none';
     fermerDetailCreation90();
   }
   function ouvrirConstructionCatalogue101() {
+    annulerFantomeCreation148();
     chargerMetaInterieur140(); /* v140 catalogue a l'ouverture */
     panneauCreation.style.display = 'none'; majBoutonCreer101(false);
     statutCreation(''); majChoixCreation(); majVotesCreation();
@@ -16287,6 +16327,7 @@ if (typeof document !== 'undefined') {
     var sb146 = document.getElementById('sidebar');
     if (sb146) { sb146.classList.remove('ouverte');
       sb146.setAttribute('aria-hidden', 'true'); }
+    annulerFantomeCreation148();
     panneauConstructionCatalogue.style.display = 'none';
     statutCreation(''); majChoixCreation(); majVotesCreation();
     panneauCreation.style.display = 'block';
@@ -16526,6 +16567,7 @@ if (typeof document !== 'undefined') {
   document.getElementById('creer-bas-droite').addEventListener('click',
     function () {
       if (panneauCreation.style.display === 'block') {
+        annulerFantomeCreation148();
         panneauCreation.style.display = 'none';
         majBoutonCreer101(false); majDetailCreation90();
       } else ouvrirCreationLibre101();
@@ -16687,7 +16729,8 @@ if (typeof document !== 'undefined') {
                        : ' · clique dessus pour l’utiliser'), 7000);
     });
   document.getElementById('creation-fermer').addEventListener('click',
-    function () { panneauCreation.style.display = 'none';
+    function () { annulerFantomeCreation148();
+      panneauCreation.style.display = 'none';
       majBoutonCreer101(false); fermerDetailCreation90(); });
   document.getElementById('creation-batir').addEventListener('click', function () {
     var parcelleId = parcelleDuJoueur(etat, joueur.nom);
@@ -16774,6 +16817,7 @@ if (typeof document !== 'undefined') {
   }
   window.__majModeActif88 = majModeActif88;
   function fermerModes88() {
+    annulerFantomeCreation148();
     panneauExplorer.style.display = 'none';
     panneauDiscuter.style.display = 'none';
     panneauCreation.style.display = 'none';

@@ -12,16 +12,16 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v147'));
-assert.ok(iso.includes('<script data-boot="v147">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 147'));
+assert.ok(iso.includes('MimsPark · v148'));
+assert.ok(iso.includes('<script data-boot="v148">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 148'));
 assert.ok(iso.includes('__mimsparkRecharger130')); // v130 reload version serveur + timestamp
 assert.ok(!iso.includes("u.searchParams.set('v', '125')"));
 assert.ok(!iso.includes("u.searchParams.set('v', '126')"));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 147'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 148'));
 assert.ok(app.includes('version: VERSION_SERVEUR138, iso: true'));
-assert.ok(sw.includes('mimspark-v147'));
-assert.ok(llms.includes('Version actuelle : v147'));
+assert.ok(sw.includes('mimspark-v148'));
+assert.ok(llms.includes('Version actuelle : v148'));
 
 // Diagnostic : debut/fin/duree/code, aucun champ perso dans les logs.
 for (const marqueur of ['[entree127] debut', '[entree127] corps recu',
@@ -75,13 +75,13 @@ assert.ok(iso.includes("['get-entete', 'post-json']"));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 147);
+    assert.strictEqual(sante.version, 148);
     assert.strictEqual(sante.archive3d, false);
 
     // Ping diagnostic : GET, JSON, formulaire, texte, vide.
     const pingGet = await (await fetch(base + '/api/ping')).json();
     assert.strictEqual(pingGet.ping, true);
-    assert.strictEqual(pingGet.version, 147);
+    assert.strictEqual(pingGet.version, 148);
     for (const [type, corps] of [
         ['application/json', '{}'],
         ['application/x-www-form-urlencoded', ''],

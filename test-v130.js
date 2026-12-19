@@ -11,12 +11,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v147'));
-assert.ok(iso.includes('<script data-boot="v147">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 147'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 147'));
-assert.ok(sw.includes('mimspark-v147-hud-sans-consigne-info'));
-assert.ok(llms.includes('Version actuelle : v147'));
+assert.ok(iso.includes('MimsPark · v148'));
+assert.ok(iso.includes('<script data-boot="v148">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 148'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 148'));
+assert.ok(sw.includes('mimspark-v148-sans-nappe-fantome-propre'));
+assert.ok(llms.includes('Version actuelle : v148'));
 // Headers serveur radicaux.
 assert.ok(app.includes('ENTETES_SANS_CACHE131'));
 assert.ok(app.includes("'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'"));
@@ -88,7 +88,7 @@ assert.ok(iso.includes('delaiTotal129: 7000'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 147);
+    assert.strictEqual(sante.version, 148);
     for (const route of ['/', '/iso.html', '/sw.js',
         '/manifest.webmanifest', '/offline.html', '/llms.txt']) {
       const r = await fetch(base + route + '?t=' + Date.now());
@@ -96,11 +96,11 @@ assert.ok(iso.includes('delaiTotal129: 7000'));
       verifierSansCache(r, route);
       const texte = await r.text();
       if (route === '/' || route === '/iso.html') {
-        assert.ok(texte.includes('data-boot="v147"'), route);
+        assert.ok(texte.includes('data-boot="v148"'), route);
         assert.ok(texte.includes('__mimsparkVerifierVersion130'), route);
       }
       if (route === '/sw.js') {
-        assert.ok(texte.includes('mimspark-v147-hud-sans-consigne-info'));
+        assert.ok(texte.includes('mimspark-v148-sans-nappe-fantome-propre'));
         assert.ok(texte.includes('clients.claim'));
       }
     }

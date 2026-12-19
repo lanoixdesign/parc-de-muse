@@ -1,5 +1,12 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v148 — sans nappe translucide, fantôme de création propre
+
+- Suppression de la grande forme ovale translucide au nord de la fontaine : c’était l’ancien cercle de conversation resté aux coordonnées d’avant l’aération v146.
+- Fermer Créer/Construction, recliquer le bouton, changer de panneau ou Échap annule l’aperçu : aucun fantôme permanent.
+- Aucun nom permanent sur le fantôme ni l’objet posé ; nom dans le panneau, puis au clic (menu radial).
+- Création posée repérable par un petit socle discret, même sprite IA très transparent ou non chargé ; échelle visuelle bornée.
+
 ## v147 — HUD match sans consigne, explication derrière ⓘ
 
 Décision Micaël du 2026-12-19 au soir : supprimer les textes explicatifs du match (« ballon au centre », « choisis ton équipe »…). Le choix d’équipe doit être **instinctif : icônes 🔴/🔵 seulement** dans la pilule (👀 regarder passe derrière ⋯). **Aucune instruction permanente** dans le HUD : toute explication vit derrière un **petit bouton ⓘ**, texte clair et concis à l’ouverture (équipe, ▶️ jouer, maintenir/relâcher, ⋯), fermable par ✕ et **recliquer ⓘ ferme**. Les retours serveur de choix d’équipe et de récupération du ballon sont en icône seule. Retouche sortie de stade : dès que le joueur franchit la clôture vers l’extérieur pour se balader, **la ligne verte de guidage disparaît immédiatement**, le HUD se ferme, la destination sportive est annulée et le rôle dans le match est quitté côté serveur (silencieusement, sans annonce) — aucune traînée ne poursuit le joueur. Le guidage ne réapparaît que s’il s’éloigne puis revient, ou clique volontairement dans le stade.

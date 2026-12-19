@@ -20,12 +20,12 @@ const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 const ia = require('./ia-muse.js');
 
-assert.ok(iso.includes('MimsPark · v147'));
-assert.ok(iso.includes('<script data-boot="v147">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 147'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 147'));
-assert.ok(sw.includes('mimspark-v147'));
-assert.ok(llms.includes('Version actuelle : v147'));
+assert.ok(iso.includes('MimsPark · v148'));
+assert.ok(iso.includes('<script data-boot="v148">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 148'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 148'));
+assert.ok(sw.includes('mimspark-v148'));
+assert.ok(llms.includes('Version actuelle : v148'));
 // Plus aucun rendu special velo v137.
 assert.ok(!iso.includes('dessinerVeloConducteur'));
 assert.ok(!iso.includes('geometrieVelo'));
@@ -242,11 +242,11 @@ assert.ok(iso.includes('dessinerPostureApercu138(ctx, pf,'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 147);
+    assert.strictEqual(sante.version, 148);
     assert.strictEqual(sante.iaConfiguree, false,
       'sans cle, IA honnetement non configuree');
     const page = await (await fetch('http://127.0.0.1:' + port + '/')).text();
-    assert.ok(page.includes('MimsPark · v147'));
+    assert.ok(page.includes('MimsPark · v148'));
     assert.ok(page.includes('dessinerEnsemble138'));
     console.log('test-v138 : OK (calques arriere/joueur/avant, poses conduire assis porter couche, meme conduire velo moto voiture bateau, identite conservee, masque sprite IA, fiche couches ancrages licence, apercu superpose, sante 141)');
   } finally { serveur.kill(); }

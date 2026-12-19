@@ -42,7 +42,7 @@ function ia120() {
 }
 
 const PORT = process.env.PORT || 3000;
-const VERSION_SERVEUR138 = 147;
+const VERSION_SERVEUR138 = 148;
 /* v130 : un client perime ne doit jamais survivre a un deploiement.
    HTML, service worker et reponses send() partent sans aucun cache
    navigateur/proxy ; les assets publics images gardent leur cache. */

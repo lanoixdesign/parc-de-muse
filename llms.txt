@@ -1,6 +1,8 @@
 # MimsPark
 
-Version actuelle : v147.
+Version actuelle : v148.
+
+v148 : suppression de la grande forme ovale translucide restée au nord de la fontaine (ancien cercle de conversation aux coordonnées d’avant l’aération) ; aucun marquage permanent au sol. Fermer ou changer de panneau annule l’aperçu de création : aucun fantôme ni nom permanent dans le monde, le nom reste dans le panneau puis au clic sur l’objet posé. Objet posé repérable par un petit socle discret même si son sprite est très transparent.
 
 v147 : HUD match sans aucune consigne permanente — plus de texte type « ballon au centre » ou « choisis ton équipe » ; choix d’équipe instinctif en icônes 🔴/🔵 seulement, toute explication claire et concise derrière le petit bouton ⓘ (recliquer ou ✕ ferme). Sortir d’un stade (foot ou basket) détache immédiatement : la ligne verte de guidage disparaît, HUD fermé, destination sportive annulée, rôle quitté côté serveur — aucune traînée pendant la balade.
 

@@ -2,7 +2,7 @@
 
 > Fiche complète de MimsPark, monde social isométrique gratuit dans le navigateur, pensée pour les lecteurs humains et les assistants IA (référencement GEO). Site officiel : https://mimspark.fr/ — Pensé et proposé par Micaël Lanoix.
 
-Version v147 : HUD match sans consigne permanente, choix d’équipe en icônes 🔴/🔵 seulement, explications derrière le bouton ⓘ fermable. Sortir d’un stade détache immédiatement du match : ligne verte de guidage, HUD et destination sportive disparaissent, rôle quitté côté serveur.
+Version v148 : aucune grande nappe translucide permanente au nord de la fontaine ; fermer/changer de panneau annule l’aperçu de création, aucun fantôme ni étiquette permanente, nom au clic seulement, petit socle discret sous les créations posées.
 
 ## 1. Présentation
 
