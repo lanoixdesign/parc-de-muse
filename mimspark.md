@@ -320,6 +320,10 @@ Entrée diagnostiquée, clic gauche véhicule prioritaire, posture vélo recalé
 
 POST d’entrée qui pend : timeouts corps (4 s) et réponse (12 s), logs sûrs début/fin route/durée/code, `POST /api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine pour profils/visite/présence si les POST JSON sont bloqués, reload sur version dynamique et profil choisi conservé.
 
+## v133
+
+Retours live v132 : annonces/toasts entiers dans le viewport sans chevaucher cœur/MC/compte à rebours ; tuto Retour visible, carte sous le compte à rebours, étape finale Commencer sans Passer ; Construction titre et libellés entiers, traductions complétées, murs distingués par contexte ; fantôme maison vert translucide et barre parcelle cohérente ; chantier une seule étiquette, grue réduite base dans la parcelle, avancement actif expliqué ; mémoire exacte stockée serveur et identique partout.
+
 ## v132
 
 Tuto nouveaux joueurs : guide interactif en huit étapes courtes (icône + phrase), proposé automatiquement à la première entrée d’un nouveau profil, Passer toujours visible, rejouable depuis le menu ☰ et l’aide Information. Surbrillance des éléments réels, déplacement PC/mobile (joystick), roue d’actions, Discuter, Explorer, Construction (parcelle puis maison), ✨ Créer, sac et MC ; Suivant/Retour, points de progression, Terminer, fond non bloquant, aucune action réelle ni envoi/construction pendant le tuto, FR/EN, clavier et lecteur d’écran, mémoire locale par profil.

@@ -12,12 +12,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v132'));
-assert.ok(iso.includes('<script data-boot="v132">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 132'));
-assert.ok(app.includes('const VERSION_SERVEUR132 = 132'));
-assert.ok(sw.includes('mimspark-v132-tuto-nouveaux-joueurs'));
-assert.ok(llms.includes('Version actuelle : v132'));
+assert.ok(iso.includes('MimsPark · v133'));
+assert.ok(iso.includes('<script data-boot="v133">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 133'));
+assert.ok(app.includes('const VERSION_SERVEUR133 = 133'));
+assert.ok(sw.includes('mimspark-v133-retours-live'));
+assert.ok(llms.includes('Version actuelle : v133'));
 // Transport generalise + exclusions + seuil + anti-doublon.
 assert.ok(app.includes('ROUTES_GET_ENTETE_INTERDITES131'));
 assert.ok(app.includes('LIMITE_ENTETE_ENCODE131 = 6000'));
@@ -143,7 +143,7 @@ function fabriquerApi() {
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 132);
+    assert.strictEqual(sante.version, 133);
 
     const visite = await getEntete('/api/visite', {});
     assert.strictEqual(visite.statut, 200,

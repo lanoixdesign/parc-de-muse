@@ -1711,6 +1711,63 @@
     #tuto132-titre{font-size:16px}
     #tuto132-phrase{font-size:14px}
   }
+  /* v133 retours live v132 : annonces/toasts entierement dans le
+     viewport, jamais tronques a gauche ni sur coeur/MC/compte a
+     rebours ; tuto lisible ; Construction titre/libelles entiers. */
+  #annonce-haut{left:50%!important;right:auto!important;
+    transform:translateX(-50%)!important;
+    top:calc(94px + env(safe-area-inset-top))!important;
+    width:min(680px,calc(100vw - 24px - env(safe-area-inset-left)
+      - env(safe-area-inset-right)))!important;
+    max-width:min(680px,calc(100vw - 24px))!important;
+    box-sizing:border-box!important;white-space:normal!important;
+    overflow:visible!important;text-overflow:clip!important;
+    text-align:center;line-height:1.3}
+  #annonce-haut .texte{flex:1 1 auto;min-width:0;
+    white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;overflow-wrap:anywhere}
+  #parcelle-barre{max-width:min(680px,calc(100vw - 20px));
+    box-sizing:border-box;flex-wrap:wrap;justify-content:center;
+    text-align:center}
+  #parcelle-info{min-width:0;overflow-wrap:anywhere}
+  #tuto132-carte{top:calc(100px + env(safe-area-inset-top))!important}
+  #tuto132-nav{align-items:stretch}
+  #tuto132-retour{flex:0 0 auto;min-width:112px;white-space:nowrap;
+    background:rgba(255,255,255,.24)!important;color:#fff!important;
+    border:2px solid rgba(127,227,212,.85)!important;opacity:1!important}
+  #tuto132-retour:disabled{opacity:.72!important;color:#e2e8f0!important}
+  #tuto132-suivant{min-width:0;white-space:nowrap}
+  #tuto132-passer[hidden]{display:none!important}
+  #panneau-construction-catalogue .creation-entete{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    min-width:0;padding-right:42px;box-sizing:border-box}
+  #panneau-construction-catalogue .creation-entete h2{
+    flex:1 1 auto;min-width:0;white-space:nowrap;overflow:visible;
+    text-overflow:clip;font-size:18px}
+  #creation-niveau-badge{flex:0 0 auto;white-space:nowrap}
+  #catalogue-categories button{white-space:normal;overflow:visible;
+    text-overflow:clip;line-height:1.15}
+  #catalogue-grille{grid-auto-rows:104px!important}
+  #panneau-construction-catalogue .catalogue-tuile{
+    height:104px!important;min-height:104px!important;
+    max-height:104px!important}
+  #panneau-construction-catalogue .catalogue-tuile span:not(.niveau){
+    display:-webkit-box!important;-webkit-box-orient:vertical;
+    -webkit-line-clamp:3;white-space:normal!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+    overflow-wrap:anywhere!important;line-height:1.1!important;
+    min-height:0!important;font-size:10.5px!important}
+  @media (max-width:640px){
+    #annonce-haut{top:calc(90px + env(safe-area-inset-top))!important;
+      font-size:14px;padding:9px 12px}
+    #tuto132-carte{top:calc(96px + env(safe-area-inset-top))!important}
+    #tuto132-retour{min-width:104px;padding:11px 12px}
+    #catalogue-grille{grid-auto-rows:100px!important}
+    #panneau-construction-catalogue .catalogue-tuile{
+      height:100px!important;min-height:100px!important;
+      max-height:100px!important}
+  }
+
 </style>
 </head>
 <body>
@@ -1792,11 +1849,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v132">
+<script data-boot="v133">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 132; /* v132 version du client charge */
+window.__mimsparkVersion = 133; /* v133 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2163,7 +2220,7 @@ setTimeout(function () {
   <button class="pill" id="tuto-rejouer-btn" type="button">🎓 Rejouer le tuto</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v132</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v133</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <button id="tuto-rejouer-aide-btn" type="button">🎓 Rejouer le tuto</button>
@@ -2214,13 +2271,13 @@ setTimeout(function () {
 <div id="menu-contextuel" role="dialog" aria-label="Actions contextuelles"></div>
 <div class="panneau2" id="panneau-construction-catalogue" role="dialog" aria-label="Construction dans MimsPark">
   <button class="fermer-fenetre99" type="button" data-fermer99="delegate:construction-catalogue-fermer" aria-label="Fermer la construction" title="Fermer">✕</button>
-  <div class="creation-entete"><h2 aria-label="Construction">🏗️</h2><span id="creation-niveau-badge">⭐ Niv. 1</span><button id="creation-info-btn" type="button" aria-label="Informations construction" title="Informations">ⓘ</button></div>
+  <div class="creation-entete"><h2>🏗️ Construction</h2><span id="creation-niveau-badge">⭐ Niv. 1</span><button id="creation-info-btn" type="button" aria-label="Informations construction" title="Informations">ⓘ</button></div>
   <p id="creation-memoire">🧠 …</p>
   <input id="catalogue-recherche" type="search" placeholder="🔎 Chercher">
   <div id="catalogue-categories">
     <button type="button" data-categorie="tout" data-icone="✨" class="actif">✨ Tout</button>
     <button type="button" data-categorie="mobilier" data-icone="🪑">🪑 Meubles</button>
-    <button type="button" data-categorie="batiment" data-icone="🏠" aria-label="Bâtiment" title="Bâtiment">🏠</button>
+    <button type="button" data-categorie="batiment" data-icone="🏠">🏠 Bâtiments</button>
     <button type="button" data-categorie="nature" data-icone="🌿">🌿 Nature</button>
     <button type="button" data-categorie="decoration" data-icone="🏮">🏮 Déco</button>
     <button type="button" data-categorie="vehicules" data-icone="🚗">🚗 Véhicules</button>
@@ -2703,10 +2760,11 @@ setTimeout(function () {
     titre.textContent = e.titre;
     phrase.textContent = e.phrase;
     btnPasser.textContent = en ? 'Skip' : 'Passer';
+    btnPasser.hidden = etape132 === liste.length - 1;
     btnRetour.textContent = en ? '← Back' : '← Retour';
     btnRetour.disabled = etape132 === 0;
     btnSuivant.textContent = etape132 === liste.length - 1
-      ? (en ? 'Finish ✓' : 'Terminer ✓')
+      ? (en ? 'Start ✓' : 'Commencer ✓')
       : (en ? 'Next →' : 'Suivant →');
     points.textContent = '';
     liste.forEach(function (_, i) {
@@ -3687,7 +3745,9 @@ function formatOctets(octets) {
     return String(Math.round(v * 10) / 10).replace('.', ',');
   }
   if (o < 1024) return deux(o) + ' o';
-  if (o < 1024 * 1024) return deux(o / 1024) + ' Ko';
+  /* v133 : Ko entier exact, sinon 263 Ko devenait 260 Ko ici et
+     semblait differer de l'apercu/total. */
+  if (o < 1024 * 1024) return Math.round(o / 1024) + ' Ko';
   return deux(o / (1024 * 1024)) + ' Mo';
 }
 function octetsObjet(type) {
@@ -4903,7 +4963,13 @@ function categorieAsset(nom, interieur) {
   return 'decoration';
 }
 function nomAsset(nom) {
-  var brut = String(nom || '').toLowerCase()
+  var complet133 = String(nom || '').toLowerCase();
+  var contexte133 = complet133.indexOf('ta_fire_') === 0 ? 'pompiers'
+    : complet133.indexOf('ta_hospital_') === 0 ? 'hôpital'
+    : complet133.indexOf('ta_office_') === 0 ? 'bureaux'
+    : complet133.indexOf('ta_police_') === 0 ? 'commissariat'
+    : complet133.indexOf('ta_supermarket_') === 0 ? 'supermarché' : '';
+  var brut = complet133
     .replace(/^(sunny|ta_fire|ta_hospital|ta_office|ta_police|ta_supermarket)_/, '');
   var exacts = { apartment:'Immeuble', bench:'Banc', billboard:'Panneau publicitaire',
     bus_stop:'Arrêt de bus', bush:'Buisson', clinic:'Clinique', cones:'Cônes',
@@ -4916,7 +4982,40 @@ function nomAsset(nom) {
     playground:'Aire de jeux', police:'Commissariat', power_pole:'Poteau électrique',
     shop:'Boutique', solar_panel:'Panneau solaire', street_sign:'Panneau de rue',
     tower:'Tour', traffic_light:'Feu de circulation', trash_bin:'Poubelle',
+    cons_stage0:'Échafaudage début', cons_stage1:'Échafaudage milieu',
+    cons_stage2:'Échafaudage fin', road_barrier:'Barrière de chantier',
     tree_round:'Arbre rond', tree_street:'Sapin de rue', warehouse:'Entrepôt' };
+  var courts133 = {
+    floor_lamp_off:'Lampadaire éteint', floor_lamp_on:'Lampadaire allumé',
+    shoe_bench:'Banc à chaussures', floor_office_carpet_tile:'Dalle moquette bureau',
+    floor_police_vinyl:'Sol vinyle commissariat',
+    floor_supermarket_vinyl:'Sol vinyle supermarché',
+    police_bicycle:'Vélo du commissariat',
+    police_front_desk:'Accueil du commissariat',
+    police_sawhorse_barricade:'Barrière du commissariat',
+    fire_scba_tank_rack:'Bouteilles respiratoires',
+    fire_turnout_gear_locker_bank:'Casiers de tenues pompiers',
+    fire_fire_hydrant_display:'Présentoir borne incendie',
+    supermarket_wall_pegboard_snack_hooks_left:'Mur en-cas gauche · supermarché',
+    supermarket_wall_pegboard_snack_hooks_right:'Mur en-cas droite · supermarché',
+    police_wall_lineup_height_lines_left:'Mur toise gauche · commissariat',
+    police_wall_lineup_height_lines_right:'Mur toise droite · commissariat',
+    police_mugshot_camera_tripod:'Appareil photo d’identité',
+    supermarket_produce_display_table:'Table fruits et légumes',
+    hospital_iv_drip_stand:'Support perfusion',
+    towel_rail_x:'Porte-serviettes · X', towel_rail_y:'Porte-serviettes · Y',
+    counter_drawers_x:'Plan de travail tiroirs · X',
+    supermarket_candy_impulse_rack:'Présentoir bonbons caisse',
+    supermarket_canned_goods_pyramid:'Pyramide de conserves',
+    office_planter_divider_shelf:'Cloison jardinière étagère',
+    supermarket_banana_hanger_stand:'Présentoir bananes',
+    supermarket_checkout_conveyor_lane:'Caisse à tapis roulant',
+    counter_sink_x:'Plan de travail évier · X',
+    fridge_x_open:'Frigo ouvert · X', fridge_x_closed:'Frigo fermé · X',
+    fire_floor_fire_bay_concrete:'Sol béton remise pompiers',
+    office_ergonomic_office_chair:'Chaise de bureau ergonomique'
+  };
+  if (courts133[brut]) return courts133[brut];
   if (exacts[brut]) return exacts[brut];
   var directions = { ne:'NE', nw:'NO', se:'SE', sw:'SO' }; /* v124 orientations lisibles */
   var vehicules = { bus:'Bus', pickup:'Pick-up', sedan:'Berline', taxi:'Taxi', truck:'Camion' };
@@ -4966,10 +5065,17 @@ function nomAsset(nom) {
     goods:'produits', pyramid:'pyramide', checkout:'caisse', conveyor:'tapis roulant',
     lane:'allée', grocery:'épicerie', gondola:'gondole', produce:'fruits et légumes',
     shopping:'courses', row:'rangée', pegboard:'panneau perforé', snack:'en-cas',
-    hooks:'crochets', x:'↔ X', y:'↕ Y' };
+    hooks:'crochets', lamp:'lampe', bench:'banc', tile:'dalle',
+    supermarket:'supermarché', turnout:'tenue', x:'· X', y:'· Y' };
   var traduits = morceaux.map(function (m) { return mots[m] || m; });
   var texte = traduits.join(' ').replace(/\s+/g, ' ').trim();
-  return texte.charAt(0).toUpperCase() + texte.slice(1);
+  texte = texte.charAt(0).toUpperCase() + texte.slice(1);
+  /* v133 : les murs plain/end des cinq packs portaient le meme
+     libelle apres retrait du prefixe ; le contexte les distingue. */
+  if (contexte133 && /^(Mur uni|Mur extrémité) /.test(texte) &&
+      texte.indexOf(contexte133) < 0)
+    texte += ' · ' + contexte133;
+  return texte;
 }
 /* v91 : decorations de construction reservees aux chantiers de
    maison en cours. Jamais visibles ni posables dans le catalogue :
@@ -4986,17 +5092,26 @@ function decorationsChantier91(b, p, progression) {
   var etape = prog < 0.34 ? 'cons_stage0' : prog < 0.72 ? 'cons_stage1'
             : 'cons_stage2';
   var liste = [{ nom: etape, x: b.x, y: b.y, solide: true,
-                 role: 'echafaudage' }];
+                 role: 'echafaudage', echelle: 1 }];
   if (p) {
-    liste.push({ nom: 'crane', x: p.x + p.w - 1, y: p.y,
-                 solide: 'ponctuel', role: 'grue' });
-    liste.push({ nom: 'cones', x: p.x, y: p.y + p.h - 1,
-                 solide: 'ponctuel', role: 'cones' });
-    liste.push({ nom: 'road_barrier', x: p.x + Math.max(0, p.w - 2),
-                 y: p.y + p.h - 1, solide: 'ponctuel', role: 'barriere' });
+    /* v133 : sprite grue 450x635, demesure et base au bord. Echelle
+       0,34 et base rentree dans la parcelle, loin du batiment. */
+    var grueX133 = Math.max(p.x + .25,
+      Math.min(p.x + p.w - 1.25, b.x + 2.25));
+    var grueY133 = Math.max(p.y + .1,
+      Math.min(p.y + p.h - 1.1, b.y - .15));
+    liste.push({ nom: 'crane', x: grueX133, y: grueY133,
+                 solide: 'ponctuel', role: 'grue', echelle: .34 });
+    liste.push({ nom: 'cones', x: p.x + .15, y: p.y + p.h - 1.15,
+                 solide: 'ponctuel', role: 'cones', echelle: .8 });
+    liste.push({ nom: 'road_barrier',
+                 x: p.x + Math.max(.15, p.w - 1.35),
+                 y: p.y + p.h - 1.15,
+                 solide: 'ponctuel', role: 'barriere', echelle: .8 });
     if (p.w >= 4)
-      liste.push({ nom: 'road_barrier', x: p.x + 1, y: p.y + p.h - 1,
-                   solide: 'ponctuel', role: 'barriere' });
+      liste.push({ nom: 'road_barrier', x: p.x + 1.15,
+                   y: p.y + p.h - 1.15,
+                   solide: 'ponctuel', role: 'barriere', echelle: .8 });
   }
   return liste;
 }
@@ -5239,7 +5354,8 @@ function construireMonde(META, etat) {
       var prog = progressionChantier(b, maintenant);
       decorationsChantier91(b, p, prog).forEach(function (d) {
         poser(d.nom, d.x, d.y, d.solide,
-          { batiment: b, progression: prog, decorationChantier: d.role });
+          { batiment: b, progression: prog, decorationChantier: d.role,
+            echelle: d.echelle || 1 });
       });
     } else {
       poser(b.sprite, b.x, b.y, true,
@@ -5439,26 +5555,37 @@ function dessinerEtiquette(ctx, cx, cy, texte, zoom, fond) {
   ctx.fillText(texte, cx, cy + 6 * zoom);
   return { x: cx - w / 2, y: cy - h / 2, w: w, h: h, r: 12 * zoom + 3 };
 }
-/* Annonce systeme : une seule ligne en haut de l'ecran, tronquee si longue. */
+/* Annonce systeme en haut : texte replie dans le viewport, jamais
+   tronque a gauche, sous barre icones et compte a rebours. */
 function dessinerAnnonceHaut(ctx, vue) {
   if (!vue || !vue.annonceHaut) return null;
   var texte = traduireTexte(String(vue.annonceHaut).replace(/\s+/g, ' ').trim());
   if (!texte) return null;
   ctx.font = '600 15px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  var maxW = Math.min(680, vue.w - 24);
-  var affiche = texte;
-  while (affiche.length > 4 &&
-         ctx.measureText(affiche).width + 36 > maxW)
-    affiche = affiche.slice(0, -2).trim() + '…';
-  var w = Math.min(maxW, ctx.measureText(affiche).width + 36);
-  var h = 42, x = (vue.w - w) / 2, y = 58; // v65 sous barre icones
+  var maxW = Math.max(120, Math.min(680, vue.w - 24));
+  var lignes133 = [], ligne133 = '';
+  texte.split(' ').forEach(function (mot) {
+    var essai133 = ligne133 ? ligne133 + ' ' + mot : mot;
+    if (ligne133 && ctx.measureText(essai133).width + 36 > maxW) {
+      lignes133.push(ligne133); ligne133 = mot;
+    } else ligne133 = essai133;
+  });
+  if (ligne133) lignes133.push(ligne133);
+  var w = Math.min(maxW, Math.max.apply(null, lignes133.map(function (l) {
+    return ctx.measureText(l).width + 36;
+  })));
+  var h = 24 + lignes133.length * 20;
+  var x = (vue.w - w) / 2, y = 94;
   ctx.fillStyle = 'rgba(18,36,56,0.94)';
   cheminRectangleArrondi(ctx, x, y, w, h, 14);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(affiche, vue.w / 2, y + 27);
-  return { x: x, y: y, w: w, h: h, r: 14, texte: affiche, lignes: 1 };
+  lignes133.forEach(function (l, i) {
+    ctx.fillText(l, vue.w / 2, y + 27 + i * 20);
+  });
+  return { x: x, y: y, w: w, h: h, r: 14, texte: texte,
+           lignes: lignes133.length };
 }
 /* Proposition barriere d'exploration en haut de l'ecran, oui/non
    (regle Micael 2026-12-17 : redemandee a chaque franchissement). */
@@ -5816,8 +5943,21 @@ function dessiner(ctx, images, META, monde, vue) {
     var ab = vue.apercuBatiment;
     polygone([ecran(ab.x, ab.y), ecran(ab.x + 2, ab.y),
               ecran(ab.x + 2, ab.y + 2), ecran(ab.x, ab.y + 2)],
-             'rgba(46,204,113,0.35)');
-    sprite(ab.sprite, ab.x, ab.y, 2, 2, (ab.taille || 100) / 100, 0.62);
+             'rgba(34,197,94,0.42)');
+    ctx.save();
+    ctx.strokeStyle = 'rgba(22,163,74,.95)';
+    ctx.lineWidth = Math.max(2, 3 * zoom);
+    var coins133 = [ecran(ab.x, ab.y), ecran(ab.x + 2, ab.y),
+      ecran(ab.x + 2, ab.y + 2), ecran(ab.x, ab.y + 2)];
+    ctx.beginPath(); ctx.moveTo(coins133[0][0], coins133[0][1]);
+    for (var ci133 = 1; ci133 < 4; ci133++)
+      ctx.lineTo(coins133[ci133][0], coins133[ci133][1]);
+    ctx.closePath(); ctx.stroke(); ctx.restore();
+    /* v133 : fantome vert translucide, jamais maison opaque. */
+    if (!spriteCreation92(ab.sprite, ab.x, ab.y, ab.taille || 100,
+        .48, '#22c55e'))
+      sprite(ab.sprite, ab.x, ab.y, 2, 2,
+        (ab.taille || 100) / 100, .48);
   }
 
   /* Cercle de conversation a la fontaine : bulles de proximite, aucun
@@ -6016,7 +6156,8 @@ function dessiner(ctx, images, META, monde, vue) {
         ctx.fillStyle = '#ffffff';
         ctx.fillText(String(e.o.nonLues), pb[0] + 16 * zoom, pb[1] - 53 * zoom);
       }
-      if (e.o.batiment && e.o.batiment.etat === 'chantier') {
+      if (e.o.batiment && e.o.batiment.etat === 'chantier' &&
+          e.o.decorationChantier === 'echafaudage') {
         var pc = ecran(e.o.x + 1, e.o.y + 1);
         var larg = 120 * zoom, prog = e.o.progression || 0;
         ctx.fillStyle = 'rgba(18,36,56,0.85)';
@@ -10894,6 +11035,9 @@ if (typeof document !== 'undefined') {
   var panneauConstruction = document.getElementById('panneau-construction');
   var typeChoisi = null, constructionCatalogueFixe95 = false;
   function majBarreParcelle() {
+    if (panneauConstruction.style.display === 'block') {
+      barreParcelle.style.display = 'none'; return;
+    }
     if (!parcelleSelectionnee || mode !== 'dehors') {
       barreParcelle.style.display = 'none'; return;
     }
@@ -10905,11 +11049,16 @@ if (typeof document !== 'undefined') {
     var bouton = document.getElementById('parcelle-action');
     var info = document.getElementById('parcelle-info');
     if (p.batiment && p.batiment.etat === 'chantier') {
-      info.textContent = '🏗️ Chantier en cours · construction : vote de la communauté 24 h · 🧠 ' +
+      var prog133 = Math.round(progressionChantier(p.batiment,
+        Date.now()) * 100);
+      info.textContent = '🏗️ Chantier ' + prog133 +
+        ' % · vote de la communauté 24 h · 🧠 ' +
         formatOctets((p.batiment.poidsMemoireKo ||
           poidsMemoireCreation('batiment', p.batiment.taille,
             p.batiment.description)) * 1024);
-      bouton.textContent = 'Voir l’avancement'; bouton.disabled = true;
+      bouton.textContent = 'Voir l’avancement';
+      bouton.disabled = false;
+      bouton.title = 'Afficher le pourcentage et le temps restant';
     } else if (p.batiment) {
       info.textContent = '🏠 ' + NOMS_BATIMENT[p.batiment.type] +
         (p.proprietaire === joueur.nom ? ' · ta maison' : ' · maison d’un voisin');
@@ -10935,6 +11084,17 @@ if (typeof document !== 'undefined') {
       return q.id === parcelleSelectionnee;
     })[0];
     if (!p) return;
+    if (p.batiment && p.batiment.etat === 'chantier') {
+      var progClic133 = progressionChantier(p.batiment, Date.now());
+      var reste133 = Math.max(0, p.batiment.fin - Date.now());
+      var resteTexte133 = reste133 >= 3600000
+        ? Math.ceil(reste133 / 3600000) + ' h'
+        : Math.max(1, Math.ceil(reste133 / 60000)) + ' min';
+      annoncer('🏗️ Chantier à ' + Math.round(progClic133 * 100) +
+        ' % · encore environ ' + resteTexte133 +
+        ' · vote de la communauté 24 h.', 7000);
+      majBarreParcelle(); return;
+    }
     if (p.batiment && p.batiment.etat === 'fini') {
       var porte = monde.portes.filter(function (q) {
         return q.batimentId === p.batiment.id;
@@ -11051,7 +11211,7 @@ if (typeof document !== 'undefined') {
     .addEventListener('input', apercuDepuisPanneau);
   document.getElementById('construction-annuler').addEventListener('click', function () {
     panneauConstruction.style.display = 'none'; apercuBatiment = null;
-    constructionCatalogueFixe95 = false;
+    constructionCatalogueFixe95 = false; majBarreParcelle();
   });
   document.getElementById('construction-valider').addEventListener('click', function () {
     var ap = apercuDepuisPanneau();

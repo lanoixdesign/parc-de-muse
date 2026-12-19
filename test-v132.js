@@ -15,12 +15,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v132'));
-assert.ok(iso.includes('<script data-boot="v132">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 132'));
-assert.ok(app.includes('const VERSION_SERVEUR132 = 132'));
-assert.ok(sw.includes('mimspark-v132-tuto-nouveaux-joueurs'));
-assert.ok(llms.includes('Version actuelle : v132'));
+assert.ok(iso.includes('MimsPark · v133'));
+assert.ok(iso.includes('<script data-boot="v133">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 133'));
+assert.ok(app.includes('const VERSION_SERVEUR133 = 133'));
+assert.ok(sw.includes('mimspark-v133-retours-live'));
+assert.ok(llms.includes('Version actuelle : v133'));
 // Boutons rejouer menu + aide, traduction EN.
 assert.ok(iso.includes('id="tuto-rejouer-btn"'));
 assert.ok(iso.includes('id="tuto-rejouer-aide-btn"'));
@@ -149,13 +149,15 @@ function fabriquerTuto({ langue = 'fr', mobile = false } = {}) {
   for (let i = 1; i < titres.length; i++) {
     els['tuto132-suivant'].dispatch('click');
     assert.strictEqual(els['tuto132-titre'].textContent, titres[i]);
-    assert.strictEqual(els['tuto132-passer'].textContent, 'Passer',
-      'Passer toujours visible etape ' + (i + 1));
+    assert.strictEqual(els['tuto132-passer'].textContent, 'Passer');
+    assert.strictEqual(els['tuto132-passer'].hidden,
+      i === titres.length - 1,
+      'Passer visible sauf etape finale ' + (i + 1));
     assert.strictEqual(els['tuto132-surlignage'].hidden, false,
       'surbrillance etape ' + (i + 1));
   }
   assert.ok(els['tuto132-phrase'].textContent.includes('rejoué'));
-  assert.strictEqual(els['tuto132-suivant'].textContent, 'Terminer ✓');
+  assert.strictEqual(els['tuto132-suivant'].textContent, 'Commencer ✓');
   // Retour puis Terminer : memoire par profil, plus de proposition.
   els['tuto132-retour'].dispatch('click');
   assert.strictEqual(els['tuto132-titre'].textContent, 'Sac et MC');
@@ -200,8 +202,8 @@ function fabriquerTuto({ langue = 'fr', mobile = false } = {}) {
 }
 
 (async () => {
-  // Serveur isole : sante v132 + page servie avec le tuto.
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v132-'));
+  // Serveur isole : sante v133 + page servie avec le tuto.
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'mimspark-v133-'));
   for (const f of ['app.js', 'ia-muse.js', 'iso.html', 'llms.txt',
       'mimspark.md', 'robots.txt', 'sitemap.xml',
       'manifest.webmanifest', 'sw.js', 'offline.html'])
@@ -225,9 +227,9 @@ function fabriquerTuto({ langue = 'fr', mobile = false } = {}) {
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 132);
+    assert.strictEqual(sante.version, 133);
     const page = await (await fetch('http://127.0.0.1:' + port + '/')).text();
-    assert.ok(page.includes('MimsPark · v132'));
+    assert.ok(page.includes('MimsPark · v133'));
     assert.ok(page.includes('id="tuto132"'));
     assert.ok(page.includes('🎓 Rejouer le tuto'));
   } finally {
@@ -235,5 +237,5 @@ function fabriquerTuto({ langue = 'fr', mobile = false } = {}) {
   }
   console.log('test-v132 : OK (tuto 8 etapes PC/mobile FR/EN, Passer ' +
     'toujours visible, rejouable menu/aide, memoire par profil, ' +
-    'aucune action reelle, sante 132)');
+    'aucune action reelle, sante 133)');
 })().catch(e => { console.error(e); process.exit(1); });
