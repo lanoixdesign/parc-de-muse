@@ -1,4 +1,4 @@
-// MimsPark — serveur v145 (maison personnelle sans vote communaute chantier 3 h autres batiments vote 24 h conserve ; v144 (menu Creation a droite comme Construction, bascule universelle panneaux recliquer meme bouton ferme etat actif aria-expanded ; v143 (navigation network-first patiente anti faux hors-ligne service worker retries timeouts genereux purge anciens caches page offline auto-retry sante version serveur ; v142 (maisons vacantes systeme choix confirme claim atomique interieur vide terrains jeu foot basket bibliotheque sprites existante d abord lazy loading visible marge anticipation cache LRU ; audit IA sans cle aucun timer polling reseau IA chargee a la demande creation maitre jeu seulement page gzip precalcule JSON gzip asynchrone ; v140 (epingle avatar privee amis groupe mutuel batiment appartement poste lieu ferme vehicule, joueur voit interieur niveau, exterieur autorise epingle map monde sans nom, inconnu seulement vehicule batiment sans identite ni position interieure, filtrage presence serveur ; v139 (velo conducteur integre propre proportions selle guidon pedales mains poignees pieds pedales pedalage cinematique inverse directions couleurs demandees ; regle creation objet inexistant sprite propre IA ou licence libre documentee jamais sprite internet sans licence claire fiche rendu ancres selle guidon pedalier poignee assise pose joueur echelle orientation apercu superpose avant pose fallback procedural honnete sans cle ; v136 (retours live v135 profils une/deux lignes sans mot coupe bouton Agrandir Reduire explicite desktop mobile Construction Discussion user-select none panneaux sauf champs panneau micro libelles entiers cercles egaux discussion sous-titre entier menu X dedans HUD visible panneaux menu entre barres un seul Placer etiquettes relevees pieds degages ; v135 (transcription vocale de proximite Web Speech choix voix bulle ou les deux consentement explicite interim local final bulle ephemere proches meme lieu rayon voix jamais journal global discussion publique ni stockage serveur moderation gros mots anti-spam aucun audio enregistre ; v134 (retours live v133 viewport 500x619 panneaux Construction/Carte/menu hauteur reelle Agrandir jamais repli compte a rebours sous panneaux annonces destination bornes profils lisibles version menu visible libelles francais naturels meteo degres C badge MC clic intercepte marche synchronisee distance reelle depart arret neutres hysteresis 8 directions autres mims interpoles entre battements ; v133 (retours live v132 annonces/toasts dans viewport tuto Retour visible etape finale sans Passer countdown degage Construction titre/libelles/traductions/murs distincts fantome maison vert translucide barre parcelle coherente chantier une etiquette grue reduite base dans parcelle avancement actif explique memoire exacte stockee serveur ; v132 (tuto nouveaux joueurs guide interactif premiere entree nouveau profil Passer toujours visible rejouable menu aide surbrillance controles reels aucune action reelle memoire locale par profil FR EN ; v131 (GET en-tete generalise petites actions, maison parcelle confirmee serveur, Construction mobile extensible ; v130 (anti-cache radical HTML/SW no-store, version serveur au boot, reload horodate ; v129 (entree GET en-tete d'abord, un seul retry POST, budget borne jamais indefini, heartbeat sans empilement ; v128 (discussion desktop dans viewport, fallback GET en-tetes entree si POST filtre IP datacenter ; v127 (POST entree qui pend : timeouts corps/reponse, logs debut/fin route duree code, /api/ping leger sans pseudo/machine, fallback formulaire meme origine profils/visite/presence si JSON bloque, reload version dynamique et profil choisi conserve ; v126 (retest v122 badge IA contraste fort couleur demandee fantome et objet pose velo canvas grand opaque catalogue ellipsis llms utf8 version ; v122 (retest live v121 etat IA fiable affiche panneau Creer et apercu seulement si non configuree catalogue grille carree scroll vertical reel cartes stables categories multilignes bas accessible velo monte opaque plus grand avatar assis aligne monter depuis loin marche puis assise automatique menu sans recouvrir barre outils ; v121 corrections test navigateur live v120 version client coherente contraste apercu countdown toasts sans chevauchement erreur entree francaise douce nouvel essai catalogue bas visible sans scrollbar horizontale velo monte plus lisible ; v120 vraie IA Muse branchee serveur prete a activer cle MODEL_API_KEY environnement seulement fiche JSON validee briques sures vehicule terre eau lumiere action vote sprite Muse Image cache cout borne fallback procedural honnete sans cle ; Maitre du jeu reponses privees contextuelles meme API sanctions regles serveur seulement jamais public ; v119 (panneaux Construction detail et Creer jamais superposes un seul panneau a la fois detail integre panneau actif X haut droite une seule taille ; v118 (voix proximite plusieurs micros couper haut-parleur chaque personne individuellement localement reactiver liste proches sans noms apparence ; v117 (menu contextuel navigateur bloque partout jeu radial panneaux barres accueil clic droit radial seul ; v116 (mobile clic court pelouse menu radial actions pelouse appui prolonge joystick conserve ; Construction mobile panneau remontable 92 pour cent, X fermeture haut droite seulement, info discrete, tuiles catalogue petites lisibles, sols verrouilles niveau 4 masques avant niveau ; v115 (retouche biens publics hors parcelle tout monde deplace tourne supprime createur connu averti notification privee journalisee modification suppression deplacement ; mobile joystick toucher prolonge sous doigt deplace mim, toucher court objet menu radial, sol rien, aucun deplacement clic mobile ; Construction Creation Explorer panneaux alleges icones phrases courtes niveaux police reduite fond translucide mobile demi-ecran max ; v114 (badge MC haut deplace gauche pres coeur sans chevaucher compte a rebours, etiquette Parc de la fontaine supprimee, boutons bas droite Explorer Construction Creer entierement visibles non tronques bord droit ; v113 (retouche boite aux lettres seuls niveaux eleves presence 4 envoient courrier sans se deplacer autres doivent aller boite destinataire distance serveur verifiee presence fraiche ; boite aux lettres parcelle seulement courrier entre proprietaires de parcelle joindre MC lettre limite 150 MC par envoi toutes 6 heures serveur solde destinataire journal anti-abus ; v112 (multi-comptes meme machine jamais simultanes profils tete apparence nom date creation selecteur session non connectee rond plus creer nouveau compte recuperation ID autre machine ajoute profil securite liaisons machine comptes plafond session unique ; v111 (pourcentage chargement page debut ecran logo progression reelle boot interface metadonnees monde images frames 90 pour cent taches reelles 10 pour cent affichage logo 10 secondes jamais 100 avant parc pret et delai ecoule ; v110 (recuperation compte code oublie QCM 3-4 questions premieres actions historique joueur serveur reponses verifiees sans reveler anti-abus tentatives limitees nouveau code liaison machine echec nouveau mim zero ; v109 (interface sans mention intrusive de surveillance des conversations, information seulement dans la documentation et les mentions legales discretes ; v108 (maitre du jeu visible jamais conversations publiques, moderation censure asterisques anti-spam signalements rapports avertissement blocage temporaire bannissement progressif serveur, accessible boite lettres et messagerie, evenements sans spam, archive 3D deconnectee aucun element archive dans iso, mentions legales cookies, compteur nouvel an discret, meteo pluie soleil nuages rafraichie toutes 6 heures donnees reelles arriere-plan ville jamais affichee ; v107 (construction telephone catalogue pleine largeur sans chevauchement detail, scrollbar masquee, boutons bas non tronques, aucune etape taille catalogue ; v106 (aide menu compartimentee sections cachee derriere bouton i information, logo plein centre plus long des deux vraies 10 secondes ou rechargement complet page chaque demarrage rafraichissement ; v105 (apercus de messages fenetre fermee fermables un par un, X discret haut droite de chaque apercu, message et pastilles conserves, apercu ferme non reaffiche ; v104 (bouton discussion vocale a cote du bouton discussion bas gauche sous la fenetre accessible fenetre fermee micro unique hors ligne de saisie ; v103 (discussion disposition messagerie liste conversations barre bas discussions groupes monde bouton vert nouvelle conversation recherche haut menu haut droite parametres notifications ; v102 (discussion saisie unique fenetre seul micro doublons barres supprimes menu interactions entete ; v101 (construction catalogue et creation libre fenetres separees bouton Creer bas droite ; v100 (X discret petit semi-transparent fondu interface hover focus visible ; v99 (bouton X haut droite toutes fenetres panneaux popups radial discussion creation inventaire competences carte profil courrier apparence info, mode Discuter bas supprime barre discussion conservee ; v98 (barre discussion bas-gauche emojis menu interactions apercus fermes pastilles groupe amis ; v97 (discussion compacte bas supprime scrollbar masquee ; v96 (actions radial pelouse sans bouton Actions, poses de base ballon saut course tenir objet, competences barre progression visible ; v95 (sprites bibliotheque construction taille fixe uniforme 100 %, aucun redimensionnement catalogue curseur molette roue, creation libre taille conservee ; v94 (quitter le groupe discussion bouton visible confirmation groupe dissous si dernier membre ; v93 (test reel corrige discussion bas-gauche chat, llms/mimspark vrais fichiers, version menu, clavier, catalogue francais, radial sol contextuel, manger debout, jauges ; v92 (objets poses vrai sprite catalogue conserve preview identique, deplacement par tout le monde glisser/roue, suppression createur ou proprietaire parcelle seulement droits serveur ; v91 (decorations construction reservees chantier maison automatiques echafaudage grue cones barrieres, cachees catalogue et refusees creation libre ; v90 (arret exploration visible pendant trajet chemin pointille destination annulee, niveaux creation presence 1 arrivee objets simples instantanes 2 apres 2h mobilier 3 apres 8h mobilier urbain 4 apres 3 jours routes ville batiments parcelle seulement menu construction gauche detail droite telephone icones info popup objet glisser deposer curseur molette taille clic droit roue tourner deplacer redimensionner ; v89 (panneaux selon appareil telephone feuille basse retractable moitie ecran max monde visible petit telephone compact paysage sidebar etroite desktop sidebar radiale reduite ; v88 (trois modes Explorer Discuter Mode Creation violet sombre lieux distances chemin pointille decouverte amis proximite, discussion onglets proximite groupe amis monde messages heures saisie micro reactions saluer reagir inviter groupe interactions metres, catalogue objets autres mims + tous elements categories mobilier batiment nature decoration vehicules communaute recherche apercu fantome deplacer pivoter redimensionner couleur materiau grille ; v87 (grande roue radiale segments sombres translucides bord violet turquoise survol violet lumineux centre objet icones libelles sous-libelles mobile ; v86 (titre du site « MimsPark - un monde qui vous ressemble » onglet favicon OG Twitter JSON-LD PWA GEO, slogan logo conserve, carte OG v84 inchangee ; v85 (menu radial sans background boutons flottants monde visible, carte OG v84 conservee ; v84 (marche synchronisee sol, clic droit carte/menu radial, suggestions sur demande, flash 4s max, OG 1200x630 ; v83 (marche orientee 8 directions e/se/s/so/o/no/n/ne acceptees en presence, planches de dos desinverses ; v82 (kit depart pain/livre/stylo/lampe/grand sac utilitaires disparus a l'usage, maladie betes hors enclos et froid besoin medicaments boutique/clinique joueurs, detritus au sol sans poubelle joueurs creent poubelle/incinerateur/recycleur, suggestions douces jamais creer en avance ; v81 (inventaire sans poids sur les lignes, octets seulement dans le detail de l'objet clic/apercu, compteur memoire Creer conserve ; v80 (vote constructions seulement, objets libres sans vote sauf poids memoire > 96 Ko, compteur memoire capacite 16 Mo, aucune mention catalogue/sprite dans les textes ; v79 (actions strictement contextuelles seulement possibles selon objets a proximite/portes/lieu, ecrire un livre dans les actions, arranger interieur seulement maison+dedans absent sinon, aucun objet au sol stocks initiaux retires depots refuses anciennes piles rangees bibliotheque/coffre ou reprises, monde de depart epure les joueurs creent ce qui manquera ; v78 (creation libre comme parc 3D : prompt naturel objet/batiment/fonctionnalite, apercu confirmer/modifier/annuler, taille delai vote 24 h, hors catalogue sprite generique, physique humaine refus doux alternative, panneau sidebar ; v77 panneaux menus creation/inventaire/competences en sidebar droite semi-transparente jamais au centre, fenetre du jeu visible ; v76 panneau annonces deplace ; v75 (deconnexion retour accueil identite locale gardee, menu Creation restaure sidebar prompt batir/meubles/livre/sac, inventaire categories repliables, bois/pierre materiaux retires partout sacs crees sans materiaux, route archive 3D supprimee 404 aucun chargement parc.html journal intact ; v74 (correction dataset camelCase i18n aria-label/placeholder ; v73 boite aux lettres du maitre du jeu : bug/idee/autre, journal prive jamais diffuse, anti-spam ; v72 logo transparent officiel chargement accueil installation hors-ligne favicon/PWA fonds adaptes ; v71 accueil Bienvenue 3 etapes pseudo apparence ID, retour direct localStorage verification serveur pseudo machine, ecran chargement logo officiel grand max 10 s non bloquant ; v70 correction SyntaxError bouton lampe, ecran entree statique toujours visible, erreurs annoncees, boucle immediate, chemins assets absolus racine, cache service worker invalide, fallback chargement ; v68 (discussion vocale de proximite WebRTC pair a pair signalisation serveur, micro consentement explicite aucun enregistrement volume distance ; GEO llms.txt + mimspark.md tres detaille, SEO canonical/OpenGraph/Twitter/JSON-LD credits Micael Lanoix survivalsandbox.io ; v67 (logo MimsPark, favicon, PWA installable telephone service worker app shell/assets surs jamais donnees privees, page hors-ligne ; v66 (retouches Micael : sidebar reduite semi-transparente icones conservees, objets au sol sans nom ni etiquette informations au clic seulement ; v65 (menu reorganise telephone vertical : barre haut icones seulement, Actions/Inventaire/Menu bas droite pres du chat, sidebar semi-transparente FR/EN dedans, stats retractables gauche, fenetre presque vide ; v64 (bibliotheque livres seulement, livres ecrits par les mims vendables consentement MC, condition sportive par distance marchee capacite corps sans sac, sac cree capacite supplementaire ; v63 (racine / = monde iso principal mimspark.fr, /iso redirige vers /, ancien 3D archive route /archive-3d, journal/donnees/assets inchanges ; v62 (version anglophone FR/EN, choix memorise ; v61 (renommage valide Micael 2026-12-17 : jeu MimsPark, joueurs appeles mims ; v60 (ombres personnages/animaux supprimees, marche humaine ralentie cycle lisible, betes errance aleatoire attaque/fuite/renforts, clic objet actions contextuelles marqueur destination, chasse douce et dressage apprenables, compagnons vendables consentement MC, indice valeur objets rarete+anciennete jours serveur ; v59 (nom valide Micael 2026-12-17 ; inventaire sac limite poids, stocks sol persistants, bibliotheque/coffre domicile, lampe de poche exploration niveau 1 faisceau nuit fait fuir les betes ; barriere d'exploration reposee a chaque franchissement, refus = fatigue tres rapide au-dela jamais mortelle, retour zone sure arrete, apprentissage reel 30 s niveau 1 ; v58 badge Terrain vierge deplace haut centre hors stats ; v57 (marche pieds alternes jambe opposee frame 3, cadence calee distance reelle, ombre contact minuscule ancrage sol joueurs et animaux ; v56 deplacement debloque anti-piege collision position restauree, boucle demarre sans attendre les assets, zoom proche centre personnage, plaine un seul polygone sans quadrillage, rivieres sinueuses loin zone safe ; v55 v54 retouche UI Micael 17 decembre 2026 : informations/annonces du systeme en une seule ligne en haut de l'ecran, jamais en bulle au-dessus du joueur ; parole seule au-dessus de la tete en rectangle a coins arrondis, aucun prenom ; v53 corrections terrain reel Micael 17 decembre 2026 : collisions rayon joueur et tri profondeur devant/derriere, competences en carres cliquables et proposition contextuelle uniquement, zone safe ville/parcelles interdite aux betes avec frontiere dessinee, parcelle exploration niveau 5, position journalisee et reconnexion sans teleportation fontaine, besoins temps reel et zone safe protectrice, cycle de marche refait pieds alternes ancrage sol, lac du parc retire, animaux marche/attaque ancrage sol ; v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, mimscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en MC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en MC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie mimscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en MC sans alcool fort, transferts de MC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité mimscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, mimscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 mimscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
+// MimsPark — serveur v146 (HUD match discret en haut pilule compacte maisons systeme espacees echelle batiments recalee sans chevauchement badge Libre proche seulement collisions gradins routage ouverture possession tir vise reset replace quitter ferme ballon arceau recalés un panneau droite score temps periode equipe icones essentielles reglages replies consigne courte seulement si necessaire aucun grand panneau bas ; v145 (maison personnelle sans vote communaute chantier 3 h autres batiments vote 24 h conserve ; v144 (menu Creation a droite comme Construction, bascule universelle panneaux recliquer meme bouton ferme etat actif aria-expanded ; v143 (navigation network-first patiente anti faux hors-ligne service worker retries timeouts genereux purge anciens caches page offline auto-retry sante version serveur ; v142 (maisons vacantes systeme choix confirme claim atomique interieur vide terrains jeu foot basket bibliotheque sprites existante d abord lazy loading visible marge anticipation cache LRU ; audit IA sans cle aucun timer polling reseau IA chargee a la demande creation maitre jeu seulement page gzip precalcule JSON gzip asynchrone ; v140 (epingle avatar privee amis groupe mutuel batiment appartement poste lieu ferme vehicule, joueur voit interieur niveau, exterieur autorise epingle map monde sans nom, inconnu seulement vehicule batiment sans identite ni position interieure, filtrage presence serveur ; v139 (velo conducteur integre propre proportions selle guidon pedales mains poignees pieds pedales pedalage cinematique inverse directions couleurs demandees ; regle creation objet inexistant sprite propre IA ou licence libre documentee jamais sprite internet sans licence claire fiche rendu ancres selle guidon pedalier poignee assise pose joueur echelle orientation apercu superpose avant pose fallback procedural honnete sans cle ; v136 (retours live v135 profils une/deux lignes sans mot coupe bouton Agrandir Reduire explicite desktop mobile Construction Discussion user-select none panneaux sauf champs panneau micro libelles entiers cercles egaux discussion sous-titre entier menu X dedans HUD visible panneaux menu entre barres un seul Placer etiquettes relevees pieds degages ; v135 (transcription vocale de proximite Web Speech choix voix bulle ou les deux consentement explicite interim local final bulle ephemere proches meme lieu rayon voix jamais journal global discussion publique ni stockage serveur moderation gros mots anti-spam aucun audio enregistre ; v134 (retours live v133 viewport 500x619 panneaux Construction/Carte/menu hauteur reelle Agrandir jamais repli compte a rebours sous panneaux annonces destination bornes profils lisibles version menu visible libelles francais naturels meteo degres C badge MC clic intercepte marche synchronisee distance reelle depart arret neutres hysteresis 8 directions autres mims interpoles entre battements ; v133 (retours live v132 annonces/toasts dans viewport tuto Retour visible etape finale sans Passer countdown degage Construction titre/libelles/traductions/murs distincts fantome maison vert translucide barre parcelle coherente chantier une etiquette grue reduite base dans parcelle avancement actif explique memoire exacte stockee serveur ; v132 (tuto nouveaux joueurs guide interactif premiere entree nouveau profil Passer toujours visible rejouable menu aide surbrillance controles reels aucune action reelle memoire locale par profil FR EN ; v131 (GET en-tete generalise petites actions, maison parcelle confirmee serveur, Construction mobile extensible ; v130 (anti-cache radical HTML/SW no-store, version serveur au boot, reload horodate ; v129 (entree GET en-tete d'abord, un seul retry POST, budget borne jamais indefini, heartbeat sans empilement ; v128 (discussion desktop dans viewport, fallback GET en-tetes entree si POST filtre IP datacenter ; v127 (POST entree qui pend : timeouts corps/reponse, logs debut/fin route duree code, /api/ping leger sans pseudo/machine, fallback formulaire meme origine profils/visite/presence si JSON bloque, reload version dynamique et profil choisi conserve ; v126 (retest v122 badge IA contraste fort couleur demandee fantome et objet pose velo canvas grand opaque catalogue ellipsis llms utf8 version ; v122 (retest live v121 etat IA fiable affiche panneau Creer et apercu seulement si non configuree catalogue grille carree scroll vertical reel cartes stables categories multilignes bas accessible velo monte opaque plus grand avatar assis aligne monter depuis loin marche puis assise automatique menu sans recouvrir barre outils ; v121 corrections test navigateur live v120 version client coherente contraste apercu countdown toasts sans chevauchement erreur entree francaise douce nouvel essai catalogue bas visible sans scrollbar horizontale velo monte plus lisible ; v120 vraie IA Muse branchee serveur prete a activer cle MODEL_API_KEY environnement seulement fiche JSON validee briques sures vehicule terre eau lumiere action vote sprite Muse Image cache cout borne fallback procedural honnete sans cle ; Maitre du jeu reponses privees contextuelles meme API sanctions regles serveur seulement jamais public ; v119 (panneaux Construction detail et Creer jamais superposes un seul panneau a la fois detail integre panneau actif X haut droite une seule taille ; v118 (voix proximite plusieurs micros couper haut-parleur chaque personne individuellement localement reactiver liste proches sans noms apparence ; v117 (menu contextuel navigateur bloque partout jeu radial panneaux barres accueil clic droit radial seul ; v116 (mobile clic court pelouse menu radial actions pelouse appui prolonge joystick conserve ; Construction mobile panneau remontable 92 pour cent, X fermeture haut droite seulement, info discrete, tuiles catalogue petites lisibles, sols verrouilles niveau 4 masques avant niveau ; v115 (retouche biens publics hors parcelle tout monde deplace tourne supprime createur connu averti notification privee journalisee modification suppression deplacement ; mobile joystick toucher prolonge sous doigt deplace mim, toucher court objet menu radial, sol rien, aucun deplacement clic mobile ; Construction Creation Explorer panneaux alleges icones phrases courtes niveaux police reduite fond translucide mobile demi-ecran max ; v114 (badge MC haut deplace gauche pres coeur sans chevaucher compte a rebours, etiquette Parc de la fontaine supprimee, boutons bas droite Explorer Construction Creer entierement visibles non tronques bord droit ; v113 (retouche boite aux lettres seuls niveaux eleves presence 4 envoient courrier sans se deplacer autres doivent aller boite destinataire distance serveur verifiee presence fraiche ; boite aux lettres parcelle seulement courrier entre proprietaires de parcelle joindre MC lettre limite 150 MC par envoi toutes 6 heures serveur solde destinataire journal anti-abus ; v112 (multi-comptes meme machine jamais simultanes profils tete apparence nom date creation selecteur session non connectee rond plus creer nouveau compte recuperation ID autre machine ajoute profil securite liaisons machine comptes plafond session unique ; v111 (pourcentage chargement page debut ecran logo progression reelle boot interface metadonnees monde images frames 90 pour cent taches reelles 10 pour cent affichage logo 10 secondes jamais 100 avant parc pret et delai ecoule ; v110 (recuperation compte code oublie QCM 3-4 questions premieres actions historique joueur serveur reponses verifiees sans reveler anti-abus tentatives limitees nouveau code liaison machine echec nouveau mim zero ; v109 (interface sans mention intrusive de surveillance des conversations, information seulement dans la documentation et les mentions legales discretes ; v108 (maitre du jeu visible jamais conversations publiques, moderation censure asterisques anti-spam signalements rapports avertissement blocage temporaire bannissement progressif serveur, accessible boite lettres et messagerie, evenements sans spam, archive 3D deconnectee aucun element archive dans iso, mentions legales cookies, compteur nouvel an discret, meteo pluie soleil nuages rafraichie toutes 6 heures donnees reelles arriere-plan ville jamais affichee ; v107 (construction telephone catalogue pleine largeur sans chevauchement detail, scrollbar masquee, boutons bas non tronques, aucune etape taille catalogue ; v106 (aide menu compartimentee sections cachee derriere bouton i information, logo plein centre plus long des deux vraies 10 secondes ou rechargement complet page chaque demarrage rafraichissement ; v105 (apercus de messages fenetre fermee fermables un par un, X discret haut droite de chaque apercu, message et pastilles conserves, apercu ferme non reaffiche ; v104 (bouton discussion vocale a cote du bouton discussion bas gauche sous la fenetre accessible fenetre fermee micro unique hors ligne de saisie ; v103 (discussion disposition messagerie liste conversations barre bas discussions groupes monde bouton vert nouvelle conversation recherche haut menu haut droite parametres notifications ; v102 (discussion saisie unique fenetre seul micro doublons barres supprimes menu interactions entete ; v101 (construction catalogue et creation libre fenetres separees bouton Creer bas droite ; v100 (X discret petit semi-transparent fondu interface hover focus visible ; v99 (bouton X haut droite toutes fenetres panneaux popups radial discussion creation inventaire competences carte profil courrier apparence info, mode Discuter bas supprime barre discussion conservee ; v98 (barre discussion bas-gauche emojis menu interactions apercus fermes pastilles groupe amis ; v97 (discussion compacte bas supprime scrollbar masquee ; v96 (actions radial pelouse sans bouton Actions, poses de base ballon saut course tenir objet, competences barre progression visible ; v95 (sprites bibliotheque construction taille fixe uniforme 100 %, aucun redimensionnement catalogue curseur molette roue, creation libre taille conservee ; v94 (quitter le groupe discussion bouton visible confirmation groupe dissous si dernier membre ; v93 (test reel corrige discussion bas-gauche chat, llms/mimspark vrais fichiers, version menu, clavier, catalogue francais, radial sol contextuel, manger debout, jauges ; v92 (objets poses vrai sprite catalogue conserve preview identique, deplacement par tout le monde glisser/roue, suppression createur ou proprietaire parcelle seulement droits serveur ; v91 (decorations construction reservees chantier maison automatiques echafaudage grue cones barrieres, cachees catalogue et refusees creation libre ; v90 (arret exploration visible pendant trajet chemin pointille destination annulee, niveaux creation presence 1 arrivee objets simples instantanes 2 apres 2h mobilier 3 apres 8h mobilier urbain 4 apres 3 jours routes ville batiments parcelle seulement menu construction gauche detail droite telephone icones info popup objet glisser deposer curseur molette taille clic droit roue tourner deplacer redimensionner ; v89 (panneaux selon appareil telephone feuille basse retractable moitie ecran max monde visible petit telephone compact paysage sidebar etroite desktop sidebar radiale reduite ; v88 (trois modes Explorer Discuter Mode Creation violet sombre lieux distances chemin pointille decouverte amis proximite, discussion onglets proximite groupe amis monde messages heures saisie micro reactions saluer reagir inviter groupe interactions metres, catalogue objets autres mims + tous elements categories mobilier batiment nature decoration vehicules communaute recherche apercu fantome deplacer pivoter redimensionner couleur materiau grille ; v87 (grande roue radiale segments sombres translucides bord violet turquoise survol violet lumineux centre objet icones libelles sous-libelles mobile ; v86 (titre du site « MimsPark - un monde qui vous ressemble » onglet favicon OG Twitter JSON-LD PWA GEO, slogan logo conserve, carte OG v84 inchangee ; v85 (menu radial sans background boutons flottants monde visible, carte OG v84 conservee ; v84 (marche synchronisee sol, clic droit carte/menu radial, suggestions sur demande, flash 4s max, OG 1200x630 ; v83 (marche orientee 8 directions e/se/s/so/o/no/n/ne acceptees en presence, planches de dos desinverses ; v82 (kit depart pain/livre/stylo/lampe/grand sac utilitaires disparus a l'usage, maladie betes hors enclos et froid besoin medicaments boutique/clinique joueurs, detritus au sol sans poubelle joueurs creent poubelle/incinerateur/recycleur, suggestions douces jamais creer en avance ; v81 (inventaire sans poids sur les lignes, octets seulement dans le detail de l'objet clic/apercu, compteur memoire Creer conserve ; v80 (vote constructions seulement, objets libres sans vote sauf poids memoire > 96 Ko, compteur memoire capacite 16 Mo, aucune mention catalogue/sprite dans les textes ; v79 (actions strictement contextuelles seulement possibles selon objets a proximite/portes/lieu, ecrire un livre dans les actions, arranger interieur seulement maison+dedans absent sinon, aucun objet au sol stocks initiaux retires depots refuses anciennes piles rangees bibliotheque/coffre ou reprises, monde de depart epure les joueurs creent ce qui manquera ; v78 (creation libre comme parc 3D : prompt naturel objet/batiment/fonctionnalite, apercu confirmer/modifier/annuler, taille delai vote 24 h, hors catalogue sprite generique, physique humaine refus doux alternative, panneau sidebar ; v77 panneaux menus creation/inventaire/competences en sidebar droite semi-transparente jamais au centre, fenetre du jeu visible ; v76 panneau annonces deplace ; v75 (deconnexion retour accueil identite locale gardee, menu Creation restaure sidebar prompt batir/meubles/livre/sac, inventaire categories repliables, bois/pierre materiaux retires partout sacs crees sans materiaux, route archive 3D supprimee 404 aucun chargement parc.html journal intact ; v74 (correction dataset camelCase i18n aria-label/placeholder ; v73 boite aux lettres du maitre du jeu : bug/idee/autre, journal prive jamais diffuse, anti-spam ; v72 logo transparent officiel chargement accueil installation hors-ligne favicon/PWA fonds adaptes ; v71 accueil Bienvenue 3 etapes pseudo apparence ID, retour direct localStorage verification serveur pseudo machine, ecran chargement logo officiel grand max 10 s non bloquant ; v70 correction SyntaxError bouton lampe, ecran entree statique toujours visible, erreurs annoncees, boucle immediate, chemins assets absolus racine, cache service worker invalide, fallback chargement ; v68 (discussion vocale de proximite WebRTC pair a pair signalisation serveur, micro consentement explicite aucun enregistrement volume distance ; GEO llms.txt + mimspark.md tres detaille, SEO canonical/OpenGraph/Twitter/JSON-LD credits Micael Lanoix survivalsandbox.io ; v67 (logo MimsPark, favicon, PWA installable telephone service worker app shell/assets surs jamais donnees privees, page hors-ligne ; v66 (retouches Micael : sidebar reduite semi-transparente icones conservees, objets au sol sans nom ni etiquette informations au clic seulement ; v65 (menu reorganise telephone vertical : barre haut icones seulement, Actions/Inventaire/Menu bas droite pres du chat, sidebar semi-transparente FR/EN dedans, stats retractables gauche, fenetre presque vide ; v64 (bibliotheque livres seulement, livres ecrits par les mims vendables consentement MC, condition sportive par distance marchee capacite corps sans sac, sac cree capacite supplementaire ; v63 (racine / = monde iso principal mimspark.fr, /iso redirige vers /, ancien 3D archive route /archive-3d, journal/donnees/assets inchanges ; v62 (version anglophone FR/EN, choix memorise ; v61 (renommage valide Micael 2026-12-17 : jeu MimsPark, joueurs appeles mims ; v60 (ombres personnages/animaux supprimees, marche humaine ralentie cycle lisible, betes errance aleatoire attaque/fuite/renforts, clic objet actions contextuelles marqueur destination, chasse douce et dressage apprenables, compagnons vendables consentement MC, indice valeur objets rarete+anciennete jours serveur ; v59 (nom valide Micael 2026-12-17 ; inventaire sac limite poids, stocks sol persistants, bibliotheque/coffre domicile, lampe de poche exploration niveau 1 faisceau nuit fait fuir les betes ; barriere d'exploration reposee a chaque franchissement, refus = fatigue tres rapide au-dela jamais mortelle, retour zone sure arrete, apprentissage reel 30 s niveau 1 ; v58 badge Terrain vierge deplace haut centre hors stats ; v57 (marche pieds alternes jambe opposee frame 3, cadence calee distance reelle, ombre contact minuscule ancrage sol joueurs et animaux ; v56 deplacement debloque anti-piege collision position restauree, boucle demarre sans attendre les assets, zoom proche centre personnage, plaine un seul polygone sans quadrillage, rivieres sinueuses loin zone safe ; v55 v54 retouche UI Micael 17 decembre 2026 : informations/annonces du systeme en une seule ligne en haut de l'ecran, jamais en bulle au-dessus du joueur ; parole seule au-dessus de la tete en rectangle a coins arrondis, aucun prenom ; v53 corrections terrain reel Micael 17 decembre 2026 : collisions rayon joueur et tri profondeur devant/derriere, competences en carres cliquables et proposition contextuelle uniquement, zone safe ville/parcelles interdite aux betes avec frontiere dessinee, parcelle exploration niveau 5, position journalisee et reconnexion sans teleportation fontaine, besoins temps reel et zone safe protectrice, cycle de marche refait pieds alternes ancrage sol, lac du parc retire, animaux marche/attaque ancrage sol ; v52 terrain vierge iso complet valide par Micael le 17 decembre 2026 : parc central, parcelles en grille, maisons des joueurs, interieurs/sous-sol, courrier secret, poses, animaux, vie sociale/notoriete, foret/survie, competences ; v51 monde isometrique Metro complet valide par Micael le 17 decembre 2026 : route /iso a cote de la 3D intacte, exterieur Metro Blocks, 8 interieurs Sunny Rooms/ThirdAngle, sprites joueurs propres personnalisables, mobilier deplacable persiste serveur, meme pseudo/machine, presence par lieu, chat commun, mimscoin et meteo reels partages ; assets des packs jamais dans le depot public, servis depuis iso-assets/ sur la lune en liste blanche ; v50 retrait complet de la vue isométrique à la demande de Micaël après test réel de la v49 le 17 décembre 2026 : iso.html, sprites/ et routes /iso et /sprites/ supprimés, parc 3D et toutes les règles inchangés ; v45 paintball : lanceurs de peinture, jamais de vraies balles, partie consentie, taches lavables ; v46 VR WebXR tous casques compatibles, détection et entrée de base, test casque réel restant à faire ; v44 palette de couleurs, repeindre ses objets, pots de peinture en inventaire et graffitis sur mur d'expression ou son mur ; v42 photos et album : capture client réduite, stockage data/photos hors GitHub, accrocher au mur de sa maison, partage en copie ; v43 affiches et publicités : panneau public payant en MC, mur/boutique gratuit, expiration 7 jours, signalement communautaire ; v40 radio en streaming YouTube : catalogue fermé de stations vérifiées, lecteur officiel visible, son jamais imposé ; v41 Muse maître du jeu devient une petite fée lumineuse dans une boule d'énergie, non humaine ; v35 droits perdus après 24 h d'absence et enchères avec rachat taxé, v36 objets fonctionnels ON/OFF, v37 bâtiments à étages visitables et lieu de création intérieur/toit, v38 poids et déplacement à plusieurs/corde/chaîne/véhicule, v39 apparence homme/femme personnalisable) ; base v34, boutiques, unicité des créations et registre de provenance (on ne peut pas créer deux fois exactement le même objet qu'un autre joueur : empreinte normalisée nom/matière/forme/usage, variante réellement différente autorisée, créateur décisionnaire des droits, exemplaires pour un bénéficiaire, boutiques de marché avec prix en MC, dons, prêts avec retour automatique, transfert des droits, registre journalisé auteur/exemplaires/propriétaires successifs avec heures de transaction) ; base v33, événements quotidiens programmés et économie mimscoin (chaque jour un événement différent en rotation déterministe Europe/Paris, dates spéciales prioritaires, décor temporaire sur la place, compte à rebours du nouvel an dans le ciel du 26 décembre au 1er janvier, feux d'artifice et fête le 31 au soir et le 1er janvier, bar avec articles gratuits bornés et articles payants en MC sans alcool fort, transferts de MC entre joueurs atomiques, idempotents et journalisés sans création de monnaie) ; base v32, sécurité mimscoin (crédit uniquement au temps réel serveur mesuré en horloge monotone, écart entre battements borné, aucun champ client ne fixe secondes/solde/date/plafond, plafond de 8 h créditées par 24 h glissantes reconstruit du journal sans gonfler les anciens soldes, flush en plancher avec report du reste : impossible de gagner plus vite que le temps réel, spam/rejeu/onglets parallèles ne multiplient pas le crédit) ; base v31, modifier un existant qui nous appartient (aperçu fantôme et curseur de taille, délai proportionnel au changement et toujours plus court qu’une création neuve, échafaudage pendant les travaux, objet conservé avec historique et vote, propriétaire uniquement) ; base v30, mimscoin : plus on passe du temps connecté en présence réelle, plus on cumule des minutes de vie (1 mimscoin = 1 minute, plafond doux de 8 h créditées par 24 heures comme la fatigue, journalisé et persistant, aucun cumul hors ligne ; usage futur à décider avec la communauté) ; base v29, réglages taille et temps dans l'aperçu avant chantier (curseur de taille : plus l'objet est volumineux, plus ça prend du temps ; réduire la taille réduit le délai et la mémoire estimée ; finition simple/normale/détaillée ; fantôme qui grandit ou rétrécit en direct) ; base v28, compréhension des invites (objet, lieu, taille, fonctionnalité distingués : « un miroir pour mettre dans ma maison » crée un miroir, pas une maison) et aperçu fantôme obligatoire avant tout chantier (confirmer, modifier ou annuler ; clarification simple si la demande est ambiguë) ; base v27, protection anti-bots et anti-prolifération des votes (présence réelle pour voter, rafales de nouveaux pseudos bornées et signalées par Muse maître du jeu, débits renforcés, aucun captcha agressif) ; base v26, voter à partir de 24 heures d'ancienneté (avant : vivre, créer, discuter, mais pas voter ; joueurs historiques présents avant la règle : droit conservé) ; base v25, pseudo unique couplé à une machine (identifiant aléatoire gardé par le navigateur, seule son empreinte entre au journal, jamais l'adresse IP ; pseudo déjà pris refusé sur une autre machine, code de récupération pour changer d'appareil) ; base v24, proportions cohérentes à échelle humaine (joueur 1,75 m, portes et maisons recalées, grimpe choisie jamais automatique ni devant une porte) ; base v23, interface élargie selon la plateforme (ordinateur, téléphone, manette ; détection automatique et réglage manuel), barre de défilement design aux couleurs du parc, menu radial avec souris visible pour choisir puis reprise de la vue souris naturelle ; base v22, écran d’entrée court et explications en accordéon simple par catégorie ; base v21, attributs du joueur en haut à droite (icônes et barres seulement, aucun texte visible ; le texte reste dans le menu général) ; base v20, on peut tout faire (livres qu'on écrit page par page, qu'on lit et qu'on partage ; canne à pêche et banc de poissons vivants dans la mer ; catalogue d'activités humaines créables par invite — écrire, lire, pêcher, jardiner, cuisiner, peindre, musique, sport, observer les étoiles — objet plus fonctionnalité plus action, votables, actifs pendant le vote) ; base v19, météo réelle et santé du joueur (froid, chaud, pluie, neige et vent influencent santé et énergie ; vêtements, feu, ombre et abri protègent ; Muse suggère, le joueur décide, jamais d'imposition) ; base v18, audit et durcissement sécurité (injections de prompt neutralisées : les textes des joueurs sont des données, jamais des instructions ; validation serveur, limites de longueur et de débit, échappement à l'affichage, en-têtes de sécurité, IA externe toujours désactivée et cloisonnée) ; base v17, Muse maître du jeu (attributs de performance et de capacité, alerte saturation, aucun besoin de joueur) et rendu 3D amélioré côté client ; base v16, monde étendu (mer, sous-sol, ciel dans les nuages, relief doux, outils et fonctionnalités votables, changements du paysage soumis au vote avant création, météo intouchable) ; base v14, expérience sociale et simulation de vie : objets et actions créés par les joueurs ont une durée de vie et reçoivent le vote de la communauté (24 h, pour/contre, majorité des votes exprimés), physique humaine non négociable, compteur et mémoire d'affichage, interface épurée, création par invite avec chantier, menu radial complet, fatigue douce, étiquettes discrètes, grimpe naturelle, Muse vivante, protection, ciel réel, temps réel (zéro dépendance, Node >= 18)
 // Pensé pour o2switch "Setup Node.js App" (Passenger) : écoute process.env.PORT.
 // Le monde ne se remet jamais à zéro : chaque action est ajoutée au journal
 // append-only data/journal.jsonl, et l'état est reconstruit depuis ce journal.
@@ -42,7 +42,7 @@ function ia120() {
 }
 
 const PORT = process.env.PORT || 3000;
-const VERSION_SERVEUR138 = 145;
+const VERSION_SERVEUR138 = 146;
 /* v130 : un client perime ne doit jamais survivre a un deploiement.
    HTML, service worker et reponses send() partent sans aucun cache
    navigateur/proxy ; les assets publics images gardent leur cache. */
@@ -624,12 +624,12 @@ function validerApparenceIso(a) {
 // ni montre au journal-camera ; seul le destinataire le recoit, dans
 // sa reponse de presence authentifiee pseudo+machine.
 const ISO52_PARCELLES = (() => {
-  const colonnes = [[0,4],[5,4],[10,3],[22,3],[26,4],[31,4]];
-  const rangees = [[0,3],[4,3],[8,3],[16,3],[20,3],[24,3]];
+  const colonnes = [[0,4],[8,4],[16,3],[38,3],[46,4],[54,4]]; /* v146 aere */
+  const rangees = [[0,3],[7,3],[14,3],[34,3],[41,3],[48,3]];
   const liste = []; let n = 0;
   for (const r of rangees) for (const c of colonnes)
     liste.push({ id: 'parcelle-' + (++n), x: c[0], y: r[0], w: c[1], h: r[1] });
-  for (const r of [[11,3],[14,2]]) for (const c of colonnes)
+  for (const r of [[21,3],[27,3]]) for (const c of colonnes)
     liste.push({ id: 'parcelle-' + (++n), x: c[0], y: r[0], w: c[1], h: r[1] });
   return liste;
 })();
@@ -895,7 +895,7 @@ function parcelleIso52(id) {
   return ISO52_PARCELLES.find(p => p.id === id) ||
     (world.iso52.parcellesExploration || []).find(p => p.id === id) || null;
 }
-const ISO53_ZONE_SAFE = { x: -1, y: -1, w: 37, h: 39 }; /* v142 enclos sportif inclus */
+const ISO53_ZONE_SAFE = { x: -1, y: -1, w: 60, h: 72 }; /* v142 enclos sportif inclus */
 function estZoneSureIso53(x, y) {
   return x >= ISO53_ZONE_SAFE.x && x < ISO53_ZONE_SAFE.x + ISO53_ZONE_SAFE.w &&
          y >= ISO53_ZONE_SAFE.y && y < ISO53_ZONE_SAFE.y + ISO53_ZONE_SAFE.h;
@@ -914,22 +914,23 @@ function parcelleDuJoueurIso52(pseudo) {
    parcelle reservee, d'un batiment, d'une creation ou du journal.
    La revendication confirmee est journalisee puis revalidee a
    l'application synchrone : un seul proprietaire possible. */
-const MAISONS_VACANTES141 = ['parcelle-2','parcelle-11','parcelle-15',
-  'parcelle-22','parcelle-28','parcelle-34','parcelle-40','parcelle-47'];
+/* v146 : maisons systeme espacees, aucune voisine directe. */
+const MAISONS_VACANTES141 = ['parcelle-2','parcelle-12','parcelle-13',
+  'parcelle-21','parcelle-24','parcelle-25','parcelle-33','parcelle-36'];
 /* v142 : enclos sportif DANS la zone sure agrandie, proportions
    foot 14x8 (1,75), basket 8x5 (1,6), aire 5x5. Bibliotheque
    d'abord (playground/hedge existants) ; buts/paniers absents du
    catalogue : formes iso 2:1 inspirees de references licencees
    documentees (voir README v142), redessinees en propre en
    couches arriere/avant, aucun fichier tiers redistribue. */
-const ENCLOS_SPORT142 = { x:1, y:28.3, w:33, h:9.4, portailX:17.5, portailSudX:29 };
+const ENCLOS_SPORT142 = { x:9, y:62.3, w:33, h:9.4, portailX:25.5, portailSudX:37 }; /* v146 */
 const TERRAINS141 = [
-  { id:'aire-jeux141', type:'jeux', nom:'Aire de jeux', x:2, y:30, w:5, h:5,
+  { id:'aire-jeux141', type:'jeux', nom:'Aire de jeux', x:10, y:64, w:5, h:5,
     spriteExistant:'playground' },
-  { id:'terrain-foot141', type:'foot', nom:'Terrain de foot', x:9, y:29,
+  { id:'terrain-foot141', type:'foot', nom:'Terrain de foot', x:17, y:63,
     w:14, h:8, spriteExistant:null },
   { id:'terrain-basket141', type:'basket', nom:'Terrain de basket',
-    x:25, y:30, w:8, h:5, spriteExistant:null },
+    x:33, y:64, w:8, h:5, spriteExistant:null },
 ];
 /* v142 clotures anti-balle autour de chaque stade complet
    (terrain + gradins), memes coordonnees que le client.
@@ -940,11 +941,11 @@ const TERRAINS141 = [
 function clotureSport142(t) {
   if (!t || t.type === 'jeux') return null;
   if (t.type === 'foot') return { terrainId:t.id, type:t.type,
-    x:8.6, y:28, w:14.8, h:10, hauteur:2.2,
-    entree:{ cote:'nord', centre:17.5, largeur:1.8, icone:'⚽' } };
+    x:16.6, y:62, w:14.8, h:10, hauteur:2.2,
+    entree:{ cote:'nord', centre:25.5, largeur:1.8, icone:'⚽' } };
   return { terrainId:t.id, type:t.type,
-    x:24.6, y:28.3, w:8.8, h:8.5, hauteur:2.75,
-    entree:{ cote:'sud', centre:29, largeur:2.0, icone:'🏀' } };
+    x:32.6, y:62.3, w:8.8, h:8.5, hauteur:2.75,
+    entree:{ cote:'sud', centre:37, largeur:2.0, icone:'🏀' } };
 }
 function dansClotureSport142(t, x, y) {
   const c = clotureSport142(t);
@@ -997,18 +998,24 @@ const aireJeux142 = new Map(); // pseudo -> {equipement, jusqua}
    autoritaires (une place = un spectateur, capacite 70). */
 const GRADINS142 = [
   { id:'gradin-foot-nord-ouest', terrainId:'terrain-foot141',
-    x:10.2, x2:15.6, yDevant:28.92, cote:'nord', rangees:2, pas:.30 },
+    x:18.2, x2:23.6, yDevant:62.92, cote:'nord', rangees:2, pas:.30 },
   { id:'gradin-foot-nord-est', terrainId:'terrain-foot141',
-    x:19.4, x2:22.8, yDevant:28.92, cote:'nord', rangees:2, pas:.30 },
+    x:27.4, x2:30.8, yDevant:62.92, cote:'nord', rangees:2, pas:.30 },
   { id:'gradin-foot-sud', terrainId:'terrain-foot141',
-    x:10.2, x2:22.8, yDevant:37.08, cote:'sud', rangees:2, pas:.30 },
+    x:18.2, x2:30.8, yDevant:71.08, cote:'sud', rangees:2, pas:.30 },
   { id:'gradin-basket-nord', terrainId:'terrain-basket141',
-    x:25.6, x2:32.4, yDevant:29.72, cote:'nord', rangees:3, pas:.42 },
+    x:33.6, x2:40.4, yDevant:63.72, cote:'nord', rangees:3, pas:.42 },
   { id:'gradin-basket-sud-ouest', terrainId:'terrain-basket141',
-    x:25.6, x2:28.2, yDevant:35.28, cote:'sud', rangees:3, pas:.42 },
+    x:33.6, x2:36.2, yDevant:69.28, cote:'sud', rangees:3, pas:.42 },
   { id:'gradin-basket-sud-est', terrainId:'terrain-basket141',
-    x:29.8, x2:32.4, yDevant:35.28, cote:'sud', rangees:3, pas:.42 },
+    x:37.8, x2:40.4, yDevant:69.28, cote:'sud', rangees:3, pas:.42 },
 ];
+function rectGradin146(g) {
+  const profondeur = g.rangees * g.pas;
+  return { x1:g.x, x2:g.x2,
+    y1:g.cote === 'nord' ? g.yDevant - profondeur : g.yDevant,
+    y2:g.cote === 'nord' ? g.yDevant : g.yDevant + profondeur };
+}
 function placesGradins142() {
   const places = [];
   for (const g of GRADINS142) {
@@ -1047,7 +1054,8 @@ function nouveauMatch142(t, maintenant) {
     dernierTouche:null, derniereEquipe:null, dernierToucherPos:null,
     cooldowns:{}, panierEnCours142:null, cerceauBloqueJusqua142:0,
     possesseur144:null, dribbleDir144:{ x:1, y:0 }, dribbleLe144:0,
-    message:'⚽ Ballon au centre — rejoins une équipe !',
+    message:(t.type === 'foot' ? '⚽' : '🏀') +
+      ' Ballon au centre — rejoins une équipe !',
     seq:1, majLe:maintenant };
 }
 function match142(t, maintenant) {
@@ -1145,8 +1153,32 @@ function avancerMatch142(m, maintenant) {
       if (b.x < cl142.x + r142) { b.x = cl142.x + r142; b.vx = Math.abs(b.vx) * 0.72; }
       if (b.x > cl142.x + cl142.w - r142) { b.x = cl142.x + cl142.w - r142; b.vx = -Math.abs(b.vx) * 0.72; }
     }
+    /* v146 ballon contre tribunes : rebond hors des gradins,
+       jamais coince dedans ni contre la cloture. */
+    if (b.z < 1.25) {
+      for (const g146 of GRADINS142) {
+        if (g146.terrainId !== t.id) continue;
+        const r146 = rectGradin146(g146);
+        if (b.x < r146.x1 - .2 || b.x > r146.x2 + .2 ||
+            b.y < r146.y1 - .2 || b.y > r146.y2 + .2) continue;
+        const sorties146 = [
+          [b.x - (r146.x1 - .2), 'x', -1],
+          [(r146.x2 + .2) - b.x, 'x', 1],
+          [b.y - (r146.y1 - .2), 'y', -1],
+          [(r146.y2 + .2) - b.y, 'y', 1]
+        ].sort((a, c) => a[0] - c[0])[0];
+        if (sorties146[1] === 'x') {
+          b.x = sorties146[2] < 0 ? r146.x1 - .2 : r146.x2 + .2;
+          b.vx = Math.abs(b.vx) * .65 * sorties146[2];
+        } else {
+          b.y = sorties146[2] < 0 ? r146.y1 - .2 : r146.y2 + .2;
+          b.vy = Math.abs(b.vy) * .65 * sorties146[2];
+        }
+        break;
+      }
+    }
     if (m.type !== 'foot') {
-      /* Cerceau simple sans filet, centre z=2.45 rayon .30, meme
+      /* Cerceau simple sans filet, centre z=2.65 rayon .24 v146, meme
          ellipse que le rendu. Le centre du ballon vaut z+.15.
          Descente dans le rayon : il touche le cerceau si excentre,
          est guide vers le centre, traverse visiblement sous le
@@ -1157,32 +1189,32 @@ function avancerMatch142(m, maintenant) {
         b.x += (pc.x - b.x) * Math.min(1, h * 9);
         b.y += (pc.y - b.y) * Math.min(1, h * 9);
         b.vx = 0; b.vy = 0; b.vz = Math.min(b.vz, -1.5);
-        if (b.z <= 1.55) {
+        if (b.z <= 1.75) {
           marquer142(m, pc.equipe, pc.points, maintenant);
           break;
         }
-      } else if (b.vz < 0 && zAvant + .15 > 2.45 && b.z + .15 <= 2.45) {
-        const part = (zAvant + .15 - 2.45) /
+      } else if (b.vz < 0 && zAvant + .15 > 2.65 && b.z + .15 <= 2.65) {
+        const part = (zAvant + .15 - 2.65) /
           Math.max(.0001, zAvant - b.z);
         const cx = xAvant + (b.x - xAvant) * part;
         const cy2 = yAvant + (b.y - yAvant) * part;
         for (const cote of [0, 1]) {
           const ax = cote ? t.x + t.w - 0.9 : t.x + 0.9, ay = t.y + t.h/2;
           const dist = Math.hypot(cx - ax, cy2 - ay);
-          if (dist <= .30 && m.derniereEquipe) {
+          if (dist <= .24 && m.derniereEquipe) {
             /* v144 : seulement 2 points, meme de loin. */
-            b.x = cx; b.y = cy2; b.z = 2.30;
+            b.x = cx; b.y = cy2; b.z = 2.50;
             b.vx = (ax - cx) * 4; b.vy = (ay - cy2) * 4;
             b.vz = Math.min(b.vz, -1.4);
             m.panierEnCours142 = { x:ax, y:ay,
               equipe:m.derniereEquipe, points:2 };
             break;
           }
-          if (dist > .30 && dist <= .48 &&
+          if (dist > .24 && dist <= .42 &&
               maintenant >= (m.cerceauBloqueJusqua142 || 0)) {
             const ux = (cx - ax) / dist, uy = (cy2 - ay) / dist;
             const vr = b.vx * ux + b.vy * uy;
-            b.x = cx; b.y = cy2; b.z = 2.30;
+            b.x = cx; b.y = cy2; b.z = 2.50;
             b.vx -= 1.65 * vr * ux; b.vy -= 1.65 * vr * uy;
             b.vz = Math.abs(b.vz) * .35 + .6;
             m.cerceauBloqueJusqua142 = maintenant + 350;
@@ -1191,6 +1223,15 @@ function avancerMatch142(m, maintenant) {
         }
       }
     }
+  }
+  /* v146 anti-coince : ballon arrete hors du terrain (couloir,
+     pied de cloture/tribunes) repart doucement vers le centre. */
+  if (!m.possesseur144 && b.z <= .02 &&
+      Math.hypot(b.vx, b.vy) < .18 &&
+      !(b.x >= t.x && b.x < t.x + t.w && b.y >= t.y && b.y < t.y + t.h)) {
+    const cx146 = t.x + t.w / 2 - b.x, cy146 = t.y + t.h / 2 - b.y;
+    const n146 = Math.hypot(cx146, cy146) || 1;
+    b.vx = cx146 / n146 * 1.5; b.vy = cy146 / n146 * 1.5;
   }
   return m;
 }
@@ -1321,8 +1362,11 @@ function actionSport142(pseudo, body, maintenant) {
     if (choix === 'spectateur' && !dansStade)
       return { statut:403,
         erreur:'Entre par l’ouverture libre du stade pour regarder.' };
-    if (choix !== 'spectateur' && !dedans)
-      return { statut:403, erreur:'Entre dans le terrain pour rejoindre.' };
+    /* v146 : rejoindre une equipe depuis tout le stade
+       (tribunes/couloir compris), toucher exige le terrain. */
+    if (choix !== 'spectateur' && !dansStade)
+      return { statut:403,
+        erreur:'Entre par l’ouverture libre du stade pour rejoindre.' };
     if (choix === 'auto') {
       const r = Object.values(m.joueurs).filter(x => x === 'rouge').length;
       const b2 = Object.values(m.joueurs).filter(x => x === 'bleue').length;
@@ -1340,6 +1384,10 @@ function actionSport142(pseudo, body, maintenant) {
   }
   if (geste === 'quitter') {
     delete m.joueurs[pseudo]; gradinsOccupes142.delete(pseudo);
+    if (m.possesseur144 === pseudo) {
+      m.possesseur144 = null;
+      m.ballon.z = 0; m.ballon.vx = 0; m.ballon.vy = 0; m.ballon.vz = 0;
+    }
     if (m.organisateur === pseudo)
       m.organisateur = Object.keys(m.joueurs)
         .find(p => m.joueurs[p] !== 'spectateur') || null;
@@ -1358,15 +1406,41 @@ function actionSport142(pseudo, body, maintenant) {
     annoncerMatch142(m, '⏱️ Partie : ' + n + ' × ' + (d/60) + ' min.');
     return { ok:true, message:m.message };
   }
+  function repositionnerJoueurs146() {
+    /* v146 reset/coup d'envoi : equipes replacees sur le terrain
+       dans leur moitie, spectateurs devant les tribunes, plus
+       aucun avatar laisse assis dans les gradins. */
+    let rangR146 = 0, rangB146 = 0, rangS146 = 0;
+    for (const [p146, role146] of Object.entries(m.joueurs)) {
+      gradinsOccupes142.delete(p146);
+      const pr146 = typeof presenceIso !== 'undefined'
+        ? presenceIso.get(p146) : null;
+      if (!pr146) continue;
+      if (role146 === 'rouge' || role146 === 'bleue') {
+        const rang146 = role146 === 'rouge' ? rangR146++ : rangB146++;
+        pr146.x = t.x + t.w / 2 + (role146 === 'rouge' ? -1.6 : 1.6);
+        pr146.y = t.y + t.h / 2 + ((rang146 % 3) - 1) * 1.4;
+      } else {
+        pr146.x = t.x + 1 + (rangS146++ % Math.max(1, Math.floor(t.w - 2)));
+        pr146.y = t.y + t.h + .55;
+      }
+      pr146.pose = null; pr146.hauteurAssise = 0; pr146.enMarche = false;
+      presenceIso.set(p146, pr146);
+    }
+    const moi146 = typeof presenceIso !== 'undefined'
+      ? presenceIso.get(pseudo) : null;
+    return moi146 ? { x:moi146.x, y:moi146.y } : null;
+  }
   if (geste === 'demarrer') {
     if (!peutGerer) return { statut:403, erreur:'L’organisateur lance la partie.' };
     if (m.phase === 'jeu') return { ok:true, message:'Partie déjà en cours.' };
     if (m.phase === 'termine') { m.score = { rouge:0, bleue:0 }; m.periode = 1; }
     m.phase = 'jeu'; recentrerBallon142(m);
+    const reposDem146 = repositionnerJoueurs146();
     m.finPeriode = now + (m.phase === 'pause' ? m.restantPause : m.dureePeriode) * 1000;
     annoncerMatch142(m, '🏁 Coup d’envoi — période ' + m.periode + '/' +
       m.nbPeriodes + ', score ' + scoreTexte142(m));
-    return { ok:true, message:m.message };
+    return { ok:true, message:m.message, reposition146:reposDem146 };
   }
   if (geste === 'reset') {
     if (!(m.organisateur === pseudo ||
@@ -1375,8 +1449,9 @@ function actionSport142(pseudo, body, maintenant) {
     m.score = { rouge:0, bleue:0 }; m.phase = 'attente'; m.periode = 1;
     m.finPeriode = null; m.restantPause = m.dureePeriode;
     recentrerBallon142(m);
+    const reposReset146 = repositionnerJoueurs146();
     annoncerMatch142(m, '🔄 Score remis à 0–0.');
-    return { ok:true, message:m.message };
+    return { ok:true, message:m.message, reposition146:reposReset146 };
   }
   /* v144 controles match : recuperation auto basket au sol,
      dribble maintenu, lacher = parabole passe/tir identique pour
@@ -1400,7 +1475,7 @@ function actionSport142(pseudo, body, maintenant) {
         return { statut:409, erreur:'Ballon déjà récupéré.' };
       const dist = Math.hypot(presence.x - m.ballon.x,
                               presence.y - m.ballon.y);
-      if (dist > 1.05 || m.ballon.z > .65)
+      if (dist > 1.25 || m.ballon.z > .65)
         return { statut:409, erreur:'Approche-toi du ballon au sol.' };
       m.possesseur144 = pseudo;
       m.dribbleDir144 = { x:dx, y:dy }; m.dribbleLe144 = now;
@@ -1423,8 +1498,7 @@ function actionSport142(pseudo, body, maintenant) {
     const puissance = Math.max(.55, Math.min(1, Number(body.puissance) || .82));
     m.cooldowns[pseudo] = now;
     m.possesseur144 = null;
-    m.ballon.x = presence.x + dx * .55;
-    m.ballon.y = presence.y + dy * .55;
+    let depart144 = .55; /* v146 bout portant : depart reduit */
     m.ballon.z = .8;
     /* Meme parabole pour tous ; si le lancer vise un cerceau
        proche, la vitesse horizontale bornee s'adapte a la
@@ -1438,10 +1512,14 @@ function actionSport142(pseudo, body, maintenant) {
       const hx144 = ax144 - presence.x, hy144 = ay144 - presence.y;
       const dist144 = Math.hypot(hx144, hy144);
       if (dist144 > .05 && dist144 < 4.5 &&
-          (hx144 * dx + hy144 * dy) / dist144 > .82)
+          (hx144 * dx + hy144 * dy) / dist144 > .82) {
+        depart144 = Math.min(.55, dist144 * .5);
         vitesse144 = Math.max(.02, Math.min(3.4,
-          Math.max(0, dist144 - .55) / 1.42));
+          Math.max(0, dist144 - depart144) / 1.28));
+      }
     }
+    m.ballon.x = presence.x + dx * depart144;
+    m.ballon.y = presence.y + dy * depart144;
     m.ballon.vx = dx * vitesse144;
     m.ballon.vy = dy * vitesse144;
     m.ballon.vz = 5.6 + 1.4 * puissance;
@@ -1478,8 +1556,19 @@ function actionSport142(pseudo, body, maintenant) {
       m.ballon.vz = puissance > .78 ? 2.4 : puissance > .55 ? 1.1 : .35;
     } else if (puissance < .55) { // dribble : petit rebond devant soi
       m.ballon.vx = dx * 1.7; m.ballon.vy = dy * 1.7; m.ballon.vz = 2.3;
-    } else { // tir en cloche assez haut pour le cerceau a 2,58 m
-      m.ballon.vx = dx * 2.9; m.ballon.vy = dy * 2.9; m.ballon.vz = 6.5;
+    } else { // tir vise : vitesse adaptee a la distance du cerceau
+      let vitesseTir146 = 2.9;
+      for (const cote146 of [0, 1]) {
+        const ax146 = cote146 ? t.x + t.w - .9 : t.x + .9;
+        const ay146 = t.y + t.h / 2;
+        const hx146 = ax146 - m.ballon.x, hy146 = ay146 - m.ballon.y;
+        const dist146 = Math.hypot(hx146, hy146);
+        if (dist146 > .05 && dist146 < 5 &&
+            (hx146 * dx + hy146 * dy) / dist146 > .82)
+          vitesseTir146 = Math.max(.4, Math.min(3.4, dist146 / 1.07));
+      }
+      m.ballon.vx = dx * vitesseTir146;
+      m.ballon.vy = dy * vitesseTir146; m.ballon.vz = 6.9;
     }
     return { ok:true, message:null };
   }
@@ -2561,8 +2650,66 @@ function evaluerAbsencesIso52() {
 }
 // Etat public iso52 pour un pseudo authentifie : jamais les lettres
 // des autres, jamais les blocages/signalements des autres.
+
+/* v146 disposition aeree : migration sure, journal intact,
+   idempotente, appliquee a l'etat derive (maisons/chantiers
+   joueurs, creations, positions sauvegardees). */
+const ANCIENNES_PARCELLES146 = (() => {
+  const colonnes = [[0,4],[5,4],[10,3],[22,3],[26,4],[31,4]];
+  const rangees = [[0,3],[4,3],[8,3],[16,3],[20,3],[24,3]];
+  const liste = []; let n = 0;
+  for (const r of rangees) for (const c of colonnes)
+    liste.push({ id:'parcelle-' + (++n), x:c[0], y:r[0], w:c[1], h:r[1] });
+  for (const r of [[11,3],[14,2]]) for (const c of colonnes)
+    liste.push({ id:'parcelle-' + (++n), x:c[0], y:r[0], w:c[1], h:r[1] });
+  return liste;
+})();
+function migrerPosition146(x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return { x, y };
+  for (const p of ISO52_PARCELLES)
+    if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h)
+      return { x, y };
+  if (x >= 22 && x < 35 && y >= 20 && y < 29) return { x, y };
+  for (const a of ANCIENNES_PARCELLES146)
+    if (x >= a.x && x < a.x + a.w && y >= a.y && y < a.y + a.h) {
+      const np = ISO52_PARCELLES.find(q => q.id === a.id);
+      if (np) return { x:np.x + (x - a.x), y:np.y + (y - a.y) };
+    }
+  if (x >= 1 && x <= 34 && y >= 28.3 && y <= 37.7)
+    return { x:x + 8, y:y + 34 };
+  if (x >= 13 && x < 22 && y >= 11 && y < 16)
+    return { x:x + 11, y:y + 11 };
+  return { x, y };
+}
+function migrerEtat146(e) {
+  if (!e) return e;
+  for (const b of (e.batiments || [])) {
+    const np = ISO52_PARCELLES.find(q => q.id === b.parcelleId);
+    const ap = ANCIENNES_PARCELLES146.find(q => q.id === b.parcelleId);
+    if (np && ap && !(b.x >= np.x && b.x < np.x + np.w &&
+        b.y >= np.y && b.y < np.y + np.h) &&
+        b.x >= ap.x - 1 && b.x < ap.x + ap.w &&
+        b.y >= ap.y - 1 && b.y < ap.y + ap.h) {
+      b.x = np.x + Math.max(0, Math.min(np.w - 3, b.x - ap.x));
+      b.y = np.y + Math.max(0, Math.min(np.h - 3, b.y - ap.y));
+    } else {
+      const m = migrerPosition146(b.x, b.y); b.x = m.x; b.y = m.y;
+    }
+  }
+  for (const c of (e.creationsLibres || [])) {
+    const m = migrerPosition146(c.x, c.y); c.x = m.x; c.y = m.y;
+  }
+  for (const k of Object.keys(e.positions || {})) {
+    const p = e.positions[k];
+    if (p && Number.isFinite(p.x)) {
+      const m = migrerPosition146(p.x, p.y); p.x = m.x; p.y = m.y;
+    }
+  }
+  return e;
+}
 function etatPublicIso52(pseudo) {
   const e = world.iso52;
+  migrerEtat146(e);
   avancerBatimentsIso52();
   const vacantes141 = maisonsVacantes141(e);
   return { parcelles: e.parcelles,
@@ -10972,6 +11119,7 @@ const server = http.createServer((req, res) => {
         if (!r142.ok) return refuser(r142.statut || 400, r142.erreur);
         return send(res, 200, { ok:true, message:r142.message,
           place:r142.place || null,
+          reposition146:r142.reposition146 || null,
           iso52: etatPublicIso52(pseudo) });
       }
       if (action === 'revendiquer-maison-vacante') {

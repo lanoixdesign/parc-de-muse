@@ -8,8 +8,8 @@ const vm = require('vm');
 const iso = fs.readFileSync(path.join(__dirname, 'iso.html'), 'utf8');
 const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const readme = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8');
-assert.ok(iso.includes('MimsPark · v145'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 145'));
+assert.ok(iso.includes('MimsPark · v146'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 146'));
 assert.ok(iso.includes('id="hud-sport142"'));
 assert.ok(iso.includes('ancragesSport142'));
 assert.ok(readme.includes('Antahonist') && readme.includes('ThirdAngle'));
@@ -37,7 +37,7 @@ for (const t of bac.__t) {
   assert.ok(t.x >= bac.__e.x && t.y >= bac.__e.y &&
     t.x + t.w <= bac.__e.x + bac.__e.w &&
     t.y + t.h <= bac.__e.y + bac.__e.h, 'dans enclos ' + t.id);
-  assert.ok(t.y + t.h <= 38, 'dans zone sure');
+  assert.ok(t.y + t.h <= 72, 'dans zone sure');
 }
 assert.strictEqual(jeux.spriteExistant, 'playground');
 let now = 1000000;
@@ -184,14 +184,14 @@ const ancBasket = bacIso.__ancrages(
   bacIso.__terrains.find(t => t.type === 'basket'));
 assert.strictEqual(ancFoot[0].hauteur, 1.72);
 assert.strictEqual(ancFoot[0].bouche, 2.2);
-assert.strictEqual(ancBasket[0].z, 2.45);
-assert.strictEqual(ancBasket[0].rayon, .30);
+assert.strictEqual(ancBasket[0].z, 2.65);
+assert.strictEqual(ancBasket[0].rayon, .24);
 const places142 = bacIso.__places();
 assert.strictEqual(places142.length, 70, 'capacite gradins');
-assert.ok(places142.every(p => p.x >= 1 && p.x <= 34 &&
-  p.y >= 28.3 && p.y <= 37.7), 'gradins dans enclos');
+assert.ok(places142.every(p => p.x >= 9 && p.x <= 42 &&
+  p.y >= 62.3 && p.y <= 71.7), 'gradins dans enclos');
 assert.ok(!bacIso.__gradins.some(g => g.cote === 'nord' &&
-  g.x < 17.5 && g.x2 > 17.5), 'portail nord libre');
+  g.x < 25.5 && g.x2 > 25.5), 'portail nord libre');
 assert.ok(places142.filter(p => p.rangee === 1)
   .every(p => p.hauteurAssise === 28), 'assise rang1 0,45m');
 console.log('test-v142 cadre/panneau-transparent/cerceau/gradins echelle OK');
@@ -204,7 +204,7 @@ assert.ok(bac.__action('Rouge2', { geste:'demarrer',
 const ax142 = basket.x + basket.w - .9, ay142 = basket.y + basket.h / 2;
 mBasket.derniereEquipe = 'rouge';
 mBasket.dernierToucherPos = { x:basket.x + 4, y:ay142 };
-mBasket.ballon = { x:ax142 - .24, y:ay142, z:2.52,
+mBasket.ballon = { x:ax142 - .18, y:ay142, z:2.72,
   vx:.5, vy:0, vz:-2 };
 avancer(mBasket, .12);
 assert.ok(mBasket.panierEnCours142, 'cerceau touche, panier en cours');
@@ -213,7 +213,7 @@ avancer(mBasket, .7);
 assert.strictEqual(mBasket.score.rouge, 2, 'score apres traversee centre');
 assert.strictEqual(mBasket.ballon.x, basket.x + basket.w / 2);
 // Contact exterieur cerceau : rebond, pas de panier.
-mBasket.ballon = { x:ax142 - .42, y:ay142, z:2.52,
+mBasket.ballon = { x:ax142 - .42, y:ay142, z:2.72,
   vx:.5, vy:0, vz:-2 };
 avancer(mBasket, .12);
 assert.ok(!mBasket.panierEnCours142 && mBasket.ballon.vz > 0,
@@ -244,10 +244,10 @@ console.log('test-v142 gradins serveur OK');
 const clFoot142 = bac.__cloture(foot), clBasket142 = bac.__cloture(basket);
 assert.deepStrictEqual(
   { cote:clFoot142.entree.cote, centre:clFoot142.entree.centre },
-  { cote:'nord', centre:17.5 }, 'entree foot nord distincte');
+  { cote:'nord', centre:25.5 }, 'entree foot nord distincte');
 assert.deepStrictEqual(
   { cote:clBasket142.entree.cote, centre:clBasket142.entree.centre },
-  { cote:'sud', centre:29 }, 'entree basket sud distincte v144');
+  { cote:'sud', centre:37 }, 'entree basket sud distincte v144');
 for (const p of bac.__places()) {
   const t = p.terrainId === foot.id ? foot : basket;
   assert.ok(bac.__dansCloture(t, p.x, p.y),
@@ -269,12 +269,12 @@ assert.ok(iso.includes('if (!seg142.entree && distanceSegment142'),
   'joueur bloque panneaux, passage portillon');
 // Ballon : rebond panneau et grille du portillon controle.
 mFoot.phase = 'attente'; mFoot.majLe = now;
-mFoot.ballon = { x:17.5, y:clFoot142.y + .3, z:0, vx:0, vy:-3, vz:0 };
+mFoot.ballon = { x:25.5, y:clFoot142.y + .3, z:0, vx:0, vy:-3, vz:0 };
 avancer(mFoot, .2);
 assert.ok(mFoot.ballon.y >= clFoot142.y + .23 && mFoot.ballon.vy > 0,
   'ballon rebondit sur entree foot controlee');
 mBasket.phase = 'attente'; mBasket.majLe = now;
-mBasket.ballon = { x:clBasket142.x + .3, y:32.5, z:0, vx:-3, vy:0, vz:0 };
+mBasket.ballon = { x:clBasket142.x + .3, y:66.5, z:0, vx:-3, vy:0, vz:0 };
 avancer(mBasket, .2);
 assert.ok(mBasket.ballon.x >= clBasket142.x + .23 && mBasket.ballon.vx > 0,
   'ballon rebondit sur entree basket controlee');
@@ -283,11 +283,11 @@ presence('DehorsStade', place142.x, clFoot142.y - .6);
 assert.strictEqual(bac.__action('DehorsStade', { geste:'gradin',
   terrainId:foot.id, placeId:place142.id }, now).statut, 403,
   'gradin refuse depuis exterieur cloture');
-presence('DehorsBasket', clBasket142.x - .6, 32.5);
+presence('DehorsBasket', clBasket142.x - .6, 66.5);
 assert.strictEqual(bac.__action('DehorsBasket', { geste:'rejoindre',
   terrainId:basket.id, equipe:'spectateur' }, now).statut, 403,
   'spectateur refuse depuis exterieur cloture');
-presence('DedansBasket', basket.x + 4, 29.1);
+presence('DedansBasket', basket.x + 4, 63.1);
 assert.ok(bac.__action('DedansBasket', { geste:'rejoindre',
   terrainId:basket.id, equipe:'spectateur' }, now).ok,
   'spectateur dans stade/gradins accepte');

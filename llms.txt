@@ -1,6 +1,8 @@
 # MimsPark
 
-Version actuelle : v145.
+Version actuelle : v146.
+
+v146 : monde fortement aere (parcelles espacees de 4 tuiles, stades eloignes au sud, grand vert, zoom plus proche, migration sure des anciennes maisons/chantiers journal intact), HUD match discret en haut, pilule compacte score/temps/période/équipe, actions essentielles en icônes, réglages repliés derrière ⋯, consigne courte seulement si nécessaire, aucun grand panneau en bas (moins d’éléments, moins de surcharge cognitive). Maisons libres : échelle recalée sans chevauchement, maisons système espacées, badge « 🏠 Libre » seulement pour la plus proche du joueur. Sport : collisions gradins/clôtures, routage par l’ouverture libre sans téléport, possession/dribble/tir visé arceau, reset replace les joueurs, quitter ferme le HUD, ballon/arceau recalés, un panneau droite à la fois.
 
 v145 : Maison personnelle sans vote, chantier environ 3 h. Autres bâtiments et fonctionnalités lourdes : vote 24 h conservé. Maisons déjà en chantier : vote annulé, fin plafonnée à 3 h depuis le lancement, terminée immédiatement si écoulées, journal historique intact.
 

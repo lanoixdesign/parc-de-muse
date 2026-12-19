@@ -18,11 +18,11 @@ const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 const readme = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v145'));
-assert.ok(iso.includes('<script data-boot="v145">'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 145'));
-assert.ok(sw.includes('mimspark-v145-maison-sans-vote-3h'));
-assert.ok(llms.includes('Version actuelle : v145'));
+assert.ok(iso.includes('MimsPark · v146'));
+assert.ok(iso.includes('<script data-boot="v146">'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 146'));
+assert.ok(sw.includes('mimspark-v146-hud-match-discret-haut'));
+assert.ok(llms.includes('Version actuelle : v146'));
 assert.ok(readme.includes('vote communautaire de 24 h'));
 assert.ok(readme.includes('bibliothèque de sprites'));
 
@@ -89,22 +89,22 @@ assert.strictEqual(bac.__claim(etat, parcelles, 'parcelle-11',
 // Terrains : hors parcelles/fontaine, sprite playground reutilise.
 assert.strictEqual(bac.__terrains.length, 3);
 assert.strictEqual(bac.__terrains[0].spriteExistant, 'playground');
-assert.strictEqual(bac.__terrainAu({}, 16, 33).type, 'foot');
-assert.strictEqual(bac.__terrainAu({}, 29, 32).type, 'basket');
-assert.strictEqual(bac.__terrainAu({}, 4, 32).type, 'jeux');
+assert.strictEqual(bac.__terrainAu({}, 24, 67).type, 'foot');
+assert.strictEqual(bac.__terrainAu({}, 37, 66).type, 'basket');
+assert.strictEqual(bac.__terrainAu({}, 12, 66).type, 'jeux');
 assert.ok(iso.includes("poser('playground'"));
 assert.ok(iso.includes('batimentsMonde141'));
 assert.ok(iso.includes('⚽ Tirer / taper le ballon'));
 assert.ok(iso.includes('🏀 Dribbler / tirer au panier'));
 
 // Lazy : visible + anticipation, hors ecran jamais demande, LRU.
-const zone = bac.__zone(17, 14, 1, 1280, 800, { x: 1, y: 0 });
-assert.ok(zone.maxX > 17 && zone.minX < 17);
+const zone = bac.__zone(28, 24, 1, 1280, 800, { x: 1, y: 0 });
+assert.ok(zone.maxX > 28 && zone.minX < 28);
 const assets = [
-  { cle: 'proche', x: 17, y: 14 },
-  { cle: 'anticipe', x: zone.maxX - 0.5, y: 14 },
+  { cle: 'proche', x: 28, y: 24 },
+  { cle: 'anticipe', x: zone.maxX - 0.5, y: 24 },
   { cle: 'loin', x: 90, y: 90 },
-  { cle: 'derriere-loin', x: zone.minX - 8, y: 14 }];
+  { cle: 'derriere-loin', x: zone.minX - 8, y: 24 }];
 const demandes = bac.__assets(assets, zone)
   .map(a => a.cle);
 assert.deepStrictEqual([...demandes].sort(), ['anticipe', 'proche']);
@@ -164,7 +164,7 @@ async function attendreSante(base, sortie) {
     api('/api/iso/action', pseudo, { action: act, ...(corps || {}) });
   try {
     const sante = await attendreSante(base, () => sortie);
-    assert.strictEqual(sante.version, 145);
+    assert.strictEqual(sante.version, 146);
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.ia141.polling, false);
     assert.strictEqual(sante.ia141.aLaDemande, true);

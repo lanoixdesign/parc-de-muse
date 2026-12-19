@@ -1,8 +1,8 @@
-/* MimsPark v145 — navigation network-first patiente : un reseau lent ou un echec transitoire ne sert jamais la page hors-ligne. HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
+/* MimsPark v146 — navigation network-first patiente : un reseau lent ou un echec transitoire ne sert jamais la page hors-ligne. HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v145-maison-sans-vote-3h';
+var VERSION = 'mimspark-v146-hud-match-discret-haut';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
 /* v140 : shell minimal a l'installation (4 requetes, pas 14) ;

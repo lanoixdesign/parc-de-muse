@@ -8,12 +8,12 @@ const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const llms = lire('llms.txt');
 
-assert.ok(iso.includes('MimsPark · v145'));
-assert.ok(iso.includes('<script data-boot="v145">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 145'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 145'));
-assert.ok(sw.includes('mimspark-v145-maison-sans-vote-3h'));
-assert.ok(llms.includes('Version actuelle : v145'));
+assert.ok(iso.includes('MimsPark · v146'));
+assert.ok(iso.includes('<script data-boot="v146">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 146'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 146'));
+assert.ok(sw.includes('mimspark-v146-hud-match-discret-haut'));
+assert.ok(llms.includes('Version actuelle : v146'));
 
 // Creation a droite, comme Construction (desktop + mobile).
 assert.ok(iso.includes('#panneau-creation{left:auto;right:0;'));
@@ -144,7 +144,7 @@ assert.ok(passe, 'panneau ferme : ouverture laisse passer');
 // Sport v144 : entree basket sud, guide, itineraire, profondeur, HUD.
 const app144 = app;
 for (const src of [iso, app144]) {
-  assert.ok(src.includes("entree:{ cote:'sud', centre:29, largeur:2.0"),
+  assert.ok(src.includes("entree:{ cote:'sud', centre:37, largeur:2.0"),
     'entree basket sud client+serveur');
   assert.ok(src.includes("id:'gradin-basket-sud-ouest'"));
   assert.ok(src.includes("id:'gradin-basket-sud-est'"));
@@ -162,9 +162,10 @@ assert.ok(iso.includes('return d + 30;'), 'joueur au-dessus du terrain');
 assert.ok(iso.includes('profondeurJoueur144(vue.joueur.x'));
 assert.ok(iso.includes('id="hud-sport-etape144"'));
 assert.ok(iso.includes('id="hud-sport-tirer144"'));
-assert.ok(iso.includes('🎯 Tirer !'));
-for (const etape of ['1️⃣ Entre par l’ouverture libre', '2️⃣ Choisis ton équipe',
-  '3️⃣ Maintiens le clic', '4️⃣ relâche'])
+assert.ok(iso.includes('id="hud-sport-bascule146"'));
+assert.ok(iso.includes('id="hud-sport-plus146"'));
+for (const etape of ['Entre par l’ouverture libre', 'Choisis ton équipe',
+  'Maintiens pour dribbler', 'relâche pour lancer'])
   assert.ok(iso.includes(etape), 'etape HUD ' + etape);
 assert.ok(iso.includes('function tirerSport144'));
 assert.ok(iso.includes("getElementById('hud-sport-tirer144')"));
@@ -257,22 +258,23 @@ assert.ok(Math.hypot(mF144.ballon.vx, mF144.ballon.vy) <= 7.81,
 avancer144(mF144, 4);
 assert.strictEqual(mF144.score.rouge, 1, 'but apres relacher');
 
-// Echelle maisons v144 : porte > joueur 112px, toit credible.
+// Echelle maisons v146 : recalee sans chevauchement voisins
+// (v144 x1,95 = 546px pour parcelles a 320px ecran).
 assert.ok(iso.includes('ECHELLE_BATIMENT144'));
-const echelles144 = { house:1.95, house_b:2.1, clinic:2.0,
-  fire_station:1.9, police:1.9, warehouse:1.9, shop:1.45,
-  apartment:1.15, office_mid:1.3 };
+const echelles144 = { house:1.32, house_b:1.27, clinic:1.2,
+  fire_station:1.21, police:1.27, warehouse:1.22, shop:1.25,
+  apartment:1.15, office_mid:1.25 };
 for (const [nom, e] of Object.entries(echelles144))
   assert.ok(iso.includes(nom + ': ' + e), 'echelle ' + nom);
-assert.ok(60 * echelles144.house > 112, 'porte maison > joueur');
-assert.ok(56 * echelles144.house_b > 112, 'porte house_b > joueur');
-assert.ok(204 * echelles144.house > 340, 'toit maison etage credible');
+assert.ok(280 * echelles144.house < 380, 'maison sans chevauchement');
+assert.ok(292 * echelles144.house_b < 380, 'house_b sans chevauchement');
+assert.ok(60 * echelles144.house > 70, 'porte maison lisible');
 assert.ok(iso.includes('empreinte144: ECHELLE_BATIMENT144[b.sprite] ? [3, 3]'),
   'collision 3x3');
 
 assert.ok(iso.includes('function vitesseLancer144'),
   'prediction lancer basket alignee serveur');
-assert.ok(app.includes('Math.max(0, dist144 - .55) / 1.42'),
+assert.ok(app.includes('Math.max(0, dist144 - depart144) / 1.28'),
   'lancer proche panier borne, pas de survol bout portant');
 
 console.log('test-v144 OK');

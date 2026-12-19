@@ -8,11 +8,11 @@ const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const offline = lire('offline.html');
 
-assert.ok(iso.includes('MimsPark · v145'));
-assert.ok(iso.includes('<script data-boot="v145">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 145'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 145'));
-assert.ok(sw.includes('mimspark-v145-maison-sans-vote-3h'));
+assert.ok(iso.includes('MimsPark · v146'));
+assert.ok(iso.includes('<script data-boot="v146">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 146'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 146'));
+assert.ok(sw.includes('mimspark-v146-hud-match-discret-haut'));
 assert.ok(sw.includes('DELAIS_NAVIGATION143 = [15000, 10000, 10000]'));
 assert.ok(!sw.includes("fetch(req.url, { cache: 'no-store',\n      credentials: 'same-origin' }).catch(function () {\n      return caches.match('/offline.html');"),
   'ancien fallback immediat supprime');
@@ -46,8 +46,8 @@ async function simuler(fetchImpl, cachesImpl) {
 }
 const cachesBase = () => {
   const noms = ['mimspark-v142-enclos-sport-fonctionnel-shell',
-    'mimspark-v145-maison-sans-vote-3h-shell',
-    'mimspark-v145-maison-sans-vote-3h-assets', 'vieux-cache'];
+    'mimspark-v146-hud-match-discret-haut-shell',
+    'mimspark-v146-hud-match-discret-haut-assets', 'vieux-cache'];
   return {
     noms,
     keys: async () => noms.slice(),
@@ -111,8 +111,8 @@ const cachesBase = () => {
   sim = await simuler(async () => new Response('x'), caches);
   await sim.api.purgerAnciensCaches143();
   assert.deepStrictEqual(caches.noms.sort(), [
-    'mimspark-v145-maison-sans-vote-3h-assets',
-    'mimspark-v145-maison-sans-vote-3h-shell']);
+    'mimspark-v146-hud-match-discret-haut-assets',
+    'mimspark-v146-hud-match-discret-haut-shell']);
   console.log('test-v143 purge anciens caches OK');
   console.log('test-v143 OK');
 })().catch(e => { console.error(e); process.exit(1); });

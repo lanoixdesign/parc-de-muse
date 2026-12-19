@@ -90,38 +90,68 @@
         box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:auto;
         align-items:center;gap:10px}
   #annonce-haut .texte{overflow:hidden;text-overflow:ellipsis}
+  /* v146 HUD match discret en haut (decision Micael : moins
+     d'elements = moins de surcharge cognitive). Une pilule
+     compacte centree sous la barre du haut : icone sport, score,
+     temps/periode, mon equipe, actions essentielles en icones.
+     Reglages et actions secondaires replies derriere le bouton
+     points ; consigne courte d'une ligne seulement si necessaire.
+     Aucun grand panneau en bas. Pendant un match, le compte a
+     rebours Nouvel An cede la place et l'annonce descend sous
+     la pilule pour ne rien superposer. */
   #hud-sport142{position:fixed;z-index:17;left:50%;transform:translateX(-50%);
-    top:calc(128px + env(safe-area-inset-top));width:min(430px,calc(100vw - 16px));
-    box-sizing:border-box;background:rgba(15,23,42,.88);color:#fff;
-    border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:8px 12px;
-    font:600 14px system-ui,sans-serif;text-align:center;backdrop-filter:blur(6px)}
+    top:calc(58px + env(safe-area-inset-top));
+    width:fit-content;max-width:calc(100vw - 16px);box-sizing:border-box;
+    background:rgba(15,23,42,.82);color:#fff;
+    border:1px solid rgba(255,255,255,.28);border-radius:22px;
+    padding:4px 8px;font:600 14px system-ui,sans-serif;text-align:center;
+    backdrop-filter:blur(6px);box-shadow:0 4px 16px rgba(0,0,0,.22)}
   #hud-sport142[hidden]{display:none}
-  #hud-sport-score{font-size:30px;font-weight:900;line-height:1.1}
-  #hud-sport-temps{font-size:16px}
-  #hud-sport-message{font-size:13px;opacity:.92;min-height:17px}
-  /* v144 HUD sport en bas, compact : il ne masque plus le terrain
-     ni les clics de deplacement (retour live « je comprends pas »). */
-  #hud-sport142{top:auto!important;
-    bottom:calc(88px + env(safe-area-inset-bottom));
-    width:min(460px,calc(100vw - 16px));padding:6px 10px}
-  #hud-sport-score{font-size:24px}
-  @media (max-width:700px){
-    #hud-sport142{bottom:calc(150px + env(safe-area-inset-bottom))}
+  #hud-sport-ligne146{display:flex;align-items:center;gap:7px;
+    white-space:nowrap}
+  #hud-sport-titre{font-size:17px;line-height:1}
+  #hud-sport-score{font-size:19px;font-weight:900;line-height:1;
+    letter-spacing:.01em}
+  #hud-sport-temps{font-size:13px;font-weight:700;opacity:.92}
+  #hud-sport-equipe146{font-size:14px;line-height:1}
+  #hud-sport-equipe146[hidden]{display:none}
+  #hud-sport-etape144{margin-top:3px;padding:0 6px 2px;
+    font-size:13px;font-weight:800;line-height:1.25;color:#fed7aa;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    max-width:calc(100vw - 40px)}
+  #hud-sport-etape144[hidden]{display:none}
+  #hud-sport142 button{border:0;border-radius:999px;cursor:pointer;
+    width:34px;height:34px;padding:0;flex:0 0 auto;
+    font:700 16px system-ui,sans-serif;background:rgba(255,255,255,.92);
+    color:#172033;display:inline-flex;align-items:center;justify-content:center}
+  #hud-sport142 button[hidden]{display:none}
+  #hud-sport142 button.actif146{background:#f27d26;color:#fff}
+  #hud-sport-tirer144{background:linear-gradient(145deg,#f27d26,#dc2626)!important;
+    color:#fff!important;box-shadow:0 4px 14px rgba(220,38,38,.45)}
+  #hud-sport-plus146{display:flex;align-items:center;gap:6px;
+    justify-content:center;margin-top:5px;padding:5px 2px 3px;
+    border-top:1px solid rgba(255,255,255,.18);white-space:nowrap}
+  #hud-sport-plus146[hidden]{display:none}
+  #hud-sport-config{display:flex;align-items:center;gap:4px}
+  #hud-sport142 select{border:0;border-radius:999px;height:34px;
+    padding:0 6px;font:700 13px system-ui,sans-serif;
+    background:#fff;color:#172033}
+  body:has(#hud-sport142:not([hidden])) #compteur-nouvel-an108{
+    display:none!important}
+  body:has(#hud-sport142:not([hidden])) #annonce-haut{
+    top:calc(132px + env(safe-area-inset-top))!important}
+  @media (max-width:640px){
+    #hud-sport142{top:calc(54px + env(safe-area-inset-top));
+      padding:3px 6px;font-size:13px}
+    #hud-sport-ligne146{gap:5px}
+    #hud-sport-score{font-size:17px}
+    #hud-sport-temps{font-size:12px}
+    #hud-sport142 button{width:32px;height:32px;font-size:15px}
+    #hud-sport142 select{height:32px;font-size:12px;padding:0 3px}
+    #hud-sport-etape144{font-size:12px}
+    body:has(#hud-sport142:not([hidden])) #annonce-haut{
+      top:calc(124px + env(safe-area-inset-top))!important}
   }
-  #hud-sport-etape144{margin-top:6px;padding:8px 10px;border-radius:12px;
-    background:rgba(242,125,38,.22);border:1px solid rgba(242,125,38,.75);
-    font-size:15px;font-weight:800;line-height:1.35}
-  #hud-sport-tirer144{margin-top:8px;padding:12px 26px!important;
-    font-size:19px!important;font-weight:900!important;color:#fff!important;
-    background:linear-gradient(145deg,#f27d26,#dc2626)!important;
-    box-shadow:0 8px 24px rgba(220,38,38,.45)}
-  #hud-sport-tirer144[hidden]{display:none}
-  #hud-sport-boutons,#hud-sport-config{display:flex;flex-wrap:wrap;gap:6px;
-    justify-content:center;margin-top:6px}
-  #hud-sport142 button,#hud-sport142 select{border:0;border-radius:999px;
-    padding:6px 10px;font:700 13px system-ui,sans-serif;background:#fff;color:#172033}
-  #hud-sport-fermer{position:absolute;top:4px;right:4px;padding:2px 7px!important;
-    background:transparent!important;color:#fff!important;opacity:.75}
   #annonce-fermer{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:50%;
         background:rgba(255,255,255,.18);color:#fff;font-size:17px;line-height:1;cursor:pointer}
   /* v106 : aide du menu compartimentee, cachee derriere le
@@ -2175,11 +2205,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v145">
+<script data-boot="v146">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 145; /* v145 version du client charge */
+window.__mimsparkVersion = 146; /* v146 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2460,29 +2490,43 @@ setTimeout(function () {
 </header>
 <div id="annonce-haut" role="status" aria-live="polite"><span class="texte"></span><button id="annonce-fermer" type="button" aria-label="Fermer le message" title="Fermer">✕</button></div>
 <div id="hud-sport142" role="region" aria-label="Match en cours" hidden>
-  <button id="hud-sport-fermer" type="button" aria-label="Masquer le match" title="Masquer">✕</button>
-  <div id="hud-sport-titre">🏟️</div>
-  <div id="hud-sport-score">🔴 0–0 🔵</div>
-  <div id="hud-sport-temps">⏱️ 2:00 · Période 1/2</div>
-  <div id="hud-sport-message"></div>
-  <div id="hud-sport-etape144" role="status"></div>
-  <button id="hud-sport-tirer144" type="button" hidden>🎯 Tirer !</button>
-  <div id="hud-sport-boutons">
-    <button type="button" data-sport142="rouge">🔴 Rouge</button>
-    <button type="button" data-sport142="bleue">🔵 Bleue</button>
-    <button type="button" data-sport142="spectateur">👀</button>
-    <button type="button" data-sport142="demarrer">▶️ Jouer</button>
-    <button type="button" data-sport142="reset">🔄 0–0</button>
-    <button type="button" data-sport142="quitter">Quitter</button>
+  <div id="hud-sport-ligne146">
+    <span id="hud-sport-titre" aria-hidden="true">🏟️</span>
+    <span id="hud-sport-score">🔴 0–0 🔵</span>
+    <span id="hud-sport-temps">2:00 · P1/2</span>
+    <span id="hud-sport-equipe146" hidden></span>
+    <button type="button" data-sport142="rouge" data-equipe146
+      aria-label="Équipe rouge" title="Équipe rouge">🔴</button>
+    <button type="button" data-sport142="bleue" data-equipe146
+      aria-label="Équipe bleue" title="Équipe bleue">🔵</button>
+    <button type="button" data-sport142="spectateur" data-equipe146
+      aria-label="Regarder" title="Regarder">👀</button>
+    <button id="hud-sport-tirer144" type="button" hidden
+      aria-label="Tirer" title="Tirer">🎯</button>
+    <button type="button" data-sport142="demarrer" id="hud-sport-jouer146"
+      aria-label="Jouer" title="Jouer">▶️</button>
+    <button id="hud-sport-bascule146" type="button" aria-expanded="false"
+      aria-controls="hud-sport-plus146" aria-label="Plus d’actions du match"
+      title="Plus">⋯</button>
   </div>
-  <div id="hud-sport-config">
-    <label>⏱️ <select id="sport-duree142" aria-label="Durée par période">
-      <option value="60">1 min</option><option value="120" selected>2 min</option>
-      <option value="180">3 min</option><option value="300">5 min</option></select></label>
-    <label>× <select id="sport-periodes142" aria-label="Nombre de périodes">
-      <option value="1">1</option><option value="2" selected>2</option>
-      <option value="3">3</option><option value="4">4</option></select></label>
-    <button type="button" data-sport142="configurer">✓ Régler</button>
+  <div id="hud-sport-etape144" role="status" hidden></div>
+  <div id="hud-sport-plus146" hidden>
+    <button type="button" data-sport142="reset"
+      aria-label="Remettre le score à 0–0" title="Score 0–0">🔄</button>
+    <button type="button" data-sport142="quitter"
+      aria-label="Quitter le match" title="Quitter">🚪</button>
+    <span id="hud-sport-config">
+      <select id="sport-duree142" aria-label="Durée par période">
+        <option value="60">1 min</option><option value="120" selected>2 min</option>
+        <option value="180">3 min</option><option value="300">5 min</option></select>
+      <select id="sport-periodes142" aria-label="Nombre de périodes">
+        <option value="1">×1</option><option value="2" selected>×2</option>
+        <option value="3">×3</option><option value="4">×4</option></select>
+      <button type="button" data-sport142="configurer"
+        aria-label="Appliquer les réglages" title="Réglages">⚙️</button>
+    </span>
+    <button id="hud-sport-fermer" type="button"
+      aria-label="Masquer le match" title="Masquer">✕</button>
   </div>
 </div>
 <div id="compteur-nouvel-an108" role="status" aria-label="Compte à rebours du Nouvel An">🎆 Nouvel An…</div>
@@ -2571,7 +2615,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v145</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v146</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -3919,21 +3963,21 @@ if (typeof document !== 'undefined') {
 var TW = 128, TH = 64;
 var VITESSE_MARCHE = 1.9; // v84 tuiles/s, pas lisible synchronise au sol
 var VITESSE_COURSE = 3.1;              // tuile isometrique Metro @128
-var W = 35, H = 27;                 // taille du monde en tuiles
-var CHEMINS_X = [4, 9, 25, 30];     // axes d'acces INVISIBLES (route maison)
-var CHEMINS_Y = [3, 7, 19, 23];     // aucun trace dessine : plaine uniforme
+var W = 58, H = 51; /* v146 monde aere */                 // taille du monde en tuiles
+var CHEMINS_X = [6, 14, 43, 52];     // axes d'acces INVISIBLES (route maison)
+var CHEMINS_Y = [5, 12, 32, 39, 46];     // aucun trace dessine : plaine uniforme
 /* Parc de la fontaine vraiment au centre (17,13), parcelles en grille
    reguliere tout autour, plaine uniforme sans chemins. */
-var PARC = { x: 13, y: 11, w: 9, h: 5 };
+var PARC = { x: 22, y: 20, w: 13, h: 9 }; /* v146 */
 /* v76 : panneau d'annonces/publicites deplace au sud-est du parc
    central (demande Micael : cache par le sapin tree_street 13,15 a
    l'ancien emplacement sud-ouest 14.2,16.4). Nouvel emplacement
    degage : aucun arbre devant (sud/est), pres de la fontaine, et
    dessin integre au tri de profondeur comme les autres objets. */
-var TABLEAU_ANNONCES = { x: 19.7, y: 16.3 };
+var TABLEAU_ANNONCES = { x: 34.5, y: 29.5 };
 /* Zone safe ville/parcelles (v53) : frontiere claire, les betes sauvages
    n'y entrent jamais. Hors zone = exploration libre. */
-var ZONE_SAFE = { x: -1, y: -1, w: 37, h: 39 }; /* v142 enclos sportif inclus */
+var ZONE_SAFE = { x: -1, y: -1, w: 60, h: 72 }; /* v142 enclos sportif inclus */
 function estZoneSure(x, y) {
   if (x >= ZONE_SAFE.x && x < ZONE_SAFE.x + ZONE_SAFE.w &&
       y >= ZONE_SAFE.y && y < ZONE_SAFE.y + ZONE_SAFE.h) return true;
@@ -4017,17 +4061,20 @@ var BATIMENTS_CATALOGUE = {
   police:      { sprite: 'police',      interieur: 'police',      delaiHeures: 14 },
   pompiers:    { sprite: 'fire_station', interieur: 'pompiers',   delaiHeures: 14 }
 };
-/* v144 echelle batiments vs joueur 1,75 m (112 px a zoom 1) :
-   mesure avant : maison ancre 204 px (1,8x joueur), porte ~60 px
-   (0,54x joueur, ~0,94 m) ; house_b ancre 176, porte ~56.
-   Les sprites Metro sont des maisons de poupee. Echelle par
-   sprite pour porte > joueur (~120 px, ~1,9 m), toit credible
-   ~350-430 px (5,5-6,7 m, etage), largeur ~3,8 tuiles dans la
-   parcelle 4x3. Collision/porte recalées empreinte 3x3. */
+/* v146 echelle batiments recalee (retour capture Micael v145 :
+   maisons libres agrandies v144 se chevauchaient fortement,
+   toits immenses sur les parcelles voisines). v144 x1,95 donnait
+   une maison de 546 px de large pour des parcelles voisines a
+   320 px ecran : chevauchement mathematique. v146 vise ~370 px
+   de large max (house 280x1,32=370, house_b 292x1,27=371),
+   porte ~79/71 px lisible a hauteur d'homme sans ecraser le
+   voisin, toit ~270 px. Personnage inchange (112 px). Les
+   maisons systeme sont en plus espacees (voir MAISONS_VACANTES141)
+   et le badge Libre ne s'affiche que pres du joueur. */
 var ECHELLE_BATIMENT144 = {
-  house: 1.95, house_b: 2.1, clinic: 2.0, fire_station: 1.9,
-  police: 1.9, warehouse: 1.9, shop: 1.45, apartment: 1.15,
-  office_mid: 1.3
+  house: 1.32, house_b: 1.27, clinic: 1.2, fire_station: 1.21,
+  police: 1.27, warehouse: 1.22, shop: 1.25, apartment: 1.15,
+  office_mid: 1.25
 };
 var NOMS_BATIMENT = {
   maison: 'Maison', appartement: 'Appartement', boutique: 'Boutique',
@@ -4078,9 +4125,47 @@ function normaliserEtatTerrain(etat) {
    symetriques de part et d'autre du parc, rangees au nord et au sud,
    parcelles laterales a hauteur du parc. 48 parcelles, tailles variees
    mais grille claire sur la plaine uniforme. */
+
+/* v146 disposition aeree : migration sure des anciennes positions
+   (journal intact, idempotente). Ancienne parcelle -> meme id nouvelle
+   parcelle meme decalage ; ancien enclos sportif -> +8/+34 ; ancien
+   parc fontaine -> nouveau parc ; exploration inchangee. */
+var ANCIENNES_PARCELLES146 = (function () {
+  var colonnes = [[0,4],[5,4],[10,3],[22,3],[26,4],[31,4]];
+  var rangees = [[0,3],[4,3],[8,3],[16,3],[20,3],[24,3]];
+  var liste = [], n = 0;
+  rangees.forEach(function (r) { colonnes.forEach(function (c) {
+    liste.push({ id:'parcelle-' + (++n), x:c[0], y:r[0], w:c[1], h:r[1] }); }); });
+  [[11,3],[14,2]].forEach(function (r) { colonnes.forEach(function (c) {
+    liste.push({ id:'parcelle-' + (++n), x:c[0], y:r[0], w:c[1], h:r[1] }); }); });
+  return liste;
+})();
+function migrerPosition146(x, y) {
+  if (!isFinite(x) || !isFinite(y)) return { x:x, y:y };
+  var nouvelles = genererParcelles();
+  for (var i = 0; i < nouvelles.length; i++) {
+    var p = nouvelles[i];
+    if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h)
+      return { x:x, y:y };
+  }
+  if (x >= 22 && x < 35 && y >= 20 && y < 29)
+    return { x:x, y:y }; /* nouveau parc de la fontaine */
+  for (var j = 0; j < ANCIENNES_PARCELLES146.length; j++) {
+    var a = ANCIENNES_PARCELLES146[j];
+    if (x >= a.x && x < a.x + a.w && y >= a.y && y < a.y + a.h) {
+      var np = nouvelles.filter(function (q) { return q.id === a.id; })[0];
+      if (np) return { x:np.x + (x - a.x), y:np.y + (y - a.y) };
+    }
+  }
+  if (x >= 1 && x <= 34 && y >= 28.3 && y <= 37.7)
+    return { x:x + 8, y:y + 34 };
+  if (x >= 13 && x < 22 && y >= 11 && y < 16)
+    return { x:x + 11, y:y + 11 };
+  return { x:x, y:y };
+}
 function genererParcelles(extra) {
-  var colonnes = [[0, 4], [5, 4], [10, 3], [22, 3], [26, 4], [31, 4]];
-  var rangees = [[0, 3], [4, 3], [8, 3], [16, 3], [20, 3], [24, 3]];
+  var colonnes = [[0, 4], [8, 4], [16, 3], [38, 3], [46, 4], [54, 4]]; /* v146 espaces 4 tuiles */
+  var rangees = [[0, 3], [7, 3], [14, 3], [34, 3], [41, 3], [48, 3]];
   var parcelles = [], n = 0;
   rangees.forEach(function (r) {
     colonnes.forEach(function (c) {
@@ -4089,7 +4174,7 @@ function genererParcelles(extra) {
     });
   });
   // Rangee centrale, a hauteur du parc : parcelles laterales seulement
-  [[11, 3], [14, 2]].forEach(function (r) {
+  [[21, 3], [27, 3]].forEach(function (r) {
     colonnes.forEach(function (c) {
       n++;
       parcelles.push({ id: 'parcelle-' + n, x: c[0], y: r[0], w: c[1], h: r[1] });
@@ -4107,34 +4192,37 @@ function genererParcelles(extra) {
    d'abord : house/house_b et playground sont reutilises ; seuls
    les sols/lignes/buts/panier absents du catalogue sont dessines
    en propre. Aucun sprite internet/IA pour ces ajouts. */
-var MAISONS_VACANTES141 = ['parcelle-2','parcelle-11','parcelle-15',
-  'parcelle-22','parcelle-28','parcelle-34','parcelle-40','parcelle-47'];
+/* v146 : maisons systeme espacees aux quatre coins du village
+   (avant : colonne est empilee parcelles 22/28/34/40/47, toits
+   les uns sur les autres). Aucune voisine directe. */
+var MAISONS_VACANTES141 = ['parcelle-2','parcelle-12','parcelle-13',
+  'parcelle-21','parcelle-24','parcelle-25','parcelle-33','parcelle-36'];
 /* v142 enclos sportif dans la zone sure : foot 14x8, basket 8x5,
    aire 5x5. Playground/hedge existants reutilises ; buts/paniers
    redessines en propre iso 2:1 couches arriere/avant (references
    licencees documentees README, aucun fichier tiers redistribue). */
-var ENCLOS_SPORT142 = { x:1, y:28.3, w:33, h:9.4, portailX:17.5, portailSudX:29 };
+var ENCLOS_SPORT142 = { x:9, y:62.3, w:33, h:9.4, portailX:25.5, portailSudX:37 }; /* v146 stades eloignes */
 var TERRAINS141 = [
-  { id:'aire-jeux141', type:'jeux', nom:'Aire de jeux', x:2, y:30, w:5, h:5,
+  { id:'aire-jeux141', type:'jeux', nom:'Aire de jeux', x:10, y:64, w:5, h:5,
     spriteExistant:'playground' },
-  { id:'terrain-foot141', type:'foot', nom:'Terrain de foot', x:9, y:29,
+  { id:'terrain-foot141', type:'foot', nom:'Terrain de foot', x:17, y:63,
     w:14, h:8, spriteExistant:null },
   { id:'terrain-basket141', type:'basket', nom:'Terrain de basket',
-    x:25, y:30, w:8, h:5, spriteExistant:null }
+    x:33, y:64, w:8, h:5, spriteExistant:null }
 ];
 function ancragesSport142(t) {
   /* Ancrages monde : bouche de but / centre du cerceau basket.
      Basket : rayon .30, plan z=2.45, meme centre pour le rendu
      ellipse iso et la detection serveur/client. Echelle controlee
      joueur 1,75 m = 106,4 px ecran : 1 tuile sol = 2 m, 64 px
-     verticaux = 1,05 m. Cadre foot 4,4 x 1,81 m, cerceau a
-     2,58 m, ballon stylise 0,46 m de diametre. */
+     verticaux = 1,05 m. Cadre foot 4,4 x 1,81 m, cerceau v146 a
+     2,78 m rayon .24, ballon 0,33 m de diametre. */
   if (t.type === 'foot') return [
     { x:t.x, y:t.y+t.h/2, z:0, bouche:2.2, hauteur:1.72, sens:1 },
     { x:t.x+t.w, y:t.y+t.h/2, z:0, bouche:2.2, hauteur:1.72, sens:-1 }];
   if (t.type === 'basket') return [
-    { x:t.x+.9, y:t.y+t.h/2, z:2.45, rayon:.30, sens:1 },
-    { x:t.x+t.w-.9, y:t.y+t.h/2, z:2.45, rayon:.30, sens:-1 }];
+    { x:t.x+.9, y:t.y+t.h/2, z:2.65, rayon:.24, sens:1 },
+    { x:t.x+t.w-.9, y:t.y+t.h/2, z:2.65, rayon:.24, sens:-1 }];
   return [];
 }
 /* v142 clotures anti-balle autour de chaque stade complet
@@ -4151,11 +4239,11 @@ function ancragesSport142(t) {
 function clotureSport142(t) {
   if (!t || t.type === 'jeux') return null;
   if (t.type === 'foot') return { terrainId:t.id, type:t.type,
-    x:8.6, y:28, w:14.8, h:10, hauteur:2.2,
-    entree:{ cote:'nord', centre:17.5, largeur:1.8, icone:'⚽' } };
+    x:16.6, y:62, w:14.8, h:10, hauteur:2.2,
+    entree:{ cote:'nord', centre:25.5, largeur:1.8, icone:'⚽' } };
   return { terrainId:t.id, type:t.type,
-    x:24.6, y:28.3, w:8.8, h:8.5, hauteur:2.75,
-    entree:{ cote:'sud', centre:29, largeur:2.0, icone:'🏀' } };
+    x:32.6, y:62.3, w:8.8, h:8.5, hauteur:2.75,
+    entree:{ cote:'sud', centre:37, largeur:2.0, icone:'🏀' } };
 }
 function dansClotureSport142(t, x, y) {
   var c = clotureSport142(t);
@@ -4219,17 +4307,17 @@ var SEGMENTS_CLOTURES142 = TERRAINS141.reduce(function (tous, t) {
    0,84 m/rang basket, place tous les 2 m. Capacite 70 (passage entree basket sud). */
 var GRADINS142 = [
   { id:'gradin-foot-nord-ouest', terrainId:'terrain-foot141',
-    x:10.2, x2:15.6, yDevant:28.92, cote:'nord', rangees:2, pas:.30 },
+    x:18.2, x2:23.6, yDevant:62.92, cote:'nord', rangees:2, pas:.30 },
   { id:'gradin-foot-nord-est', terrainId:'terrain-foot141',
-    x:19.4, x2:22.8, yDevant:28.92, cote:'nord', rangees:2, pas:.30 },
+    x:27.4, x2:30.8, yDevant:62.92, cote:'nord', rangees:2, pas:.30 },
   { id:'gradin-foot-sud', terrainId:'terrain-foot141',
-    x:10.2, x2:22.8, yDevant:37.08, cote:'sud', rangees:2, pas:.30 },
+    x:18.2, x2:30.8, yDevant:71.08, cote:'sud', rangees:2, pas:.30 },
   { id:'gradin-basket-nord', terrainId:'terrain-basket141',
-    x:25.6, x2:32.4, yDevant:29.72, cote:'nord', rangees:3, pas:.42 },
+    x:33.6, x2:40.4, yDevant:63.72, cote:'nord', rangees:3, pas:.42 },
   { id:'gradin-basket-sud-ouest', terrainId:'terrain-basket141',
-    x:25.6, x2:28.2, yDevant:35.28, cote:'sud', rangees:3, pas:.42 },
+    x:33.6, x2:36.2, yDevant:69.28, cote:'sud', rangees:3, pas:.42 },
   { id:'gradin-basket-sud-est', terrainId:'terrain-basket141',
-    x:29.8, x2:32.4, yDevant:35.28, cote:'sud', rangees:3, pas:.42 }
+    x:37.8, x2:40.4, yDevant:69.28, cote:'sud', rangees:3, pas:.42 }
 ];
 function placesGradins142() {
   var places = [];
@@ -5537,14 +5625,14 @@ function avancerConstructions(etat, maintenant) {
 var CARTE = { min: -64, max: 96, cellule: 8 };
 CARTE.nb = Math.round((CARTE.max - CARTE.min) / CARTE.cellule); // 20x20
 var DECOUVERTES = [
-  { id: 'fontaine', nom: 'Parc de la fontaine', x: 17, y: 13 },
+  { id: 'fontaine', nom: 'Parc de la fontaine', x: 28, y: 24 },
   { id: 'clairiere-ouest', nom: 'Clairière de l’ouest', x: -28, y: 10 },
   { id: 'riviere-nord', nom: 'Rivière du nord', x: 30, y: -34 },
   { id: 'foret-est', nom: 'Forêt de l’est', x: 58, y: 30 },
   { id: 'colline-sud', nom: 'Colline du sud', x: 6, y: 56 },
-  { id: 'aire-jeux141', nom: 'Aire de jeux', x: 4.5, y: 32.5 },
-  { id: 'terrain-foot141', nom: 'Terrain de foot', x: 17, y: 32 },
-  { id: 'terrain-basket141', nom: 'Terrain de basket', x: 27, y: 32 },
+  { id: 'aire-jeux141', nom: 'Aire de jeux', x: 12.5, y: 66.5 },
+  { id: 'terrain-foot141', nom: 'Terrain de foot', x: 24, y: 67 },
+  { id: 'terrain-basket141', nom: 'Terrain de basket', x: 37, y: 66 },
   { id: 'bois-lointain', nom: 'Bois lointain', x: -44, y: -30 }
 ];
 function celluleCarte(x, y) {
@@ -6065,6 +6153,10 @@ function peutDeplacerCreation92(creation, pseudo) {
 /* ---------- Construction du monde (terrain vierge deterministe) ---------- */
 function construireMonde(META, etat) {
   etat = etat || creerEtatTerrain();
+  /* v146 migration defensive des anciennes positions locales */
+  (etat.batiments || []).concat(etat.creationsLibres || [])
+    .forEach(function (o) { var m = migrerPosition146(o.x, o.y);
+      o.x = m.x; o.y = m.y; });
   var chemins = {}, routes = {}, allees = {}, sol = {}, objets = [],
       solides = {}, etiquettes = [], solidesPonctuels = [];
   var x, y, i, j;
@@ -6101,17 +6193,17 @@ function construireMonde(META, etat) {
      Pas de terrain de jeux a cote de la fontaine (2026-12-17). */
   for (y = PARC.y; y < PARC.y + PARC.h; y++)
     for (x = PARC.x; x < PARC.x + PARC.w; x++)
-      poserSol(x, y, (x >= 15 && x <= 19 && y >= 12 && y <= 14)
+      poserSol(x, y, (x >= 26 && x <= 30 && y >= 23 && y <= 25)
         ? 'plaza' : 'lawn');
-  poser('fountain', 16, 12);
-  poser('tree_round', 13, 11); poser('tree_round', 21, 11);
-  poser('tree_street', 13, 15); poser('tree_round', 13, 13);
-  poser('bench', 15, 14); poser('bench', 19, 12);
-  poser('flowerbed', 14, 11); poser('flowerbed', 20, 11);
-  poser('flowerbed', 14, 15);
-  poser('hedge', 13, 12); poser('hedge', 21, 13);
-  poser('lamp', 15, 12, 'ponctuel'); poser('lamp', 18, 14, 'ponctuel');
-  poser('picnic_table', 14, 13);
+  poser('fountain', 27, 23);
+  poser('tree_round', 23, 21); poser('tree_round', 33, 21);
+  poser('tree_street', 23, 27); poser('tree_round', 23, 24);
+  poser('bench', 26, 25); poser('bench', 30, 23);
+  poser('flowerbed', 25, 21); poser('flowerbed', 31, 21);
+  poser('flowerbed', 25, 27);
+  poser('hedge', 23, 22); poser('hedge', 33, 24);
+  poser('lamp', 26, 23, 'ponctuel'); poser('lamp', 30, 25, 'ponctuel');
+  poser('picnic_table', 24, 24);
   /* v114 : aucune etiquette au sol pour le parc de la fontaine. */
 
   // Parcelles libres en grille autour du parc, bordures douces au rendu
@@ -7512,13 +7604,13 @@ function dessiner(ctx, images, META, monde, vue) {
     } else if (partie === 'panneau142') {
       var panneauX = g.x - g.sens * .28, poteauX = g.x - g.sens * .72;
       traitSport142(pointSport142(poteauX, cy, 0),
-        pointSport142(poteauX, cy, 3.05), '#334155', 6);
-      traitSport142(pointSport142(poteauX, cy, 3.0),
-        pointSport142(panneauX, cy, 2.88), '#334155', 4);
-      var coins = [pointSport142(panneauX, cy - .55, 2.95),
-        pointSport142(panneauX, cy + .55, 2.95),
-        pointSport142(panneauX, cy + .55, 2.25),
-        pointSport142(panneauX, cy - .55, 2.25)];
+        pointSport142(poteauX, cy, 3.25), '#334155', 6);
+      traitSport142(pointSport142(poteauX, cy, 3.2),
+        pointSport142(panneauX, cy, 3.08), '#334155', 4);
+      var coins = [pointSport142(panneauX, cy - .5, 3.15),
+        pointSport142(panneauX, cy + .5, 3.15),
+        pointSport142(panneauX, cy + .5, 2.45),
+        pointSport142(panneauX, cy - .5, 2.45)];
       ctx.beginPath();
       coins.forEach(function (c, i) {
         if (i) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]);
@@ -7532,8 +7624,8 @@ function dessiner(ctx, images, META, monde, vue) {
       ctx.fill();
       ctx.strokeStyle = 'rgba(71,85,105,.58)';
       ctx.lineWidth = Math.max(1.5, 2.2 * zoom); ctx.stroke();
-      traitSport142(pointSport142(panneauX, cy - .38, 2.88),
-        pointSport142(panneauX, cy + .12, 2.34),
+      traitSport142(pointSport142(panneauX, cy - .34, 3.08),
+        pointSport142(panneauX, cy + .1, 2.54),
         'rgba(255,255,255,.38)', 2);
     } else {
       /* Le bras suit la couche du cerceau : devant le panneau a
@@ -7543,13 +7635,13 @@ function dessiner(ctx, images, META, monde, vue) {
           pointSport142(g.x - g.sens * g.rayon, cy, g.z), '#c2410c', 4);
       var centre = pointSport142(g.x, cy, g.z);
       var debut = partie === 'cerceau-arriere142' ? Math.PI : 0;
-      /* Rayon monde .30 -> ellipse ecran 27 x 13,5 (projection
-         2:1), assez large pour que le ballon (r=14) entre. */
+      /* v146 rayon monde .24 -> ellipse ecran 20 x 10, ballon
+         r=10 : proportions credibles, entree toujours lisible. */
       [['rgba(124,45,18,.65)', 7.5], ['#ea580c', 4.5]].forEach(function (s) {
         ctx.strokeStyle = s[0]; ctx.lineWidth = Math.max(2, s[1] * zoom);
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.ellipse(centre[0], centre[1], 27 * zoom, 13.5 * zoom,
+        ctx.ellipse(centre[0], centre[1], 20 * zoom, 10 * zoom,
           0, debut, debut + Math.PI);
         ctx.stroke();
       });
@@ -7557,7 +7649,7 @@ function dessiner(ctx, images, META, monde, vue) {
     ctx.restore();
   }
   function dessinerBallonSport142(m) {
-    var b = m.ballon, sol = ecran(b.x, b.y), r = 14 * zoom;
+    var b = m.ballon, sol = ecran(b.x, b.y), r = 10 * zoom;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.25)';
     ctx.beginPath();
@@ -8333,11 +8425,24 @@ function dessiner(ctx, images, META, monde, vue) {
         ctx.fillStyle = '#ffffff';
         ctx.fillText(String(e.o.nonLues), pb[0] + 16 * zoom, pb[1] - 53 * zoom);
       }
+      /* v146 badge discret : seulement la maison libre la plus
+         proche du joueur, a moins de 7 tuiles. De loin, aucun
+         badge repete sur les toits (surcharge visuelle). */
       if (e.o.batiment && e.o.batiment.vacant141 &&
-          e.o.nom === e.o.batiment.sprite) {
-        var pv141 = ecran(e.o.x + 1, e.o.y + 1);
-        dessinerEtiquette(ctx, pv141[0], pv141[1] - 150 * zoom,
-          '🏠 Libre · vide', zoom, 'rgba(22,163,74,.94)');
+          e.o.nom === e.o.batiment.sprite && vue.joueur) {
+        var distVac146 = Math.hypot(vue.joueur.x - (e.o.x + 1),
+          vue.joueur.y - (e.o.y + 1));
+        var plusProche146 = monde.objets.every(function (o) {
+          return !(o.batiment && o.batiment.vacant141 &&
+            o.nom === o.batiment.sprite) ||
+            Math.hypot(vue.joueur.x - (o.x + 1),
+              vue.joueur.y - (o.y + 1)) >= distVac146 - .001;
+        });
+        if (distVac146 < 7 && plusProche146) {
+          var pv141 = ecran(e.o.x + 1, e.o.y + 1);
+          dessinerEtiquette(ctx, pv141[0], pv141[1] - 118 * zoom,
+            '🏠 Libre', zoom * .85, 'rgba(22,163,74,.92)');
+        }
       }
       if (e.o.batiment && e.o.batiment.etat === 'chantier' &&
           e.o.decorationChantier === 'echafaudage') {
@@ -9189,7 +9294,9 @@ function actionsDisponibles(contexte) {
   if (!contexte.dedans) {
     ajouter('sauter', null, '🤸 Sauter');
     ajouter('courir', null, '🏃 Courir ici');
-    ajouter('ballon', null, '⚽ Jouer au ballon');
+    ajouter('ballon', null,
+      contexte.terrain141 && contexte.terrain141.type === 'basket'
+        ? '🏀 Jouer au ballon' : '⚽ Jouer au ballon');
     if (contexte.assisGradin142)
       ajouter('gradin-relever142', null, '🧍 Se relever des gradins');
     else if (contexte.gradinProche142)
@@ -10572,7 +10679,7 @@ function utiliserVehicule(vehicule, distance) {
            carburant: reste, usure: Math.min(100, (vehicule.usure || 0) + distance * 0.05) };
 }
 function boussoleMaison(x, y, maison) {
-  var cible = maison || { x: 17, y: 13 };
+  var cible = maison || { x: 28, y: 24 };
   var angle = Math.atan2(cible.y - y, cible.x - x);
   var directions = ['est', 'sud-est', 'sud', 'sud-ouest', 'ouest',
                     'nord-ouest', 'nord', 'nord-est'];
@@ -11144,6 +11251,24 @@ function accepterBarriere(suivi, competences, maintenant) {
            fin: suivi.apprentissageJusqua };
 }
 
+/* v146 : rectangle monde d'un gradin (collision joueur/ballon). */
+function rectGradin146(g) {
+  var profondeur = g.rangees * g.pas;
+  return { x1:g.x, x2:g.x2,
+    y1:g.cote === 'nord' ? g.yDevant - profondeur : g.yDevant,
+    y2:g.cote === 'nord' ? g.yDevant : g.yDevant + profondeur,
+    terrainId:g.terrainId, cote:g.cote, yDevant:g.yDevant };
+}
+function dansGradin146(x, y, marge) {
+  if (typeof GRADINS142 === 'undefined') return null;
+  marge = marge || 0;
+  for (var i = 0; i < GRADINS142.length; i++) {
+    var r = rectGradin146(GRADINS142[i]);
+    if (x >= r.x1 - marge && x <= r.x2 + marge &&
+        y >= r.y1 - marge && y <= r.y2 + marge) return r;
+  }
+  return null;
+}
 function estLibre(monde, x, y) {
   /* Collision en cercle (rayon joueur) : on ne passe plus dedans les
      objets, fontaine et arbres compris (v53). */
@@ -11158,6 +11283,10 @@ function estLibre(monde, x, y) {
       if (!seg142.entree && distanceSegment142(x, y, seg142) < .28)
         return false;
     }
+  /* v146 : gradins solides, on ne traverse plus les tribunes
+     (s'asseoir passe par l'action gradin, se relever replace
+     devant). */
+  if (dansGradin146(x, y, .18)) return false;
   var points = [[x, y], [x - r, y], [x + r, y], [x, y - r], [x, y + r],
                 [x - r * 0.7, y - r * 0.7], [x + r * 0.7, y - r * 0.7],
                 [x - r * 0.7, y + r * 0.7], [x + r * 0.7, y + r * 0.7]];
@@ -11196,7 +11325,7 @@ function positionLibreProche(monde, x, y) {
       var ny = y + Math.sin(a / 16 * Math.PI * 2) * r;
       if (estLibre(monde, nx, ny)) return { x: nx, y: ny };
     }
-  return { x: 17.5, y: 14.6 };
+  return { x: 28.5, y: 26.5 };
 }
 function positionValide(p) {
   return p && isFinite(p.x) && isFinite(p.y) &&
@@ -11482,8 +11611,9 @@ if (typeof document !== 'undefined') {
   try { apparenceSauvee = JSON.parse(localStorage.getItem('parcIsoApparence')); } catch (e) {}
   var positionSauvee = null;
   try { positionSauvee = JSON.parse(localStorage.getItem('parcIsoPosition')); } catch (e) {}
-  var joueur = { x: positionValide(positionSauvee) ? positionSauvee.x : 17.5,
-                 y: positionValide(positionSauvee) ? positionSauvee.y : 14.6,
+  if (positionValide(positionSauvee)) positionSauvee = migrerPosition146(positionSauvee.x, positionSauvee.y);
+  var joueur = { x: positionValide(positionSauvee) ? positionSauvee.x : 28.5,
+                 y: positionValide(positionSauvee) ? positionSauvee.y : 26.5,
                  nom: 'mimi', direction: (positionSauvee && positionSauvee.direction) || 'se', frame: 0,
                  enMarche: false, phase: 0, bulle: null, bulleJusqua: 0,
                  pose: null, hauteurAssise: 0, poseTransition: 1,
@@ -11492,6 +11622,7 @@ if (typeof document !== 'undefined') {
 
   /* ===== v142 client sports : HUD, prediction ballon, toucher ===== */
   var sports142 = null, sportSeqVues142 = {}, hudSportMasque142 = false;
+  var hudSportQuitte146 = null; /* stade quitte : HUD ferme jusqu'a sortie */
   var dernierToucher142 = 0, terrainPropose142 = null;
   function matchClient142(id) {
     var m = sports142 && (sports142.matchs || []).filter(function (x) {
@@ -11575,6 +11706,13 @@ if (typeof document !== 'undefined') {
         ' · par ici !' } : null;
   }
   window.__mimsparkMajHud142 = function () { majHudSport142(); };
+  /* v146 : pilule haute compacte. Score, temps, periode, mon
+     equipe ; choix d'equipe en icones seulement sans role ;
+     jouer seulement avant le depart ; tirer seulement pres du
+     ballon ; reset/quitter/reglages replies derriere les points.
+     Consigne courte d'une ligne seulement si necessaire, sinon
+     rien. Le message du match passe par l'annonce du haut. */
+  var hudSportPlus146 = false;
   function majHudSport142() {
     var el = document.getElementById('hud-sport142');
     if (!el) return;
@@ -11582,57 +11720,81 @@ if (typeof document !== 'undefined') {
     var t = tDedans && tDedans.type !== 'jeux' ? tDedans
       : terrainProche144();
     var m = t ? matchClient142(t.id) : null;
-    if (!m || hudSportMasque142) { el.hidden = true; return; }
+    if (hudSportQuitte146 && (!t || t.id !== hudSportQuitte146) &&
+        !TERRAINS141.some(function (x) {
+          return x.id === hudSportQuitte146 &&
+            dansClotureSport142(x, joueur.x, joueur.y); }))
+      hudSportQuitte146 = null;
+    if (!m || hudSportMasque142 || hudSportQuitte146 === t.id) {
+      el.hidden = true; return;
+    }
     el.hidden = false;
-    document.getElementById('hud-sport-titre').textContent =
-      (t.type === 'foot' ? '⚽ Football' : '🏀 Basketball') +
-      (m.monRole ? ' · ' + (m.monRole === 'rouge' ? '🔴 Rouge'
-        : m.monRole === 'bleue' ? '🔵 Bleue' : '👀 Spectateur') : '');
+    var titre146 = document.getElementById('hud-sport-titre');
+    titre146.textContent = t.type === 'foot' ? '⚽' : '🏀';
+    titre146.title = t.type === 'foot' ? 'Football' : 'Basketball';
     document.getElementById('hud-sport-score').textContent =
       '🔴 ' + m.score.rouge + '–' + m.score.bleue + ' 🔵';
     document.getElementById('hud-sport-temps').textContent =
-      '⏱️ ' + formatTemps142(m.restantSecondes) + ' · Période ' +
-      m.periode + '/' + m.nbPeriodes + ' · ' +
-      ({ attente:'Prêt ?', jeu:'En jeu', pause:'Mi-temps',
-         termine:'Terminé' }[m.phase] || m.phase) +
-      ' · 🔴' + m.rouges + ' 🔵' + m.bleues + ' 👀' + m.spectateurs;
-    document.getElementById('hud-sport-message').textContent = m.message || '';
-    /* v144 mecanique claire en 4 etapes, une seule consigne. */
+      formatTemps142(m.restantSecondes) + ' · P' + m.periode + '/' +
+      m.nbPeriodes +
+      (m.phase === 'pause' ? ' ⏸️' : m.phase === 'termine' ? ' 🏁' : '');
+    var equipe146 = document.getElementById('hud-sport-equipe146');
+    equipe146.hidden = !m.monRole;
+    equipe146.textContent = m.monRole === 'rouge' ? '🔴'
+      : m.monRole === 'bleue' ? '🔵' : m.monRole ? '👀' : '';
+    equipe146.title = m.monRole === 'rouge' ? 'Ton équipe : rouge'
+      : m.monRole === 'bleue' ? 'Ton équipe : bleue'
+      : m.monRole ? 'Tu regardes' : '';
+    /* Choix d'equipe visible seulement sans role ; une fois en
+       jeu, changer d'equipe passe par le menu replie. */
+    el.querySelectorAll('[data-equipe146]').forEach(function (b) {
+      b.hidden = !!m.monRole && !hudSportPlus146;
+      b.classList.toggle('actif146',
+        (b.dataset.sport142 === 'rouge' && m.monRole === 'rouge') ||
+        (b.dataset.sport142 === 'bleue' && m.monRole === 'bleue') ||
+        (b.dataset.sport142 === 'spectateur' &&
+          m.monRole === 'spectateur'));
+    });
+    document.getElementById('hud-sport-jouer146').hidden =
+      !(m.phase === 'attente' || m.phase === 'pause');
+    var plus146 = document.getElementById('hud-sport-plus146');
+    plus146.hidden = !hudSportPlus146;
+    var bascule146 = document.getElementById('hud-sport-bascule146');
+    bascule146.setAttribute('aria-expanded',
+      hudSportPlus146 ? 'true' : 'false');
+    bascule146.classList.toggle('actif146', hudSportPlus146);
     var etape144 = document.getElementById('hud-sport-etape144');
     var tirer144 = document.getElementById('hud-sport-tirer144');
     var surTerrain144 = joueur.x >= t.x && joueur.x < t.x + t.w &&
       joueur.y >= t.y && joueur.y < t.y + t.h;
     var distBallon144 = m.ballon ? Math.hypot(joueur.x - m.ballon.x,
       joueur.y - m.ballon.y) : 99;
-    var texteEtape144, montrerTirer144 = false;
+    var texteEtape144 = '', montrerTirer144 = false;
     if (!tDedans) {
       var e144 = entreeSport144(t);
-      texteEtape144 = '1️⃣ Entre par l’ouverture libre ' +
-        (e144.cote === 'sud' ? 'sud, devant toi 🏀' : 'nord ⚽') +
-        ' — suis la flèche, ou clique dans le terrain : je t’y emmène.';
-    } else if (!m.monRole && !surTerrain144) {
-      texteEtape144 = '2️⃣ Va sur le terrain, puis choisis ton équipe : 🔴 Rouge ou 🔵 Bleue.';
+      texteEtape144 = 'Entre par l’ouverture libre ' +
+        (e144.cote === 'sud' ? 'sud 🏀' : 'nord ⚽');
     } else if (!m.monRole) {
-      texteEtape144 = '2️⃣ Choisis ton équipe : 🔴 Rouge ou 🔵 Bleue.';
+      texteEtape144 = surTerrain144 ? 'Choisis ton équipe'
+        : 'Va sur le terrain, choisis ton équipe';
     } else if (m.monRole === 'spectateur') {
-      texteEtape144 = '👀 Tu regardes. Pour jouer : 🔴 Rouge ou 🔵 Bleue.';
+      texteEtape144 = '';
     } else if (!surTerrain144) {
-      texteEtape144 = '3️⃣ Va sur le terrain, jusqu’au ballon au centre.';
+      texteEtape144 = 'Va sur le terrain';
     } else if (m.jePossede144) {
-      texteEtape144 = '🏀 Tu dribbles ! Avance clic/joystick maintenu, ' +
-        '4️⃣ relâche devant le panier pour lancer (2 points).';
+      texteEtape144 = 'Tu dribbles — relâche pour lancer';
       montrerTirer144 = true;
-    } else if (distBallon144 > 1.25) {
-      texteEtape144 = '3️⃣ Maintiens le clic (ou le joystick) et vise ' +
-        'le ballon (' + Math.max(1, Math.round(distBallon144 * 2)) +
-        ' m) : tu cours vite dans cette direction.';
-    } else {
+    } else if (distBallon144 <= 1.25) {
       texteEtape144 = t.type === 'basket'
-        ? '3️⃣ Ballon au sol : maintiens clic/joystick dessus pour le récupérer et dribbler, 4️⃣ relâche pour lancer.'
-        : '4️⃣ Ballon devant toi : maintiens le clic pour le pousser, relâche pour passer/tirer — ou 🎯 Tirer !';
+        ? 'Maintiens pour dribbler, relâche pour lancer'
+        : 'Relâche pour tirer';
       montrerTirer144 = true;
     }
-    if (etape144) etape144.textContent = texteEtape144;
+    /* En jeu loin du ballon : aucune consigne, l'ecran respire. */
+    if (etape144) {
+      etape144.textContent = texteEtape144;
+      etape144.hidden = !texteEtape144;
+    }
     if (tirer144) tirer144.hidden = !montrerTirer144;
     if (sportSeqVues142[m.id] !== m.seq) {
       var premiere = sportSeqVues142[m.id] === undefined;
@@ -11643,12 +11805,22 @@ if (typeof document !== 'undefined') {
   function actionSportClient142(geste, extra) {
     var t = terrainJoueur142();
     if (!t) return Promise.resolve(null);
-    hudSportMasque142 = false;
+    if (geste === 'quitter') {
+      /* v146 quitter ferme definitivement le HUD de ce stade
+         (avant : il se rouvrait aussitot, mi-temps comprise). */
+      hudSportQuitte146 = t.id; hudSportMasque142 = true;
+      hudSportPlus146 = false; terrainPropose142 = t.id;
+    } else hudSportMasque142 = false;
     var donnees = Object.assign({ geste: geste, terrainId: t.id,
       x: joueur.x, y: joueur.y }, extra || {});
     return envoyerAction('sport142', donnees).then(function (d) {
       if (d && d.iso52 && window.__mimsparkAppliquerEtat144)
         window.__mimsparkAppliquerEtat144(d.iso52);
+      if (d && d.reposition146) {
+        joueur.x = d.reposition146.x; joueur.y = d.reposition146.y;
+        joueur.pose = null; joueur.hauteurAssise = 0;
+        joueur.gradin142 = null; cible = null; etapesCible144 = [];
+      }
       if (d && d.message) annoncer(d.message, 3000);
       majHudSport142(); return d;
     }).catch(function (e) {
@@ -11710,6 +11882,15 @@ if (typeof document !== 'undefined') {
     }
     var maintenant = Date.now();
     if (maintenant - dernierToucher142 < 300) return;
+    /* v146 : loin du ballon, aucune prediction locale (le serveur
+       refusait et le ballon revenait au centre d'un coup). On va
+       chercher le ballon, puis on touche a portee. */
+    if (!m.ballon || Math.hypot(joueur.x - m.ballon.x,
+        joueur.y - m.ballon.y) > 1.3) {
+      if (m.ballon && typeof allerVers === 'function')
+        allerVers(m.ballon.x, m.ballon.y, { type:'ballon146' });
+      return;
+    }
     var dx, dy;
     if (cibleX != null) { dx = cibleX - joueur.x; dy = cibleY - joueur.y; }
     else { dx = m.ballon.x - joueur.x; dy = m.ballon.y - joueur.y; }
@@ -11719,7 +11900,7 @@ if (typeof document !== 'undefined') {
     var n = Math.hypot(dx, dy), p = puissance || .65;
     m.ballon.vx = dx / n * (t.type === 'foot' ? 2.6 + 5.2 * p : p < .55 ? 1.7 : 2.9);
     m.ballon.vy = dy / n * (t.type === 'foot' ? 2.6 + 5.2 * p : p < .55 ? 1.7 : 2.9);
-    m.ballon.vz = t.type === 'foot' ? (p > .78 ? 2.4 : 1.1) : p < .55 ? 2.3 : 6.5;
+    m.ballon.vz = t.type === 'foot' ? (p > .78 ? 2.4 : 1.1) : p < .55 ? 2.3 : 6.9;
     actionSportClient142('toucher', { dx: dx / n, dy: dy / n, puissance: p });
   }
   /* v144 prediction lancer basket alignee sur le serveur : meme
@@ -11734,7 +11915,7 @@ if (typeof document !== 'undefined') {
       if (dist > .05 && dist < 4.5 &&
           (hx * dx + hy * dy) / dist > .82)
         vitesse = Math.max(.02, Math.min(3.4,
-          Math.max(0, dist - .55) / 1.42));
+          Math.max(0, dist - .55) / 1.28));
     });
     return vitesse;
   }
@@ -11754,6 +11935,28 @@ if (typeof document !== 'undefined') {
     var cibleTir = t.type === 'foot'
       ? [versDroite ? t.x + t.w : t.x, t.y + t.h / 2]
       : [versDroite ? t.x + t.w - .9 : t.x + .9, t.y + t.h / 2];
+    if (t.type === 'basket' && !m.jePossede144) {
+      /* v146 : sans possession, Tirer va chercher le ballon,
+         le recupere, puis tire vise sur l'arceau de l'equipe. */
+      if (!m.ballon || m.possesseur144) {
+        annoncer('🏀 Ballon déjà en dribble.', 2500); return;
+      }
+      if (Math.hypot(joueur.x - m.ballon.x,
+          joueur.y - m.ballon.y) > 1.15) {
+        allerVers(m.ballon.x, m.ballon.y, { type:'tir146' });
+        annoncer('🏀 Je vais chercher le ballon…', 2500);
+        return;
+      }
+      actionSportClient142('prendre144',
+        { dx:cibleTir[0] - joueur.x, dy:cibleTir[1] - joueur.y })
+        .then(function () {
+          setTimeout(function () {
+            var m2 = matchClient142(t.id);
+            if (m2 && m2.jePossede144) tirerSport144();
+          }, 250);
+        });
+      return;
+    }
     if (t.type === 'basket' && m.jePossede144) {
       var ddx = cibleTir[0] - joueur.x, ddy = cibleTir[1] - joueur.y;
       var nn = Math.hypot(ddx, ddy) || 1;
@@ -11810,6 +12013,7 @@ if (typeof document !== 'undefined') {
     var n = Math.hypot(dx, dy);
     if (n < .05) return;
     controleMatch144.dx = dx / n; controleMatch144.dy = dy / n;
+    controleMatch144.distance146 = n; /* v146 */
     controleMatch144.bouge = true;
   }
   function relacherControle144() {
@@ -11844,6 +12048,8 @@ if (typeof document !== 'undefined') {
   }
   window.__mimsparkControle144 = controleMatch144;
   window.__mimsparkJoueur144 = joueur;
+  window.__mimsparkZoom146 = function () { return zoom; };
+  window.__mimsparkAllerVers146 = function (x, y) { allerVers(x, y, null); };
   document.getElementById('hud-sport-tirer144')
     .addEventListener('click', tirerSport144);
   document.querySelectorAll('[data-sport142]').forEach(function (b) {
@@ -11858,9 +12064,15 @@ if (typeof document !== 'undefined') {
       else actionSportClient142(g);
     });
   });
+  /* v146 : recliquer les points replie les actions du match. */
+  document.getElementById('hud-sport-bascule146')
+    .addEventListener('click', function () {
+      hudSportPlus146 = !hudSportPlus146; majHudSport142();
+    });
   document.getElementById('hud-sport-fermer')
     .addEventListener('click', function () {
-      hudSportMasque142 = true; majHudSport142();
+      hudSportMasque142 = true; hudSportPlus146 = false;
+      majHudSport142();
     });
   /* Prediction ballon entre battements (1,8 s) : meme physique
      simplifiee, serveur autoritatif pour score/temps/corrections. */
@@ -11898,6 +12110,26 @@ if (typeof document !== 'undefined') {
           if (b.x < cl142.x + r142) { b.x = cl142.x + r142; b.vx = Math.abs(b.vx) * .72; }
           if (b.x > cl142.x + cl142.w - r142) { b.x = cl142.x + cl142.w - r142; b.vx = -Math.abs(b.vx) * .72; }
         }
+        /* v146 ballon contre tribunes : rebond, jamais coince
+           dedans (meme regle serveur). */
+        if (b.z < 1.25) {
+          var rg146 = dansGradin146(b.x, b.y, .2);
+          if (rg146) {
+            var sorties146 = [
+              [b.x - (rg146.x1 - .2), 'x', -1],
+              [(rg146.x2 + .2) - b.x, 'x', 1],
+              [b.y - (rg146.y1 - .2), 'y', -1],
+              [(rg146.y2 + .2) - b.y, 'y', 1]
+            ].sort(function (a, c) { return a[0] - c[0]; })[0];
+            if (sorties146[1] === 'x') {
+              b.x = sorties146[2] < 0 ? rg146.x1 - .2 : rg146.x2 + .2;
+              b.vx = Math.abs(b.vx) * .65 * sorties146[2];
+            } else {
+              b.y = sorties146[2] < 0 ? rg146.y1 - .2 : rg146.y2 + .2;
+              b.vy = Math.abs(b.vy) * .65 * sorties146[2];
+            }
+          }
+        }
         /* Meme cerceau que serveur/rendu : touche, centre, descente
            visible sous le plan avant correction/score serveur. */
         if (t.type === 'basket' && m.panierEnCours142) {
@@ -11905,23 +12137,23 @@ if (typeof document !== 'undefined') {
           b.x += (pc.x - b.x) * Math.min(1, h * 9);
           b.y += (pc.y - b.y) * Math.min(1, h * 9);
           b.vx = 0; b.vy = 0; b.vz = Math.min(b.vz, -1.5);
-          if (b.z <= 1.55) m.panierEnCours142 = null;
+          if (b.z <= 1.75) m.panierEnCours142 = null;
         } else if (t.type === 'basket' && b.vz < 0 &&
-            zAvant + .15 > 2.45 && b.z + .15 <= 2.45) {
-          var part = (zAvant + .15 - 2.45) / Math.max(.0001, zAvant - b.z);
+            zAvant + .15 > 2.65 && b.z + .15 <= 2.65) {
+          var part = (zAvant + .15 - 2.65) / Math.max(.0001, zAvant - b.z);
           var cx = xAvant + (b.x - xAvant) * part;
           var cy2 = yAvant + (b.y - yAvant) * part;
           [t.x + .9, t.x + t.w - .9].forEach(function (ax) {
             var ay = t.y + t.h / 2, dist = Math.hypot(cx - ax, cy2 - ay);
-            if (dist <= .30 && !m.panierEnCours142) {
-              b.x = cx; b.y = cy2; b.z = 2.30;
+            if (dist <= .24 && !m.panierEnCours142) {
+              b.x = cx; b.y = cy2; b.z = 2.50;
               b.vx = (ax - cx) * 4; b.vy = (ay - cy2) * 4;
               b.vz = Math.min(b.vz, -1.4);
               m.panierEnCours142 = { x: ax, y: ay };
             } else if (dist > .30 && dist <= .48 && !m.panierEnCours142) {
               var ux = (cx - ax) / dist, uy = (cy2 - ay) / dist;
               var vr = b.vx * ux + b.vy * uy;
-              b.x = cx; b.y = cy2; b.z = 2.30;
+              b.x = cx; b.y = cy2; b.z = 2.50;
               b.vx -= 1.65 * vr * ux; b.vy -= 1.65 * vr * uy;
               b.vz = Math.abs(b.vz) * .35 + .6;
             }
@@ -11933,9 +12165,9 @@ if (typeof document !== 'undefined') {
     });
   }
 
-  var cible = null, etapesCible144 = [], bloqueCible144 = 0, actionEnAttente = null, cheminExplorer = null, fantomeCreation = null, glisserCreation90 = null, deplacementCreation92 = null, minutesPresence90 = 0, niveauCreation90 = 1, zoom = Math.max(1.1, Math.min(1.55, innerWidth / 1050)),
+  var cible = null, etapesCible144 = [], bloqueCible144 = 0, actionEnAttente = null, cheminExplorer = null, fantomeCreation = null, glisserCreation90 = null, deplacementCreation92 = null, minutesPresence90 = 0, niveauCreation90 = 1, zoom = Math.max(1.25, Math.min(1.85, innerWidth / 880)) /* v146 plus proche */,
       zoomDehors = zoom, nuit = false, nuitManuelle = false, temperatureMeteo = null, meteo108 = null, nouvelAn108 = null, touches = {};
-  if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 17.5; joueur.y = 14.6; }
+  if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 28.5; joueur.y = 26.5; }
   var vue = { cx: joueur.x, cy: joueur.y };
   function sauvegarderPosition() {
     try { localStorage.setItem('parcIsoPosition', JSON.stringify(
@@ -12055,8 +12287,8 @@ if (typeof document !== 'undefined') {
     if (!tache) {
       tache = { cle141:src, image:image, src:src,
         essentiel:!!essentiel, fini:fini, etat:'enregistre',
-        x:Number.isFinite(d.x) ? d.x : 17.5,
-        y:Number.isFinite(d.y) ? d.y : 14.6,
+        x:Number.isFinite(d.x) ? d.x : 28.5,
+        y:Number.isFinite(d.y) ? d.y : 26.5,
         w:d.w || 2, h:d.h || 2, interieur:!!d.interieur };
       descripteurs141[src] = tache;
       compteursLazy141.enregistres++;
@@ -12430,7 +12662,7 @@ if (typeof document !== 'undefined') {
       annulerMeuble();
       mode = 'dedans';
       joueur.x = IW / 2; joueur.y = IH - 0.6; cible = null;
-      zoomDehors = zoom; zoom = Math.max(1.05, Math.min(1.5, innerWidth / 1150));
+      zoomDehors = zoom; zoom = Math.max(1.2, Math.min(1.7, innerWidth / 980));
       vue.cx = IW / 2; vue.cy = IH / 2;
       document.getElementById('titre').textContent =
         '🏠 ' + NOMS_INTERIEUR[porte.type] + ' — à arranger comme tu veux';
@@ -12689,12 +12921,125 @@ if (typeof document !== 'undefined') {
     menuContextuelEl.style.top =
       Math.max(6, Math.min(innerHeight - taille - 6, clientY - taille / 2)) + 'px';
   }
-  /* v144 itineraire clic : si la destination est dans un stade
-     cloture (ou dehors alors qu'on est dedans), on passe
-     automatiquement par l'ouverture libre au lieu de pousser
-     la cloture. Etapes : devant l'entree, ouverture, dedans, but. */
+  /* v146 routage clic sans teleport : A* grille 0,5 tuile
+     autour des clotures/gradins quand la ligne droite est
+     bloquee ou que depart/destination touche un stade. Entree
+     par l'ouverture libre depuis tous les cotes, contournement
+     des tribunes, jamais de saut au centre. */
+  function ligneLibre146(a, b) {
+    var n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / .18));
+    for (var i = 1; i < n; i++) {
+      var u = i / n;
+      if (!estLibre(monde, a.x + (b.x - a.x) * u,
+                    a.y + (b.y - a.y) * u)) return false;
+    }
+    return true;
+  }
+  function cheminSport146(dest) {
+    var depart = { x:joueur.x, y:joueur.y };
+    if (ligneLibre146(depart, dest)) return [dest];
+    var pas = .5, marge = 3;
+    var minX = Math.floor(Math.min(depart.x, dest.x) - marge);
+    var maxX = Math.ceil(Math.max(depart.x, dest.x) + marge);
+    var minY = Math.floor(Math.min(depart.y, dest.y) - marge);
+    var maxY = Math.ceil(Math.max(depart.y, dest.y) + marge);
+    /* v146 : bornes elargies au stade entier pour contourner la
+       cloture jusqu'a l'entree opposee (foot depuis le sud). */
+    TERRAINS141.forEach(function (t) {
+      var c = clotureSport142(t); if (!c) return;
+      var pres = function (p) { return p.x >= c.x - 4 &&
+        p.x <= c.x + c.w + 4 && p.y >= c.y - 4 &&
+        p.y <= c.y + c.h + 4; };
+      if (pres(depart) || pres(dest)) {
+        minX = Math.min(minX, Math.floor(c.x - 2));
+        maxX = Math.max(maxX, Math.ceil(c.x + c.w + 2));
+        minY = Math.min(minY, Math.floor(c.y - 2));
+        maxY = Math.max(maxY, Math.ceil(c.y + c.h + 2));
+      }
+    });
+    if ((maxX - minX) * (maxY - minY) > 2600) return null;
+    function noeud(x, y) { return Math.round(x / pas) + ',' +
+      Math.round(y / pas); }
+    var ouvert = [{ x:depart.x, y:depart.y, g:0,
+      f:Math.hypot(dest.x - depart.x, dest.y - depart.y), parent:null }];
+    var vus = {}; vus[noeud(depart.x, depart.y)] = ouvert[0];
+    var but = null, garde = 0;
+    while (ouvert.length && garde++ < 4000) {
+      ouvert.sort(function (a, b) { return a.f - b.f; });
+      var cur = ouvert.shift();
+      if (Math.hypot(dest.x - cur.x, dest.y - cur.y) < .55 &&
+          ligneLibre146(cur, dest)) { but = cur; break; }
+      for (var d = 0; d < 8; d++) {
+        var dx = [1,-1,0,0,1,1,-1,-1][d] * pas;
+        var dy = [0,0,1,-1,1,-1,1,-1][d] * pas;
+        var nx = Math.round((cur.x + dx) / pas) * pas;
+        var ny = Math.round((cur.y + dy) / pas) * pas;
+        if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+        if (!estLibre(monde, nx, ny)) continue;
+        if (dx && dy && (!estLibre(monde, cur.x + dx, cur.y) ||
+            !estLibre(monde, cur.x, cur.y + dy))) continue;
+        var cleN = noeud(nx, ny), g = cur.g + Math.hypot(dx, dy);
+        if (vus[cleN] && vus[cleN].g <= g) continue;
+        var n = { x:nx, y:ny, g:g,
+          f:g + Math.hypot(dest.x - nx, dest.y - ny), parent:cur };
+        vus[cleN] = n; ouvert.push(n);
+      }
+    }
+    if (!but) return null;
+    var points = [];
+    for (var p = but; p && p.parent; p = p.parent)
+      points.unshift({ x:p.x, y:p.y });
+    points.push(dest);
+    /* Simplification ligne de vue. */
+    var simple = [], ancre = depart;
+    for (var i = 0; i < points.length; i++) {
+      if (i === points.length - 1 ||
+          !ligneLibre146(ancre, points[i + 1])) {
+        simple.push(points[i]); ancre = points[i];
+      }
+    }
+    return simple.length ? simple : [dest];
+  }
+  function destSport146(dest) {
+    /* Clic dans les tribunes = devant les tribunes ; clic dans
+       l'enceinte hors terrain = point du terrain le plus proche. */
+    var r = dansGradin146(dest.x, dest.y, .1);
+    if (r) return { x:Math.max(r.x1 + .4, Math.min(r.x2 - .4, dest.x)),
+      y:r.yDevant + (r.cote === 'nord' ? .55 : -.55) };
+    for (var i = 0; i < TERRAINS141.length; i++) {
+      var t = TERRAINS141[i];
+      if (t.type === 'jeux' || !dansClotureSport142(t, dest.x, dest.y))
+        continue;
+      if (dest.x >= t.x && dest.x < t.x + t.w &&
+          dest.y >= t.y && dest.y < t.y + t.h) return dest;
+      return { x:Math.max(t.x + .5, Math.min(t.x + t.w - .5, dest.x)),
+               y:Math.max(t.y + .5, Math.min(t.y + t.h - .5, dest.y)) };
+    }
+    return dest;
+  }
+  function sortirGradins146() {
+    if (!joueur.gradin142) return;
+    var place = placesGradins142().filter(function (p) {
+      return p.id === joueur.gradin142; })[0];
+    quitterGradinClient142(place && place.terrainId);
+    joueur.pose = null; joueur.hauteurAssise = 0;
+    if (place) {
+      var devant = { x:place.x,
+        y:place.cote === 'nord'
+          ? GRADINS142.filter(function (g) {
+              return g.id === place.gradinId; })[0].yDevant + .55
+          : GRADINS142.filter(function (g) {
+              return g.id === place.gradinId; })[0].yDevant - .55 };
+      if (monde && estLibre(monde, devant.x, devant.y)) {
+        joueur.x = devant.x; joueur.y = devant.y;
+      }
+    }
+  }
   function itineraireSport144(dest) {
-    if (mode !== 'dehors') return [dest];
+    if (mode !== 'dehors' || !monde) return [dest];
+    dest = destSport146(dest);
+    var chemin = cheminSport146(dest);
+    if (chemin) return chemin;
     for (var i = 0; i < TERRAINS141.length; i++) {
       var t = TERRAINS141[i];
       if (t.type === 'jeux') continue;
@@ -12711,8 +13056,14 @@ if (typeof document !== 'undefined') {
   }
   function allerVers(x, y, attente) {
     cheminExplorer = null; majBoutonArretExploration90();
+    if (joueur.gradin142) sortirGradins146();
     var dest = mode === 'dehors' && monde
-      ? positionLibreProche(monde, x, y) : { x: x, y: y };
+      ? destSport146({ x:x, y:y }) : { x:x, y:y };
+    if (mode === 'dehors' && monde && !estLibre(monde, dest.x, dest.y) &&
+        !TERRAINS141.some(function (t) {
+          return t.type !== 'jeux' &&
+            dansClotureSport142(t, dest.x, dest.y); }))
+      dest = positionLibreProche(monde, dest.x, dest.y);
     etapesCible144 = itineraireSport144(dest);
     cible = etapesCible144.shift() || dest;
     actionEnAttente = attente || null;
@@ -13365,6 +13716,8 @@ if (typeof document !== 'undefined') {
         !fantomeCreation && !glisse.creationPosee92 &&
         demarrerControle144('souris')) {
       var mc144 = ecranVersMonde(e.clientX, e.clientY);
+      controleMatch144.ecranX146 = e.clientX;
+      controleMatch144.ecranY146 = e.clientY;
       directionControle144(mc144[0] - joueur.x, mc144[1] - joueur.y);
       glisse.controle144 = true;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -13382,6 +13735,8 @@ if (typeof document !== 'undefined') {
   canvas.addEventListener('pointermove', function (e) {
     if (controleMatch144.actif && controleMatch144.source === 'souris' &&
         e.pointerType === 'mouse') {
+      controleMatch144.ecranX146 = e.clientX;
+      controleMatch144.ecranY146 = e.clientY;
       var mm144 = ecranVersMonde(e.clientX, e.clientY);
       var ddx144 = mm144[0] - joueur.x, ddy144 = mm144[1] - joueur.y;
       if (Math.hypot(ddx144, ddy144) > .3)
@@ -13445,6 +13800,12 @@ if (typeof document !== 'undefined') {
   canvas.addEventListener('pointerup', function (e) {
     if (controleMatch144.actif && controleMatch144.source === 'souris' &&
         e.pointerType === 'mouse') {
+      /* v146 direction du tir = position reelle au relacher,
+         pas la derniere direction connue (tirs partis en SE). */
+      var mRel146 = ecranVersMonde(e.clientX, e.clientY);
+      if (Math.hypot(mRel146[0] - joueur.x, mRel146[1] - joueur.y) > .3)
+        directionControle144(mRel146[0] - joueur.x,
+                             mRel146[1] - joueur.y);
       var etaitControle144 = relacherControle144();
       glisse = null;
       if (etaitControle144) return;
@@ -13570,6 +13931,20 @@ if (typeof document !== 'undefined') {
           }
           if (vehiculeAuPoint126(e)) {
             ouvrirMenuRadialObjet(e); glisse = null; return;
+          }
+          /* v146 clic ballon : on va le chercher, possession a
+             l'arrivee, aucun teleport. */
+          var terrainClic146 = terrainAuPoint141(etat, m[0], m[1]);
+          var matchClic146 = terrainClic146 &&
+            terrainClic146.type !== 'jeux'
+            ? matchClient142(terrainClic146.id) : null;
+          if (matchClic146 && matchClic146.ballon &&
+              Math.hypot(m[0] - matchClic146.ballon.x,
+                m[1] - matchClic146.ballon.y) < 1.0) {
+            cameraLibre = false;
+            allerVers(matchClic146.ballon.x, matchClic146.ballon.y,
+              { type:'ballon146' });
+            glisse = null; return;
           }
           var parcelle = parcelleAuPoint(monde.parcelles, m[0], m[1]);
           parcelleSelectionnee = parcelle ? parcelle.id : null;
@@ -14734,7 +15109,6 @@ if (typeof document !== 'undefined') {
     }
     if (id === 'sport-rejoindre142') {
       hudSportMasque142 = false; majHudSport142();
-      annoncer('🏟️ Choisis 🔴 Rouge, 🔵 Bleue ou 👀 spectateur, puis ▶️ Jouer !', 3500);
       return;
     }
     if (id.indexOf('jeux-') === 0 && id.slice(-3) === '142') {
@@ -15177,7 +15551,7 @@ if (typeof document !== 'undefined') {
             besoins = actionBesoins(besoins, 'feu');
           } else if (a[0] === 'retour') {
             cible = maison ? { x: maison.x + maison.w / 2, y: maison.y + maison.h + 0.6 }
-                           : { x: 17, y: 14.6 };
+                           : { x: 28.5, y: 26.5 };
             panneauAventure.style.display = 'none';
           } else besoins = actionBesoins(besoins, a[0]);
           ouvrirAventure();
@@ -15788,6 +16162,10 @@ if (typeof document !== 'undefined') {
     majDetailCreation90(); majModeActif88('construction');
   }
   function ouvrirCreationLibre101() {
+    /* v146 un panneau droite a la fois : Creation ferme Menu. */
+    var sb146 = document.getElementById('sidebar');
+    if (sb146) { sb146.classList.remove('ouverte');
+      sb146.setAttribute('aria-hidden', 'true'); }
     panneauConstructionCatalogue.style.display = 'none';
     statutCreation(''); majChoixCreation(); majVotesCreation();
     panneauCreation.style.display = 'block';
@@ -19229,7 +19607,7 @@ if (typeof document !== 'undefined') {
       ctx.fillText('🌻 MimsPark charge le parc…', t.w / 2, Math.max(70, t.h / 2 - 190));
       return;
     }
-    if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 17.5; joueur.y = 14.6; }
+    if (!isFinite(joueur.x) || !isFinite(joueur.y)) { joueur.x = 28.5; joueur.y = 26.5; }
     if (!isFinite(vue.cx) || !isFinite(vue.cy)) { vue.cx = joueur.x; vue.cy = joueur.y; }
     if (!isFinite(zoom) || zoom <= 0) zoom = 1.3;
     var dx = 0, dy = 0, vitesse = mode === 'dehors' && vehiculeCreation120
@@ -19255,9 +19633,26 @@ if (typeof document !== 'undefined') {
     if (controleMatch144.actif &&
         controleMatch144.source === 'souris') {
       dx = controleMatch144.dx; dy = controleMatch144.dy;
-      vitesse = controleMatch144.terrainId === 'terrain-basket141'
-        ? 3.6 : 4.2;
+      /* v146 : recalcul chaque image depuis la position ecran du
+         pointeur (la camera suit le joueur, sinon la cible fuit). */
+      if (controleMatch144.ecranX146 != null) {
+        var mp146 = ecranVersMonde(controleMatch144.ecranX146,
+          controleMatch144.ecranY146);
+        var vx146 = mp146[0] - joueur.x, vy146 = mp146[1] - joueur.y;
+        var n146 = Math.hypot(vx146, vy146);
+        if (n146 > .01) {
+          controleMatch144.dx = vx146 / n146;
+          controleMatch144.dy = vy146 / n146;
+          dx = controleMatch144.dx; dy = controleMatch144.dy;
+        }
+        controleMatch144.distance146 = n146;
+      }
+      var distP146 = controleMatch144.distance146 || 3;
+      if (distP146 < .25) { dx = 0; dy = 0; }
+      vitesse = Math.min(controleMatch144.terrainId === 'terrain-basket141'
+        ? 3.6 : 4.2, Math.max(.5, distP146 * 2.2));
     }
+    if ((dx || dy) && joueur.gradin142) sortirGradins146();
     if (dx || dy) { cible = null; etapesCible144 = []; actionEnAttente = null; cameraLibre = false;
       if (cheminExplorer) { cheminExplorer = null; majBoutonArretExploration90(); } }
     else if (cible) {
@@ -19269,6 +19664,23 @@ if (typeof document !== 'undefined') {
     var avantX = joueur.x, avantY = joueur.y;
     if (dx || dy) {
       var nx = joueur.x + dx * vitesse * dt, ny = joueur.y + dy * vitesse * dt;
+      /* v146 : en possession basket, on reste sur le terrain
+         (le relache tire au lieu de perdre le ballon dehors). */
+      if (mode === 'dehors') {
+        var tPoss146 = TERRAINS141.filter(function (t) {
+          return t.type === 'basket' && joueur.x >= t.x &&
+            joueur.x < t.x + t.w && joueur.y >= t.y &&
+            joueur.y < t.y + t.h; })[0];
+        if (tPoss146) {
+          var mPoss146 = matchClient142(tPoss146.id);
+          if (mPoss146 && mPoss146.jePossede144) {
+            nx = Math.max(tPoss146.x + .25,
+              Math.min(tPoss146.x + tPoss146.w - .25, nx));
+            ny = Math.max(tPoss146.y + .25,
+              Math.min(tPoss146.y + tPoss146.h - .25, ny));
+          }
+        }
+      }
       var libre = mode === 'dedans'
         ? function (x, y) { return estLibreInterieur(interieur, x, y); }
         : vehiculeCreation120 && vehiculeCreation120.terrain === 'eau'
@@ -19277,11 +19689,30 @@ if (typeof document !== 'undefined') {
         ? function (x, y) { return estLibre(monde, x, y) &&
             !estDansEau(monde, x, y); }
         : function (x, y) { return estLibre(monde, x, y) || estDansEau(monde, x, y); };
-      if (mode === 'dehors' && monde && !libre(joueur.x, joueur.y)) {
-        /* Piege dans un solide : on se degage vers la position libre
-           la plus proche au lieu de rester bloque pour toujours. */
-        var degage = positionLibreProche(monde, joueur.x, joueur.y);
-        joueur.x = degage.x; joueur.y = degage.y;
+      if (mode === 'dehors' && monde && !libre(joueur.x, joueur.y) &&
+          !joueur.gradin142) {
+        /* Piege dans un solide : degagement local seulement,
+           jamais de saut a travers une cloture de stade (v146 :
+           ancienne spirale jusqu'a 4 tuiles = teleport ressenti). */
+        var degage146 = null;
+        for (var rd146 = .2; rd146 <= 1.2 && !degage146; rd146 += .2)
+          for (var ad146 = 0; ad146 < 16 && !degage146; ad146++) {
+            var cx146 = joueur.x + Math.cos(ad146 / 16 * 6.283) * rd146;
+            var cy146 = joueur.y + Math.sin(ad146 / 16 * 6.283) * rd146;
+            var memeCote146 = TERRAINS141.every(function (t) {
+              return t.type === 'jeux' ||
+                dansClotureSport142(t, joueur.x, joueur.y) ===
+                dansClotureSport142(t, cx146, cy146); });
+            if (memeCote146 && libre(cx146, cy146))
+              degage146 = { x:cx146, y:cy146 };
+          }
+        if (degage146) { joueur.x = degage146.x; joueur.y = degage146.y; }
+        else if (!TERRAINS141.some(function (t) {
+            return t.type !== 'jeux' &&
+              dansClotureSport142(t, joueur.x, joueur.y); })) {
+          var degage = positionLibreProche(monde, joueur.x, joueur.y);
+          joueur.x = degage.x; joueur.y = degage.y;
+        }
       } else {
         if (libre(nx, joueur.y)) joueur.x = nx;
         if (libre(joueur.x, ny)) joueur.y = ny;
@@ -19294,7 +19725,17 @@ if (typeof document !== 'undefined') {
              etape bloquee pres du but = etape suivante. */
           if (++bloqueCible144 > 30) {
             bloqueCible144 = 0;
-            cible = etapesCible144.length ? etapesCible144.shift() : null;
+            /* v146 : recalculer le chemin vers la destination
+               finale au lieu de sauter une etape a travers
+               cloture/gradins ; sinon arret propre. */
+            var destFinale146 = etapesCible144.length
+              ? etapesCible144[etapesCible144.length - 1] : cible;
+            var nouveau146 = destFinale146 && monde
+              ? cheminSport146(destFinale146) : null;
+            if (nouveau146 && nouveau146.length) {
+              etapesCible144 = nouveau146;
+              cible = etapesCible144.shift();
+            } else { cible = null; etapesCible144 = []; }
           }
         } else bloqueCible144 = 0;
       }
@@ -19354,7 +19795,9 @@ if (typeof document !== 'undefined') {
         var matchBouge142 = matchClient142(terrainBouge142.id);
         if (terrainPropose142 !== terrainBouge142.id) {
           terrainPropose142 = terrainBouge142.id;
-          hudSportMasque142 = false; majHudSport142();
+          if (hudSportQuitte146 !== terrainBouge142.id)
+            hudSportMasque142 = false;
+          majHudSport142();
           if (!matchBouge142 || !matchBouge142.monRole)
             annoncer((terrainBouge142.type === 'foot' ? '⚽' : '🏀') +
               ' Ballon au centre ! Rejoins 🔴 ou 🔵 pour jouer.', 3500);
@@ -19394,7 +19837,25 @@ if (typeof document !== 'undefined') {
             terrainBouge142.type === 'foot')
           toucherBallon142(.45,
             joueur.x + bougeX * 8, joueur.y + bougeY * 8);
-      } else if (terrainPropose142) {
+      }
+      if (actionEnAttente &&
+          (actionEnAttente.type === 'ballon146' ||
+           actionEnAttente.type === 'tir146') && terrainBouge142) {
+        var mAtt146 = matchClient142(terrainBouge142.id);
+        if (mAtt146 && mAtt146.ballon &&
+            Math.hypot(joueur.x - mAtt146.ballon.x,
+              joueur.y - mAtt146.ballon.y) <= 1.1) {
+          var typeAtt146 = actionEnAttente.type;
+          actionEnAttente = null; cible = null; etapesCible144 = [];
+          if (typeAtt146 === 'tir146') tirerSport144();
+          else if (terrainBouge142.type === 'basket' &&
+              !mAtt146.jePossede144 && !mAtt146.possesseur144)
+            actionSportClient142('prendre144', { dx:1, dy:0 });
+          else if (terrainBouge142.type === 'foot')
+            toucherBallon142(.65);
+        }
+      }
+      if (!terrainBouge142 && terrainPropose142) {
         terrainPropose142 = null; majHudSport142();
       } else if (terrainProche144()) {
         majHudSport142();
@@ -19569,7 +20030,7 @@ if (typeof document !== 'undefined') {
         : mortDouce(besoins, !!parcelleDuJoueur(etat, joueur.nom));
       if (mort) {
         besoins = mort.besoins; vehiculeActif = null; campement = null;
-        joueur.x = 17.5; joueur.y = 14.6; cible = null;
+        joueur.x = 28.5; joueur.y = 26.5; cible = null;
         vue.cx = joueur.x; vue.cy = joueur.y;
         annoncer(mort.message, 7000);
       }
@@ -19763,6 +20224,21 @@ if (typeof document !== 'undefined') {
     for (var i = 0; i < REGLES144.length; i++) {
       var regle = REGLES144[i];
       if (boutons144(regle).indexOf(bouton) < 0) continue;
+      if (!regle.dejaBascule && !estOuvert144(regle) &&
+          regle.panneau !== 'creation-info-popup') {
+        /* v146 un seul panneau droite a la fois : ouvrir ferme
+           Menu/Creation/Construction/autres panneaux ouverts. */
+        REGLES144.forEach(function (autre) {
+          if (autre === regle || autre.dejaBascule ||
+              autre.panneau === 'creation-info-popup' ||
+              autre.panneau === 'aide') return;
+          if (autre.panneau === 'sidebar') fermerSidebar144();
+          else if (autre.panneau && estOuvert144(autre)) {
+            var pAutre = document.getElementById(autre.panneau);
+            if (pAutre) pAutre.style.display = 'none';
+          }
+        });
+      }
       if (!regle.dejaBascule && estOuvert144(regle)) {
         /* Re-clic sur le meme bouton : on ferme, sans rouvrir. */
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();

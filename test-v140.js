@@ -16,12 +16,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v145'));
-assert.ok(iso.includes('<script data-boot="v145">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 145'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 145'));
-assert.ok(sw.includes('mimspark-v145-maison-sans-vote-3h'));
-assert.ok(llms.includes('Version actuelle : v145'));
+assert.ok(iso.includes('MimsPark · v146'));
+assert.ok(iso.includes('<script data-boot="v146">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 146'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 146'));
+assert.ok(sw.includes('mimspark-v146-hud-match-discret-haut'));
+assert.ok(llms.includes('Version actuelle : v146'));
 
 // Client : epingle degrade orange/rose/violet, tete sprite existant,
 // pointe basse, aucun nom dessine, monde + carte.
@@ -142,7 +142,7 @@ assert.ok(!swTexte.includes('meta-interieur.json\'];'),
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 145);
+    assert.strictEqual(sante.version, 146);
     const page = await (await fetch(base + '/')).text();
     assert.ok(page.includes('dessinerEpingle140'));
     // Mesure critique avant/apres : page gzip + meta gzip + 304.
