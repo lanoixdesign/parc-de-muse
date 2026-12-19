@@ -320,6 +320,10 @@ Entrée diagnostiquée, clic gauche véhicule prioritaire, posture vélo recalé
 
 POST d’entrée qui pend : timeouts corps (4 s) et réponse (12 s), logs sûrs début/fin route/durée/code, `POST /api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine pour profils/visite/présence si les POST JSON sont bloqués, reload sur version dynamique et profil choisi conservé.
 
+## v134
+
+Retours live v133 en 500×619 : Construction grille visible dès l’ouverture, Carte bornée en hauteur, poignée Agrandir/Réduire réelle et unifiée (92 % puis retour défaut, jamais repli au premier clic), compte à rebours sous panneaux/menu, annonces et bandeau destination bornés, profils lisibles, version visible dans l’en-tête du menu, libellés catalogue en français naturel sans doublon, météo en °C, badge MC qui intercepte le clic. Marche synchronisée à la distance réelle, départ/arrêt pose neutre, hystérésis 8 directions, autres mims interpolés entre battements de présence.
+
 ## v133
 
 Retours live v132 : annonces/toasts entiers dans le viewport sans chevaucher cœur/MC/compte à rebours ; tuto Retour visible, carte sous le compte à rebours, étape finale Commencer sans Passer ; Construction titre et libellés entiers, traductions complétées, murs distingués par contexte ; fantôme maison vert translucide et barre parcelle cohérente ; chantier une seule étiquette, grue réduite base dans la parcelle, avancement actif expliqué ; mémoire exacte stockée serveur et identique partout.

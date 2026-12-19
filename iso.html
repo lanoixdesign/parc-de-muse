@@ -1768,6 +1768,106 @@
       max-height:100px!important}
   }
 
+  /* v134 retours live v133 viewport 500x619 + marche.
+     Panneaux et menu au-dessus du compte a rebours ; annonces et
+     bandeau destination bornes, jamais tronques ni superposes. */
+  #compteur-nouvel-an108{z-index:8!important;pointer-events:none!important;
+    max-width:min(520px,calc(100vw - 24px))!important}
+  #barre-haut{z-index:20!important}
+  #titre{pointer-events:auto!important;cursor:default}
+  #annonce-haut{z-index:19!important;width:fit-content!important;
+    max-height:calc(100dvh - 150px);overflow-y:auto!important}
+  #explorer-arret{z-index:12!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;
+    max-width:min(620px,calc(100vw - 24px));box-sizing:border-box;
+    white-space:normal;text-align:center;line-height:1.25}
+  #parcelle-barre,#meuble-barre{z-index:12!important;
+    bottom:calc(76px + env(safe-area-inset-bottom))!important;
+    max-width:min(680px,calc(100vw - 20px));box-sizing:border-box;
+    max-height:64px;overflow-y:auto}
+  #panneau,.panneau2{z-index:22!important}
+  #sidebar{z-index:23!important}
+  #sidebar-entete{gap:8px}
+  #version-menu{flex:1 1 auto;margin:0!important;text-align:left!important;
+    white-space:nowrap}
+  /* Noms de profils lisibles : retour a la ligne, jamais d'ellipse. */
+  #profils-liste{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))!important}
+  .profil-nom{white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.2;
+    min-height:2.4em;display:flex;align-items:center;justify-content:center;
+    text-align:center}
+  /* Carte desktop : canvas borne a la hauteur, pied toujours visible. */
+  #panneau-carte[style*="display: block"]{display:flex!important;
+    flex-direction:column;overflow:hidden!important}
+  #panneau-carte > h2,#panneau-carte > #carte-resume,
+  #panneau-carte > p,#panneau-carte > .ligne{flex:0 0 auto}
+  #carte-canvas{flex:1 1 auto;min-height:0;width:min(100%,560px);
+    height:auto;max-height:calc(100dvh - 190px);aspect-ratio:1/1;
+    object-fit:contain;margin:auto}
+  /* Construction desktop court : categories une ligne defilante,
+     grille toujours visible. */
+  @media (max-height:720px){
+    #catalogue-categories{flex-wrap:nowrap!important;overflow-x:auto!important;
+      overflow-y:hidden!important;padding-bottom:2px}
+    #catalogue-categories button{flex:0 0 auto!important;white-space:nowrap}
+    #creation-memoire{margin:3px 0;padding:3px 9px}
+    #catalogue-recherche{padding:8px 11px}
+    #creation-batir{min-height:40px;margin-top:6px!important}
+  }
+  /* Desktop etroit + mobile : feuille basse a hauteur reelle.
+     La hauteur vit dans --hauteur-panneau134 (poignee Agrandir/
+     Reduire + glisser), defaut assez haut pour voir la grille. */
+  @media (max-width:900px) and (orientation:portrait),(max-width:700px){
+    #panneau:not(.accueil),.panneau2,#sidebar{
+      --hauteur-panneau134:52dvh;
+      top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+      left:8px!important;right:8px!important;transform:none!important;
+      width:auto!important;max-width:calc(100vw - 16px)!important;
+      height:min(var(--hauteur-panneau134),
+        calc(100dvh - 16px - env(safe-area-inset-top)
+          - env(safe-area-inset-bottom)))!important;
+      max-height:min(92dvh,
+        calc(100dvh - 16px - env(safe-area-inset-top)
+          - env(safe-area-inset-bottom)))!important;
+      min-height:0!important;border-radius:22px!important;
+      padding:4px 11px calc(10px + env(safe-area-inset-bottom))!important;
+      box-sizing:border-box;overflow-y:auto;overflow-x:hidden}
+    #sidebar{transform:translateY(calc(100% + 16px))!important;
+      visibility:hidden}
+    #sidebar.ouverte{transform:none!important;visibility:visible}
+    #panneau:not(.accueil).replie,.panneau2.replie,#sidebar.replie{
+      height:58px!important;max-height:58px!important;overflow:hidden!important}
+    .poignee-panneau{display:flex!important;position:relative!important;
+      top:auto!important;z-index:6;flex:0 0 auto;width:100%;height:36px;
+      margin:0;padding:0;border:0;background:transparent;color:inherit;
+      align-items:center;justify-content:center;gap:8px;cursor:grab;
+      touch-action:none;font:inherit;font-size:12px;font-weight:900}
+    .poignee-panneau::after{content:attr(data-libelle134);opacity:.85}
+    #panneau-discuter .poignee-panneau{display:none!important}
+    #panneau-construction-catalogue[style*="display: block"],
+    #panneau-carte[style*="display: block"]{
+      display:flex!important;flex-direction:column;overflow:hidden!important}
+    #panneau-construction-catalogue > .poignee-panneau{height:36px}
+    #panneau-construction-catalogue .creation-entete{flex-wrap:nowrap}
+    #panneau-construction-catalogue .creation-entete h2{font-size:16px}
+    #panneau-construction-catalogue #catalogue-grille{
+      flex:1 1 auto!important;min-height:150px!important;
+      max-height:none!important;overflow-y:auto!important;
+      overflow-x:hidden!important;touch-action:pan-y;
+      overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    #carte-canvas{width:min(100%,calc(100dvh - 210px));max-height:none}
+    #compteur-nouvel-an108{max-width:calc(100vw - 24px)!important;
+      font-size:11px}
+  }
+  @media (max-width:900px) and (orientation:portrait) and (max-height:720px),
+         (max-width:700px) and (max-height:720px){
+    /* 500x619 : defaut 62dvh, grille visible des l'ouverture. */
+    #panneau:not(.accueil),.panneau2,#sidebar{--hauteur-panneau134:62dvh}
+    #panneau-construction-catalogue #catalogue-grille{min-height:132px!important}
+  }
+  @media (max-width:420px){
+    #profils-liste{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important}
+  }
+
 </style>
 </head>
 <body>
@@ -1849,11 +1949,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v133">
+<script data-boot="v134">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 133; /* v133 version du client charge */
+window.__mimsparkVersion = 134; /* v134 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2203,7 +2303,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v134</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -2220,7 +2320,6 @@ setTimeout(function () {
   <button class="pill" id="tuto-rejouer-btn" type="button">🎓 Rejouer le tuto</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v133</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
     <button id="tuto-rejouer-aide-btn" type="button">🎓 Rejouer le tuto</button>
@@ -5015,6 +5114,87 @@ function nomAsset(nom) {
     fire_floor_fire_bay_concrete:'Sol béton remise pompiers',
     office_ergonomic_office_chair:'Chaise de bureau ergonomique'
   };
+
+  /* v134 : libelles francais naturels. Le mot a mot inversait
+     l'anglais (Bain tapis, Cafe table, station U/V, biblio, frigo) ;
+     chaque objet concerne a son nom propre, sans doublon. */
+  var naturels134 = {
+    bath_mat_x:'Tapis de bain · orientation X',
+    bath_mat_y:'Tapis de bain · orientation Y',
+    bookshelf_x:'Bibliothèque · orientation X',
+    bookshelf_y:'Bibliothèque · orientation Y',
+    coat_rack:'Portemanteau', coffee_table:'Table basse',
+    counter_drawers:'Plan de travail à tiroirs',
+    counter_drawers_x:'Plan de travail à tiroirs · orientation X',
+    counter_sink:'Plan de travail avec évier',
+    counter_sink_x:'Plan de travail avec évier · orientation X',
+    dining_table:'Table de salle à manger',
+    door_x_closed:'Porte fermée · orientation X',
+    door_x_open:'Porte ouverte · orientation X',
+    door_y_closed:'Porte fermée · orientation Y',
+    door_y_open:'Porte ouverte · orientation Y',
+    floor_bathtile:'Sol en carrelage de bain',
+    floor_carpet:'Sol en moquette', floor_checker:'Sol en damier',
+    floor_herringbone:'Sol en chevrons', floor_oak:'Sol en chêne',
+    floor_stone:'Sol en pierre',
+    fridge_closed:'Réfrigérateur fermé', fridge_open:'Réfrigérateur ouvert',
+    fridge_x_closed:'Réfrigérateur fermé · orientation X',
+    fridge_x_open:'Réfrigérateur ouvert · orientation X',
+    mirror_bath_x:'Miroir de salle de bain · orientation X',
+    mirror_bath_y:'Miroir de salle de bain · orientation Y',
+    office_chair:'Chaise de bureau',
+    rug_living_x:'Tapis de salon · orientation X',
+    rug_living_y:'Tapis de salon · orientation Y',
+    rug_runner_x:'Tapis de couloir · orientation X',
+    rug_runner_y:'Tapis de couloir · orientation Y',
+    sofa_blue_y:'Canapé bleu · orientation Y',
+    sofa_x:'Canapé · orientation X', sofa_y:'Canapé · orientation Y',
+    stove_x_on:'Cuisinière allumée · orientation X',
+    toilet_x:'Toilettes · orientation X',
+    tv_x_off:'Télévision éteinte · orientation X',
+    tv_x_on:'Télévision allumée · orientation X',
+    upper_cabinet_closed:'Placard haut fermé',
+    upper_cabinet_open:'Placard haut ouvert',
+    wardrobe_x_closed:'Armoire fermée · orientation X',
+    wardrobe_x_open:'Armoire ouverte · orientation X',
+    fire_hydrant_display:'Présentoir de borne incendie',
+    firefighter_boot_stand:'Support de bottes de pompier',
+    floor_fire_bay_concrete:'Sol en béton de la remise des pompiers',
+    hose_reel_cart:'Chariot dévidoir de tuyau',
+    scba_tank_rack:'Casier de bouteilles respiratoires',
+    turnout_gear_locker_bank:'Casiers de tenues de pompier',
+    wall_alarm_bell_left:'Mur avec cloche d’alarme · gauche',
+    wall_alarm_bell_right:'Mur avec cloche d’alarme · droite',
+    bedside_cabinet:'Placard de chevet',
+    floor_ward_vinyl:'Sol en vinyle de la chambre',
+    hospital_bed:'Lit d’hôpital', iv_drip_stand:'Support de perfusion',
+    teddy_bear:'Ours en peluche', waiting_chairs:'Chaises d’attente',
+    wall_double_doors_left:'Mur avec double porte · gauche',
+    wall_double_doors_right:'Mur avec double porte · droite',
+    copy_paper_box_stack:'Pile de boîtes de papier',
+    cubicle_workstation:'Poste de travail en box',
+    ergonomic_office_chair:'Chaise de bureau ergonomique',
+    floor_office_carpet_tile:'Dalle de moquette de bureau',
+    multifunction_printer:'Imprimante multifonction',
+    planter_divider_shelf:'Cloison jardinière avec étagère',
+    standing_desk:'Bureau debout',
+    evidence_locker_bank:'Casiers à preuves',
+    interrogation_table_set:'Ensemble table d’interrogatoire',
+    mugshot_camera_tripod:'Appareil photo d’identité sur trépied',
+    wall_lineup_height_lines_left:'Mur avec toise · gauche',
+    wall_lineup_height_lines_right:'Mur avec toise · droite',
+    banana_hanger_stand:'Présentoir à bananes',
+    candy_impulse_rack:'Présentoir de bonbons près de la caisse',
+    canned_goods_pyramid:'Pyramide de conserves',
+    checkout_conveyor_lane:'Caisse avec tapis roulant',
+    floor_supermarket_vinyl:'Sol en vinyle du supermarché',
+    grocery_gondola_shelf:'Gondole d’épicerie avec étagères',
+    produce_display_table:'Table de présentation des fruits et légumes',
+    shopping_cart_row:'Rangée de chariots de courses',
+    wall_pegboard_snack_hooks_left:'Mur perforé à crochets pour en-cas · gauche',
+    wall_pegboard_snack_hooks_right:'Mur perforé à crochets pour en-cas · droite'
+  };
+  if (naturels134[brut]) return naturels134[brut];
   if (courts133[brut]) return courts133[brut];
   if (exacts[brut]) return exacts[brut];
   var directions = { ne:'NE', nw:'NO', se:'SE', sw:'SO' }; /* v124 orientations lisibles */
@@ -5027,7 +5207,8 @@ function nomAsset(nom) {
     ground_brick:'Sol en brique', ground_concrete:'Sol en béton',
     ground_lawn:'Pelouse', ground_lot:'Terrain', ground_pavers:'Pavés',
     ground_plaza:'Place pavée', ground_water:'Eau au sol' })[brut] || 'Sol';
-  if (/^parking_/.test(brut)) return 'Stationnement ' + brut.slice(-1).toUpperCase();
+  if (/^parking_/.test(brut)) return 'Place de stationnement · ' +
+    brut.slice(-1).toUpperCase();
   var mots = { armchair:'fauteuil', bath:'bain', mat:'tapis de bain', bathtub:'baignoire',
     bed:'lit', books:'livres', bookshelf:'bibliothèque', candles:'bougies', chair:'chaise',
     clock:'horloge', coat:'manteau', rack:'portemanteau', coffee:'café', table:'table',
@@ -5070,6 +5251,18 @@ function nomAsset(nom) {
   var traduits = morceaux.map(function (m) { return mots[m] || m; });
   var texte = traduits.join(' ').replace(/\s+/g, ' ').trim();
   texte = texte.charAt(0).toUpperCase() + texte.slice(1);
+  /* v134 : murs et orientations en francais naturel. */
+  texte = texte
+    .replace(/^Mur (bleu|crème|sauge) porte /, 'Mur $1 avec porte ')
+    .replace(/^Mur (bleu|crème|sauge) fenêtre /, 'Mur $1 avec fenêtre ')
+    .replace(/^Mur (bleu|crème|sauge) poteau coupé /,
+             'Mur $1 avec poteau bas ')
+    .replace(/^Mur (bleu|crème|sauge) poteau haut /,
+             'Mur $1 avec poteau haut ')
+    .replace(/^Mur (bleu|crème|sauge) coupé /, 'Mur $1 bas ')
+    .replace(/^Mur horloge /, 'Mur avec horloge ')
+    .replace(/^Mur crème crédence /, 'Mur crème avec crédence ')
+    .replace(/ · ([XY])$/, ' · orientation $1');
   /* v133 : les murs plain/end des cinq packs portaient le meme
      libelle apres retrait du prefixe ; le contexte les distingue. */
   if (contexte133 && /^(Mur uni|Mur extrémité) /.test(texte) &&
@@ -5544,9 +5737,21 @@ function cheminRectangleArrondi(ctx, x, y, w, h, r) {
 }
 /* Etiquette d'information ancree a un lieu/objet (jamais au joueur). */
 function dessinerEtiquette(ctx, cx, cy, texte, zoom, fond) {
-  ctx.font = '700 ' + Math.max(12, 16 * zoom) + 'px system-ui, sans-serif';
+  /* v134 : etiquette toujours entiere dans le viewport (destination,
+     chemin, parcelle), police reduite si le texte est long. */
+  var largeurVue134 = (ctx.canvas && ctx.canvas.width) || 0;
+  var taille134 = Math.max(12, 16 * zoom);
+  ctx.font = '700 ' + taille134 + 'px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  var w = ctx.measureText(texte).width + 30;
+  if (largeurVue134 && ctx.measureText(texte).width + 30 > largeurVue134 - 16) {
+    taille134 = Math.max(10, taille134 *
+      (largeurVue134 - 46) / Math.max(1, ctx.measureText(texte).width));
+    ctx.font = '700 ' + taille134 + 'px system-ui, sans-serif';
+  }
+  var w = Math.min(ctx.measureText(texte).width + 30,
+    largeurVue134 ? largeurVue134 - 16 : Infinity);
+  if (largeurVue134)
+    cx = Math.max(w / 2 + 8, Math.min(largeurVue134 - w / 2 - 8, cx));
   var h = 34 * zoom + 8;
   ctx.fillStyle = fond || 'rgba(18,36,56,0.9)';
   cheminRectangleArrondi(ctx, cx - w / 2, cy - h / 2, w, h, 12 * zoom + 3);
@@ -7033,23 +7238,92 @@ function directionDepuis(dx, dy) {
   if (a >= -121.7 && a < -58.3) return 'n';
   return 'ne';
 }
-/* v84 : cadence de marche calee sur la distance reelle au sol.
-   Un cycle complet (4 frames jambes/bras opposes) par ~0,74 tuile :
-   a 1,9 tuile/s, ~10 frames/s et un pas par ~0,37 tuile, la foulee
-   correspond au deplacement au lieu de glisser. Le corps accompagne :
-   rebond, balancement lateral et leger tangage a chaque pas. */
+/* v134 marche : cadence calee sur la distance reelle au sol.
+   Un cycle complet (2 pas, jambes/bras opposes frames 1-4) par
+   ~1,15 tuile : a 1,9 tuile/s ~1,65 cycle/s (6,6 frames/s), en
+   course 3,1 tuiles/s ~2,7 cycles/s. La foulee suit le deplacement,
+   les pieds ne glissent plus sur place. Depart depuis la pose
+   neutre (frame 0), arret = retour immediat pose neutre. */
+var CYCLES_MARCHE_PAR_TUILE134 = 0.87;
 function avancerPhaseMarche(phase, distance) {
-  return (phase || 0) + Math.max(0, distance || 0) * 1.35;
+  return (phase || 0) + Math.max(0, distance || 0) *
+    CYCLES_MARCHE_PAR_TUILE134;
 }
 function frameMarche(phase) {
-  return Math.floor((phase || 0) * 4) % 4;
+  return Math.floor(((phase || 0) % 1 + 1) % 1 * 4) % 4;
 }
 function pasMarcheVisuel(phase) {
   var a = (phase || 0) * Math.PI * 2;
-  return { rebond: Math.abs(Math.sin(a)) * 5,
-           balancement: Math.sin(a) * 2.2,
-           tangage: Math.sin(a) * 0.035,
-           ecrasement: 1 - Math.abs(Math.cos(a)) * 0.018 };
+  return { rebond: Math.abs(Math.sin(a)) * 3.2,
+           balancement: Math.sin(a) * 1.4,
+           tangage: Math.sin(a) * 0.022,
+           ecrasement: 1 - Math.abs(Math.cos(a)) * 0.01 };
+}
+/* Orientation 8 directions avec hysteresis : pres d'une frontiere
+   de secteur (joystick analogique), la direction ne clignote plus. */
+var CENTRES_DIRECTION134 = { e: 0, se: 26.6, s: 90, so: 153.4,
+  o: 180, no: -153.4, n: -90, ne: -26.6 };
+function directionMarche134(actuelle, dx, dy) {
+  var nouvelle = directionDepuis(dx, dy);
+  if (!nouvelle || !actuelle || nouvelle === actuelle) return nouvelle;
+  var sx = dx - dy, sy = (dx + dy) / 2;
+  var angle = Math.atan2(sy, sx) * 180 / Math.PI;
+  var centre = CENTRES_DIRECTION134[actuelle];
+  if (centre == null) return nouvelle;
+  var ecart = Math.abs(((angle - centre + 540) % 360) - 180);
+  return ecart < 40 ? actuelle : nouvelle;
+}
+/* Etat de marche local : depart neutre, phase par distance reelle,
+   arret neutre. Mute et retourne le joueur. */
+function majMarche134(joueur, bougeX, bougeY) {
+  var distance = Math.hypot(bougeX, bougeY);
+  var etaitEnMarche = !!joueur.enMarche;
+  joueur.enMarche = distance > 0.0005;
+  if (!joueur.enMarche) {
+    joueur.frame = 0; joueur.phase = 0;
+    return distance;
+  }
+  if (!etaitEnMarche) joueur.phase = 0;
+  joueur.direction = directionMarche134(joueur.direction,
+    bougeX, bougeY) || joueur.direction;
+  joueur.phase = avancerPhaseMarche(joueur.phase, distance);
+  joueur.frame = frameMarche(joueur.phase);
+  return distance;
+}
+/* Autres mims : la presence arrive par battements (~1,8 s). Sans
+   interpolation ils se teleportaient puis glissaient frame figee.
+   On avance la position affichee vers la cible a vitesse bornee,
+   phase par distance affichee reelle, arret neutre a l'arrivee. */
+function avancerAutreMim134(etat, cible, dt) {
+  if (!etat) etat = { x: cible.x, y: cible.y, phase: 0, frame: 0,
+    enMarche: false, direction: cible.direction || 'se' };
+  var dx = cible.x - etat.x, dy = cible.y - etat.y;
+  var distance = Math.hypot(dx, dy);
+  if (distance > 4) { /* changement de lieu : pas de traversee */
+    etat.x = cible.x; etat.y = cible.y;
+    etat.enMarche = false; etat.frame = 0; etat.phase = 0;
+    etat.direction = cible.direction || etat.direction;
+    return etat;
+  }
+  if (distance < 0.02) {
+    etat.x = cible.x; etat.y = cible.y;
+    etat.enMarche = false; etat.frame = 0; etat.phase = 0;
+    if (cible.direction) etat.direction = cible.direction;
+    return etat;
+  }
+  var vitesse = Math.max(1.9, Math.min(3.4, distance / 0.9));
+  var pas = Math.min(distance, vitesse * Math.max(0, dt || 0));
+  if (!etat.enMarche) etat.phase = 0;
+  etat.x += dx / distance * pas;
+  etat.y += dy / distance * pas;
+  etat.direction = directionMarche134(etat.direction, dx, dy) ||
+    etat.direction;
+  etat.phase = avancerPhaseMarche(etat.phase, pas);
+  etat.frame = frameMarche(etat.phase);
+  etat.enMarche = pas > 0.0005 &&
+    Math.hypot(cible.x - etat.x, cible.y - etat.y) >= 0.02;
+  if (!etat.enMarche) { etat.frame = 0; etat.phase = 0; }
+  return etat;
 }
 function hexVersRgb(hex) {
   var n = parseInt(String(hex).replace('#', ''), 16);
@@ -7166,9 +7440,11 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   var rebond = pasVisuel ? pasVisuel.rebond * z : 0;
   if (source) {
     var resserre = !pose && (direction === 's' || direction === 'n')
-      ? 0.78 : 1;
-    var penche = !pose && direction === 'e' ? -0.055
-      : !pose && direction === 'o' ? 0.055 : 0;
+      ? 0.86 : !pose && (direction === 'e' || direction === 'o')
+      ? 0.9 : 1;
+    /* v134 : profil penche vers sa direction (e a droite, o a gauche). */
+    var penche = !pose && direction === 'e' ? 0.04
+      : !pose && direction === 'o' ? -0.04 : 0;
     if (pasVisuel) penche += pasVisuel.tangage;
     ctx.save();
     ctx.translate(p[0] + decalageX125 + (pasVisuel ? pasVisuel.balancement * z : 0),
@@ -8940,6 +9216,9 @@ if (typeof module !== 'undefined' && module.exports) {
                      nomFrameJoueur: nomFrameJoueur,
                      directionDepuis: directionDepuis, zonePixel: zonePixel,
                      avancerPhaseMarche: avancerPhaseMarche,
+                     directionMarche134: directionMarche134,
+                     majMarche134: majMarche134,
+                     avancerAutreMim134: avancerAutreMim134,
                      frameMarche: frameMarche, pasMarcheVisuel: pasMarcheVisuel,
                      nomFrameJoueur: nomFrameJoueur,
                      SPRITE_DIRECTION: SPRITE_DIRECTION,
@@ -9108,6 +9387,12 @@ if (typeof document !== 'undefined') {
   }
   document.getElementById('annonce-fermer')
     .addEventListener('click', fermerAnnonce);
+  /* v134 : le badge MC intercepte le clic, aucune destination
+     ne se marque derriere la barre du haut. */
+  ['pointerdown','pointerup','click'].forEach(function (type134) {
+    document.getElementById('titre').addEventListener(type134,
+      function (e134) { e134.stopPropagation(); });
+  });
   document.addEventListener('pointerdown', function (e) {
     var el = document.getElementById('annonce-haut');
     if (el && el.style.display !== 'none' &&
@@ -10587,7 +10872,7 @@ if (typeof document !== 'undefined') {
     var icone108 = meteo108 && iconesMeteo108[meteo108.temps]
       ? iconesMeteo108[meteo108.temps] : (nuit ? '🌙' : '☀️');
     boutonNuit.textContent = icone108 +
-      (temperatureMeteo != null ? ' ' + temperatureMeteo + '°' : '');
+      (temperatureMeteo != null ? ' ' + temperatureMeteo + ' °C' : '');
     var libelleNuit = (meteo108 && meteo108.libelle ? meteo108.libelle
         : (nuit ? 'Nuit' : 'Jour')) +
       (temperatureMeteo != null ? ' · ' + temperatureMeteo + ' °C' : '') +
@@ -10681,29 +10966,47 @@ if (typeof document !== 'undefined') {
      Clic : replie/deplie. Glisser : hauteur libre, jamais plus
      de la moitie de l'ecran. Desktop inchange (poignee masquee). */
   function installerPoignees89() {
-    document.querySelectorAll('#panneau,.panneau2:not(#creation-detail),#sidebar').forEach(function (panneau) {
+    /* v134 : une seule logique pour tous les panneaux (Construction,
+       Carte, menu, Aventure...). Clic = Agrandir a 92 % puis revenir
+       a la hauteur par defaut ; jamais de repli au premier clic
+       (bug v133 : « Agrandir » repliait la Carte). Glisser = hauteur
+       libre bornee, repli seulement si on descend presque en bas.
+       La hauteur vit dans --hauteur-panneau134, lue par le CSS final
+       (les height!important historiques ecrasaient l'inline). */
+    document.querySelectorAll(
+      '#panneau,.panneau2:not(#creation-detail):not(#panneau-discuter),#sidebar'
+    ).forEach(function (panneau) {
       if (panneau.querySelector(':scope > .poignee-panneau')) return;
       var poignee = document.createElement('button');
       poignee.type = 'button'; poignee.className = 'poignee-panneau';
-      poignee.setAttribute('aria-label', 'Réduire ou agrandir le panneau');
-      poignee.setAttribute('aria-expanded', 'true');
+      poignee.setAttribute('aria-label', 'Agrandir le panneau');
+      poignee.setAttribute('aria-expanded', 'false');
+      poignee.dataset.libelle134 = '⤢ Agrandir';
       panneau.insertBefore(poignee, panneau.firstChild);
       var departY = 0, departH = 0, glisse = false, bouge = false;
+      function hauteurDefaut134() {
+        return innerHeight * (innerHeight <= 720 ? .62 : .52);
+      }
+      function majLibelle134(grand) {
+        poignee.setAttribute('aria-expanded', grand ? 'true' : 'false');
+        poignee.setAttribute('aria-label',
+          grand ? 'Réduire le panneau' : 'Agrandir le panneau');
+        poignee.dataset.libelle134 = grand ? '⤡ Réduire' : '⤢ Agrandir';
+      }
+      function appliquerHauteur134(h) {
+        panneau.style.setProperty('--hauteur-panneau134', h + 'px');
+        if (panneau.id === 'panneau-construction-catalogue')
+          panneau.style.setProperty('--hauteur-construction131', h + 'px');
+        panneau.style.height = '';
+        poignee.setAttribute('aria-valuenow',
+          String(Math.round(h / innerHeight * 100)));
+        majLibelle134(h > innerHeight * .7);
+      }
       poignee.addEventListener('pointerdown', function (e) {
         glisse = true; bouge = false; departY = e.clientY;
         departH = panneau.getBoundingClientRect().height;
-        poignee.setPointerCapture(e.pointerId);
+        if (poignee.setPointerCapture) poignee.setPointerCapture(e.pointerId);
       });
-      function appliquerHauteur131(h) {
-        /* v131 : Construction lit --hauteur-construction131
-           (les height!important historiques ecrasaient l'inline). */
-        if (panneau.id === 'panneau-construction-catalogue')
-          panneau.style.setProperty('--hauteur-construction131',
-            h + 'px');
-        else panneau.style.height = h + 'px';
-        poignee.setAttribute('aria-valuenow',
-          String(Math.round(h / innerHeight * 100)));
-      }
       poignee.addEventListener('pointermove', function (e) {
         if (!glisse) return;
         var delta = departY - e.clientY;
@@ -10711,60 +11014,57 @@ if (typeof document !== 'undefined') {
         if (!bouge) return;
         e.preventDefault();
         var maxH = Math.min(innerHeight * .92, 920);
-        var minH = panneau.id === 'panneau-construction-catalogue'
-          ? Math.min(innerHeight * .46, maxH) : 58;
-        var h = Math.max(minH, Math.min(maxH, departH + delta));
+        var h = Math.max(58, Math.min(maxH, departH + delta));
         panneau.classList.remove('replie');
         panneau.classList.toggle('remonte115', h > innerHeight * .5);
         panneau.classList.toggle('remonte116', h > innerHeight * .78);
-        appliquerHauteur131(h);
+        appliquerHauteur134(h);
       });
-      function finirGlisse131() {
+      function finirGlisse134() {
         glisse = false;
-        if (bouge && panneau.id !== 'panneau-construction-catalogue' &&
-            panneau.getBoundingClientRect().height <= 90) {
-          panneau.classList.add('replie'); panneau.style.height = '';
-          poignee.setAttribute('aria-expanded', 'false');
+        if (bouge && panneau.getBoundingClientRect().height <= 90) {
+          panneau.classList.add('replie');
+          panneau.style.removeProperty('--hauteur-panneau134');
+          panneau.style.removeProperty('--hauteur-construction131');
+          majLibelle134(false);
         }
       }
-      poignee.addEventListener('pointerup', finirGlisse131);
-      poignee.addEventListener('pointercancel', finirGlisse131);
+      poignee.addEventListener('pointerup', finirGlisse134);
+      poignee.addEventListener('pointercancel', finirGlisse134);
       poignee.addEventListener('click', function () {
         if (bouge) { bouge = false; return; }
-        if (panneau.id === 'panneau-construction-catalogue') {
-          /* v131 : clic poignee = bascule 46 % <-> 92 %. */
-          var grand131 = panneau.getBoundingClientRect().height >
-            innerHeight * .7;
-          panneau.classList.remove('replie');
-          appliquerHauteur131(innerHeight * (grand131 ? .46 : .92));
-          panneau.classList.toggle('remonte116', !grand131);
-          poignee.setAttribute('aria-expanded',
-            grand131 ? 'false' : 'true');
-          return;
-        }
-        var replie = panneau.classList.toggle('replie');
-        if (!replie) panneau.style.height = '';
-        poignee.setAttribute('aria-expanded', replie ? 'false' : 'true');
+        var grand = panneau.getBoundingClientRect().height >
+          innerHeight * .7 && !panneau.classList.contains('replie');
+        panneau.classList.remove('replie');
+        appliquerHauteur134(grand ? hauteurDefaut134()
+                                  : innerHeight * .92);
+        panneau.classList.toggle('remonte116', !grand);
       });
       new MutationObserver(function () {
         var visible = panneau.id === 'sidebar'
           ? panneau.classList.contains('ouverte')
-          : panneau.style.display === 'block';
+          : panneau.style.display === 'block' ||
+            panneau.style.display === 'flex';
         if (visible && panneau.dataset.etaitVisible89 !== '1') {
-          panneau.classList.remove('replie'); panneau.classList.remove('remonte115');
+          panneau.classList.remove('replie');
+          panneau.classList.remove('remonte115');
           panneau.classList.remove('remonte116');
           panneau.style.height = '';
+          panneau.style.removeProperty('--hauteur-panneau134');
           panneau.style.removeProperty('--hauteur-construction131');
-          poignee.setAttribute('aria-expanded', 'true');
+          majLibelle134(false);
           panneau.scrollTop = 0;
         }
         panneau.dataset.etaitVisible89 = visible ? '1' : '0';
-      }).observe(panneau, { attributes: true, attributeFilter: ['style', 'class'] });
+      }).observe(panneau, { attributes: true,
+        attributeFilter: ['style', 'class'] });
     });
     addEventListener('resize', function () {
-      if (innerWidth > 900 || innerHeight <= 520)
+      if (innerWidth > 900)
         document.querySelectorAll('.replie').forEach(function (p) {
-          p.classList.remove('replie'); p.style.height = ''; });
+          p.classList.remove('replie'); p.style.height = '';
+          p.style.removeProperty('--hauteur-panneau134');
+          p.style.removeProperty('--hauteur-construction131'); });
     });
   }
   installerPoignees89();
@@ -14057,6 +14357,7 @@ if (typeof document !== 'undefined') {
      recu seulement par le destinataire, bulles sans prenoms. Hors
      serveur (prototype fichier), rien ne change. */
   var autresJoueursVue = [], compagnonsAutresVue = [], bullesAutres = {};
+  var animationAutres134 = {}; /* pseudo -> etat affiche interpole */
   var profilsServeur = {};
   var relationsServeur = {};
   var prixServeur = [];
@@ -14715,8 +15016,16 @@ if (typeof document !== 'undefined') {
           }).map(function (j) {
             var b = bullesAutres[j.pseudo];
             if (j.apparence) chargerFramesJoueur(j.apparence);
-            return { pseudo: j.pseudo, x: j.x, y: j.y, direction: j.direction,
-              frame: j.frame, enMarche: j.enMarche, pose: j.pose,
+            var anim134 = animationAutres134[j.pseudo];
+            if (!anim134) anim134 = animationAutres134[j.pseudo] =
+              { x: j.x, y: j.y, phase: 0, frame: 0, enMarche: false,
+                direction: j.direction || 'se' };
+            anim134.cibleX = j.x; anim134.cibleY = j.y;
+            anim134.cibleDirection = j.direction;
+            return { pseudo: j.pseudo, x: anim134.x, y: anim134.y,
+              direction: anim134.direction,
+              frame: anim134.frame, enMarche: anim134.enMarche,
+              phase: anim134.phase, pose: anim134.enMarche ? null : j.pose,
               voix: j.voix === true, voixParle: j.voixParle === true,
               apparence: normaliserApparence(j.apparence),
               bulle: b && performance.now() < b.jusqua ? b.texte : null };
@@ -14953,6 +15262,8 @@ if (typeof document !== 'undefined') {
         tete.appendChild(canvas);
         var nom = document.createElement('span');
         nom.className = 'profil-nom'; nom.textContent = profil.pseudo;
+        nom.title = profil.pseudo;
+        carte.setAttribute('aria-label', profil.pseudo);
         var date = document.createElement('span');
         date.className = 'profil-date';
         date.textContent = dateProfil112(profil.creeLe);
@@ -15608,8 +15919,7 @@ if (typeof document !== 'undefined') {
       cheminExplorer = null; cible = null; majBoutonArretExploration90();
     }
     var bougeX = joueur.x - avantX, bougeY = joueur.y - avantY;
-    var distance = Math.hypot(bougeX, bougeY);
-    joueur.enMarche = distance > 0.0005;
+    var distance = majMarche134(joueur, bougeX, bougeY);
     if (joueur.enMarche && joueur.pose && joueur.pose !== 'eau' &&
         !vehiculeCreation120) {
       joueur.pose = null; joueur.hauteurAssise = 0; // bouger releve
@@ -15637,11 +15947,8 @@ if (typeof document !== 'undefined') {
           ' : ton corps porte maintenant ' +
           formatPoids(marcheExercice.capaciteCorps) +
           ', même sans sac.', 8000);
-      joueur.direction = directionDepuis(bougeX, bougeY) || joueur.direction;
       if (vehiculeCreation120 && Math.abs(bougeX - bougeY) > 0.0005)
         joueur.sensVelo126 = bougeX - bougeY < 0 ? -1 : 1; /* v126 retournement */
-      joueur.phase = avancerPhaseMarche(joueur.phase, distance);
-      joueur.frame = frameMarche(joueur.phase);
     }
     if (actionEnAttente && mode === 'dehors') {
       var attente = actionEnAttente;
@@ -15851,6 +16158,19 @@ if (typeof document !== 'undefined') {
         pose: joueur.pose === 'couche' && !pas.enMarche ? 'dort' : pas.pose
       })];
     }
+    /* v134 : autres mims interpoles entre battements de presence. */
+    autresJoueursVue.forEach(function (j) {
+      var anim134 = animationAutres134[j.pseudo];
+      if (!anim134) return;
+      avancerAutreMim134(anim134,
+        { x: anim134.cibleX != null ? anim134.cibleX : j.x,
+          y: anim134.cibleY != null ? anim134.cibleY : j.y,
+          direction: anim134.cibleDirection }, dt);
+      j.x = anim134.x; j.y = anim134.y;
+      j.direction = anim134.direction; j.frame = anim134.frame;
+      j.phase = anim134.phase; j.enMarche = anim134.enMarche;
+      if (anim134.enMarche) j.pose = null;
+    });
     dessiner(ctx, images, META, monde, {
       w: tailleEcran().w, h: tailleEcran().h, cx: vue.cx, cy: vue.cy,
       zoom: zoom, nuit: nuit, meteo: meteo108, joueur: joueur, pseudo: joueur.nom,
