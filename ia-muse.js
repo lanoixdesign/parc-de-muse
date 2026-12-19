@@ -163,6 +163,215 @@ function validerComportement(b) {
       return null;
   }
 }
+// v139 : fiche rendu generique calques + recettes de pose + ancrages.
+// Principe valide par Micael : jamais un rendu special par objet, et
+// jamais un personnage generique : le joueur est NOTRE sprite joueur
+// existant (visage, cheveux, vetements), decoupe en pieces dont les
+// articulations suivent les ancrages, dessine entre les couches de
+// l'objet. Chaque demande produit une recette de pose parametrique
+// reutilisable (base sprite existante + pieces + parametres) : les
+// nouvelles positions se creent proceduralement a mesure des demandes.
+// La meme pose "conduire" sert donc au velo, a la moto, a la voiture
+// et au bateau : seuls forme, ancrages et parametres changent.
+// Licences : aucun sprite internet redistribue sans licence claire ;
+// sources admises = generation IA propre, catalogue du jeu, licence
+// libre documentee, ou repli procedural honnete sans cle.
+const POSES_RENDU138 = ['conduire', 'assis', 'porter', 'tenir',
+  'couche', 'debout'];
+const POSES_LEGACY138 = { velo: 'conduire', vehicule: 'conduire' };
+const SOURCES_SPRITE138 = ['ia-propre', 'licence-libre', 'catalogue',
+  'procedural'];
+const FORMES_RENDU138 = ['deux-roues', 'voiture', 'bateau', 'assise',
+  'portable', 'generique'];
+const ANCRES138 = ['hanches', 'assise', 'selle', 'guidon', 'volant',
+  'pedalier', 'reposePieds', 'poignee', 'appui', 'dossier'];
+const COUCHES138 = ['roue-arriere', 'cadre', 'moteur', 'dossier',
+  'coque-arriere', 'mat', 'voile', 'assise-arriere', 'objet-arriere',
+  'roue-avant', 'fourche', 'guidon', 'carenage-avant', 'portiere',
+  'pare-brise', 'proue', 'accoudoir', 'assise-avant', 'poignee',
+  'objet-avant', 'sprite-arriere', 'sprite-avant'];
+function validerAncre138(v) {
+  if (!Array.isArray(v) || v.length !== 2) return null;
+  const x = Number(v[0]), y = Number(v[1]);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  return [Math.round(Math.max(-110, Math.min(110, x)) * 10) / 10,
+          Math.round(Math.max(-140, Math.min(12, y)) * 10) / 10];
+}
+function couchesParForme138(forme) {
+  const table = {
+    'deux-roues': { arriere: ['roue-arriere', 'cadre', 'moteur'],
+      avant: ['roue-avant', 'fourche', 'guidon', 'carenage-avant'] },
+    voiture: { arriere: ['roue-arriere', 'dossier'],
+      avant: ['roue-avant', 'portiere', 'pare-brise'] },
+    bateau: { arriere: ['coque-arriere', 'mat', 'voile'],
+      avant: ['proue'] },
+    assise: { arriere: ['dossier', 'assise-arriere'],
+      avant: ['accoudoir', 'assise-avant'] },
+    portable: { arriere: ['objet-arriere'],
+      avant: ['poignee', 'objet-avant'] },
+    generique: { arriere: ['sprite-arriere'], avant: ['sprite-avant'] },
+  };
+  return table[forme] || table.generique;
+}
+function renduParDefaut138(comportements, description) {
+  const t = ' ' + normaliserDescription(description) + ' ';
+  const a = type => comportements.some(c => c.type === type);
+  const base = { sourceSprite: 'procedural', licence: 'repli procedural',
+    echelle: 1, orientation: 'profil' };
+  if (/velo|bicyclette|bicycle|bike/.test(t))
+    return { ...base, licence: 'dessin propre du jeu', forme: 'deux-roues',
+      variante: 'velo', poseJoueur: 'conduire',
+      couches: couchesParForme138('deux-roues'),
+      parametres: { inclinaisonTorse: 34, animationPieds: 'pedaler',
+        mains: 'guidon', ecartMembres: 5 },
+      ancres: { hanches: [-20, -70], selle: [-20, -64],
+        assise: [-20, -64], guidon: [30, -69], pedalier: [-4, -31],
+        reposePieds: [-4, -31] } };
+  if (/moto|scooter|mobylette/.test(t))
+    return { ...base, licence: 'dessin propre du jeu', forme: 'deux-roues',
+      variante: 'moto', poseJoueur: 'conduire',
+      couches: couchesParForme138('deux-roues'),
+      parametres: { inclinaisonTorse: 24, animationPieds: 'fixes',
+        mains: 'guidon', ecartMembres: 6 },
+      ancres: { hanches: [-14, -66], selle: [-14, -60],
+        assise: [-14, -60], guidon: [34, -72],
+        reposePieds: [2, -24] } };
+  if (/voiture|automobile|bus|camion/.test(t))
+    return { ...base, licence: 'dessin propre du jeu', forme: 'voiture',
+      variante: 'voiture', poseJoueur: 'conduire',
+      couches: couchesParForme138('voiture'),
+      parametres: { inclinaisonTorse: 8, animationPieds: 'fixes',
+        mains: 'volant', ecartMembres: 5 },
+      ancres: { hanches: [-18, -52], assise: [-18, -46],
+        dossier: [-34, -78], volant: [18, -62],
+        reposePieds: [18, -16] } };
+  if (/bateau|barque|radeau|voilier|canoe|kayak/.test(t))
+    return { ...base, licence: 'dessin propre du jeu', forme: 'bateau',
+      variante: 'bateau', poseJoueur: 'conduire',
+      couches: couchesParForme138('bateau'),
+      parametres: { inclinaisonTorse: 10, animationPieds: 'fixes',
+        mains: 'poignee', ecartMembres: 5 },
+      ancres: { hanches: [-8, -48], assise: [-8, -42],
+        poignee: [28, -58], appui: [22, -18] } };
+  if (a('vehicule'))
+    return { ...base, forme: 'generique', variante: 'vehicule',
+      poseJoueur: 'conduire', couches: couchesParForme138('generique'),
+      parametres: { inclinaisonTorse: 18, animationPieds: 'fixes',
+        mains: 'guidon', ecartMembres: 5 },
+      ancres: { hanches: [-6, -58], assise: [-6, -52],
+        guidon: [30, -62], poignee: [30, -62],
+        reposePieds: [14, -18], appui: [14, -18] } };
+  if (a('siege') || /banc|chaise|fauteuil|canape|tabouret/.test(t))
+    return { ...base, forme: 'assise', variante: 'assise',
+      poseJoueur: 'assis', couches: couchesParForme138('assise'),
+      parametres: { inclinaisonTorse: 4, animationPieds: 'pendants',
+        mains: 'cuisses', ecartMembres: 5 },
+      ancres: { hanches: [-4, -40], assise: [-4, -34],
+        dossier: [-24, -72], appui: [22, 0] } };
+  if (a('porter'))
+    return { ...base, forme: 'portable', variante: 'portable',
+      poseJoueur: 'porter', couches: couchesParForme138('portable'),
+      parametres: { inclinaisonTorse: 2, animationPieds: 'fixes',
+        mains: 'poignee', ecartMembres: 5 },
+      ancres: { hanches: [0, -52], poignee: [22, -54] } };
+  const action = comportements.find(c => c.type === 'action');
+  const poseAction = action && POSES_RENDU138.includes(action.pose)
+    ? action.pose : 'debout';
+  return { ...base, forme: 'generique', variante: 'generique',
+    poseJoueur: poseAction, couches: couchesParForme138('generique'),
+    parametres: { inclinaisonTorse: poseAction === 'couche' ? 82 : 0,
+      animationPieds: 'fixes', mains: 'poignee', ecartMembres: 5 },
+    ancres: poseAction === 'couche'
+      ? { hanches: [0, -24], assise: [0, -18], appui: [38, -14] }
+      : { poignee: [20, -52] } };
+}
+function validerCouches138(brut, defaut) {
+  const propre = liste => Array.isArray(liste)
+    ? [...new Set(liste.filter(n => COUCHES138.includes(n)))].slice(0, 8)
+    : [];
+  const arriere = propre(brut && brut.arriere);
+  const avant = propre(brut && brut.avant);
+  return {
+    arriere: arriere.length ? arriere : defaut.couches.arriere,
+    avant: avant.length ? avant : defaut.couches.avant,
+  };
+}
+function validerMasqueAvant138(brut, defaut) {
+  // Rectangle normalise du sprite unique dessine DEVANT le joueur
+  // (sprite IA/catalogue sans couches separees). Borne et optionnel.
+  const m = brut && typeof brut === 'object' ? brut : null;
+  if (!m) return defaut || null;
+  const x = borne(m.x, 0, 0.95, NaN), y = borne(m.y, 0, 0.95, NaN);
+  const w = borne(m.w, 0.05, 1, NaN), h = borne(m.h, 0.05, 1, NaN);
+  if (![x, y, w, h].every(Number.isFinite)) return defaut || null;
+  return { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000,
+    w: Math.round(Math.min(w, 1 - x) * 1000) / 1000,
+    h: Math.round(Math.min(h, 1 - y) * 1000) / 1000 };
+}
+const PIECES_RECETTE139 = {
+  conduire: ['cuisseLoin', 'tibiaLoin', 'brasLoin', 'torse',
+    'cuisseProche', 'tibiaProche', 'brasProche'],
+  porter: ['brasLoin', 'jambes', 'torse', 'brasProche'],
+};
+function recettePose139(pose) {
+  const base = pose === 'assis' ? 'assis' : pose === 'tenir' ? 'lire'
+    : pose === 'couche' ? 'couche' : 'debout';
+  return { spriteJoueur: 'existant', base,
+    pieces: PIECES_RECETTE139[pose] || ['entier'] };
+}
+function validerRendu138(brut, comportements, description) {
+  const defaut = renduParDefaut138(comportements, description);
+  const r = brut && typeof brut === 'object' ? brut : {};
+  const ancres = {};
+  ANCRES138.forEach(nom => {
+    const v = validerAncre138(r.ancres && r.ancres[nom]);
+    if (v) ancres[nom] = v;
+    else if (defaut.ancres[nom]) ancres[nom] = defaut.ancres[nom];
+  });
+  const source = SOURCES_SPRITE138.includes(r.sourceSprite)
+    ? r.sourceSprite : defaut.sourceSprite;
+  const poseBrute = POSES_LEGACY138[r.poseJoueur] || r.poseJoueur;
+  const forme = FORMES_RENDU138.includes(r.forme) ? r.forme : defaut.forme;
+  const p = r.parametres && typeof r.parametres === 'object'
+    ? r.parametres : {};
+  const poseFinale = POSES_RENDU138.includes(poseBrute)
+    ? poseBrute : defaut.poseJoueur;
+  return {
+    sourceSprite: source,
+    licence: texteCourt(String(r.licence || '').replace(/https?:\/\/\S+/gi, ''), 80)
+      || defaut.licence,
+    forme,
+    variante: texteCourt(String(r.variante || '').replace(/[^a-z0-9-]/gi, ''), 24)
+      || defaut.variante,
+    poseJoueur: poseFinale,
+    // v139 : le personnage est toujours le sprite joueur existant ;
+    // toute recette hostile (autre personnage, pieces libres) est
+    // ignoree, la recette est derivee de la famille de pose.
+    spriteJoueur: 'existant',
+    recette: recettePose139(poseFinale),
+    echelle: Math.round(borne(r.echelle, 0.5, 1.8, defaut.echelle) * 100) / 100,
+    orientation: ['profil', 'iso', 'face'].includes(r.orientation)
+      ? r.orientation : defaut.orientation,
+    couches: validerCouches138(r.couches,
+      { couches: couchesParForme138(forme) }),
+    masqueAvant: validerMasqueAvant138(r.masqueAvant, null),
+    parametres: {
+      inclinaisonTorse: Math.round(borne(p.inclinaisonTorse, -10, 90,
+        defaut.parametres.inclinaisonTorse)),
+      animationPieds: ['pedaler', 'fixes', 'pendants']
+        .includes(p.animationPieds) ? p.animationPieds
+        : defaut.parametres.animationPieds,
+      mains: ['guidon', 'volant', 'poignee', 'cuisses'].includes(p.mains)
+        ? p.mains : defaut.parametres.mains,
+      ecartMembres: Math.round(borne(p.ecartMembres, 0, 12,
+        defaut.parametres.ecartMembres) * 10) / 10,
+    },
+    ancres,
+  };
+}
+// Alias de compatibilite (anciens appels/tests) : meme validation v138.
+const validerRendu137 = validerRendu138;
+const renduParDefaut137 = renduParDefaut138;
 function couleurDemandee(description, brut) {
   const directe = brut && /^#[0-9a-f]{6}$/i.test(String(brut.couleur || ''))
     ? String(brut.couleur).toLowerCase() : null;
@@ -194,6 +403,7 @@ function validerSpec(brut, description) {
     couleur: couleurDemandee(description, brut).hex,
     couleurNom: couleurDemandee(description, brut).nom,
     spritePrompt: texteCourt(brut.spritePrompt, 300) || null,
+    rendu: validerRendu138(brut.rendu, comportements, description),
   };
 }
 
@@ -287,7 +497,10 @@ const SYSTEME_CREATION = [
   'Tu es le moteur de création de MimsPark, un monde social isométrique bienveillant.',
   'Tu réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, sans code.',
   'Schéma exact : {"nom": string court, "icone": un emoji, "categorie": "objet"|"fonctionnalite",',
-  '"comportements": [briques], "voteRequis": boolean, "spritePrompt": string en anglais décrivant le sprite isométrique}.',
+  '"comportements": [briques], "voteRequis": boolean, "spritePrompt": string en anglais décrivant le sprite isométrique,',
+  '"rendu": {"sourceSprite":"ia-propre","licence":"generation propre","forme":"deux-roues"|"voiture"|"bateau"|"assise"|"portable"|"generique","variante":string court,"poseJoueur":"conduire"|"assis"|"porter"|"tenir"|"couche"|"debout","echelle":0.5-1.8,"orientation":"profil"|"iso"|"face","couches":{"arriere":[noms],"avant":[noms]},"masqueAvant":{"x":0-1,"y":0-1,"w":0-1,"h":0-1},"parametres":{"inclinaisonTorse":degres,"animationPieds":"pedaler"|"fixes"|"pendants","mains":"guidon"|"volant"|"poignee"|"cuisses"},"ancres":{"hanches":[x,y],"assise":[x,y],"selle":[x,y],"guidon":[x,y],"volant":[x,y],"pedalier":[x,y],"reposePieds":[x,y],"poignee":[x,y],"appui":[x,y],"dossier":[x,y]}}}.',
+  'Calques : couche arriere dessinee derriere le joueur, couche avant devant lui ; masqueAvant = rectangle normalise du sprite unique qui doit passer devant le joueur. Ancres en unites locales : origine au sol sous l\'objet, +x vers l\'avant, y negatif vers le haut, joueur de 112 unites. Donne les vraies places hanches/selle/guidon/volant/pedalier/reposePieds/poignee/assise/dossier. La pose conduire est generique : velo pedaler, moto/voiture/bateau pieds fixes. Personnage : toujours le sprite joueur existant du jeu, jamais un nouveau personnage ; ta fiche donne seulement la recette de pose parametrique (famille de pose, inclinaison, mains, animation des pieds, ancrages), le client decoupe le sprite existant en pieces et place ses articulations sur tes ancrages.',
+  'Sprite : toujours une creation propre generee pour le jeu, jamais la copie d\'un sprite internet sans licence libre claire ; une reference visuelle ne sert qu\'a comprendre la forme.',
   'Briques autorisées uniquement :',
   '{"type":"vehicule","terrain":"terre"|"eau","vitesse":2.5-13,"places":1-4,"fatigueParMinute":0-3}',
   '{"type":"lumiere","couleur":"#rrggbb","rayon":1-8,"batterieMinutes":1-240,"portable":boolean}',
@@ -343,7 +556,9 @@ async function spriteDepuisIa(spec, description) {
     ('Isometric game sprite of: ' + texteCourt(description, 160))) +
     '. Single object centered, isometric view matching a colorful ' +
     'cartoon village game, vivid saturated colors, clean shapes, ' +
-    'transparent background, no text, no ground, no shadow.';
+    'transparent background, no text, no ground, no shadow. ' +
+    'Show the interaction points clearly (seat, handlebar, pedals, handle) ' +
+    'so a player character can be overlaid in the correct posture.';
   const data = await appelJson('/images/generations', {
     model: MODELE_IMAGE, prompt, n: 1, size: '1024x1024',
   });
@@ -452,6 +667,7 @@ async function suggestionModerationIa(texte, pseudo) {
 
 module.exports = { iaConfiguree, iaActive, etatIa, cleCacheCreation,
   normaliserDescription, validerSpec, validerComportement,
-  specProcedurale, ficheCreation, spriteDepuisIa,
+  specProcedurale, ficheCreation, spriteDepuisIa, validerRendu137, renduParDefaut137, validerRendu138,
+  renduParDefaut138, recettePose139,
   reponseMaitreDuJeu, reponseMaitreProcedurale, suggestionModerationIa,
   POSES_AUTORISEES, EFFETS_AUTORISES };

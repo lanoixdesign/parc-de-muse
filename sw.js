@@ -1,16 +1,14 @@
-/* MimsPark v136 — service worker anti-cache : HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
+/* MimsPark v140 — service worker anti-cache : HTML jamais en cache, purge totale des anciens caches, skipWaiting + clients.claim. Fichiers texte jamais en fallback.
    Cache uniquement l'app shell et les assets publics surs.
    JAMAIS /api/, jamais donnees privees, journal, courrier, photos. */
 'use strict';
-var VERSION = 'mimspark-v136-panneaux-hud';
+var VERSION = 'mimspark-v140-epingle-avatar';
 var CACHE = VERSION + '-shell';
 var CACHE_ASSETS = VERSION + '-assets';
+/* v140 : shell minimal a l'installation (4 requetes, pas 14) ;
+   icones/meta-interieur en cache a l'usage, apres l'entree. */
 var SHELL = ['/offline.html', '/manifest.webmanifest',
-  '/pwa/favicon-32.png', '/pwa/favicon-16.png', '/pwa/favicon.ico',
-  '/pwa/icon-192.png', '/pwa/icon-512.png', '/pwa/icon-maskable-512.png',
-  '/pwa/apple-touch-icon.png', '/pwa/logo-mimspark-transparent.png',
-  '/pwa/icone-mimspark-transparent.png', '/pwa/logo-mimspark-horizontal-transparent.png',
-  '/iso-meta/meta.json', '/iso-meta/meta-interieur.json', '/iso-meta/meta-joueurs.json'];
+  '/pwa/logo-mimspark-transparent.png', '/iso-meta/meta.json'];
 function assetSur(url) {
   return url.origin === self.location.origin &&
     (/^\/iso-assets\/(assets|assets-interieur|joueurs|animaux|betes)\/[a-z0-9_-]+\.webp$/i.test(url.pathname) ||
@@ -75,25 +73,36 @@ self.addEventListener('fetch', function (e) {
   }
   if (url.pathname === '/manifest.webmanifest' ||
       /^\/iso-meta\/(meta|meta-interieur|meta-joueurs)\.json$/.test(url.pathname)) {
-    e.respondWith(fetch(req.url, { cache: 'no-store',
-      credentials: 'same-origin' }).then(function (rep) {
-      if (rep.ok) {
-        var copie130 = rep.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copie130); });
-      }
-      return rep;
-    }).catch(function () { return caches.match(req); }));
+    /* v140 : cache d'abord (versionne, purge a chaque version =
+       jamais stale apres deploiement), revalidation en arriere-plan
+       seulement pour la meta, sans bloquer l'entree. */
+    e.respondWith(caches.match(req).then(function (enCache) {
+      var reseau = fetch(req.url, { credentials: 'same-origin' })
+        .then(function (rep) {
+          if (rep.ok) {
+            var copie140 = rep.clone();
+            caches.open(CACHE).then(function (c) {
+              c.put(req, copie140); });
+          }
+          return rep;
+        });
+      if (enCache) { reseau.catch(function () {}); return enCache; }
+      return reseau.catch(function () { return caches.match(req); });
+    }));
     return;
   }
   if (!assetSur(url)) return;
+  /* v140 : asset en cache versionne = zero requete reseau (avant :
+     revalidation systematique en concurrence avec l'entree). */
   e.respondWith(caches.match(req).then(function (enCache) {
-    var reseau = fetch(req).then(function (rep) {
+    if (enCache) return enCache;
+    return fetch(req).then(function (rep) {
       if (rep.ok) {
         var copie = rep.clone();
-        caches.open(CACHE_ASSETS).then(function (c) { c.put(req, copie); });
+        caches.open(CACHE_ASSETS).then(function (c) {
+          c.put(req, copie); });
       }
       return rep;
-    }).catch(function () { return enCache; });
-    return enCache || reseau;
+    });
   }));
 });

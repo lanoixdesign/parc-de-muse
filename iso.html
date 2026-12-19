@@ -2036,7 +2036,7 @@
 <noscript><div style="max-width:640px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;color:#17324a"><h2>MimsPark - un monde qui vous ressemble</h2><p>Monde social isométrique des mims, pensé et proposé par Micaël Lanoix. Active JavaScript pour entrer dans le parc, ou lis la <a href="/mimspark.md">fiche complète MimsPark</a>. Autre jeu du créateur : <a href="https://survivalsandbox.io/">Survival Sandbox</a>.</p></div></noscript>
 <canvas id="jeu"></canvas>
 <div id="chargement-logo" role="status" aria-label="Chargement de MimsPark">
-  <img src="/pwa/logo-mimspark-transparent.png" alt="Logo officiel MimsPark — Créer, Discuter, Explorer">
+  <img src="/pwa/logo-mimspark-transparent.png" alt="Logo officiel MimsPark — Créer, Discuter, Explorer" fetchpriority="high" decoding="async">
   <p id="chargement-etape">Bienvenue dans MimsPark…</p>
   <strong id="chargement-pourcentage" aria-hidden="true">0 %</strong>
   <div class="barre" id="chargement-barre" role="progressbar"
@@ -2047,7 +2047,7 @@
 </div>
 <div id="voile-entree" role="dialog" aria-label="Bienvenue dans MimsPark">
   <div class="carte">
-    <img src="/pwa/icone-mimspark-transparent.png" alt="Logo MimsPark">
+    <img src="/pwa/icone-mimspark-transparent.png" alt="Logo MimsPark" loading="lazy" decoding="async">
     <h2>Bienvenue dans MimsPark 🌻</h2>
     <p id="accueil-intro">Bienvenue chez les mims. Créer, discuter, explorer : trois petites étapes, puis le parc se souviendra de toi sur cet appareil.</p>
     <section id="accueil-selecteur" hidden aria-label="Choisir un profil">
@@ -2109,11 +2109,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v136">
+<script data-boot="v140">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 136; /* v136 version du client charge */
+window.__mimsparkVersion = 140; /* v140 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2191,7 +2191,7 @@ window.__mimsparkRecharger130 = function () {
   });
 };
 window.__mimsparkVerifierVersion130 = function () {
-  return window.__mimsparkSante130(2500).then(function (d130) {
+  return window.__mimsparkSante130(1800).then(function (d130) {
     var serveur130 = Number(d130 && d130.version) || null;
     if (!serveur130) return;
     window.__mimsparkVersionServeur = serveur130;
@@ -2225,7 +2225,7 @@ window.__mimsparkVerifierVersion130 = function () {
 };
 document.addEventListener('DOMContentLoaded',
   window.__mimsparkMajVersionMenu130);
-window.__mimsparkVerifierVersion130();
+setTimeout(window.__mimsparkVerifierVersion130, 800); /* v140 entree prioritaire */
 /* v117 retour capture PC : le menu contextuel du navigateur
    s'ouvrait par-dessus le menu radial (le blocage ne couvrait
    que le canvas, pas le radial ni les panneaux en DOM).
@@ -2300,6 +2300,9 @@ window.__mimsparkChargementMinuteur = setInterval(function () {
     libelle125.textContent = window.__mimsparkPret
       ? 'Parc prêt — dernières images en arrière-plan…'
       : 'Connexion au parc en cours, nouvel essai automatique si besoin…';
+  if (libelle125 && ecoule125 > 6000 && !window.__mimsparkPret)
+    libelle125.textContent =
+      'Connexion lente : nouvel essai automatique, tes données sont conservées.';
   if (ecoule125 > 18000 && window.__mimsparkPret &&
       !window.__mimsparkChargementTermine)
     window.__mimsparkChargementPret(
@@ -2463,7 +2466,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v136</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v140</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -5219,6 +5222,10 @@ function dessinerCarte(ctx, vue) {
     ctx.beginPath(); ctx.roundRect(mx115 - lw115 / 2, my115 + 17, lw115, 24, 12); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.fillText(label115, mx115, my115 + 33);
   }
+  /* v140 : epingles amis/groupe sur la carte, aucun nom. */
+  (vue.epingles140 || []).forEach(function (e140) {
+    dessinerEpingle140(ctx, [px(e140.x), py(e140.y)], 1, e140, vue, 17);
+  });
   ctx.restore();
   // Position joueur + boussole nord
   ctx.fillStyle = '#f27d26';
@@ -6045,6 +6052,745 @@ function dessinerBulleParole(ctx, p, sommet, zoom, texte) {
   return { x: x, y: yb, w: wb, h: hb, r: r, lignes: lignes };
 }
 
+/* v139 : moteur generique CALQUES + RECETTES DE POSE + ANCRAGES.
+   Principe valide par Micael, retouche v139 : le joueur n'est pas un
+   personnage articule generique, c'est NOTRE sprite joueur existant
+   (visage, cheveux, vetements recolores) decoupe en pieces dont les
+   articulations suivent les ancrages, dessine ENTRE les couches de
+   l'objet, donc reellement dans l'objet. Nouvelles positions creees
+   proceduralement a mesure des demandes (recettePose139).
+   - une bibliotheque de poses generiques (conduire, assis, porter,
+     tenir, couche, debout) place hanches, mains et pieds sur les
+     ancrages de la fiche spec.rendu (selle, guidon, volant,
+     pedalier, repose-pieds, assise, dossier, poignee, appui).
+   La meme pose "conduire" sert au velo (pedaler), a la moto, a la
+   voiture et au bateau (pieds fixes) : seuls forme, ancrages et
+   parametres changent. Sprite IA/catalogue unique : masqueAvant
+   decoupe la partie du sprite qui passe devant le joueur.
+   Aucun asset pack, aucun sprite internet : formes procedurales
+   propres du jeu ou sprite genere/licence libre documentee. */
+function assombrir138(hex, facteur) {
+  var m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return hex || '#334155';
+  var n = parseInt(m[1], 16);
+  return 'rgb(' + Math.min(255, Math.round(((n >> 16) & 255) * facteur)) +
+    ',' + Math.min(255, Math.round(((n >> 8) & 255) * facteur)) + ',' +
+    Math.min(255, Math.round((n & 255) * facteur)) + ')';
+}
+var PROFILS_RENDU138 = {
+  velo: { forme: 'deux-roues', variante: 'velo', poseJoueur: 'conduire',
+    parametres: { inclinaisonTorse: 34, animationPieds: 'pedaler',
+      mains: 'guidon', ecartMembres: 5 },
+    ancres: { hanches: [-20, -70], selle: [-20, -64], assise: [-20, -64],
+      guidon: [30, -69], pedalier: [-4, -31], reposePieds: [-4, -31] } },
+  moto: { forme: 'deux-roues', variante: 'moto', poseJoueur: 'conduire',
+    parametres: { inclinaisonTorse: 24, animationPieds: 'fixes',
+      mains: 'guidon', ecartMembres: 6 },
+    ancres: { hanches: [-14, -66], selle: [-14, -60], assise: [-14, -60],
+      guidon: [34, -72], reposePieds: [2, -24] } },
+  voiture: { forme: 'voiture', variante: 'voiture', poseJoueur: 'conduire',
+    parametres: { inclinaisonTorse: 8, animationPieds: 'fixes',
+      mains: 'volant', ecartMembres: 5 },
+    ancres: { hanches: [-18, -52], assise: [-18, -46], dossier: [-34, -78],
+      volant: [18, -62], reposePieds: [18, -16] } },
+  bateau: { forme: 'bateau', variante: 'bateau', poseJoueur: 'conduire',
+    parametres: { inclinaisonTorse: 10, animationPieds: 'fixes',
+      mains: 'poignee', ecartMembres: 5 },
+    ancres: { hanches: [-8, -48], assise: [-8, -42], poignee: [28, -58],
+      appui: [22, -18] } },
+  assise: { forme: 'assise', variante: 'assise', poseJoueur: 'assis',
+    parametres: { inclinaisonTorse: 4, animationPieds: 'pendants',
+      mains: 'cuisses', ecartMembres: 5 },
+    ancres: { hanches: [-4, -40], assise: [-4, -34], dossier: [-24, -72],
+      appui: [22, 0] } },
+  portable: { forme: 'portable', variante: 'portable', poseJoueur: 'porter',
+    parametres: { inclinaisonTorse: 2, animationPieds: 'fixes',
+      mains: 'poignee', ecartMembres: 5 },
+    ancres: { hanches: [0, -52], poignee: [22, -54] } },
+  couche: { forme: 'generique', variante: 'couche', poseJoueur: 'couche',
+    parametres: { inclinaisonTorse: 82, animationPieds: 'fixes',
+      mains: 'cuisses', ecartMembres: 5 },
+    ancres: { hanches: [0, -24], assise: [0, -18], appui: [38, -14] } },
+  generique: { forme: 'generique', variante: 'generique',
+    poseJoueur: 'debout',
+    parametres: { inclinaisonTorse: 0, animationPieds: 'fixes',
+      mains: 'poignee', ecartMembres: 5 },
+    ancres: { hanches: [0, -52], poignee: [20, -52] } }
+};
+function couchesParForme138(forme) {
+  var table = {
+    'deux-roues': { arriere: ['roue-arriere', 'cadre', 'moteur'],
+      avant: ['roue-avant', 'fourche', 'guidon', 'carenage-avant'] },
+    voiture: { arriere: ['roue-arriere', 'dossier'],
+      avant: ['roue-avant', 'portiere', 'pare-brise'] },
+    bateau: { arriere: ['coque-arriere', 'mat', 'voile'], avant: ['proue'] },
+    assise: { arriere: ['dossier', 'assise-arriere'],
+      avant: ['accoudoir', 'assise-avant'] },
+    portable: { arriere: ['objet-arriere'], avant: ['poignee', 'objet-avant'] },
+    generique: { arriere: ['sprite-arriere'], avant: ['sprite-avant'] }
+  };
+  return table[forme] || table.generique;
+}
+function texteCreation138(creation) {
+  return ' ' + String(creation && typeof creation === 'object'
+    ? [creation.description, creation.nom, creation.asset,
+       creation.spec && creation.spec.nom].filter(Boolean).join(' ')
+    : creation || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ';
+}
+/* Profil de rendu normalise cote client : fiche serveur v138 si
+   presente (anciennes poses velo/vehicule converties en conduire),
+   sinon inference catalogue/procedural par description/comportement.
+   Meme forme de donnees dans tous les cas. */
+/* v139 : descripteur de recette de pose du sprite joueur existant.
+   Base et pieces derivees de la famille de pose ; jamais un nouveau
+   personnage, jamais une piece hors de cette liste. */
+function descripteurRecette139(pose) {
+  var base = pose === 'assis' ? 'assis' : pose === 'tenir' ? 'lire'
+    : pose === 'couche' ? 'couche' : 'debout';
+  var pieces = pose === 'conduire'
+    ? ['cuisseLoin','tibiaLoin','brasLoin','torse','cuisseProche',
+       'tibiaProche','brasProche']
+    : pose === 'porter'
+    ? ['brasLoin','jambes','torse','brasProche'] : ['entier'];
+  return { spriteJoueur: 'existant', base: base, pieces: pieces };
+}
+function profilRendu138(creation) {
+  var spec = creation && creation.spec;
+  var rendu = spec && spec.rendu;
+  var t = texteCreation138(creation);
+  var comportements = spec && Array.isArray(spec.comportements)
+    ? spec.comportements : [];
+  function a(type) {
+    return comportements.some(function (b) { return b.type === type; });
+  }
+  var cle = /velo|bicyclette|bicycle|bike/.test(t) ? 'velo'
+    : /moto|scooter|mobylette/.test(t) ? 'moto'
+    : /voiture|automobile|bus|camion/.test(t) ? 'voiture'
+    : /bateau|barque|radeau|voilier|canoe|kayak/.test(t) ? 'bateau'
+    : a('vehicule') ? 'moto'
+    : a('siege') || /banc|bench|chaise|chair|fauteuil|armchair|canape|sofa|tabouret/.test(t)
+      ? 'assise'
+    : a('porter') ? 'portable'
+    : 'generique';
+  var defaut = PROFILS_RENDU138[cle];
+  if (!rendu || typeof rendu !== 'object')
+    return { sourceSprite: 'procedural', licence: 'dessin propre du jeu',
+      forme: defaut.forme, variante: defaut.variante,
+      poseJoueur: defaut.poseJoueur, echelle: 1, orientation: 'profil',
+      couches: couchesParForme138(defaut.forme), masqueAvant: null,
+      spriteJoueur: 'existant',
+      recette: descripteurRecette139(defaut.poseJoueur),
+      parametres: Object.assign({}, defaut.parametres),
+      ancres: JSON.parse(JSON.stringify(defaut.ancres)) };
+  var pose = rendu.poseJoueur === 'velo' || rendu.poseJoueur === 'vehicule'
+    ? 'conduire' : rendu.poseJoueur;
+  if (['conduire', 'assis', 'porter', 'tenir', 'couche', 'debout']
+      .indexOf(pose) < 0) pose = defaut.poseJoueur;
+  var forme = ['deux-roues', 'voiture', 'bateau', 'assise', 'portable',
+    'generique'].indexOf(rendu.forme) >= 0 ? rendu.forme : defaut.forme;
+  var ancres = JSON.parse(JSON.stringify(defaut.ancres));
+  Object.keys(rendu.ancres || {}).forEach(function (nom) {
+    var v = rendu.ancres[nom];
+    if (Array.isArray(v) && v.length === 2 &&
+        isFinite(Number(v[0])) && isFinite(Number(v[1])))
+      ancres[nom] = [Math.max(-110, Math.min(110, Number(v[0]))),
+                     Math.max(-140, Math.min(12, Number(v[1])))];
+  });
+  var p = rendu.parametres || {};
+  return {
+    sourceSprite: rendu.sourceSprite || 'procedural',
+    licence: rendu.licence || '', forme: forme,
+    variante: rendu.variante || defaut.variante, poseJoueur: pose,
+    echelle: Math.max(0.5, Math.min(1.8, Number(rendu.echelle) || 1)),
+    orientation: rendu.orientation || 'profil',
+    couches: rendu.couches && rendu.couches.arriere && rendu.couches.avant
+      ? rendu.couches : couchesParForme138(forme),
+    masqueAvant: rendu.masqueAvant || null,
+    spriteJoueur: 'existant',
+    recette: descripteurRecette139(pose),
+    parametres: {
+      inclinaisonTorse: isFinite(Number(p.inclinaisonTorse))
+        ? Math.max(-10, Math.min(90, Number(p.inclinaisonTorse)))
+        : pose === 'couche' ? 82
+        : pose === 'conduire' ? defaut.parametres.inclinaisonTorse || 24
+        : defaut.parametres.inclinaisonTorse,
+      animationPieds: ['pedaler', 'fixes', 'pendants']
+        .indexOf(p.animationPieds) >= 0 ? p.animationPieds
+        : defaut.parametres.animationPieds,
+      mains: ['guidon', 'volant', 'poignee', 'cuisses'].indexOf(p.mains) >= 0
+        ? p.mains : defaut.parametres.mains,
+      ecartMembres: isFinite(Number(p.ecartMembres))
+        ? Math.max(0, Math.min(12, Number(p.ecartMembres)))
+        : defaut.parametres.ecartMembres
+    },
+    ancres: ancres
+  };
+}
+/* Compatibilite : anciens appels ancres/pose, donnees v138. */
+function postureCreation138(creation) { return profilRendu138(creation); }
+function articulation138(origine, cible, l1, l2, sensPli) {
+  var dx = cible[0] - origine[0], dy = cible[1] - origine[1];
+  var brut = Math.hypot(dx, dy) || 0.001;
+  var d = Math.max(8, Math.min(l1 + l2 - 0.5, brut));
+  var a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+  var h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+  var ux = dx / brut, uy = dy / brut;
+  var px = -uy * (sensPli || 1), py = ux * (sensPli || 1);
+  if (px < 0) { px = -px; py = -py; }
+  return [origine[0] + ux * a + px * h, origine[1] + uy * a + py * h];
+}
+/* Solveur de pose generique : une seule mecanique pour conduire,
+   assis, porter, tenir, couche, debout. Retourne les articulations
+   en coordonnees locales (origine au sol, +x devant, y haut negatif). */
+function resoudrePose138(rendu, options) {
+  options = options || {};
+  var ancres = rendu.ancres || {};
+  var par = rendu.parametres || {};
+  var pose = rendu.poseJoueur || 'debout';
+  var phase = Number(options.phase) || 0;
+  var enMarche = !!options.enMarche;
+  var hanche = (ancres.hanches || ancres.assise || ancres.selle ||
+    [0, -52]).slice();
+  if (pose === 'debout' || pose === 'porter' || pose === 'tenir')
+    hanche = [0, -52];
+  var inclinaison = (par.inclinaisonTorse || 0) * Math.PI / 180;
+  var bob = enMarche && par.animationPieds === 'pedaler'
+    ? Math.sin(phase * Math.PI * 4) * 0.8 : 0;
+  hanche[1] += bob;
+  var epaule = [hanche[0] + Math.sin(inclinaison) * 32,
+                hanche[1] - Math.cos(inclinaison) * 32];
+  var tete = [epaule[0] + Math.sin(inclinaison) * 15 + 2,
+              epaule[1] - Math.cos(inclinaison) * 15 - 3];
+  var mainCible = par.mains === 'volant' ? (ancres.volant || [18, -62])
+    : par.mains === 'guidon' ? (ancres.guidon || [30, -66])
+    : par.mains === 'cuisses' ? [hanche[0] + 24, hanche[1] + 8]
+    : (ancres.poignee || [22, -54]);
+  var ecart = par.ecartMembres == null ? 5 : par.ecartMembres;
+  function pied(cote) {
+    if (par.animationPieds === 'pedaler' && ancres.pedalier) {
+      var angle = (enMarche ? phase * Math.PI * 2 * 2.2 : 0) + 0.6 +
+        (cote ? Math.PI : 0);
+      return [ancres.pedalier[0] + Math.cos(angle) * 10,
+              ancres.pedalier[1] + Math.sin(angle) * 10];
+    }
+    if (pose === 'couche')
+      return [(ancres.appui || [38, -14])[0] + (cote ? -5 : 3),
+              (ancres.appui || [38, -14])[1] + (cote ? 4 : 0)];
+    if (pose === 'debout' || pose === 'porter' || pose === 'tenir')
+      return [cote ? -9 : 10, 0];
+    var appui = ancres.reposePieds || ancres.appui || [20, 0];
+    var balancement = par.animationPieds === 'pendants'
+      ? Math.sin(phase * Math.PI * 2 + (cote ? Math.PI : 0)) * 3 : 0;
+    return [appui[0] + (cote ? -ecart : ecart * 0.6) + balancement,
+            appui[1] + (cote ? 1.5 : 0)];
+  }
+  function membre(origine, cible, l1, l2, sensPli) {
+    return { origine: origine, articulation:
+      articulation138(origine, cible, l1, l2, sensPli), cible: cible };
+  }
+  var hancheLoin = [hanche[0] - ecart * 0.55, hanche[1] + 1.5];
+  var epauleLoin = [epaule[0] - ecart * 0.6, epaule[1] + 2];
+  var mainLoin = pose === 'porter' || pose === 'tenir'
+    ? [-15, -46] : [mainCible[0] - ecart * 0.7, mainCible[1] + 1.5];
+  return {
+    pose: pose, hanche: hanche, epaule: epaule, tete: tete,
+    inclinaison: inclinaison,
+    jambeLoin: membre(hancheLoin, pied(1),
+      pose === 'debout' || pose === 'porter' || pose === 'tenir' ? 27 : 34,
+      pose === 'debout' || pose === 'porter' || pose === 'tenir' ? 27 : 34, 1),
+    jambeProche: membre([hanche[0] + 1.5, hanche[1]], pied(0),
+      pose === 'debout' || pose === 'porter' || pose === 'tenir' ? 27 : 34,
+      pose === 'debout' || pose === 'porter' || pose === 'tenir' ? 27 : 34, 1),
+    brasLoin: membre(epauleLoin, mainLoin, 25, 25, -1),
+    brasProche: membre([epaule[0] + 1, epaule[1]], mainCible.slice(), 25, 25, -1)
+  };
+}
+function outilsDessin138(ctx) {
+  return {
+    trait: function (points, style, largeur) {
+      ctx.strokeStyle = style; ctx.lineWidth = largeur;
+      ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+      for (var i = 1; i < points.length; i++)
+        ctx.lineTo(points[i][0], points[i][1]);
+      ctx.stroke();
+    },
+    forme: function (points, remplissage, contour, largeur) {
+      ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+      for (var i = 1; i < points.length; i++) {
+        var p = points[i];
+        if (p.length === 4) ctx.quadraticCurveTo(p[0], p[1], p[2], p[3]);
+        else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.closePath();
+      if (remplissage) { ctx.fillStyle = remplissage; ctx.fill(); }
+      if (contour) { ctx.strokeStyle = contour;
+        ctx.lineWidth = largeur || 1.6; ctx.stroke(); }
+    },
+    ellipse: function (x, y, rx, ry, remplissage, contour, largeur) {
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      if (remplissage) { ctx.fillStyle = remplissage; ctx.fill(); }
+      if (contour) { ctx.strokeStyle = contour;
+        ctx.lineWidth = largeur || 1.6; ctx.stroke(); }
+    }
+  };
+}
+/* v139 : poses procedurales du sprite joueur EXISTANT.
+   Correction Micael : pas de personnage articule generique comme
+   identite. On recupere nos sprites joueurs (homme/femme, cheveux,
+   visage, vetements recolores selon l'apparence) et on cree les
+   nouvelles positions a mesure des demandes des joueurs, de maniere
+   procedurale : le sprite de base est decoupe en pieces (tete/torse,
+   bras proche/loin, cuisses, tibias) dont les articulations sont
+   placees sur les ancrages de la fiche (selle, guidon, volant,
+   pedalier, repose-pieds, assise, poignee). Chaque nouvelle demande
+   produit une RECETTE de pose parametrique reutilisable (base sprite,
+   pieces, articulations, cibles, inclinaison, animation des pieds) :
+   la meme recette conduire sert au velo (pedaler), a la moto, a la
+   voiture et au bateau (pieds fixes), seuls ancrages et parametres
+   changent. Apercu avant pose : meme recette, ancrages visibles.
+   Si le sprite existant n'est pas encore charge, on ne dessine pas
+   de personnage de remplacement : l'objet seul parait, le joueur
+   apparait des que sa frame est prete. */
+var PIECES_SPRITE139 = {
+  /* Polygones dans le canvas sprite existant (160x272), frame se. */
+  debout: {
+    torse: [[52,0],[132,0],[132,150],[58,150],[58,70],[48,40]],
+    brasProche: [[34,68],[62,72],[60,140],[52,168],[36,166],[30,105]],
+    brasLoin: [[104,70],[126,78],[124,150],[112,166],[102,140]],
+    cuisseProche: [[52,132],[86,138],[82,205],[54,205]],
+    tibiaProche: [[46,188],[90,188],[92,272],[44,272]],
+    cuisseLoin: [[84,132],[116,136],[112,205],[86,205]],
+    tibiaLoin: [[82,188],[120,188],[128,272],[82,272]],
+    jambes: [[30,130],[132,130],[132,272],[30,272]],
+    entier: [[0,0],[160,0],[160,272],[0,272]]
+  },
+  assis: { entier: [[0,0],[160,0],[160,272],[0,272]] },
+  lire: { entier: [[0,0],[160,0],[160,272],[0,272]] },
+  couche: { entier: [[0,0],[160,0],[160,272],[0,272]] }
+};
+/* Articulations source (canvas sprite) par piece de la base debout. */
+var ARTICULATIONS139 = {
+  torse: { joint: [82,140], cible: [82,40] },
+  brasProche: { joint: [52,76], cible: [50,158] },
+  brasLoin: { joint: [112,76], cible: [114,156] },
+  cuisseProche: { joint: [68,140], cible: [68,198] },
+  tibiaProche: { joint: [68,198], cible: [66,254] },
+  cuisseLoin: { joint: [98,140], cible: [98,198] },
+  tibiaLoin: { joint: [98,198], cible: [104,254] },
+  jambes: { joint: [82,140], cible: [82,254] },
+  entier: { joint: [82,140], cible: [82,254] }
+};
+function baseSprite139(pose) {
+  return pose === 'assis' ? 'assis'
+    : pose === 'tenir' ? 'lire'
+    : pose === 'couche' ? 'couche' : 'debout';
+}
+function nomFrameRecette139(apparence, pose, options) {
+  options = options || {};
+  var base = baseSprite139(pose);
+  if (base === 'debout') {
+    var frame = options.enMarche && (pose === 'porter' || pose === 'debout')
+      ? 1 + (Math.floor(((options.phase || 0) % 1 + 1) % 1 * 4) % 4) : 0;
+    return nomFrameJoueur(apparence, 'se', frame);
+  }
+  return nomFramePose(apparence, base, 'se');
+}
+/* Recette de pose parametrique : pieces du sprite existant +
+   articulations placees sur les ancrages. Reutilisable telle quelle
+   pour toute nouvelle demande de meme famille (conduire, assis,
+   porter, tenir, couche, debout) ; les parametres de la fiche
+   (inclinaison du torse, mains, animation des pieds, ecart) et les
+   ancrages suffisent a creer la nouvelle position. */
+function recettePose139(rendu, apparence, options) {
+  options = options || {};
+  var pose = rendu.poseJoueur || 'debout';
+  var par = rendu.parametres || {};
+  var ancres = rendu.ancres || {};
+  var solveur = resoudrePose138(rendu, options);
+  var hanche = solveur.hanche;
+  var k = 0.43; /* 272 px sprite -> ~117 unites locales */
+  var base = baseSprite139(pose);
+  var pieces = [];
+  function piece(nom, jointDst, cibleDst, largeur, phase) {
+    var art = ARTICULATIONS139[nom];
+    pieces.push({ nom: nom, base: base,
+      polygone: PIECES_SPRITE139[base][nom],
+      jointSrc: art.joint, cibleSrc: art.cible,
+      jointDst: jointDst, cibleDst: cibleDst,
+      largeur: largeur == null ? 0.88 : largeur,
+      phase: phase || 'corps' });
+  }
+  function pieceFixe(nom, jointSrc, jointDst, angleDeg, echelle, largeur) {
+    pieces.push({ nom: nom, base: base,
+      polygone: PIECES_SPRITE139[base][nom],
+      jointSrc: jointSrc, cibleSrc: [jointSrc[0], jointSrc[1] + 100],
+      jointDst: jointDst,
+      cibleDst: [jointDst[0] - Math.sin(angleDeg * Math.PI / 180) * 100 * echelle,
+                 jointDst[1] + Math.cos(angleDeg * Math.PI / 180) * 100 * echelle],
+      largeur: largeur == null ? 0.92 : largeur, phase: 'corps' });
+  }
+  if (pose === 'conduire') {
+    var main = solveur.brasProche.cible;
+    var mainLoin = [main[0] - 2, main[1] + 1];
+    var genouProche = [hanche[0] + 37, hanche[1] + 20];
+    var genouLoin = [hanche[0] + 31, hanche[1] + 23];
+    if (par.animationPieds === 'pedaler') {
+      var phasePedale = (options.enMarche ? (options.phase || 0) * Math.PI * 4 : 0) + 0.6;
+      genouProche = [genouProche[0] + Math.cos(phasePedale) * 3,
+                     genouProche[1] + Math.sin(phasePedale) * 3];
+      genouLoin = [genouLoin[0] + Math.cos(phasePedale + Math.PI) * 3,
+                   genouLoin[1] + Math.sin(phasePedale + Math.PI) * 3];
+    }
+    piece('cuisseLoin', [hanche[0] + 6, hanche[1] + 2], genouLoin, 0.85, 'loin');
+    piece('tibiaLoin', genouLoin, solveur.jambeLoin.cible, 0.85, 'loin');
+    piece('brasLoin', [hanche[0] + 17, hanche[1] - 24], mainLoin, 0.7, 'loin');
+    var inclinaison = Math.max(0, Math.min(40,
+      par.inclinaisonTorse == null ? 20 : par.inclinaisonTorse));
+    pieceFixe('torse', [82,140], hanche, inclinaison, k, 0.88);
+    piece('cuisseProche', [hanche[0] + 2, hanche[1] + 3], genouProche, 0.85);
+    piece('tibiaProche', genouProche, solveur.jambeProche.cible, 0.85);
+    piece('brasProche', [hanche[0] + 11, hanche[1] - 26], main, 0.78);
+  } else if (pose === 'assis') {
+    /* Sprite assis existant pose sur l'assise : hanches sur l'ancre,
+       pieds au sol/appui, mains sur les cuisses comme la frame. */
+    var assise = ancres.assise || hanche;
+    pieceFixe('entier', [88,168], [assise[0] - 6, assise[1] - 4], 0, k, 0.92);
+  } else if (pose === 'porter') {
+    var poignee = ancres.poignee || solveur.brasProche.cible;
+    piece('brasLoin', [17,-64], [-16,-46], 0.7, 'loin');
+    pieceFixe('jambes', [82,140], [0,-52], 0, k, 0.92);
+    pieceFixe('torse', [82,140], [0,-52], par.inclinaisonTorse || 2, k, 0.88);
+    piece('brasProche', [11,-78], [poignee[0] + 6, poignee[1] - 2], 0.78);
+  } else if (pose === 'tenir') {
+    pieceFixe('entier', [82,190], [0,-34], 0, k, 0.92);
+  } else if (pose === 'couche') {
+    pieceFixe('entier', [82,190], [0,-30], 0, k, 0.92);
+  } else {
+    pieceFixe('entier', [82,140], [0,-52], 0, k, 0.92);
+  }
+  return { pose: pose, base: base, spriteJoueur: 'existant',
+    frame: nomFrameRecette139(apparence, pose, options),
+    parametres: { inclinaisonTorse: par.inclinaisonTorse,
+      mains: par.mains, animationPieds: par.animationPieds,
+      ecartMembres: par.ecartMembres },
+    ancres: ancres, pieces: pieces, solveur: solveur };
+}
+/* Dessine une piece du sprite existant : clip polygone source, puis
+   transformation affine qui envoie l'articulation source sur
+   l'articulation cible et la cible source sur l'ancrage (guidon,
+   pedale, poignee...). Largeur = resserrement transversal. */
+function dessinerPieceSprite139(ctx, source, piece139) {
+  var js = piece139.jointSrc, cs = piece139.cibleSrc;
+  var jd = piece139.jointDst, cd = piece139.cibleDst;
+  var v0 = [cs[0] - js[0], cs[1] - js[1]];
+  var v1 = [cd[0] - jd[0], cd[1] - jd[1]];
+  var l0 = Math.hypot(v0[0], v0[1]) || 1, l1 = Math.hypot(v1[0], v1[1]) || 1;
+  var angle = Math.atan2(v1[1], v1[0]) - Math.atan2(v0[1], v0[0]);
+  var echelle = l1 / l0, largeur = piece139.largeur || 0.88;
+  ctx.save();
+  ctx.translate(jd[0], jd[1]);
+  ctx.rotate(angle);
+  ctx.scale(echelle * largeur, echelle);
+  ctx.translate(-js[0], -js[1]);
+  ctx.beginPath();
+  piece139.polygone.forEach(function (pt, i) {
+    if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+  });
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(source, 0, 0, 160, 272);
+  ctx.restore();
+}
+/* Joueur = sprite existant recolore, pieces procedurales entre les
+   couches de l'objet. phase 'loin' : membres eloignes ; 'corps' :
+   torse/tete du sprite, jambe et bras proches. Sans frame chargee,
+   aucun personnage generique de remplacement. */
+function dessinerJoueurSprite139(ctx, rendu, apparence, options, phase) {
+  options = options || {};
+  var recette = recettePose139(rendu, apparence, options);
+  var source = options.spriteJoueur
+    ? options.spriteJoueur(recette.frame, apparence) : null;
+  if (!source) return recette;
+  recette.pieces.forEach(function (piece139) {
+    if (piece139.phase === phase)
+      dessinerPieceSprite139(ctx, source, piece139);
+  });
+  return recette;
+}
+/* Couches procedurales propres de l'objet. La forme vient de la
+   fiche ; les ancrages positionnent selle/guidon/volant/assise. */
+function dessinerObjetCalque138(ctx, rendu, couche, options) {
+  options = options || {};
+  var o = outilsDessin138(ctx);
+  var ancres = rendu.ancres || {};
+  var couleur = /^#[0-9a-f]{6}$/i.test(String(options.couleur || ''))
+    ? options.couleur : '#2563eb';
+  var sombre = assombrir138(couleur, 0.62);
+  var phase = Number(options.phase) || 0;
+  var angleRoue = options.enMarche ? phase * Math.PI * 2 * 4.6 : 0.35;
+  function roue(c, r, epais) {
+    ctx.strokeStyle = '#17202a'; ctx.lineWidth = epais;
+    ctx.beginPath(); ctx.ellipse(c[0], c[1], r, r * 0.96, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.ellipse(c[0], c[1], r - 3.4, (r - 3.4) * 0.96,
+      0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(203,213,225,.75)'; ctx.lineWidth = 0.9;
+    for (var k = 0; k < 12; k++) {
+      var ang = angleRoue + k * Math.PI / 6;
+      o.trait([c, [c[0] + Math.cos(ang) * (r - 4),
+        c[1] + Math.sin(ang) * (r - 4) * 0.96]],
+        'rgba(203,213,225,.75)', 0.9);
+    }
+    o.ellipse(c[0], c[1], 3.2, 3.2, '#334155', null);
+  }
+  if (rendu.forme === 'deux-roues') {
+    var moto = rendu.variante === 'moto';
+    var ar = moto ? [-50, -23] : [-48, -25];
+    var av = moto ? [52, -23] : [50, -25];
+    var rayon = moto ? 23 : 25;
+    var selle = ancres.selle || [-20, -64];
+    var guidon = ancres.guidon || [30, -69];
+    if (couche === 'arriere') {
+      roue(ar, rayon, moto ? 8 : 5.2);
+      if (moto) {
+        o.forme([[-58, -48], [-34, -58], [-8, -52], [8, -34],
+                 [-6, -18], [-38, -18]], couleur, sombre, 2);
+        o.ellipse(-2, -27, 17, 12, '#334155', '#17202a', 2);
+        o.trait([[ar[0], ar[1]], [-8, -28]], '#475569', 5);
+        o.forme([[selle[0] - 18, selle[1] - 2], [selle[0] + 16, selle[1] - 4],
+                 [selle[0] + 20, selle[1] + 3], [selle[0] - 14, selle[1] + 4]],
+          '#26313d', null);
+      } else {
+        var pedalier = ancres.pedalier || [-4, -31];
+        o.trait([[pedalier[0], pedalier[1] - 7], [ar[0], ar[1] - 4]], '#475569', 1.6);
+        o.trait([[pedalier[0], pedalier[1] + 7], [ar[0], ar[1] + 4]], '#475569', 1.6);
+        [[ar, pedalier], [ar, selle], [pedalier, selle],
+         [selle, [36, -64]], [pedalier, [40, -55]]].forEach(function (t) {
+          o.trait(t, sombre, 5.4); o.trait(t, couleur, 3.9);
+        });
+        o.trait([[selle[0], selle[1] + 6], selle], '#334155', 3.4);
+        o.forme([[selle[0] - 11, selle[1] - 2.5],
+                 [selle[0] - 2, selle[1] - 6, selle[0] + 9, selle[1] - 3.5],
+                 [selle[0] + 11, selle[1] - 0.5, selle[0] + 2, selle[1] + 0.5],
+                 [selle[0] - 8, selle[1] + 1, selle[0] - 11, selle[1] - 2.5]],
+          '#26313d', null);
+        o.trait([[-58, -52], [-34, -52]], '#475569', 2.2);
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(pedalier[0], pedalier[1], 7.5, 0, Math.PI * 2);
+        ctx.stroke();
+        [0, 1].forEach(function (cote) {
+          var ang = (options.enMarche ? phase * Math.PI * 2 * 2.2 : 0) +
+            0.6 + (cote ? Math.PI : 0);
+          var pedale = [pedalier[0] + Math.cos(ang) * 10,
+                        pedalier[1] + Math.sin(ang) * 10];
+          o.trait([pedalier, pedale], cote ? '#64748b' : '#26313d', 3);
+          o.trait([[pedale[0] - 6, pedale[1] + 1.5],
+                   [pedale[0] + 6, pedale[1] + 1.5]], '#111827', 3);
+        });
+      }
+    } else {
+      roue(av, rayon, moto ? 8 : 5.2);
+      if (moto) {
+        o.forme([[8, -52], [34, -66], [48, -48], [38, -24], [14, -24]],
+          couleur, sombre, 2);
+        o.trait([[40, -58], av], '#334155', 6);
+        o.trait([[34, -66], guidon], '#26313d', 4);
+        o.trait([[guidon[0] - 6, guidon[1]], [guidon[0] + 5, guidon[1] - 2]],
+          '#111827', 5);
+        o.ellipse(49, -55, 5, 5, '#fde68a', '#334155', 1.6);
+      } else {
+        o.trait([[36, -64], [40, -55]], sombre, 5.4);
+        o.trait([[40, -55], av], sombre, 5.4);
+        o.trait([[40, -55], av], couleur, 3.9);
+        o.trait([[36, -64], [33, -70]], '#334155', 3.6);
+        o.trait([[33, -70], [38, -72], [36, -66], guidon], '#26313d', 3.2);
+        o.trait([[guidon[0] - 5, guidon[1] + 0.5],
+                 [guidon[0] + 3, guidon[1] - 0.5]], '#111827', 4.6);
+        o.ellipse(43, -61, 3.4, 3.4, '#fde68a', '#334155', 1.4);
+      }
+      ctx.strokeStyle = assombrir138(couleur, 0.8); ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(av[0], av[1], rayon + 2.2,
+        (rayon + 2.2) * 0.96, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+    }
+    return true;
+  }
+  if (rendu.forme === 'voiture') {
+    if (couche === 'arriere') {
+      o.forme([[-78, -18], [-76, -48], [-48, -54], [-34, -84],
+               [8, -86], [30, -56], [72, -48], [80, -18]],
+        assombrir138(couleur, 0.82), sombre, 2.4);
+      o.forme([[-30, -80], [4, -80], [20, -58], [-38, -58]],
+        'rgba(186,230,253,.9)', '#334155', 2);
+      roue([-48, -16], 16, 7);
+      o.forme([[-40, -52], [-24, -52], [-24, -34], [-40, -34]],
+        '#334155', null);
+    } else {
+      roue([52, -16], 16, 7);
+      o.forme([[-2, -54], [34, -54], [72, -46], [80, -18], [-2, -18]],
+        couleur, sombre, 2.4);
+      o.forme([[2, -80], [24, -58], [2, -58]],
+        'rgba(186,230,253,.75)', '#334155', 2);
+      var volant = ancres.volant || [18, -62];
+      ctx.strokeStyle = '#26313d'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(volant[0], volant[1], 10, 12, 0.25, 0,
+        Math.PI * 2); ctx.stroke();
+      o.trait([[volant[0] - 8, volant[1]], [volant[0] + 8, volant[1]]],
+        '#26313d', 3);
+      o.ellipse(76, -38, 5, 4, '#fde68a', '#334155', 1.4);
+    }
+    return true;
+  }
+  if (rendu.forme === 'bateau') {
+    if (couche === 'arriere') {
+      o.forme([[-72, -34], [58, -34], [38, -8], [-48, -8]],
+        assombrir138(couleur, 0.85), sombre, 2.4);
+      o.trait([[4, -34], [4, -112]], '#7c4a21', 4);
+      o.forme([[7, -110], [7, -48], [48, -48]], '#f8fafc', '#cbd5e1', 2);
+      o.forme([[1, -104], [1, -52], [-34, -52]], '#e2e8f0', '#cbd5e1', 2);
+    } else {
+      o.forme([[18, -36], [72, -36], [48, -8], [18, -8]],
+        couleur, sombre, 2.4);
+      o.trait([[-58, -34], [66, -34]], '#92400e', 5);
+      var poignee = ancres.poignee || [28, -58];
+      o.trait([[poignee[0] - 12, poignee[1] + 10], poignee], '#7c4a21', 4);
+    }
+    return true;
+  }
+  if (rendu.forme === 'assise') {
+    var assise = ancres.assise || [-4, -34];
+    var dossier = ancres.dossier || [-24, -72];
+    if (couche === 'arriere') {
+      o.trait([[dossier[0], dossier[1]], [assise[0] - 18, assise[1]]],
+        '#7c4a21', 7);
+      [-18, -6, 6].forEach(function (dy) {
+        o.trait([[dossier[0] - 2, dossier[1] + 8 + dy + 18],
+                 [dossier[0] + 22, dossier[1] + 4 + dy + 18]],
+          couleur, 7);
+      });
+      o.trait([[assise[0] - 22, assise[1]], [assise[0] + 28, assise[1]]],
+        assombrir138(couleur, 0.85), 9);
+      o.trait([[assise[0] - 18, assise[1] + 3], [assise[0] - 20, 0]],
+        '#7c4a21', 6);
+    } else {
+      o.trait([[assise[0] + 24, assise[1] + 3], [assise[0] + 27, 0]],
+        '#7c4a21', 6);
+      o.trait([[assise[0] - 20, assise[1] - 2], [assise[0] + 30, assise[1] - 2]],
+        couleur, 6);
+      o.trait([[assise[0] + 24, assise[1] - 18], [assise[0] + 24, assise[1] - 2]],
+        '#7c4a21', 5);
+      o.trait([[assise[0] + 8, assise[1] - 18], [assise[0] + 28, assise[1] - 18]],
+        couleur, 6);
+    }
+    return true;
+  }
+  if (rendu.forme === 'portable') {
+    var poigneeP = ancres.poignee || [22, -54];
+    var lampe = /lampe|lanterne|torche/.test(texteCreation138(options.creation));
+    if (couche === 'arriere') {
+      if (lampe) {
+        o.ellipse(poigneeP[0] + 10, poigneeP[1] + 8, 17, 20,
+          'rgba(253,230,138,.45)', null);
+        o.forme([[poigneeP[0] - 2, poigneeP[1] - 8],
+                 [poigneeP[0] + 18, poigneeP[1] - 8],
+                 [poigneeP[0] + 14, poigneeP[1] + 18],
+                 [poigneeP[0] + 2, poigneeP[1] + 18]],
+          '#f59e0b', '#92400e', 2);
+      } else {
+        o.forme([[poigneeP[0] - 8, poigneeP[1] + 2],
+                 [poigneeP[0] + 30, poigneeP[1] + 2],
+                 [poigneeP[0] + 26, poigneeP[1] + 34],
+                 [poigneeP[0] - 4, poigneeP[1] + 34]],
+          couleur, sombre, 2.4);
+        o.trait([[poigneeP[0] - 6, poigneeP[1] + 14],
+                 [poigneeP[0] + 28, poigneeP[1] + 14]], sombre, 3);
+      }
+    } else {
+      ctx.strokeStyle = '#26313d'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(poigneeP[0] + 8, poigneeP[1] + 2, 10, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      o.ellipse(poigneeP[0], poigneeP[1], 5, 5, '#26313d', null);
+    }
+    return true;
+  }
+  return false;
+}
+/* Sprite unique IA/catalogue : couche avant = masqueAvant de la
+   fiche (ou masque par defaut selon la pose), couche arriere = le
+   reste du sprite. Le joueur passe entre les deux. */
+function masqueAvant138(rendu) {
+  if (rendu.masqueAvant) return rendu.masqueAvant;
+  if (rendu.poseJoueur === 'conduire') return { x: 0.5, y: 0.34, w: 0.5, h: 0.66 };
+  if (rendu.poseJoueur === 'assis') return { x: 0.42, y: 0.42, w: 0.58, h: 0.58 };
+  if (rendu.poseJoueur === 'porter' || rendu.poseJoueur === 'tenir')
+    return { x: 0.34, y: 0.3, w: 0.66, h: 0.7 };
+  return { x: 0.55, y: 0.45, w: 0.45, h: 0.55 };
+}
+function dessinerImageCalque138(ctx, rendu, couche, image) {
+  if (!image || !image.img || !image.boite) return false;
+  var b = image.boite, m = masqueAvant138(rendu);
+  var mx = b[0] + m.x * b[2], my = b[1] + m.y * b[3];
+  var mw = m.w * b[2], mh = m.h * b[3];
+  ctx.save();
+  ctx.beginPath();
+  if (couche === 'avant') ctx.rect(mx, my, mw, mh);
+  else {
+    ctx.rect(b[0], b[1], b[2], b[3]);
+    ctx.rect(mx, my, mw, mh);
+  }
+  ctx.clip(couche === 'avant' ? 'nonzero' : 'evenodd');
+  ctx.drawImage(image.img, b[0], b[1], b[2], b[3]);
+  ctx.restore();
+  return true;
+}
+/* Ensemble complet : objet arriere -> membres eloignes -> corps ->
+   objet avant. Sans conducteur, les deux couches seules. */
+function dessinerEnsemble138(ctx, p, z, creation, options) {
+  options = options || {};
+  var rendu = profilRendu138(creation);
+  var sens = options.sens && options.sens < 0 ? -1 : 1;
+  var direction = options.direction || 'se';
+  var raccourci = (direction === 'n' || direction === 's') ? 0.72
+    : (direction === 'ne' || direction === 'no') ? 0.88 : 1;
+  ctx.save();
+  ctx.globalAlpha = options.alpha === undefined ? 1 : options.alpha;
+  ctx.translate(p[0], p[1]);
+  ctx.scale(sens * raccourci * z * rendu.echelle, z * rendu.echelle);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  var optsObjet = Object.assign({}, options, { creation: creation });
+  function coucheObjet(nom) {
+    if (options.image) return dessinerImageCalque138(ctx, rendu, nom,
+      options.image);
+    return dessinerObjetCalque138(ctx, rendu, nom, optsObjet);
+  }
+  var dessine = coucheObjet('arriere');
+  if (options.conducteur) {
+    dessinerJoueurSprite139(ctx, rendu, options.conducteur, options, 'loin');
+    dessinerJoueurSprite139(ctx, rendu, options.conducteur, options, 'corps');
+  }
+  dessine = coucheObjet('avant') || dessine;
+  ctx.restore();
+  return dessine;
+}
+/* Apercu avant pose : ensemble superpose + ancrages visibles. */
+function dessinerPostureApercu138(ctx, p, z, creation, apparence, options) {
+  options = options || {};
+  var rendu = profilRendu138(creation);
+  var dessine = dessinerEnsemble138(ctx, p, z, creation,
+    Object.assign({}, options, { conducteur: apparence }));
+  ctx.save();
+  ctx.translate(p[0], p[1]); ctx.scale(z * rendu.echelle, z * rendu.echelle);
+  ctx.fillStyle = '#f27d26';
+  Object.keys(rendu.ancres || {}).forEach(function (nom) {
+    var pt = rendu.ancres[nom];
+    if (!Array.isArray(pt)) return;
+    ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.6, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+  return dessine;
+}
 function dessiner(ctx, images, META, monde, vue) {
   installerTraductionCanvas(ctx);
   if (vue.interieur) { dessinerInterieur(ctx, images, META, vue.interieur, vue); return; }
@@ -6186,52 +6932,21 @@ function dessiner(ctx, images, META, monde, vue) {
     return true;
   }
 
-  /* v123 : diagnostic velo — l'ancien rendu retombait sur l'emoji 🚲
-     (asset candidat absent des packs), donc petit, fin et pale malgre
-     l'echelle. On dessine un vrai velo canvas : grand, traits epais,
-     opacite 1 quand pose/monte, cadre a la couleur demandee, selle
-     sous l'avatar assis, guidon et pedales alignes au mieux du sprite. */
-  function dessinerVelo123(p, ech, couleur, alpha, sens125) {
-    var u = zoom * 0.62 * Math.max(.7, Math.min(1.15, ech || 1)); /* v124 taille realiste stable */
-    var roueR = 34 * u, arriere = [p[0] - 62 * u, p[1] - roueR];
-    var avant = [p[0] + 66 * u, p[1] - roueR];
-    var pedalier = [p[0] - 2 * u, p[1] - 42 * u];
-    var selle = [p[0] - 24 * u, p[1] - 88 * u];
-    var guidon = [p[0] + 48 * u, p[1] - 92 * u];
-    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
-    if (sens125 && sens125 < 0) {
-      ctx.translate(p[0], 0); ctx.scale(-1, 1); ctx.translate(-p[0], 0);
-    } /* v125 orientation conduite : guidon devant, dans le sens roule */
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    [arriere, avant].forEach(function (c) {
-      ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(5, 8 * u);
-      ctx.beginPath(); ctx.arc(c[0], c[1], roueR, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(226,232,240,.95)'; ctx.lineWidth = Math.max(2, 3 * u);
-      for (var k = 0; k < 6; k++) {
-        var a = k * Math.PI / 3;
-        ctx.beginPath(); ctx.moveTo(c[0], c[1]);
-        ctx.lineTo(c[0] + Math.cos(a) * roueR, c[1] + Math.sin(a) * roueR); ctx.stroke();
-      }
-      ctx.fillStyle = '#111827'; ctx.beginPath();
-      ctx.arc(c[0], c[1], Math.max(4, 6 * u), 0, Math.PI * 2); ctx.fill();
-    });
-    ctx.strokeStyle = couleur || '#dc2626'; ctx.lineWidth = Math.max(7, 11 * u);
-    [[arriere, pedalier], [pedalier, selle], [selle, guidon],
-     [pedalier, guidon], [guidon, avant], [arriere, selle]].forEach(function (seg) {
-      ctx.beginPath(); ctx.moveTo(seg[0][0], seg[0][1]);
-      ctx.lineTo(seg[1][0], seg[1][1]); ctx.stroke();
-    });
-    ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(6, 9 * u);
-    ctx.beginPath(); ctx.moveTo(selle[0] - 17 * u, selle[1] - 5 * u);
-    ctx.lineTo(selle[0] + 15 * u, selle[1] - 5 * u); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(guidon[0] - 5 * u, guidon[1] + 12 * u);
-    ctx.lineTo(guidon[0] + 3 * u, guidon[1] - 8 * u);
-    ctx.lineTo(guidon[0] + 24 * u, guidon[1] - 13 * u); ctx.stroke();
-    ctx.lineWidth = Math.max(4, 6 * u);
-    ctx.beginPath(); ctx.moveTo(pedalier[0] - 17 * u, pedalier[1] + 15 * u);
-    ctx.lineTo(pedalier[0] + 17 * u, pedalier[1] - 15 * u); ctx.stroke();
-    ctx.restore();
-    return true;
+  /* v138 : ensemble generique calques + pose + ancrages.
+     imageLocale : sprite IA/catalogue decoupe par masqueAvant ;
+     sinon forme procedurale propre de la fiche. */
+  function dessinerEnsembleMonde138(creation, p, ech, couleur, alpha,
+      sens, options) {
+    var o = options || {};
+    return dessinerEnsemble138(ctx, p,
+      zoom * Math.max(.7, Math.min(1.15, ech || 1)), creation, {
+        couleur: couleur, alpha: alpha, sens: sens,
+        direction: o.direction, phase: o.phase, enMarche: o.enMarche,
+        conducteur: o.conducteur || null, image: o.image || null,
+        spriteJoueur: vue.spriteJoueur || null });
+  }
+  function imageLocale138(img, boite) {
+    return img ? { img: img, boite: boite } : null;
   }
   function bordureParcelle(p, couleur, epaisseur) {
     var e = epaisseur || 0.07, x0 = p.x, y0 = p.y, x1 = p.x + p.w, y1 = p.y + p.h;
@@ -6393,10 +7108,23 @@ function dessiner(ctx, images, META, monde, vue) {
   /* v78 : creations libres, sprite generique propre (socle iso +
      icone) en attendant le sprite genere ; echafaudage en chantier. */
   (vue.creationsLibres || []).forEach(function (c) {
-    file.push({ d: profondeurGrille(c.x, c.y) -
+    /* v140 : vehicule conduit par un autre mim : position vivante
+       envoyee par le serveur (epingle ami/groupe ou anonyme), la
+       creation statique ne reste pas a son ancien endroit. */
+    var pos140 = vue.positionsCreations140 &&
+      vue.positionsCreations140[c.id];
+    var c140 = pos140 ? Object.assign({}, c,
+      { x: pos140.x, y: pos140.y }) : c;
+    file.push({ d: profondeurGrille(c140.x, c140.y) -
                   (vue.vehiculeCreationId121 === c.id ? 0.02 : 0),
-                gx: c.x, gy: c.y,
-                nomTri: 'creation-libre', creationLibre: c });
+                gx: c140.x, gy: c140.y,
+                nomTri: 'creation-libre', creationLibre: c140 });
+  });
+  /* v140 : epingles privees deja filtrees par le serveur. */
+  (vue.epingles140 || []).forEach(function (e140) {
+    file.push({ d: profondeurGrille(e140.x, e140.y) + 2.5,
+                gx: e140.x, gy: e140.y, nomTri: 'epingle140',
+                epingle140: e140 });
   });
   /* v82 : detritus au sol tant qu'aucune poubelle creee par un mim
      n'existe a proximite (exception assumee au sol propre v79). */
@@ -6447,32 +7175,44 @@ function dessiner(ctx, images, META, monde, vue) {
           rayon120 * 0.55, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      var dessineIa120 = false;
-      if (cl.spriteIa && vue.spriteIa120) {
-        var imgIa120 = vue.spriteIa120(cl.spriteIa);
-        if (imgIa120) {
-          var hIa120 = 92 * zoom * ech;
-          ctx.drawImage(imgIa120, pcl[0] - hIa120 / 2,
-            pcl[1] - hIa120, hIa120, hIa120);
-          dessineIa120 = true;
+      /* v138 : ensemble generique calques + pose + ancrages.
+         Actif (monte, assis, porte) : sprite joueur existant entre couche
+         arriere et couche avant. Au repos : les deux couches seules.
+         Sprite IA/catalogue unique decoupe par masqueAvant. */
+      var renduCl138 = profilRendu138(cl);
+      var monte122 = vue.vehiculeCreationId121 === cl.id;
+      var poseActive138 = monte122 ||
+        (vue.creationPose138 && vue.creationPose138.creationId === cl.id);
+      var portee138 = vue.creationPortee138 === cl.id;
+      var couleurCl123 = couleurDemandee123(cl);
+      var imageCl138 = null;
+      if (cl.spriteIa && vue.spriteIa120 && vue.spriteIa120(cl.spriteIa))
+        imageCl138 = imageLocale138(vue.spriteIa120(cl.spriteIa),
+          [-46, -92, 92, 92]);
+      else {
+        var spriteCl138 = assetCreation92(cl);
+        if (spriteCl138 && images[spriteCl138.asset] &&
+            META[spriteCl138.asset] &&
+            images[spriteCl138.asset].naturalWidth) {
+          var metaCl138 = META[spriteCl138.asset];
+          imageCl138 = imageLocale138(images[spriteCl138.asset],
+            [-metaCl138.anchor[0], -metaCl138.anchor[1],
+             metaCl138.size[0], metaCl138.size[1]]);
         }
       }
-      var couleurCl123 = couleurDemandee123(cl);
-      var spriteCl = dessineIa120 ? null : assetCreation92(cl);
-      var monte122 = vue.vehiculeCreationId121 === cl.id;
       var dessineCl = false;
-      if (!dessineIa120 && estVelo123(cl))
-        dessineCl = dessinerVelo123(pcl, ech,
+      if (portee138) dessineCl = true; /* dessine sur le joueur */
+      else if (imageCl138 || renduCl138.forme !== 'generique' ||
+          poseActive138)
+        dessineCl = dessinerEnsembleMonde138(cl, pcl, ech,
           couleurCl123 ? couleurCl123.hex : '#2563eb',
-          1, monte122 ? (joueur.sensVelo126 || 1) : 1); /* v126 sens reel ecran */
-      else if (spriteCl)
-        dessineCl = spriteCreation92(spriteCl.asset,
-          cl.x, cl.y, 100 * ech,
-          monte122 ? 1 : cl.etat === 'chantier' ? .78 : 1,
-          couleurCl123 ? couleurCl123.hex : null);
-      if (!dessineCl && !dessineIa120) {
-        /* Creation libre par texte, sans sprite connu : grande icone
-           lisible sur un anneau au sol, aucun rectangle. */
+          cl.etat === 'chantier' && !poseActive138 ? .78 : 1,
+          poseActive138 ? (vue.joueur.sensVelo126 || 1) : 1,
+          { conducteur: poseActive138 ? vue.joueur.apparence : null,
+            direction: poseActive138 ? vue.joueur.direction : 'se',
+            phase: vue.joueur.phase, enMarche: vue.joueur.enMarche,
+            image: imageCl138 });
+      if (!dessineCl) {
         ctx.strokeStyle = couleurCl123 ? couleurCl123.hex : 'rgba(20,184,166,.85)';
         ctx.lineWidth = Math.max(1.5, 2.5 * zoom);
         ctx.beginPath();
@@ -6536,6 +7276,14 @@ function dessiner(ctx, images, META, monde, vue) {
     }
     else if (e.objetSol) dessinerObjetSol(ctx, ecran(e.objetSol.x, e.objetSol.y), zoom, e.objetSol);
     else if (e.compagnon) dessinerAnimal(ctx, ecran(e.compagnon.x, e.compagnon.y), zoom, e.compagnon, 0.74, vue);
+    else if (e.epingle140) {
+      var pep140 = ecran(e.epingle140.x, e.epingle140.y);
+      var haut140 = e.epingle140.epingle140 &&
+        e.epingle140.epingle140.contexte === 'batiment' ? 150 : 82;
+      dessinerEpingle140(ctx,
+        [pep140[0], pep140[1] - haut140 * zoom], zoom,
+        e.epingle140, vue, 31);
+    }
     else if (e.joueur) dessinerJoueur(ctx, ecran(e.joueur.x, e.joueur.y), zoom, e.joueur, 0.95, vue);
     else {
       sprite(e.o.nom, e.o.x, e.o.y, e.o.fw, e.o.fh, e.o.echelle);
@@ -6632,17 +7380,34 @@ function dessiner(ctx, images, META, monde, vue) {
     ctx.strokeStyle = fg.couleur || '#22d3ee'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(pf[0], pf[1], 52 * zoom * tailleFantome,
       24 * zoom * tailleFantome, (fg.rotation || 0) * Math.PI / 180, 0, Math.PI * 2); ctx.stroke();
-    /* v92 : preview = le vrai sprite qui sera pose, en transparence. */
+    /* v138 apercu avant pose : ensemble calques + joueur superpose
+       selon la fiche (conduire/assis/porter/tenir/couche), ancrages
+       visibles. Sprite IA/catalogue decoupe par masqueAvant. */
     var couleurFg123 = couleurDemandee123(fg);
-    var spriteFg = assetCreation92(fg);
+    var renduFg138 = profilRendu138(fg);
+    var imageFg138 = null;
+    if (fg.spriteIa && vue.spriteIa120 && vue.spriteIa120(fg.spriteIa))
+      imageFg138 = imageLocale138(vue.spriteIa120(fg.spriteIa),
+        [-46, -92, 92, 92]);
+    else {
+      var spriteFg138 = assetCreation92(fg);
+      if (spriteFg138 && images[spriteFg138.asset] &&
+          META[spriteFg138.asset] &&
+          images[spriteFg138.asset].naturalWidth) {
+        var metaFg138 = META[spriteFg138.asset];
+        imageFg138 = imageLocale138(images[spriteFg138.asset],
+          [-metaFg138.anchor[0], -metaFg138.anchor[1],
+           metaFg138.size[0], metaFg138.size[1]]);
+      }
+    }
     var dessineFg = false;
-    if (estVelo123(fg))
-      dessineFg = dessinerVelo123(pf, tailleFantome,
-        couleurFg123 ? couleurFg123.hex : (fg.couleur || '#2563eb'), .92);
-    else if (spriteFg)
-      dessineFg = spriteCreation92(spriteFg.asset,
-        fg.x, fg.y, fg.source === 'catalogue' ? 100 : fg.taille || 100, .86,
-        couleurFg123 ? couleurFg123.hex : null);
+    if (imageFg138 || renduFg138.forme !== 'generique' ||
+        renduFg138.poseJoueur !== 'debout')
+      dessineFg = dessinerPostureApercu138(ctx, pf,
+        zoom * tailleFantome, fg, vue.joueur.apparence, {
+          couleur: couleurFg123 ? couleurFg123.hex :
+            (fg.couleur || '#2563eb'), alpha: .92, direction: 'se',
+          image: imageFg138, spriteJoueur: vue.spriteJoueur || null });
     if (!dessineFg) {
       ctx.font = Math.round(54 * zoom * tailleFantome) + 'px system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.fillText(fg.icone || '✨', pf[0], pf[1] - 28 * zoom);
@@ -7585,6 +8350,80 @@ function recolorerPixels(data, largeur, hauteur, apparence) {
   return data;
 }
 
+
+/* v140 : epingle avatar privee (style valide par Micael : pointe
+   basse blanche, anneau degrade orange/rose/violet, tete du sprite
+   joueur existant au centre, aucun nom). p = pointe de l'epingle.
+   Visible seulement si le serveur l'a envoyee (amis/groupe). */
+function dessinerEpingle140(ctx, p, zoom, joueur, vue, taille) {
+  var r = Math.max(17, (taille || 30) * Math.max(.72, zoom || 1));
+  var cx = p[0], cy = p[1] - r * 1.72;
+  ctx.save();
+  ctx.shadowColor = 'rgba(30,16,70,.35)';
+  ctx.shadowBlur = r * .28; ctx.shadowOffsetY = r * .12;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 1.18, Math.PI * .72, Math.PI * 2.28);
+  ctx.quadraticCurveTo(cx + r * .52, cy + r * 1.28, cx, p[1]);
+  ctx.quadraticCurveTo(cx - r * .52, cy + r * 1.28,
+    cx - r * 1.1, cy + r * .42);
+  ctx.closePath(); ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  var degrade = ctx.createLinearGradient(cx - r, cy + r, cx + r, cy - r);
+  degrade.addColorStop(0, '#f59e0b');
+  degrade.addColorStop(.38, '#f43f5e');
+  degrade.addColorStop(.72, '#d946ef');
+  degrade.addColorStop(1, '#7c3aed');
+  ctx.strokeStyle = degrade;
+  ctx.lineWidth = Math.max(3, r * .17);
+  ctx.beginPath(); ctx.arc(cx, cy, r * .94, 0, Math.PI * 2); ctx.stroke();
+  var ciel = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+  ciel.addColorStop(0, '#bae6fd'); ciel.addColorStop(1, '#ecfccb');
+  ctx.fillStyle = ciel;
+  ctx.beginPath(); ctx.arc(cx, cy, r * .82, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r * .82, 0, Math.PI * 2); ctx.clip();
+  var apparence140 = normaliserApparence(joueur && joueur.apparence);
+  var source140 = vue && vue.spriteJoueur
+    ? vue.spriteJoueur(nomFrameJoueur(apparence140, 'se', 0),
+        apparence140) : null;
+  var larg140 = source140 &&
+    (source140.naturalWidth || source140.width);
+  var haut140 = source140 &&
+    (source140.naturalHeight || source140.height);
+  if (source140 && larg140 && haut140) {
+    /* Tete/epaules du sprite existant, recolore selon l'apparence. */
+    ctx.drawImage(source140, larg140 * .27, 0, larg140 * .46,
+      haut140 * .38, cx - r * .78, cy - r * .86,
+      r * 1.56, r * 1.72);
+  } else {
+    ctx.fillStyle = apparence140.haut;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * .82, r * .62, r * .5, 0, 0,
+      Math.PI * 2); ctx.fill();
+    ctx.fillStyle = apparence140.peau;
+    ctx.beginPath(); ctx.arc(cx, cy - r * .08, r * .42, 0,
+      Math.PI * 2); ctx.fill();
+    if (apparence140.cheveux !== 'aucun') {
+      ctx.fillStyle = apparence140.couleurCheveux;
+      ctx.beginPath();
+      ctx.arc(cx, cy - r * .28, r * .44, Math.PI, Math.PI * 2);
+      ctx.fill();
+      if (apparence140.cheveux === 'long')
+        ctx.fillRect(cx - r * .48, cy - r * .3, r * .2, r * .95);
+    }
+    ctx.fillStyle = '#263238';
+    ctx.beginPath(); ctx.arc(cx - r * .15, cy - r * .05, r * .045, 0,
+      Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + r * .15, cy - r * .05, r * .045, 0,
+      Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  ctx.restore();
+  return true;
+}
+
 /* Dessine un joueur : aucune ombre, sprite ancre aux pieds (p = pieds),
    nom au-dessus, bulle de chat preparee. echelleContexte adapte la taille
    miniature Metro (dehors) et l'echelle Sunny Rooms (dedans) : le personnage
@@ -7597,7 +8436,8 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   /* v60 : aucune ombre sous le personnage (demande Micael). */
   var apparence = normaliserApparence(joueur.apparence);
   var direction = joueur.direction || 'se';
-  var pose = ((!joueur.enMarche || joueur.surVehicule121) &&
+  var pose = ((!joueur.enMarche || joueur.surVehicule121 ||
+      (joueur.pose === 'tenir' && vue && vue.creationPortee138)) &&
       POSES_JOUEUR.indexOf(joueur.pose) >= 0) ? joueur.pose : null;
   if (pose) { largeur = 99 * z; }
   var decalageY = pose ? (joueur.hauteurAssise || 0) * z : 0;
@@ -7619,7 +8459,20 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
   var frame = joueur.enMarche ? 1 + (joueur.frame || 0) % 4 : 0;
   var nom = pose ? nomFramePose(apparence, pose, direction)
                  : nomFrameJoueur(apparence, direction, frame);
-  var source = vue && vue.spriteJoueur
+  /* v138 : joueur dessine dans l'ensemble calques de la creation
+     active (conduire/assis) ; aucun sprite generique en double.
+     Objet porte : ensemble dessine ici, sur le joueur. */
+  var creationActive138 = vue && (vue.creationsLibres || []).filter(
+    function (c) {
+      return c.id === vue.vehiculeCreationId121 ||
+        (vue.creationPose138 && c.id === vue.creationPose138.creationId) ||
+        c.id === vue.creationPortee138;
+    })[0];
+  var ensemble138 = !!(creationActive138 && pose &&
+    (joueur.surVehicule121 || pose === 'assis' || pose === 'tenir'));
+  var portee138 = !!(creationActive138 && pose === 'tenir' &&
+    vue.creationPortee138 === creationActive138.id);
+  var source = ensemble138 ? null : vue && vue.spriteJoueur
     ? vue.spriteJoueur(nom, apparence)
     : { joueur: nom, apparence: apparence };
   /* Ancrage sol v53 : le bas du canvas sprite (pieds a 264/272) touche
@@ -7648,56 +8501,19 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
                   largeur, hauteur);
     ctx.restore();
   }
-  /* v125 bras vers le guidon, jambes vers les pedales : traits
-     epais aux couleurs du mim, par-dessus le sprite assis generique.
-     Guidon/pedalier reprennent les coordonnees du velo dessine. */
-  if (joueur.surVehicule121 && pose === 'assis') {
-    /* v126 posture recalee sur la geometrie reelle du velo :
-       selle (-24u,-88u), guidon (48u,-92u), pedalier (-2u,-42u),
-       u=0,62z. Epaules sous le visage, hanches sur la selle,
-       mains au guidon, pieds sur les pedales. Aucun membre ne
-       traverse plus le visage. */
-    var u126 = 0.62 * z;
-    var selle126 = [p[0] - 24 * u126 * sensVelo125, p[1] - 88 * u126];
-    var guidon126 = [p[0] + 52 * u126 * sensVelo125, p[1] - 96 * u126];
-    var pedalier126 = [p[0] - 2 * u126 * sensVelo125, p[1] - 42 * u126];
-    var hanche126 = [selle126[0], selle126[1] - 4 * z];
-    var epaule126 = [hanche126[0] + 7 * z * sensVelo125,
-                     hanche126[1] - 34 * z];
-    var pedaleA126 = [pedalier126[0] + 15 * u126 * sensVelo125,
-                      pedalier126[1] - 13 * u126];
-    var pedaleB126 = [pedalier126[0] - 15 * u126 * sensVelo125,
-                      pedalier126[1] + 13 * u126];
-    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    [[pedaleA126, 0], [pedaleB126, 5]].forEach(function (jambe) {
-      var pied = jambe[0], dec = jambe[1] * z;
-      ctx.strokeStyle = apparence.bas; ctx.lineWidth = Math.max(5, 9 * z);
-      ctx.beginPath(); ctx.moveTo(hanche126[0], hanche126[1] + dec * .3);
-      ctx.lineTo((hanche126[0] + pied[0]) / 2 + 10 * z * sensVelo125,
-                 (hanche126[1] + pied[1]) / 2 - 2 * z);
-      ctx.lineTo(pied[0], pied[1]); ctx.stroke();
-      ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(4, 7 * z);
-      ctx.beginPath(); ctx.moveTo(pied[0] - 6 * z * sensVelo125, pied[1]);
-      ctx.lineTo(pied[0] + 9 * z * sensVelo125, pied[1]); ctx.stroke();
-    });
-    [0, 5].forEach(function (decPx) {
-      var dec = decPx * z;
-      ctx.strokeStyle = apparence.haut; ctx.lineWidth = Math.max(5, 8 * z);
-      ctx.beginPath(); ctx.moveTo(epaule126[0], epaule126[1] + dec * .4);
-      ctx.lineTo((epaule126[0] + guidon126[0]) / 2,
-                 (epaule126[1] + guidon126[1]) / 2 + 8 * z + dec * .3);
-      ctx.lineTo(guidon126[0], guidon126[1] + dec * .2); ctx.stroke();
-      ctx.fillStyle = apparence.peau;
-      ctx.beginPath(); ctx.arc(guidon126[0], guidon126[1] + dec * .2,
-        Math.max(3.5, 5 * z), 0, Math.PI * 2); ctx.fill();
-    });
-    ctx.restore();
-  }
+  if (portee138)
+    dessinerEnsemble138(ctx, p, z, creationActive138, {
+      conducteur: apparence, direction: direction,
+      phase: joueur.phase, enMarche: joueur.enMarche,
+      sens: sensVelo125,
+      spriteJoueur: vue && vue.spriteJoueur ? vue.spriteJoueur : null });
   /* v96 objet tenu en main (homme/femme, toutes apparences) et ballon. */
-  if (pose === 'tenir' && joueur.objetMain) {
+  if (pose === 'tenir' && joueur.objetMain && !portee138) {
     ctx.font = Math.max(16, 26 * z) + 'px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(joueur.objetMain, p[0] + 20 * z, p[1] - 52 * z - decalageY);
+    var ancreMain138 = joueur.ancrePorter138 || [20, -52];
+    ctx.fillText(joueur.objetMain, p[0] + ancreMain138[0] * z,
+      p[1] + ancreMain138[1] * z - decalageY);
   }
   if (joueur.ballonJusqua && Date.now() < joueur.ballonJusqua) {
     var partBallon = 1 - (joueur.ballonJusqua - Date.now()) / 1600;
@@ -7708,7 +8524,8 @@ function dessinerJoueur(ctx, p, zoom, joueur, echelleContexte, vue) {
     ctx.textAlign = 'center';
     ctx.fillText('⚽', bx, by);
   }
-  var sommet = p[1] - hauteur - decalageY;
+  var sommet = ensemble138 ? p[1] - 122 * z
+    : p[1] - hauteur - decalageY;
   if (pose === 'eau') {
     ctx.fillStyle = 'rgba(120,200,240,0.75)';
     [[-24, 0, 15], [22, 2, 12], [0, 5, 20]].forEach(function (e) {
@@ -9464,6 +10281,7 @@ if (typeof module !== 'undefined' && module.exports) {
                      pourcentageExploration: pourcentageExploration,
                      decouvertesTrouvees: decouvertesTrouvees,
                      dessinerCarte: dessinerCarte,
+                     dessinerEpingle140: dessinerEpingle140,
                      BETES: BETES, COMPORTEMENT_BETE: COMPORTEMENT_BETE,
                      comportementBete: comportementBete,
                      TRESORS: TRESORS, tresorProche: tresorProche,
@@ -9595,6 +10413,46 @@ if (typeof document !== 'undefined') {
   var boutonAction = document.getElementById('action');
   /* Sprites joueurs : frames chargees par genre/coiffure, recolorees en cache */
   var framesJoueur = {}, cacheJoueur = {};
+  /* v140 demarrage : file d'images bornee (6 en parallele max).
+     Essentielles d'abord pendant les 10 s du logo ; le reste
+     (catalogue, interieur, poses) attend l'entree reussie
+     (profils/visite/presence prioritaires) ou 10 s, puis charge
+     en arriere-plan sans jamais bloquer l'entree. */
+  var fileImages140 = [], imagesActives140 = 0, entreePrete140 = false;
+  function pomperImages140() {
+    while (imagesActives140 < 6 && fileImages140.length) {
+      var idx140 = fileImages140.findIndex(function (t) {
+        return t.essentiel || entreePrete140; });
+      if (idx140 < 0) return;
+      var tache140 = fileImages140.splice(idx140, 1)[0];
+      imagesActives140++;
+      var fini140 = false;
+      var terminer140 = function (ok140) {
+        if (fini140) return; fini140 = true;
+        clearTimeout(minuteur140); imagesActives140--;
+        if (tache140.fini) tache140.fini(ok140);
+        pomperImages140();
+      };
+      var minuteur140 = setTimeout(function () {
+        terminer140(false); }, 8000);
+      tache140.image.onload = function () { terminer140(true); };
+      tache140.image.onerror = function () { terminer140(false); };
+      tache140.image.src = tache140.src;
+    }
+  }
+  function chargerImage140(image, src, essentiel, fini) {
+    fileImages140.push({ image: image, src: src,
+      essentiel: !!essentiel, fini: fini });
+    pomperImages140();
+  }
+  window.__mimsparkEntreePrete140 = function () {
+    if (entreePrete140) return;
+    entreePrete140 = true; pomperImages140();
+    if (window.__mimsparkChargerMetaInterieur140)
+      window.__mimsparkChargerMetaInterieur140();
+  };
+  setTimeout(function () { window.__mimsparkEntreePrete140(); }, 10000);
+
   function chargerFramesJoueur(apparence, fini, progression111) {
     var a = normaliserApparence(apparence);
     var cheveux = a.cheveux === 'aucun' ? 'court' : a.cheveux;
@@ -9607,28 +10465,29 @@ if (typeof document !== 'undefined') {
         noms.push(a.genre + '-' + cheveux + '-pose-' + pose + '-' + d);
       });
     });
-    var restant = noms.length, terminees111 = 0;
-    function frameTerminee111() {
+    /* v140 : marche se/so essentielle, autres directions et poses
+       en arriere-plan ; fini = essentiel pret, entree non bloquee. */
+    var essentielles140 = noms.filter(function (nom) {
+      return /-(se|so)-[0-4]$/.test(nom); });
+    var restant = essentielles140.length, terminees111 = 0;
+    var finiAppele140 = false;
+    function frameTerminee111(nom) {
       terminees111++;
-      if (progression111) progression111(terminees111, noms.length);
-      if (--restant === 0 && fini) fini();
+      if (progression111) progression111(
+        Math.min(terminees111, essentielles140.length),
+        essentielles140.length);
+      if (essentielles140.indexOf(nom) >= 0 && --restant === 0 &&
+          fini && !finiAppele140) { finiAppele140 = true; fini(); }
     }
     noms.forEach(function (nom) {
-      if (framesJoueur[nom]) { frameTerminee111(); return; }
-      var im = new Image(), fini125 = false;
-      var minuteur125 = setTimeout(function () {
-        if (fini125) return; fini125 = true;
-        framesJoueur[nom] = im; frameTerminee111();
-      }, 8000); /* v125 : une frame bloquee ne bloque plus a 99 % */
-      im.onload = im.onerror = function () {
-        if (fini125) return; fini125 = true;
-        clearTimeout(minuteur125);
-        framesJoueur[nom] = im;
-        frameTerminee111();
-      };
-      im.src = '/iso-assets/joueurs/' + nom + '.webp';
+      if (framesJoueur[nom]) { frameTerminee111(nom); return; }
+      var im = new Image();
+      framesJoueur[nom] = im;
+      chargerImage140(im, '/iso-assets/joueurs/' + nom + '.webp',
+        essentielles140.indexOf(nom) >= 0,
+        function () { frameTerminee111(nom); });
     });
-    if (!noms.length && fini) fini();
+    if (!essentielles140.length && fini) fini();
   }
   function spriteJoueur(nom, apparence) {
     var a = normaliserApparence(apparence);
@@ -9722,9 +10581,10 @@ if (typeof document !== 'undefined') {
   function fetchMetaIso(url, tentative) {
     tentative = tentative || 0;
     var controleur = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 10000) : null;
+    var minuteur = controleur ? setTimeout(function () { controleur.abort(); }, 4000) : null; /* v140 borne */
     var cibleUrl = tentative ? url + '?v=72-' + tentative : url;
-    return fetch(cibleUrl, controleur ? { signal: controleur.signal } : undefined)
+    return fetch(cibleUrl, { cache: 'default',
+      signal: controleur ? controleur.signal : undefined })
       .then(function (r) {
         if (minuteur) clearTimeout(minuteur);
         if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
@@ -9738,21 +10598,36 @@ if (typeof document !== 'undefined') {
   if (window.__mimsparkChargementProgression)
     window.__mimsparkChargementProgression(20,
       'Lecture du monde…');
-  var metasChargees111 = 0;
-  function metaChargee111(meta111) {
-    metasChargees111++;
-    if (window.__mimsparkChargementProgression)
-      window.__mimsparkChargementProgression(
-        20 + metasChargees111 * 10,
-        metasChargees111 < 2 ? 'Lecture du monde…' :
-          'Monde reçu, préparation du parc…');
-    return meta111;
+  var metaInterieurPromise140 = null, metaInterieur140 = null;
+  function chargerMetaInterieur140() {
+    if (metaInterieurPromise140) return metaInterieurPromise140;
+    metaInterieurPromise140 = fetchMetaIso('/iso-meta/meta-interieur.json')
+      .then(function (metaInt140) {
+        metaInterieur140 = metaInt140;
+        META = Object.assign({}, META || {}, metaInt140);
+        /* Images interieur en arriere-plan, file bornee. */
+        Object.keys(metaInt140).forEach(function (nom) {
+          if (images[nom]) return;
+          var im = new Image(); images[nom] = im;
+          chargerImage140(im,
+            '/iso-assets/assets-interieur/' + nom + '.webp', false, null);
+        });
+        if (typeof majCatalogue88 === 'function' &&
+            document.getElementById('panneau-construction-catalogue') &&
+            document.getElementById('panneau-construction-catalogue')
+              .style.display === 'block') majCatalogue88();
+        return metaInt140;
+      }).catch(function () {
+        metaInterieurPromise140 = null; return null; });
+    return metaInterieurPromise140;
   }
-  Promise.all([
-    fetchMetaIso('/iso-meta/meta.json').then(metaChargee111),
-    fetchMetaIso('/iso-meta/meta-interieur.json').then(metaChargee111)
-  ]).then(function (metas) {
-    META = Object.assign({}, metas[0], metas[1]);
+  window.__mimsparkChargerMetaInterieur140 = chargerMetaInterieur140;
+  /* v140 : seule la meta exterieure (11 Ko) est critique ; les
+     206 entrees interieur (32 Ko) + leurs images attendent
+     l'entree, l'ouverture du catalogue ou l'entree dedans. */
+  fetchMetaIso('/iso-meta/meta.json').then(function (metaExt140) {
+    var metas = [metaExt140, {}];
+    META = Object.assign({}, metas[0]);
     META_EXT = metas[0];
     try { etat = JSON.parse(localStorage.getItem('parcIsoTerrainV1')) || etat; }
     catch (e) {}
@@ -9761,11 +10636,7 @@ if (typeof document !== 'undefined') {
     monde = construireMonde(META_EXT, etat);
     if (window.__mimsparkChargementProgression)
       window.__mimsparkChargementProgression(45,
-        'Parc construit, chargement des images…');
-    /* v56 : la boucle demarre immediatement. Avant, elle attendait les
-       299 images + frames joueur : une image lente/bloquee = monde
-       fige, personnage immobile malgre les clics. Les sprites
-       apparaissent au fur et a mesure de leur chargement. */
+        'Parc prêt, connexion prioritaire…');
     var libreSpawn = positionLibreProche(monde, joueur.x, joueur.y);
     joueur.x = libreSpawn.x; joueur.y = libreSpawn.y;
     vue.cx = joueur.x; vue.cy = joueur.y;
@@ -9774,49 +10645,51 @@ if (typeof document !== 'undefined') {
     if (statutEntree && !statutEntree.dataset.accueil)
       statutEntree.textContent = 'Parc prêt, bienvenue chez les mims.';
     demarrerBoucle();
-    var noms = Object.keys(META), restant = noms.length + 1, echecsAssets = 0;
+    /* Essentielles exterieures seulement avant l'entree ; le reste
+       du catalogue exterieur charge apres, file bornee a 6. */
+    var essentielles140 = Object.keys(META_EXT).filter(function (nom) {
+      return /^ground_/.test(nom) || [
+        'fountain','tree_round','tree_street','bush','hedge',
+        'flowerbed','bench','lamp','mailbox','house','house_b',
+        'apartment','shop','warehouse','office_mid','clinic',
+        'police','fire_station','cons_stage0','cons_stage1',
+        'cons_stage2','crane','cones'].indexOf(nom) >= 0; });
+    var noms = Object.keys(META_EXT);
+    var restant = essentielles140.length + 1, echecsAssets = 0;
     var imagesChargees111 = 0, framesChargees111 = 0, framesTotal111 = 1;
+    var pretAppele140 = false;
     function majAssets111() {
       if (!window.__mimsparkChargementProgression) return;
       var valeur111 = 45 +
-        45 * imagesChargees111 / Math.max(1, noms.length) +
+        45 * imagesChargees111 / Math.max(1, essentielles140.length) +
         5 * framesChargees111 / Math.max(1, framesTotal111);
       window.__mimsparkChargementProgression(valeur111,
-        imagesChargees111 < noms.length ?
-          'Chargement des images du parc… ' +
-            imagesChargees111 + ' / ' + noms.length :
-          'Préparation de ton mim…');
+        imagesChargees111 < essentielles140.length ?
+          'Préparation du parc… ' + imagesChargees111 + ' / ' +
+            essentielles140.length :
+          'Connexion prioritaire, images en arrière-plan…');
     }
     function pret() {
-      if (--restant === 0) {
-        if (echecsAssets)
-          annoncer('⚠️ ' + echecsAssets +
-            ' images du monde non chargées — vérifie le bundle assets sur le serveur.', 9000);
+      if (pretAppele140) return;
+      if (--restant <= 0) {
+        pretAppele140 = true;
         if (window.__mimsparkChargementPret)
-          window.__mimsparkChargementPret();
+          window.__mimsparkChargementPret(
+            'Parc prêt — dernières images en arrière-plan.');
       }
     }
-    function imageTerminee111() {
-      imagesChargees111++;
-      majAssets111();
-      pret();
-    }
+    /* Jamais bloque sur un asset : 6 s max apres la meta. */
+    setTimeout(function () { restant = 0; pret(); }, 6000);
     noms.forEach(function (nom) {
-      var im = new Image(), fini125 = false;
-      var minuteur125 = setTimeout(function () {
-        if (fini125) return; fini125 = true;
-        echecsAssets++; imageTerminee111();
-      }, 8000); /* v125 : image lente = arriere-plan, pas 99 % fige */
-      im.onload = function () {
-        if (fini125) return; fini125 = true;
-        clearTimeout(minuteur125); imageTerminee111();
-      };
-      im.onerror = function () {
-        if (fini125) return; fini125 = true;
-        clearTimeout(minuteur125); echecsAssets++; imageTerminee111();
-      };
-      im.src = (metas[1][nom] ? '/iso-assets/assets-interieur/' : '/iso-assets/assets/') + nom + '.webp';
-      images[nom] = im;
+      var im = new Image(); images[nom] = im;
+      var essentiel140 = essentielles140.indexOf(nom) >= 0;
+      chargerImage140(im, '/iso-assets/assets/' + nom + '.webp',
+        essentiel140, function (ok140) {
+          if (!ok140) echecsAssets++;
+          if (essentiel140) {
+            imagesChargees111++; majAssets111(); pret();
+          }
+        });
     });
     chargerFramesJoueur(joueur.apparence, pret,
       function (faites111, total111) {
@@ -9854,6 +10727,7 @@ if (typeof document !== 'undefined') {
     transition = { phase: 'ferme', action: action };
   }
   function entrer() {
+    chargerMetaInterieur140(); /* v140 differe jusqu'ici */
     var porte = porteProche();
     if (!porte) return;
     lancerTransition(function () {
@@ -10487,7 +11361,7 @@ if (typeof document !== 'undefined') {
             annoncer('🗳️ Nouvelle fonctionnalité : vote de la communauté pendant 24 h, puis elle devient utilisable.', 4500);
           } else if (a === 'monter120' && vehiculeCreation120 &&
               vehiculeCreation120.creationId === creation.id) {
-            vehiculeCreation120 = null;
+            vehiculeCreation120 = null; creationPose138 = null;
             joueur.pose = null; joueur.hauteurAssise = 0; joueur.surVehicule121 = false;
             creation.x = Math.round((joueur.x + 0.8) * 10) / 10;
             creation.y = Math.round(joueur.y * 10) / 10;
@@ -10514,8 +11388,13 @@ if (typeof document !== 'undefined') {
           } else if (a === 'asseoir120') {
             joueur.x = creation.x; joueur.y = creation.y;
             joueur.pose = 'assis';
-            joueur.hauteurAssise =
-              comportement120(creation, 'siege').hauteur || 20;
+            creationPose138 = { creationId: creation.id, pose: 'assis' };
+            creationPortee138 = null;
+            var assiseSiege138 =
+              profilRendu138(creation).ancres.assise;
+            joueur.hauteurAssise = assiseSiege138
+              ? Math.max(8, Math.min(30, -assiseSiege138[1] - 14))
+              : comportement120(creation, 'siege').hauteur || 20;
             joueur.poseTransition = 0; cible = null;
           } else if (a === 'consommer120') {
             var bc120 = comportement120(creation, 'consommer');
@@ -10532,7 +11411,11 @@ if (typeof document !== 'undefined') {
             annoncer('🧰 Ouvert : l’intérieur est libre, les mims y rangeront leurs trésors.', 4000);
           } else if (a === 'porter120') {
             joueur.pose = 'tenir';
+            creationPortee138 = creation.id;
+            creationPose138 = null;
             joueur.objetMain = creation.icone || '✨';
+            joueur.ancrePorter138 =
+              profilRendu138(creation).ancres.poignee || null;
             joueur.poseTransition = 0;
             annoncer('✋ Tu tiens ' +
               ((creation.spec && creation.spec.nom) || creation.description) + '.', 3000);
@@ -11439,7 +12322,7 @@ if (typeof document !== 'undefined') {
       }
       rechargeSW = true; window.__mimsparkRecharger130();
     });
-    addEventListener('load', function () {
+    var enregistrerSw140 = function () {
       navigator.serviceWorker.register('/sw.js',
         { scope: '/', updateViaCache: 'none' })
         .then(function (reg) {
@@ -11447,7 +12330,11 @@ if (typeof document !== 'undefined') {
           if (reg.update) reg.update().catch(function () {});
         })
         .catch(function () {});
-    });
+    };
+    /* v140 : SW apres l'entree/idle, jamais en competition. */
+    if (window.requestIdleCallback)
+      requestIdleCallback(enregistrerSw140, { timeout: 8000 });
+    else setTimeout(enregistrerSw140, 4000);
   }
 
   /* Chat : parole seulement, bulle rectangulaire au-dessus de la tete,
@@ -12299,6 +13186,7 @@ if (typeof document !== 'undefined') {
   var besoins = besoinsInitiaux();
   var vehiculeActif = null, campement = null;
   var vehiculeCreation120 = null, lumieres120 = {};
+  var creationPose138 = null, creationPortee138 = null; /* v138 */
   /* v122 : monter en un seul geste, même depuis loin. */
   function monterCreation122(creation) {
     var bv122 = comportement120(creation, 'vehicule');
@@ -12308,10 +13196,16 @@ if (typeof document !== 'undefined') {
       annoncer('⛵ Pose-le sur l’eau pour naviguer.', 4000);
       return false;
     }
+    creationPose138 = null; creationPortee138 = null;
     vehiculeCreation120 = { creationId: creation.id,
       terrain: bv122.terrain, vitesse: bv122.vitesse };
     joueur.x = creation.x; joueur.y = creation.y;
-    joueur.pose = 'assis'; joueur.hauteurAssise = 12; /* v126 hanches sur selle */
+    joueur.pose = 'assis';
+    /* v138 hauteur depuis l'ancre assise/selle de la fiche. */
+    var posture138 = profilRendu138(creation);
+    var assise138 = posture138.ancres.assise || posture138.ancres.selle;
+    joueur.hauteurAssise = assise138
+      ? Math.max(8, Math.min(30, -assise138[1] - 34)) : 12;
     joueur.surVehicule121 = true; joueur.enMarche = false;
     joueur.poseTransition = 0; cible = null; actionEnAttente = null;
     annoncer(bv122.terrain === 'eau'
@@ -13063,6 +13957,7 @@ if (typeof document !== 'undefined') {
     fermerDetailCreation90();
   }
   function ouvrirConstructionCatalogue101() {
+    chargerMetaInterieur140(); /* v140 catalogue a l'ouverture */
     panneauCreation.style.display = 'none'; majBoutonCreer101(false);
     statutCreation(''); majChoixCreation(); majVotesCreation();
     panneauConstructionCatalogue.style.display = 'block';
@@ -13883,7 +14778,11 @@ if (typeof document !== 'undefined') {
       ongletDiscuter88 = 'groupe'; majDiscuter88(); return;
     }
     var proches = mimsProches88().filter(function (m) { return m.metres <= 24; });
-    groupeDiscuter88 = { nom: 'Groupe du parc', membres: proches.length + 1 };
+    groupeDiscuter88 = { nom: 'Groupe du parc', membres: proches.length + 1,
+      /* v140 : membres declares au serveur ; epingle seulement si
+         declaration mutuelle (jamais unilaterale). */
+      membresPseudos140: proches.map(function (m) {
+        return m.joueur.pseudo; }).filter(Boolean) };
     ongletDiscuter88 = 'groupe';
     if (window.__vue103) window.__vue103('conversation');
     majDiscuter88();
@@ -14555,6 +15454,8 @@ if (typeof document !== 'undefined') {
       parcelles: parcellesCarte,
       maParcelle: parcelleDuJoueur(etat, joueur.nom),
       explorees: etat.exploration,
+      epingles140: mode === 'dehors' ? epingles140Vue : [],
+      spriteJoueur: spriteJoueur,
       centre115: lieu115 ? { x: lieu115.x, y: lieu115.y, nom: lieu115.nom } : null });
     document.getElementById('carte-resume').textContent = lieu115
       ? '📍 ' + lieu115.nom + ' · ≈ ' +
@@ -14575,6 +15476,7 @@ if (typeof document !== 'undefined') {
      recu seulement par le destinataire, bulles sans prenoms. Hors
      serveur (prototype fichier), rien ne change. */
   var autresJoueursVue = [], compagnonsAutresVue = [], bullesAutres = {};
+  var epingles140Vue = [], positionsCreations140 = {}; /* v140 */
   var animationAutres134 = {}; /* pseudo -> etat affiche interpole */
   var profilsServeur = {};
   var relationsServeur = {};
@@ -15495,6 +16397,13 @@ if (typeof document !== 'undefined') {
         pose: joueur.pose, voix: voixActive === true,
         voixParle: voixActive && voixParleLocal === true,
         transcription: transcriptionActive135 === true,
+        /* v140 : vehicule conduit + groupe declare (mutuel serveur). */
+        epingle140: vehiculeCreation120
+          ? { contexte: 'vehicule',
+              creationId: vehiculeCreation120.creationId } : null,
+        groupe140: typeof groupeDiscuter88 !== 'undefined' &&
+            groupeDiscuter88 && groupeDiscuter88.membresPseudos140
+          ? groupeDiscuter88.membresPseudos140 : [],
         animalX: compagnonPos.x, animalY: compagnonPos.y,
         animalDirection: compagnonPos.direction,
         animalFrame: Math.floor(compagnonPos.frame || 0) % 4,
@@ -15515,6 +16424,24 @@ if (typeof document !== 'undefined') {
                 window.__mimsparkMessageDiscuter('Mim proche', m.message, 'proximite');
             }
           }
+        });
+        /* v140 : epingles deja filtrees serveur (amis/groupe) et
+           positions vehicules (anonymes sans identite). */
+        epingles140Vue = (d.presenceIso || []).filter(function (j) {
+          return j.pseudo && j.pseudo !== pseudoSync &&
+            j.lieu === 'epingle140' && j.epingle140;
+        }).map(function (j) {
+          if (j.apparence) chargerFramesJoueur(j.apparence);
+          return { pseudo: j.pseudo, x: j.x, y: j.y,
+            apparence: normaliserApparence(j.apparence),
+            epingle140: j.epingle140 };
+        });
+        positionsCreations140 = {};
+        (d.presenceIso || []).forEach(function (j) {
+          if (j.epingle140 && j.epingle140.contexte === 'vehicule' &&
+              j.epingle140.creationId && j.pseudo !== pseudoSync)
+            positionsCreations140[j.epingle140.creationId] =
+              { x: j.x, y: j.y, direction: j.direction };
         });
         autresJoueursVue = (d.presenceIso || [])
           .filter(function (j) {
@@ -15543,7 +16470,7 @@ if (typeof document !== 'undefined') {
           bullesAutres[t135.de] = { texte: t135.texte,
             jusqua: performance.now() + 6000 };
         });
-        majVoixProximite(d.presenceIso || [], lieu);
+        majVoixProximite((d.presenceIso || []).filter(function (j) { return j.pseudo; }), lieu);
         traiterSignauxVoix(d.voix || []);
         compagnonsAutresVue = (d.presenceIso || [])
           .filter(function (j) {
@@ -15595,6 +16522,8 @@ if (typeof document !== 'undefined') {
         if (a[2]) p131.then(a[2], a[3]);
         else if (p131.catch) p131.catch(function () {});
       });
+      if (window.__mimsparkEntreePrete140)
+        window.__mimsparkEntreePrete140();
       battementSync();
       setInterval(battementSync, 1800);
     }
@@ -15838,6 +16767,8 @@ if (typeof document !== 'undefined') {
           var tous = profilsLocaux112();
           if (tous.length) afficherSelecteur112(tous);
           else ouvrirCreation112();
+          if (window.__mimsparkEntreePrete140)
+            window.__mimsparkEntreePrete140();
           return tous;
         }).catch(function (e125) {
           if (locaux.length) afficherSelecteur112(locaux);
@@ -16441,8 +17372,17 @@ if (typeof document !== 'undefined') {
     var bougeX = joueur.x - avantX, bougeY = joueur.y - avantY;
     var distance = majMarche134(joueur, bougeX, bougeY);
     if (joueur.enMarche && joueur.pose && joueur.pose !== 'eau' &&
-        !vehiculeCreation120) {
+        !vehiculeCreation120 && !creationPortee138) {
       joueur.pose = null; joueur.hauteurAssise = 0; // bouger releve
+      creationPose138 = null;
+    }
+    if (creationPortee138) {
+      var creationPorteeObj138 = (etat.creationsLibres || []).filter(
+        function (c) { return c.id === creationPortee138; })[0];
+      if (creationPorteeObj138) {
+        creationPorteeObj138.x = Math.round(joueur.x * 10) / 10;
+        creationPorteeObj138.y = Math.round(joueur.y * 10) / 10;
+      } else creationPortee138 = null;
     }
     if (vehiculeCreation120) {
       var creationMontee120 = (etat.creationsLibres || []).filter(
@@ -16702,12 +17642,17 @@ if (typeof document !== 'undefined') {
       apercuBatiment: mode === 'dehors' ? apercuBatiment : null,
       spriteJoueur: spriteJoueur, spriteAnimal: spriteAnimal,
       spriteBete: spriteBete, autresJoueurs: autresJoueursVue,
+      epingles140: mode === 'dehors' ? epingles140Vue : [],
+      positionsCreations140: mode === 'dehors'
+        ? positionsCreations140 : {},
       compagnons: compagnonsVue.concat(compagnonsAutresVue),
       betes: mode === 'dehors' ? betes : [],
       objetsSol: [], /* v79 : aucun objet au sol */
       creationsLibres: mode === 'dehors' ? etat.creationsLibres : [],
       vehiculeCreationId121: vehiculeCreation120
         ? vehiculeCreation120.creationId : null,
+      creationPose138: creationPose138,
+      creationPortee138: creationPortee138,
       lumieres120: lumieres120,
       spriteIa120: function (chemin) {
         if (!images[chemin]) {
