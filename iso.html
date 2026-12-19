@@ -1660,6 +1660,57 @@
     padding:12px 18px}
   #construction-valider:disabled{opacity:.55}
   #parcelle-action:disabled{opacity:.65}
+
+  /* v132 tuto nouveaux joueurs : carte courte en haut, anneau sur
+     l'element reel, fond jamais bloquant (pointer-events none hors
+     carte), Passer toujours visible. */
+  #tuto132{position:fixed;inset:0;z-index:60;pointer-events:none}
+  #tuto132[hidden]{display:none!important}
+  #tuto132-surlignage{position:fixed;z-index:60;pointer-events:none;
+    border:3px solid #f27d26;border-radius:16px;box-sizing:border-box;
+    box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 24px rgba(242,125,38,.75);
+    transition:left .18s,top .18s,width .18s,height .18s}
+  #tuto132-surlignage[hidden]{display:none!important}
+  @media (prefers-reduced-motion:no-preference){
+    #tuto132-surlignage{animation:tuto132-pulse 1.4s ease-in-out infinite}
+    @keyframes tuto132-pulse{50%{box-shadow:0 0 0 5px rgba(255,255,255,.9),0 0 34px rgba(242,125,38,.95)}}
+  }
+  #tuto132-carte{position:fixed;z-index:61;pointer-events:auto;
+    top:calc(62px + env(safe-area-inset-top));left:50%;
+    transform:translateX(-50%);width:min(430px,calc(100vw - 24px));
+    box-sizing:border-box;background:rgba(19,16,48,.94);color:#fff;
+    border:1px solid rgba(167,139,250,.85);border-radius:20px;
+    padding:14px 16px calc(12px + env(safe-area-inset-bottom));
+    box-shadow:0 16px 44px rgba(20,8,60,.45);font-family:system-ui,sans-serif}
+  #tuto132-entete{display:flex;gap:12px;align-items:flex-start}
+  #tuto132-icone{font-size:34px;line-height:1;flex:0 0 auto}
+  #tuto132-texte{flex:1;min-width:0}
+  #tuto132-titre{font-size:18px;font-weight:900;margin:0 0 3px}
+  #tuto132-titre:focus{outline:none}
+  #tuto132-phrase{font-size:15px;line-height:1.35;margin:0}
+  #tuto132-passer{flex:0 0 auto;border:0;border-radius:999px;cursor:pointer;
+    background:rgba(255,255,255,.16);color:#fff;font-weight:800;
+    padding:8px 12px;min-height:40px}
+  #tuto132-points{display:flex;gap:6px;justify-content:center;margin:12px 0 10px}
+  #tuto132-points i{width:9px;height:9px;border-radius:50%;
+    background:rgba(255,255,255,.35)}
+  #tuto132-points i.actif{background:#f27d26;transform:scale(1.25)}
+  #tuto132-points i.fait{background:#7fe3d4}
+  #tuto132-nav{display:flex;gap:10px;justify-content:space-between}
+  #tuto132-nav button{border:0;border-radius:999px;cursor:pointer;
+    font-size:15px;font-weight:900;padding:11px 18px;min-height:44px}
+  #tuto132-retour{background:rgba(255,255,255,.16);color:#fff}
+  #tuto132-retour:disabled{opacity:.35;cursor:default}
+  #tuto132-suivant{background:#f27d26;color:#fff;flex:1}
+  #tuto132 button:focus-visible{outline:3px solid #7fe3d4;outline-offset:2px}
+  #tuto-rejouer-aide-btn{width:100%;border:0;border-radius:999px;cursor:pointer;
+    background:#f27d26;color:#fff;font-weight:900;padding:10px 14px;margin:4px 0 10px}
+  @media (max-width:640px){
+    #tuto132-carte{top:calc(58px + env(safe-area-inset-top));padding:12px 13px}
+    #tuto132-icone{font-size:29px}
+    #tuto132-titre{font-size:16px}
+    #tuto132-phrase{font-size:14px}
+  }
 </style>
 </head>
 <body>
@@ -1741,11 +1792,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v131">
+<script data-boot="v132">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 131; /* v131 version du client charge */
+window.__mimsparkVersion = 132; /* v132 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2109,11 +2160,13 @@ setTimeout(function () {
   <button class="pill" id="maitre-btn" type="button">🛡️ Maître du jeu</button>
   <button class="pill" id="legal-btn" type="button">⚖️ Mentions légales &amp; cookies</button>
   <button class="pill" id="installer-btn" type="button">📲 Installer MimsPark</button>
+  <button class="pill" id="tuto-rejouer-btn" type="button">🎓 Rejouer le tuto</button>
   <button class="pill" id="langue-btn" type="button" aria-label="Language / Langue">🌐 FR | EN</button>
   <button class="pill" id="deconnecter-btn" type="button">🚪 Se déconnecter</button>
-  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v131</div>
+  <div id="version-menu" aria-label="Version de MimsPark">MimsPark · v132</div>
   <button id="aide-info-btn" type="button" aria-expanded="false" aria-controls="aide" aria-label="Afficher les informations d’aide" title="Information"><span class="aide-info-icone" aria-hidden="true">i</span><span>Information</span></button>
   <div id="aide" hidden>
+    <button id="tuto-rejouer-aide-btn" type="button">🎓 Rejouer le tuto</button>
     <details class="aide-section" open>
       <summary>🧭 Se déplacer</summary>
       <ul>
@@ -2501,6 +2554,245 @@ setTimeout(function () {
     <button id="apparence-valider" class="valider" type="button">✓ Valider</button>
   </div>
 </div>
+<div id="tuto132" hidden>
+  <div id="tuto132-surlignage" aria-hidden="true" hidden></div>
+  <section id="tuto132-carte" role="dialog" aria-modal="false"
+      aria-labelledby="tuto132-titre" aria-describedby="tuto132-phrase">
+    <div id="tuto132-entete">
+      <span id="tuto132-icone" aria-hidden="true">👋</span>
+      <div id="tuto132-texte" aria-live="polite">
+        <h2 id="tuto132-titre" tabindex="-1"></h2>
+        <p id="tuto132-phrase"></p>
+      </div>
+      <button id="tuto132-passer" type="button"></button>
+    </div>
+    <div id="tuto132-points" role="progressbar" aria-valuemin="1"></div>
+    <nav id="tuto132-nav" aria-label="Tutoriel">
+      <button id="tuto132-retour" type="button"></button>
+      <button id="tuto132-suivant" type="button"></button>
+    </nav>
+  </section>
+</div>
+<script>
+/* v132 tuto nouveaux joueurs. Guide interactif court, sur les vrais
+   controles, sans jamais declencher d'action du jeu : ce script ne
+   fait aucun appel reseau et ne clique aucun element du parc.
+   Propose a la premiere entree d'un nouveau profil (marque pendant
+   la creation), Passer toujours visible, rejouable depuis le menu
+   et l'aide, memoire locale par profil. */
+(function () {
+  'use strict';
+  var CLE132 = 'mimsparkTuto132';
+  var racine = document.getElementById('tuto132');
+  if (!racine) return;
+  var anneau = document.getElementById('tuto132-surlignage');
+  var icone = document.getElementById('tuto132-icone');
+  var titre = document.getElementById('tuto132-titre');
+  var phrase = document.getElementById('tuto132-phrase');
+  var points = document.getElementById('tuto132-points');
+  var btnPasser = document.getElementById('tuto132-passer');
+  var btnRetour = document.getElementById('tuto132-retour');
+  var btnSuivant = document.getElementById('tuto132-suivant');
+  var etape132 = 0, actif132 = false, pseudo132 = '';
+  var minuteur132 = null, retourFocus132 = null;
+
+  function langue132() {
+    try {
+      var l = localStorage.getItem('parcIsoLangue');
+      if (l === 'en' || l === 'fr') return l;
+    } catch (e) {}
+    return document.documentElement.lang === 'en' ? 'en' : 'fr';
+  }
+  function mobile132() {
+    return !!((window.matchMedia &&
+      matchMedia('(pointer: coarse)').matches) || innerWidth <= 900);
+  }
+  /* Etapes : icone + une phrase courte. cible = element reel a
+     surligner (selecteur), jamais clique par le tuto. */
+  function etapes132() {
+    var mob = mobile132(), en = langue132() === 'en';
+    function t(fr, enTxt) { return en ? enTxt : fr; }
+    return [
+      { icone: '👣', cible: '#jeu',
+        titre: t('Se déplacer', 'Getting around'),
+        phrase: mob
+          ? t('Maintiens ton doigt sur le parc : un joystick apparaît, glisse pour marcher.',
+              'Hold your finger on the park: a joystick appears, slide to walk.')
+          : t('Clique dans le parc pour y aller. Clic droit maintenu : déplacer la carte.',
+              'Click in the park to go there. Hold right click to move the map.') },
+      { icone: '🎡', cible: '#jeu',
+        titre: t('Actions', 'Actions'),
+        phrase: mob
+          ? t('Touche un objet ou l’herbe : la roue d’actions s’ouvre.',
+              'Tap an object or the grass: the action wheel opens.')
+          : t('Clic droit sur un objet ou l’herbe : la roue d’actions s’ouvre.',
+              'Right-click an object or the grass: the action wheel opens.') },
+      { icone: '💬', cible: '#discuter-ouvrir',
+        titre: t('Discuter', 'Chat'),
+        phrase: t('Ici, tu parles avec les autres mims.',
+                  'Here, you talk with the other mims.') },
+      { icone: '🧭', cible: '[data-mode="explorer"]',
+        titre: t('Explorer', 'Explore'),
+        phrase: t('Trouve les lieux et suis le chemin en pointillés.',
+                  'Find places and follow the dotted path.') },
+      { icone: '🏠', cible: '[data-mode="construction"]',
+        titre: t('Ta maison', 'Your home'),
+        phrase: t('Construction : choisis une parcelle libre, puis bâtis ta maison.',
+                  'Build: pick a free plot, then build your home.') },
+      { icone: '✨', cible: '#creer-bas-droite',
+        titre: t('Créer', 'Create'),
+        phrase: t('Décris ce qui manque, le parc le crée pour toi.',
+                  'Describe what is missing, the park creates it for you.') },
+      { icone: '🎒', cible: '#inventaire-btn',
+        titre: t('Sac et MC', 'Bag and MC'),
+        phrase: t('Ton sac est ici. Tes MimsCoins (MC) sont en haut, près du cœur.',
+                  'Your bag is here. Your MimsCoins (MC) are at the top, by the heart.') },
+      { icone: '🌻', cible: '#menu-btn',
+        titre: t('À toi de jouer !', 'Your turn!'),
+        phrase: t('Le menu ☰ garde tout, et ce tuto peut y être rejoué.',
+                  'The ☰ menu keeps everything, and this tutorial can be replayed there.') }
+    ];
+  }
+  function lire132() {
+    try {
+      var r = JSON.parse(localStorage.getItem(CLE132) || '{}');
+      return r && typeof r === 'object' ? r : {};
+    } catch (e) { return {}; }
+  }
+  function ecrire132(r) {
+    try { localStorage.setItem(CLE132, JSON.stringify(r)); } catch (e) {}
+  }
+  function cleProfil132(pseudo) {
+    return String(pseudo || '').trim().toLocaleLowerCase();
+  }
+  function marquerNouveau132(pseudo) {
+    var cle = cleProfil132(pseudo); if (!cle) return;
+    var r = lire132();
+    if (!r[cle] || !r[cle].vu) { r[cle] = { nouveau: true }; ecrire132(r); }
+  }
+  function marquerVu132(issue) {
+    var cle = cleProfil132(pseudo132); if (!cle) return;
+    var r = lire132();
+    r[cle] = { vu: true, issue: issue, date: new Date().toISOString() };
+    ecrire132(r);
+  }
+  function pseudoCourant132() {
+    try { return localStorage.getItem('parc-pseudo') || ''; }
+    catch (e) { return ''; }
+  }
+  function placerAnneau132() {
+    if (!actif132) return;
+    var e = etapes132()[etape132];
+    var cible = e && e.cible ? document.querySelector(e.cible) : null;
+    if (!cible) { anneau.hidden = true; return; }
+    var r = cible.getBoundingClientRect();
+    if (!r.width || !r.height) { anneau.hidden = true; return; }
+    var marge = cible.id === 'jeu' ? 0 : 6;
+    anneau.hidden = false;
+    anneau.style.left = Math.max(4, r.left - marge) + 'px';
+    anneau.style.top = Math.max(4, r.top - marge) + 'px';
+    anneau.style.width = Math.min(innerWidth - 8,
+      r.width + marge * 2) + 'px';
+    anneau.style.height = Math.min(innerHeight - 8,
+      r.height + marge * 2) + 'px';
+    anneau.style.borderRadius = cible.id === 'jeu' ? '0' : '16px';
+  }
+  function afficher132() {
+    var liste = etapes132(), e = liste[etape132], en = langue132() === 'en';
+    icone.textContent = e.icone;
+    titre.textContent = e.titre;
+    phrase.textContent = e.phrase;
+    btnPasser.textContent = en ? 'Skip' : 'Passer';
+    btnRetour.textContent = en ? '← Back' : '← Retour';
+    btnRetour.disabled = etape132 === 0;
+    btnSuivant.textContent = etape132 === liste.length - 1
+      ? (en ? 'Finish ✓' : 'Terminer ✓')
+      : (en ? 'Next →' : 'Suivant →');
+    points.textContent = '';
+    liste.forEach(function (_, i) {
+      var pt = document.createElement('i');
+      pt.className = i === etape132 ? 'actif' : (i < etape132 ? 'fait' : '');
+      points.appendChild(pt);
+    });
+    points.setAttribute('aria-valuemax', String(liste.length));
+    points.setAttribute('aria-valuenow', String(etape132 + 1));
+    points.setAttribute('aria-label', (en ? 'Step ' : 'Étape ') +
+      (etape132 + 1) + (en ? ' of ' : ' sur ') + liste.length);
+    placerAnneau132();
+  }
+  function demarrer132(pseudo) {
+    pseudo132 = pseudo || pseudoCourant132();
+    etape132 = 0; actif132 = true;
+    retourFocus132 = document.activeElement;
+    racine.hidden = false;
+    afficher132();
+    btnSuivant.focus();
+    if (minuteur132) clearInterval(minuteur132);
+    minuteur132 = setInterval(placerAnneau132, 500);
+  }
+  function fermer132(issue) {
+    if (!actif132) return;
+    actif132 = false;
+    racine.hidden = true;
+    anneau.hidden = true;
+    if (minuteur132) { clearInterval(minuteur132); minuteur132 = null; }
+    marquerVu132(issue);
+    if (retourFocus132 && retourFocus132.focus &&
+        document.contains(retourFocus132)) retourFocus132.focus();
+  }
+  function suivant132() {
+    if (etape132 >= etapes132().length - 1) fermer132('termine');
+    else { etape132++; afficher132(); }
+  }
+  function retour132() {
+    if (etape132 > 0) { etape132--; afficher132(); }
+  }
+  btnSuivant.addEventListener('click', suivant132);
+  btnRetour.addEventListener('click', retour132);
+  btnPasser.addEventListener('click', function () { fermer132('passe'); });
+  racine.addEventListener('keydown', function (ev) {
+    if (!actif132) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); fermer132('passe'); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); suivant132(); }
+    else if (ev.key === 'ArrowLeft') { ev.preventDefault(); retour132(); }
+  });
+  addEventListener('resize', placerAnneau132);
+  addEventListener('orientationchange', placerAnneau132);
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(function () { if (actif132) afficher132(); })
+      .observe(document.documentElement,
+        { attributes: true, attributeFilter: ['lang'] });
+  }
+  function rejouer132() {
+    var sidebar = document.getElementById('sidebar');
+    if (sidebar) {
+      sidebar.classList.remove('ouverte');
+      sidebar.setAttribute('aria-hidden', 'true');
+    }
+    var menuBtn = document.getElementById('menu-btn');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+    demarrer132(pseudoCourant132());
+  }
+  ['tuto-rejouer-btn', 'tuto-rejouer-aide-btn'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.addEventListener('click', rejouer132);
+  });
+  window.__mimsparkTuto132 = {
+    demarrer: demarrer132,
+    rejouer: rejouer132,
+    marquerNouveau: marquerNouveau132,
+    proposerSiNouveau: function (pseudo) {
+      var cle = cleProfil132(pseudo);
+      var r = lire132();
+      if (!cle || !r[cle] || !r[cle].nouveau || r[cle].vu) return false;
+      setTimeout(function () { demarrer132(pseudo); }, 700);
+      return true;
+    },
+    etapes: etapes132
+  };
+})();
+</script>
+
 <script>
 'use strict';
 if (typeof window !== 'undefined' &&
@@ -2522,6 +2814,7 @@ var TRADUCTIONS_EN = [
   ["Afficher les informations d’aide", "Show help information"],
   ["Masquer les informations d’aide", "Hide help information"],
   ["Information", "Information"],
+  ["Rejouer le tuto", "Replay the tutorial"],
   ["Se déplacer", "Getting around"],
   ["Clic gauche :", "Left click:"],
   ["aller", "go there"],
@@ -14656,6 +14949,8 @@ if (typeof document !== 'undefined') {
           marquerAccueilTermine(p);
           window.__mimsparkPret = true;
           voile.remove(); entrerSync(p);
+          if (window.__mimsparkTuto132)
+            window.__mimsparkTuto132.proposerSiNouveau(p);
         }).catch(function (e) {
           entreeEnCours125 = false;
           window.__mimsparkEntreeEnCours125 = false;
@@ -14765,6 +15060,8 @@ if (typeof document !== 'undefined') {
       }).then(function (resultat) {
         if (resultat === 'entree-directe-112') return;
         stockageSync('parc-pseudo', p);
+        if (window.__mimsparkTuto132)
+          window.__mimsparkTuto132.marquerNouveau(p);
         bouton.disabled = false;
         sauverAccueil({ termine: false, etape: 2, pseudo: p,
           apparence: joueur.apparence, recuperation: false,
@@ -14991,6 +15288,8 @@ if (typeof document !== 'undefined') {
          perdre l'ID en cours d'affichage. */
       pseudoSync = accueilSauve.pseudo; joueur.nom = pseudoSync;
       champPseudo.value = pseudoSync;
+      if (!accueilSauve.recuperation && window.__mimsparkTuto132)
+        window.__mimsparkTuto132.marquerNouveau(pseudoSync);
       if (accueilSauve.etape >= 3 && accueilSauve.codeRecuperation)
         montrerId(pseudoSync, accueilSauve.codeRecuperation,
           !!accueilSauve.recuperation);

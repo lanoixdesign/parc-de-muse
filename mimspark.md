@@ -320,6 +320,10 @@ Entrée diagnostiquée, clic gauche véhicule prioritaire, posture vélo recalé
 
 POST d’entrée qui pend : timeouts corps (4 s) et réponse (12 s), logs sûrs début/fin route/durée/code, `POST /api/ping` diagnostic sans pseudo/machine, fallback formulaire même origine pour profils/visite/présence si les POST JSON sont bloqués, reload sur version dynamique et profil choisi conservé.
 
+## v132
+
+Tuto nouveaux joueurs : guide interactif en huit étapes courtes (icône + phrase), proposé automatiquement à la première entrée d’un nouveau profil, Passer toujours visible, rejouable depuis le menu ☰ et l’aide Information. Surbrillance des éléments réels, déplacement PC/mobile (joystick), roue d’actions, Discuter, Explorer, Construction (parcelle puis maison), ✨ Créer, sac et MC ; Suivant/Retour, points de progression, Terminer, fond non bloquant, aucune action réelle ni envoi/construction pendant le tuto, FR/EN, clavier et lecteur d’écran, mémoire locale par profil.
+
 ## v131
 
 Maison plaçable : GET en-tête d'abord généralisé aux petites actions API quand les POST pendent selon l'origine (retry POST borné, anti-doublon, exclus photo/voix/secrets), Bâtir toujours visible avec guidance parcelle libre, réservation et chantier confirmés par le serveur, erreurs précises. Construction mobile : feuille 46 % extensible par poignée jusqu'à 92 %, catalogue/recherche/Bâtir/X visibles.
