@@ -1,0 +1,2 @@
+id,titre,auteur,source,licence,licence_url,date_verification,attribution,modifications,decision,limites
+vehicule-velo-ville,Vélo de ville,Muse (agent),Création procédurale propre pour MimsPark — _outils/generer_velo_etalon.py,génération propre pour MimsPark,,2026-12-19,,Dessin vectoriel procédural; couches arrière/avant séparées; masque couleur,a-valider,Validation visuelle de Micaël en attente; superposition personnage existant à vérifier
