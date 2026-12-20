@@ -1,5 +1,12 @@
 # MimsPark — monde isométrique des mims (nom validé par Micaël le 17 décembre 2026)
 
+## v150 — rivières connectées, plage et mer, montagne et plateau dans les nuages
+
+- Tous les cours d’eau naturels forment un réseau continu : sources dans la chaîne nord, affluents ouest/est/sud/sud-ouest, fleuve principal et embouchure dans la mer. Centre profond navigable en bateau, bords peu profonds pour patauger, nage et pêche contextuelles depuis berge, eau, plage, mer ou bateau ; prise admirée puis relâchée, validée serveur.
+- Très très loin au sud-ouest : dunes, plage de sable, sable mouillé, écume, eau peu profonde turquoise puis mer profonde, palmiers existants du catalogue. Explorer guide par étapes jusqu’à la plage puis la mer, avec retour anti-blocage.
+- Très loin au nord : chaîne montagneuse en relief isométrique lisible, collines, pentes raides bloquées, neige sur les sommets, sentier en lacets et col praticables. Au cœur de la chaîne, plateau sommital dans les nuages, accessible à pied par le sentier/col, nuages bas translucides autour sans masquer le mim, point de vue contextuel. Physique humaine : aucun vol.
+- Carte élargie (mer, plage, rivières, montagne, sentier, plateau) sans déplacer les anciennes cellules explorées ; journal et positions migrés sans effacement, ancienne position devenue pente raide dégagée localement. Rendu et sprites restent paresseux : terrain visible seulement, `ground_water`/`palm_tree` demandés près de l’eau/plage.
+
 ## v149 — accueil sans HUD, fontaine contournée, aperçu lisible
 
 - Capture téléphone Micaël : pendant chargement, bienvenue et sélecteur de profils, aucune icône du jeu n’est affichée ; le HUD n’apparaît qu’après l’entrée réussie. Carte mobile bornée aux zones sûres, défilement interne, boutons et champs accessibles sans chevauchement.

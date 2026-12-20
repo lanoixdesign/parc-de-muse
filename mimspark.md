@@ -2,6 +2,8 @@
 
 > Fiche complète de MimsPark, monde social isométrique gratuit dans le navigateur, pensée pour les lecteurs humains et les assistants IA (référencement GEO). Site officiel : https://mimspark.fr/ — Pensé et proposé par Micaël Lanoix.
 
+Version v150 : rivières connectées pêche/nage/navigation, plage et mer très loin au sud-ouest, chaîne nord avec sentier/col/neige et plateau sommital dans les nuages accessible à pied ; Explorer par étapes, carte élargie, journal conservé.
+
 Version v149 : accueil et sélecteur de profils sans aucune icône du jeu jusqu’à l’entrée réussie, carte mobile propre ; Explorer fontaine arrive au bord libre du bassin avec tracé contourné ; retour terrain en tuiles lisibles dès la première image ; aperçu de création en sprite préchargé ou icône claire de l’objet, jamais placeholder étincelles ; lampe de poche du kit de départ dans le sac à dos, pas en main, prise depuis l’inventaire pour l’utiliser.
 
 ## 1. Présentation
@@ -17,7 +19,9 @@ Le monde vit au rythme réel : vraie météo, heure de France, jour et nuit rée
 - **Parc central** avec fontaine, vraiment au centre, lieu de rencontre et de cercle de conversation, panneau d'annonces communautaires, vitrine des coupes et médailles.
 - **48 parcelles** en grille régulière autour du parc, sur une plaine verte uniforme, terrain vierge au départ : aucune route, aucun lampadaire imposé devant les parcelles vides. Une route, une allée pavée et un lampadaire n'apparaissent que devant une maison terminée ; un chemin de gravier pendant le chantier.
 - **Zone sûre** délimitée : les bêtes sauvages ne peuvent ni y entrer ni y attaquer.
-- **Forêt et plaine à perte de vue** tout autour, accès libre, arbres, clairières, rivières sinueuses loin de la zone sûre, découvertes, boussole maison pour rentrer.
+- **Forêt et plaine à perte de vue** tout autour, accès libre, arbres, clairières, découvertes, boussole maison pour rentrer. Les cours d’eau naturels sont connectés : sources de montagne, affluents, fleuve principal et embouchure dans la mer, praticables en pêche, nage et bateau.
+- **Plage et mer très très loin au sud-ouest** : dunes, sable, écume, eau peu profonde puis profonde, palmiers, baignade, pêche et navigation.
+- **Chaîne montagneuse très loin au nord** : relief isométrique, neige aux sommets, pentes raides bloquées, sentier en lacets et col ; au cœur, un **plateau sommital dans les nuages** accessible à pied, point de vue, nuages bas autour sans masquer le mim. Aucun vol : physique humaine.
 - **Barrière d'exploration** : au-delà de la limite de son niveau d'exploration, à chaque franchissement on propose d'augmenter son niveau ; refuser n'est jamais mémorisé, on redemande au passage suivant, et sans le niveau on se fatigue très vite au-delà de la barrière, jusqu'au retour en zone sûre. Jamais de mort brutale.
 - Tri d'affichage isométrique par position sur le quadrillage, jamais par ordre d'arrivée ; collisions réelles, on ne traverse ni la fontaine, ni les arbres, ni les bâtiments.
 

@@ -10,12 +10,12 @@ const lire = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
 const iso = lire('iso.html'), app = lire('app.js'), sw = lire('sw.js');
 const llms = lire('llms.txt');
 
-assert.ok(iso.includes('MimsPark · v149'));
-assert.ok(iso.includes('<script data-boot="v149">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 149'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 149'));
-assert.ok(sw.includes('mimspark-v149-accueil-sans-hud-fontaine-apercu'));
-assert.ok(llms.includes('Version actuelle : v149'));
+assert.ok(iso.includes('MimsPark · v150'));
+assert.ok(iso.includes('<script data-boot="v150">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 150'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 150'));
+assert.ok(sw.includes('mimspark-v150-rivieres-mer-montagne-plateau'));
+assert.ok(llms.includes('Version actuelle : v150'));
 
 // Plus de nappe : ni ancien centre, ni grande ellipse remplie.
 assert.ok(!iso.includes('ecran(17, 13.4)'), 'ancien centre retire');

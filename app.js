@@ -42,7 +42,7 @@ function ia120() {
 }
 
 const PORT = process.env.PORT || 3000;
-const VERSION_SERVEUR138 = 149;
+const VERSION_SERVEUR138 = 150;
 /* v130 : un client perime ne doit jamais survivre a un deploiement.
    HTML, service worker et reponses send() partent sans aucun cache
    navigateur/proxy ; les assets publics images gardent leur cache. */
@@ -53,6 +53,121 @@ const ENTETES_SANS_CACHE131 = {
   'surrogate-control': 'no-store',
   'x-mimspark-version': String(VERSION_SERVEUR138),
 };
+
+/* v150 geographie serveur : meme geometrie deterministe que
+   iso.html (reseau d'eau connecte, plage/mer sud-ouest, chaine
+   nord, sentier/col/plateau). Le serveur revalide presence,
+   peche et vehicules ; le journal garde les anciennes cellules
+   d'exploration grace a l'ancre -64 inchangee. */
+const RESEAU_EAU150 = [
+  { demiLargeur:1.65, points:[[28,-104],[30,-82],[30,-58],[30,-34],
+    [42,-12],[66,8],[82,34],[66,62],[38,82],[4,96],[-34,108],
+    [-64,120],[-88,128],[-106,142]] },
+  { demiLargeur:1.25, points:[[-52,-104],[-64,-76],[-76,-48],
+    [-58,-28],[-42,-4],[-34,24],[-20,52],[4,96]] },
+  { demiLargeur:1.25, points:[[68,-104],[88,-76],[104,-76],
+    [88,-48],[82,-16],[66,8]] },
+  { demiLargeur:1.2, points:[[48,138],[36,122],[20,108],[4,96]] },
+  { demiLargeur:1.2, points:[[-118,42],[-104,62],[-88,84],
+    [-72,104],[-64,120]] }
+];
+const SENTIER150 = [[8,-78],[2,-88],[14,-96],[2,-104],[14,-112],
+  [4,-119],[8,-124],[8,-132],[8,-141],[2,-149],[14,-157],[6,-166],
+  [8,-176]];
+const SOMMETS150 = [[-104,-128,7.8,21],[-70,-139,9.4,24],
+  [-34,-143,10.4,23],[8,-156,9.2,21],[46,-143,10.8,24],
+  [82,-136,9,23],[112,-128,7.6,20]];
+function distancePolyligne150(x, y, points) {
+  let best = Infinity;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i], b = points[i + 1];
+    const vx = b[0] - a[0], vy = b[1] - a[1];
+    const u = Math.max(0, Math.min(1,
+      ((x - a[0]) * vx + (y - a[1]) * vy) / (vx * vx + vy * vy || 1)));
+    best = Math.min(best,
+      Math.hypot(x - (a[0] + vx * u), y - (a[1] + vy * u)));
+  }
+  return best;
+}
+function altitude150(x, y) {
+  if (x < -140 || x > 140 || y < -190 || y > -76) return 0;
+  const ridgeY = -132 + Math.sin(x * .035) * 5;
+  let alt = Math.max(0, 5.9 * (1 - Math.abs(y - ridgeY) / 48));
+  for (const [sx, sy, h, r] of SOMMETS150) {
+    const sigma = r / 2;
+    alt = Math.max(alt, h * Math.exp(
+      -((x - sx) ** 2 + (y - sy) ** 2) / (2 * sigma * sigma)));
+  }
+  const q = Math.hypot((x - 8) / 15, (y + 132) / 9);
+  if (q < 1.35) {
+    const u = Math.max(0, Math.min(1, (1.35 - q) / .45));
+    const doux = u * u * (3 - 2 * u);
+    alt = alt * (1 - doux) + 7.2 * doux;
+  }
+  const dSentier = distancePolyligne150(x, y, SENTIER150);
+  if (dSentier < 2.4) {
+    const cible = y >= -132
+      ? Math.max(0, Math.min(1, (-84 - y) / 40)) * 7.2
+      : Math.max(0, Math.min(1, (y + 180) / 40)) * 7.2;
+    const v = Math.max(0, Math.min(1, (2.4 - dSentier) / 1.5));
+    const melange = v * v * (3 - 2 * v);
+    alt = alt * (1 - melange) + cible * melange;
+  }
+  return alt;
+}
+function terrain150(x, y) {
+  const cote = (x - y + 216) / Math.SQRT2;
+  let distanceRiviere = Infinity, demiLargeur = 1.25;
+  for (const r of RESEAU_EAU150) {
+    const d = distancePolyligne150(x, y, r.points);
+    if (d - r.demiLargeur < distanceRiviere - demiLargeur) {
+      distanceRiviere = d; demiLargeur = r.demiLargeur;
+    }
+  }
+  const alt = altitude150(x, y);
+  const dSentier = distancePolyligne150(x, y, SENTIER150);
+  const qPlateau = Math.hypot((x - 8) / 15, (y + 132) / 9);
+  let pente = 0;
+  if (alt > .05) {
+    const e = .35;
+    pente = Math.hypot(altitude150(x + e, y) - altitude150(x - e, y),
+      altitude150(x, y + e) - altitude150(x, y - e)) / (2 * e);
+  }
+  const raide = alt > 1.15 && pente > .42 &&
+    dSentier > 1.18 && qPlateau > 1.04;
+  let type = 'herbe', profondeur = 0;
+  if (cote < 0) {
+    type = 'mer'; profondeur = Math.min(3.2, .45 + (-cote) * .16);
+  } else if (distanceRiviere <= demiLargeur) {
+    type = 'riviere';
+    profondeur = .28 + 1.15 *
+      Math.max(0, 1 - distanceRiviere / demiLargeur);
+  } else if (cote < 2.2) type = 'sable-mouille';
+  else if (cote < 12) type = 'plage';
+  else if (cote < 18) type = 'dune';
+  else if (dSentier <= .5 && alt > .25) type = 'sentier';
+  else if (qPlateau <= 1) type = 'plateau';
+  else if (alt > 7.55 && qPlateau > 1.08) type = 'neige';
+  else if (alt > 1.15) type = 'montagne';
+  else if (alt > .25) type = 'colline';
+  return { type, altitude:alt, pente, raide, profondeur, cote,
+    eau:type === 'mer' || type === 'riviere',
+    navigable:profondeur >= .55,
+    peche:profondeur >= .28 ||
+      distanceRiviere <= demiLargeur + 2.2 || cote < 5 };
+}
+const CARTE150 = { ancre:-64, minCx:-12, minCy:-16, nbX:34, nbY:46 };
+CARTE150.total = CARTE150.nbX * CARTE150.nbY;
+function celluleValide150(c) {
+  const m = /^(-?\d+),(-?\d+)$/.exec(String(c));
+  if (!m) return false;
+  const cx = Number(m[1]), cy = Number(m[2]);
+  return cx >= CARTE150.minCx && cy >= CARTE150.minCy &&
+    cx < CARTE150.minCx + CARTE150.nbX &&
+    cy < CARTE150.minCy + CARTE150.nbY;
+}
+const dernieresPeches150 = new Map();
+
 const DATA = path.join(__dirname, 'data');
 const JOURNAL = path.join(DATA, 'journal.jsonl');
 fs.mkdirSync(DATA, { recursive: true });
@@ -1790,7 +1905,7 @@ function prixIso52() {
   }
   for (const [p, cellules] of Object.entries(e.exploration)) {
     const s = assurer(p);
-    s.carte = Math.round(cellules.length / 400 * 100);
+    s.carte = Math.round(cellules.length / CARTE150.total * 100);
     s.explorateur = cellules.length;
   }
   for (const [p, not] of Object.entries(e.notoriete))
@@ -1900,8 +2015,8 @@ function appliquerIso52(ev, p) {
         spriteIa: /^\/sprites-ia\/[a-f0-9]{24}\.(png|jpg)$/
           .test(String(c.spriteIa || '')) ? c.spriteIa : null,
         taille: assetCreationIso92(c.asset) ? 100 : Math.max(40, Math.min(250, Number(c.taille) || 100)),
-        x: Math.max(-80, Math.min(110, Number(c.x) || 17)),
-        y: Math.max(-80, Math.min(110, Number(c.y) || 14)),
+        x: Math.max(-240, Math.min(190, Number(c.x) || 17)),
+        y: Math.max(-250, Math.min(230, Number(c.y) || 14)),
         etat: !vote120 && (Number(c.fin) || maintenant) <= maintenant &&
             poidsMemoireCreationIso80(c.categorie,
               assetCreationIso92(c.asset) ? 100 : Math.max(40, Math.min(250, Number(c.taille) || 100)), c.description) <= MEMOIRE_SEUIL_VOTE_KO
@@ -1932,8 +2047,8 @@ function appliquerIso52(ev, p) {
       /* v92/v115 : deplacable et tournable par tout le monde ;
          notification privee du createur si bien public. */
       enregistrerNotificationBien115(e, c, pseudo, d, maintenant);
-      c.x = Math.max(-80, Math.min(110, Math.round((Number(d.x) || 0) * 10) / 10));
-      c.y = Math.max(-80, Math.min(110, Math.round((Number(d.y) || 0) * 10) / 10));
+      c.x = Math.max(-240, Math.min(190, Math.round((Number(d.x) || 0) * 10) / 10));
+      c.y = Math.max(-250, Math.min(230, Math.round((Number(d.y) || 0) * 10) / 10));
       if (d.rotation != null)
         c.rotation = Math.max(0, Math.min(359, Number(d.rotation) || 0));
       c.deplacePar = pseudo; c.deplaceLe = maintenant;
@@ -2264,12 +2379,21 @@ function appliquerIso52(ev, p) {
       for (const b of e.batiments)
         if (b.parcelleId === d.parcelleId) b.proprietaire = gagnant;
       break; }
+    case 'peche150': {
+      if (!e.peches150) e.peches150 = {};
+      const avant = e.peches150[pseudo] || { nombre:0 };
+      e.peches150[pseudo] = { nombre:(avant.nombre || 0) + 1,
+        derniere:{ espece:String(d.espece || '').slice(0, 40),
+          tailleCm:Math.max(1, Math.min(200, Number(d.tailleCm) || 1)),
+          lieu:['mer','riviere'].includes(d.lieu) ? d.lieu : 'riviere',
+          quand:maintenant } };
+      break; }
     case 'exploration': {
       if (!Array.isArray(d.cellules)) return;
       const set = new Set(e.exploration[pseudo] || []);
       for (const c of d.cellules.slice(0, 60))
-        if (/^(1?[0-9]),(1?[0-9])$/.test(String(c))) set.add(String(c));
-      e.exploration[pseudo] = [...set].slice(0, 400);
+        if (celluleValide150(c)) set.add(String(c));
+      e.exploration[pseudo] = [...set].slice(0, CARTE150.total);
       break; }
     case 'tresor': {
       const t = ISO52_TRESORS[d.tresorId];
@@ -2778,6 +2902,7 @@ function etatPublicIso52(pseudo) {
     parcellesExploration: e.parcellesExploration || [],
     vehicule: e.vehicules[pseudo] || null,
     exploration: e.exploration[pseudo] || [],
+    peches150: (e.peches150 || {})[pseudo] || { nombre:0 },
     tresors: e.tresors, chasse: e.chasses[pseudo] || null,
     inventaire: (() => { const inv = assurerInventaireIso59(e, pseudo);
       const distance = inv.exercice.distance +
@@ -2837,7 +2962,7 @@ function etatPublicIso52(pseudo) {
       }
       return profils; })(),
     explorationPourcentage: Math.round(
-      new Set(e.exploration[pseudo] || []).size / 400 * 1000) / 10,
+      new Set(e.exploration[pseudo] || []).size / CARTE150.total * 1000) / 10,
     notificationsBiensPublics115:
       (e.notificationsBiensPublics115 || [])
         .filter(n => n.destinataire === pseudo)
@@ -10996,6 +11121,24 @@ const server = http.createServer((req, res) => {
           }
         }
       }
+      /* v150 : une pente raide ne se franchit pas, meme avec un
+         client force ; restauration ancienne position devenue
+         raide degagee vers le sentier le plus proche. */
+      if ((lieu === 'dehors' || lieu === 'foret') && terrain150(posX144, posY144).raide) {
+        if (presenceAvant && (presenceAvant.lieu === 'dehors' || presenceAvant.lieu === 'foret') &&
+            !terrain150(presenceAvant.x, presenceAvant.y).raide) {
+          posX144 = presenceAvant.x; posY144 = presenceAvant.y;
+        } else {
+          let meilleur150 = null, dist150 = Infinity;
+          for (const [sx150, sy150] of SENTIER150) {
+            const d150 = Math.hypot(sx150 - posX144, sy150 - posY144);
+            if (d150 < dist150) {
+              dist150 = d150; meilleur150 = [sx150, sy150];
+            }
+          }
+          if (meilleur150) { posX144 = meilleur150[0]; posY144 = meilleur150[1]; }
+        }
+      }
       if (presenceAvant && !restaurer && presenceAvant.lieu === lieu &&
           body.enMarche === true) {
         const ecoule = Math.max(0,
@@ -11063,9 +11206,11 @@ const server = http.createServer((req, res) => {
          son quitter silencieux. */
       detacherJoueurSport147(pseudo, posX144, posY144, lieu);
       if (lieu !== 'dehors' || true) {
-        const cx = Math.floor((Number(body.x) + 64) / 8);
-        const cy = Math.floor((Number(body.y) + 64) / 8);
-        if (cx >= 0 && cy >= 0 && cx < 20 && cy < 20) {
+        const cx = Math.floor((posX144 + 64) / 8);
+        const cy = Math.floor((posY144 + 64) / 8);
+        if (cx >= CARTE150.minCx && cy >= CARTE150.minCy &&
+            cx < CARTE150.minCx + CARTE150.nbX &&
+            cy < CARTE150.minCy + CARTE150.nbY) {
           const deja = new Set(world.iso52.exploration[pseudo] || []);
           const nouvelles = [];
           for (let vy = 7; vy <= 12; vy++) for (let vx = 7; vx <= 13; vx++) {
@@ -11074,8 +11219,7 @@ const server = http.createServer((req, res) => {
           }
           for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
             const c = (cx + dx) + ',' + (cy + dy);
-            if (cx + dx >= 0 && cy + dy >= 0 && cx + dx < 20 &&
-                cy + dy < 20 && !deja.has(c)) nouvelles.push(c);
+            if (celluleValide150(c) && !deja.has(c)) nouvelles.push(c);
           }
           if (nouvelles.length)
             record({ type: 'iso52', player: pseudo, action: 'exploration',
@@ -11088,11 +11232,11 @@ const server = http.createServer((req, res) => {
       if (!dedans && !restaurer) {
         const avant = (world.iso52.positions || {})[pseudo];
         const bouge = !avant ||
-          Math.hypot(posX - avant.x, posY - avant.y) > 2;
+          Math.hypot(posX144 - avant.x, posY144 - avant.y) > 2;
         const vieux = !avant || Date.now() - (avant.majLe || 0) > 20000;
         if (bouge && vieux)
           record({ type: 'iso52', player: pseudo, action: 'position',
-            donnees: { x: posX, y: posY,
+            donnees: { x: posX144, y: posY144,
               direction: ['e','se','s','so','o','no','n','ne'].includes(body.direction)
                 ? body.direction : 'se' } });
       }
@@ -11141,6 +11285,36 @@ const server = http.createServer((req, res) => {
         record({ type: 'iso52', player: pseudo, action, donnees });
         return send(res, 200, { ok: true, iso52: etatPublicIso52(pseudo) });
       };
+      if (action === 'peche150') {
+        const presence150 = presenceIso.get(pseudo);
+        if (!presence150 || (presence150.lieu !== 'dehors' && presence150.lieu !== 'foret') ||
+            Date.now() - presence150.vu > 15000)
+          return refuser(403, 'Présence fraîche requise pour pêcher.');
+        const t150 = terrain150(presence150.x, presence150.y);
+        const vehicule150 = presence150.epingle140 &&
+          presence150.epingle140.contexte === 'vehicule';
+        if (!t150.peche && !vehicule150)
+          return refuser(403, 'Approche-toi de l’eau pour pêcher.');
+        const derniere150 = dernieresPeches150.get(pseudo) || 0;
+        if (maintenant - derniere150 < 4000)
+          return refuser(429, 'Laisse les poissons respirer un instant.');
+        dernieresPeches150.set(pseudo, maintenant);
+        const lieu150 = t150.type === 'mer' || t150.cote < 2.2
+          ? 'mer' : 'riviere';
+        const especes150 = lieu150 === 'mer'
+          ? ['Dorade','Bar','Mulet','Sole','Maquereau']
+          : ['Truite','Perche','Gardon','Brochet','Carpe'];
+        const espece150 = especes150[
+          Math.floor(Math.random() * especes150.length)];
+        const taille150 = 12 + Math.floor(Math.random() * 55);
+        record({ type:'iso52', player:pseudo, action:'peche150',
+          donnees:{ espece:espece150, tailleCm:taille150,
+            lieu:lieu150 } });
+        return send(res, 200, { ok:true,
+          peche150:{ espece:espece150, tailleCm:taille150,
+            lieu:lieu150, relache:true },
+          iso52:etatPublicIso52(pseudo) });
+      }
       if (action === 'parcelle-exploration') {
         const niveau = ((e52.competences[pseudo] || {}).exploration || {})
           .niveau || 0;
@@ -11284,7 +11458,7 @@ const server = http.createServer((req, res) => {
         const echelle = Math.max(0.000001,
           Number(process.env.PARC_CHANTIER_ECHELLE) || 1);
         const borne = (v, def) => Number.isFinite(Number(v))
-          ? Math.max(-80, Math.min(110, Math.round(Number(v) * 10) / 10))
+          ? Math.max(-240, Math.min(230, Math.round(Number(v) * 10) / 10))
           : def;
         const creation = { id: 'creation-libre-' +
             ((e52.compteurCreationLibre || 0) + 1),
@@ -11334,10 +11508,22 @@ const server = http.createServer((req, res) => {
         /* v92/v115 : tout le monde deplace et tourne un bien
            public hors parcelle ; createur averti en prive. */
         const borne92 = v => Number.isFinite(Number(v))
-          ? Math.max(-80, Math.min(110, Math.round(Number(v) * 10) / 10)) : null;
+          ? Math.max(-240, Math.min(230, Math.round(Number(v) * 10) / 10)) : null;
         const nx = borne92(body.x), ny = borne92(body.y);
         if (nx === null || ny === null)
           return refuser(400, 'Position invalide.');
+        const vehiculeDeplace150 = c.spec &&
+          Array.isArray(c.spec.comportements)
+          ? c.spec.comportements.find(b => b.type === 'vehicule')
+          : null;
+        if (vehiculeDeplace150 &&
+            vehiculeDeplace150.terrain === 'eau' &&
+            !terrain150(nx, ny).navigable)
+          return refuser(403, 'Un bateau reste en eau navigable.');
+        if (vehiculeDeplace150 &&
+            vehiculeDeplace150.terrain !== 'eau' &&
+            (terrain150(nx, ny).eau || terrain150(nx, ny).raide))
+          return refuser(403, 'Véhicule terrestre : ni eau ni pente raide.');
         const rotation115 = body.rotation != null
           ? Math.max(0, Math.min(359, Number(body.rotation) || 0)) : null;
         const bouge115 = nx !== c.x || ny !== c.y;

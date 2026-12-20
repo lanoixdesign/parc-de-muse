@@ -2252,11 +2252,11 @@
     <button id="entree-recharger" type="button">Recharger MimsPark</button>
   </div>
 </div>
-<script data-boot="v149">
+<script data-boot="v150">
 /* v69 boot : capture les erreurs avant le script principal et ne
    laisse jamais un ecran bleu ciel muet (retour Shadow PC). */
 window.__mimsparkPret = false;
-window.__mimsparkVersion = 149; /* v149 version du client charge */
+window.__mimsparkVersion = 150; /* v150 version du client charge */
 window.__mimsparkVersionServeur = null;
 window.__mimsparkMajVersionMenu130 = function () {
   var menu130 = document.getElementById('version-menu');
@@ -2668,7 +2668,7 @@ setTimeout(function () {
   </nav>
 </div>
 <aside id="sidebar" aria-label="Menu MimsPark" aria-hidden="true">
-  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v149</div>
+  <div id="sidebar-entete"><h2>☰ Menu</h2><div id="version-menu" aria-label="Version de MimsPark">MimsPark · v150</div>
     <button id="sidebar-fermer" type="button" aria-label="Fermer le menu" title="Fermer">✕</button></div>
   <button class="pill" id="creation-btn" type="button">✨ Créer</button>
   <button class="pill" id="apparence-btn" type="button">🧍 Apparence</button>
@@ -5746,13 +5746,223 @@ function avancerConstructions(etat, maintenant) {
 }
 
 
+
+/* ---------- v150 : geographie continue eau / plage / mer /
+   montagne / plateau dans les nuages ----------
+   x = est, y = sud. Un seul modele deterministe sert au rendu,
+   aux collisions, a Explorer, a la peche, a la nage et a la
+   navigation. Les anciens troncons aleatoires par chunk sont
+   remplaces par un reseau relie : sources de montagne,
+   affluents ouest/est/sud/sud-ouest, fleuve principal et
+   embouchure dans la mer tres loin au sud-ouest. La chaine
+   nord est tres loin aussi ; seul le sentier en lacets, le col
+   et le plateau sommital sont praticables sur les pentes
+   raides. Aucun vol : on monte a pied, humainement. */
+var RESEAU_EAU150 = [
+  { id:'fleuve-principal', nom:'Fleuve des mims', demiLargeur:1.65,
+    points:[[28,-104],[30,-82],[30,-58],[30,-34],[42,-12],[66,8],
+      [82,34],[66,62],[38,82],[4,96],[-34,108],[-64,120],
+      [-88,128],[-106,142]] },
+  { id:'affluent-ouest', nom:'Rivière de l’ouest', demiLargeur:1.25,
+    points:[[-52,-104],[-64,-76],[-76,-48],[-58,-28],[-42,-4],
+      [-34,24],[-20,52],[4,96]] },
+  { id:'affluent-est', nom:'Rivière de l’est', demiLargeur:1.25,
+    points:[[68,-104],[88,-76],[104,-76],[88,-48],[82,-16],[66,8]] },
+  { id:'affluent-sud', nom:'Rivière du sud', demiLargeur:1.2,
+    points:[[48,138],[36,122],[20,108],[4,96]] },
+  { id:'affluent-sud-ouest', nom:'Rivière des dunes', demiLargeur:1.2,
+    points:[[-118,42],[-104,62],[-88,84],[-72,104],[-64,120]] }
+];
+var SENTIER_MONTAGNE150 = [
+  [8,-78],[2,-88],[14,-96],[2,-104],[14,-112],[4,-119],[8,-119],
+  [8,-124],[8,-132],[8,-141],[2,-149],[14,-157],[6,-166],[8,-176]
+];
+var COL150 = { x:8, y:-119 };
+var PLATEAU150 = { x:8, y:-132, rx:15, ry:9, altitude:7.2 };
+var SOMMETS150 = [
+  { x:-104, y:-128, h:7.8, r:21 }, { x:-70, y:-139, h:9.4, r:24 },
+  { x:-34, y:-143, h:10.4, r:23 }, { x:8, y:-156, h:9.2, r:21 },
+  { x:46, y:-143, h:10.8, r:24 }, { x:82, y:-136, h:9.0, r:23 },
+  { x:112, y:-128, h:7.6, r:20 }
+];
+function distanceSegment150(x, y, a, b) {
+  var vx = b[0] - a[0], vy = b[1] - a[1];
+  var l2 = vx * vx + vy * vy || 1;
+  var u = Math.max(0, Math.min(1,
+    ((x - a[0]) * vx + (y - a[1]) * vy) / l2));
+  var px = a[0] + vx * u, py = a[1] + vy * u;
+  return { distance:Math.hypot(x - px, y - py), x:px, y:py, u:u };
+}
+function distancePolyligne150(x, y, points) {
+  var best = { distance:Infinity, x:points[0][0], y:points[0][1] };
+  for (var i = 0; i < points.length - 1; i++) {
+    var d = distanceSegment150(x, y, points[i], points[i + 1]);
+    if (d.distance < best.distance) best = d;
+  }
+  return best;
+}
+function reseauEau150(x, y) {
+  var best = null;
+  RESEAU_EAU150.forEach(function (r) {
+    var d = distancePolyligne150(x, y, r.points);
+    if (!best || d.distance - r.demiLargeur <
+        best.distance - best.riviere.demiLargeur)
+      best = { distance:d.distance, x:d.x, y:d.y, riviere:r };
+  });
+  return best;
+}
+function altitudeBrute150(x, y) {
+  if (x < -140 || x > 140 || y < -190 || y > -76) return 0;
+  var ridgeY = -132 + Math.sin(x * .035) * 5;
+  var base = Math.max(0, 5.9 * (1 - Math.abs(y - ridgeY) / 48));
+  var alt = base;
+  SOMMETS150.forEach(function (s) {
+    var d2 = (x - s.x) * (x - s.x) + (y - s.y) * (y - s.y);
+    var sigma = s.r / 2;
+    alt = Math.max(alt, s.h * Math.exp(-d2 / (2 * sigma * sigma)));
+  });
+  return alt;
+}
+function altitude150(x, y) {
+  var alt = altitudeBrute150(x, y);
+  if (!alt) return 0;
+  var q = Math.hypot((x - PLATEAU150.x) / PLATEAU150.rx,
+                     (y - PLATEAU150.y) / PLATEAU150.ry);
+  if (q < 1.35) {
+    var u = Math.max(0, Math.min(1, (1.35 - q) / .45));
+    var doux = u * u * (3 - 2 * u);
+    alt = alt * (1 - doux) + PLATEAU150.altitude * doux;
+  }
+  var sentier = distancePolyligne150(x, y, SENTIER_MONTAGNE150);
+  if (sentier.distance < 2.4) {
+    var cible = y >= PLATEAU150.y
+      ? Math.max(0, Math.min(1, (-84 - y) / 40)) * PLATEAU150.altitude
+      : Math.max(0, Math.min(1, (y + 180) / 40)) * PLATEAU150.altitude;
+    var v = Math.max(0, Math.min(1, (2.4 - sentier.distance) / 1.5));
+    var melange = v * v * (3 - 2 * v);
+    alt = alt * (1 - melange) + cible * melange;
+  }
+  return alt;
+}
+function terrain150(x, y) {
+  var cote = (x - y + 216) / Math.SQRT2; /* <0 mer, >0 terre */
+  var eau = reseauEau150(x, y);
+  var dansRiviere = eau.distance <= eau.riviere.demiLargeur;
+  var alt = altitude150(x, y);
+  var sentier = distancePolyligne150(x, y, SENTIER_MONTAGNE150);
+  var qPlateau = Math.hypot((x - PLATEAU150.x) / PLATEAU150.rx,
+                            (y - PLATEAU150.y) / PLATEAU150.ry);
+  var pente = 0;
+  if (alt > .05) {
+    var e = .35;
+    pente = Math.hypot(altitude150(x + e, y) - altitude150(x - e, y),
+                       altitude150(x, y + e) - altitude150(x, y - e)) /
+      (2 * e);
+  }
+  var raide = alt > 1.15 && pente > .42 &&
+    sentier.distance > 1.18 && qPlateau > 1.04;
+  var type = 'herbe', profondeur = 0;
+  if (cote < 0) {
+    type = 'mer'; profondeur = Math.min(3.2, .45 + (-cote) * .16);
+  } else if (dansRiviere) {
+    type = 'riviere';
+    profondeur = .28 + 1.15 *
+      Math.max(0, 1 - eau.distance / eau.riviere.demiLargeur);
+  } else if (cote < 2.2) type = 'sable-mouille';
+  else if (cote < 12) type = 'plage';
+  else if (cote < 18) type = 'dune';
+  else if (sentier.distance <= .5 && alt > .25) type = 'sentier';
+  else if (qPlateau <= 1) type = 'plateau';
+  else if (alt > 7.55 && qPlateau > 1.08) type = 'neige';
+  else if (alt > 1.15) type = 'montagne';
+  else if (alt > .25) type = 'colline';
+  return { type:type, altitude:alt, pente:pente, raide:raide,
+    profondeur:profondeur, cote:cote,
+    distanceRiviere:eau.distance, riviere:eau.riviere,
+    distanceSentier:sentier.distance, qPlateau:qPlateau,
+    eau:type === 'mer' || type === 'riviere',
+    navigable:profondeur >= .55,
+    baignable:profondeur >= .28,
+    peche:profondeur >= .28 || eau.distance <=
+      eau.riviere.demiLargeur + 2.2 || cote < 5 };
+}
+function terrainPresEau150(x, y) {
+  var t = terrain150(x, y);
+  return t.eau || t.peche;
+}
+function passable150(x, y, mode150) {
+  var t = terrain150(x, y);
+  if (mode150 === 'bateau') return t.navigable;
+  if (mode150 === 'vehicule-terre') return !t.eau && !t.raide;
+  return !t.raide;
+}
+function itineraire150(lieu, depart) {
+  if (!lieu) return [];
+  var routes = {
+    'plage-sud-ouest': [[-8,54],[-30,76],[-56,94],[-78,103],
+      [-98,114]],
+    'mer-sud-ouest': [[-8,54],[-30,76],[-56,94],[-78,103],
+      [-98,114],[-102,118],[-111,127]],
+    'riviere-nord': [[30,-8],[30,-34]],
+    'col-montagne': [[8,-58],[8,-78],[2,-88],[14,-96],[2,-104],
+      [14,-112],[4,-119],[8,-119]],
+    'plateau-nuages': [[8,-58],[8,-78],[2,-88],[14,-96],[2,-104],
+      [14,-112],[4,-119],[8,-119],[8,-124],[8,-132]]
+  };
+  var route = routes[lieu.id] || [[lieu.x, lieu.y]];
+  var points = route.map(function (p) { return { x:p[0], y:p[1] }; });
+  if (!depart) return points;
+  if (Math.hypot(lieu.x - depart.x, lieu.y - depart.y) < 3)
+    return [{ x:lieu.x, y:lieu.y }];
+  /* Retour anti-blocage depuis les zones lointaines : on ressort
+     par les memes reperes (plage ou sentier) avant de viser une
+     autre destination, jamais une droite a travers mer/pentes. */
+  var sortie = [];
+  var departSudOuest = depart.x < -40 && depart.y > 70;
+  var departMontagne = depart.y < -70;
+  var destSudOuest = lieu.id === 'plage-sud-ouest' ||
+    lieu.id === 'mer-sud-ouest';
+  var destMontagne = lieu.id === 'col-montagne' ||
+    lieu.id === 'plateau-nuages';
+  if (departSudOuest && !destSudOuest)
+    sortie = [[-78,103],[-56,94],[-30,76],[-8,54],[10,40]];
+  if (departMontagne && !destMontagne)
+    sortie = [[8,-124],[4,-119],[14,-112],[2,-104],[14,-96],
+      [2,-88],[8,-78],[8,-58],[16,-20]];
+  if (sortie.length)
+    points = sortie.map(function (p) {
+      return { x:p[0], y:p[1] }; }).concat(points);
+  /* Reprise a l'etape la plus proche : les reperes derriere le
+     joueur ne le font jamais reculer. */
+  var meilleur = 0, distMin = Infinity;
+  points.forEach(function (p, i) {
+    var d = Math.hypot(p.x - depart.x, p.y - depart.y);
+    if (d < distMin) { distMin = d; meilleur = i; }
+  });
+  if (distMin < 14) points = points.slice(meilleur);
+  while (points.length > 1 &&
+      Math.hypot(points[0].x - depart.x, points[0].y - depart.y) < 3)
+    points.shift();
+  return points;
+}
+function arriveeExplorer150(lieu, depart, monde) {
+  if (!lieu) return null;
+  if (lieu.id === 'fontaine')
+    return arriveeExplorer149(lieu, depart, monde);
+  return { x:lieu.x, y:lieu.y };
+}
+
 /* ---------- Carte et exploration (ajout Micael 2026-12-17) ----------
    Menu Carte : se situer, savoir ce qu'on a explore, pourcentage de
    la carte exploree par le joueur. Zones explorees revelees,
    brouillard sur l'inexplore (plaine/foret), position et boussole,
    decouvertes marquees, persistance serveur par joueur. */
-var CARTE = { min: -64, max: 96, cellule: 8 };
-CARTE.nb = Math.round((CARTE.max - CARTE.min) / CARTE.cellule); // 20x20
+var CARTE = { ancre:-64, minX:-160, maxX:112, minY:-192, maxY:176,
+  cellule:8 };
+CARTE.nbX = Math.round((CARTE.maxX - CARTE.minX) / CARTE.cellule);
+CARTE.nbY = Math.round((CARTE.maxY - CARTE.minY) / CARTE.cellule);
+CARTE.minCx = Math.floor((CARTE.minX - CARTE.ancre) / CARTE.cellule);
+CARTE.minCy = Math.floor((CARTE.minY - CARTE.ancre) / CARTE.cellule);
 var DECOUVERTES = [
   { id: 'fontaine', nom: 'Parc de la fontaine', x: 28, y: 24 },
   { id: 'clairiere-ouest', nom: 'Clairière de l’ouest', x: -28, y: 10 },
@@ -5762,7 +5972,11 @@ var DECOUVERTES = [
   { id: 'aire-jeux141', nom: 'Aire de jeux', x: 12.5, y: 66.5 },
   { id: 'terrain-foot141', nom: 'Terrain de foot', x: 24, y: 67 },
   { id: 'terrain-basket141', nom: 'Terrain de basket', x: 37, y: 66 },
-  { id: 'bois-lointain', nom: 'Bois lointain', x: -44, y: -30 }
+  { id: 'bois-lointain', nom: 'Bois lointain', x: -44, y: -30 },
+  { id: 'plage-sud-ouest', nom: 'Plage du sud-ouest', x: -98, y: 114 },
+  { id: 'mer-sud-ouest', nom: 'Mer du sud-ouest', x: -111, y: 127 },
+  { id: 'col-montagne', nom: 'Col de la chaîne nord', x: 8, y: -119 },
+  { id: 'plateau-nuages', nom: 'Plateau dans les nuages', x: 8, y: -132 }
 ];
 /* v149 : le lieu fontaine vise le parc, mais l'arrivee se fait
    au bord libre du bassin, du cote du joueur. Le centre (28,24)
@@ -5788,9 +6002,10 @@ function arriveeExplorer149(lieu, depart, monde) {
   return { x: liste[0].x, y: liste[0].y };
 }
 function celluleCarte(x, y) {
-  var cx = Math.floor((x - CARTE.min) / CARTE.cellule);
-  var cy = Math.floor((y - CARTE.min) / CARTE.cellule);
-  if (cx < 0 || cy < 0 || cx >= CARTE.nb || cy >= CARTE.nb) return null;
+  if (x < CARTE.minX || x >= CARTE.maxX ||
+      y < CARTE.minY || y >= CARTE.maxY) return null;
+  var cx = Math.floor((x - CARTE.ancre) / CARTE.cellule);
+  var cy = Math.floor((y - CARTE.ancre) / CARTE.cellule);
   return cx + ',' + cy;
 }
 function cellulesAutour(x, y) {
@@ -5799,7 +6014,8 @@ function cellulesAutour(x, y) {
   var p = c.split(',').map(Number), liste = [];
   for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
     var cx = p[0] + dx, cy = p[1] + dy;
-    if (cx >= 0 && cy >= 0 && cx < CARTE.nb && cy < CARTE.nb)
+    if (cx >= CARTE.minCx && cy >= CARTE.minCy &&
+        cx < CARTE.minCx + CARTE.nbX && cy < CARTE.minCy + CARTE.nbY)
       liste.push(cx + ',' + cy);
   }
   return liste;
@@ -5823,10 +6039,11 @@ function explorerAutour(explorees, x, y) {
 function pourcentageExploration(explorees) {
   var valides = (explorees || []).filter(function (c) {
     var p = String(c).split(',').map(Number);
-    return p.length === 2 && p[0] >= 0 && p[1] >= 0 &&
-           p[0] < CARTE.nb && p[1] < CARTE.nb;
+    return p.length === 2 && p[0] >= CARTE.minCx && p[1] >= CARTE.minCy &&
+           p[0] < CARTE.minCx + CARTE.nbX &&
+           p[1] < CARTE.minCy + CARTE.nbY;
   });
-  return Math.round(new Set(valides).size / (CARTE.nb * CARTE.nb) * 1000) / 10;
+  return Math.round(new Set(valides).size / (CARTE.nbX * CARTE.nbY) * 1000) / 10;
 }
 function decouvertesTrouvees(explorees) {
   var set = {};
@@ -5840,9 +6057,14 @@ function dessinerCarte(ctx, vue) {
   var taille = Math.min(Wpx, Hpx) - marge * 2;
   var ox = (Wpx - taille) / 2, oy = (Hpx - taille) / 2;
   var centre115 = vue.centre115 || null;
-  var span115 = centre115 ? 76 : (CARTE.max - CARTE.min);
-  var minX115 = centre115 ? Math.max(CARTE.min, Math.min(CARTE.max - span115, centre115.x - span115 / 2)) : CARTE.min;
-  var minY115 = centre115 ? Math.max(CARTE.min, Math.min(CARTE.max - span115, centre115.y - span115 / 2)) : CARTE.min;
+  var span115 = centre115 ? 84 : Math.max(CARTE.maxX - CARTE.minX,
+    CARTE.maxY - CARTE.minY);
+  var minX115 = centre115 ? Math.max(CARTE.minX,
+    Math.min(CARTE.maxX - span115, centre115.x - span115 / 2))
+    : CARTE.minX - (span115 - (CARTE.maxX - CARTE.minX)) / 2;
+  var minY115 = centre115 ? Math.max(CARTE.minY,
+    Math.min(CARTE.maxY - span115, centre115.y - span115 / 2))
+    : CARTE.minY - (span115 - (CARTE.maxY - CARTE.minY)) / 2;
   var echelle = taille / span115;
   function px(x) { return ox + (x - minX115) * echelle; }
   function py(y) { return oy + (y - minY115) * echelle; }
@@ -5850,8 +6072,64 @@ function dessinerCarte(ctx, vue) {
   // Plaine/foret : foret plus sombre loin du village
   ctx.fillStyle = '#4e9a4a';
   ctx.fillRect(ox, oy, taille, taille); ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, taille, taille); ctx.clip();
+  /* v150 geographie reelle sur la carte, sous le brouillard :
+     formes continues (pas de pixels echantillonnes) pour mer,
+     plage, dunes, chaine, sommets enneiges, plateau, reseau
+     d'eau connecte et sentier. */
+  function polyCarte150(points, couleur) {
+    ctx.fillStyle = couleur; ctx.beginPath();
+    points.forEach(function (pt, i) {
+      if (i) ctx.lineTo(px(pt[0]), py(pt[1]));
+      else ctx.moveTo(px(pt[0]), py(pt[1]));
+    });
+    ctx.closePath(); ctx.fill();
+  }
+  polyCarte150([[-160,18],[-2,176],[16,176],[-160,0]], '#e4c47e');
+  polyCarte150([[-160,36],[-20,176],[0,176],[-160,16]], '#f2d492');
+  polyCarte150([[-160,56],[-40,176],[-160,176]], '#1687c7');
+  var chaine150 = [];
+  for (var ai150 = 0; ai150 <= 36; ai150++) {
+    var ang150 = ai150 / 36 * Math.PI * 2;
+    chaine150.push([Math.cos(ang150) * 140,
+      -132 + Math.sin(ang150) * 48]);
+  }
+  polyCarte150(chaine150, 'rgba(125,138,160,.88)');
+  SOMMETS150.forEach(function (sommet150) {
+    polyCarte150([[sommet150.x - sommet150.r, sommet150.y + 12],
+      [sommet150.x, sommet150.y - sommet150.h * 2.2],
+      [sommet150.x + sommet150.r, sommet150.y + 12]],
+      'rgba(100,116,139,.9)');
+    polyCarte150([[sommet150.x - sommet150.r * .32,
+        sommet150.y - sommet150.h * 1.35],
+      [sommet150.x, sommet150.y - sommet150.h * 2.2],
+      [sommet150.x + sommet150.r * .32,
+        sommet150.y - sommet150.h * 1.35]], '#f8fafc');
+  });
+  ctx.fillStyle = '#dbeafe'; ctx.beginPath();
+  ctx.ellipse(px(PLATEAU150.x), py(PLATEAU150.y),
+    PLATEAU150.rx * echelle, PLATEAU150.ry * echelle,
+    0, 0, Math.PI * 2); ctx.fill();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  RESEAU_EAU150.forEach(function (r150) {
+    ctx.strokeStyle = '#38b6d9';
+    ctx.lineWidth = Math.max(2, r150.demiLargeur * 2 * echelle);
+    ctx.beginPath();
+    r150.points.forEach(function (pt, i) {
+      if (i) ctx.lineTo(px(pt[0]), py(pt[1]));
+      else ctx.moveTo(px(pt[0]), py(pt[1]));
+    });
+    ctx.stroke();
+  });
+  ctx.strokeStyle = 'rgba(255,255,255,.95)';
+  ctx.lineWidth = Math.max(1, 1.6 * echelle);
+  ctx.beginPath();
+  SENTIER_MONTAGNE150.forEach(function (pt150, i150) {
+    if (i150) ctx.lineTo(px(pt150[0]), py(pt150[1]));
+    else ctx.moveTo(px(pt150[0]), py(pt150[1]));
+  });
+  ctx.stroke();
   ctx.fillStyle = '#8fd07a';
-  ctx.fillRect(px(-6), py(-6), 47 * echelle, 39 * echelle);
+  ctx.fillRect(px(-2), py(-2), 62 * echelle, 74 * echelle);
   // Parcelles
   (vue.parcelles || []).forEach(function (p) {
     ctx.fillStyle = p.id === vue.maParcelle ? '#f27d26'
@@ -5862,22 +6140,22 @@ function dessinerCarte(ctx, vue) {
   });
   // Parc central, fontaine
   ctx.fillStyle = '#a8dd8e';
-  ctx.fillRect(px(13), py(11), 9 * echelle, 5 * echelle);
-  ctx.fillStyle = '#3a7bd5';
-  ctx.fillRect(px(19), py(14), 3 * echelle, 2 * echelle);
+  ctx.fillRect(px(22), py(20), 13 * echelle, 9 * echelle);
   ctx.fillStyle = '#ffffff';
-  ctx.beginPath(); ctx.arc(px(17), py(13), 5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px(28), py(24), 5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#3a7bd5';
-  ctx.beginPath(); ctx.arc(px(17), py(13), 3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px(28), py(24), 3, 0, Math.PI * 2); ctx.fill();
   // Brouillard sur l'inexplore
   var set = {};
   (vue.explorees || []).forEach(function (c) { set[c] = true; });
   var pas = CARTE.cellule * echelle;
   ctx.fillStyle = 'rgba(52,64,84,0.82)';
-  for (var cy = 0; cy < CARTE.nb; cy++) for (var cx = 0; cx < CARTE.nb; cx++)
+  for (var cy = CARTE.minCy; cy < CARTE.minCy + CARTE.nbY; cy++)
+  for (var cx = CARTE.minCx; cx < CARTE.minCx + CARTE.nbX; cx++)
     if (!set[cx + ',' + cy])
-      ctx.fillRect(px(CARTE.min + cx * CARTE.cellule),
-                   py(CARTE.min + cy * CARTE.cellule), pas + 1, pas + 1);
+      ctx.fillRect(px(CARTE.ancre + cx * CARTE.cellule),
+                   py(CARTE.ancre + cy * CARTE.cellule),
+                   pas + 1, pas + 1);
   // Decouvertes trouvees
   ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'center';
   decouvertesTrouvees(vue.explorees).forEach(function (d) {
@@ -7701,8 +7979,14 @@ function dessiner(ctx, images, META, monde, vue) {
       ? { x:vue.joueur.vx141 || 0, y:vue.joueur.vy141 || 0 } : null));
   vue.zone141 = zone141;
   var centre = proj(vue.cx, vue.cy);
-  var ox = Wpx / 2 - centre[0] * zoom, oy = Hpx / 2 - centre[1] * zoom;
+  var ox = Wpx / 2 - centre[0] * zoom,
+    oy = Hpx / 2 - centre[1] * zoom +
+      altitude150(vue.cx, vue.cy) * 24 * zoom;
   function ecran(x, y) { var p = proj(x, y); return [ox + p[0] * zoom, oy + p[1] * zoom]; }
+  function ecran150(x, y) {
+    var p = ecran(x, y);
+    return [p[0], p[1] - altitude150(x, y) * 24 * zoom];
+  }
   function sprite(nom, x, y, fw, fh, echelle, alpha) {
     var im = images[nom], m = META[nom];
     if (!im || !m || !im.naturalWidth) return;
@@ -8026,6 +8310,68 @@ function dessiner(ctx, images, META, monde, vue) {
   var y0 = Math.floor(vue.cy) - rayonVue, y1 = Math.ceil(vue.cy) + rayonVue;
   polygone([ecran(x0, y0), ecran(x1, y0), ecran(x1, y1), ecran(x0, y1)],
     vue.nuit ? '#2f7049' : '#7fc463');
+  /* v150 sol visible seulement (lazy) : mer/plage/dune, fleuve,
+     collines, montagne, neige, sentier et plateau. Le relief
+     est porte par les tuiles iso surelevees + faces sud/ouest,
+     jamais par une image de fond. */
+  for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) {
+    if (x >= 0 && y >= 0 && x < W && y < H) continue;
+    var t150 = terrain150(x + .5, y + .5);
+    if (t150.type === 'herbe' && t150.altitude < .08) continue;
+    var coins150 = [[x,y],[x+1,y],[x+1,y+1],[x,y+1]].map(
+      function (c150) { return ecran150(c150[0], c150[1]); });
+    var centre150 = ecran150(x + .5, y + .5);
+    if (centre150[0] < -220 * zoom || centre150[0] > Wpx + 220 * zoom ||
+        centre150[1] < -280 * zoom || centre150[1] > Hpx + 220 * zoom)
+      continue;
+    if (t150.altitude > .35) {
+      var bas150 = [ecran(x, y + 1), ecran(x + 1, y + 1)];
+      polygone([coins150[3], coins150[2], bas150[1], bas150[0]],
+        vue.nuit ? 'rgba(55,65,81,.72)' : 'rgba(100,116,139,.62)');
+      var basO150 = [ecran(x, y), ecran(x, y + 1)];
+      polygone([coins150[0], coins150[3], basO150[1], basO150[0]],
+        vue.nuit ? 'rgba(71,85,105,.58)' : 'rgba(148,163,184,.5)');
+    }
+    var couleur150 = t150.type === 'mer'
+        ? (t150.profondeur > 1.4 ? '#0e75b6' : '#25a7cf')
+      : t150.type === 'riviere'
+        ? (t150.profondeur > .9 ? '#1d9ac4' : '#55c3dc')
+      : t150.type === 'sable-mouille' ? '#e8c98f'
+      : t150.type === 'plage' ? '#f6dc9f'
+      : t150.type === 'dune' ? '#ecd08a'
+      : t150.type === 'plateau' ? '#a8cf8a'
+      : t150.type === 'sentier' ? 'rgba(201,168,118,.62)'
+      : t150.type === 'neige' ? '#f8fafc'
+      : t150.type === 'montagne'
+        ? (t150.altitude > 4.5 ? '#94a3b8' : '#7f9a72')
+      : t150.type === 'colline' ? '#72b866' : '#7fc463';
+    if (vue.nuit && !t150.eau) couleur150 = '#416b52';
+    polygone(coins150, couleur150);
+    if (t150.eau && images['ground_water'] &&
+        images['ground_water'].naturalWidth) {
+      ctx.save(); ctx.globalAlpha = .5;
+      ctx.drawImage(images['ground_water'], centre150[0] - 64 * zoom,
+        centre150[1] - 32 * zoom, TW * zoom, TH * zoom);
+      ctx.restore();
+    }
+    if (t150.type === 'mer' && t150.cote > -1.7 &&
+        ((x * 3 + y * 5) & 3) === 0) {
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)';
+      ctx.lineWidth = Math.max(1.5, 3 * zoom);
+      ctx.beginPath();
+      ctx.ellipse(centre150[0], centre150[1], 34 * zoom,
+        10 * zoom, 0, Math.PI * .12, Math.PI * .88);
+      ctx.stroke(); ctx.restore();
+    }
+    if (t150.eau && ((x * 7 + y * 11) & 7) === 0) {
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.45)';
+      ctx.lineWidth = Math.max(1, 2 * zoom);
+      ctx.beginPath();
+      ctx.ellipse(centre150[0], centre150[1], 26 * zoom,
+        8 * zoom, 0, Math.PI * .15, Math.PI * .85);
+      ctx.stroke(); ctx.restore();
+    }
+  }
   /* v149 retour terrain : les tuiles sont lisibles des la premiere
      image, meme si les sprites visibles se rechargent apres un
      interieur. Alternance tres douce, aucun quadrillage dur, et
@@ -8175,16 +8521,7 @@ function dessiner(ctx, images, META, monde, vue) {
     }
     ctx.restore();
   });
-  for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) {
-    if (x >= 0 && y >= 0 && x < W && y < H) continue;
-    if (tuileSauvage(x, y) !== 'water') continue;
-    var p = ecran(x, y);
-    if (p[0] < -160 * zoom || p[0] > Wpx + 160 * zoom ||
-        p[1] < -120 * zoom || p[1] > Hpx + 120 * zoom) continue;
-    polygone([ecran(x - 0.03, y - 0.03), ecran(x + 1.03, y - 0.03),
-              ecran(x + 1.03, y + 1.03), ecran(x - 0.03, y + 1.03)],
-      vue.nuit ? '#245a7a' : '#5db7d6');
-  }
+  /* v150 : l'eau est dessinee dans la boucle terrain ci-dessus. */
   // Aucun chemin dessine : plaine verdoyante uniforme, parcelles
   // delimitees seulement par bordures discretes (retouche 2026-12-17).
   // Parcelles : teinte douce, libre / reservee / selectionnee
@@ -8421,11 +8758,65 @@ function dessiner(ctx, images, META, monde, vue) {
     ctx.ellipse(pjSport[0], pjSport[1], 34 * zoom, 14 * zoom, 0, 0, Math.PI * 2);
     ctx.stroke(); ctx.restore();
   }
+  /* v150 sommets facettes + neige, seulement si la chaine est
+     dans la zone visible. Ils sont derriere le plateau et ne
+     masquent ni le sentier ni le joueur. */
+  if (vue.cy < -70) {
+    SOMMETS150.forEach(function (sommet150) {
+      var base150 = ecran(sommet150.x, sommet150.y);
+      var sommetPx150 = ecran150(sommet150.x, sommet150.y);
+      if (base150[0] < -420 * zoom || base150[0] > Wpx + 420 * zoom)
+        return;
+      var r150 = sommet150.r * 34 * zoom;
+      polygone([[base150[0] - r150, base150[1] + 18 * zoom],
+        sommetPx150, [base150[0], base150[1] + 48 * zoom]],
+        vue.nuit ? 'rgba(71,85,105,.82)' : 'rgba(120,138,160,.78)');
+      polygone([[base150[0], base150[1] + 48 * zoom], sommetPx150,
+        [base150[0] + r150, base150[1] + 18 * zoom]],
+        vue.nuit ? 'rgba(51,65,85,.82)' : 'rgba(90,110,135,.78)');
+      if (sommet150.h > 7.4)
+        polygone([[sommetPx150[0] - r150 * .28,
+            sommetPx150[1] + 62 * zoom], sommetPx150,
+          [sommetPx150[0] + r150 * .28,
+            sommetPx150[1] + 62 * zoom],
+          [sommetPx150[0], sommetPx150[1] + 88 * zoom]],
+          'rgba(248,250,252,.96)');
+    });
+    /* Nuages bas autour du plateau : couronne translucide au
+       bord et dessous, derive lente. Le centre et le mim restent
+       toujours degages ; aucune nappe blanche sur le joueur. */
+    var derive150 = (Date.now() / 9000) % 8;
+    for (var nc150 = 0; nc150 < 14; nc150++) {
+      var ang150 = nc150 / 14 * Math.PI * 2 + derive150 * .012;
+      var nx150 = PLATEAU150.x + Math.cos(ang150) *
+        (PLATEAU150.rx * .58 + (nc150 % 3) * .7);
+      var ny150 = PLATEAU150.y + Math.sin(ang150) *
+        (PLATEAU150.ry * .56 + (nc150 % 2) * .7);
+      var np150 = ecran150(nx150, ny150);
+      np150[1] += 34 * zoom;
+      if (np150[0] < -240 || np150[0] > Wpx + 240 ||
+          np150[1] < -180 || np150[1] > Hpx + 180) continue;
+      ctx.save();
+      ctx.fillStyle = vue.nuit ? 'rgba(203,213,225,.26)'
+        : 'rgba(255,255,255,.44)';
+      [[0,0,72,22],[-46,7,52,18],[46,8,56,19]].forEach(
+        function (b150) {
+          ctx.beginPath();
+          ctx.ellipse(np150[0] + b150[0] * zoom,
+            np150[1] + b150[1] * zoom, b150[2] * zoom,
+            b150[3] * zoom, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      ctx.restore();
+    }
+  }
   /* Arbres proceduraux des chunks visibles, hors village. */
   var ccx, ccy;
   for (ccy = Math.floor((vue.cy - 24) / 16); ccy <= Math.floor((vue.cy + 24) / 16); ccy++)
   for (ccx = Math.floor((vue.cx - 24) / 16); ccx <= Math.floor((vue.cx + 24) / 16); ccx++) {
-    genererChunk(ccx, ccy).arbres.forEach(function (a) {
+    var chunkRendu150 = genererChunk(ccx, ccy);
+    chunkRendu150.arbres.concat(chunkRendu150.palmiers || [])
+    .forEach(function (a) {
       var pa = ecran(a.x, a.y);
       if (pa[0] < -180 || pa[0] > Wpx + 180 || pa[1] < -260 || pa[1] > Hpx + 80) return;
       file.push({ d: profondeurGrille(a.x - 1, a.y - 1, 2, 2),
@@ -8447,7 +8838,7 @@ function dessiner(ctx, images, META, monde, vue) {
       dessinerClotureSport142(e.clotureSport142.terrain,
         e.clotureSport142.segment);
     } else if (e.creationLibre) {
-      var cl = e.creationLibre, pcl = ecran(cl.x, cl.y);
+      var cl = e.creationLibre, pcl = ecran150(cl.x, cl.y);
       ctx.save();
       if (cl.rotation) { ctx.translate(pcl[0], pcl[1]);
         ctx.rotate((Number(cl.rotation) || 0) * Math.PI / 180);
@@ -8581,10 +8972,44 @@ function dessiner(ctx, images, META, monde, vue) {
       ctx.textAlign = 'center';
       ctx.fillText('🗑️', pdet[0], pdet[1] - 6 * zoom);
     }
-    else if (e.arbreSauvage) sprite(e.arbreSauvage.nom, e.arbreSauvage.x - 1,
-                               e.arbreSauvage.y - 1, 2, 2, 0.92);
-    else if (e.bete) dessinerBete(ctx, ecran(e.bete.x, e.bete.y), zoom, e.bete, vue);
-    else if (e.vehicule) dessinerVehicule(ctx, ecran(e.vehicule.x, e.vehicule.y), zoom, e.vehicule, vue);
+    else if (e.arbreSauvage) {
+      var pa150 = ecran150(e.arbreSauvage.x, e.arbreSauvage.y);
+      var imA150 = images[e.arbreSauvage.nom];
+      if (imA150 && imA150.naturalWidth && META[e.arbreSauvage.nom]) {
+        var mA150 = META[e.arbreSauvage.nom];
+        ctx.drawImage(imA150, pa150[0] - mA150.anchor[0] * .92 * zoom,
+          pa150[1] - mA150.anchor[1] * .92 * zoom,
+          mA150.size[0] * .92 * zoom, mA150.size[1] * .92 * zoom);
+      } else if (e.arbreSauvage.nom === 'palm_tree') {
+        ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 9 * zoom;
+        ctx.beginPath(); ctx.moveTo(pa150[0], pa150[1]);
+        ctx.quadraticCurveTo(pa150[0] + 14 * zoom,
+          pa150[1] - 62 * zoom, pa150[0] + 24 * zoom,
+          pa150[1] - 112 * zoom); ctx.stroke();
+        ctx.strokeStyle = '#159947'; ctx.lineWidth = 7 * zoom;
+        for (var fp150 = 0; fp150 < 7; fp150++) {
+          var fa150 = Math.PI * (0.08 + fp150 * .14);
+          ctx.beginPath();
+          ctx.moveTo(pa150[0] + 24 * zoom, pa150[1] - 112 * zoom);
+          ctx.quadraticCurveTo(
+            pa150[0] + (24 + Math.cos(fa150) * 48) * zoom,
+            pa150[1] - (112 + Math.sin(fa150) * 34) * zoom,
+            pa150[0] + (24 + Math.cos(fa150) * 78) * zoom,
+            pa150[1] - (88 + Math.sin(fa150) * 30) * zoom);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = '#2f8f4e';
+        ctx.beginPath();
+        ctx.ellipse(pa150[0], pa150[1] - 82 * zoom, 42 * zoom,
+          58 * zoom, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8a5a33';
+        ctx.fillRect(pa150[0] - 5 * zoom, pa150[1] - 58 * zoom,
+          10 * zoom, 58 * zoom);
+      }
+    }
+    else if (e.bete) dessinerBete(ctx, ecran150(e.bete.x, e.bete.y), zoom, e.bete, vue);
+    else if (e.vehicule) dessinerVehicule(ctx, ecran150(e.vehicule.x, e.vehicule.y), zoom, e.vehicule, vue);
     else if (e.campement) {
       dessinerVehicule(ctx, ecran(e.campement.x, e.campement.y), zoom,
                        { type: 'tente' }, vue);
@@ -8592,17 +9017,17 @@ function dessiner(ctx, images, META, monde, vue) {
         dessinerVehicule(ctx, ecran(e.campement.x + 1.1, e.campement.y + 0.5),
                          zoom, { type: 'feu' }, vue);
     }
-    else if (e.objetSol) dessinerObjetSol(ctx, ecran(e.objetSol.x, e.objetSol.y), zoom, e.objetSol);
-    else if (e.compagnon) dessinerAnimal(ctx, ecran(e.compagnon.x, e.compagnon.y), zoom, e.compagnon, 0.74, vue);
+    else if (e.objetSol) dessinerObjetSol(ctx, ecran150(e.objetSol.x, e.objetSol.y), zoom, e.objetSol);
+    else if (e.compagnon) dessinerAnimal(ctx, ecran150(e.compagnon.x, e.compagnon.y), zoom, e.compagnon, 0.74, vue);
     else if (e.epingle140) {
-      var pep140 = ecran(e.epingle140.x, e.epingle140.y);
+      var pep140 = ecran150(e.epingle140.x, e.epingle140.y);
       var haut140 = e.epingle140.epingle140 &&
         e.epingle140.epingle140.contexte === 'batiment' ? 150 : 82;
       dessinerEpingle140(ctx,
         [pep140[0], pep140[1] - haut140 * zoom], zoom,
         e.epingle140, vue, 31);
     }
-    else if (e.joueur) dessinerJoueur(ctx, ecran(e.joueur.x, e.joueur.y), zoom, e.joueur, 0.95, vue);
+    else if (e.joueur) dessinerJoueur(ctx, ecran150(e.joueur.x, e.joueur.y), zoom, e.joueur, 0.95, vue);
     else {
       sprite(e.o.nom, e.o.x, e.o.y, e.o.fw, e.o.fh, e.o.echelle);
       /* Indicateur discret de courrier non lu : proprietaire seulement,
@@ -8685,7 +9110,7 @@ function dessiner(ctx, images, META, monde, vue) {
 
 
   if (vue.cheminExplorer && vue.joueur) {
-    var arrivee = ecran(vue.cheminExplorer.x, vue.cheminExplorer.y);
+    var arrivee = ecran150(vue.cheminExplorer.x, vue.cheminExplorer.y);
     /* v149 : le pointille suit l'itineraire reel (contournement
        fontaine/obstacles), jamais une droite a travers le bassin. */
     var pointsChemin149 = (vue.cheminPoints149 &&
@@ -8698,7 +9123,7 @@ function dessiner(ctx, images, META, monde, vue) {
       var pas149 = Math.max(1, Math.ceil(longueur149 / .45));
       for (var i149 = seg149 ? 1 : 0; i149 <= pas149; i149++) {
         var u149 = i149 / pas149;
-        var p149 = ecran(a149.x + (b149.x - a149.x) * u149,
+        var p149 = ecran150(a149.x + (b149.x - a149.x) * u149,
           a149.y + (b149.y - a149.y) * u149);
         ctx.beginPath();
         ctx.arc(p149[0], p149[1], Math.max(2, 3.2 * zoom), 0, Math.PI * 2);
@@ -9471,7 +9896,7 @@ function creationUtilisable120(c) {
 function estDansEau(monde, x, y) {
   if (monde && monde.sol[cle(Math.floor(x), Math.floor(y))] === 'water')
     return true;
-  return tuileSauvage(Math.floor(x), Math.floor(y)) === 'water';
+  return terrain150(x, y).eau;
 }
 /* v79 : actions strictement contextuelles. On ne presente que ce qui
    est possible ici : objet a proximite (banc, table, lit, riviere,
@@ -9492,8 +9917,12 @@ function actionsDisponibles(contexte) {
                                extra || {}));
   }
   if (contexte.dansEau) {
-    ajouter('nager', 'eau', '🏊 Patauger / nager');
+    ajouter('nager', 'eau', contexte.profondeur150 >= .55
+      ? '🏊 Nager' : '🏊 Patauger');
+    ajouter('pecher', 'pecher', contexte.typeEau150 === 'mer'
+      ? '🎣 Pêcher en mer' : '🎣 Pêcher dans la rivière');
     ajouter('saluer', null, '👋 Saluer');
+    ajouter('fermer', null, '✕ Fermer');
     return actions;
   }
   ajouter('aller', null, '📍 Y aller', { principal: true });
@@ -9548,10 +9977,19 @@ function actionsDisponibles(contexte) {
   if (contexte.livreVierge || contexte.aLivreALire)
     ajouter('lire', 'lire', '📖 Lire');
   if (contexte.presEau) {
-    ajouter('pecher', 'pecher', '🎣 Pêcher dans la rivière');
-    ajouter('entrer-eau', 'eau', '🏊 Entrer dans l’eau',
+    ajouter('pecher', 'pecher', contexte.typeEau150 === 'mer'
+      ? '🎣 Pêcher en mer' : '🎣 Pêcher dans la rivière');
+    ajouter('entrer-eau', 'eau', contexte.surPlage150
+      ? '🏊 Se baigner' : '🏊 Entrer dans l’eau',
             { entrerEau: true });
   }
+  if (contexte.surPlage150)
+    ajouter('asseoir-herbe', 'assis', '🏖️ S’asseoir sur le sable');
+  if (contexte.plateau150 || contexte.col150)
+    ajouter('regarder-paysage150', null,
+      '☁️ Regarder le paysage');
+  if (contexte.montagne150 && !contexte.plateau150)
+    ajouter('respirer150', null, '⛰️ Respirer l’air de la montagne');
   if (contexte.presBois) {
     ajouter('hache', null, '🪓 Couper du bois (hache à créer)',
             { action: 'suggestion-hache' });
@@ -10503,11 +10941,13 @@ function hashChunk(cx, cy, graine) {
   h = (h ^ (h >> 13)) | 0; h = Math.imul(h, 1274126177);
   return ((h ^ (h >> 16)) >>> 0) / 4294967295;
 }
+var CACHE_CHUNKS150 = {};
+var ORDRE_CHUNKS150 = [];
 function genererChunk(cx, cy) {
-  var arbres = [], i, x, y;
+  var cleChunk150 = cx + ',' + cy;
+  if (CACHE_CHUNKS150[cleChunk150]) return CACHE_CHUNKS150[cleChunk150];
+  var arbres = [], palmiers = [], i, x, y;
   var clairiere = hashChunk(cx, cy, 11) < 0.22;
-  var riviere = hashChunk(cx, cy, 23) < 0.3
-    ? Math.floor(hashChunk(cx, cy, 29) * TAILLE_CHUNK) : -1;
   for (i = 0; i < 46; i++) {
     x = cx * TAILLE_CHUNK + Math.floor(hashChunk(cx * 100 + i, cy, 31) * TAILLE_CHUNK);
     y = cy * TAILLE_CHUNK + Math.floor(hashChunk(cx, cy * 100 + i, 37) * TAILLE_CHUNK);
@@ -10518,7 +10958,20 @@ function genererChunk(cx, cy) {
                    y >= t.y - 1 && y < t.y + t.h + 1;
           })) continue;
     if (clairiere && Math.hypot(x - (cx * 16 + 8), y - (cy * 16 + 8)) < 4) continue;
-    if (riviere >= 0 && Math.abs((x - cx * 16) - riviere) < 1) continue;
+    var t150 = terrain150(x + .5, y + .5);
+    /* v150 : jamais d'arbre dans l'eau, sur la plage, sur le
+       sentier/col/plateau ni sur une pente raide. Les palmiers
+       existants du catalogue vivent sur dune/plage haute. */
+    if ((t150.type === 'plage' || t150.type === 'dune') &&
+        hashChunk(cx * 31 + i, cy, 71) < .035) {
+      palmiers.push({ x:x + .5, y:y + .5, nom:'palm_tree' });
+      continue;
+    }
+    if (t150.eau || t150.raide || t150.type === 'plage' ||
+        t150.type === 'sable-mouille' || t150.type === 'dune' ||
+        t150.type === 'plateau' || t150.type === 'sentier' ||
+        t150.type === 'neige' || t150.distanceRiviere <
+          t150.riviere.demiLargeur + .7) continue;
     arbres.push({ x: x + 0.5, y: y + 0.5,
                   nom: hashChunk(i, cx + cy, 41) < 0.55 ? 'tree_round' : 'tree_street' });
   }
@@ -10529,31 +10982,19 @@ function genererChunk(cx, cy) {
               'Ruine douce', 'Vue sur le village']
              [Math.floor(hashChunk(cx, cy, 59) * 5)] }
     : null;
-  return { cx: cx, cy: cy, arbres: arbres, clairiere: clairiere,
-           riviere: riviere, decouverte: decouverte };
+  var chunk150 = { cx: cx, cy: cy, arbres: arbres,
+    palmiers: palmiers, clairiere: clairiere,
+    riviere: -1, decouverte: decouverte };
+  CACHE_CHUNKS150[cleChunk150] = chunk150;
+  ORDRE_CHUNKS150.push(cleChunk150);
+  while (ORDRE_CHUNKS150.length > 128)
+    delete CACHE_CHUNKS150[ORDRE_CHUNKS150.shift()];
+  return chunk150;
 }
 function tuileSauvage(x, y) {
   if (x >= 0 && y >= 0 && x < W && y < H) return null;
-  if (typeof TERRAINS141 !== 'undefined' && TERRAINS141.some(
-        function (t) {
-          return x >= t.x - 1 && x < t.x + t.w + 1 &&
-                 y >= t.y - 1 && y < t.y + t.h + 1;
-        })) return 'grass';
-  /* v56 : aucune riviere pres de la zone safe (bandes bleues droites
-     vues en capture reelle), et lit sinueux au loin, jamais une
-     bande droite. */
-  if (x >= ZONE_SAFE.x - 7 && x < ZONE_SAFE.x + ZONE_SAFE.w + 7 &&
-      y >= ZONE_SAFE.y - 7 && y < ZONE_SAFE.y + ZONE_SAFE.h + 7)
-    return 'grass';
-  var chunk = genererChunk(Math.floor(x / TAILLE_CHUNK),
-                           Math.floor(y / TAILLE_CHUNK));
-  if (chunk.riviere >= 0) {
-    var centre = chunk.cx * 16 + chunk.riviere +
-      Math.sin(y * 0.32 + chunk.cx * 1.7 + chunk.cy) * 2.4 +
-      Math.sin(y * 0.11 + chunk.cy * 2.3) * 1.6;
-    if (Math.abs(x + 0.5 - centre) < 0.85) return 'water';
-  }
-  return 'grass';
+  var t150 = terrain150(x + .5, y + .5);
+  return t150.eau ? 'water' : t150.type;
 }
 function distanceVillage(x, y) {
   return Math.hypot(x - 17, y - 13);
@@ -11508,7 +11949,10 @@ function estLibre(monde, x, y) {
     var tx = Math.floor(points[i][0]), ty = Math.floor(points[i][1]);
     if (tx >= 0 && ty >= 0 && tx < W && ty < H) {
       if (monde.solides[cle(tx, ty)]) return false;
-    } else if (tuileSauvage(tx, ty) === 'water') return false;
+    } else {
+      var t150 = terrain150(points[i][0], points[i][1]);
+      if (t150.eau || t150.raide) return false;
+    }
   }
   var ponctuels = monde.solidesPonctuels || [];
   for (var j = 0; j < ponctuels.length; j++) {
@@ -11518,7 +11962,8 @@ function estLibre(monde, x, y) {
   if (!estZoneSure(x, y)) {
     var cx = Math.floor(x / TAILLE_CHUNK), cy = Math.floor(y / TAILLE_CHUNK);
     for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
-      var arbres = genererChunk(cx + dx, cy + dy).arbres;
+      var chunk150 = genererChunk(cx + dx, cy + dy);
+      var arbres = chunk150.arbres.concat(chunk150.palmiers || []);
       for (var k = 0; k < arbres.length; k++)
         if (Math.hypot(x - arbres[k].x, y - arbres[k].y) < 0.48) return false;
     }
@@ -11532,18 +11977,24 @@ function estLibre(monde, x, y) {
    position libre la plus proche en spirale. */
 function positionLibreProche(monde, x, y) {
   if (!monde) return { x: x, y: y };
+  /* v150 migration : nager/restaurer dans l'eau est valide ;
+     une ancienne position dans un troncon aleatoire devenu
+     pente raide est degagee vers sentier, plateau ou berge. */
+  if (terrain150(x, y).eau && !terrain150(x, y).raide)
+    return { x:x, y:y };
   if (estLibre(monde, x, y)) return { x: x, y: y };
-  for (var r = 0.25; r <= 4; r += 0.25)
+  for (var r = 0.25; r <= 18; r += 0.25)
     for (var a = 0; a < 16; a++) {
       var nx = x + Math.cos(a / 16 * Math.PI * 2) * r;
       var ny = y + Math.sin(a / 16 * Math.PI * 2) * r;
-      if (estLibre(monde, nx, ny)) return { x: nx, y: ny };
+      if (estLibre(monde, nx, ny) || terrain150(nx, ny).eau)
+        return { x: nx, y: ny };
     }
   return { x: 28.5, y: 26.5 };
 }
 function positionValide(p) {
   return p && isFinite(p.x) && isFinite(p.y) &&
-    p.x > -90 && p.x < 130 && p.y > -90 && p.y < 130;
+    p.x > -240 && p.x < 190 && p.y > -250 && p.y < 230;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -11582,6 +12033,13 @@ if (typeof module !== 'undefined' && module.exports) {
                      analyserCreationLibre: analyserCreationLibre,
                      iconeCreation149: iconeCreation149,
                      arriveeExplorer149: arriveeExplorer149,
+                     terrain150: terrain150, passable150: passable150,
+                     itineraire150: itineraire150,
+                     arriveeExplorer150: arriveeExplorer150,
+                     RESEAU_EAU150: RESEAU_EAU150,
+                     SENTIER_MONTAGNE150: SENTIER_MONTAGNE150,
+                     PLATEAU150: PLATEAU150, DECOUVERTES: DECOUVERTES,
+                     CARTE: CARTE, dessinerCarte: dessinerCarte,
                      niveauPresenceCreation: niveauPresenceCreation,
                      niveauRequisCreation: niveauRequisCreation,
                      poidsMemoireCreation: poidsMemoireCreation,
@@ -12634,6 +13092,20 @@ if (typeof document !== 'undefined') {
     fileImages140.push(tache);
   }
   function demanderAssets141(zone, interieurActif) {
+    if (!interieurActif && zone) {
+      var tZone150 = terrain150(zone.cx, zone.cy);
+      var eauDesc150 = descripteurs141[
+        '/iso-assets/assets/ground_water.webp'];
+      if (eauDesc150 && (tZone150.eau || tZone150.peche)) {
+        eauDesc150.x = zone.cx; eauDesc150.y = zone.cy;
+      }
+      var palmDesc150 = descripteurs141[
+        '/iso-assets/assets/palm_tree.webp'];
+      if (palmDesc150 && (tZone150.type === 'plage' ||
+          tZone150.type === 'dune' || tZone150.type === 'mer')) {
+        palmDesc150.x = zone.cx; palmDesc150.y = zone.cy;
+      }
+    }
     var tous = Object.keys(descripteurs141).map(function (k) {
       return descripteurs141[k]; });
     var visibles = assetsVisibles141(tous.filter(function (d) {
@@ -13426,12 +13898,13 @@ if (typeof document !== 'undefined') {
     }
     return [dest];
   }
-  function allerVers(x, y, attente) {
+  function allerVers(x, y, attente, etapes150) {
     cheminExplorer = null; majBoutonArretExploration90();
     if (joueur.gradin142) sortirGradins146();
     var dest = mode === 'dehors' && monde
       ? destSport146({ x:x, y:y }) : { x:x, y:y };
     if (mode === 'dehors' && monde && !estLibre(monde, dest.x, dest.y) &&
+        !terrain150(dest.x, dest.y).eau &&
         !TERRAINS141.some(function (t) {
           return t.type !== 'jeux' &&
             dansClotureSport142(t, dest.x, dest.y); }))
@@ -13444,7 +13917,8 @@ if (typeof document !== 'undefined') {
           dansClotureSport142(t147, dest.x, dest.y))
         delete stadeDetache147[t147.id];
     });
-    etapesCible144 = itineraireSport144(dest);
+    etapesCible144 = etapes150 && etapes150.length
+      ? etapes150.slice() : itineraireSport144(dest);
     cible = etapesCible144.shift() || dest;
     actionEnAttente = attente || null;
   }
@@ -13807,8 +14281,28 @@ if (typeof document !== 'undefined') {
               vehiculeCreation120.creationId === creation.id) {
             vehiculeCreation120 = null; creationPose138 = null;
             joueur.pose = null; joueur.hauteurAssise = 0; joueur.surVehicule121 = false;
-            creation.x = Math.round((joueur.x + 0.8) * 10) / 10;
-            creation.y = Math.round(joueur.y * 10) / 10;
+            if (vehiculeCreation120 &&
+                vehiculeCreation120.terrain === 'eau') {
+              /* v150 : bateau reste en eau navigable, joueur
+                 degage en eau peu profonde ou sur la berge. */
+              var bateau150 = { x:joueur.x, y:joueur.y };
+              var sortie150 = null;
+              for (var r150 = .7; r150 <= 4 && !sortie150; r150 += .35)
+              for (var a150 = 0; a150 < 16 && !sortie150; a150++) {
+                var sx150 = joueur.x + Math.cos(a150 / 16 * 6.283) * r150;
+                var sy150 = joueur.y + Math.sin(a150 / 16 * 6.283) * r150;
+                if (estLibre(monde, sx150, sy150) ||
+                    (terrain150(sx150, sy150).eau &&
+                     terrain150(sx150, sy150).profondeur < .8))
+                  sortie150 = { x:sx150, y:sy150 };
+              }
+              creation.x = Math.round(bateau150.x * 10) / 10;
+              creation.y = Math.round(bateau150.y * 10) / 10;
+              if (sortie150) { joueur.x = sortie150.x; joueur.y = sortie150.y; }
+            } else {
+              creation.x = Math.round((joueur.x + 0.8) * 10) / 10;
+              creation.y = Math.round(joueur.y * 10) / 10;
+            }
             envoyerAction('deplacer-creation-libre',
               { creationId: creation.id, x: creation.x, y: creation.y });
             annoncer('⬇ Tu descends.', 2500);
@@ -14148,24 +14642,24 @@ if (typeof document !== 'undefined') {
     if (deplacementCreation92 && mode === 'dehors') {
       var md92 = ecranVersMonde(e.clientX, e.clientY);
       deplacementCreation92.creation.x =
-        Math.max(-80, Math.min(110, Math.round(md92[0] * 10) / 10));
+        Math.max(-240, Math.min(190, Math.round(md92[0] * 10) / 10));
       deplacementCreation92.creation.y =
-        Math.max(-80, Math.min(110, Math.round(md92[1] * 10) / 10));
+        Math.max(-250, Math.min(230, Math.round(md92[1] * 10) / 10));
       return;
     }
     if (glisse && glisse.creationPosee92 && mode === 'dehors') {
       var mg92 = ecranVersMonde(e.clientX, e.clientY);
       glisse.creationPosee92.x =
-        Math.max(-80, Math.min(110, Math.round(mg92[0] * 10) / 10));
+        Math.max(-240, Math.min(190, Math.round(mg92[0] * 10) / 10));
       glisse.creationPosee92.y =
-        Math.max(-80, Math.min(110, Math.round(mg92[1] * 10) / 10));
+        Math.max(-250, Math.min(230, Math.round(mg92[1] * 10) / 10));
       return;
     }
     if (glisserCreation90 && fantomeCreation && mode === 'dehors') {
       var mc = ecranVersMonde(e.clientX, e.clientY);
-      fantomeCreation.x = Math.max(-80, Math.min(110,
+      fantomeCreation.x = Math.max(-240, Math.min(190,
         fantomeCreation.grille ? Math.round(mc[0]) : Math.round(mc[0] * 10) / 10));
-      fantomeCreation.y = Math.max(-80, Math.min(110,
+      fantomeCreation.y = Math.max(-250, Math.min(230,
         fantomeCreation.grille ? Math.round(mc[1]) : Math.round(mc[1] * 10) / 10));
       majOutilsCreation88(); return;
     }
@@ -15404,6 +15898,7 @@ if (typeof document !== 'undefined') {
         if (monde.sol[cle(x, y)] === 'water' &&
             Math.hypot(x + 0.5 - joueur.x, y + 0.5 - joueur.y) < 2.2)
           presEau = true;
+      if (terrainPresEau150(joueur.x, joueur.y)) presEau = true;
     } else if (interieur) {
       tousMeubles(interieur).forEach(function (it) {
         var d = Math.hypot(it.x + it.fw / 2 - joueur.x,
@@ -15460,7 +15955,16 @@ if (typeof document !== 'undefined') {
              assisGradin142: !!joueur.gradin142,
              poseActive: !!joueur.pose,
              chezSoiDedans: mode === 'dedans' && !!interieur && auDomicile(),
-             dansEau: mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y) };
+             dansEau: mode === 'dehors' && estDansEau(monde, joueur.x, joueur.y),
+             typeEau150: terrain150(joueur.x, joueur.y).cote < 5 ? 'mer'
+               : terrain150(joueur.x, joueur.y).type,
+             profondeur150: terrain150(joueur.x, joueur.y).profondeur,
+             surPlage150: ['plage','sable-mouille','dune'].indexOf(
+               terrain150(joueur.x, joueur.y).type) >= 0,
+             plateau150: terrain150(joueur.x, joueur.y).qPlateau <= 1.05,
+             col150: Math.hypot(joueur.x - COL150.x,
+               joueur.y - COL150.y) < 3,
+             montagne150: terrain150(joueur.x, joueur.y).altitude > 1.1 };
   }
   /* v96 : execution des actions du radial (pelouse, objet, lieu).
      Le bouton Actions et son panneau ont disparu. */
@@ -15575,6 +16079,32 @@ if (typeof document !== 'undefined') {
     if (action.demande === 'boire') { demanderBoire(); return; }
     if (action.demande === 'manger') {
       demanderManger((action.hauteurAssise || 0) > 0); return;
+    }
+    if (id === 'pecher') {
+      joueur.pose = 'pecher'; joueur.poseTransition = 0; cible = null;
+      annoncer('🎣 Tu lances ta ligne…', 2200);
+      envoyerAction('peche150', {}).then(function (r150) {
+        if (r150 && r150.peche150)
+          annoncer('🎣 ' + r150.peche150.espece + ' · ' +
+            r150.peche150.tailleCm + ' cm — admiré puis relâché 💙',
+            5200);
+        else if (r150 && r150.local131)
+          annoncer('🎣 Un petit poisson passe, tu le relâches 💙',
+            4200);
+      }).catch(function () {
+        annoncer('🎣 Rien cette fois, les poissons sont timides.', 3500);
+      });
+      return;
+    }
+    if (id === 'regarder-paysage150') {
+      joueur.pose = null;
+      annoncer('☁️ Au-dessus des nuages, le monde semble tout petit.',
+        5200); return;
+    }
+    if (id === 'respirer150') {
+      joueur.pose = null;
+      annoncer('⛰️ Air pur de montagne, souffle tranquille.', 4200);
+      return;
     }
     if (action.entrerEau) { joueur.pose = 'eau'; return; }
     if (action.pose) {
@@ -15784,8 +16314,14 @@ if (typeof document !== 'undefined') {
     var bv122 = comportement120(creation, 'vehicule');
     if (!bv122) return false;
     if (bv122.terrain === 'eau' &&
-        !estDansEau(monde, creation.x, creation.y)) {
-      annoncer('⛵ Pose-le sur l’eau pour naviguer.', 4000);
+        !passable150(creation.x, creation.y, 'bateau')) {
+      annoncer('⛵ Pose-le en eau assez profonde pour naviguer.',
+        4000);
+      return false;
+    }
+    if (bv122.terrain !== 'eau' &&
+        !passable150(creation.x, creation.y, 'vehicule-terre')) {
+      annoncer('🚲 Pas sur une pente raide ni dans l’eau.', 4000);
       return false;
     }
     creationPose138 = null; creationPortee138 = null;
@@ -17147,9 +17683,11 @@ if (typeof document !== 'undefined') {
       var b = document.createElement('button'); b.type = 'button';
       b.textContent = '🧭 Y aller';
       b.addEventListener('click', function () {
-        var arrivee149 = arriveeExplorer149(e.lieu, joueur, monde);
-        allerVers(arrivee149.x, arrivee149.y, null);
-        cheminExplorer = { x: arrivee149.x, y: arrivee149.y,
+        var arrivee150 = arriveeExplorer150(e.lieu, joueur, monde);
+        var etapes150 = itineraire150(e.lieu, joueur);
+        allerVers(arrivee150.x, arrivee150.y, null,
+          etapes150.length > 1 ? etapes150 : null);
+        cheminExplorer = { x: arrivee150.x, y: arrivee150.y,
           nom: e.lieu.nom };
         majBoutonArretExploration90();
         panneauExplorer.style.display = 'none';
@@ -20146,11 +20684,12 @@ if (typeof document !== 'undefined') {
       var libre = mode === 'dedans'
         ? function (x, y) { return estLibreInterieur(interieur, x, y); }
         : vehiculeCreation120 && vehiculeCreation120.terrain === 'eau'
-        ? function (x, y) { return estDansEau(monde, x, y); }
+        ? function (x, y) { return passable150(x, y, 'bateau'); }
         : vehiculeCreation120
         ? function (x, y) { return estLibre(monde, x, y) &&
-            !estDansEau(monde, x, y); }
-        : function (x, y) { return estLibre(monde, x, y) || estDansEau(monde, x, y); };
+            passable150(x, y, 'vehicule-terre'); }
+        : function (x, y) { return estLibre(monde, x, y) ||
+            (estDansEau(monde, x, y) && !terrain150(x, y).raide); };
       if (mode === 'dehors' && monde && !libre(joueur.x, joueur.y) &&
           !joueur.gradin142) {
         /* Piege dans un solide : degagement local seulement,
@@ -20192,11 +20731,30 @@ if (typeof document !== 'undefined') {
                cloture/gradins ; sinon arret propre. */
             var destFinale146 = etapesCible144.length
               ? etapesCible144[etapesCible144.length - 1] : cible;
-            var nouveau146 = destFinale146 && monde
+            var nouveau146 = destFinale146 && monde &&
+              Math.hypot(destFinale146.x - joueur.x,
+                destFinale146.y - joueur.y) < 70
               ? cheminSport146(destFinale146) : null;
             if (nouveau146 && nouveau146.length) {
               etapesCible144 = nouveau146;
               cible = etapesCible144.shift();
+            } else if (cheminExplorer && etapesCible144.length) {
+              /* v150 anti-blocage long trajet : contournement
+                 lateral puis etape suivante, jamais pousser
+                 indefiniment contre arbre/berge/pente. */
+              var cibleBloquee150 = cible;
+              var dx150 = cibleBloquee150.x - joueur.x;
+              var dy150 = cibleBloquee150.y - joueur.y;
+              var n150 = Math.hypot(dx150, dy150) || 1;
+              var detour150 = {
+                x: joueur.x - dy150 / n150 * 2.2,
+                y: joueur.y + dx150 / n150 * 2.2 };
+              if (!estLibre(monde, detour150.x, detour150.y) &&
+                  !terrain150(detour150.x, detour150.y).eau)
+                detour150 = { x: joueur.x + dy150 / n150 * 2.2,
+                  y: joueur.y - dx150 / n150 * 2.2 };
+              etapesCible144.unshift(cibleBloquee150);
+              cible = detour150;
             } else {
               cible = null; etapesCible144 = [];
               if (cheminExplorer) {

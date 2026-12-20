@@ -14,12 +14,12 @@ const app = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v149'));
-assert.ok(iso.includes('<script data-boot="v149">'));
-assert.ok(iso.includes('window.__mimsparkVersion = 149'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 149'));
-assert.ok(sw.includes('mimspark-v149-accueil-sans-hud-fontaine-apercu'));
-assert.ok(llms.includes('Version actuelle : v149'));
+assert.ok(iso.includes('MimsPark · v150'));
+assert.ok(iso.includes('<script data-boot="v150">'));
+assert.ok(iso.includes('window.__mimsparkVersion = 150'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 150'));
+assert.ok(sw.includes('mimspark-v150-rivieres-mer-montagne-plateau'));
+assert.ok(llms.includes('Version actuelle : v150'));
 
 // Panneau : trois choix clairs + explication ephemere.
 for (const id of ['voix-mode-voix135', 'voix-mode-transcription135',
@@ -108,7 +108,7 @@ assert.ok(route.includes('filtrer(brut135)'));
       if (!sante) await new Promise(r => setTimeout(r, 200));
     }
     assert.ok(sante, 'serveur muet: ' + sortie);
-    assert.strictEqual(sante.version, 149);
+    assert.strictEqual(sante.version, 150);
     const page = await (await fetch(base + '/')).text();
     assert.ok(page.includes('Transcription en bulle'));
 

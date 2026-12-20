@@ -1,6 +1,8 @@
 # MimsPark
 
-Version actuelle : v149.
+Version actuelle : v150.
+
+v150 : cours d’eau naturels connectés en réseau continu praticable en pêche, nage et navigation bateau ; très très loin au sud-ouest, dunes, plage et mer avec transitions sable/eau et profondeur ; très loin au nord, chaîne montagneuse isométrique, sentier/col, pentes bloquées, neige aux sommets et plateau sommital dans les nuages accessible à pied, nuages bas sans masquer le joueur ; Explorer par étapes, carte élargie sans perdre l’exploration déjà journalisée, rendu/sprites paresseux.
 
 v149 : pendant chargement, bienvenue et sélecteur de profils, aucune icône du jeu n’est affichée ; le HUD n’apparaît qu’après l’entrée réussie, carte mobile propre sans chevauchement. Explorer fontaine arrive au bord libre du bassin et le pointillé suit l’itinéraire contourné. Retour terrain avec tuiles lisibles dès la première image et sprites redemandés pendant le fondu. Aperçu de création en sprite IA/catalogue préchargé, sinon icône claire de l’objet, jamais placeholder étincelles. Lampe de poche du kit de départ dans le sac à dos, pas en main : prise depuis l’inventaire pour l’utiliser, rangée ensuite ; profils existants migrés piles conservées.
 

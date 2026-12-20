@@ -18,11 +18,11 @@ const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 const llms = fs.readFileSync(path.join(__dirname, 'llms.txt'), 'utf8');
 const readme = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8');
 
-assert.ok(iso.includes('MimsPark · v149'));
-assert.ok(iso.includes('<script data-boot="v149">'));
-assert.ok(app.includes('const VERSION_SERVEUR138 = 149'));
-assert.ok(sw.includes('mimspark-v149-accueil-sans-hud-fontaine-apercu'));
-assert.ok(llms.includes('Version actuelle : v149'));
+assert.ok(iso.includes('MimsPark · v150'));
+assert.ok(iso.includes('<script data-boot="v150">'));
+assert.ok(app.includes('const VERSION_SERVEUR138 = 150'));
+assert.ok(sw.includes('mimspark-v150-rivieres-mer-montagne-plateau'));
+assert.ok(llms.includes('Version actuelle : v150'));
 assert.ok(readme.includes('vote communautaire de 24 h'));
 assert.ok(readme.includes('bibliothèque de sprites'));
 
@@ -164,7 +164,7 @@ async function attendreSante(base, sortie) {
     api('/api/iso/action', pseudo, { action: act, ...(corps || {}) });
   try {
     const sante = await attendreSante(base, () => sortie);
-    assert.strictEqual(sante.version, 149);
+    assert.strictEqual(sante.version, 150);
     assert.strictEqual(sante.iaConfiguree, false);
     assert.strictEqual(sante.ia141.polling, false);
     assert.strictEqual(sante.ia141.aLaDemande, true);
