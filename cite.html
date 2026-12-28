@@ -223,6 +223,20 @@
   #preview-mim{display:block;margin:0 auto;background:linear-gradient(180deg,#bfe8f7,#dff3e4);border-radius:18px;border:2px solid var(--line)}
   #zone-scene{display:block;width:100%;height:190px;border-radius:18px;border:2px solid var(--line)}
   .heart{color:#e88ca0}
+  .love-bar{height:14px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:7px 0}
+  .love-bar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#f6c6d9,#e88ca0,#d64550);transition:width .6s}
+  .romance-card{border-color:#f2b8c6;background:linear-gradient(180deg,#fff5f8,var(--panel2))}
+  @media (prefers-color-scheme: dark){.romance-card{background:linear-gradient(180deg,#3d1f2b,var(--panel2));border-color:#7a3a4d}}
+  #tab-social .neighbor .btn{flex:none}
+  .stage-path{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+  .stage-path span{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:900;color:var(--muted)}
+  .stage-path span.on{background:#e88ca0;color:#fff}
+  #entry .sheet{padding-bottom:0}
+  #entry .steps{grid-template-columns:repeat(3,1fr)}
+  #entry .step{padding:9px;font-size:12.5px}
+  .entry-actions{position:sticky;bottom:0;background:var(--panel);padding:12px 0 16px;margin-top:14px;z-index:2}
+  #tab-social .seg button{flex:1;padding:5px 6px;font-size:13px}
+  @media (max-width:760px){#entry .steps{grid-template-columns:repeat(2,1fr)}}
   .unread{background:var(--coral);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900}
   #tab-life{overflow-x:hidden}
   #tab-life *{min-width:0}
@@ -363,10 +377,11 @@
       <!-- DISCUSSION -->
       <div class="tabpage" id="tab-social">
         <h2>Discussion du parc</h2>
-        <p class="sub">On se reconnaît à l'apparence : aucun prénom au-dessus des mims ni dans les bulles. En <b>proximité</b>, on n'entend que les voisins proches — le cercle de conversation est autour de la fontaine du parc central. Entre <b>amis</b>, on se parle de loin. La voix est pair à pair, sans enregistrement, micro coupé par défaut.</p>
+        <p class="sub">On se reconnaît à l'apparence : aucun prénom au-dessus des mims ni dans les bulles. Rapproche-toi d'un voisin, partagez des moments, et l'amitié peut devenir amour, fiançailles puis mariage — toujours par proposition et consentement des deux, refus libre et sans conséquence. En <b>proximité</b>, on n'entend que les voisins proches — le cercle de conversation est autour de la fontaine du parc central. Entre <b>amis</b>, on se parle de loin. La voix est pair à pair, sans enregistrement, micro coupé par défaut.</p>
         <div class="seg" style="margin-bottom:8px" role="tablist" aria-label="Canal de discussion">
           <button id="chan-prox" class="on">🗣️ Proximité</button>
           <button id="chan-amis">💛 Amis</button>
+          <button id="chan-epoux" disabled title="S'ouvre après le mariage">💍 Époux</button>
         </div>
         <p class="sub" id="prox-info" style="margin-bottom:8px"></p>
         <div id="chatlog"></div>
@@ -376,6 +391,8 @@
         </form>
         <div class="label">Voisins en ligne</div>
         <div class="card" id="neighbor-list" style="padding:4px 12px"></div>
+        <div class="label">💞 Amour, fiançailles &amp; mariage</div>
+        <div class="card romance-card" id="romance-card"></div>
       </div>
 
       <!-- CLASSEMENTS -->
@@ -390,6 +407,8 @@
         </div>
         <div class="label">🏆 Maisons du quartier — beauté · luxe · taille</div>
         <div id="house-ranks"></div>
+        <div class="label">💍 Coupe du plus beau couple</div>
+        <div id="couple-ranks"></div>
         <div class="label">🏙️ Villes du serveur</div>
         <div id="city-ranks"></div>
         <div class="card">
@@ -415,8 +434,10 @@
       <div class="step"><span class="ic">🏗️</span><b>Construis chez toi</b>Dans ta parcelle, tu crées tout : murs, portes, fenêtres, sols, toit, étages, couleurs, meubles et jardin, comme dans Les Sims.</div>
       <div class="step"><span class="ic">🔨</span><b>Agrandis ton domaine</b>La parcelle libre d'à côté s'achète ou se joue aux enchères contre tes voisins. Gagne-la et les deux parcelles fusionnent.</div>
       <div class="step"><span class="ic">🏆</span><b>Fais grandir ta ville</b>Chaque embellissement fait monter le prestige de ta ville face aux autres villes du serveur.</div>
+      <div class="step"><span class="ic">💍</span><b>Aime &amp; marie-toi</b>Rapproche-toi d'un voisin, partagez des activités : amitié, amour, fiançailles, puis cérémonie à la fontaine avec les voisins invités. Consentement des deux, toujours.</div>
+      <div class="step"><span class="ic">🌱</span><b>Vis une vie entière</b>Enfance, école, adolescence, métier, famille et enfants, vieillesse et retraite, héritage et générations qui font grandir la cité.</div>
     </div>
-    <div class="row" style="margin-top:18px">
+    <div class="row entry-actions">
       <button class="btn coral" id="btn-enter" style="font-size:17px;padding:12px 28px">Entrer dans le parc 🌼</button>
       <span class="tag">Prototype jouable — voisins et villes simulés</span>
     </div>
@@ -488,6 +509,7 @@ const BUILDINGS={
   mairie:{name:"Hôtel de ville",icon:"🏛️",color:"#f6e7c8",roof:"#8a5a3b",needs:{culture:16,commerce:12,securite:10},job:"Employé·e de mairie",jobIcon:"🗂️",desc:"Le cœur civique : culture, commerce, sécurité."},
   supermarche:{name:"Supermarché",icon:"🛒",color:"#e6f7e9",roof:"#2e9e5b",needs:{nourriture:32,commerce:26},job:"Caissier·ère",jobIcon:"🧾",desc:"Nourriture et commerce pour tout le monde."},
   restaurant:{name:"Restaurant",icon:"🍽️",color:"#ffe9d6",roof:"#ee964b",needs:{nourriture:26,culture:12},job:"Restaurateur·rice",jobIcon:"👨‍🍳",desc:"On y mange, on s'y retrouve, on y discute."},
+  ecole:{name:"École",icon:"🏫",color:"#fff7e0",roof:"#f4b942",needs:{culture:30},job:"Enseignant·e",jobIcon:"🍎",desc:"Les enfants apprennent avec des enseignants joueurs."},
   bibliotheque:{name:"Bibliothèque",icon:"📚",color:"#efe7fb",roof:"#9b7ede",needs:{culture:38},job:"Bibliothécaire",jobIcon:"📖",desc:"La culture fait rester les habitants."}
 };
 const NEEDS=[
@@ -929,7 +951,7 @@ function drawAvatar(person,isPlayer){
   if(!isPlayer&&person.inside)return;
   const moving=Math.hypot(person.tx-person.x,person.ty-person.y)>0.05;
   const bob=moving?Math.abs(Math.sin(now()/130+person.x))*4*cam.scale:Math.sin(now()/700+person.x)*1.2*cam.scale;
-  const p=iso(person.x,person.y,0),u=cam.scale;
+  const p=iso(person.x,person.y,0),u=cam.scale*(person.scale||1);
   ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(p[0],p[1],12*u,5*u,0,0,7);ctx.fill();
   const bodyY=p[1]-bob;
   ctx.fillStyle=shade(person.color,0.85);
@@ -1034,7 +1056,7 @@ function draw(){
   }
   /* entités triées par profondeur */
   const draws=[];
-  PARK_TREES.forEach(([x,y],i)=>draws.push({d:x+y+0.4,fn:()=>drawTree(x+0.5,y+0.5,0,i%3?"#2e9e5b":"#57ae58",1.12)}));
+  PARK_TREES.forEach(([x,y],i)=>draws.push({d:x+y+0.4,fn:()=>drawTree(x+0.5,y+0.5,0,seasonOf().id==="automne"?(i%2?"#d98a3d":"#c96f4a"):i%3?seasonOf().tree:"#57ae58",1.12)}));
   PARK_BENCHES.forEach(([x,y])=>draws.push({d:x+y+0.45,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
   [[12,11],[22,11],[12,14],[22,14]].forEach(([x,y])=>draws.push({d:x+y+0.45,fn:()=>drawObject({type:"lampe",x,y,color:"#f4d35e"},0)}));
   draws.push({d:17+12.5+0.5,fn:()=>drawFountain(17.5,12.5,0,1)});
@@ -1088,6 +1110,7 @@ function draw(){
   (S.extraHouses||[]).forEach(h=>collectLevel(draws,h.level,0,{roof:true,roofZ:wallH()}));
   /* avatars */
   S.neighbors.forEach(n=>draws.push({d:n.x+n.y+0.6,fn:()=>drawAvatar(n,false)}));
+  if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>draws.push({d:c.x+c.y+0.62,fn:()=>drawAvatar(c,false)}));
   draws.push({d:S.player.x+S.player.y+0.65,fn:()=>drawAvatar(S.player,true)});
   draws.sort((a,b)=>a.d-b.d).forEach(d=>d.fn());
   /* guirlandes de fête */
@@ -1120,7 +1143,8 @@ function draw(){
       else if(lot.status==="locked")drawSign(cx,cy,"🏛️ Parcelle communautaire","rgba(239,231,251,.9)");
       else if(lot.status==="built")drawSign(cx,cy,BUILDINGS[lot.type].icon+" "+BUILDINGS[lot.type].name,"rgba(239,231,251,.97)");
     });
-    drawSign(17.5,10.2,"🌳 Parc central");
+    drawSign(17.5,10.2,S.life&&S.life.romance&&S.life.romance.ceremony?"💒 Cérémonie à la fontaine":"🌳 Parc central");
+    if(S.life&&S.life.romance&&S.life.romance.merged)drawSign(13,17.2,"🏡💍 Domaine familial","rgba(255,227,218,.96)");
     /* parcelles occupées : aucun nom, juste la boîte aux lettres devant */
     if(S.entraide&&S.entraide.accepted){
       const n=S.neighbors.find(x=>x.id===S.entraide.neighborId);
@@ -1560,7 +1584,10 @@ function renderActivities(){
       S.activities[act.id]=now()+act.cd;
       earn(act.reward,act.text);
       bubble(S.player,act.id==="guitare"?"🎵🎶":act.id==="arroser"?"🌸💧":"🤝");
-      if(act.id==="aider")addRep(2);
+      if(act.id==="aider"){addRep(2);const near=nearbyNeighbors();if(near.length)addFriend(near[0].id,4);}
+      if(act.id==="guitare")nearbyNeighbors().slice(0,3).forEach(n=>addFriend(n.id,2));
+      life().needs.social=clamp(life().needs.social+14,0,100);
+      life().needs.loisirs=clamp(life().needs.loisirs+14,0,100);
       if(act.id==="guitare")S.neighbors.slice(0,3).forEach((n,i)=>setTimeout(()=>bubble(n,"👏🎵"),700+i*500));
       renderActivities();
     };
@@ -1743,8 +1770,13 @@ function doService(){
     focusOn(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2,Math.max(cam.scale,0.7));}
   const b=BUILDINGS[S.job];
   bubble(S.player,b.jobIcon+" En service !",5000);
-  earn(60,"service de "+b.job.toLowerCase()+" accompli");
-  addRep(4);
+  const simState=sim();simState.career.services++;
+  const newLevel=simState.career.services>=15?4:simState.career.services>=8?3:simState.career.services>=3?2:1;
+  if(newLevel>simState.career.level){simState.career.level=newLevel;
+    toast("💼 Carrière : tu deviens "+["","débutant·e","confirmé·e","expert·e","mentor de la cité"][newLevel]+" comme "+b.job.toLowerCase()+" !");
+    chatSys("💼 Micael progresse dans sa carrière de "+b.job.toLowerCase()+".");}
+  earn(60+(simState.career.level-1)*15,"service de "+b.job.toLowerCase()+" accompli");
+  addRep(4);feel("💼","Service accompli comme "+b.job.toLowerCase(),5);
   chatSys(b.jobIcon+" Micael termine son service de "+b.job.toLowerCase()+" : les habitants sont contents.");
   renderCity();
 }
@@ -1818,6 +1850,7 @@ $("#visit-back").onclick=()=>{
 };
 $$("#emotes button").forEach(b=>b.onclick=()=>{
   bubble(S.player,b.dataset.emote,3000);
+  if(b.dataset.emote==="❤️"){const near=nearbyNeighbors();if(near.length)addFriend(near[0].id,2);life().needs.social=clamp(life().needs.social+10,0,100);}
   chatAdd("Micael",b.dataset.emote,"#ff7a59","me");
   const n=pick(S.neighbors);
   setTimeout(()=>bubble(n,pick(["😀","❤️","👋","🎵","💃"])),800);
@@ -1827,6 +1860,15 @@ $("#chatform").onsubmit=e=>{
   const input=$("#chatinput"),text=input.value.trim();if(!text)return;
   input.value="";
   const L=life();
+  if(L.channel==="epoux"){
+    const spouse=partnerOf();
+    chatAdd("Toi · époux",text,"#ff7a59","me");
+    if(!spouse||romance().stage!=="marie"){chatSys("💍 Le canal Époux s'ouvre après le mariage à la fontaine.");return;}
+    addFriend(spouse.id,2);L.needs.social=clamp(L.needs.social+16,0,100);feel("💍","Discussion entre époux",5);
+    setTimeout(()=>{chatAdd(spouse.name+" · époux",pick(["Je t'aime. On se retrouve à la maison ? 🏡💛","Merci pour ton mot, mon amour 💍","Je pense à toi, même de loin. Épingle toujours visible, cœur aussi. 📍💛","On emmène les enfants au parc ce soir ? 🌳"]),spouse.color);
+      if(Math.hypot(spouse.x-S.player.x,spouse.y-S.player.y)<7)bubble(spouse,"💍💛",4000);},rnd(800,1700));
+    return;
+  }
   if(L.channel==="amis"){
     const friends=S.neighbors.filter(n=>(L.friendship[n.id]||0)>=32);
     chatAdd("Toi · amis",text,"#ff7a59","me");
@@ -1867,6 +1909,15 @@ function renderRanks(){
     '<div><div class="nm">'+c.name+(c.me?" (ta ville) ⭐":"")+'</div>'+
     '<div class="detail">Beauté '+fmt(c.beauty)+' · 👥 '+fmt(c.pop)+' hab. · Besoins '+Math.round(c.needs)+' %</div></div>'+
     '<div class="score">'+fmt(c.score)+'</div></div>').join("");
+  const coupleBox=$("#couple-ranks");
+  if(coupleBox){
+    const medalsC=["🥇","🥈","🥉"];
+    coupleBox.innerHTML=coupleRankings().map((c,i)=>
+      '<div class="rankrow'+(c.me?" me":"")+'"><div class="pos">'+(medalsC[i]||(i+1))+'</div>'+
+      '<div><div class="nm">💍 '+c.name+(c.me?" ⭐":"")+'</div><div class="detail">'+c.detail+'</div></div>'+
+      '<div class="score">'+fmt(c.score)+'</div></div>').join("")+
+      (partnerOf()?"":'<p class="sub" style="margin:4px 0 0">💞 Pas encore en couple : rapproche-toi d\'un voisin dans l\'onglet Discussion, partagez des moments, puis amour, fiançailles et mariage à la fontaine.</p>');
+  }
   const serverPlayers=842+Math.max(0,S.pop-342);
   $("#new-city-desc").innerHTML="Le serveur compte <b>"+fmt(serverPlayers)+" joueurs</b>. À <b>1 200 joueurs</b>, la ville de <b>⛰️ Montclair</b> ouvrira ses parcelles aux nouveaux habitants. Plus vos villes sont attractives, plus le serveur grandit !";
   $("#new-city-fill").style.width=clamp(serverPlayers/1200*100,0,100)+"%";
@@ -1974,8 +2025,7 @@ canvas.addEventListener("pointerup",e=>{
   for(const n of S.neighbors){
     const p=iso(n.x,n.y,0);
     if(Math.hypot(p[0]-x,p[1]-24*cam.scale-y)<34){
-      neighborSay(n,pick(["Salut Micael ! 👋","Tu as vu ma maison ? Viens visiter !","On se retrouve à la fontaine ? ⛲","Belle journée pour le parc, non ? 🌳"]));
-      setTab("social");return;
+      setTab("social");approachNeighbor(n.id);return;
     }
   }
   if(S.lots.some(l=>inRect(tile.x,tile.y,l.rect))){setTab("city");toast("🏛️ Parcelle communautaire : vote, propose et choisis ton métier dans l'onglet Ville.");return;}
@@ -2009,7 +2059,8 @@ $("#btn-export").onclick=()=>{
     domaine:S.ownedRects,etages:S.levels,sousSol:S.basement||null,metier:S.job,
     vie:S.life?{look:S.life.look,skills:S.life.skills,pet:S.life.pet,books:S.life.books,
       medals:S.life.medals,guestbook:S.life.guestbook,friendship:S.life.friendship,
-      inventory:S.life.inventory,backpack:S.life.backpack,presenceCoins:S.life.presenceCoins}:null,
+      inventory:S.life.inventory,backpack:S.life.backpack,presenceCoins:S.life.presenceCoins,
+      romance:S.life.romance,sim:S.life.sim}:null,
     communautaire:S.lots.map(l=>({id:l.id,statut:l.status,type:l.type}))};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const a=document.createElement("a");
@@ -2026,7 +2077,7 @@ $("#import-file").onchange=e=>{
       if(data.jeu!=="MimsPark"||!Array.isArray(data.etages))throw new Error("format");
       S.levels=data.etages;S.level=0;S.selection=null;
       if(data.sousSol)S.basement=data.sousSol;
-      if(data.vie&&S.life)Object.assign(S.life,data.vie);
+      if(data.vie&&S.life){Object.assign(S.life,data.vie);ensureSim();}
       if(Array.isArray(data.domaine)&&data.domaine.length)S.ownedRects=data.domaine;
       if(typeof data.pieces==="number")S.coins=data.pieces;
       if(typeof data.reputation==="number")S.reputation=data.reputation;
@@ -2105,13 +2156,31 @@ function frame(){
     }
     if(t>n.wanderAt){
       n.wanderAt=t+rnd(6000,15000);
-      if(t<n.invitedUntil){n.tx=13.6+rnd(-1,1);n.ty=24.6+rnd(-0.6,0.6);}
+      if(S.life&&S.life.romance&&S.life.romance.ceremony){/* invités de la cérémonie : ils restent près de la fontaine */}
+      else if(isPartner(n.id)&&romance().sharedHome&&Math.random()<0.6){n.tx=13.6+rnd(-1.4,1.4);n.ty=24.6+rnd(-0.7,0.7);}
+      else if(t<n.invitedUntil){n.tx=13.6+rnd(-1,1);n.ty=24.6+rnd(-0.6,0.6);}
       else if(S.event.active){const p=pick(WANDER_POINTS);n.tx=p[0]+rnd(-1,1);n.ty=p[1]+rnd(-0.7,0.7);
         if(Math.random()<0.5)bubble(n,pick(["🎉","🎵","😀","💃","🧺"]));}
       else if(Math.random()<0.3){const r=RECT[n.parcel];n.tx=r.x+rnd(1,r.w-1);n.ty=r.y+r.h-0.6;}
       else{const p=pick(WANDER_POINTS);n.tx=p[0]+rnd(-1.4,1.4);n.ty=p[1]+rnd(-0.8,0.8);}
     }
   });
+  /* enfants : suivent leurs parents, jouent au parc, vont à l'école le jour */
+  if(S.life&&S.life.sim&&S.life.sim.children){
+    const phF=dayPhase();
+    S.life.sim.children.forEach((c,i)=>{
+      if(c.bubble&&now()>c.bubbleUntil)c.bubble="";
+      const lot=schoolLot();
+      if(c.school&&c.age>=3&&c.age<18&&phF.id==="jour"&&lot){
+        c.tx=lot.rect.x+lot.rect.w/2+(i-0.5);c.ty=lot.rect.y+lot.rect.h+0.8;
+      }else if(phF.id==="nuit"){
+        const r0=S.ownedRects[0];c.tx=r0.x+2+i;c.ty=r0.y+r0.h+0.6;
+      }else if(Math.hypot(c.tx-c.x,c.ty-c.y)<0.2&&Math.random()<0.004){
+        c.tx=S.player.x+rnd(-2.2,2.2);c.ty=S.player.y+rnd(-1.6,1.6);
+      }
+      movePerson(c,dt,c.age<3?1.5:2.2);
+    });
+  }
   /* entraide : rejoindre le voisin */
   if(S.entraide.accepted){
     const n=S.neighbors.find(x=>x.id===S.entraide.neighborId);
@@ -2341,7 +2410,7 @@ function ensureLife(){
   if(S.life)return;
   S.life={
     look:{skin:"#f2c9a4",hair:"#3a2a1a",hairStyle:"court",outfitColor:"#ff7a59",outfit:"uni",accessory:"aucun"},
-    needs:{faim:82,soif:78,fatigue:88,froid:92},
+    needs:{faim:82,soif:78,fatigue:88,froid:92,hygiene:86,social:72,loisirs:66},
     skills:{},skillCd:{},mentorCd:0,
     inventory:[{id:"lampe",n:1},{id:"pomme",n:2},{id:"bouteille",n:1},{id:"livre",n:1}],
     backpack:false,flashlight:false,
@@ -2371,7 +2440,7 @@ function ensureLife(){
   S.neighbors.forEach(n=>S.life.friendship[n.id]=8);
   fetchWeather();
 }
-const life=()=>{ensureLife();return S.life;};
+const life=()=>{ensureLife();ensureSim();return S.life;};
 /* ---------- Heure de France, jour/nuit réels, vraie météo ---------- */
 function parisNow(){
   const parts=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,weekday:"long",day:"numeric",month:"long"}).formatToParts(new Date());
@@ -2528,7 +2597,7 @@ function starsHTML(level){
   for(let i=1;i<=5;i++)s+=i<=level?"★":'<span class="off">★</span>';
   return s+"</span>";
 }
-const FORM_IDS=["mail-special","book-title","book-genre","book-price","book-text","mail-to","mail-text","announce-text","pet-name","custom-name","custom-icon","custom-size","custom-desc"];
+const FORM_IDS=["child-name","mail-special","book-title","book-genre","book-price","book-text","mail-to","mail-text","announce-text","pet-name","custom-name","custom-icon","custom-size","custom-desc"];
 function renderLife(){
   const page=$("#tab-life");if(!page)return;
   const L=life();
@@ -2538,7 +2607,7 @@ function renderLife(){
   const look=L.look;
   page.innerHTML=
   '<h2>La vie du mim 🌿</h2>'+
-  '<p class="sub">Le meilleur du parc initial, repris dans la cité : vraie météo, compétences, compagnons, exploration, livres, courrier secret… tout en douceur, sans violence et sans bots de service — ce sont les voisins joueurs qui font vivre la ville.</p>'+
+  '<p class="sub">Une vie humaine complète, en douceur : enfance, école, adolescence, métier, amour et mariage, famille et enfants, vieillesse, retraite, héritage et générations — avec la vraie météo, les compétences, les compagnons, l\'exploration, les livres et le courrier secret. Sans violence et sans bots de service : ce sont les voisins joueurs qui font vivre la ville.</p>'+
 
   '<div class="card" id="weather-detail">'+weatherDetailHTML()+'</div>'+
 
@@ -2546,7 +2615,7 @@ function renderLife(){
   '<p class="sub" style="margin:0">1 minute de vie connectée en présence réelle = <b>1 MC</b>, <b>sans plafond</b>. Aucun cumul hors ligne, et les onglets parallèles ne multiplient rien : un seul onglet actif crédite, seulement quand il est visible. '+
   'Session : <b id="presence-session">'+Math.floor(sessionSec/60)+" min "+String(sessionSec%60).padStart(2,"0")+' s</b> · gagnés par la présence cette session : <b>'+fmt(L.presenceCoins)+' MC</b>.</p></div>'+
 
-  '<div class="card"><h3>🗣️ Communication entre joueurs</h3>'+commHTML(L)+"</div>"+
+  '<div class="card"><h3>🗣️ Communication entre joueurs</h3>'+commHTML(L)+"</div>"+simHTML(L)+
       '<div class="card"><h3>🪙 MimsCoin — usages et journal</h3>'+moneyHTML(L)+"</div>"+
       '<div class="card"><h3>🎨 Apparence de ton mim</h3>'+
   '<canvas id="preview-mim" width="220" height="230" aria-label="Aperçu de ton mim"></canvas>'+
@@ -2565,16 +2634,22 @@ function renderLife(){
   '<p class="sub" style="margin:8px 0 0">L\'aperçu se met à jour en direct, et ton mim dans le parc aussi.</p></div>'+
 
   '<div class="card"><h3>🍎 Survie douce</h3>'+
-  '<p class="sub">Faim, soif, fatigue et froid évoluent lentement. Rien de punitif : mange, bois, dors, réchauffe-toi — chez toi, à la fontaine, au restaurant ou près d\'une cheminée.</p>'+
+  '<p class="sub">Besoins quotidiens d\'une vraie vie : manger, boire, dormir, hygiène, social et loisirs évoluent lentement. Rien de punitif : mange, bois, dors, prends une douche, vois tes voisins, amuse-toi — chez toi, à la fontaine, au restaurant ou près d\'une cheminée.</p>'+
   meterHTML("faim","Faim","🍎",L.needs.faim,"#ee964b")+
   meterHTML("soif","Soif","💧",L.needs.soif,"#4aa8e0")+
   meterHTML("fatigue","Énergie","😴",L.needs.fatigue,"#9b7ede")+
   meterHTML("froid","Chaleur","🧣",L.needs.froid,"#d64550")+
+  meterHTML("hygiene","Hygiène","🛁",L.needs.hygiene,"#4aa8e0")+
+  meterHTML("social","Social","💛",L.needs.social,"#e88ca0")+
+  meterHTML("loisirs","Loisirs","🎵",L.needs.loisirs,"#f4b942")+
   '<div class="row" style="margin-top:10px">'+
   '<button class="btn small" data-need="manger">🍽️ Manger (sac)</button>'+
   '<button class="btn small" data-need="boire">💧 Boire (sac)</button>'+
   '<button class="btn small" data-need="dormir">🛏️ Dormir chez moi</button>'+
-  '<button class="btn small" data-need="chauffer">🔥 Se réchauffer</button></div></div>'+
+  '<button class="btn small" data-need="chauffer">🔥 Se réchauffer</button>'+
+  '<button class="btn small" data-need="douche">🛁 Douche</button>'+
+  '<button class="btn small" data-need="social">💛 Voir les voisins</button>'+
+  '<button class="btn small" data-need="loisirs">🎵 Loisirs au parc</button></div></div>'+
 
   '<div class="card"><h3>⭐ Compétences — 5 niveaux</h3>'+
   '<p class="sub">On apprend en pratiquant, et auprès des autres : chaque voisin a une spécialité et peut te mentorer.</p>'+
@@ -2758,8 +2833,10 @@ function awardsHTML(L){
   const byLuxe=rows.slice().sort((a,b)=>b.luxe-a.luxe)[0];
   const bySize=rows.slice().sort((a,b)=>b.size-a.size)[0];
   const d=new Date();const toSunday=(7-d.getDay())%7||7;
+  const couple=coupleRankings()[0];
   const cats=[
-    ["🏆 Plus belle maison",byBeauty],["🛋️ Plus bel intérieur",byLuxe],["🏡 Plus grand domaine",bySize]
+    ["🏆 Plus belle maison",byBeauty],["🛋️ Plus bel intérieur",byLuxe],["🏡 Plus grand domaine",bySize],
+    ["💍 Plus beau couple",couple]
   ];
   return '<p class="sub">Chaque semaine, la cité décerne ses coupes. Prochaine cérémonie : <b>dimanche dans '+toSunday+" jour(s)</b>. En tête pour l'instant :</p>"+
   cats.map(([name,r])=>'<div class="list-row"><span style="font-size:20px">'+name.split(" ")[0]+'</span><div class="grow"><b>'+name.slice(name.indexOf(" ")+1)+'</b>'+
@@ -2922,6 +2999,24 @@ function bindLifeHandlers(){
       const r=S.ownedRects[0];S.player.tx=r.x+2.5;S.player.ty=r.y+2.5;L.zone=null;L.inside="maison";
       L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+25,0,100);
       bubble(S.player,"😴💤",4500);toast("🛏️ Tu dors chez toi : énergie retrouvée. Ton épingle n'est visible que par tes amis et ton groupe.");
+      renderLife();
+    }
+    if(a==="douche"){
+      L.needs.hygiene=100;bubble(S.player,"🛁✨",3500);
+      toast("🛁 Douche douce : hygiène impeccable, humeur en hausse.");feel("🛁","Propre et détendu·e",4);
+      renderLife();
+    }
+    if(a==="social"){
+      L.needs.social=clamp(L.needs.social+30,0,100);
+      S.player.tx=17.5;S.player.ty=14.2;setTab("social");
+      toast("💛 Direction le cercle de conversation de la fontaine : le social, c'est vital.");
+      renderLife();
+    }
+    if(a==="loisirs"){
+      L.needs.loisirs=clamp(L.needs.loisirs+32,0,100);
+      bubble(S.player,pick(["🎵","🎨","⚽","📖"]),3500);gainSkill("musique",4,true);
+      feel("🎵","Loisirs au parc",6);
+      toast("🎵 Loisirs au parc : musique, lecture ou petit foot entre voisins.");
       renderLife();
     }
     if(a==="chauffer"){
@@ -3196,7 +3291,8 @@ function bindLifeHandlers(){
     const rows=houseRankings();
     const cats=[["🏆","Plus belle maison",rows.slice().sort((a,b)=>b.beauty-a.beauty)[0]],
                 ["🛋️","Plus bel intérieur",rows.slice().sort((a,b)=>b.luxe-a.luxe)[0]],
-                ["🏡","Plus grand domaine",rows.slice().sort((a,b)=>b.size-a.size)[0]]];
+                ["🏡","Plus grand domaine",rows.slice().sort((a,b)=>b.size-a.size)[0]],
+                ["💍","Plus beau couple",coupleRankings()[0]]];
     let mine=0;
     cats.forEach(([icon,title,winner])=>{
       chatSys(icon+" Coupe hebdomadaire « "+title+" » : "+winner.name+" !");
@@ -3230,6 +3326,7 @@ function bindLifeHandlers(){
   };
   bindCommHandlers();
   bindMoneyHandlers();
+  bindSimHandlers();
 }
 function addCustomObject(name,icon,size,desc){
   const L=life();L.customSeq++;
@@ -3238,6 +3335,886 @@ function addCustomObject(name,icon,size,desc){
   chatSys(icon+" Nouvel objet créé par un habitant : « "+name+" » rejoint les catalogues de la cité.");
 }
 
+
+
+/* ================= Amour, mariage, famille & simulation de vie =================
+   Amitié qui grandit avec les échanges et les activités partagées, puis amour,
+   fiançailles et mariage par proposition et consentement des deux. Refus libre
+   et sans conséquence, rupture douce possible. Cérémonie au parc central près
+   de la fontaine, voisins invités, alliances, livre d'or du mariage, annonce
+   communautaire, maison commune et parcelles fusionnées en domaine familial,
+   courrier et discussion entre époux, épingle toujours visible entre époux,
+   coupe du plus beau couple.
+   Et une vie humaine complète, en douceur : enfance, adolescence, adulte,
+   vieillesse, école et apprentissage, famille et enfants, éducation par les
+   parents et les enseignants joueurs, carrière et retraite, santé et médecins,
+   émotions, besoins quotidiens, routines, saisons, fêtes, anniversaires,
+   héritage, deuil doux, livre de la cité et générations qui se succèdent. */
+const SHARED_ACTS=[
+  {id:"promenade",icon:"🚶",name:"Promenade au parc",x:15,y:14.5,bubble:"🚶🌳",text:"une promenade main dans la main autour du parc"},
+  {id:"pique-nique",icon:"🧺",name:"Pique-nique à la fontaine",x:19.5,y:14.5,bubble:"🧺🍰",text:"un pique-nique près de la fontaine"},
+  {id:"danse",icon:"💃",name:"Danser à la fontaine",x:17.5,y:15,bubble:"💃🎵",text:"une danse improvisée près de la fontaine"},
+  {id:"jardin",icon:"🌸",name:"Jardiner ensemble",x:13,y:24.5,bubble:"🌸🌱",text:"un moment de jardinage ensemble"},
+  {id:"lecture",icon:"📖",name:"Lire côte à côte",x:20,y:11.5,bubble:"📖💛",text:"une lecture côte à côte sur un banc"},
+  {id:"foot",icon:"⚽",name:"Foot en douceur",x:22,y:13.5,bubble:"⚽😀",text:"un petit foot amical, score discret"}
+];
+const ROMANCE_STAGES={celibataire:"Célibataire 🌱",amoureux:"Amoureux·se 💞",fiance:"Fiancé·e 💍",marie:"Marié·e 💒"};
+const FESTIVALS=[
+  {m:1,d:1,icon:"🎆",name:"Nouvel An",text:"Vœux et guirlandes dans tout le parc."},
+  {m:2,d:14,icon:"💘",name:"Saint-Valentin",text:"La fête des amoureux près de la fontaine."},
+  {m:3,d:20,icon:"🌸",name:"Fête du printemps",text:"Les premières fleurs et les jardins qui rouvrent."},
+  {m:5,d:24,icon:"🏡",name:"Fête des voisins",text:"Tables partagées dans la rue, chacun apporte un plat."},
+  {m:6,d:21,icon:"🎵",name:"Fête de la musique",text:"Concerts de voisins au parc central jusqu'au soir."},
+  {m:7,d:14,icon:"🎇",name:"Fête de la cité",text:"Feu d'artifice doux et bal des habitants."},
+  {m:9,d:1,icon:"🎒",name:"Rentrée des classes",text:"Les enfants retrouvent l'école et leurs enseignants."},
+  {m:10,d:31,icon:"🎃",name:"Veillée d'automne",text:"Citrouilles, contes et chocolat chaud, sans faire peur."},
+  {m:12,d:25,icon:"🎄",name:"Noël du quartier",text:"Sapin du parc, cadeaux entre voisins et chants."}
+];
+const NEIGHBOR_AGES={lina:26,noah:29,chloe:31,sam:27,hugo:34};
+const NEIGHBOR_BIRTHDAYS={lina:[3,14],noah:[6,2],chloe:[9,21],sam:[11,8],hugo:[1,27]};
+function ensureSim(){
+  const L=S.life;if(!L)return;
+  if(!L.needs)L.needs={faim:82,soif:78,fatigue:88,froid:92};
+  ["hygiene","social","loisirs"].forEach((k,i)=>{if(L.needs[k]==null)L.needs[k]=[86,72,66][i];});
+  if(!L.romance)L.romance={targetId:null,partnerId:null,stage:"celibataire",since:0,shared:{},sharedTotal:0,
+    cooldownUntil:0,actCooldownUntil:0,ceremony:null,guestbook:[],sharedHome:false,merged:false,rings:false,
+    coupleActs:0,lastRefusal:"",announced:false};
+  if(!L.sim){
+    const bd=new Date(Date.now()+14*86400000);
+    L.sim={age:28,generation:1,health:92,mood:72,emotion:"Serein·e 😌",illness:null,
+      career:{level:1,services:0,retired:false,jobName:""},
+      school:{enrolled:false,xp:0,level:1},
+      birthday:{m:bd.getMonth()+1,d:bd.getDate()},
+      dateOffsetDays:0,heir:"",testament:"",children:[],childSeq:0,
+      emotions:[{icon:"🌳",text:"Arrivée dans le quartier : tout reste à vivre.",at:now()}],
+      cityBook:[
+        {icon:"🌳",title:"Fondation du quartier",text:"Le parc central et sa fontaine accueillent les premiers habitants de "+city().name+".",at:now()-86400000*30},
+        {icon:"🏡",title:"Premières maisons",text:"Les parcelles autour du parc se remplissent, les voisins se rencontrent.",at:now()-86400000*12}
+      ],
+      festivalDone:"",routineAt:0,ancestor:null,lastBirthdayYear:0};
+  }
+  const sim=L.sim;
+  if(!sim.children)sim.children=[];
+  if(!sim.cityBook)sim.cityBook=[];
+  if(!sim.emotions)sim.emotions=[];
+  S.neighbors.forEach(n=>{
+    if(n.age==null)n.age=NEIGHBOR_AGES[n.id]||28;
+    if(!n.birthday){const b=NEIGHBOR_BIRTHDAYS[n.id]||[1,1];n.birthday={m:b[0],d:b[1]};}
+  });
+}
+const romance=()=>life().romance;
+const sim=()=>life().sim;
+const partnerOf=()=>{const r=romance();return r.partnerId?S.neighbors.find(n=>n.id===r.partnerId)||null:null;};
+const isSpouse=id=>{const r=romance();return r.stage==="marie"&&r.partnerId===id;};
+const isPartner=id=>romance().partnerId===id&&romance().stage!=="celibataire";
+function stageOfAge(age){
+  if(age<3)return{id:"petite-enfance",name:"Petite enfance",icon:"🧸"};
+  if(age<12)return{id:"enfance",name:"Enfance",icon:"🎒"};
+  if(age<18)return{id:"adolescence",name:"Adolescence",icon:"🎧"};
+  if(age<65)return{id:"adulte",name:"Adulte",icon:"🌳"};
+  return{id:"vieillesse",name:"Vieillesse",icon:"🕊️"};
+}
+function simDate(){
+  const d=new Date(Date.now()+(S.life&&S.life.sim?S.life.sim.dateOffsetDays:0)*86400000);
+  return d;
+}
+function seasonOf(d){
+  const m=(d||simDate()).getMonth()+1;
+  if(m>=3&&m<=5)return{id:"printemps",name:"Printemps",icon:"🌸",tree:"#57ae58",desc:"Fleurs partout, jardins qui repartent, naissances et projets."};
+  if(m>=6&&m<=8)return{id:"ete",name:"Été",icon:"☀️",tree:"#2e9e5b",desc:"Longues soirées au parc, pique-niques et baignades."};
+  if(m>=9&&m<=11)return{id:"automne",name:"Automne",icon:"🍂",tree:"#d98a3d",desc:"Feuilles dorées, rentrée des classes et veillées au chaud."};
+  return{id:"hiver",name:"Hiver",icon:"❄️",tree:"#5b8e7d",desc:"Air froid, cheminées allumées et fêtes de fin d'année."};
+}
+function nextFestival(){
+  const d=simDate(),today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  let best=null;
+  FESTIVALS.forEach(f=>{
+    [d.getFullYear(),d.getFullYear()+1].forEach(y=>{
+      const fd=new Date(y,f.m-1,f.d),days=Math.round((fd-today)/86400000);
+      if(days>=-3&&(!best||days<best.days))best={...f,days,year:y};
+    });
+  });
+  return best;
+}
+function feel(icon,text,moodDelta){
+  const L=life(),s=sim();
+  s.mood=clamp(s.mood+(moodDelta||0),0,100);
+  s.emotion=text+" "+icon;
+  s.emotions.push({icon,text,at:now()});
+  if(s.emotions.length>30)s.emotions=s.emotions.slice(-30);
+}
+function moodLabel(){
+  const m=sim().mood;
+  return m>=82?"Radieux·se 🤩":m>=66?"Heureux·se 😀":m>=50?"Serein·e 😌":m>=34?"Fatigué·e 😐":"Morose 🌧️";
+}
+function cityBookAdd(icon,title,text){
+  sim().cityBook.push({icon,title,text,at:now()});
+}
+function announce(who,text){
+  const L=life();
+  L.announcements.push({who,text,likes:0,at:now()});
+  setTimeout(()=>{const a=L.announcements[L.announcements.length-1];if(a){a.likes+=Math.round(rnd(3,9));renderLife();}},rnd(4000,9000));
+}
+/* ---------- Se rapprocher, moments partagés ---------- */
+function approachNeighbor(id,quiet){
+  const n=S.neighbors.find(x=>x.id===id);if(!n)return;
+  const r=romance();r.targetId=id;
+  const L=life();L.zone=null;L.inside=null;
+  if(n.inside){n.inside=false;const rc=RECT[n.parcel];n.x=rc.x+rc.w/2;n.y=rc.y+rc.h+0.6;}
+  n.wanderAt=now()+25000;n.tx=n.x;n.ty=n.y;
+  S.player.tx=clamp(n.x+0.9,0.5,W-0.5);S.player.ty=clamp(n.y+0.7,0.5,H-0.5);
+  setMode("explore");focusOn(n.x,n.y,Math.max(cam.scale,0.8));
+  bubble(S.player,"👋💛",3000);
+  if(!quiet){
+    neighborSay(n,pick(["Salut Micael ! 👋","Contente de te voir ! 😀","On fait quelque chose ensemble ? 🌳","Belle journée pour le parc, non ? ☀️"]));
+    addFriend(id,1);
+    toast("💞 Tu te rapproches de "+speakerLabel(n)+" : discutez, partagez un moment, l'amitié grandira.");
+  }
+  renderRomance();
+}
+function sharedActivity(id,kindId){
+  const n=S.neighbors.find(x=>x.id===id);if(!n)return;
+  const r=romance(),L=life();
+  if(now()<r.actCooldownUntil){toast("💞 Laissez le moment respirer, puis partagez une autre activité.");return;}
+  const act=SHARED_ACTS.find(a=>a.id===kindId)||pick(SHARED_ACTS);
+  r.targetId=id;r.actCooldownUntil=now()+2500;
+  L.zone=null;L.inside=null;
+  if(n.inside)n.inside=false;
+  S.player.tx=act.x;S.player.ty=act.y;
+  n.tx=act.x+1.1;n.ty=act.y+0.4;n.wanderAt=now()+30000;n.invitedUntil=0;
+  focusOn(act.x,act.y,Math.max(cam.scale,0.78));
+  bubble(S.player,act.bubble,4500);
+  setTimeout(()=>bubble(n,pick(["💛","😀💛","C'est doux, ces moments.","On recommence quand tu veux !"])),900);
+  r.shared[id]=(r.shared[id]||0)+1;r.sharedTotal++;
+  if(isPartner(id))r.coupleActs++;
+  L.needs.social=clamp(L.needs.social+22,0,100);
+  L.needs.loisirs=clamp(L.needs.loisirs+20,0,100);
+  L.needs.fatigue=clamp(L.needs.fatigue-3,0,100);
+  feel("💞","Moment partagé : "+act.text,6);
+  gainSkill("amitie",6,true);
+  addFriend(id,10);
+  chatAdd(speakerLabel(n)+" · proximité",pick(["J'adore ces moments avec toi 💛","Merci, ça m'a fait un bien fou 😀","Notre amitié grandit, tu ne trouves pas ? 🌸"]),n.color);
+  toast(act.icon+" Moment partagé avec "+speakerLabel(n)+" · amitié "+Math.round(L.friendship[id]||0)+" / 100");
+  renderRomance();renderLife();
+}
+/* ---------- Proposition & consentement ---------- */
+function proposalOutcome(kind,f){
+  const bands={amour:[55,45],fiance:[68,58],mariage:[76,66]};
+  const [sure,maybe]=bands[kind];
+  if(f>=sure)return true;
+  if(f<maybe)return false;
+  return Math.random()<(f-maybe+4)/(sure-maybe+8);
+}
+function propose(id,kind){
+  const n=S.neighbors.find(x=>x.id===id);if(!n)return;
+  const r=romance(),L=life(),f=L.friendship[id]||0;
+  if(r.ceremony){toast("💒 Une cérémonie est en cours à la fontaine !");return;}
+  if(now()<r.cooldownUntil){toast("💞 Laisse un peu de temps passer avant de reproposer : le refus était libre, sans conséquence.");return;}
+  if(kind==="amour"&&r.stage!=="celibataire"){toast("💞 Tu es déjà en couple : une rupture douce est possible si ton cœur a changé.");return;}
+  if(kind==="fiance"&&!(r.stage==="amoureux"&&r.partnerId===id)){toast("💍 Les fiançailles viennent après l'amour partagé : déclare d'abord ta flamme, et laisse-la grandir.");return;}
+  if(kind==="mariage"&&!(r.stage==="fiance"&&r.partnerId===id)){toast("💒 Le mariage vient après les fiançailles : propose d'abord les fiançailles.");return;}
+  const costs={amour:0,fiance:120,mariage:200};
+  const titles={amour:"Déclarer ton amour à "+n.name+" ?",
+    fiance:"Proposer les fiançailles à "+n.name+" ?",
+    mariage:"Proposer le mariage à "+n.name+" ?"};
+  const texts={amour:"Tu lui ouvres ton cœur. "+n.name+" peut accepter ou refuser librement, selon vos sentiments (amitié "+Math.round(f)+" / 100). Un refus ne change rien à votre amitié : aucune conséquence.",
+    fiance:"Une bague de fiançailles (120 MC, seulement si "+n.name+" accepte). Consentement des deux, refus libre et sans conséquence. Amitié actuelle : "+Math.round(f)+" / 100.",
+    mariage:"La cérémonie aura lieu au parc central, près de la fontaine, voisins invités, alliances et livre d'or du mariage (fête : 200 MC, seulement si "+n.name+" accepte). Refus libre et sans conséquence. Amitié actuelle : "+Math.round(f)+" / 100."};
+  if(costs[kind]>S.coins){toast("🪙 Il te faut "+costs[kind]+" MC pour "+(kind==="fiance"?"la bague":"la fête de mariage")+" (solde : "+fmt(S.coins)+" MC). Gagne des MC par ta présence, ton métier ou les activités du parc.");return;}
+  approachNeighbor(id,true);
+  confirmBox(titles[kind],texts[kind],()=>{
+    bubble(S.player,kind==="amour"?"💞":kind==="fiance"?"💍":"💒",5000);
+    setTimeout(()=>{
+      const accept=proposalOutcome(kind,L.friendship[id]||0);
+      if(!accept){
+        r.cooldownUntil=now()+10000;
+        r.lastRefusal=n.name+" a refusé en douceur, sans conséquence.";
+        const refusals={
+          amour:"Tu comptes beaucoup pour moi, mais mon cœur n'est pas prêt. Restons de grands amis, d'accord ? 💛",
+          fiance:"Je t'aime, mais les fiançailles, c'est encore trop tôt pour moi. Laissons notre amour grandir. 💞",
+          mariage:"Pas encore, mon amour. Encore quelques beaux moments ensemble, et je dirai oui à la fontaine. 💍"};
+        bubble(n,"💛",4500);
+        chatAdd(n.name+" · proximité",refusals[kind],n.color);
+        feel("🌧️","Déçu·e mais serein·e : le refus était libre",-4);
+        toast("💛 "+n.name+" refuse en douceur, sans conséquence : amitié intacte ("+Math.round(L.friendship[id]||0)+" / 100).");
+        renderRomance();renderLife();
+        return;
+      }
+      if(costs[kind]&&!spend(costs[kind],kind==="fiance"?"Bague de fiançailles":"Fête de mariage à la fontaine"))return;
+      if(kind==="amour"){
+        r.stage="amoureux";r.partnerId=id;r.since=now();
+        bubble(n,"💞 Oui ! Moi aussi je t'aime !",5500);
+        chatAdd(n.name+" · proximité","Oui, Micael, je t'aime aussi ! 💞",n.color);
+        chatSys("💞 Un nouvel amour naît dans le quartier, entre Micael et "+n.name+".");
+        feel("💞","Amoureux·se de "+n.name,14);
+        burst(S.player.x,S.player.y,["#e88ca0","#f6c6d9","#d64550","#ffffff"]);
+        toast("💞 "+n.name+" accepte : vous êtes amoureux ! Continuez les moments à deux, puis propose les fiançailles.");
+      }else if(kind==="fiance"){
+        r.stage="fiance";r.partnerId=id;r.since=now();r.rings=true;
+        bubble(n,"💍 Oui, je le veux !",5500);
+        chatAdd(n.name+" · proximité","Oui ! Fiancés ! 💍💞",n.color);
+        chatSys("💍 Fiançailles dans le quartier : Micael et "+n.name+" se sont dit oui !");
+        announce("Micael & "+n.name,"💍 Nous sommes fiancés ! La cérémonie aura bientôt lieu au parc central, près de la fontaine. Tous les voisins sont invités !");
+        cityBookAdd("💍","Fiançailles de Micael et "+n.name,"Proposition et consentement des deux, bague offerte au parc de "+city().name+".");
+        feel("💍","Fiancé·e à "+n.name,16);
+        addRep(5);
+        burst(S.player.x,S.player.y,["#e88ca0","#f4d35e","#ffffff"]);
+        toast("💍 "+n.name+" accepte les fiançailles ! Annonce communautaire épinglée. Encore des moments à deux, puis propose le mariage.");
+      }else{
+        startCeremony(id);
+      }
+      renderNeighbors();renderRomance();renderLife();
+    },1100);
+  });
+}
+/* ---------- Cérémonie à la fontaine ---------- */
+function startCeremony(id){
+  const n=S.neighbors.find(x=>x.id===id);if(!n)return;
+  const r=romance(),L=life();
+  r.ceremony={partnerId:id,step:0,at:now()};
+  L.zone=null;L.inside=null;setMode("explore");setTab("social");
+  focusOn(17.5,12.5,Math.max(cam.scale,0.85));
+  S.player.tx=16.5;S.player.ty=14.3;
+  n.inside=false;n.tx=18.5;n.ty=14.3;n.wanderAt=now()+90000;n.invitedUntil=0;
+  const guestSpots=[[13.5,15],[15,15.4],[20,15.4],[21.5,15],[12.5,13.5],[22.5,13.5],[14,11],[21,11]];
+  const guests=S.neighbors.filter(x=>x.id!==id);
+  guests.forEach((g,i)=>{
+    const spot=guestSpots[i%guestSpots.length];
+    g.inside=false;g.tx=spot[0];g.ty=spot[1];g.wanderAt=now()+90000;g.invitedUntil=0;
+    setTimeout(()=>bubble(g,pick(["💒","💐","👏💛","Que c'est beau !"])),1800+i*700);
+  });
+  chatSys("💒 La cérémonie commence au parc central, près de la fontaine : Micael et "+n.name+", entourés de leurs voisins invités.");
+  toast("💒 Cérémonie au parc central : les voisins invités se rassemblent près de la fontaine…");
+  const guard=()=>romance().ceremony&&romance().ceremony.partnerId===id;
+  setTimeout(()=>{if(!guard())return;
+    bubble(S.player,"💞 "+n.name+", veux-tu m'épouser ?",5500);
+    chatAdd("Micael · cérémonie",n.name+", veux-tu m'épouser, ici, devant nos voisins et notre fontaine ? 💞","#ff7a59","me");
+  },2600);
+  setTimeout(()=>{if(!guard())return;
+    bubble(n,"💍 Oui, je le veux !",5500);
+    chatAdd(n.name+" · cérémonie","Oui, Micael, je le veux ! 💍",n.color);
+    bubble(S.player,"💍 Moi aussi, je le veux !",5500);
+  },5600);
+  setTimeout(()=>{if(!guard())return;
+    r.stage="marie";r.partnerId=id;r.since=now();r.rings=true;r.ceremony.step=2;
+    chatSys("💍 Échange des alliances : Micael et "+n.name+" sont mariés !");
+    burst(17.5,13.5,["#e88ca0","#f4d35e","#ffffff","#f6c6d9"]);
+    setTimeout(()=>burst(16,14.5,["#e88ca0","#ffffff"]),700);
+    setTimeout(()=>burst(19,14.5,["#f4d35e","#f6c6d9"]),1300);
+    guests.forEach((g,i)=>setTimeout(()=>bubble(g,pick(["👏🎉","💐 Vive les mariés !","💛💍","🎵💃"])),i*600));
+    feel("💒","Marié·e à "+n.name,20);
+    addRep(8);addFriend(id,5);
+  },8600);
+  setTimeout(()=>{if(!guard())return;
+    const wishes=["Vive les mariés ! Que votre maison soit pleine de rires. 💐",
+      "Deux cœurs, une fontaine, tout un quartier qui vous aime. 💛",
+      "Que votre domaine familial fleurisse comme vos jardins. 🌸",
+      "À votre amour, à vos enfants peut-être, à vos vieux jours ensemble. 🕊️"];
+    guests.forEach((g,i)=>r.guestbook.push({who:g.name,text:wishes[i%wishes.length],at:now()}));
+    r.guestbook.push({who:n.name,text:"Oui, pour toute la vie, ici à "+city().name+". 💍",at:now()});
+    announce("Micael & "+n.name,"💒 Nous sommes mariés ! Cérémonie à la fontaine du parc central, alliances échangées, livre d'or du mariage signé par les voisins. Merci à tout le quartier ! 💐");
+    cityBookAdd("💒","Mariage de Micael et "+n.name,"Cérémonie au parc central près de la fontaine, voisins invités, alliances échangées et livre d'or signé.");
+    chatSys("📖 Les voisins signent le livre d'or du mariage. Annonce communautaire épinglée au panneau du parc.");
+  },11600);
+  setTimeout(()=>{if(!guard())return;
+    r.ceremony=null;
+    toast("💒 Vous êtes mariés ! Maison commune, domaine familial, courrier et discussion entre époux, épingle toujours visible : tout s'ouvre dans l'onglet Discussion.");
+    chatSys("💐 Vive les mariés ! La fête continue au parc central.");
+    renderNeighbors();renderRomance();renderLife();renderRanks();
+  },14800);
+  renderRomance();
+}
+/* ---------- Maison commune, domaine familial, rupture douce ---------- */
+function sharedHome(kind){
+  const n=partnerOf();if(!n)return;
+  const r=romance();
+  if(kind==="commune"){
+    r.sharedHome=true;
+    n.tx=13.6;n.ty=24.6;n.invitedUntil=now()+120000;n.wanderAt=now()+60000;
+    toast("🏡 Maison commune : "+n.name+" s'installe chez toi. Vous vous retrouvez à la maison, au parc, partout.");
+    chatAdd(n.name+" · époux","Je me sens déjà chez moi, avec toi. 🏡💛",n.color);
+    feel("🏡","Maison commune avec "+n.name,10);
+  }
+  if(kind==="fusion"){
+    const rect=RECT[n.parcel];
+    if(!S.ownedRects.some(x=>x.x===rect.x&&x.y===rect.y)){
+      S.ownedRects.push({...rect});
+    }
+    r.merged=true;r.sharedHome=true;
+    toast("🏡💍 Parcelles fusionnées en domaine familial : tu peux construire sur les deux parcelles, pour votre famille qui grandit.");
+    chatSys("🏡 Un domaine familial naît dans le quartier : les parcelles de Micael et "+n.name+" fusionnent.");
+    cityBookAdd("🏡","Domaine familial","Les parcelles de Micael et "+n.name+" fusionnent en un seul domaine familial.");
+    addRep(4);
+    renderParcelsInfo();renderBuildPanel();renderRanks();
+  }
+  renderRomance();renderLife();
+}
+function breakUp(){
+  const n=partnerOf();if(!n)return;
+  const r=romance(),L=life();
+  const wasMarried=r.stage==="marie";
+  confirmBox("Se séparer en douceur ?",
+    "Rupture douce, sans reproche et sans violence : vous restez voisins et amis. "+
+    (r.merged?"Chacun reprend sa parcelle, le domaine familial se défait en douceur. ":"")+
+    (wasMarried?"Le souvenir du mariage reste dans le livre de la cité, avec respect.":""),
+    ()=>{
+      if(r.merged){
+        const rect=RECT[n.parcel];
+        S.ownedRects=S.ownedRects.filter(x=>!(x.x===rect.x&&x.y===rect.y));
+        r.merged=false;renderParcelsInfo();renderBuildPanel();
+      }
+      r.stage="celibataire";r.partnerId=null;r.rings=false;r.sharedHome=false;r.ceremony=null;
+      L.friendship[n.id]=Math.max(50,L.friendship[n.id]||0);
+      bubble(n,"💛 Merci pour ces beaux moments.",5000);
+      chatAdd(n.name+" · proximité","Merci pour tout ce qu'on a vécu. On reste de grands amis, d'accord ? 💛",n.color);
+      chatSys("🕊️ Micael et "+n.name+" se séparent en douceur et restent de bons voisins.");
+      feel("🕊️","Séparation douce, amitié préservée",-6);
+      toast("🕊️ Rupture douce : votre amitié est préservée, sans conséquence.");
+      renderNeighbors();renderRomance();renderLife();renderRanks();
+    });
+}
+/* ---------- Couple : score et coupe ---------- */
+function coupleScore(){
+  const n=partnerOf();if(!n)return 0;
+  const r=romance(),L=life(),p=playerScores();
+  return Math.round((L.friendship[n.id]||0)+r.coupleActs*4+r.guestbook.length*3+p.beauty/2+(r.stage==="marie"?40:r.stage==="fiance"?20:0));
+}
+function coupleRankings(){
+  const rows=[
+    {name:"Lina & Noah",score:118,me:false,detail:"Amoureux du parc, jardins fleuris"},
+    {name:"Chloé & Sam",score:132,me:false,detail:"Musique et belles maisons"},
+    {name:"Hugo & la voisine en vert",score:96,me:false,detail:"Foot et pique-niques"}
+  ];
+  const n=partnerOf(),r=romance();
+  if(n&&(r.stage==="fiance"||r.stage==="marie")){
+    rows.push({name:"Micael & "+n.name,score:coupleScore(),me:true,
+      detail:(r.stage==="marie"?"Mariés à la fontaine 💒":"Fiancés 💍")+" · "+r.coupleActs+" moments à deux · livre d'or : "+r.guestbook.length+" signatures"});
+  }
+  return rows.sort((a,b)=>b.score-a.score);
+}
+/* ---------- Panneau romance (onglet Discussion) ---------- */
+function loveProgressHTML(id){
+  const L=life(),f=Math.round(L.friendship[id]||0),r=romance();
+  const steps=[["🌱 Connaissance",0],["🤝 Amitié",32],["💞 Amour",55],["💍 Fiançailles",68],["💒 Mariage",76]];
+  const current=r.partnerId===id?(r.stage==="marie"?4:r.stage==="fiance"?3:r.stage==="amoureux"?2:-1):-1;
+  return '<div class="stage-path">'+steps.map(([label,need],i)=>{
+    const on=current>=0?i<=current+ (current===2?1:current===3?1:0) : f>=need;
+    return '<span class="'+(on?"on":"")+'">'+label+"</span>";
+  }).join("")+"</div>"+
+  '<div class="love-bar"><div class="fill" style="width:'+f+'%"></div></div>'+
+  '<p class="sub" style="margin:0">Sentiments : <b>'+f+" / 100</b> · "+friendLabel(id)+" · moments partagés : <b>"+(r.shared[id]||0)+"</b>. "+
+  "L'amitié grandit avec les échanges (discussion, courrier, cadeaux, entraide) et les activités partagées.</p>";
+}
+function renderRomance(){
+  const box=$("#romance-card");if(!box)return;
+  const L=life(),r=romance();
+  const savedMail=($("#spouse-mail")||{}).value||"";
+  const chan=$("#chan-epoux");
+  if(chan){chan.disabled=r.stage!=="marie";chan.title=r.stage==="marie"?"Discussion entre époux, de partout":"S'ouvre après le mariage";}
+  const target=S.neighbors.find(n=>n.id===r.targetId)||partnerOf()||nearbyNeighbors()[0]||S.neighbors[0];
+  if(target&&!r.targetId)r.targetId=target.id;
+  const partner=partnerOf();
+  let html="";
+  if(r.ceremony){
+    html+='<h3>💒 Cérémonie en cours à la fontaine…</h3><p class="sub">Les voisins invités entourent les futurs mariés au parc central. Consentements, alliances, livre d\'or du mariage : tout se déroule dans le parc, sous tes yeux.</p>';
+  }else if(partner){
+    const f=Math.round(L.friendship[partner.id]||0);
+    html+='<div class="row"><div class="avatar-dot" style="background:'+partner.color+'">'+partner.name[0]+'</div>'+
+      '<div class="grow"><h3 style="margin:0">Micael &amp; '+partner.name+"</h3>"+
+      '<p class="sub" style="margin:0">'+ROMANCE_STAGES[r.stage]+' <span class="heart">'+friendHearts(partner.id)+"</span> · "+f+" / 100"+
+      (r.rings?" · alliances 💍":"")+(r.sharedHome?" · maison commune 🏡":"")+(r.merged?" · domaine familial 🏡💍":"")+"</p></div></div>"+
+      loveProgressHTML(partner.id)+
+      '<div class="label">Moments à deux</div><div class="row">'+
+      SHARED_ACTS.map(a=>'<button class="btn small ghost" data-rom-act="'+a.id+'" data-rom-id="'+partner.id+'">'+a.icon+" "+a.name+"</button>").join("")+"</div>"+
+      '<div class="row" style="margin-top:10px">';
+    if(r.stage==="amoureux")html+='<button class="btn coral" data-rom-propose="fiance" data-rom-id="'+partner.id+'">💍 Proposer les fiançailles</button>';
+    if(r.stage==="fiance")html+='<button class="btn coral" data-rom-propose="mariage" data-rom-id="'+partner.id+'">💒 Proposer le mariage à la fontaine</button>';
+    if(r.stage==="marie"){
+      html+='<button class="btn small" data-rom-spouse-chat>💍 Discuter entre époux</button>'+
+        '<button class="btn small ghost" data-rom-approach="'+partner.id+'">📍 Rejoindre mon époux·se (épingle toujours visible)</button>';
+      if(!r.sharedHome)html+='<button class="btn small sun" data-rom-home="commune">🏡 Maison commune</button>';
+      if(!r.merged)html+='<button class="btn small sun" data-rom-home="fusion">🏡💍 Fusionner nos parcelles en domaine familial</button>';
+      html+='<button class="btn small ghost" data-rom-family>👶 Fonder une famille (onglet Vie)</button>';
+    }
+    html+='<button class="btn small ghost" data-rom-break>🕊️ Se séparer en douceur</button></div>';
+    if(r.stage==="marie"){
+      html+='<div class="label">💌 Courrier entre époux (prioritaire, privé)</div>'+
+        '<textarea class="field" id="spouse-mail" maxlength="500" placeholder="Un mot doux pour '+partner.name+'…"></textarea>'+
+        '<button class="btn small coral" data-rom-spouse-mail>💌 Envoyer à mon époux·se</button>'+
+        '<p class="sub" style="margin:8px 0 0">📍 Entre époux, l\'épingle avatar est <b>toujours visible</b>, même dans un bâtiment ou un véhicule. La discussion entre époux (canal 💍 ci-dessus) fonctionne de partout.</p>';
+    }
+    if(r.guestbook.length){
+      html+='<div class="label">📖 Livre d\'or du mariage</div>'+
+        r.guestbook.slice().reverse().map(g=>'<div class="list-row"><span style="font-size:18px">✒️</span><div class="grow"><b>'+escapeHTML(maskWho(g.who))+'</b><div class="sub" style="margin:0">« '+escapeHTML(g.text)+" »</div></div></div>").join("")+
+        '<button class="btn small ghost" data-rom-sign style="margin-top:6px">📖 Inviter un voisin à signer</button>';
+    }
+  }else{
+    html+='<h3>💞 De l\'amitié à l\'amour</h3>'+
+      '<p class="sub">Rapproche-toi d\'un voisin, partagez des moments : l\'amitié grandit, puis vient l\'amour, les fiançailles et le mariage à la fontaine. Chaque étape se propose et se consent à deux ; un refus est libre, sans conséquence.</p>'+
+      '<div class="row">'+S.neighbors.map(n=>'<button class="btn small '+(target&&target.id===n.id?"coral":"ghost")+'" data-rom-target="'+n.id+'">'+speakerLabel(n)+" · "+Math.round(L.friendship[n.id]||0)+"</button>").join("")+"</div>";
+    if(target){
+      html+='<div class="row" style="margin-top:10px"><div class="avatar-dot" style="background:'+target.color+'">'+((L.friendship[target.id]||0)>=15?target.name[0]:"?")+'</div>'+
+        '<div class="grow"><b>'+speakerLabel(target)+'</b> <span class="heart">'+friendHearts(target.id)+'</span>'+
+        '<div class="sub" style="margin:0">'+friendLabel(target.id)+" · "+stageOfAge(target.age||28).icon+" "+Math.floor(target.age||28)+" ans · "+neighborStatus(target)+"</div></div></div>"+
+        loveProgressHTML(target.id)+
+        '<div class="row" style="margin-top:8px"><button class="btn small" data-rom-approach="'+target.id+'">💞 Se rapprocher</button></div>'+
+        '<div class="label">Activités partagées</div><div class="row">'+
+        SHARED_ACTS.map(a=>'<button class="btn small ghost" data-rom-act="'+a.id+'" data-rom-id="'+target.id+'">'+a.icon+" "+a.name+"</button>").join("")+"</div>"+
+        '<div class="row" style="margin-top:10px"><button class="btn coral" data-rom-propose="amour" data-rom-id="'+target.id+'">💞 Déclarer mon amour</button>'+
+        '<span class="tag">Acceptation selon les sentiments · refus libre, sans conséquence</span></div>'+
+        (r.lastRefusal?'<p class="sub" style="margin:8px 0 0">🕊️ '+escapeHTML(r.lastRefusal)+"</p>":"");
+    }
+  }
+  box.innerHTML=html;
+  const sm=$("#spouse-mail");if(sm&&savedMail)sm.value=savedMail;
+  bindRomanceHandlers(box);
+}
+function bindRomanceHandlers(root){
+  root=root||document;
+  root.querySelectorAll("[data-rom-target]").forEach(b=>b.onclick=()=>{romance().targetId=b.dataset.romTarget;renderRomance();});
+  root.querySelectorAll("[data-rom-approach]").forEach(b=>b.onclick=()=>approachNeighbor(b.dataset.romApproach));
+  root.querySelectorAll("[data-rom-act]").forEach(b=>b.onclick=()=>sharedActivity(b.dataset.romId,b.dataset.romAct));
+  root.querySelectorAll("[data-rom-propose]").forEach(b=>b.onclick=()=>propose(b.dataset.romId,b.dataset.romPropose));
+  root.querySelectorAll("[data-rom-home]").forEach(b=>b.onclick=()=>sharedHome(b.dataset.romHome));
+  root.querySelectorAll("[data-rom-break]").forEach(b=>b.onclick=breakUp);
+  root.querySelectorAll("[data-rom-family]").forEach(b=>b.onclick=()=>{setTab("life");renderLife();toast("👶 Fonder une famille : tout est dans l'onglet Vie, carte Famille & enfants.");});
+  root.querySelectorAll("[data-rom-spouse-chat]").forEach(b=>b.onclick=()=>{setTab("social");setChannel("epoux");$("#chatinput").focus();});
+  root.querySelectorAll("[data-rom-spouse-mail]").forEach(b=>b.onclick=()=>{
+    const n=partnerOf();if(!n)return;
+    const text=($("#spouse-mail")||{}).value||"";
+    if(sendLetter(n.id,text.trim()||"Je t'aime, tout simplement. 💍",true,"epoux")){const el=$("#spouse-mail");if(el)el.value="";}
+  });
+  root.querySelectorAll("[data-rom-sign]").forEach(b=>b.onclick=()=>{
+    const r=romance(),n=partnerOf();if(!n)return;
+    const g=pick(S.neighbors.filter(x=>x.id!==n.id));
+    const texts=["Encore plus beaux ensemble qu'au jour de la cérémonie. 💐","Votre amour fait grandir tout le quartier. 💛","Que la fontaine veille sur vous deux. ⛲💍"];
+    r.guestbook.push({who:g.name,text:pick(texts),at:now()});
+    addFriend(g.id,3);neighborSay(g,"Je signe votre livre d'or avec joie ! 📖");
+    renderRomance();
+  });
+}
+/* ================= Famille, enfants, éducation ================= */
+function schoolLot(){return S.lots.find(l=>l.status==="built"&&l.type==="ecole");}
+function teacherName(){
+  if(S.job==="ecole")return "Micael (toi)";
+  const t=S.neighbors.find(n=>n.job==="ecole");
+  return t?speakerLabel(t):null;
+}
+function doctorName(){
+  if(S.job==="hopital")return "Micael (toi)";
+  const d=S.neighbors.find(n=>n.job==="hopital");
+  return d?speakerLabel(d):null;
+}
+function welcomeChild(){
+  const n=partnerOf(),r=romance(),s=sim(),L=life();
+  if(r.stage!=="marie"||!n){toast("👶 Les enfants viennent après le mariage, quand les deux époux le souhaitent.");return;}
+  if(s.children.length>=4){toast("👨‍👩‍👧‍👦 Votre famille est déjà bien grande : quatre enfants à chérir.");return;}
+  const nameEl=$("#child-name");
+  const name=(nameEl&&nameEl.value.trim())||pick(["Lila","Noé","Mila","Jules","Alba","Élio","Rose","Milo"]);
+  confirmBox("Accueillir un enfant ?",
+    "Consentement des deux époux : "+n.name+" et toi accueillez "+name+" dans votre famille. L'enfant grandira dans la cité, ira à l'école, et fera grandir "+city().name+".",
+    ()=>{
+      s.childSeq++;
+      const child={id:"enfant-"+s.childSeq,name,age:0,education:0,happy:92,health:95,school:false,
+        x:S.player.x+0.8,y:S.player.y+0.8,tx:S.player.x+0.8,ty:S.player.y+0.8,bubble:"",bubbleUntil:0,
+        color:pick(["#f4b942","#6aa9e9","#e88ca0","#7fb069","#9b7ede"]),
+        hair:Math.random()<0.5?L.look.hair:n.hair,skin:Math.random()<0.5?L.look.skin:n.skin,scale:0.52};
+      s.children.push(child);
+      S.pop+=1;
+      bubble(n,"👶 Bienvenue "+name+" !",6000);
+      bubble(S.player,"👶💛 "+name,6000);
+      chatSys("👶 Naissance dans le quartier : Micael et "+n.name+" accueillent "+name+" ! La ville grandit.");
+      announce("Micael & "+n.name,"👶 Bienvenue à "+name+" dans notre famille et dans le quartier ! Merci pour vos messages doux. 💛");
+      cityBookAdd("👶","Naissance de "+name,"Enfant de Micael et "+n.name+", accueilli avec amour à "+city().name+".");
+      feel("👶","Parent de "+name,18);
+      addRep(6);burst(S.player.x,S.player.y,["#f6c6d9","#ffffff","#f4d35e"]);
+      renderLife();renderRanks();updateHUD();
+    });
+}
+function childAction(childId,kind){
+  const s=sim(),L=life(),child=s.children.find(c=>c.id===childId);if(!child)return;
+  const partner=partnerOf();
+  const eduGain=base=>{child.education+=base;};
+  if(kind==="jouer"){
+    child.happy=clamp(child.happy+16,0,100);L.needs.social=clamp(L.needs.social+14,0,100);L.needs.loisirs=clamp(L.needs.loisirs+14,0,100);
+    child.tx=17.5+rnd(-2,2);child.ty=14.5+rnd(-1,1);S.player.tx=child.tx+0.9;S.player.ty=child.ty+0.6;
+    bubble(child,"😀🎾",4000);feel("🎾","Jouer avec "+child.name,7);
+    toast("🎾 Tu joues avec "+child.name+" au parc : bonheur partagé.");
+  }
+  if(kind==="histoire"){
+    eduGain(9);child.happy=clamp(child.happy+9,0,100);gainSkill("ecriture",4,true);
+    bubble(child,"📖✨",4000);feel("📖","Histoire du soir pour "+child.name,6);
+    toast("📖 Tu lis une histoire à "+child.name+" : éducation par les parents, imagination qui grandit (éducation "+Math.round(child.education)+").");
+  }
+  if(kind==="devoirs"){
+    if(child.age<5){toast("🎒 "+child.name+" est encore petit·e : les histoires et les jeux sont sa meilleure école.");return;}
+    eduGain(13);gainSkill("amitie",3,true);
+    bubble(child,"✏️💡",4000);
+    toast("✏️ Devoirs faits ensemble avec "+child.name+(partner?" et "+partner.name:"")+" : éducation "+Math.round(child.education)+".");
+  }
+  if(kind==="ecole"){
+    const lot=schoolLot(),teacher=teacherName();
+    if(child.age<3){toast("🧸 "+child.name+" entrera à l'école vers 3 ans. En attendant, la famille est son école.");return;}
+    if(!lot){
+      toast("🏫 Pas encore d'école dans la cité : votez-en une sur une parcelle communautaire (onglet Ville), des enseignants joueurs y travailleront. En attendant, éducation à la maison.");
+      eduGain(6);setTab("city");return;
+    }
+    child.school=true;eduGain(16);child.happy=clamp(child.happy+6,0,100);
+    child.tx=lot.rect.x+lot.rect.w/2;child.ty=lot.rect.y+lot.rect.h+0.7;
+    bubble(child,"🏫🎒",4500);
+    toast("🏫 "+child.name+" va à l'école"+(teacher?" avec "+teacher+", enseignant·e joueur·se":"")+" : éducation "+Math.round(child.education)+".");
+    chatSys("🏫 Les enfants du quartier apprennent avec leurs enseignants joueurs.");
+  }
+  if(kind==="sante"){
+    const doc=doctorName();
+    if(child.health>88&&!s.illness){toast("🩺 "+child.name+" va très bien : visite de contrôle rassurante"+(doc?" chez "+doc:"")+".");child.health=100;}
+    else{
+      if(S.job!=="hopital"&&!spend(25,"Soin de l'enfant (médecin joueur)"))return;
+      child.health=clamp(child.health+35,0,100);child.happy=clamp(child.happy+5,0,100);
+      toast("🩺 "+child.name+" est soigné·e en douceur"+(doc?" par "+doc+", médecin joueur·se":"")+" : santé "+Math.round(child.health)+" %.");
+    }
+    bubble(child,"💛",3500);
+  }
+  renderLife();
+}
+function educationLevel(child){return 1+Math.floor((child.education||0)/45);}
+/* ================= Étapes de vie, temps, générations ================= */
+function advanceSim(days){
+  const L=life(),s=sim(),r=romance();
+  const beforeStage=stageOfAge(s.age).id;
+  const beforeSeason=seasonOf().id;
+  s.dateOffsetDays+=days;
+  const years=days/365;
+  s.age+=years;
+  S.neighbors.forEach(n=>{n.age=(n.age||28)+years;});
+  s.children.forEach(c=>{
+    const was=c.age;c.age+=years;
+    c.scale=clamp(0.52+c.age*0.028,0.52,0.98);
+    if(was<3&&c.age>=3){chatSys("🎒 "+c.name+" a 3 ans : l'école peut commencer, avec des enseignants joueurs.");cityBookAdd("🎒","Rentrée de "+c.name,c.name+" entre dans l'enfance et découvre l'école du quartier.");}
+    if(was<12&&c.age>=12){chatSys("🎧 "+c.name+" entre dans l'adolescence : passions, amis et premiers projets.");cityBookAdd("🎧","Adolescence de "+c.name,c.name+" grandit, entouré·e de sa famille et du quartier.");}
+    if(was<18&&c.age>=18){chatSys("🌳 "+c.name+" devient adulte : métier, maison et vie propre dans la cité !");cityBookAdd("🌳",c.name+" devient adulte","La nouvelle génération prend sa place à "+city().name+".");S.pop+=2;}
+    c.education+=(c.school?10:4)*years*4;
+    c.happy=clamp(c.happy+rnd(-4,6),20,100);
+  });
+  const season=seasonOf(),fest=nextFestival();
+  if(season.id!==beforeSeason){
+    chatSys(season.icon+" Nouvelle saison à "+city().name+" : "+season.name.toLowerCase()+". "+season.desc);
+    feel(season.icon,"Nouvelle saison : "+season.name.toLowerCase(),4);
+  }
+  if(days>=80){
+    /* anniversaires de la saison écoulée */
+    const bdNeighbor=pick(S.neighbors);
+    chatSys("🎂 Anniversaires dans le quartier : on a fêté "+speakerLabel(bdNeighbor)+" et les voisins de la saison. Gâteaux et chansons au parc !");
+    addFriend(bdNeighbor.id,3);
+    if(Math.floor(s.age)>s.lastBirthdayYear){
+      s.lastBirthdayYear=Math.floor(s.age);
+      chatSys("🎂 Joyeux anniversaire Micael : "+Math.floor(s.age)+" ans, entouré·e de tes voisins"+(partnerOf()?" et de "+partnerOf().name:"")+" !");
+      feel("🎂","Anniversaire entouré·e des voisins",10);
+      burst(S.player.x,S.player.y);
+      if(s.children.length)cityBookAdd("🎂","Anniversaire de Micael",Math.floor(s.age)+" ans, fêté en famille à "+city().name+".");
+    }
+  }
+  if(s.career.retired&&days>=80){
+    earn(180,"retraite douce versée par la cité");
+    toast("🕊️ Retraite : pension de 180 MC versée. Le temps des jardins, des petits-enfants et des souvenirs.");
+  }
+  if(s.age>=65&&!s.career.retired&&S.job){
+    toast("🕊️ Tu entres dans la vieillesse : pense à la retraite douce, ton métier peut passer à la nouvelle génération (onglet Vie).");
+  }
+  const afterStage=stageOfAge(s.age);
+  if(afterStage.id!==beforeStage){
+    chatSys(afterStage.icon+" Nouvelle étape de vie pour Micael : "+afterStage.name.toLowerCase()+" ("+Math.floor(s.age)+" ans).");
+    cityBookAdd(afterStage.icon,"Micael entre en "+afterStage.name.toLowerCase(),Math.floor(s.age)+" ans à "+city().name+", entouré·e de sa famille et de ses voisins.");
+    feel(afterStage.icon,"Nouvelle étape : "+afterStage.name.toLowerCase(),6);
+    burst(S.player.x,S.player.y);
+  }
+  /* santé et petits bobos doux */
+  const needsAvgVal=Object.values(L.needs).reduce((a,v)=>a+v,0)/Object.values(L.needs).length;
+  s.health=clamp(s.health+(needsAvgVal-62)*0.08+rnd(-3,3)-(s.age>70?2:0),8,100);
+  if(!s.illness&&Math.random()<(s.health<45?0.4:0.12)){
+    s.illness=pick(["un petit rhume 🤧","une fatigue passagère 😴","un mal de dos doux 🧣"]);
+    toast("🩺 Tu as "+s.illness+" : repose-toi, bois chaud, ou consulte un médecin joueur à l'hôpital.");
+    feel("🤧","Petit bobo : "+s.illness,-6);
+  }else if(s.illness&&Math.random()<0.5){
+    toast("💛 Tu vas mieux : "+s.illness+" s'en va en douceur.");
+    s.illness=null;s.health=clamp(s.health+10,0,100);
+  }
+  /* deuil doux d'un voisin très âgé, souvenir et relève */
+  S.neighbors.forEach(n=>{
+    if((n.age||0)>=92&&!isPartner(n.id)){
+      const oldName=n.name;
+      cityBookAdd("🕊️","Souvenir de "+oldName,oldName+" s'en est allé·e en douceur, entouré·e des siens. Son jardin et ses histoires restent dans le livre de la cité.");
+      chatSys("🕊️ Le quartier dit au revoir à "+oldName+" en douceur. Sa famille reprend la maison : une nouvelle génération s'installe.");
+      n.name=pick(["Anaïs","Rayan","Zoé","Léo","Nina","Adam"].filter(x=>x!==oldName));
+      n.age=24;L.friendship[n.id]=18;
+      S.pop+=1;
+    }
+  });
+  if(fest&&fest.days<=10&&fest.days>=-3){
+    toast(fest.icon+" "+fest.name+" "+(fest.days===0?"c'est aujourd'hui":fest.days<0?"vient d'avoir lieu, la fête de saison continue":"approche, dans "+fest.days+" jour(s)")+" : prépare la fête dans l'onglet Vie !");
+  }
+  renderLife();renderNeighbors();renderRomance();renderRanks();updateHUD();
+}
+function passGeneration(){
+  const L=life(),s=sim(),r=romance(),partner=partnerOf();
+  const heirChild=s.children.slice().sort((a,b)=>b.age-a.age)[0];
+  const heirName=s.heir||(heirChild?heirChild.name:partner?partner.name:"un jeune parent de la famille");
+  confirmBox("Passer le flambeau à la génération suivante ?",
+    "Deuil doux et souvenir : ton mim s'en va en douceur, entouré des siens, et son histoire entre dans le livre de la cité. "+
+    "Héritage : la maison, le domaine, les MimsCoin et les biens passent à "+heirName+". Tu continues la vie de la famille, génération "+(s.generation+1)+", et la ville grandit.",
+    ()=>{
+      const oldAge=Math.floor(s.age);
+      cityBookAdd("🕊️","Souvenir de Micael (génération "+s.generation+")",
+        "Micael s'en est allé·e en douceur à "+oldAge+" ans, entouré·e de sa famille. Maison, domaine et biens transmis à "+heirName+" par héritage. Son jardin reste le plus beau souvenir du quartier.");
+      chatSys("🕊️ Le quartier rend hommage à Micael, puis accueille la génération "+(s.generation+1)+" de sa famille. La ville grandit, les générations se succèdent.");
+      announce("La famille de Micael","🕊️ Merci pour vos fleurs et vos mots doux. La maison reste dans la famille : bienvenue à la nouvelle génération ! 🌳");
+      s.ancestor={age:oldAge,generation:s.generation,partner:partner?partner.name:null};
+      s.generation+=1;
+      if(heirChild){
+        s.age=Math.max(6,heirChild.age);
+        s.children=s.children.filter(c=>c!==heirChild);
+        toast("🌱 Tu incarnes maintenant "+heirChild.name+", "+Math.floor(s.age)+" ans ("+stageOfAge(s.age).name.toLowerCase()+"), héritier·ère de la maison familiale.");
+      }else{
+        s.age=22;
+        toast("🌱 Tu incarnes la nouvelle génération de la famille, 22 ans, héritière de la maison et du domaine.");
+      }
+      r.stage="celibataire";r.partnerId=null;r.rings=false;r.sharedHome=false;r.merged=false;r.guestbook=[];
+      /* le domaine familial hérité reste dans la famille */
+      s.career={level:1,services:0,retired:false,jobName:""};
+      S.job=null;
+      s.school={enrolled:s.age<18,xp:0,level:1};
+      s.health=94;s.mood=74;s.illness=null;
+      const bd=new Date(Date.now()+30*86400000);s.birthday={m:bd.getMonth()+1,d:bd.getDate()};
+      s.lastBirthdayYear=Math.floor(s.age);
+      S.pop+=10;
+      feel("🌱","Nouvelle génération, maison héritée",12);
+      burst(17.5,12.5);
+      recomputeNeeds();renderAll();renderRomance();
+    });
+}
+/* ================= Cartes Vie : simulation complète ================= */
+function routineInfo(){
+  const ph=dayPhase(),s=sim(),stage=stageOfAge(s.age);
+  const partner=partnerOf();
+  if(ph.id==="nuit")return{icon:"🌙",name:"Nuit douce",text:"Dormir chez soi, épingle visible seulement par les amis"+(partner?" et toujours par ton époux·se":"")+". Les enfants dorment, le parc se repose.",action:"sleep"};
+  if(ph.id==="aube")return{icon:"🌅",name:"Matin",text:(s.age<18?"Petit-déjeuner, puis école avec les enseignants joueurs.":S.job?"Petit-déjeuner, puis service comme "+BUILDINGS[S.job].job.toLowerCase()+".":s.career.retired?"Matin tranquille : jardin, thé et voisins.":"Petit-déjeuner, puis activités du parc et apprentissage."),action:"morning"};
+  if(ph.id==="crepuscule")return{icon:"🌇",name:"Soirée en famille",text:"Repas ensemble"+(partner?" avec "+partner.name:"")+(s.children.length?", histoires pour les enfants":"")+", livre d'or, courrier doux, puis repos.",action:"evening"};
+  return{icon:"☀️",name:"Journée dans la cité",text:(s.age<18?"École, amis, sport et découverte.":s.children.length?"Travail, enfants, voisins, jardin et moments à deux.":"Métier, voisins, construction, sport et moments partagés."),action:"day"};
+}
+function simHTML(L){
+  const s=sim(),r=romance(),partner=partnerOf(),stage=stageOfAge(s.age);
+  const season=seasonOf(),fest=nextFestival(),routine=routineInfo();
+  const d=simDate();
+  const dateLabel=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const careerNames=["","Débutant·e","Confirmé·e","Expert·e","Mentor de la cité"];
+  const teacher=teacherName(),doc=doctorName();
+  let html="";
+  /* Étapes de vie + temps */
+  html+='<div class="card"><div class="row"><h3 class="grow">'+stage.icon+" Étapes de vie · génération "+s.generation+'</h3><span class="tag gold">'+Math.floor(s.age)+" ans · "+stage.name+"</span></div>"+
+    '<div class="stage-path">'+[["🎒 Enfance",s.age<12],["🎧 Adolescence",s.age>=12&&s.age<18],["🌳 Adulte",s.age>=18&&s.age<65],["🕊️ Vieillesse",s.age>=65]].map(([label,on])=>'<span class="'+(on?"on":"")+'">'+label+"</span>").join("")+"</div>"+
+    '<p class="sub">📅 '+dateLabel+" · "+season.icon+" "+season.name+" — "+season.desc+
+    (s.ancestor?"<br>🕊️ Génération précédente : souvenir de ton ancêtre ("+s.ancestor.age+" ans) dans le livre de la cité.":"")+"</p>"+
+    '<div class="row"><button class="btn small" data-sim-advance="91">🍂 Faire passer une saison (démo)</button>'+
+    '<button class="btn small ghost" data-sim-advance="365">🎂 Faire passer une année (démo)</button>'+
+    (s.age>=60?'<button class="btn small sun" data-sim-generation>🌱 Passer le flambeau (génération suivante)</button>':"")+"</div>"+
+    '<p class="sub" style="margin:8px 0 0">Le temps de la démo est accéléré pour vivre enfance, école, carrière, famille, vieillesse et héritage. Dans la cité réelle, chaque rôle est incarné par de vrais joueurs quand c\'est possible.</p></div>';
+  /* Émotions, santé, routine */
+  html+='<div class="card"><h3>💛 Émotions, santé &amp; routine</h3>'+
+    meterHTML("mood","Humeur","💛",s.mood,"#e88ca0")+
+    meterHTML("sante","Santé","🩺",s.health,"#2e9e5b")+
+    '<p class="sub" style="margin:6px 0">Humeur : <b>'+moodLabel()+"</b> · émotion du moment : <b>"+escapeHTML(s.emotion)+"</b>"+
+    (s.illness?"<br>🤧 Petit bobo : "+escapeHTML(s.illness)+" — repos, boisson chaude"+(doc?", ou consultation chez "+doc+", médecin joueur·se":"")+".":"<br>🩺 Santé suivie en douceur"+(doc?" par "+doc+", médecin joueur·se":" : votez un hôpital pour avoir des médecins joueurs")+".")+"</p>"+
+    '<div class="row"><button class="btn small" data-sim-doctor>🩺 Consulter un médecin joueur</button>'+
+    '<button class="btn small ghost" data-sim-routine>'+routine.icon+" Suivre ma routine : "+routine.name+"</button></div>"+
+    '<p class="sub" style="margin:8px 0 0">'+routine.icon+" <b>"+routine.name+"</b> — "+routine.text+"</p>"+
+    (s.emotions.length?'<div class="label">Journal des émotions</div>'+s.emotions.slice(-4).reverse().map(e=>'<div class="list-row"><span style="font-size:18px">'+e.icon+'</span><div class="grow">'+escapeHTML(e.text)+"</div></div>").join(""):"")+"</div>";
+  /* Famille et enfants */
+  html+='<div class="card romance-card"><h3>👨‍👩‍👧 Famille &amp; enfants</h3>';
+  if(r.stage!=="marie"||!partner){
+    html+='<p class="sub">Après le mariage à la fontaine, les époux peuvent fonder une famille : enfants qui grandissent, école, éducation par les parents et les enseignants joueurs, puis nouvelle génération. '+
+      (partner?"Vous êtes "+ROMANCE_STAGES[r.stage].toLowerCase()+" : encore une étape !":"Rapproche-toi d'un voisin dans l'onglet Discussion.")+"</p>"+
+      '<button class="btn small coral" data-sim-goto-romance>💞 Aller vers l\'amour (Discussion)</button>';
+  }else{
+    html+='<p class="sub">Mariés : Micael &amp; '+partner.name+" 💒"+(r.sharedHome?" · maison commune 🏡":"")+(r.merged?" · domaine familial 🏡💍":"")+
+      ". Épingle toujours visible entre époux, courrier et discussion entre époux ouverts.</p>"+
+      '<div class="row"><input class="field grow" id="child-name" maxlength="20" placeholder="Prénom de l\'enfant… (ex. Lila)" style="width:auto;margin:0">'+
+      '<button class="btn small coral" data-sim-child>👶 Accueillir un enfant (consentement des deux)</button></div>';
+  }
+  if(s.children.length){
+    html+=s.children.map(c=>{
+      const cstage=stageOfAge(c.age);
+      return '<div class="list-row"><div class="avatar-dot" style="background:'+c.color+'">'+c.name[0]+'</div>'+
+      '<div class="grow"><b>'+escapeHTML(c.name)+"</b> · "+(c.age<1?Math.round(c.age*12)+" mois":Math.floor(c.age)+" ans")+" · "+cstage.icon+" "+cstage.name+
+      '<div class="sub" style="margin:0">Éducation niv. '+educationLevel(c)+" ("+Math.round(c.education)+" pts)"+(c.school?" · à l'école 🏫":"")+" · bonheur "+Math.round(c.happy)+" % · santé "+Math.round(c.health)+" %</div></div></div>"+
+      '<div class="row" style="margin:2px 0 10px 43px">'+
+      '<button class="btn small ghost" data-child-act="jouer" data-child-id="'+c.id+'">🎾 Jouer</button>'+
+      '<button class="btn small ghost" data-child-act="histoire" data-child-id="'+c.id+'">📖 Histoire</button>'+
+      '<button class="btn small ghost" data-child-act="devoirs" data-child-id="'+c.id+'">✏️ Devoirs</button>'+
+      '<button class="btn small ghost" data-child-act="ecole" data-child-id="'+c.id+'">🏫 École</button>'+
+      '<button class="btn small ghost" data-child-act="sante" data-child-id="'+c.id+'">🩺 Santé</button></div>';
+    }).join("");
+  }else if(r.stage==="marie"){
+    html+='<p class="sub" style="margin:8px 0 0">Pas encore d\'enfant : quand vous serez prêts, accueillez-en un ensemble.</p>';
+  }
+  html+="</div>";
+  /* École, apprentissage, carrière, retraite */
+  html+='<div class="card"><h3>🏫 École, apprentissage &amp; carrière</h3>'+
+    '<p class="sub">'+(schoolLot()?"🏫 L'école de la cité est ouverte"+(teacher?" avec "+teacher+", enseignant·e joueur·se":"")+" : les enfants y apprennent, les adultes s'y forment."
+      :"🏫 Pas encore d'école : votez-en une sur une parcelle communautaire (onglet Ville) pour que des enseignants joueurs éduquent les enfants. En attendant, parents et mentors transmettent.")+"</p>"+
+    '<div class="list-row"><span style="font-size:20px">🎒</span><div class="grow"><b>'+(s.age<18?"Ton école":"Apprentissage tout au long de la vie")+"</b>"+
+    '<div class="sub" style="margin:0">Niveau '+s.school.level+" · "+Math.round(s.school.xp)+" XP d'apprentissage"+(s.age<18?" · étape "+stage.name.toLowerCase():" · formation continue, mentorat entre voisins")+"</div></div>"+
+    '<button class="btn small" data-sim-learn>'+(s.age<18?"🏫 Aller à l'école":"🎓 Se former")+"</button></div>"+
+    '<div class="list-row"><span style="font-size:20px">💼</span><div class="grow"><b>Carrière</b>'+
+    '<div class="sub" style="margin:0">'+(s.career.retired?"🕊️ Retraite douce · pension de 180 MC par saison · ancien métier : "+(s.career.jobName||"habitant·e de la cité")
+      :S.job?BUILDINGS[S.job].jobIcon+" "+BUILDINGS[S.job].job+" · "+careerNames[s.career.level]+" · "+s.career.services+" service(s) accomplis"
+      :s.age<18?"Encore à l'école : le métier viendra à l'âge adulte.":"Choisis un métier dans l'onglet Ville (médecin, enseignant·e, policier·ère, caissier·ère…) et progresse en servant les habitants.")+"</div></div>"+
+    (!s.career.retired&&S.job&&s.age>=55?'<button class="btn small sun" data-sim-retire>🕊️ Prendre ma retraite</button>':"")+"</div></div>";
+  /* Saisons, fêtes, anniversaires */
+  const upcomingBirthdays=S.neighbors.map(n=>{
+    const today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+    let bd=new Date(d.getFullYear(),n.birthday.m-1,n.birthday.d);
+    if(bd<today)bd=new Date(d.getFullYear()+1,n.birthday.m-1,n.birthday.d);
+    return{n,days:Math.round((bd-today)/86400000)};
+  }).sort((a,b)=>a.days-b.days).slice(0,3);
+  html+='<div class="card"><h3>'+season.icon+" Saisons, fêtes &amp; anniversaires</h3>"+
+    '<p class="sub">'+season.icon+" <b>"+season.name+"</b> à "+city().name+" — "+season.desc+"<br>"+
+    (fest?"🎉 Fête du moment : <b>"+fest.icon+" "+fest.name+"</b> "+(fest.days===0?"aujourd'hui !":fest.days<0?"c'était il y a "+(-fest.days)+" jour(s), la saison festive continue":"dans "+fest.days+" jour(s)")+" — "+fest.text:"")+"<br>"+
+    "🎂 Ton anniversaire : le "+s.birthday.d+"/"+s.birthday.m+" · prochains anniversaires de voisins : "+
+    upcomingBirthdays.map(x=>speakerLabel(x.n)+" (dans "+x.days+" j)").join(", ")+".</p>"+
+    '<div class="row"><button class="btn small sun" data-sim-festival>🎉 Préparer la fête du quartier</button>'+
+    '<button class="btn small ghost" data-sim-birthday>🎂 Fêter un anniversaire de voisin</button></div></div>';
+  /* Héritage et livre de la cité */
+  const heirOptions=[partner?partner.name:null].concat(s.children.map(c=>c.name)).filter(Boolean);
+  html+='<div class="card"><h3>🕊️ Héritage &amp; livre de la cité</h3>'+
+    '<p class="sub">Maison, domaine, MimsCoin et biens se transmettent à la famille. Le deuil est doux : souvenir, fleurs à la fontaine, et histoire gardée dans le livre de la cité pour les générations suivantes.</p>'+
+    '<div class="row"><select class="field grow" id="heir-select" style="width:auto;margin:0">'+
+    '<option value="">Choisir un héritier…</option>'+
+    heirOptions.map(name=>'<option value="'+escapeHTML(name)+'"'+(s.heir===name?" selected":"")+">"+escapeHTML(name)+"</option>").join("")+
+    '<option value="la famille"'+(s.heir==="la famille"?" selected":"")+'>La famille</option></select>'+
+    '<button class="btn small" data-sim-testament>✒️ Rédiger mon testament</button>'+
+    (s.age>=60?'<button class="btn small ghost" data-sim-souvenir>💐 Préparer un souvenir à la fontaine</button>':"")+"</div>"+
+    (s.testament?'<p class="sub" style="margin:8px 0 0">✒️ '+escapeHTML(s.testament)+"</p>":"")+
+    '<div class="label">📖 Livre de la cité</div>'+
+    s.cityBook.slice().reverse().slice(0,8).map(e=>'<div class="list-row"><span style="font-size:19px">'+e.icon+'</span><div class="grow"><b>'+escapeHTML(e.title)+'</b><div class="sub" style="margin:0">'+escapeHTML(e.text)+"</div></div></div>").join("")+
+    "</div>";
+  return html;
+}
+function bindSimHandlers(){
+  $$("[data-sim-advance]").forEach(b=>b.onclick=()=>advanceSim(+b.dataset.simAdvance));
+  $$("[data-sim-generation]").forEach(b=>b.onclick=passGeneration);
+  $$("[data-sim-goto-romance]").forEach(b=>b.onclick=()=>{setTab("social");renderRomance();});
+  $$("[data-sim-child]").forEach(b=>b.onclick=welcomeChild);
+  $$("[data-child-act]").forEach(b=>b.onclick=()=>childAction(b.dataset.childId,b.dataset.childAct));
+  $$("[data-sim-doctor]").forEach(b=>b.onclick=()=>{
+    const s=sim(),doc=doctorName();
+    if(S.job==="hopital"){toast("🩺 Tu es médecin joueur·se : tu soignes les voisins, et tu te reposes quand il faut.");s.health=clamp(s.health+8,0,100);renderLife();return;}
+    if(!s.illness&&s.health>88){toast("🩺 Visite de contrôle : tout va bien"+(doc?" chez "+doc:"")+". Continue les bons repas, le sommeil et les moments doux.");return;}
+    if(!spend(30,"Consultation chez un médecin joueur"))return;
+    s.illness=null;s.health=clamp(s.health+32,0,100);
+    feel("🩺","Soigné·e en douceur",8);
+    toast("🩺 Consulté"+(doc?" par "+doc+", médecin joueur·se":"")+" : santé "+Math.round(s.health)+" %, petit bobo envolé.");
+    renderLife();
+  });
+  $$("[data-sim-routine]").forEach(b=>b.onclick=()=>{
+    const L=life(),routine=routineInfo(),partner=partnerOf(),s=sim();
+    if(routine.action==="sleep"){
+      const r0=S.ownedRects[0];S.player.tx=r0.x+2.5;S.player.ty=r0.y+2.5;L.inside="maison";
+      L.needs.fatigue=100;L.needs.hygiene=clamp(L.needs.hygiene+10,0,100);
+      bubble(S.player,"😴💤",4500);
+      toast("🌙 Routine du soir : tu rentres dormir chez toi"+(partner?", épingle toujours visible pour "+partner.name:"")+".");
+    }else if(routine.action==="morning"){
+      L.needs.faim=clamp(L.needs.faim+30,0,100);L.needs.soif=clamp(L.needs.soif+30,0,100);L.needs.hygiene=100;
+      S.player.tx=17.5;S.player.ty=14.2;
+      bubble(S.player,"🌅☕",4000);
+      toast("🌅 Routine du matin : petit-déjeuner, toilette, puis la journée commence dans la cité.");
+    }else if(routine.action==="evening"){
+      L.needs.social=clamp(L.needs.social+25,0,100);L.needs.faim=clamp(L.needs.faim+25,0,100);
+      const r0=S.ownedRects[0];S.player.tx=r0.x+3;S.player.ty=r0.y+r0.h+0.6;
+      if(partner){partner.tx=S.player.tx+1;partner.ty=S.player.ty;partner.wanderAt=now()+40000;}
+      bubble(S.player,"🌇💛",4000);feel("🌇","Soirée en famille",7);
+      toast("🌇 Routine du soir : repas et moments doux"+(partner?" avec "+partner.name:"")+(s.children.length?" et les enfants":"")+".");
+    }else{
+      L.needs.social=clamp(L.needs.social+18,0,100);L.needs.loisirs=clamp(L.needs.loisirs+18,0,100);
+      S.player.tx=17.5;S.player.ty=14.5;
+      bubble(S.player,"☀️🌳",4000);
+      toast("☀️ Routine de journée : parc, voisins, activités et apprentissage.");
+    }
+    renderLife();
+  });
+  $$("[data-sim-learn]").forEach(b=>b.onclick=()=>{
+    const s=sim(),teacher=teacherName(),lot=schoolLot();
+    s.school.xp+=18;s.school.level=1+Math.floor(s.school.xp/60);
+    gainSkill(pick(["ecriture","amitie","nature","musique"]),8,true);
+    if(lot){S.player.tx=lot.rect.x+lot.rect.w/2;S.player.ty=lot.rect.y+lot.rect.h+0.7;focusOn(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2,Math.max(cam.scale,0.75));}
+    bubble(S.player,"🏫📚",4000);
+    feel("🎓","Apprendre, à tout âge",5);
+    toast(s.age<18?"🏫 Journée d'école"+(teacher?" avec "+teacher+", enseignant·e joueur·se":"")+" : niveau d'apprentissage "+s.school.level+"."
+      :"🎓 Formation continue"+(teacher?" auprès de "+teacher:" avec les mentors du quartier")+" : niveau d'apprentissage "+s.school.level+". On apprend toute sa vie.");
+    renderLife();
+  });
+  $$("[data-sim-retire]").forEach(b=>b.onclick=()=>{
+    const s=sim();
+    confirmBox("Prendre ta retraite en douceur ?",
+      "Ton métier passe à la nouvelle génération. Pension de 180 MC par saison, temps pour la famille, le jardin et les souvenirs. Tu pourras toujours aider les voisins.",
+      ()=>{
+        s.career.retired=true;s.career.jobName=S.job?BUILDINGS[S.job].job:"habitant·e de la cité";
+        S.job=null;recomputeNeeds();
+        chatSys("🕊️ Micael prend sa retraite en douceur, remercié·e par tout le quartier pour ses services.");
+        cityBookAdd("🕊️","Retraite de Micael","Après "+s.career.services+" services rendus à la cité, retraite douce entourée des siens.");
+        feel("🕊️","Retraite douce",10);addRep(6);
+        renderLife();renderCity();
+      });
+  });
+  $$("[data-sim-festival]").forEach(b=>b.onclick=()=>{
+    const s=sim(),fest=nextFestival(),season=seasonOf();
+    const key=fest?fest.name+"-"+fest.year:season.id;
+    if(s.festivalDone===key){toast("🎉 La fête vient d'avoir lieu : laisse le quartier souffler, la prochaine arrive.");return;}
+    s.festivalDone=key;
+    S.neighbors.forEach((n,i)=>{n.inside=false;n.tx=13+i*2;n.ty=14.8;n.wanderAt=now()+60000;addFriend(n.id,2);});
+    S.player.tx=17.5;S.player.ty=14.3;focusOn(17.5,12.5,Math.max(cam.scale,0.8));
+    life().needs.social=100;life().needs.loisirs=100;
+    feel("🎉","Fête du quartier",14);addRep(4);
+    announce("Micael","🎉 "+(fest?fest.icon+" "+fest.name:season.icon+" Fête de saison")+" au parc central, près de la fontaine : tous les voisins sont invités !");
+    chatSys("🎉 Fête du quartier au parc central : musique, voisins et fontaine en fête.");
+    burst(17.5,12.5);setTimeout(()=>burst(15,14),800);
+    renderLife();renderNeighbors();
+  });
+  $$("[data-sim-birthday]").forEach(b=>b.onclick=()=>{
+    const d=simDate(),today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+    const next=S.neighbors.map(n=>{
+      let bd=new Date(d.getFullYear(),n.birthday.m-1,n.birthday.d);
+      if(bd<today)bd=new Date(d.getFullYear()+1,n.birthday.m-1,n.birthday.d);
+      return{n,days:Math.round((bd-today)/86400000)};
+    }).sort((a,b2)=>a.days-b2.days)[0];
+    if(!next)return;
+    const n=next.n;
+    approachNeighbor(n.id,true);
+    bubble(S.player,"🎂🎁",4500);
+    setTimeout(()=>bubble(n,"🎂 Merci Micael !",4500),800);
+    addFriend(n.id,6);feel("🎂","Anniversaire de "+n.name,7);
+    chatSys("🎂 Anniversaire dans le quartier : joyeux anniversaire "+speakerLabel(n)+" !");
+    toast("🎂 Tu fêtes l'anniversaire de "+speakerLabel(n)+" avec un gâteau et des chansons : amitié grandissante.");
+    renderLife();
+  });
+  $$("[data-sim-testament]").forEach(b=>b.onclick=()=>{
+    const s=sim(),sel=$("#heir-select");
+    const heir=sel?sel.value:"";
+    if(!heir){toast("✒️ Choisis d'abord un héritier : époux·se, enfant ou famille.");return;}
+    s.heir=heir;
+    s.testament="Testament de Micael : la maison, le domaine, les MimsCoin et les biens iront à "+heir+", pour que la famille continue de faire grandir "+city().name+".";
+    cityBookAdd("✒️","Testament de Micael","Héritage de la maison et des biens préparé pour "+heir+".");
+    toast("✒️ Testament rédigé : héritage préparé pour "+heir+".");
+    renderLife();
+  });
+  $$("[data-sim-souvenir]").forEach(b=>b.onclick=()=>{
+    S.player.tx=17.5;S.player.ty=14.3;focusOn(17.5,12.5,Math.max(cam.scale,0.8));
+    bubble(S.player,"💐🕊️",5000);
+    cityBookAdd("💐","Souvenir à la fontaine","Des fleurs déposées près de la fontaine, en mémoire des anciens du quartier.");
+    chatSys("💐 Un moment de souvenir près de la fontaine, en douceur, entre voisins.");
+    feel("💐","Souvenir doux à la fontaine",5);
+    renderLife();
+  });
+}
 
 /* ---------- Communication : proximité, amis, voix, épingle, profil ---------- */
 let syslineTimer=null;
@@ -3263,7 +4240,7 @@ function appearanceDesc(n){
 }
 function speakerLabel(n){
   const L=life();
-  return (L.friendship[n.id]||0)>=15?n.name:appearanceDesc(n);
+  return (L.friendship[n.id]||0)>=15||isPartner(n.id)?n.name:appearanceDesc(n);
 }
 function maskWho(who){
   const n=S.neighbors.find(x=>x.name===who);
@@ -3277,9 +4254,10 @@ function authorLabel(author){
    sans prénom ; on n'entend que les voisins proches. */
 function neighborSay(n,text){
   const near=nearbyNeighbors().includes(n);
-  const friend=(life().friendship[n.id]||0)>=32;
+  const friend=(life().friendship[n.id]||0)>=32||isSpouse(n.id);
   if(near)bubble(n,text);
-  if(near)chatAdd(speakerLabel(n)+" · proximité",text,n.color);
+  if(isSpouse(n.id)&&life().channel==="epoux")chatAdd(n.name+" · époux",text,n.color);
+  else if(near)chatAdd(speakerLabel(n)+" · proximité",text,n.color);
   else if(friend&&life().channel==="amis")chatAdd(n.name+" · amis",text,n.color);
 }
 function renderNeighbors(){
@@ -3289,7 +4267,8 @@ function renderNeighbors(){
     const inGroup=L.group.includes(n.id);
     return '<div class="neighbor"><div class="avatar-dot" style="background:'+n.color+'">'+(known?n.name[0]:"?")+'</div>'+
     '<div class="grow"><div class="nm">'+(known?n.name:appearanceDesc(n))+' <span class="heart">'+friendHearts(n.id)+'</span></div>'+
-    '<div class="st">'+neighborStatus(n)+' · '+friendLabel(n.id)+(inGroup?" · dans ton groupe 👥":"")+(known?"":" · prénom à découvrir en échangeant")+'</div></div>'+
+    '<div class="st">'+neighborStatus(n)+' · '+friendLabel(n.id)+(isPartner(n.id)?" · "+ROMANCE_STAGES[romance().stage]:"")+(inGroup?" · dans ton groupe 👥":"")+(known?"":" · prénom à découvrir en échangeant")+'</div></div>'+
+    '<button class="btn small coral" data-approach="'+n.id+'">💞 Se rapprocher</button>'+
     '<button class="btn small ghost" data-profile="'+n.id+'">Profil</button>'+
     '<button class="btn small ghost" data-group="'+n.id+'">'+(inGroup?"Retirer du groupe":"Groupe")+'</button>'+
     '<button class="btn small ghost" data-invite="'+n.id+'">Inviter</button>'+
@@ -3298,6 +4277,8 @@ function renderNeighbors(){
   $$("[data-invite]").forEach(b=>b.onclick=()=>inviteNeighbor(b.dataset.invite));
   $$("[data-visit]").forEach(b=>b.onclick=()=>visitNeighbor(b.dataset.visit));
   $$("[data-profile]").forEach(b=>b.onclick=()=>openProfile(b.dataset.profile));
+  $$("[data-approach]").forEach(b=>b.onclick=()=>approachNeighbor(b.dataset.approach));
+  renderRomance();
   $$("[data-group]").forEach(b=>b.onclick=()=>{
     const id=b.dataset.group;
     if(L.group.includes(id)){L.group=L.group.filter(x=>x!==id);toast("👥 Retiré de ton groupe.");}
@@ -3315,24 +4296,30 @@ function renderNeighbors(){
       if(e.target.id===id)e.target.classList.remove("open");
     });
   });
-  const cp=$("#chan-prox"),ca=$("#chan-amis");
+  const cp=$("#chan-prox"),ca=$("#chan-amis"),ce=$("#chan-epoux");
   if(cp)cp.onclick=()=>setChannel("prox");
   if(ca)ca.onclick=()=>setChannel("amis");
+  if(ce)ce.onclick=()=>setChannel("epoux");
   const mic=$("#btn-mic");
   if(mic)mic.onclick=toggleMic;
 })();
 function setChannel(ch){
-  const L=life();L.channel=ch;
+  const L=life();
+  if(ch==="epoux"&&romance().stage!=="marie"){toast("💍 Le canal Époux s'ouvre après le mariage à la fontaine.");ch="prox";}
+  L.channel=ch;
   $("#chan-prox").classList.toggle("on",ch==="prox");
   $("#chan-amis").classList.toggle("on",ch==="amis");
-  $("#chatinput").placeholder=ch==="amis"?"Écris à tes amis, même de loin…":"Parle aux voisins proches…";
+  const ce=$("#chan-epoux");if(ce)ce.classList.toggle("on",ch==="epoux");
+  $("#chatinput").placeholder=ch==="epoux"?"Écris à ton époux·se, de partout…":ch==="amis"?"Écris à tes amis, même de loin…":"Parle aux voisins proches…";
   updateProxInfo();
 }
 function updateProxInfo(){
   const el=$("#prox-info");if(!el)return;
   const L=life(),near=nearbyNeighbors();
   const friends=S.neighbors.filter(n=>(L.friendship[n.id]||0)>=32);
-  el.innerHTML=L.channel==="amis"
+  el.innerHTML=L.channel==="epoux"
+    ?"💍 Canal Époux : "+(partnerOf()?partnerOf().name+" t'entend de partout, épingle avatar toujours visible entre époux.":"s'ouvre après le mariage.")
+    :L.channel==="amis"
     ?"💛 Canal Amis : "+(friends.length?friends.map(n=>n.name).join(", ")+" peuvent t'entendre de loin.":"aucun ami assez proche pour l'instant — l'amitié grandit avec les échanges (32/100 pour ouvrir ce canal).")
     :"🗣️ Proximité : "+(near.length?near.length+" voisin(s) assez proche(s) pour t'entendre ("+near.map(speakerLabel).join(", ")+")."
       :"personne d'assez proche. Le cercle de conversation autour de la fontaine du parc central rassemble les voix.");
@@ -3349,7 +4336,7 @@ function commHTML(L){
   '<div class="sub" style="margin:0">Sans enregistrement, rien n\'est stocké. Micro <b>coupé par défaut</b> ; un indicateur s\'allume quand tu parles, seuls les voisins proches t\'entendent.</div></div>'+
   '<button class="btn small '+(L.micOn?"coral":"ghost")+'" id="btn-mic2">'+(L.micOn?"Couper le micro":"Activer le micro")+"</button></div>"+
   '<div class="list-row"><span style="font-size:20px">📍</span><div class="grow"><b>Épingle avatar</b>'+
-  '<div class="sub" style="margin:0">Dans un bâtiment, un appartement ou un véhicule, ton épingle n\'est visible que par tes amis et ton groupe. Les inconnus ne voient que le bâtiment ou le véhicule, sans identité.</div></div></div>'+
+  '<div class="sub" style="margin:0">Dans un bâtiment, un appartement ou un véhicule, ton épingle n\'est visible que par tes amis et ton groupe — et <b>toujours par ton époux·se</b> après le mariage. Les inconnus ne voient que le bâtiment ou le véhicule, sans identité.</div></div></div>'+
   '<div class="row"><span class="sub" style="margin:0">Aperçu confidentialité :</span>'+
   [["moi","👀 Moi"],["ami","💛 Vue d'un ami"],["inconnu","🕶️ Vue d'un inconnu"]].map(([v,n])=>
     '<button class="btn small '+(L.viewAs===v?"":"ghost")+'" data-viewas="'+v+'">'+n+"</button>").join("")+"</div>"+
@@ -3429,12 +4416,18 @@ function openProfile(id){
     lock(32,"Métier et canal Amis",(n.job?BUILDINGS[n.job].jobIcon+" "+BUILDINGS[n.job].job:"Pas encore de métier dans un bâtiment communautaire")+" · discussion entre amis ouverte, épingle visible.")+
     lock(55,"Maison et livre d'or","Beauté "+n.beauty+" · luxe intérieur "+n.luxe+". Tu peux signer son livre d'or en visitant sa maison.")+
     lock(80,"Ami·e pour la vie","Courrier direct prioritaire, groupe proche, épingle toujours visible pour toi.")+
-    '<div class="row" style="margin-top:12px"><button class="btn small" data-profile-mail="'+id+'">📬 Écrire via sa boîte aux lettres</button>'+
+    '<div class="list-row"><span style="font-size:18px">💞</span><div class="grow"><b>Amour &amp; vie</b><div class="sub" style="margin:0">'+
+    stageOfAge(n.age||28).icon+" "+Math.floor(n.age||28)+" ans · "+stageOfAge(n.age||28).name+" · anniversaire le "+(n.birthday?n.birthday.d+"/"+n.birthday.m:"—")+
+    (isPartner(id)?" · "+ROMANCE_STAGES[romance().stage]+" avec toi":" · moments partagés : "+(romance().shared[id]||0)+" — l'amitié peut devenir amour, par consentement des deux")+
+    "</div></div></div>"+
+    '<div class="row" style="margin-top:12px"><button class="btn small coral" data-profile-love="'+id+'">💞 Se rapprocher</button>'+
+    '<button class="btn small" data-profile-mail="'+id+'">📬 Écrire via sa boîte aux lettres</button>'+
     '<button class="btn small ghost" data-profile-visit="'+id+'">🏡 Visiter</button>'+
     (f>=55?'<button class="btn small ghost" data-profile-sign="'+id+'">📖 Signer son livre d\'or</button>':"")+"</div>";
   $("#profile-overlay").classList.add("open");
   $("[data-close-profile]").onclick=()=>$("#profile-overlay").classList.remove("open");
   $("[data-profile-mail]").onclick=()=>{$("#profile-overlay").classList.remove("open");openMailbox(id);};
+  $("[data-profile-love]").onclick=()=>{$("#profile-overlay").classList.remove("open");setTab("social");approachNeighbor(id);};
   $("[data-profile-visit]").onclick=()=>{$("#profile-overlay").classList.remove("open");visitNeighbor(id);};
   const sign=$("[data-profile-sign]");
   if(sign)sign.onclick=()=>{addFriend(id,4);toast("📖 Tu signes le livre d'or de "+n.name+" : « Merci pour cette belle maison ! »");$("#profile-overlay").classList.remove("open");};
@@ -3550,6 +4543,7 @@ function sendLetter(to,text,signed,special,isReply){
     const replies={
       tresor:"Merci pour la chasse au trésor ! 🗺️ Je pars chercher autour de la cité, on partagera la récompense si je trouve.",
       invitation:"Avec plaisir pour l'invitation ! 🏡 Je passerai te voir très bientôt.",
+      epoux:"Je t'aime, mon amour. Ton courrier entre époux est mon préféré. 💍💛",
       merci:"Ton mot m'a fait chaud au cœur, merci à toi. 💛"
     };
     const reply=isReply?"Merci pour ta réponse, ça me fait très plaisir de te lire. 💌"
@@ -3564,7 +4558,7 @@ function sendLetter(to,text,signed,special,isReply){
 function receiveLetter(from,text,signed,special){
   const L=life();
   L.mail.push({id:"m"+(++L.mailSeq)+"-"+now(),from,to:"player",text,at:now(),read:false,signed,special:special||""});
-  showSysline("📬 Une lettre t'attend dans ta boîte aux lettres, devant ta parcelle.");
+  showSysline(special==="epoux"||isSpouse(from)?"💍 Un courrier de ton époux·se t'attend dans ta boîte aux lettres.":"📬 Une lettre t'attend dans ta boîte aux lettres, devant ta parcelle.");
   renderLife();
 }
 /* ---------- MimsCoin : journal, prix des joueurs, indice de valeur ---------- */
@@ -3633,7 +4627,7 @@ function toggleVehicle(){
   }else{
     L.zone=null;L.inside="vehicule";
     S.player.x=VEHICLE.x;S.player.y=VEHICLE.y;S.player.tx=VEHICLE.x;S.player.ty=VEHICLE.y;
-    toast("🚗 Tu montes dans la voiturette : les inconnus ne voient que le véhicule, ton épingle n'est visible que par tes amis et ton groupe.");
+    toast("🚗 Tu montes dans la voiturette : les inconnus ne voient que le véhicule, ton épingle n\'est visible que par tes amis et ton groupe.");
   }
   renderLife();
 }
@@ -3667,6 +4661,7 @@ function contextActions(){
       const b=BUILDINGS[lot.type];
       acts.push(["enter-building:"+lot.type,b.icon+" Entrer : "+b.name]);
       if(lot.type==="bibliotheque")acts.push(["read","📚 Lire un livre"]);
+      if(lot.type==="ecole")acts.push(["learn-school","🏫 Apprendre / enseigner"]);
       if(lot.type==="supermarche")acts.push(["shop","🥖 Acheter du pain · 12 MC"]);
       if(lot.type==="restaurant")acts.push(["eat-out","🍽️ Manger au restaurant · 35 MC"]);
       if(lot.type==="hopital")acts.push(["care","🩺 Se faire soigner · 30 MC"]);
@@ -3675,13 +4670,16 @@ function contextActions(){
   const near=nearbyNeighbors();
   if(near.length){
     acts.push(["greet","👋 Saluer "+speakerLabel(near[0])]);
+    acts.push(["moment:"+near[0].id,isPartner(near[0].id)?"💞 Moment à deux":"💞 Partager un moment"]);
+    if(isSpouse(near[0].id))acts.push(["spouse-chat","💍 Discuter entre époux"]);
     acts.push(["gift-near","🎁 Offrir un objet"]);
   }
+  if(sim().children.length)acts.push(["child-play","🎾 Jouer avec "+sim().children[0].name]);
   if(Math.hypot(px-VEHICLE.x,py-VEHICLE.y)<2.6)acts.push(["vehicle","🚗 Monter dans la voiturette"]);
   const ph=dayPhase();
   if(ph.dark>0.15)acts.push(["flashlight",L.flashlight?"🔦 Éteindre la lampe":"🔦 Allumer la lampe de poche"]);
   if(!acts.length)acts.push(["go-park","🌳 Aller au parc central"]);
-  return acts.slice(0,4);
+  return acts.slice(0,5);
 }
 function runContextAction(id){
   const L=life();
@@ -3709,7 +4707,11 @@ function runContextAction(id){
     case "shop":if(spend(12,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("🥖 Pain frais dans ton sac, merci au caissier joueur !");}break;
     case "eat-out":if(spend(35,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);toast("🍽️ Repas chez le restaurateur joueur : délicieux.");}break;
     case "care":if(spend(30,"Soin à l'hôpital (médecin joueur)")){L.needs.fatigue=clamp(L.needs.fatigue+25,0,100);L.needs.froid=clamp(L.needs.froid+25,0,100);toast("🩺 Soigné par un médecin joueur : tu te sens mieux.");}break;
-    case "greet":{const n=nearbyNeighbors()[0];if(n){addFriend(n.id,2);bubble(S.player,"👋",3000);neighborSay(n,pick(["Salut ! 👋","Belle journée, non ? 🌳","Tu as vu comme la cité grandit ? ✨"]));}break;}
+    case "greet":{const n=nearbyNeighbors()[0];if(n){addFriend(n.id,2);L.needs.social=clamp(L.needs.social+12,0,100);bubble(S.player,"👋",3000);neighborSay(n,pick(["Salut ! 👋","Belle journée, non ? 🌳","Tu as vu comme la cité grandit ? ✨"]));}break;}
+    case "moment":sharedActivity(arg,pick(SHARED_ACTS).id);break;
+    case "spouse-chat":setTab("social");setChannel("epoux");break;
+    case "child-play":{const c=sim().children[0];if(c)childAction(c.id,"jouer");break;}
+    case "learn-school":{setTab("life");renderLife();const b3=document.querySelector("[data-sim-learn]");if(b3)b3.click();break;}
     case "gift-near":{
       const it=L.inventory.find(x=>x.id!=="lampe");
       const n=nearbyNeighbors()[0];
@@ -3839,7 +4841,7 @@ function drawLifeOverlay(){
   /* épingles : amis et groupe seulement */
   S.neighbors.forEach(n=>{
     if(!n.inside)return;
-    const canSee=(L.friendship[n.id]||0)>=32||L.group.includes(n.id);
+    const canSee=(L.friendship[n.id]||0)>=32||L.group.includes(n.id)||isSpouse(n.id);
     if(canSee&&L.viewAs!=="inconnu"){
       const r=RECT[n.parcel];
       drawPin(r.x+r.w/2,r.y+r.h/2,"📍");
@@ -3847,6 +4849,40 @@ function drawLifeOverlay(){
   });
   if(L.inside&&L.viewAs!=="inconnu"){
     drawPin(S.player.x,S.player.y,L.inside==="vehicule"?"🚗":"📍");
+  }
+  /* épingle avatar toujours visible entre époux */
+  const spouse=partnerOf();
+  if(spouse&&romance().stage==="marie"&&L.viewAs!=="inconnu"&&!spouse.inside){
+    drawPin(spouse.x,spouse.y,"💍");
+  }
+  if(spouse&&romance().stage!=="celibataire"&&!spouse.inside&&!L.inside){
+    const dCouple=Math.hypot(spouse.x-S.player.x,spouse.y-S.player.y);
+    if(dCouple<4){
+      const mx=(spouse.x+S.player.x)/2,my=(spouse.y+S.player.y)/2;
+      const p=iso(mx,my,86*cam.scale+Math.sin(now()/380)*5);
+      ctx.font=(20*cam.scale+7)+"px sans-serif";ctx.textAlign="center";
+      ctx.fillText(romance().stage==="marie"?"💍💛":romance().stage==="fiance"?"💍":"💞",p[0],p[1]);
+    }
+  }
+  /* arche fleurie de la cérémonie à la fontaine */
+  if(romance().ceremony){
+    const c=iso(17.5,13.8,0),u=cam.scale;
+    ctx.strokeStyle="#7a5a3b";ctx.lineWidth=5*u;
+    ctx.beginPath();ctx.moveTo(c[0]-52*u,c[1]);ctx.quadraticCurveTo(c[0],c[1]-104*u,c[0]+52*u,c[1]);ctx.stroke();
+    for(let i=0;i<=10;i++){
+      const t=i/10,x=c[0]-52*u+104*u*t,y=c[1]-Math.sin(t*Math.PI)*88*u;
+      ctx.font=(17*u+5)+"px sans-serif";ctx.textAlign="center";
+      ctx.fillText(i%2?"🌸":"💐",x,y);
+    }
+    ctx.font=(24*u+8)+"px sans-serif";ctx.fillText("💍",c[0],c[1]-96*u+Math.sin(now()/400)*4);
+  }
+  /* neige douce en hiver */
+  if(seasonOf().id==="hiver"&&S.mode==="explore"){
+    ctx.fillStyle="rgba(255,255,255,.85)";
+    for(let i=0;i<36;i++){
+      const x=(i*97+now()/28)%CW,y=(i*61+now()/17)%CH;
+      ctx.beginPath();ctx.arc(x,y,2.1,0,7);ctx.fill();
+    }
   }
   /* indicateur quand on parle (voix de proximité) */
   if(L.micOn&&L.speaking&&!L.inside){
@@ -3974,6 +5010,17 @@ function tickLife(t){
     let target=clamp(52+temp*1.9-(ph.id==="nuit"?16:0)+(L.inside?38:0)
       -(L.zone==="montagne"||L.zone==="nuages"?26:0)+(L.zone==="plage"?12:0),4,100);
     L.needs.froid=clamp(L.needs.froid+clamp(target-L.needs.froid,-dt*0.55,dt*0.55),0,100);
+    L.needs.hygiene=clamp((L.needs.hygiene==null?86:L.needs.hygiene)-dt*0.02,0,100);
+    L.needs.social=clamp((L.needs.social==null?72:L.needs.social)-dt*0.016,0,100);
+    L.needs.loisirs=clamp((L.needs.loisirs==null?66:L.needs.loisirs)-dt*0.018,0,100);
+    if(L.sim){
+      const avgNeeds=Object.values(L.needs).reduce((a,v)=>a+v,0)/Object.values(L.needs).length;
+      const partnerBonus=partnerOf()?8:0;
+      const moodTarget=clamp(avgNeeds*0.82+partnerBonus+(L.sim.children.length?5:0)-(L.sim.illness?14:0),4,100);
+      L.sim.mood=clamp(L.sim.mood+clamp(moodTarget-L.sim.mood,-dt*0.35,dt*0.35),0,100);
+      L.sim.health=clamp(L.sim.health+clamp(avgNeeds-58,-6,6)*dt*0.004,8,100);
+      L.sim.children.forEach(c=>{c.happy=clamp(c.happy-dt*0.006,15,100);});
+    }
     L.houseCondition=clamp(L.houseCondition-dt*0.006,18,100);
     if(L.pet){
       L.pet.hunger=clamp(L.pet.hunger-dt*0.03,0,100);
@@ -3985,9 +5032,13 @@ function tickLife(t){
     warn("soif",L.needs.soif,"💧 Tu as soif : la fontaine du parc central t'attend.");
     warn("fatigue",L.needs.fatigue,"😴 Tu es fatigué·e : un banc, un hamac ou ton lit te feront du bien.");
     warn("froid",L.needs.froid,"🧣 Tu as froid : rentre te réchauffer, mets une écharpe, allume la cheminée.");
+    warn("hygiene",L.needs.hygiene,"🛁 Une bonne douche te ferait du bien (onglet Vie).");
+    warn("social",L.needs.social,"💛 Tu manques de compagnie : rejoins les voisins au parc ou discute avec tes amis.");
+    warn("loisirs",L.needs.loisirs,"🎵 Besoin de loisirs : musique, lecture, sport ou moment à deux au parc.");
   }
   /* jauges en direct si l'onglet Vie est affiché */
-  [["faim",L.needs.faim],["soif",L.needs.soif],["fatigue",L.needs.fatigue],["froid",L.needs.froid],["house",L.houseCondition]]
+  [["faim",L.needs.faim],["soif",L.needs.soif],["fatigue",L.needs.fatigue],["froid",L.needs.froid],["hygiene",L.needs.hygiene],["social",L.needs.social],["loisirs",L.needs.loisirs],["house",L.houseCondition],
+   ["mood",L.sim?L.sim.mood:70],["sante",L.sim?L.sim.health:90]]
     .forEach(([id,val])=>{
       const m=$("#meter-"+id),v=$("#meterval-"+id);
       if(m)m.style.width=Math.round(val)+"%";
@@ -4005,7 +5056,7 @@ function tickLife(t){
     if(t>n.insideFlipAt){
       n.insideFlipAt=t+rnd(30000,80000);
       if(n.inside){n.inside=false;const p=pick(WANDER_POINTS);n.tx=p[0];n.ty=p[1];}
-      else if(Math.random()<0.55){
+      else if(Math.random()<(dayPhase().id==="nuit"?0.85:0.4)){
         const r=RECT[n.parcel];
         n.tx=r.x+r.w/2;n.ty=r.y+r.h/2;n.inside=true;
       }
@@ -4079,10 +5130,12 @@ function welcomeChat(){
   chatAdd("Mim en rose · proximité","Salut ! Ta parcelle est juste à côté de la parcelle libre 🏡","#e88ca0");
   chatAdd("Mim en vert · proximité","On vote bientôt pour le premier bâtiment communautaire, onglet Ville 🗳️","#2e9e5b");
   chatSys("🔨 La parcelle libre à côté de chez toi est en vente : achat direct ou enchères contre tes voisins, en toute amitié.");
+  chatSys("💞 Onglet Discussion : rapproche-toi d'un voisin, de l'amitié au mariage à la fontaine.");
+  chatSys("🌱 Onglet Vie : école, métier, famille, saisons, fêtes, héritage et générations.");
 }
 function renderAll(){
   ensureLife();
-  renderBuildPanel();renderAuctions();renderActivities();renderNeighbors();renderRanks();renderCity();renderLife();updateHUD();
+  renderBuildPanel();renderAuctions();renderActivities();renderNeighbors();renderRanks();renderCity();renderLife();renderRomance();updateHUD();
 }
 window.addEventListener("resize",resize);
 resize();fitWorld();recomputeNeeds();renderCityChoice();welcomeChat();renderAll();
