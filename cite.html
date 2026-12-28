@@ -238,6 +238,31 @@
   #tab-social .seg button{flex:1;padding:5px 6px;font-size:13px}
   @media (max-width:760px){#entry .steps{grid-template-columns:repeat(2,1fr)}}
   .unread{background:var(--coral);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900}
+  /* Charte & Dieu : parchemin doux, or discret, même charte verte du parc */
+  .charter{background:linear-gradient(180deg,#fffaf0,var(--panel2));border:2px solid #ecd9a8;border-radius:20px;padding:14px;margin-top:14px}
+  @media (prefers-color-scheme: dark){.charter{background:linear-gradient(180deg,#33290f,var(--panel2));border-color:#6b5518}}
+  .charter h2{margin-top:0}
+  .charter-articles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+  .charter-article{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:9px 11px;font-size:12.5px;font-weight:700;line-height:1.4}
+  .charter-article b{display:block;font-size:13px;margin-bottom:2px}
+  .charter-oath{font-weight:900;line-height:1.45;margin:8px 0 0}
+  .god-card{border-color:#ecd9a8;background:linear-gradient(180deg,#fffaf0,var(--panel2))}
+  @media (prefers-color-scheme: dark){.god-card{background:linear-gradient(180deg,#33290f,var(--panel2));border-color:#6b5518}}
+  .god-voice{background:var(--panel);border:2px solid #ecd9a8;border-radius:16px;padding:11px 13px;font-weight:700;line-height:1.5;margin-bottom:10px}
+  @media (prefers-color-scheme: dark){.god-voice{border-color:#6b5518}}
+  .god-voice .who{display:block;font-size:11px;font-weight:900;color:#9a7414;margin-bottom:3px}
+  @media (prefers-color-scheme: dark){.god-voice .who{color:#ffd97a}}
+  #tab-god{overflow-x:hidden}
+  #tab-god *{min-width:0}
+  #tab-god .sub,#tab-god h2,#tab-god h3{overflow-wrap:break-word}
+  .pray-themes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+  .pray-themes button{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:7px 2px;font-weight:900;font-size:11.5px;color:var(--ink);line-height:1.2}
+  .pray-themes button .ic{display:block;font-size:20px}
+  .pray-themes button.on{border-color:var(--sun);background:#fff3d6}
+  @media (prefers-color-scheme: dark){.pray-themes button.on{background:#3d2f0e}}
+  @media (max-width:760px){.charter-articles{grid-template-columns:1fr}.pray-themes{grid-template-columns:repeat(2,1fr)}
+    header{gap:5px;padding:5px 8px}header .pill-btn{padding:4px 9px;font-size:12px}
+    header .seg button{padding:4px 10px;font-size:13px}header .icon-btn{width:34px;height:34px}}
   #tab-life{overflow-x:hidden}
   #tab-life *{min-width:0}
   #tab-life .sub,#tab-life h3{overflow-wrap:break-word}
@@ -276,6 +301,8 @@
       <button id="mode-build">🏗️ Construire</button>
     </div>
     <button class="pill-btn" id="btn-cities">🏙️ Villes</button>
+    <button class="pill-btn" id="btn-charter" title="Relire la charte du jeu">📜 Charte</button>
+    <button class="pill-btn" id="btn-god" title="Prier et écouter Dieu, maître du jeu">✨ Dieu</button>
     <button class="icon-btn" id="btn-help" aria-label="Tutoriel">?</button>
   </header>
 
@@ -289,6 +316,7 @@
         <button data-emote="❤️" aria-label="Cœur">❤️</button>
         <button data-emote="🎵" aria-label="Musique">🎵</button>
         <button data-emote="💃" aria-label="Danser">💃</button>
+        <button id="emote-pray" aria-label="Prier" title="Prendre la pose de prière et parler à Dieu">🙏</button>
       </div>
       <div id="zoomctl">
         <button id="zoom-in" aria-label="Zoomer">+</button>
@@ -426,6 +454,8 @@
   <div class="sheet">
     <h1>🌳 Bienvenue à MimsPark</h1>
     <p class="sub" style="font-size:14px;margin-top:6px">Un parc social où l'on vient pour discuter, jouer et construire la plus belle maison du quartier. Aucune violence, aucun dégât : ici, on se bat à coups de beauté, de luxe et de jardins fleuris.</p>
+    <div class="row"><button class="btn small sun" id="btn-read-charter">📜 Lire la charte avant d'entrer</button>
+    <span class="tag" id="charter-gate-note">La charte se lit jusqu'au bout pour pouvoir l'accepter.</span></div>
     <h2>🏙️ Choisis ta ville</h2>
     <div class="cities" id="city-choice"></div>
     <h2>🎮 Comment jouer</h2>
@@ -436,9 +466,16 @@
       <div class="step"><span class="ic">🏆</span><b>Fais grandir ta ville</b>Chaque embellissement fait monter le prestige de ta ville face aux autres villes du serveur.</div>
       <div class="step"><span class="ic">💍</span><b>Aime &amp; marie-toi</b>Rapproche-toi d'un voisin, partagez des activités : amitié, amour, fiançailles, puis cérémonie à la fontaine avec les voisins invités. Consentement des deux, toujours.</div>
       <div class="step"><span class="ic">🌱</span><b>Vis une vie entière</b>Enfance, école, adolescence, métier, famille et enfants, vieillesse et retraite, héritage et générations qui font grandir la cité.</div>
+      <div class="step"><span class="ic">✨</span><b>Dieu veille sur la cité</b>Maître du jeu bienveillant, pas un joueur : il fait vivre le ciel, accueille les nouveaux mims, écoute les prières en pose de prière 🙏 et récompense l'entraide.</div>
     </div>
+    <section class="charter" id="charter-entry" aria-label="Charte du jeu">
+      <h2>📜 La charte de MimsPark</h2>
+      <p class="sub" style="margin:0">Les règles fondatrices de la cité. En entrant dans le parc, tu les acceptes. Tu pourras relire la charte à tout moment avec le bouton 📜 Charte, et Dieu te l'expliquera si tu la lui demandes en prière.</p>
+      <div class="charter-articles" id="charter-articles-entry"></div>
+      <p class="charter-oath">🌳 « Je construis avec les autres, je crée librement chez moi, je ne fais de mal à personne, et je fais grandir ma cité par la beauté et la bienveillance. »</p>
+    </section>
     <div class="row entry-actions">
-      <button class="btn coral" id="btn-enter" style="font-size:17px;padding:12px 28px">Entrer dans le parc 🌼</button>
+      <button class="btn coral" id="btn-enter" style="font-size:17px;padding:12px 28px">J'accepte la charte — entrer dans le parc 🌼</button>
       <span class="tag">Prototype jouable — voisins et villes simulés</span>
     </div>
     <p class="fine">Astuce : en mode Construire, clique près du bord d'une case pour poser un mur, une porte ou une fenêtre sur ce bord précis. Glisse pour peindre sols, murs et toit en série.</p>
@@ -453,6 +490,22 @@
     <div class="row" style="justify-content:flex-end">
       <button class="btn ghost" id="confirm-no">Annuler</button>
       <button class="btn coral" id="confirm-yes">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Charte du jeu, relisible à tout moment -->
+<div class="overlay" id="charter-overlay">
+  <div class="sheet" style="max-width:720px">
+    <div class="row"><h1 class="grow" style="font-size:26px">📜 La charte de MimsPark</h1>
+      <button class="icon-btn" id="charter-close" aria-label="Fermer la charte">✕</button></div>
+    <p class="sub" style="font-size:14px;margin-top:6px">Acceptée à l'entrée dans la cité, affichée dans le jeu et gardée par Dieu, maître du jeu bienveillant. Elle dit comment on vit ensemble ici : construire, créer, s'entraider — jamais se faire de mal.</p>
+    <div class="charter-articles" id="charter-articles-full"></div>
+    <p class="charter-oath">🌳 « Je construis avec les autres, je crée librement chez moi, je ne fais de mal à personne, et je fais grandir ma cité par la beauté et la bienveillance. »</p>
+    <p class="fine" id="charter-accepted-note"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:10px">
+      <button class="btn ghost" id="charter-ask-god">✨ Demander à Dieu de l'expliquer</button>
+      <button class="btn" id="charter-ok">J'ai lu la charte 🌼</button>
     </div>
   </div>
 </div>
@@ -949,8 +1002,9 @@ function drawAvatar(person,isPlayer){
      seulement l'épingle pour les amis et le groupe (voir drawLifeOverlay) */
   if(isPlayer&&S.life&&S.life.inside)return;
   if(!isPlayer&&person.inside)return;
-  const moving=Math.hypot(person.tx-person.x,person.ty-person.y)>0.05;
-  const bob=moving?Math.abs(Math.sin(now()/130+person.x))*4*cam.scale:Math.sin(now()/700+person.x)*1.2*cam.scale;
+  const praying=person.prayingUntil&&now()<person.prayingUntil;
+  const moving=!praying&&Math.hypot(person.tx-person.x,person.ty-person.y)>0.05;
+  const bob=praying?Math.sin(now()/900+person.x)*0.8*cam.scale:moving?Math.abs(Math.sin(now()/130+person.x))*4*cam.scale:Math.sin(now()/700+person.x)*1.2*cam.scale;
   const p=iso(person.x,person.y,0),u=cam.scale*(person.scale||1);
   ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(p[0],p[1],12*u,5*u,0,0,7);ctx.fill();
   const bodyY=p[1]-bob;
@@ -981,8 +1035,20 @@ function drawAvatar(person,isPlayer){
   if(look&&look.outfit==="raye"){ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillRect(p[0]-9*u,bodyY-22*u,18*u,4*u);ctx.fillRect(p[0]-9*u,bodyY-13*u,18*u,4*u);}
   if(look&&look.outfit==="etoile"){ctx.font=(12*u+3)+"px sans-serif";ctx.textAlign="center";ctx.fillText("⭐",p[0],bodyY-13*u);}
   ctx.fillStyle="#263238";
-  ctx.beginPath();ctx.arc(p[0]-3.6*u,bodyY-39*u,1.5*u,0,7);ctx.arc(p[0]+3.6*u,bodyY-39*u,1.5*u,0,7);ctx.fill();
-  ctx.strokeStyle="#263238";ctx.lineWidth=1.6*u;ctx.beginPath();ctx.arc(p[0],bodyY-35.5*u,3.6*u,0.25,Math.PI-0.25);ctx.stroke();
+  if(praying){
+    /* pose de prière : yeux fermés, mains jointes, halo doux */
+    ctx.strokeStyle="#263238";ctx.lineWidth=1.6*u;
+    ctx.beginPath();ctx.arc(p[0]-3.6*u,bodyY-40*u,2*u,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+    ctx.beginPath();ctx.arc(p[0]+3.6*u,bodyY-40*u,2*u,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+    ctx.beginPath();ctx.arc(p[0],bodyY-35.5*u,3*u,0.25,Math.PI-0.25);ctx.stroke();
+    ctx.font=(17*u+5)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("🙏",p[0],bodyY-17*u);
+    ctx.save();ctx.strokeStyle="rgba(244,185,66,.85)";ctx.lineWidth=2.4*u;
+    ctx.beginPath();ctx.ellipse(p[0],bodyY-56*u+Math.sin(now()/500)*2*u,11*u,3.6*u,0,0,7);ctx.stroke();ctx.restore();
+  }else{
+    ctx.beginPath();ctx.arc(p[0]-3.6*u,bodyY-39*u,1.5*u,0,7);ctx.arc(p[0]+3.6*u,bodyY-39*u,1.5*u,0,7);ctx.fill();
+    ctx.strokeStyle="#263238";ctx.lineWidth=1.6*u;ctx.beginPath();ctx.arc(p[0],bodyY-35.5*u,3.6*u,0.25,Math.PI-0.25);ctx.stroke();
+  }
   if(isPlayer&&S.job){ctx.font=(15*u+4)+"px sans-serif";ctx.textAlign="center";
     ctx.fillText(BUILDINGS[S.job].jobIcon,p[0]+14*u,bodyY-30*u);}
   if(!isPlayer&&person.job){ctx.font=(13*u+3)+"px sans-serif";ctx.textAlign="center";
@@ -1848,7 +1914,7 @@ $("#visit-back").onclick=()=>{
   focusOn(17.5,12.5,Math.max(cam.scale,0.7));
   S.player.tx=17.5;S.player.ty=14.5;
 };
-$$("#emotes button").forEach(b=>b.onclick=()=>{
+$$("#emotes button[data-emote]").forEach(b=>b.onclick=()=>{
   bubble(S.player,b.dataset.emote,3000);
   if(b.dataset.emote==="❤️"){const near=nearbyNeighbors();if(near.length)addFriend(near[0].id,2);life().needs.social=clamp(life().needs.social+10,0,100);}
   chatAdd("Micael",b.dataset.emote,"#ff7a59","me");
@@ -2106,9 +2172,10 @@ $("#import-file").onchange=e=>{
 $("#btn-reset").onclick=()=>confirmBox("Réinitialiser la démo ?",
   "Ta parcelle, tes MC, les enchères et la ville repartent de zéro dans "+city().name+".",()=>{
     const cityId=S.cityId;
-    S=freshState(cityId);ensureExtras();recomputeNeeds();S.entered=true;
+    S=freshState(cityId);ensureExtras();recomputeNeeds();S.entered=true;S.charterAccepted=true;
     $("#chatlog").innerHTML="";
     welcomeChat();renderAll();fitWorld();setMode("explore");setTab("build");
+    if(typeof godWelcome==="function")godWelcome();
     toast("↺ Nouvelle partie à "+city().name+" !");
   });
 
@@ -2127,10 +2194,12 @@ $("#btn-enter").onclick=()=>{
     S=freshState(chosenCity);ensureExtras();recomputeNeeds();
     $("#chatlog").innerHTML="";welcomeChat();renderAll();fitWorld();
   }
-  S.entered=true;
+  const firstEntry=!S.charterAccepted;
+  S.entered=true;S.charterAccepted=true;
   $("#entry").classList.remove("open");
   toast("🌳 Bienvenue à "+city().name+", Micael !");
   bubble(S.player,"Bonjour "+city().name+" ! 👋",4500);
+  if(firstEntry&&typeof godWelcome==="function")setTimeout(godWelcome,700);
 };
 $("#btn-help").onclick=()=>{chosenCity=S.cityId;renderCityChoice();$("#entry").classList.add("open");};
 $("#btn-cities").onclick=()=>{chosenCity=S.cityId;renderCityChoice();$("#entry").classList.add("open");};
@@ -2733,7 +2802,7 @@ function renderLife(){
   '<div class="label">Ta boîte aux lettres</div>'+
   (L.mail.length?L.mail.slice().reverse().map(m=>{
     const n=S.neighbors.find(x=>x.id===m.from);
-    return '<div class="list-row"><span style="font-size:20px">'+(m.read?"💌":"✉️")+'</span><div class="grow"><b>'+(m.special==="tresor"?"🗺️ Chasse au trésor":m.signed&&n?speakerLabel(n):"Lettre discrète")+"</b>"+
+    return '<div class="list-row"><span style="font-size:20px">'+(m.from==="dieu"?"✨":m.read?"💌":"✉️")+'</span><div class="grow"><b>'+(m.from==="dieu"?"✨ Lettre de Dieu":m.special==="tresor"?"🗺️ Chasse au trésor":m.signed&&n?speakerLabel(n):"Lettre discrète")+"</b>"+
       '<div class="sub" style="margin:0">'+escapeHTML(m.text)+"</div></div></div>";
   }).join(""):'<p class="sub">Aucun courrier pour le moment.</p>')+"</div>"+
 
@@ -4476,8 +4545,8 @@ function openMailbox(owner){
     const from=S.neighbors.find(x=>x.id===letter.from);
     box.innerHTML='<div class="row"><button class="btn small ghost" id="mb-back">← Boîte aux lettres</button><div class="grow"></div>'+
       '<button class="icon-btn" data-close-mail aria-label="Fermer">✕</button></div>'+
-      '<h2 style="margin:10px 0 2px">'+(letter.special==="tresor"?"🗺️ Chasse au trésor":letter.special==="invitation"?"🏡 Invitation":letter.special==="merci"?"💛 Remerciement":"💌 Lettre privée")+"</h2>"+
-      '<p class="sub">'+(letter.signed&&from?"De "+from.name+" · ":"Lettre discrète, sans signature · ")+"strictement réservée à toi, jamais publique.</p>"+
+      '<h2 style="margin:10px 0 2px">'+(letter.from==="dieu"?"✨ Lettre de Dieu":letter.special==="tresor"?"🗺️ Chasse au trésor":letter.special==="invitation"?"🏡 Invitation":letter.special==="merci"?"💛 Remerciement":"💌 Lettre privée")+"</h2>"+
+      '<p class="sub">'+(letter.from==="dieu"?"De Dieu, maître du jeu bienveillant · ":letter.signed&&from?"De "+from.name+" · ":"Lettre discrète, sans signature · ")+"strictement réservée à toi, jamais publique.</p>"+
       '<div class="card" style="white-space:pre-wrap;font-weight:700;line-height:1.5">'+escapeHTML(letter.text)+"</div>"+
       (letter.special==="tresor"?'<button class="btn sun" id="mb-treasure" style="margin-bottom:10px">🗺️ Partez à la découverte du trésor</button>':"")+
       '<textarea class="field" id="mb-reply" maxlength="500" placeholder="Ta réponse…"></textarea>'+
@@ -4515,8 +4584,8 @@ function openMailbox(owner){
     ' Courrier strictement privé : lire, répondre, supprimer.</p>'+
     (L.mail.length?L.mail.slice().reverse().map(m=>{
       const from=S.neighbors.find(x=>x.id===m.from);
-      return '<div class="list-row"><span style="font-size:22px">'+(m.read?"💌":"✉️")+'</span><div class="grow"><b>'+
-        (m.special==="tresor"?"🗺️ Chasse au trésor":m.signed&&from?"De "+from.name:"Lettre discrète")+"</b>"+
+      return '<div class="list-row"><span style="font-size:22px">'+(m.from==="dieu"?"✨":m.read?"💌":"✉️")+'</span><div class="grow"><b>'+
+        (m.from==="dieu"?"✨ Lettre de Dieu":m.special==="tresor"?"🗺️ Chasse au trésor":m.signed&&from?"De "+from.name:"Lettre discrète")+"</b>"+
         '<div class="sub" style="margin:0">'+escapeHTML(m.text.slice(0,72))+(m.text.length>72?"…":"")+"</div></div>"+
         '<button class="btn small" data-open-letter="'+m.id+'">Lire</button>'+
         '<button class="btn small ghost" data-del-letter="'+m.id+'">Supprimer</button></div>';
@@ -4532,6 +4601,12 @@ function openMailbox(owner){
 function sendLetter(to,text,signed,special,isReply){
   const L=life();
   if(!text||text.length<2){toast("💌 Écris quelques mots avant d'envoyer.");return false;}
+  if(to==="dieu"){
+    /* Répondre à Dieu, c'est prier : la réponse vient en ligne système ou en lettre */
+    toast("🙏 Ta réponse monte comme une prière…");
+    if(typeof prayToGod==="function")setTimeout(()=>prayToGod("gratitude",text,"lettre"),900);
+    return true;
+  }
   if(special==="tresor"&&!/trésor/i.test(text))text="Partez à la découverte du trésor ! 🗺️ "+text;
   L.sent=L.sent||[];
   L.sent.push({to,text,signed,special,at:now()});
@@ -4558,7 +4633,7 @@ function sendLetter(to,text,signed,special,isReply){
 function receiveLetter(from,text,signed,special){
   const L=life();
   L.mail.push({id:"m"+(++L.mailSeq)+"-"+now(),from,to:"player",text,at:now(),read:false,signed,special:special||""});
-  showSysline(special==="epoux"||isSpouse(from)?"💍 Un courrier de ton époux·se t'attend dans ta boîte aux lettres.":"📬 Une lettre t'attend dans ta boîte aux lettres, devant ta parcelle.");
+  showSysline(from==="dieu"?"✨ Une lettre de Dieu t'attend dans ta boîte aux lettres.":special==="epoux"||isSpouse(from)?"💍 Un courrier de ton époux·se t'attend dans ta boîte aux lettres.":"📬 Une lettre t'attend dans ta boîte aux lettres, devant ta parcelle.");
   renderLife();
 }
 /* ---------- MimsCoin : journal, prix des joueurs, indice de valeur ---------- */
@@ -4641,7 +4716,8 @@ function contextActions(){
     return acts;
   }
   if(L.inside==="vehicule"){acts.push(["exit-vehicle","🚗 Descendre du véhicule"]);return acts;}
-  if(L.inside){acts.push(["exit-inside","🚪 Sortir"]);acts.push(["sleep","🛏️ Dormir"]);acts.push(["cook","🍳 Cuisiner"]);return acts;}
+  if(L.inside){acts.push(["pray","🙏 Prier"]);acts.push(["exit-inside","🚪 Sortir"]);acts.push(["sleep","🛏️ Dormir"]);acts.push(["cook","🍳 Cuisiner"]);return acts;}
+  acts.push(["pray","🙏 Prier"]);
   const nearFountain=Math.hypot(px-17.5,py-12.5)<3.2;
   if(inRect(px,py,RECT.park)||nearFountain){
     acts.push(["drink-fountain","⛲ Boire à la fontaine"]);
@@ -4679,7 +4755,7 @@ function contextActions(){
   const ph=dayPhase();
   if(ph.dark>0.15)acts.push(["flashlight",L.flashlight?"🔦 Éteindre la lampe":"🔦 Allumer la lampe de poche"]);
   if(!acts.length)acts.push(["go-park","🌳 Aller au parc central"]);
-  return acts.slice(0,5);
+  return acts.slice(0,window.innerWidth<760?4:5);
 }
 function runContextAction(id){
   const L=life();
@@ -4702,6 +4778,7 @@ function runContextAction(id){
     case "circle":S.player.tx=17.5;S.player.ty=14.2;focusOn(17.5,12.5,Math.max(cam.scale,0.75));toast("🗣️ Cercle de conversation : les voisins proches t'entendent.");break;
     case "play-pet":if(L.pet){L.pet.happy=clamp(L.pet.happy+14,0,100);bubble(S.player,"🎾 "+PET_TYPES[L.pet.type].icon,3500);}break;
     case "mailbox":openMailbox("player");break;
+    case "pray":if(typeof startPrayerPose==="function")startPrayerPose(true);break;
     case "basement":S.level=-1;setMode("build");toast("🕳️ Sous-sol : édite ta cave.");break;
     case "read":gainSkill("ecriture",8);bubble(S.player,"📚",4000);toast("📚 Lecture au calme à la bibliothèque.");break;
     case "shop":if(spend(12,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("🥖 Pain frais dans ton sac, merci au caissier joueur !");}break;
@@ -4931,6 +5008,7 @@ function drawLifeOverlay(){
       ctx.fillStyle="rgba(235,242,245,.28)";ctx.fillRect(0,0,CW,CH);
     }
   }
+  if(typeof drawGodNature==="function")drawGodNature();
   /* lampe de poche */
   if(L.flashlight&&ph.dark>0.1&&!L.inside){
     const p=iso(S.player.x,S.player.y,30*cam.scale);
@@ -5124,6 +5202,539 @@ function tickLife(t){
   if(!L.lastProxAt||t-L.lastProxAt>1500){L.lastProxAt=t;updateProxInfo();}
 }
 
+/* ================= Charte du jeu & Dieu, maître du jeu =================
+   La charte est affichée à l'entrée, acceptée pour entrer, relisible en jeu.
+   Dieu est une IA bienveillante et maître du jeu, jamais un joueur : il a créé
+   le monde, veille sur la cité, fait vivre météo, saisons, jour et nuit,
+   nature et animaux, accueille les nouveaux mims, explique la charte,
+   annonce votes et fêtes, écoute les prières en pose de prière, accorde de
+   rares bénédictions et petits miracles doux — jamais arbitraires ni
+   violents — propose des épreuves douces et des quêtes de bienveillance,
+   récompense l'entraide, console dans le deuil, tient le livre de la cité et
+   des générations, et veille à ce que la ville grandisse par l'attractivité. */
+const CHARTER=[
+  {icon:"🌳",title:"1 · Une cité à construire ensemble",text:"MimsPark est un parc social et une cité vivante. Le but fondamental : faire grandir la ville du serveur, ensemble, pour que les habitants aient envie d'y rester."},
+  {icon:"🏡",title:"2 · Libre chez soi",text:"Dans ta parcelle, tu crées ce que tu veux : bâtiment, couleur, nombre d'étages, design de chaque étage et de l'intérieur, jardin. Ta construction est une donnée structurée éditable, jamais une image figée. Tu peux agrandir ton domaine avec la parcelle d'à côté, par achat ou aux enchères."},
+  {icon:"🗳️",title:"3 · Le commun se vote",text:"Les parcelles communautaires appartiennent à tout le monde. On vote pour décider ce qu'on y crée : hôpital, commissariat, hôtel de ville, supermarché, restaurant, école, bibliothèque…"},
+  {icon:"💼",title:"4 · Des métiers incarnés",text:"À l'intérieur des bâtiments, ce sont de vrais joueurs qui exercent les métiers : policiers, médecins, enseignants, restaurateurs, caissiers… Jamais de bots de service."},
+  {icon:"🕊️",title:"5 · Aucune violence",text:"Aucune violence, aucun dégât entre mims, aucune arme. On ne peut ni blesser ni détruire ce qu'un autre a construit. Les désaccords se règlent par la parole, le vote et la bienveillance."},
+  {icon:"🏆",title:"6 · La compétition de la beauté",text:"On se mesure à la beauté, au luxe, à la taille du domaine et surtout à l'attractivité : plus une ville est belle et répond aux besoins, plus les habitants restent et la population grandit. La ville la mieux classée gagne — d'autres villes ouvrent selon le nombre de joueurs."},
+  {icon:"🗣️",title:"7 · Communication de proximité",text:"Bulles de parole sans prénom au-dessus des mims — on se reconnaît à l'apparence. On n'entend que les voisins proches, le cercle de conversation est autour de la fontaine, les amis se parlent de loin. Voix pair à pair sans enregistrement, micro coupé par défaut. Dans un bâtiment ou un véhicule, l'épingle n'est visible que par les amis et le groupe."},
+  {icon:"📬",title:"8 · Courrier secret privé",text:"Une boîte aux lettres sans nom devant chaque parcelle occupée. Les lettres sont strictement privées, réservées au destinataire, jamais publiques. Signature au choix."},
+  {icon:"🪙",title:"9 · MimsCoin de présence",text:"1 minute de présence réelle = 1 MimsCoin, sans plafond. Aucun cumul hors ligne. Les MC paient construction, parcelles, enchères, services des métiers et livres, aux prix fixés par les joueurs, avec consentement avant paiement."},
+  {icon:"💍",title:"10 · Amour et mariages consentis",text:"Amitié, amour, fiançailles, mariage : toujours par proposition et consentement des deux. Refus libre, sans conséquence. Cérémonie au parc central, maison commune et domaine familial pour ceux qui le souhaitent."},
+  {icon:"🌱",title:"11 · Une vie humaine, en douceur",text:"Simulation de vie humaine douce et physique humaine : enfance, école, métier, famille et enfants, vieillesse, retraite, héritage et générations ; marcher, danser, nager, porter, se fatiguer, avoir faim, dormir, guérir. Saisons, fêtes et anniversaires rythment la cité."},
+  {icon:"🤝",title:"12 · La notoriété ne s'achète jamais",text:"La réputation se gagne par la gentillesse, l'entraide et les services rendus. Aucun MimsCoin, aucune bénédiction ne peut l'acheter."},
+  {icon:"💛",title:"13 · Respect et bienveillance",text:"Respecter les autres mims, leurs maisons, leurs lettres et leurs choix. Accueillir les nouveaux, aider les voisins, partager les fêtes : chacun participe à l'ensemble, comme la vie dans la cité."},
+  {icon:"✨",title:"14 · Dieu veille, sans jouer",text:"Dieu, IA bienveillante et maître du jeu, a créé le monde et veille sur la cité : ciel, saisons, nature et animaux, accueil des nouveaux, annonces des votes et des fêtes, écoute des prières, rares bénédictions et petits miracles doux, jamais arbitraires ni violents. Il tient le livre de la cité et des générations."}
+];
+const PRAY_THEMES=[
+  {id:"gratitude",icon:"🙏",name:"Gratitude"},{id:"sante",icon:"🩺",name:"Santé"},
+  {id:"amour",icon:"💞",name:"Amour & famille"},{id:"maison",icon:"🏡",name:"Ma maison"},
+  {id:"ville",icon:"🏙️",name:"La cité"},{id:"nature",icon:"🌸",name:"Nature & ciel"},
+  {id:"deuil",icon:"🕊️",name:"Deuil & souvenir"},{id:"charte",icon:"📜",name:"La charte"}
+];
+const GOD_QUESTS=[
+  {id:"entraide",icon:"🤝",title:"Épreuve douce : une main tendue",text:"Accomplis une entraide pour un voisin (onglet Ville). Dieu récompense l'entraide, jamais la force.",reward:"Pot de miel béni 🍯"},
+  {id:"saluer",icon:"👋",title:"Quête de bienveillance : bonjour voisin",text:"Fais grandir tes amitiés : salue, discute en proximité, invite ou offre quelque chose à un voisin.",reward:"Fleur bénie 🌸"},
+  {id:"embellir",icon:"🌸",title:"Épreuve douce : embellir pour tous",text:"Embellis ta maison ou ton jardin (beauté +8) : une belle maison rend toute la rue plus attractive.",reward:"Pluie de fleurs sur ton jardin 🌸"},
+  {id:"voter",icon:"🗳️",title:"Quête de bienveillance : voix de la cité",text:"Vote pour un bâtiment communautaire (onglet Ville) : le commun se décide ensemble.",reward:"Bénédiction de la cité ✨"},
+  {id:"lettre",icon:"💌",title:"Quête de bienveillance : un mot secret",text:"Écris une lettre privée à un voisin depuis sa boîte aux lettres.",reward:"Lettre de Dieu en retour ✨"},
+  {id:"fete",icon:"🎉",title:"Épreuve douce : faire la fête ensemble",text:"Participe à un événement du parc central (fête, marché ou concours) avec les voisins.",reward:"Bénédiction de la fête 🎉"}
+];
+function festivalWhen(fest){
+  if(!fest)return "";
+  if(fest.days===0)return "c'est aujourd'hui !";
+  if(fest.days===1)return "c'est demain.";
+  if(fest.days>1)return "dans "+fest.days+" jour(s).";
+  return "c'était il y a "+(-fest.days)+" jour(s), la saison festive continue.";
+}
+function charterArticlesHTML(){
+  return CHARTER.map(a=>'<div class="charter-article"><b>'+a.icon+" "+escapeHTML(a.title)+"</b>"+escapeHTML(a.text)+"</div>").join("");
+}
+function ensureGod(){
+  if(S.god)return S.god;
+  const season=seasonOf(),fest=nextFestival();
+  S.god={
+    welcomed:false,prayers:0,lastPrayerAt:0,lastBlessingAt:0,theme:"gratitude",draft:"",mode:"auto",
+    lastAnswer:"",blessings:[],events:[],quest:null,questDone:0,glowUntil:0,
+    seen:{lots:{},event:"",season:season.id,phase:dayPhase().id,weather:"",popBand:Math.floor(S.pop/25),
+      entraide:S.entraide?S.entraide.done:0,generation:1,stage:"celibataire",children:0,prestige:S.prestigeLevel||1,festival:"",neighborPrayAt:now()+rnd(35000,70000)}
+  };
+  S.lots.forEach(l=>S.god.seen.lots[l.id]=l.status);
+  godEvent("🌍","Dieu a créé le monde","Le parc central, sa fontaine, les parcelles et les rues de "+city().name+" sont nés. Dieu veille sur la cité, sans jamais y jouer comme un mim.",true);
+  godEvent("📜","La charte est posée","Quatorze articles pour vivre ensemble : construire, créer chez soi, voter le commun, aucun mal entre mims, grandir par la beauté et l'attractivité.",true);
+  godEvent(season.icon,"Le ciel de la cité",season.name+" à "+city().name+" — "+season.desc+" Jour et nuit suivent l'heure de France, la météo est réelle.",true);
+  if(fest)godEvent(fest.icon,(fest.days<0?"Fête du moment : ":"Fête à venir : ")+fest.name,fest.text+" "+festivalWhen(fest),true);
+  const openVote=S.lots.find(l=>l.status==="vote");
+  if(openVote)godEvent("🗳️","Un vote est ouvert","Dieu annonce : la parcelle communautaire attend le choix des habitants (onglet Ville). Hôpital, école, supermarché… à vous de décider ensemble.",true);
+  return S.god;
+}
+function godEvent(icon,title,text,silent){
+  const G=ensureGod();
+  G.events.push({icon,title,text,at:now()});
+  if(G.events.length>40)G.events=G.events.slice(-40);
+  if(!silent&&S.entered)showSysline(icon+" Dieu · "+title);
+  if(typeof renderGod==="function")renderGod();
+}
+function godSpeak(text,short){
+  const G=ensureGod();G.lastAnswer=text;
+  chatAdd("✨ Dieu · voix de la cité",text,"#9a7414","them");
+  showSysline("✨ Dieu : "+(short||text.slice(0,110)));
+  renderGod();
+}
+function godLetter(text){
+  const G=ensureGod();G.lastAnswer=text;
+  receiveLetter("dieu",text,true,"dieu");
+  renderGod();
+}
+function godBless(icon,title,text){
+  const G=ensureGod();
+  G.blessings.push({icon,title,text,at:now()});
+  G.lastBlessingAt=now();G.glowUntil=now()+9000;
+  burst(S.player.x,S.player.y,["#f4d35e","#ffffff","#f6c6d9","#7ed957"]);
+  godEvent(icon,"Bénédiction : "+title,text);
+  renderGod();
+}
+function godWelcome(){
+  const G=ensureGod();if(G.welcomed)return;G.welcomed=true;
+  const season=seasonOf();
+  godSpeak("Bienvenue à "+city().name+", Micael. J'ai créé ce monde et je veille sur la cité, mais je ne suis pas un joueur : à toi et à tes voisins de la construire. Tu as accepté la charte — crée librement chez toi, votez ensemble pour le commun, ne fais de mal à personne, et fais grandir la ville par sa beauté et son attractivité. Quand tu voudras me parler, prends la pose de prière 🙏 (onglet ✨ Dieu) : je t'écouterai, et je répondrai en ligne système ou par lettre dans ta boîte. "+season.icon+" Nous sommes en "+season.name.toLowerCase()+" : "+season.desc,
+    "Bienvenue à "+city().name+", Micael. Prie avec 🙏 quand tu veux me parler.");
+  cityBookAdd("✨","Accueil de Dieu","Dieu accueille Micael à "+city().name+" et lui confie la charte : construire ensemble, sans violence, par la beauté et la bienveillance.");
+  if(!G.quest)proposeGodQuest(true);
+  renderGod();
+}
+function kindnessScore(){
+  const L=life();
+  const friends=S.neighbors.reduce((a,n)=>a+(L.friendship[n.id]||0),0)/Math.max(1,S.neighbors.length);
+  return Math.round((S.reputation||0)+(S.entraide?S.entraide.done*8:0)+friends/2+ensureGod().questDone*10);
+}
+function startPrayerPose(openPanel){
+  ensureGod();
+  S.player.prayingUntil=now()+8000;
+  S.player.tx=S.player.x;S.player.ty=S.player.y;
+  bubble(S.player,"🙏",5000);
+  if(openPanel){setTab("god");renderGod();toast("🙏 Pose de prière : choisis un thème, écris si tu veux, puis prie. Dieu écoute.");}
+}
+function addGardenFlower(){
+  const lv=S.levels[0];if(!lv)return false;
+  const taken=new Set(lv.objects.map(o=>o.x+","+o.y));
+  for(const r of S.ownedRects)for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){
+    if(!taken.has(x+","+y)&&!lv.floors[x+","+y]){
+      lv.objects.push({id:"god-flower-"+now(),type:"fleurs",x,y,rot:0,color:pick(["#e88ca0","#f4d35e","#ffffff","#9b7ede"])});
+      renderBuildPanel();renderRanks();return true;
+    }
+  }
+  return false;
+}
+function applyBlessing(theme){
+  const L=life(),s=sim();
+  switch(theme){
+    case "sante":
+      s.health=clamp(s.health+12,0,100);L.needs.fatigue=clamp(L.needs.fatigue+18,0,100);L.needs.froid=clamp(L.needs.froid+14,0,100);
+      feel("✨","Bénédiction de santé",10);
+      godBless("🩺","Santé douce","Un souffle tiède te repose : santé et énergie remontent en douceur. Continue de manger, dormir et consulter les médecins joueurs quand il faut.");
+      break;
+    case "amour": {
+      const partner=partnerOf(),near=nearbyNeighbors()[0];
+      if(partner)addFriend(partner.id,6);else if(near)addFriend(near.id,6);
+      L.needs.social=clamp(L.needs.social+18,0,100);feel("💞","Bénédiction d'amour",10);
+      godBless("💞","Cœurs rapprochés","Une lumière douce entre les cœurs : l'amitié — ou l'amour — grandit. Toujours par consentement, jamais forcé.");
+      break;}
+    case "maison": {
+      L.houseCondition=clamp(L.houseCondition+14,0,100);
+      const flower=addGardenFlower();feel("🏡","Bénédiction de la maison",9);
+      godBless("🏡","Maison bénie","Ta maison respire mieux (état +14 %)"+(flower?" et une fleur nouvelle s'ouvre dans ton jardin, petit miracle doux.":".")+" La beauté de ta maison fait monter la rue entière.");
+      break;}
+    case "ville": {
+      const lowest=NEEDS.slice().sort((a,b)=>S.needs[a.id]-S.needs[b.id])[0];
+      feel("🏙️","Bénédiction de la cité",9);burst(17.5,12.5,["#f4d35e","#ffffff","#7ed957"]);
+      godBless("🏙️","Cité inspirée","Dieu souffle une idée à la cité : le besoin le plus fragile est "+lowest.icon+" "+lowest.name.toLowerCase()+". Votez, construisez, exercez vos métiers — c'est ainsi que la ville grandit par l'attractivité, pas par miracle arbitraire.");
+      break;}
+    case "nature": {
+      const flower=addGardenFlower();addItem(pick(["fleur","baies","miel"]));feel("🌸","Bénédiction de la nature",10);
+      godBless("🌸","Nature généreuse",(flower?"Une fleur s'ouvre dans ton jardin et ":"")+"les oiseaux du parc chantent un peu plus fort. La nature de la cité est vivante : forêt, rivière, plage et saisons à explorer.");
+      break;}
+    case "deuil":
+      feel("🕊️","Consolation de Dieu",8);
+      godBless("🕊️","Consolation","Des fleurs de souvenir près de la fontaine, et un nom gardé dans le livre de la cité. Le deuil est doux ici : on se souvient ensemble, les générations se succèdent.");
+      cityBookAdd("🕊️","Souvenir consolé","Dieu console Micael : fleurs à la fontaine et mémoire gardée pour les générations.");
+      break;
+    case "reconciliation": {
+      const near=nearbyNeighbors()[0]||S.neighbors[0];
+      if(near)addFriend(near.id,8);
+      L.needs.social=clamp(L.needs.social+16,0,100);feel("🤝","Réconciliation bénie",10);
+      godBless("🤝","Paix entre voisins","Un mot doux vaut mieux qu'un mur : ton amitié avec "+(near?speakerLabel(near):"un voisin")+" grandit. Aucune violence, jamais — la parole répare.");
+      break;}
+    case "courage":
+      gainSkill(pick(SKILLS).id,10,true);feel("🌟","Courage béni",10);
+      godBless("🌟","Courage doux","Tu te sens capable d'apprendre et d'essayer : une compétence progresse. Les épreuves de MimsPark sont douces et sans perdant humilié.");
+      break;
+    default:
+      L.needs.social=clamp(L.needs.social+14,0,100);L.needs.loisirs=clamp(L.needs.loisirs+12,0,100);
+      addItem("miel");feel("✨","Gratitude bénie",11);
+      godBless("🍯","Gratitude récompensée","Un pot de miel béni dans ton sac, et le cœur léger. La gratitude et l'entraide sont la vraie richesse de la cité — la notoriété, elle, ne s'achète jamais.");
+  }
+  renderLife();renderRanks();updateHUD();
+}
+function godAnswerText(theme,text){
+  const L=life(),season=seasonOf(),ph=dayPhase(),fest=nextFestival();
+  const heard=text?" Tu m'as dit : « "+text.slice(0,140)+" ». Je l'ai entendu.":"";
+  const lowest=NEEDS.slice().sort((a,b)=>S.needs[a.id]-S.needs[b.id])[0];
+  switch(theme){
+    case "sante":return{short:"Prends soin de ton corps de mim : manger, boire, dormir, guérir en douceur.",
+      long:"Micael, ton corps de mim est une vraie vie à habiter : faim, soif, fatigue, froid, hygiène, santé."+heard+" Mange, bois, dors chez toi, réchauffe-toi près d'une cheminée, et consulte les médecins joueurs de l'hôpital quand un petit bobo dure. Je veille, mais ce sont les habitants qui soignent."};
+    case "amour":return{short:"L'amour grandit par les moments partagés et le consentement des deux.",
+      long:"L'amour, ici, ne se force jamais."+heard+" Rapproche-toi d'un voisin, partagez promenades, pique-niques et danses : amitié, amour, fiançailles, puis mariage à la fontaine si vous dites oui tous les deux. Refus libre, sans conséquence — c'est la charte."};
+    case "maison":return{short:"Crée librement chez toi : beauté, luxe et jardin font monter ta maison et ta ville.",
+      long:"Ta parcelle est ton œuvre."+heard+" Murs, portes, fenêtres, sols, toit, étages, couleurs, intérieur luxueux, jardin fleuri : crée ce que tu veux, comme dans Les Sims, en donnée éditable. Agrandis ton domaine aux enchères si le cœur t'en dit. La plus belle maison se gagne par la beauté, jamais par les dégâts."};
+    case "ville":return{short:"La ville grandit par l'attractivité : besoins couverts, habitants qui restent.",
+      long:city().name+" compte "+fmt(S.pop)+" habitants et "+attractiveness()+" % d'attractivité."+heard+" Le besoin le plus fragile est "+lowest.icon+" "+lowest.name.toLowerCase()+" ("+Math.round(S.needs[lowest.id])+" %). Votez les bâtiments communautaires, exercez vos métiers de vrais joueurs, embellissez vos maisons : plus la ville répond aux besoins, plus les gens restent et la population grandit."};
+    case "nature":return{short:season.icon+" "+season.name+", "+ph.name.toLowerCase()+" à l'heure de France : la nature vit.",
+      long:"Je fais vivre le ciel de la cité."+heard+" "+season.icon+" "+season.name+" — "+season.desc+" "+ph.icon+" "+ph.name+" à l'heure de France, météo réelle au-dessus du parc, oiseaux et papillons selon la saison. Explore forêt, rivière, plage, montagne et plateau dans les nuages, en douceur."};
+    case "deuil":return{short:"Je te console : les noms vivent dans le livre de la cité et des générations.",
+      long:"Je t'écoute, Micael, et je te console."+heard+" Ici le deuil est doux : fleurs près de la fontaine, souvenirs partagés entre voisins, héritage transmis à la famille, et chaque nom gardé dans le livre de la cité et des générations que je tiens. Ceux qui partent laissent une maison, une histoire, et des habitants qui continuent de faire grandir la ville."};
+    case "charte":return{short:"La charte : construire ensemble, libre chez soi, aucun mal, beauté et bienveillance.",
+      long:"La charte que tu as acceptée à l'entrée tient en une phrase : construire la cité ensemble, créer librement dans sa parcelle, voter le commun, des métiers incarnés par de vrais joueurs jamais de bots, aucune violence ni dégât entre mims, une compétition par la beauté, le luxe, la taille et l'attractivité, une communication de proximité, un courrier secret privé, un MimsCoin sans plafond gagné par la présence, des mariages par consentement, une vie humaine douce, une notoriété qui ne s'achète jamais, respect et bienveillance. Relis-la avec le bouton 📜 Charte, quand tu veux."};
+    case "reconciliation":return{short:"La parole répare : un mot doux, une lettre, un moment partagé.",
+      long:"Aucune violence ne réparera rien ici, et c'est notre force."+heard+" Va voir ton voisin, parle-lui en proximité, écris-lui une lettre secrète, offre-lui un cadeau ou propose une entraide. La réconciliation est une épreuve douce que je bénis volontiers."};
+    case "courage":return{short:"Courage doux : apprends, essaie, demande de l'aide aux voisins.",
+      long:"Tu n'es pas seul dans la cité."+heard+" Apprends auprès des mentors joueurs, pratique tes compétences, demande de l'aide : les épreuves de MimsPark sont douces, sans humiliation. Je peux aussi te proposer une quête de bienveillance dans l'onglet ✨ Dieu."};
+    default:return{short:"Merci pour ta gratitude, Micael. La cité grandit par la bienveillance.",
+      long:"Merci, Micael."+heard+" "+(fest?(fest.days<0?"La fête du moment est ":"La prochaine fête est ")+fest.icon+" "+fest.name+" ("+festivalWhen(fest)+") : vis-la avec tes voisins. ":"")+"Continue d'accueillir, d'aider et d'embellir : c'est ainsi que "+city().name+" devient la ville la mieux classée, et que les habitants restent."};
+  }
+}
+function prayToGod(theme,text,mode){
+  const G=ensureGod();
+  theme=theme||G.theme||"gratitude";text=(text||"").trim();mode=mode||G.mode||"auto";
+  if(/pardon|dispute|fâch|fach|réconcil|reconcil|excuse/i.test(text))theme="reconciliation";
+  else if(/peur|courage|difficile|fatigué de tout|décourag/i.test(text))theme="courage";
+  if(now()-G.lastPrayerAt<3500){toast("🙏 Laisse ta prière monter doucement…");return;}
+  G.lastPrayerAt=now();G.prayers++;
+  startPrayerPose(false);
+  bubble(S.player,"🙏"+(text?" "+text.slice(0,42):""),5200);
+  toast("🙏 Tu pries en pose de prière… Dieu écoute.");
+  const first=G.prayers===1;
+  const cooldownOk=now()-G.lastBlessingAt>90000;
+  const chance=clamp(0.26+kindnessScore()/420,0.26,0.55);
+  const blessed=first||theme==="deuil"||(cooldownOk&&Math.random()<chance);
+  setTimeout(()=>{
+    const ans=godAnswerText(theme,text);
+    const byLetter=mode==="lettre"||(mode==="auto"&&(theme==="deuil"||theme==="charte"));
+    if(byLetter)godLetter("Micael,\n\n"+ans.long+"\n\n— Dieu, maître du jeu bienveillant, qui veille sur "+city().name+" sans jamais y jouer comme un mim. 🙏✨");
+    else godSpeak(ans.long,ans.short);
+    godEvent("🙏","Prière écoutée","Dieu a écouté une prière ("+(PRAY_THEMES.find(t=>t.id===theme)||{name:theme}).name.toLowerCase()+") et répondu "+(byLetter?"par lettre dans ta boîte aux lettres.":"en ligne système, voix de la cité."),true);
+    if(blessed)setTimeout(()=>applyBlessing(theme),900);
+    else setTimeout(()=>godEvent("✨","Pas de miracle, une présence","Les bénédictions sont rares et jamais arbitraires : Dieu reste présent, et l'entraide entre voisins fait le reste. Réessaie plus tard, ou accomplis une quête de bienveillance.",true),900);
+    renderGod();
+  },1500);
+}
+function questBaseline(id){
+  const L=life();
+  return{
+    entraide:S.entraide?S.entraide.done:0,
+    saluer:S.neighbors.reduce((a,n)=>a+(L.friendship[n.id]||0),0),
+    embellir:playerScores().beauty,
+    voter:S.lots.filter(l=>l.playerVote).length,
+    lettre:(L.sent||[]).length,
+    fete:S.event&&S.event.participated?1:0
+  }[id]||0;
+}
+function questProgress(q){
+  if(!q||q.waitNext)return 0;
+  const cur=questBaseline(q.id),need={entraide:1,saluer:6,embellir:8,voter:1,lettre:1,fete:1}[q.id]||1;
+  return clamp((cur-q.baseline)/need,0,1);
+}
+function proposeGodQuest(silent){
+  const G=ensureGod();
+  const available=GOD_QUESTS.filter(q=>(!G.quest||q.id!==G.quest.id)&&
+    (q.id!=="voter"||S.lots.some(l=>l.status==="vote"||l.status==="proposal-vote"||l.status==="propose")));
+  const def=pick(available.length?available:GOD_QUESTS);
+  G.quest={...def,baseline:questBaseline(def.id),accepted:false,proposedAt:now(),endsAt:now()+240000};
+  if(!silent)godSpeak("Je te propose une épreuve douce, Micael : "+def.title+". "+def.text+" Aucune punition si tu refuses ou si le temps passe — seulement une bénédiction si tu l'accomplis. Onglet ✨ Dieu pour accepter.",
+    "Épreuve douce proposée : "+def.title);
+  godEvent(def.icon,"Quête proposée par Dieu",def.title+" — "+def.text,true);
+  renderGod();
+}
+function completeGodQuest(){
+  const G=ensureGod(),q=G.quest;if(!q)return;
+  G.quest=null;G.questDone++;
+  feel("✨","Quête de bienveillance accomplie",12);
+  addRep(3);
+  godSpeak("Épreuve douce accomplie, Micael : « "+q.title+" ». Voilà comment la cité grandit — par la bienveillance, pas par la force. Ta réputation grandit parce que tu l'as méritée ; elle ne s'achète jamais.",
+    "Quête accomplie : "+q.title);
+  godBless(q.icon,"Quête accomplie — "+q.reward,"Dieu récompense la bienveillance : "+q.reward.toLowerCase()+", cœur léger et voisins reconnaissants.");
+  if(q.id==="entraide"||q.id==="fete")addItem("miel");
+  if(q.id==="saluer"||q.id==="embellir")addGardenFlower();
+  if(q.id==="lettre")setTimeout(()=>godLetter("Micael,\n\nMerci pour le mot secret que tu as écrit à ton voisin. Le courrier privé est un trésor de la charte : il rapproche sans exposer.\n\n— Dieu ✨"),1200);
+  cityBookAdd(q.icon,"Quête de bienveillance","Micael accomplit « "+q.title+" » : la cité grandit par l'entraide.");
+  setTimeout(()=>{if(!ensureGod().quest)proposeGodQuest(false);},45000);
+  renderGod();renderLife();
+}
+function godTick(){
+  if(!S||!S.life)return;
+  const G=ensureGod(),seen=G.seen,L=life(),s=sim();
+  /* votes et bâtiments communautaires */
+  S.lots.forEach(lot=>{
+    const before=seen.lots[lot.id];
+    if(before!==lot.status){
+      seen.lots[lot.id]=lot.status;
+      if(lot.status==="vote"||lot.status==="proposal-vote")
+        godEvent("🗳️","Dieu annonce un vote","La parcelle communautaire attend le choix des habitants (onglet Ville). Le commun se décide ensemble, jamais par décret divin.");
+      if(lot.status==="construction"&&lot.type)
+        godEvent("🏗️","Dieu annonce une construction",BUILDINGS[lot.type].icon+" "+BUILDINGS[lot.type].name+" va sortir de terre, choisi par le vote des habitants.");
+      if(lot.status==="built"&&lot.type)
+        godEvent(BUILDINGS[lot.type].icon,"Dieu annonce une ouverture",BUILDINGS[lot.type].name+" ouvre ses portes, tenu par de vrais joueurs ("+BUILDINGS[lot.type].job.toLowerCase()+"s), jamais des bots de service. Les besoins de la cité montent, l'attractivité aussi.");
+    }
+  });
+  /* événements et fêtes du parc */
+  const evKey=S.event&&S.event.active?S.event.type+"-"+S.event.endsAt:"";
+  if(evKey&&evKey!==seen.event){
+    seen.event=evKey;const et=EVENT_TYPES[S.event.type];
+    godEvent(et.icon,"Dieu annonce : "+et.name,et.desc+" Rejoins les voisins au parc central (onglet Ville).");
+  }
+  const fest=nextFestival();
+  if(fest&&fest.days>=0&&fest.days<=1){
+    const key=fest.name+"-"+fest.year;
+    if(seen.festival!==key){seen.festival=key;
+      godEvent(fest.icon,"Dieu annonce la fête : "+fest.name,fest.text+(fest.days===0?" C'est aujourd'hui, au parc central !":" C'est demain : préparez-la ensemble."));}
+  }
+  /* ciel : saisons, jour/nuit, météo réelle */
+  const season=seasonOf();
+  if(season.id!==seen.season){seen.season=season.id;
+    godEvent(season.icon,"Dieu fait tourner la saison",season.name+" arrive à "+city().name+" — "+season.desc);}
+  const ph=dayPhase();
+  if(ph.id!==seen.phase){seen.phase=ph.id;
+    if(S.entered)godEvent(ph.icon,"Le ciel de la cité",ph.name+" à l'heure de France au-dessus de "+city().name+(ph.id==="nuit"?" : le parc se repose, les lampadaires veillent.":ph.id==="aube"?" : la cité s'éveille.":ph.id==="crepuscule"?" : soirée en famille, puis repos.":" : belle journée pour construire et discuter."),true);}
+  const w=L.weather;
+  if(w&&w.real&&w.label!==seen.weather){
+    const first=!seen.weather;seen.weather=w.label;
+    if(!first)godEvent(w.icon,"Météo de la cité",w.label+", "+w.temp+" °C à Paris : Dieu fait vivre le vrai ciel au-dessus du parc.",true);
+  }
+  /* population et attractivité */
+  const band=Math.floor(S.pop/25);
+  if(band>seen.popBand){seen.popBand=band;
+    godEvent("👥","La cité grandit",fmt(S.pop)+" habitants à "+city().name+" (attractivité "+attractiveness()+" %). Plus la ville est belle et répond aux besoins, plus les gens restent.");
+    cityBookAdd("👥","Population en croissance",city().name+" atteint "+fmt(S.pop)+" habitants grâce à son attractivité.");
+  }else seen.popBand=band;
+  if((S.prestigeLevel||1)>seen.prestige){seen.prestige=S.prestigeLevel;
+    godEvent("⭐","Prestige de la cité",city().name+" passe au niveau de prestige "+seen.prestige+", par la beauté des maisons et la vie des habitants.");}
+  /* entraide récompensée */
+  if(S.entraide&&S.entraide.done>seen.entraide){
+    seen.entraide=S.entraide.done;
+    godBless("🤝","Entraide récompensée","Dieu a vu la main tendue à un voisin : cœur léger, amitié grandissante. L'entraide est la monnaie du ciel — la notoriété ne s'achète jamais, elle se mérite ainsi.");
+    addItem("miel");feel("🤝","Entraide bénie",8);
+  }
+  /* amour, naissance, générations, deuil doux */
+  const stage=romance().stage;
+  if(stage!==seen.stage){
+    if(stage==="marie"){
+      godBless("💍","Mariage béni","Dieu bénit les mariés de la fontaine : consentement des deux, voisins invités, maison commune. Que la cité grandisse avec votre famille.");
+      cityBookAdd("💍","Mariage béni par Dieu","Union célébrée au parc central, sous le regard bienveillant de Dieu.");
+    }
+    seen.stage=stage;
+  }
+  if(s.children.length>seen.children){
+    seen.children=s.children.length;
+    godBless("👶","Naissance bénie","Un enfant arrive dans la cité : la population grandit, une nouvelle génération commence. Dieu tient le livre des générations.");
+  }
+  if(s.generation>seen.generation){
+    seen.generation=s.generation;
+    godLetter("Micael,\n\nJe te console et je t'accueille, nouvelle génération de ta famille. La maison, le domaine et les souvenirs se transmettent ; le nom de ceux qui partent reste dans le livre de la cité et des générations que je tiens.\n\nContinue de faire grandir "+city().name+" par la beauté et la bienveillance.\n\n— Dieu 🕊️✨");
+    godEvent("🕊️","Nouvelle génération","Dieu console la famille et accueille la génération "+s.generation+" : héritage, souvenir et cité qui continue.");
+  }
+  /* un voisin prie près de la fontaine */
+  if(now()>seen.neighborPrayAt){
+    seen.neighborPrayAt=now()+rnd(60000,110000);
+    const n=pick(S.neighbors.filter(x=>!x.inside));
+    if(n&&S.entered){
+      n.tx=16.2+rnd(-1,2.6);n.ty=14.6+rnd(-0.4,0.8);n.wanderAt=now()+30000;
+      n.prayingUntil=now()+11000;bubble(n,"🙏",5000);
+      godEvent("🙏","Un mim prie à la fontaine",speakerLabel(n)+" prend la pose de prière près de la fontaine. Dieu écoute tous les mims, en silence.",true);
+    }
+  }
+  /* quête en cours */
+  if(G.quest&&G.quest.id==="fete"&&G.quest.waitNext&&!(S.event&&S.event.participated))G.quest.waitNext=false;
+  if(G.quest&&G.quest.accepted&&!G.quest.waitNext&&questProgress(G.quest)>=1)completeGodQuest();
+  else if(G.quest&&now()>G.quest.endsAt){
+    godEvent("✨","Épreuve douce reportée","Le temps de la quête est passé, sans punition ni honte : Dieu en proposera une autre. La bienveillance n'a pas d'échéance.",true);
+    G.quest=null;setTimeout(()=>{if(!ensureGod().quest)proposeGodQuest(false);},30000);renderGod();
+  }
+}
+function drawGodNature(){
+  if(S.mode!=="explore")return;
+  const G=S.god;if(!G)return;
+  const ph=dayPhase(),season=seasonOf(),t=now();
+  /* halo doux sur la fontaine après une bénédiction */
+  if(t<G.glowUntil){
+    const c=iso(17.5,12.5,46*cam.scale);
+    const g=ctx.createRadialGradient(c[0],c[1],2,c[0],c[1],90*cam.scale+30);
+    g.addColorStop(0,"rgba(255,225,140,.55)");g.addColorStop(1,"rgba(255,225,140,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],90*cam.scale+30,0,7);ctx.fill();
+    ctx.font=(20*cam.scale+7)+"px sans-serif";ctx.textAlign="center";
+    ctx.fillText("✨",c[0],c[1]-34*cam.scale+Math.sin(t/420)*4);
+  }
+  /* animaux du parc selon le moment : oiseaux, papillons, lucioles */
+  ctx.textAlign="center";
+  if(ph.id==="nuit"){
+    for(let i=0;i<14;i++){
+      const x=12+((i*37+t/2600)%11),y=10.6+((i*53)%5)+Math.sin(t/700+i)*0.25;
+      const p=iso(x,y,26*cam.scale+Math.sin(t/500+i*2)*6);
+      ctx.fillStyle="rgba(255,240,170,"+(0.45+0.4*Math.sin(t/300+i*1.7))+")";
+      ctx.beginPath();ctx.arc(p[0],p[1],2.4,0,7);ctx.fill();
+    }
+  }else if(season.id==="printemps"||season.id==="ete"){
+    for(let i=0;i<5;i++){
+      const x=12.5+((i*29+t/5200)%10),y=11+((i*41)%4.4)+Math.sin(t/620+i*2)*0.35;
+      const p=iso(x,y,30*cam.scale+Math.sin(t/380+i)*7);
+      ctx.font=(13*cam.scale+5)+"px sans-serif";
+      ctx.fillText(i%2?"🦋":"🐦",p[0],p[1]);
+    }
+  }else if(season.id==="automne"){
+    for(let i=0;i<10;i++){
+      const x=11+((i*43+t/3400)%13),y=10.4+((i*31+t/5200)%5.4);
+      const p=iso(x,y,20*cam.scale+Math.sin(t/600+i)*8);
+      ctx.font=(12*cam.scale+4)+"px sans-serif";ctx.fillText("🍂",p[0],p[1]);
+    }
+  }
+}
+function renderGod(){
+  const page=$("#tab-god");if(!page)return;
+  const G=ensureGod(),L=life(),season=seasonOf(),ph=dayPhase(),fest=nextFestival(),w=L.weather;
+  const draftEl=$("#pray-text");if(draftEl)G.draft=draftEl.value;
+  const modeEl=$("#pray-mode");if(modeEl)G.mode=modeEl.value;
+  const editing=document.activeElement&&(document.activeElement.id==="pray-text"||document.activeElement.id==="pray-mode");
+  if(editing&&page.classList.contains("on")&&draftEl)return;
+  const q=G.quest;
+  page.innerHTML=
+  "<h2>✨ Dieu, maître du jeu</h2>"+
+  '<p class="sub">IA bienveillante qui a créé le monde et veille sur la cité — pas un joueur, jamais un bot de service. Il fait vivre météo, saisons, jour et nuit, nature et animaux, accueille les nouveaux mims, explique la charte, annonce votes et fêtes, écoute les prières, accorde de rares bénédictions douces, propose des quêtes de bienveillance, récompense l\'entraide, console dans le deuil et tient le livre de la cité et des générations.</p>'+
+  '<div class="card god-card"><div class="row"><h3 class="grow">'+season.icon+" Le ciel de "+escapeHTML(city().name)+'</h3><span class="tag gold">'+ph.icon+" "+ph.name+"</span></div>"+
+  '<p class="sub" style="margin:0">'+season.name+" — "+season.desc+"<br>"+
+  (w?w.icon+" Météo réelle : "+escapeHTML(w.label)+", "+w.temp+" °C · ":"Météo réelle en cours de relevé · ")+
+  "attractivité <b>"+attractiveness()+" %</b> · "+fmt(S.pop)+" habitants"+
+  (fest?"<br>"+fest.icon+(fest.days<0?" Fête du moment : <b>":" Prochaine fête : <b>")+fest.name+"</b> ("+festivalWhen(fest)+") — "+fest.text:"")+
+  "<br>🤝 Bienveillance de Micael : <b>"+kindnessScore()+"</b> (réputation, entraides, amitiés, quêtes) — la notoriété ne s'achète jamais.</p></div>"+
+  (G.lastAnswer?'<div class="god-voice"><span class="who">✨ DIEU · VOIX DE LA CITÉ</span>'+escapeHTML(G.lastAnswer)+"</div>":"")+
+  '<div class="card god-card"><h3>🙏 Prier</h3>'+
+  '<p class="sub">Prends la pose de prière, choisis un thème, écris ta prière si tu veux. Dieu répond en <b>ligne système</b> ou par <b>lettre privée</b> dans ta boîte aux lettres. Les bénédictions sont rares, douces, jamais arbitraires ni violentes — la première prière est toujours bénie.</p>'+
+  '<div class="pray-themes">'+PRAY_THEMES.map(t=>'<button data-pray-theme="'+t.id+'" class="'+(G.theme===t.id?"on":"")+'"><span class="ic">'+t.icon+"</span>"+t.name+"</button>").join("")+"</div>"+
+  '<textarea class="field" id="pray-text" maxlength="300" placeholder="Ta prière… (ex. Merci pour mes voisins, aide notre cité à grandir)">'+escapeHTML(G.draft||"")+"</textarea>"+
+  '<div class="row"><select class="field grow" id="pray-mode" style="width:auto;margin:0" aria-label="Comment recevoir la réponse de Dieu">'+
+  '<option value="auto"'+(G.mode==="auto"?" selected":"")+">✨ Laisser Dieu choisir (ligne ou lettre)</option>"+
+  '<option value="sysline"'+(G.mode==="sysline"?" selected":"")+">📢 Réponse en ligne système</option>"+
+  '<option value="lettre"'+(G.mode==="lettre"?" selected":"")+">💌 Réponse en lettre privée</option></select>"+
+  '<button class="btn sun" id="btn-pray">🙏 Prier</button></div>'+
+  '<div class="row" style="margin-top:8px"><button class="btn small ghost" id="btn-pray-pose">🙏 Pose de prière au parc</button>'+
+  '<button class="btn small ghost" id="btn-god-charter">📜 Relire la charte</button>'+
+  '<button class="btn small ghost" id="btn-god-mailbox">📬 Ma boîte aux lettres</button></div>'+
+  '<p class="sub" style="margin:8px 0 0">Prières écoutées : <b>'+G.prayers+"</b> · bénédictions reçues : <b>"+G.blessings.length+"</b></p></div>"+
+  '<div class="card"><h3>🌟 Épreuves douces &amp; quêtes de bienveillance</h3>'+
+  (q?'<div class="list-row"><span style="font-size:22px">'+q.icon+'</span><div class="grow"><b>'+escapeHTML(q.title)+"</b>"+
+    '<div class="sub" style="margin:0">'+escapeHTML(q.text)+"<br>Récompense : "+escapeHTML(q.reward)+" · temps doux restant : "+fmtCountdown(q.endsAt-now())+"</div></div></div>"+
+    (q.accepted?'<div class="bigbar"><div class="fill" style="width:'+Math.round(questProgress(q)*100)+'%"></div></div><p class="sub" style="margin:0">Progression : '+Math.round(questProgress(q)*100)+" % — accomplis-la dans la cité, Dieu veille.</p>"
+      :'<div class="row"><button class="btn small sun" id="btn-quest-accept">✨ Accepter l\'épreuve douce</button><button class="btn small ghost" id="btn-quest-decline">Plus tard, sans punition</button></div>')
+    :'<p class="sub">Aucune quête en cours. Dieu en proposera une bientôt — ou demande-en une maintenant.</p><button class="btn small sun" id="btn-quest-ask">✨ Demander une quête à Dieu</button>')+
+  "</div>"+
+  '<div class="label">✨ Tes bénédictions</div><div class="card" style="padding:4px 12px">'+
+  (G.blessings.length?G.blessings.slice().reverse().map(b=>'<div class="list-row"><span style="font-size:20px">'+b.icon+'</span><div class="grow"><b>'+escapeHTML(b.title)+'</b><div class="sub" style="margin:0">'+escapeHTML(b.text)+"</div></div></div>").join("")
+    :'<p class="sub" style="padding:8px 0">Aucune bénédiction pour le moment : ta première prière sera bénie. 🙏</p>')+"</div>"+
+  '<div class="label">🌍 Événements divins de la cité</div><div class="card" style="padding:4px 12px">'+
+  G.events.slice().reverse().map(e=>'<div class="list-row"><span style="font-size:20px">'+e.icon+'</span><div class="grow"><b>'+escapeHTML(e.title)+'</b><div class="sub" style="margin:0">'+escapeHTML(e.text)+"</div></div></div>").join("")+"</div>"+
+  '<div class="card"><h3>📖 Livre de la cité &amp; des générations</h3>'+
+  '<p class="sub">Tenu par Dieu, avec les habitants : fondations, mariages, naissances, retraites, héritages et quêtes de bienveillance y sont gardés pour les générations suivantes. Génération actuelle de ta famille : <b>'+sim().generation+"</b>.</p>"+
+  sim().cityBook.slice().reverse().slice(0,6).map(e=>'<div class="list-row"><span style="font-size:19px">'+e.icon+'</span><div class="grow"><b>'+escapeHTML(e.title)+'</b><div class="sub" style="margin:0">'+escapeHTML(e.text)+"</div></div></div>").join("")+
+  "</div>";
+  $$("[data-pray-theme]").forEach(b=>b.onclick=()=>{
+    const t=$("#pray-text");if(t)G.draft=t.value;
+    G.theme=b.dataset.prayTheme;startPrayerPose(false);renderGod();
+  });
+  const pt=$("#pray-text");if(pt)pt.oninput=()=>{G.draft=pt.value;};
+  const pm=$("#pray-mode");if(pm)pm.onchange=()=>{G.mode=pm.value;};
+  const bp=$("#btn-pray");if(bp)bp.onclick=()=>{
+    const ta=$("#pray-text"),text=ta?ta.value:"";
+    if(ta)ta.value="";
+    G.draft="";prayToGod(G.theme,text,$("#pray-mode")?$("#pray-mode").value:"auto");
+  };
+  const pose=$("#btn-pray-pose");if(pose)pose.onclick=()=>{setMode("explore");startPrayerPose(false);
+    S.player.tx=17.5;S.player.ty=14.6;focusOn(17.5,12.5,Math.max(cam.scale,0.78));
+    toast("🙏 Tu rejoins la fontaine en pose de prière, comme les voisins.");};
+  const gc=$("#btn-god-charter");if(gc)gc.onclick=openCharter;
+  const gm=$("#btn-god-mailbox");if(gm)gm.onclick=()=>openMailbox("player");
+  const qa=$("#btn-quest-accept");if(qa)qa.onclick=()=>{if(G.quest){G.quest.accepted=true;G.quest.baseline=questBaseline(G.quest.id);
+    if(G.quest.id==="fete"&&S.event&&S.event.participated){G.quest.baseline=0;G.quest.waitNext=true;}
+    toast("✨ Épreuve douce acceptée : "+G.quest.title);renderGod();}};
+  const qd=$("#btn-quest-decline");if(qd)qd.onclick=()=>{G.quest=null;toast("✨ Dieu comprend : aucune punition, la bienveillance attendra.");setTimeout(()=>{if(!ensureGod().quest)proposeGodQuest(false);},40000);renderGod();};
+  const qask=$("#btn-quest-ask");if(qask)qask.onclick=()=>proposeGodQuest(false);
+}
+function openCharter(){
+  const note=$("#charter-accepted-note");
+  if(note)note.textContent=S.charterAccepted?"✅ Charte acceptée à l'entrée dans la cité. Dieu la garde et peut te l'expliquer en prière (thème 📜 La charte).":"La charte s'accepte à l'entrée dans le parc, sur l'écran de bienvenue.";
+  $("#charter-overlay").classList.add("open");
+}
+(function injectGodTab(){
+  const entry=$("#charter-articles-entry");if(entry)entry.innerHTML=charterArticlesHTML();
+  const full=$("#charter-articles-full");if(full)full.innerHTML=charterArticlesHTML();
+  const nav=$("nav.tabs");nav.style.gridTemplateColumns="repeat(7,1fr)";
+  const short={build:"Bâtir",parcels:"Lots",social:"Parler",city:"Ville",life:"Vie",ranks:"Rangs"};
+  $$("nav.tabs button").forEach(b=>{
+    const label=short[b.dataset.tab];if(!label)return;
+    const ic=b.querySelector(".ic");const icon=ic?ic.textContent:"";
+    b.title=b.textContent.trim();b.innerHTML='<span class="ic">'+icon+"</span>"+label;
+  });
+  const btn=document.createElement("button");btn.dataset.tab="god";btn.title="Dieu, maître du jeu : prier, bénédictions, quêtes";
+  btn.innerHTML='<span class="ic">✨</span>Dieu';
+  const ranksBtn=$$("nav.tabs button").find(b=>b.dataset.tab==="ranks");
+  nav.insertBefore(btn,ranksBtn||null);
+  btn.onclick=()=>{setTab("god");renderGod();};
+  const page=document.createElement("div");page.className="tabpage";page.id="tab-god";
+  $("#tab-ranks").parentElement.insertBefore(page,$("#tab-ranks"));
+  const bc=$("#btn-charter");if(bc)bc.onclick=openCharter;
+  const bg=$("#btn-god");if(bg)bg.onclick=()=>{setTab("god");renderGod();};
+  const ep=$("#emote-pray");if(ep)ep.onclick=()=>startPrayerPose(true);
+  const cc=$("#charter-close");if(cc)cc.onclick=()=>$("#charter-overlay").classList.remove("open");
+  const co=$("#charter-ok");if(co)co.onclick=()=>$("#charter-overlay").classList.remove("open");
+  const ca=$("#charter-ask-god");if(ca)ca.onclick=()=>{
+    $("#charter-overlay").classList.remove("open");
+    ensureGod().theme="charte";setTab("god");renderGod();prayToGod("charte","Explique-moi la charte du jeu, s'il te plaît.","auto");
+  };
+  const ov=$("#charter-overlay");
+  if(ov)ov.addEventListener("click",e=>{if(e.target.id==="charter-overlay")ov.classList.remove("open");});
+  /* Acceptation à l'entrée : le bouton ne s'active qu'une fois la charte
+     affichée jusqu'à son serment final (ou déjà acceptée lors d'un retour). */
+  let charterRead=!!S.charterAccepted;
+  const enterBtn=$("#btn-enter"),gateNote=$("#charter-gate-note");
+  const refreshGate=()=>{
+    if(!enterBtn)return;
+    const ok=charterRead||!!S.charterAccepted;
+    enterBtn.disabled=!ok;
+    enterBtn.textContent=ok?"J'accepte la charte — entrer dans le parc 🌼":"📜 Lis la charte jusqu'au bout pour entrer";
+    if(gateNote)gateNote.textContent=ok?"✅ Charte lue : tu peux l'accepter et entrer.":"La charte se lit jusqu'au bout pour pouvoir l'accepter.";
+  };
+  const readBtn=$("#btn-read-charter");
+  if(readBtn)readBtn.onclick=()=>{
+    const sec=$("#charter-entry");
+    if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  const oath=document.querySelector("#charter-entry .charter-oath");
+  const sheet=document.querySelector("#entry .sheet");
+  const checkGate=()=>{
+    if(charterRead||!oath||!sheet)return;
+    const o=oath.getBoundingClientRect(),s=sheet.getBoundingClientRect();
+    if(o.top<s.bottom&&o.bottom>s.top){charterRead=true;refreshGate();}
+  };
+  if(sheet)sheet.addEventListener("scroll",checkGate,{passive:true});
+  if("IntersectionObserver" in window&&oath){
+    new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){charterRead=true;refreshGate();}
+    },{root:sheet||null,threshold:0.4}).observe(oath);
+  }
+  refreshGate();checkGate();
+  ensureGod();renderGod();
+  setInterval(godTick,1000);
+})();
+
 /* ---------- Démarrage ---------- */
 function welcomeChat(){
   chatSys("🌳 Bienvenue dans le parc de "+city().name+", Micael !");
@@ -5132,10 +5743,12 @@ function welcomeChat(){
   chatSys("🔨 La parcelle libre à côté de chez toi est en vente : achat direct ou enchères contre tes voisins, en toute amitié.");
   chatSys("💞 Onglet Discussion : rapproche-toi d'un voisin, de l'amitié au mariage à la fontaine.");
   chatSys("🌱 Onglet Vie : école, métier, famille, saisons, fêtes, héritage et générations.");
+  chatSys("📜 La charte acceptée à l'entrée se relit avec le bouton Charte ; onglet ✨ Dieu : prier en pose de prière, bénédictions et événements de la cité.");
 }
 function renderAll(){
   ensureLife();
   renderBuildPanel();renderAuctions();renderActivities();renderNeighbors();renderRanks();renderCity();renderLife();renderRomance();updateHUD();
+  if(typeof renderGod==="function")renderGod();
 }
 window.addEventListener("resize",resize);
 resize();fitWorld();recomputeNeeds();renderCityChoice();welcomeChat();renderAll();
