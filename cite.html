@@ -1,0 +1,2136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>MimsPark — Parc social et éditeur de parcelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dff3e4; --panel:#ffffff; --panel2:#f2faf3; --ink:#173d2a; --muted:#5d7a68;
+    --line:#cfe6d4; --green:#2e9e5b; --green-d:#1f7a44; --coral:#ff7a59; --sun:#f4b942;
+    --sky:#4aa8e0; --violet:#8b6fd8; --chip:#e8f6ec; --shadow:0 10px 30px rgba(23,61,42,.16);
+    --danger:#d64550;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d2419; --panel:#16301f; --panel2:#1b3a27; --ink:#eaf7ee; --muted:#a9c8b2;
+      --line:#2a4d36; --chip:#1f422c; --shadow:0 10px 30px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow:hidden}
+  button{font-family:inherit;min-height:36px;cursor:pointer;border:0}
+  h1,h2,h3{font-family:"Baloo 2","Nunito",sans-serif;margin:0}
+  #app{display:flex;flex-direction:column;height:100dvh}
+  /* ---------- Barre du haut ---------- */
+  header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);
+    border-bottom:2px solid var(--line);z-index:30;flex-wrap:wrap}
+  .city-badge{display:flex;align-items:center;gap:8px;font-weight:900}
+  .city-badge .tree{font-size:22px}
+  .city-badge small{display:block;color:var(--muted);font-weight:700;font-size:11px;line-height:1}
+  .city-badge .cname{font-family:"Baloo 2";font-size:18px;line-height:1.05}
+  .gauge{display:flex;align-items:center;gap:7px;background:var(--chip);border-radius:999px;padding:5px 11px 5px 9px;font-size:12px;font-weight:800}
+  .gauge .bar{width:86px;height:10px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
+  .gauge .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--sun));transition:width .6s}
+  .coins{display:flex;align-items:center;gap:6px;background:#fff3d6;color:#7a5410;border:2px solid #f0d48a;
+    border-radius:999px;padding:4px 12px;font-weight:900;font-size:15px}
+  @media (prefers-color-scheme: dark){.coins{background:#3d2f0e;color:#ffd97a;border-color:#6b5518}}
+  .spacer{flex:1}
+  .seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;gap:3px}
+  .seg button{border-radius:999px;padding:5px 14px;font-weight:900;background:transparent;color:var(--muted);font-size:14px}
+  .seg button.on{background:var(--green);color:#fff;box-shadow:0 3px 10px rgba(46,158,91,.4)}
+  .icon-btn{width:38px;height:38px;border-radius:50%;background:var(--chip);color:var(--ink);font-size:17px;font-weight:900}
+  .pill-btn{border-radius:999px;padding:6px 14px;font-weight:900;background:var(--chip);color:var(--ink);font-size:13px}
+  /* ---------- Scène + panneau ---------- */
+  #main{flex:1;display:flex;min-height:0}
+  #stage{flex:1;position:relative;min-width:0;min-height:0}
+  #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;max-width:min(92%,560px);
+    background:rgba(18,48,32,.88);color:#eafff0;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;
+    text-align:center;pointer-events:none;box-shadow:var(--shadow)}
+  #emotes{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+  #emotes button{width:42px;height:42px;border-radius:50%;background:var(--panel);font-size:20px;box-shadow:var(--shadow)}
+  #zoomctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+  #zoomctl button{width:40px;height:40px;border-radius:50%;background:var(--panel);color:var(--ink);font-size:19px;font-weight:900;box-shadow:var(--shadow)}
+  #visit-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;
+    background:var(--panel);border-radius:999px;padding:5px 6px 5px 16px;font-weight:800;font-size:13px;box-shadow:var(--shadow)}
+  #visit-banner button{background:var(--coral);color:#fff;border-radius:999px;padding:5px 13px;font-weight:900}
+  aside{width:368px;max-width:44vw;background:var(--panel);border-left:2px solid var(--line);
+    display:flex;flex-direction:column;min-height:0;z-index:20}
+  nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 8px 0}
+  nav.tabs button{border-radius:14px 14px 0 0;background:var(--panel2);color:var(--muted);font-weight:900;
+    font-size:12.5px;padding:8px 2px;border:2px solid var(--line);border-bottom:0;line-height:1.15}
+  nav.tabs button .ic{display:block;font-size:18px}
+  nav.tabs button.on{background:var(--panel);color:var(--green-d);box-shadow:inset 0 3px 0 var(--green)}
+  @media (prefers-color-scheme: dark){nav.tabs button.on{color:#7fe0a8}}
+  .tabpage{flex:1;overflow-y:auto;padding:12px;border-top:2px solid var(--line);display:none}
+  .tabpage.on{display:block}
+  .tabpage h2{font-size:19px;margin-bottom:2px}
+  .sub{color:var(--muted);font-size:12.5px;font-weight:700;margin:0 0 10px}
+  .card{background:var(--panel2);border:2px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}
+  .card h3{font-size:16px;margin-bottom:4px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .grow{flex:1}
+  .btn{background:var(--green);color:#fff;border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;
+    box-shadow:0 4px 12px rgba(46,158,91,.35)}
+  .btn:active{transform:translateY(1px)}
+  .btn.coral{background:var(--coral);box-shadow:0 4px 12px rgba(255,122,89,.4)}
+  .btn.sun{background:var(--sun);color:#5c3d05;box-shadow:0 4px 12px rgba(244,185,66,.45)}
+  .btn.ghost{background:var(--chip);color:var(--ink);box-shadow:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.small{padding:5px 12px;font-size:13px}
+  .tag{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:900;color:var(--muted)}
+  .tag.gold{background:#fff3d6;color:#7a5410}
+  .tag.coral{background:#ffe3da;color:#a03c22}
+  @media (prefers-color-scheme: dark){.tag.gold{background:#3d2f0e;color:#ffd97a}.tag.coral{background:#4a241a;color:#ffb59d}}
+  /* Outils */
+  .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .tools button{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:7px 2px;
+    font-weight:900;font-size:12px;color:var(--ink);line-height:1.15}
+  .tools button .ic{display:block;font-size:19px;margin-bottom:2px}
+  .tools button.on{border-color:var(--green);background:var(--chip);box-shadow:inset 0 0 0 1px var(--green)}
+  .tools button small{color:var(--muted);font-weight:800}
+  .label{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}
+  .palette{display:flex;flex-wrap:wrap;gap:6px}
+  .palette button{width:34px;height:34px;min-height:34px;border-radius:50%;border:3px solid rgba(0,0,0,.14);padding:0}
+  .palette button.on{border-color:var(--ink);transform:scale(1.14)}
+  .mats{display:flex;flex-wrap:wrap;gap:6px}
+  .mats button{background:var(--panel2);border:2px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:900;font-size:12.5px;color:var(--ink)}
+  .mats button.on{border-color:var(--green);background:var(--chip)}
+  .catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .catalog button{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:7px 3px;
+    font-weight:800;font-size:11.5px;color:var(--ink);line-height:1.2}
+  .catalog button .ic{display:block;font-size:22px}
+  .catalog button small{color:var(--muted);font-weight:800;display:block}
+  .catalog button.on{border-color:var(--coral);background:#fff0ea}
+  @media (prefers-color-scheme: dark){.catalog button.on{background:#40241b}}
+  .floors{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .floors button{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:6px 13px;font-weight:900;color:var(--ink)}
+  .floors button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  /* Enchères */
+  .auction{border-color:#f0d48a;background:linear-gradient(180deg,#fffaf0,var(--panel2))}
+  @media (prefers-color-scheme: dark){.auction{background:linear-gradient(180deg,#33290f,var(--panel2));border-color:#6b5518}}
+  .price{font-family:"Baloo 2";font-size:26px;font-weight:800;line-height:1}
+  .countdown{font-family:"Baloo 2";font-size:22px;font-weight:800;color:var(--danger)}
+  .countbar{height:9px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:7px 0}
+  .countbar .fill{height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));transition:width .3s linear}
+  .bidlog{font-size:12.5px;font-weight:700;color:var(--muted);margin:8px 0 0;padding:0;list-style:none}
+  .bidlog li{padding:2px 0;border-bottom:1px dashed var(--line)}
+  .bidlog b{color:var(--ink)}
+  /* Discussion */
+  #chatlog{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+  .msg{max-width:88%;padding:7px 12px;border-radius:16px;font-size:13.5px;font-weight:600;line-height:1.35}
+  .msg .who{display:block;font-size:11px;font-weight:900;margin-bottom:1px}
+  .msg.them{background:var(--panel2);border:2px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}
+  .msg.me{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+  .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12px;font-weight:800;text-align:center;padding:2px 8px}
+  #chatform{display:flex;gap:6px}
+  #chatinput{flex:1;border:2px solid var(--line);border-radius:999px;padding:9px 15px;font:inherit;font-weight:700;
+    background:var(--panel2);color:var(--ink);min-width:0}
+  .neighbor{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .neighbor:last-child{border-bottom:0}
+  .avatar-dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;font-weight:900;flex:none}
+  .neighbor .nm{font-weight:900;font-size:14px;line-height:1.1}
+  .neighbor .st{font-size:11.5px;color:var(--muted);font-weight:700}
+  /* Classements */
+  .rankrow{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:14px;margin-bottom:5px;background:var(--panel2);border:2px solid transparent}
+  .rankrow.me{border-color:var(--green);background:var(--chip)}
+  .rankrow .pos{font-family:"Baloo 2";font-size:18px;font-weight:800;width:30px;text-align:center;flex:none}
+  .rankrow .nm{font-weight:900;font-size:14px;line-height:1.15}
+  .rankrow .detail{font-size:11.5px;color:var(--muted);font-weight:700}
+  .rankrow .score{margin-left:auto;font-family:"Baloo 2";font-weight:800;font-size:17px;text-align:right}
+  .bigbar{height:16px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:8px 0 4px}
+  .bigbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#7ed957,var(--sun));transition:width .8s}
+  /* Toast + modales */
+  #toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:#173d2a;color:#eafff0;border-radius:16px;padding:12px 20px;
+    font-weight:800;font-size:14px;box-shadow:var(--shadow);z-index:80;transition:transform .35s;max-width:92vw;text-align:center}
+  #toast.show{transform:translate(-50%,0)}
+  .overlay{position:fixed;inset:0;background:rgba(14,38,24,.55);backdrop-filter:blur(3px);z-index:60;
+    display:none;align-items:center;justify-content:center;padding:14px}
+  .overlay.open{display:flex}
+  .sheet{background:var(--panel);border-radius:26px;max-width:680px;width:100%;max-height:92dvh;overflow-y:auto;
+    padding:22px;box-shadow:var(--shadow)}
+  .sheet h1{font-size:30px;line-height:1.1}
+  .sheet h2{font-size:20px;margin:16px 0 8px}
+  .cities{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .city-card{border:3px solid var(--line);background:var(--panel2);border-radius:18px;padding:13px 10px;text-align:left;color:var(--ink)}
+  .city-card.on{border-color:var(--green);background:var(--chip)}
+  .city-card:disabled{opacity:.65;cursor:not-allowed}
+  .city-card .ic{font-size:28px}
+  .city-card .nm{font-family:"Baloo 2";font-weight:800;font-size:17px;display:block}
+  .city-card small{color:var(--muted);font-weight:700;display:block;line-height:1.35;font-size:11.5px}
+  .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .step{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:11px;font-size:13px;font-weight:700;line-height:1.4}
+  .step .ic{font-size:22px;display:block;margin-bottom:3px}
+  .step b{display:block;font-size:14px}
+  .fine{color:var(--muted);font-size:12px;font-weight:700;margin-top:12px;line-height:1.45}
+  @media (max-width:760px){
+    #main{flex-direction:column}
+    #stage{flex:1.15}
+    aside{width:100%;max-width:none;flex:1;border-left:0;border-top:2px solid var(--line)}
+    .gauge .bar{width:52px}
+    .city-badge .cname{font-size:15px}
+    #hint{display:none}
+    .cities{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+    .sheet h1{font-size:24px}
+  }
+  @media (max-height:500px) and (orientation:landscape){
+    header{padding:3px 8px}
+    aside{width:318px}
+    .city-badge small{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="city-badge"><span class="tree">🌳</span>
+      <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">ville du parc</small></span>
+    </div>
+    <div class="gauge" title="Prestige de la ville"><span>⭐</span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
+    <div class="coins">🪙 <span id="hud-coins">3 000</span></div>
+    <div class="spacer"></div>
+    <div class="seg" role="tablist" aria-label="Mode">
+      <button id="mode-explore" class="on">🚶 Explorer</button>
+      <button id="mode-build">🏗️ Construire</button>
+    </div>
+    <button class="pill-btn" id="btn-cities">🏙️ Villes</button>
+    <button class="icon-btn" id="btn-help" aria-label="Tutoriel">?</button>
+  </header>
+
+  <div id="main">
+    <section id="stage">
+      <canvas id="game"></canvas>
+      <div id="visit-banner"><span id="visit-text"></span><button id="visit-back">Retour au parc</button></div>
+      <div id="emotes" aria-label="Emotes">
+        <button data-emote="👋" aria-label="Saluer">👋</button>
+        <button data-emote="😀" aria-label="Sourire">😀</button>
+        <button data-emote="❤️" aria-label="Cœur">❤️</button>
+        <button data-emote="🎵" aria-label="Musique">🎵</button>
+        <button data-emote="💃" aria-label="Danser">💃</button>
+      </div>
+      <div id="zoomctl">
+        <button id="zoom-in" aria-label="Zoomer">+</button>
+        <button id="zoom-out" aria-label="Dézoomer">−</button>
+        <button id="zoom-home" aria-label="Voir tout le quartier" style="font-size:15px">⌂</button>
+      </div>
+      <div id="hint">Clique sur le sol pour te déplacer, discute avec les voisins, puis construis ta maison.</div>
+    </section>
+
+    <aside>
+      <nav class="tabs" aria-label="Panneaux">
+        <button data-tab="build" class="on"><span class="ic">🏗️</span>Construire</button>
+        <button data-tab="parcels"><span class="ic">🏡</span>Parcelles</button>
+        <button data-tab="social"><span class="ic">💬</span>Discussion</button>
+        <button data-tab="ranks"><span class="ic">🏆</span>Classements</button>
+      </nav>
+
+      <!-- CONSTRUIRE -->
+      <div class="tabpage on" id="tab-build">
+        <h2>Éditeur de parcelle</h2>
+        <p class="sub">Crée ce que tu veux chez toi : bâtiment, étages, couleurs, intérieur, jardin. Chaque embellissement fait monter ta maison — et ta ville — dans les classements.</p>
+        <div class="card">
+          <div class="row"><h3 class="grow">Étage à éditer</h3><span class="tag" id="domain-tag">Domaine : 1 parcelle</span></div>
+          <div class="floors" id="floor-btns"></div>
+          <div class="row" style="margin-top:9px">
+            <button class="btn small sun" id="add-floor">➕ Ajouter un étage</button>
+            <button class="btn small ghost" id="toggle-roof">🏠 Toit : masqué en édition</button>
+          </div>
+        </div>
+        <div class="label">Outils</div>
+        <div class="tools" id="tools"></div>
+        <div class="label">Couleur</div>
+        <div class="palette" id="palette"></div>
+        <div class="label">Matériau (murs &amp; sols)</div>
+        <div class="mats" id="materials"></div>
+        <div class="label">Catalogue — intérieur &amp; jardin</div>
+        <div class="catalog" id="catalog"></div>
+        <div class="card" id="selection-card" style="margin-top:12px;display:none">
+          <h3 id="selection-title">Sélection</h3>
+          <p class="sub" id="selection-sub" style="margin-bottom:8px"></p>
+          <div class="row">
+            <button class="btn small" id="sel-recolor">🎨 Recolorer</button>
+            <button class="btn small ghost" id="sel-rotate">🔄 Tourner</button>
+            <button class="btn small coral" id="sel-delete">🗑️ Supprimer</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>💾 Ta construction</h3>
+          <p class="sub" style="margin-bottom:8px">Elle est enregistrée comme une donnée structurée éditable (parcelle, étages, murs, sols, objets, couleurs) — jamais comme une image figée.</p>
+          <div class="row">
+            <button class="btn small" id="btn-export">⬇️ Sauvegarder (JSON)</button>
+            <button class="btn small ghost" id="btn-import">⬆️ Charger</button>
+            <input type="file" id="import-file" accept="application/json" hidden>
+            <button class="btn small ghost" id="btn-reset">↺ Réinitialiser</button>
+          </div>
+          <p class="sub" id="data-stats" style="margin:8px 0 0"></p>
+        </div>
+      </div>
+
+      <!-- PARCELLES -->
+      <div class="tabpage" id="tab-parcels">
+        <h2>Parcelles &amp; enchères</h2>
+        <p class="sub">Agrandis ton domaine en récupérant la parcelle d'à côté : achat direct au prix affiché, ou première enchère — les voisins intéressés surenchériront, et chaque enchère prolonge le compte à rebours. L'argent des enchères est bloqué, puis rendu aux perdants.</p>
+        <div class="card">
+          <div class="row"><h3 class="grow">🏡 Ton domaine</h3><span class="tag gold" id="domain-size"></span></div>
+          <p class="sub" id="domain-desc" style="margin:0"></p>
+          <div class="label">Pas d'enchère</div>
+          <div class="mats" id="bid-steps">
+            <button data-step="50">+50 🪙</button>
+            <button data-step="100" class="on">+100 🪙</button>
+            <button data-step="250">+250 🪙</button>
+          </div>
+        </div>
+        <div id="auction-cards"></div>
+        <div class="card">
+          <h3>🌼 Gagner des pièces au parc</h3>
+          <p class="sub" style="margin-bottom:8px">Des activités douces entre voisins, sans compétition violente : la beauté, le luxe et la taille font la différence.</p>
+          <div class="row" id="activities"></div>
+        </div>
+      </div>
+
+      <!-- DISCUSSION -->
+      <div class="tabpage" id="tab-social">
+        <h2>Discussion du parc</h2>
+        <p class="sub">Le cœur de MimsPark : se retrouver, discuter, s'inviter. Tes voisins sont des joueurs simulés pour cette démo.</p>
+        <div id="chatlog"></div>
+        <form id="chatform">
+          <input id="chatinput" type="text" maxlength="140" placeholder="Écris aux voisins du parc…" autocomplete="off">
+          <button class="btn" type="submit">Envoyer</button>
+        </form>
+        <div class="label">Voisins en ligne</div>
+        <div class="card" id="neighbor-list" style="padding:4px 12px"></div>
+      </div>
+
+      <!-- CLASSEMENTS -->
+      <div class="tabpage" id="tab-ranks">
+        <h2>Classements</h2>
+        <p class="sub">Ton objectif : la plus belle maison, l'intérieur le plus luxueux, le plus grand domaine. L'objectif collectif : la ville la mieux classée du serveur.</p>
+        <div class="card">
+          <div class="row"><h3 class="grow" id="city-growth-title">🌱 Croissance de Valfleur</h3><span class="tag gold" id="city-level-tag"></span></div>
+          <div class="bigbar"><div class="fill" id="city-growth-fill"></div></div>
+          <p class="sub" id="city-growth-desc" style="margin:0"></p>
+          <p class="sub" id="city-pop-desc" style="margin:6px 0 0"></p>
+        </div>
+        <div class="label">🏆 Maisons du quartier — beauté · luxe · taille</div>
+        <div id="house-ranks"></div>
+        <div class="label">🏙️ Villes du serveur</div>
+        <div id="city-ranks"></div>
+        <div class="card">
+          <h3>🆕 De nouvelles villes ouvrent</h3>
+          <p class="sub" id="new-city-desc" style="margin:0"></p>
+          <div class="bigbar"><div class="fill" id="new-city-fill"></div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Entrée : choix de ville + tutoriel -->
+<div class="overlay open" id="entry">
+  <div class="sheet">
+    <h1>🌳 Bienvenue à MimsPark</h1>
+    <p class="sub" style="font-size:14px;margin-top:6px">Un parc social où l'on vient pour discuter, jouer et construire la plus belle maison du quartier. Aucune violence, aucun dégât : ici, on se bat à coups de beauté, de luxe et de jardins fleuris.</p>
+    <h2>🏙️ Choisis ta ville</h2>
+    <div class="cities" id="city-choice"></div>
+    <h2>🎮 Comment jouer</h2>
+    <div class="steps">
+      <div class="step"><span class="ic">🚶</span><b>Explore &amp; discute</b>Clique sur le sol pour te déplacer dans le parc, salue les voisins, envoie des emotes et invite-les chez toi.</div>
+      <div class="step"><span class="ic">🏗️</span><b>Construis chez toi</b>Dans ta parcelle, tu crées tout : murs, portes, fenêtres, sols, toit, étages, couleurs, meubles et jardin, comme dans Les Sims.</div>
+      <div class="step"><span class="ic">🔨</span><b>Agrandis ton domaine</b>La parcelle libre d'à côté s'achète ou se joue aux enchères contre tes voisins. Gagne-la et les deux parcelles fusionnent.</div>
+      <div class="step"><span class="ic">🏆</span><b>Fais grandir ta ville</b>Chaque embellissement fait monter le prestige de ta ville face aux autres villes du serveur.</div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn coral" id="btn-enter" style="font-size:17px;padding:12px 28px">Entrer dans le parc 🌼</button>
+      <span class="tag">Prototype jouable — voisins et villes simulés</span>
+    </div>
+    <p class="fine">Astuce : en mode Construire, clique près du bord d'une case pour poser un mur, une porte ou une fenêtre sur ce bord précis. Glisse pour peindre sols, murs et toit en série.</p>
+  </div>
+</div>
+
+<!-- Confirmation -->
+<div class="overlay" id="confirm">
+  <div class="sheet" style="max-width:420px">
+    <h2 id="confirm-title" style="margin-top:0"></h2>
+    <p class="sub" id="confirm-text" style="font-size:14px"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn ghost" id="confirm-no">Annuler</button>
+      <button class="btn coral" id="confirm-yes">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+/* ================= MimsPark — parc social, éditeur, enchères, ville vivante ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>Math.round(n).toLocaleString("fr-FR");
+const now=()=>Date.now();
+
+const W=36,H=27;
+const RECT={
+  lina:{x:1,y:1,w:8,h:8}, noah:{x:10,y:1,w:8,h:8}, chloe:{x:19,y:1,w:8,h:8}, sam:{x:27,y:1,w:8,h:8},
+  absent:{x:1,y:18,w:8,h:8}, player:{x:9,y:18,w:8,h:8}, libre:{x:17,y:18,w:8,h:8}, hugo:{x:26,y:18,w:8,h:8},
+  commA:{x:1,y:10,w:7,h:6}, commB:{x:28,y:10,w:7,h:6}, park:{x:10,y:10,w:15,h:6}
+};
+const inRect=(x,y,r)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
+
+const PALETTE=["#ffffff","#f6e7c8","#f2b8a0","#e88ca0","#c96f4a","#8a5a3b","#7fb069","#4f9d8f","#5b8e7d","#6aa9e9","#4a6fa5","#9b7ede","#f4d35e","#ee964b","#d64550","#5a5a72"];
+const MATERIALS={
+  standard:{name:"Standard",mult:1,luxe:0}, bois:{name:"Bois",mult:1.4,luxe:2},
+  brique:{name:"Brique",mult:1.6,luxe:3}, pierre:{name:"Pierre",mult:2,luxe:5},
+  marbre:{name:"Marbre ✨",mult:3,luxe:9}, verre:{name:"Verre",mult:2.2,luxe:6}
+};
+const CATALOG=[
+  {id:"canape",name:"Canapé",icon:"🛋️",cost:120,luxe:8},{id:"table",name:"Table",icon:"🪑",cost:60,luxe:4},
+  {id:"chaise",name:"Chaise",icon:"💺",cost:35,luxe:2},{id:"lit",name:"Lit",icon:"🛏️",cost:140,luxe:8},
+  {id:"lampe",name:"Lampe",icon:"💡",cost:45,luxe:3},{id:"plante",name:"Plante",icon:"🪴",cost:30,luxe:3},
+  {id:"biblio",name:"Bibliothèque",icon:"📚",cost:110,luxe:7},{id:"piano",name:"Piano",icon:"🎹",cost:320,luxe:16},
+  {id:"baignoire",name:"Baignoire",icon:"🛁",cost:160,luxe:9},{id:"cuisine",name:"Cuisine",icon:"🍳",cost:200,luxe:11},
+  {id:"tv",name:"Écran cinéma",icon:"📺",cost:180,luxe:10},{id:"tapis",name:"Tapis",icon:"🧶",cost:50,luxe:4},
+  {id:"arbre",name:"Arbre",icon:"🌳",cost:40,luxe:4,garden:1},{id:"fleurs",name:"Fleurs",icon:"🌸",cost:20,luxe:3,garden:1},
+  {id:"banc",name:"Banc",icon:"🪵",cost:55,luxe:4,garden:1},{id:"piscine",name:"Piscine",icon:"🏊",cost:380,luxe:18,garden:1},
+  {id:"fontaine",name:"Fontaine",icon:"⛲",cost:240,luxe:13,garden:1},{id:"balançoire",name:"Balançoire",icon:"🎠",cost:130,luxe:7,garden:1}
+];
+const CAT=id=>CATALOG.find(c=>c.id===id);
+const TOOLS=[
+  {id:"select",name:"Sélection",icon:"👆"},{id:"wall",name:"Mur",icon:"🧱",cost:20},
+  {id:"door",name:"Porte",icon:"🚪",cost:45},{id:"window",name:"Fenêtre",icon:"🪟",cost:35},
+  {id:"floor",name:"Sol",icon:"🟫",cost:8},{id:"roof",name:"Toit",icon:"🏠",cost:25},
+  {id:"object",name:"Objet",icon:"🛋️"},{id:"erase",name:"Gomme",icon:"🧽"}
+];
+const BUILDINGS={
+  hopital:{name:"Hôpital",icon:"🏥",color:"#ffffff",roof:"#d64550",needs:{sante:38},job:"Médecin",jobIcon:"🩺",desc:"Soigne les habitants, la santé grimpe."},
+  police:{name:"Commissariat",icon:"🚓",color:"#dbeafe",roof:"#4a6fa5",needs:{securite:38},job:"Policier·ère",jobIcon:"👮",desc:"Des policiers joueurs veillent sur le quartier."},
+  mairie:{name:"Hôtel de ville",icon:"🏛️",color:"#f6e7c8",roof:"#8a5a3b",needs:{culture:16,commerce:12,securite:10},job:"Employé·e de mairie",jobIcon:"🗂️",desc:"Le cœur civique : culture, commerce, sécurité."},
+  supermarche:{name:"Supermarché",icon:"🛒",color:"#e6f7e9",roof:"#2e9e5b",needs:{nourriture:32,commerce:26},job:"Caissier·ère",jobIcon:"🧾",desc:"Nourriture et commerce pour tout le monde."},
+  restaurant:{name:"Restaurant",icon:"🍽️",color:"#ffe9d6",roof:"#ee964b",needs:{nourriture:26,culture:12},job:"Restaurateur·rice",jobIcon:"👨‍🍳",desc:"On y mange, on s'y retrouve, on y discute."},
+  bibliotheque:{name:"Bibliothèque",icon:"📚",color:"#efe7fb",roof:"#9b7ede",needs:{culture:38},job:"Bibliothécaire",jobIcon:"📖",desc:"La culture fait rester les habitants."}
+};
+const NEEDS=[
+  {id:"sante",name:"Santé",icon:"❤️"},{id:"securite",name:"Sécurité",icon:"🛡️"},
+  {id:"nourriture",name:"Nourriture",icon:"🥖"},{id:"commerce",name:"Commerce",icon:"🛍️"},
+  {id:"culture",name:"Culture",icon:"🎭"}
+];
+const CITIES=[
+  {id:"valfleur",name:"Valfleur",icon:"🌸",pop:342,prestige:1240,desc:"Ville fleurie, quartier du parc central. Idéale pour débuter.",open:true},
+  {id:"riveclaire",name:"Riveclaire",icon:"🌊",pop:518,prestige:1980,desc:"Plus grande, plus de voisins, la concurrence y est rude.",open:true},
+  {id:"montclair",name:"Montclair",icon:"⛰️",pop:0,prestige:0,desc:"Ouvre quand le serveur atteindra 1 200 joueurs (actuellement 842).",open:false}
+];
+const CHAT_LINES=[
+  "Quelqu'un a vu les fleurs près de la fontaine ? 🌸","Je refais mon salon, je vise le canapé le plus luxueux du quartier !",
+  "On se retrouve au parc central dans cinq minutes ?","Ma maison a gagné deux places au classement, je suis trop content·e 🏆",
+  "Il nous faudrait un supermarché, je dois traverser toute la ville pour du pain 🥖",
+  "Qui vote quoi pour la parcelle communautaire ?","J'ai ajouté un étage, venez visiter !",
+  "La ville monte au classement quand on embellit tous ensemble ✨","Un petit concert de guitare près des bancs ? 🎵",
+  "Je garde mes pièces pour la parcelle libre, désolé les voisins 😄","Le parc est magnifique aujourd'hui 🌳",
+  "Si on couvre tous les besoins, les habitants resteront et la ville grandira !"
+];
+const REPLIES=[
+  "Bonne idée ! On en parle au parc ? 🌳","Ah oui, je suis d'accord !","Viens voir chez moi, je te montre ce que j'ai construit 🏡",
+  "Haha, excellent 😀","On organise ça ensemble ?","C'est exactement ce qu'il faut à la ville ! ✨"
+];
+
+/* ---------- Donnée structurée d'une construction ---------- */
+const emptyLevel=()=>({walls:{},floors:{},objects:[],roof:{}});
+const wallKey=(x,y,side)=>x+","+y+","+side;
+function setWall(level,x,y,side,type,color,material){
+  level.walls[wallKey(x,y,side)]={x,y,side,type,color,material:material||"standard"};
+}
+function genHouse(level,rect,o){
+  for(let x=rect.x;x<rect.x+rect.w;x++)for(let y=rect.y;y<rect.y+rect.h;y++){
+    level.floors[x+","+y]={x,y,color:o.floor,material:o.floorMat||"bois"};
+    level.roof[x+","+y]={x,y,color:o.roof};
+  }
+  for(let y=rect.y;y<rect.y+rect.h;y++){ setWall(level,rect.x,y,"x0","wall",o.wall,o.mat); setWall(level,rect.x+rect.w,y,"x0","wall",o.wall,o.mat); }
+  for(let x=rect.x;x<rect.x+rect.w;x++){ setWall(level,x,rect.y,"y0","wall",o.wall,o.mat); setWall(level,x,rect.y+rect.h,"y0","wall",o.wall,o.mat); }
+  setWall(level,o.doorX,rect.y+rect.h,"y0","door",o.door||"#8a5a3b","bois");
+  (o.windows||[]).forEach(([x,y,side])=>setWall(level,x,y,side,"window",o.wall,o.mat));
+  (o.objects||[]).forEach(ob=>level.objects.push({id:Math.random().toString(36).slice(2),rot:0,...ob}));
+}
+function starterLevel(){
+  const lv=emptyLevel();
+  genHouse(lv,{x:11,y:20,w:4,h:4},{wall:"#f6e7c8",roof:"#c96f4a",floor:"#e8c39a",doorX:12,
+    windows:[[13,24,"y0"],[15,21,"x0"],[11,20,"y0"]],
+    objects:[
+      {type:"canape",x:11,y:21,color:"#4f9d8f"},{type:"table",x:13,y:22,color:"#8a5a3b"},
+      {type:"chaise",x:13,y:21,color:"#ee964b"},{type:"lampe",x:14,y:20,color:"#f4d35e"},
+      {type:"plante",x:14,y:23,color:"#7fb069"},{type:"tapis",x:12,y:22,color:"#e88ca0"},
+      {type:"biblio",x:11,y:20,color:"#8a5a3b"}
+    ]});
+  [[12,24],[12,25]].forEach(([x,y])=>lv.floors[x+","+y]={x,y,color:"#cfd8dc",material:"pierre"});
+  lv.objects.push(
+    {id:"g1",type:"arbre",x:10,y:19,rot:0,color:"#2e9e5b"},
+    {id:"g2",type:"fleurs",x:10,y:24,rot:0,color:"#e88ca0"},
+    {id:"g3",type:"fleurs",x:15,y:24,rot:0,color:"#f4d35e"},
+    {id:"g4",type:"banc",x:15,y:19,rot:0,color:"#8a5a3b"});
+  return lv;
+}
+const NEIGHBOR_DEFS=[
+  {id:"lina",name:"Lina",parcel:"lina",house:{x:3,y:3,w:4,h:4},wall:"#fbe3ec",roof:"#d64550",floor:"#f3d9c8",color:"#e88ca0",hair:"#5a3a2a",beauty:86,luxe:64,skin:"#f2c9a4"},
+  {id:"noah",name:"Noah",parcel:"noah",house:{x:12,y:3,w:4,h:4},wall:"#dceefb",roof:"#4a6fa5",floor:"#d9e6f2",color:"#4a6fa5",hair:"#2b2b2b",beauty:74,luxe:88,skin:"#c98d64"},
+  {id:"chloe",name:"Chloé",parcel:"chloe",house:{x:21,y:3,w:4,h:4},wall:"#e9f6df",roof:"#2e9e5b",floor:"#e8c39a",color:"#2e9e5b",hair:"#b5651d",beauty:98,luxe:72,skin:"#f2c9a4"},
+  {id:"sam",name:"Sam",parcel:"sam",house:{x:29,y:3,w:4,h:4},wall:"#f3e8fd",roof:"#9b7ede",floor:"#e6dcf5",color:"#9b7ede",hair:"#3a2a5a",beauty:68,luxe:95,skin:"#8a5a3b"},
+  {id:"hugo",name:"Hugo",parcel:"hugo",house:{x:28,y:20,w:4,h:4},wall:"#fff3d6",roof:"#ee964b",floor:"#f0dfba",color:"#ee964b",hair:"#6b4423",beauty:79,luxe:58,skin:"#f2c9a4"}
+];
+function neighborLevel(d){
+  const lv=emptyLevel();
+  genHouse(lv,d.house,{wall:d.wall,roof:d.roof,floor:d.floor,doorX:d.house.x+1,
+    windows:[[d.house.x+2,d.house.y+d.house.h,"y0"],[d.house.x+d.house.w,d.house.y+1,"x0"]],
+    objects:[
+      {type:"canape",x:d.house.x,y:d.house.y+1,color:d.color},
+      {type:"table",x:d.house.x+2,y:d.house.y+2,color:"#8a5a3b"},
+      {type:"lampe",x:d.house.x+3,y:d.house.y,color:"#f4d35e"},
+      {type:"plante",x:d.house.x+3,y:d.house.y+3,color:"#7fb069"}]});
+  const p=RECT[d.parcel];
+  lv.objects.push({id:d.id+"t",type:"arbre",x:p.x+1,y:p.y+1,rot:0,color:"#2e9e5b"},
+    {id:d.id+"f",type:"fleurs",x:p.x+p.w-2,y:p.y+p.h-2,rot:0,color:d.color});
+  return lv;
+}
+function absentLevel(){
+  const lv=emptyLevel();
+  genHouse(lv,{x:3,y:20,w:4,h:4},{wall:"#b8b8b0",roof:"#6e6e66",floor:"#c9c2b4",doorX:4,windows:[[5,24,"y0"]]});
+  lv.objects.push({id:"af",type:"fleurs",x:2,y:24,rot:0,color:"#9b7ede"},{id:"at",type:"arbre",x:7,y:19,rot:0,color:"#5b8e7d"});
+  return lv;
+}
+function communityLevel(lot,type){
+  const b=BUILDINGS[type], lv=emptyLevel(), r=lot.rect;
+  const house={x:r.x+1,y:r.y+1,w:r.w-2,h:r.h-2};
+  genHouse(lv,house,{wall:b.color,roof:b.roof,floor:"#e8e2d4",floorMat:"pierre",doorX:house.x+2,
+    windows:[[house.x+1,house.y+house.h,"y0"],[house.x+3,house.y+house.h,"y0"],[house.x+house.w,house.y+1,"x0"]],
+    objects:[{type:"table",x:house.x+1,y:house.y+1,color:"#8a5a3b"},{type:"plante",x:house.x+house.w-1,y:house.y+house.h-1,color:"#7fb069"}]});
+  lv.objects.push({id:"cf1",type:"fleurs",x:r.x,y:r.y+r.h-1,rot:0,color:"#e88ca0"},
+    {id:"cf2",type:"banc",x:r.x+r.w-1,y:r.y+r.h-1,rot:0,color:"#8a5a3b"});
+  return lv;
+}
+
+/* ---------- État du jeu ---------- */
+let S;
+function freshState(cityId){
+  const city=CITIES.find(c=>c.id===cityId)||CITIES[0];
+  const neighbors=NEIGHBOR_DEFS.map((d,i)=>({...d,level:neighborLevel(d),job:null,
+    x:13+i*2.2,y:12.5+(i%2)*2,tx:13+i*2.2,ty:12.5+(i%2)*2,bubble:"",bubbleUntil:0,
+    wanderAt:now()+rnd(2000,9000),invitedUntil:0,homeAt:0}));
+  return {
+    cityId:city.id, coins:3000, mode:"explore", tool:"select", color:"#f6e7c8", material:"standard",
+    catalogSel:"canape", level:0, roofInEdit:false, bidStep:100, selection:null, visiting:null,
+    ownedRects:[{...RECT.player}], levels:[starterLevel()],
+    player:{name:"Micael",x:12.5,y:16.5,tx:12.5,ty:16.5,color:"#ff7a59",hair:"#3a2a1a",skin:"#f2c9a4",bubble:"",bubbleUntil:0},
+    neighbors, absent:{level:absentLevel(),gone:false},
+    auctions:{
+      libre:{id:"libre",rect:{...RECT.libre},title:"Parcelle libre voisine",desc:"Côte à côte avec ton domaine : gagne-la et les deux parcelles fusionnent, tu pourras construire à cheval sur les deux.",
+        status:"open",buyPrice:1400,startBid:700,current:0,leader:null,endsAt:0,log:[],bidders:["hugo","chloe"],budgets:{}},
+      absent:{id:"absent",rect:{...RECT.absent},title:"Parcelle de Milo, joueur absent",desc:"Milo ne s'est pas connecté depuis 92 jours : après avertissements, sa parcelle est mise aux enchères. Elle touche aussi ton domaine.",
+        status:"open",buyPrice:null,startBid:550,current:0,leader:null,endsAt:0,log:[],bidders:["lina","noah"],budgets:{}}
+    },
+    lots:[
+      {id:"commA",rect:{...RECT.commA},name:"Parcelle communautaire A",status:"vote",type:null,level:null,
+       votes:{},playerVote:null,endsAt:now()+90000,progress:0,proposedBy:null,yes:0,no:0},
+      {id:"commB",rect:{...RECT.commB},name:"Parcelle communautaire B",status:"locked",type:null,level:null,
+       votes:{},playerVote:null,endsAt:0,progress:0,proposedBy:null,yes:0,no:0}
+    ],
+    needs:{sante:25,securite:30,nourriture:35,commerce:30,culture:20},
+    pop:city.pop, popTrend:0, job:null, serviceReadyAt:0,
+    simCities:[
+      {name:"Bellevue",beauty:520,pop:410,needs:58},{name:"Portlumière",beauty:610,pop:465,needs:64},
+      {name:"Colline-aux-Pins",beauty:430,pop:356,needs:52},{name:"Riveclaire",beauty:690,pop:518,needs:66}
+    ].filter(c=>c.name!==city.name),
+    activities:{arroser:0,guitare:0,aider:0},
+    lastAmbient:now()+14000, lastBuildEvent:now()+50000, lastPopTick:now()+6000, lastCityTick:now()+9000,
+    prestigeLevel:1
+  };
+}
+S=freshState("valfleur");
+const city=()=>CITIES.find(c=>c.id===S.cityId);
+const personName=id=>id==="player"?"Micael":(S.neighbors.find(n=>n.id===id)||{}).name||id;
+const ownedTiles=()=>S.ownedRects.reduce((a,r)=>a+r.w*r.h,0);
+const inOwned=(x,y)=>S.ownedRects.some(r=>inRect(x,y,r));
+
+/* ---------- Scores : beauté, luxe, taille, besoins, attractivité ---------- */
+function playerScores(){
+  let walls=0,roof=0,floors=0,luxe=0,garden=0;const colors=new Set();
+  S.levels.forEach(lv=>{
+    Object.values(lv.walls).forEach(w=>{walls++;colors.add(w.color);luxe+=MATERIALS[w.material].luxe;});
+    Object.values(lv.roof).forEach(r=>{roof++;colors.add(r.color);});
+    Object.values(lv.floors).forEach(f=>{floors++;luxe+=MATERIALS[f.material].luxe;});
+    lv.objects.forEach(o=>{const c=CAT(o.type);luxe+=c?c.luxe:0;if(c&&c.garden)garden++;colors.add(o.color);});
+  });
+  const beauty=Math.round(walls*1.6+roof*2.2+garden*4+colors.size*3+(S.levels.length-1)*25);
+  const size=ownedTiles();
+  return {beauty,luxe:Math.round(luxe),size,total:beauty+Math.round(luxe)+size};
+}
+function houseRankings(){
+  const rows=S.neighbors.map(n=>({name:n.name,color:n.color,beauty:n.beauty,luxe:n.luxe,size:64,total:n.beauty+n.luxe+64,me:false}));
+  const p=playerScores();
+  rows.push({name:"Micael (toi)",color:"#ff7a59",...p,me:true});
+  return rows.sort((a,b)=>b.total-a.total);
+}
+const needsAvg=()=>NEEDS.reduce((a,n)=>a+S.needs[n.id],0)/NEEDS.length;
+function attractiveness(){
+  const beautyTotal=houseRankings().reduce((a,r)=>a+r.beauty,0);
+  return clamp(Math.round(needsAvg()*0.72+Math.min(28,beautyTotal/38)),0,100);
+}
+function cityScore(){
+  const beautyTotal=houseRankings().reduce((a,r)=>a+r.beauty,0);
+  return Math.round(beautyTotal+S.pop*1.6+needsAvg()*14);
+}
+function cityRankings(){
+  const beautyTotal=houseRankings().reduce((a,r)=>a+r.beauty,0);
+  const rows=S.simCities.map(c=>({...c,score:Math.round(c.beauty+c.pop*1.6+c.needs*14),me:false}));
+  rows.push({name:city().name,beauty:beautyTotal,pop:S.pop,needs:Math.round(needsAvg()),score:cityScore(),me:true});
+  return rows.sort((a,b)=>b.score-a.score);
+}
+function prestigeInfo(){
+  const score=cityScore(), level=1+Math.floor(score/900);
+  return {score,level,progress:(score%900)/900};
+}
+
+/* ---------- Rendu isométrique ---------- */
+const canvas=$("#game"), ctx=canvas.getContext("2d");
+let CW=800,CH=600,DPR=1;
+const cam={ox:400,oy:40,scale:0.62};
+const tw=()=>64*cam.scale, th=()=>32*cam.scale, wallH=()=>37*cam.scale;
+const iso=(x,y,z=0)=>[cam.ox+(x-y)*tw()/2, cam.oy+(x+y)*th()/2-(z||0)];
+function shade(hex,f){
+  const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+  r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);
+  return "rgb("+r+","+g+","+b+")";
+}
+function poly(pts,fill,stroke,lw){
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.stroke();}
+}
+function diamond(x,y,z,fill,stroke){
+  const c=iso(x+0.5,y+0.5,z);
+  poly([[c[0],c[1]-th()/2],[c[0]+tw()/2,c[1]],[c[0],c[1]+th()/2],[c[0]-tw()/2,c[1]]],fill,stroke);
+}
+function rectPoly(r,z,fill,stroke,lw){
+  poly([iso(r.x,r.y,z),iso(r.x+r.w,r.y,z),iso(r.x+r.w,r.y+r.h,z),iso(r.x,r.y+r.h,z)],fill,stroke,lw);
+}
+function groundKind(x,y){
+  if(inRect(x,y,RECT.park)) return (x===17||y===12||y===13)?"path":"park";
+  if(y===9||y===16||y===26) return "street";
+  if(y===17) return "sidewalk";
+  if((x===9||x===18||x===26)&&y<9) return "street";
+  if(x===25&&y>=10) return "street";
+  if((x===8||x===26||x===27)&&y>=10&&y<16) return "street";
+  for(const k of ["lina","noah","chloe","sam","absent","player","libre","hugo"]) if(inRect(x,y,RECT[k])) return "parcel";
+  if(inRect(x,y,RECT.commA)||inRect(x,y,RECT.commB)) return "comm";
+  return "grass";
+}
+const PARK_TREES=[[11,10],[14,10],[21,10],[24,11],[11,15],[14,15],[21,15],[24,15],[5,4],[32,13],[4,13],[31,22]];
+const PARK_BENCHES=[[15,11],[20,14],[13,14],[22,11]];
+let hover=null, particles=[];
+function burst(x,y,colors){
+  const p=iso(x,y,60*cam.scale);
+  for(let i=0;i<70;i++)particles.push({x:p[0],y:p[1],vx:rnd(-2.4,2.4),vy:rnd(-4.4,-1),g:0.12,life:rnd(45,85),c:pick(colors||PALETTE),s:rnd(3,6)});
+}
+function drawBox(x,y,w,d,h,color,z){
+  const a=iso(x,y,z),b=iso(x+w,y,z),c=iso(x+w,y+d,z),e=iso(x,y+d,z);
+  const a2=[a[0],a[1]-h],b2=[b[0],b[1]-h],c2=[c[0],c[1]-h],e2=[e[0],e[1]-h];
+  poly([e,c,c2,e2],shade(color,0.78)); poly([b,c,c2,b2],shade(color,0.92)); poly([a2,b2,c2,e2],shade(color,1.12));
+  return c2;
+}
+function drawTree(x,y,z,color,s){
+  s=s||1;const p=iso(x,y,z),u=cam.scale*s;
+  ctx.fillStyle="rgba(0,0,0,.16)";ctx.beginPath();ctx.ellipse(p[0],p[1],17*u,7*u,0,0,7);ctx.fill();
+  ctx.fillStyle="#8a5a3b";ctx.fillRect(p[0]-3*u,p[1]-24*u,6*u,24*u);
+  [[0,-46,24],[-15,-34,17],[15,-34,17],[0,-30,19]].forEach(([dx,dy,r],i)=>{
+    ctx.fillStyle=shade(color,i===0?1.12:0.95);ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,r*u,0,7);ctx.fill();});
+  ctx.fillStyle="rgba(255,255,255,.35)";
+  [[-8,-52],[7,-42],[-14,-36]].forEach(([dx,dy])=>{ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,3.4*u,0,7);ctx.fill();});
+}
+function drawObject(o,z){
+  const x=o.x+0.5,y=o.y+0.5,u=cam.scale,p=iso(x,y,z),c=o.color;
+  ctx.fillStyle="rgba(0,0,0,.14)";ctx.beginPath();ctx.ellipse(p[0],p[1]+2*u,15*u,6*u,0,0,7);ctx.fill();
+  switch(o.type){
+    case "arbre": drawTree(x,y,z,c,1.05);break;
+    case "fleurs":
+      for(let i=0;i<9;i++){const a=i*2.4,dx=Math.cos(a)*13*u,dy=Math.sin(a)*6*u;
+        ctx.strokeStyle="#2e9e5b";ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(p[0]+dx,p[1]+dy);ctx.lineTo(p[0]+dx,p[1]+dy-8*u);ctx.stroke();
+        ctx.fillStyle=i%2?c:"#ffffff";ctx.beginPath();ctx.arc(p[0]+dx,p[1]+dy-10*u,4*u,0,7);ctx.fill();
+        ctx.fillStyle="#f4d35e";ctx.beginPath();ctx.arc(p[0]+dx,p[1]+dy-10*u,1.7*u,0,7);ctx.fill();}
+      break;
+    case "tapis": diamond(o.x,o.y,z+1,shade(c,1),"rgba(255,255,255,.7)");diamond(o.x+0.18,o.y+0.18,z+1.5,null,null);
+      {const q=iso(x,y,z+2);poly([[q[0],q[1]-th()*0.32],[q[0]+tw()*0.32,q[1]],[q[0],q[1]+th()*0.32],[q[0]-tw()*0.32,q[1]]],shade(c,0.85));}break;
+    case "piscine":
+      diamond(o.x,o.y,z+2,"#e8f6fb");{const q=iso(x,y,z+3);
+      poly([[q[0],q[1]-th()*0.4],[q[0]+tw()*0.4,q[1]],[q[0],q[1]+th()*0.4],[q[0]-tw()*0.4,q[1]]],"#38b6e3");
+      ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2*u;ctx.beginPath();
+      ctx.arc(q[0]-8*u,q[1],7*u,0.2,2.6);ctx.arc(q[0]+9*u,q[1]+3*u,7*u,0.2,2.6);ctx.stroke();}break;
+    case "fontaine": drawFountain(x,y,z,0.62);break;
+    case "banc":
+      drawBox(o.x+0.12,o.y+0.32,0.76,0.3,7*u,"#a9744f",z);
+      drawBox(o.x+0.12,o.y+0.2,0.76,0.12,16*u,c,z);break;
+    case "balançoire": {
+      ctx.strokeStyle="#7a6a55";ctx.lineWidth=4*u;
+      [[-20,0],[20,0]].forEach(([dx])=>{ctx.beginPath();ctx.moveTo(p[0]+dx*u,p[1]);ctx.lineTo(p[0]+dx*0.55*u,p[1]-44*u);ctx.stroke();});
+      ctx.beginPath();ctx.moveTo(p[0]-13*u,p[1]-44*u);ctx.lineTo(p[0]+13*u,p[1]-44*u);ctx.stroke();
+      const sw=Math.sin(now()/600+o.x)*5*u;
+      ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(p[0]-8*u,p[1]-44*u);ctx.lineTo(p[0]-8*u+sw,p[1]-16*u);
+      ctx.moveTo(p[0]+8*u,p[1]-44*u);ctx.lineTo(p[0]+8*u+sw,p[1]-16*u);ctx.stroke();
+      ctx.fillStyle=c;ctx.fillRect(p[0]-11*u+sw,p[1]-17*u,22*u,5*u);}break;
+    case "canape":
+      drawBox(o.x+0.06,o.y+0.18,0.88,0.62,15*u,c,z);
+      drawBox(o.x+0.06,o.y+0.1,0.88,0.2,27*u,shade(c,0.9),z);
+      drawBox(o.x+0.06,o.y+0.18,0.16,0.62,22*u,shade(c,0.85),z);
+      drawBox(o.x+0.78,o.y+0.18,0.16,0.62,22*u,shade(c,0.85),z);break;
+    case "lit":
+      drawBox(o.x+0.08,o.y+0.1,0.84,0.8,13*u,c,z);
+      drawBox(o.x+0.08,o.y+0.06,0.84,0.16,26*u,"#8a5a3b",z);
+      drawBox(o.x+0.16,o.y+0.16,0.68,0.3,17*u,"#ffffff",z);break;
+    case "table":
+      drawBox(o.x+0.14,o.y+0.14,0.72,0.72,6*u,c,z+15*u);
+      [[0.18,0.18],[0.74,0.18],[0.18,0.74],[0.74,0.74]].forEach(([dx,dy])=>drawBox(o.x+dx,o.y+dy,0.08,0.08,15*u,shade(c,0.8),z));break;
+    case "chaise":
+      drawBox(o.x+0.28,o.y+0.28,0.44,0.44,6*u,c,z+13*u);
+      drawBox(o.x+0.28,o.y+0.24,0.44,0.1,28*u,c,z);break;
+    case "lampe":
+      ctx.strokeStyle="#5a5a72";ctx.lineWidth=3.4*u;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-34*u);ctx.stroke();
+      ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(p[0]-11*u,p[1]-32*u);ctx.lineTo(p[0]+11*u,p[1]-32*u);ctx.lineTo(p[0]+6*u,p[1]-46*u);ctx.lineTo(p[0]-6*u,p[1]-46*u);ctx.closePath();ctx.fill();
+      ctx.fillStyle="rgba(255,220,120,.35)";ctx.beginPath();ctx.arc(p[0],p[1]-30*u,15*u,0,7);ctx.fill();break;
+    case "plante":
+      drawBox(o.x+0.32,o.y+0.32,0.36,0.36,13*u,"#c96f4a",z);
+      [[0,-30,13],[-10,-22,9],[10,-22,9]].forEach(([dx,dy,r])=>{ctx.fillStyle=shade(c,1.05);ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,r*u,0,7);ctx.fill();});break;
+    case "biblio":
+      drawBox(o.x+0.1,o.y+0.14,0.8,0.34,42*u,c,z);
+      for(let r=0;r<3;r++)for(let i=0;i<5;i++){ctx.fillStyle=PALETTE[(i+r*3)%PALETTE.length];
+        ctx.fillRect(p[0]+(-16+i*7)*u,p[1]+(-38+r*13)*u,5*u,10*u);}break;
+    case "piano":
+      drawBox(o.x+0.04,o.y+0.14,0.92,0.66,17*u,"#26262e",z);
+      drawBox(o.x+0.1,o.y+0.72,0.8,0.14,12*u,"#ffffff",z);
+      ctx.fillStyle=c;ctx.fillRect(p[0]-4*u,p[1]-30*u,9*u,12*u);break;
+    case "baignoire":
+      drawBox(o.x+0.06,o.y+0.16,0.88,0.68,16*u,"#ffffff",z);
+      {const q=iso(x,y,z+17*u);poly([[q[0],q[1]-th()*0.3],[q[0]+tw()*0.36,q[1]],[q[0],q[1]+th()*0.3],[q[0]-tw()*0.36,q[1]]],"#a8dcf0");}
+      ctx.strokeStyle="#9db8c4";ctx.lineWidth=3*u;ctx.beginPath();ctx.moveTo(p[0]-20*u,p[1]-14*u);ctx.lineTo(p[0]-20*u,p[1]-28*u);ctx.lineTo(p[0]-12*u,p[1]-28*u);ctx.stroke();break;
+    case "cuisine":
+      drawBox(o.x+0.06,o.y+0.14,0.88,0.6,20*u,c,z);
+      drawBox(o.x+0.06,o.y+0.14,0.88,0.6,4*u,"#f2f2f2",z+20*u);
+      ctx.fillStyle="#333";[[-11,-24],[4,-19]].forEach(([dx,dy])=>{ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,5*u,0,7);ctx.fill();});break;
+    case "tv":
+      drawBox(o.x+0.16,o.y+0.55,0.68,0.22,10*u,"#8a5a3b",z);
+      ctx.fillStyle="#1c2733";ctx.fillRect(p[0]-24*u,p[1]-46*u,48*u,30*u);
+      ctx.fillStyle=c;ctx.fillRect(p[0]-21*u,p[1]-43*u,42*u,24*u);
+      ctx.fillStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.arc(p[0]-8*u,p[1]-34*u,5*u,0,7);ctx.fill();
+      ctx.fillStyle="#2e9e5b";ctx.beginPath();ctx.moveTo(p[0]-21*u,p[1]-19*u);ctx.lineTo(p[0]-4*u,p[1]-30*u);ctx.lineTo(p[0]+8*u,p[1]-19*u);ctx.closePath();ctx.fill();break;
+    default: drawBox(o.x+0.2,o.y+0.2,0.6,0.6,18*u,c,z);
+  }
+}
+function drawFountain(x,y,z,s){
+  const p=iso(x,y,z),u=cam.scale*(s||1);
+  ctx.fillStyle="#cfd8dc";ctx.beginPath();ctx.ellipse(p[0],p[1],34*u,16*u,0,0,7);ctx.fill();
+  ctx.fillStyle="#38b6e3";ctx.beginPath();ctx.ellipse(p[0],p[1]-3*u,28*u,12.5*u,0,0,7);ctx.fill();
+  ctx.fillStyle="#b9c9cf";ctx.fillRect(p[0]-4*u,p[1]-30*u,8*u,28*u);
+  ctx.beginPath();ctx.ellipse(p[0],p[1]-31*u,14*u,6*u,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(120,205,245,.9)";ctx.lineWidth=2.4*u;
+  for(let i=-2;i<=2;i++){const ph=(now()/420+i*0.7)%1;
+    ctx.beginPath();ctx.moveTo(p[0],p[1]-36*u);
+    ctx.quadraticCurveTo(p[0]+i*13*u,p[1]-(52-10*Math.abs(i))*u,p[0]+i*15*u,p[1]-4*u);ctx.stroke();
+    ctx.fillStyle="rgba(160,225,255,.95)";ctx.beginPath();
+    ctx.arc(p[0]+i*15*u*ph,p[1]-36*u-Math.sin(ph*Math.PI)*16*u+ph*30*u,2.2*u,0,7);ctx.fill();}
+}
+function wallEndpoints(w,z){
+  const c=iso(w.x+0.5,w.y+0.5,z);
+  if(w.side==="x0") return [[c[0]-tw()/2,c[1]],[c[0],c[1]-th()/2]];
+  return [[c[0],c[1]-th()/2],[c[0]+tw()/2,c[1]]];
+}
+function drawWall(w,z,cutaway,alpha){
+  const [a,b]=wallEndpoints(w,z),h=cutaway?wallH()*0.42:wallH();
+  const a2=[a[0],a[1]-h],b2=[b[0],b[1]-h];
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+  const base=w.material==="verre"?"rgba(150,210,240,.75)":shade(w.color,w.side==="x0"?0.88:1.02);
+  poly([a,b,b2,a2],base,"rgba(60,40,20,.25)",1);
+  ctx.strokeStyle=shade(w.color,0.72);ctx.lineWidth=Math.max(2,3.4*cam.scale);
+  ctx.beginPath();ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1]);ctx.stroke();
+  const lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+  if(w.material==="brique"||w.material==="bois"){
+    ctx.strokeStyle="rgba(90,50,25,.35)";ctx.lineWidth=1.2;
+    for(let i=1;i<4;i++){const t=i/4;ctx.beginPath();
+      const p1=lerp(a,b,t),p2=lerp(a2,b2,t);ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();}
+  }
+  if(w.type==="door"&&!cutaway){
+    const d1=lerp(a,b,0.3),d2=lerp(a,b,0.72);
+    poly([d1,d2,[d2[0],d2[1]-h*0.8],[d1[0],d1[1]-h*0.8]],shade(w.color,1),"rgba(60,40,20,.5)",1.4);
+    const k=lerp(d1,d2,0.82);ctx.fillStyle="#f4d35e";ctx.beginPath();ctx.arc(k[0],k[1]-h*0.42,2.6*cam.scale+1,0,7);ctx.fill();
+  }
+  if(w.type==="window"){
+    const w1=lerp(a,b,0.24),w2=lerp(a,b,0.76),hh=cutaway?h*0.55:h;
+    const top=cutaway?h*0.9:h*0.78,bot=cutaway?h*0.2:h*0.34;
+    poly([[w1[0],w1[1]-bot],[w2[0],w2[1]-bot],[w2[0],w2[1]-top],[w1[0],w1[1]-top]],"rgba(165,220,250,.92)","#ffffff",2);
+    const m=lerp(w1,w2,0.5);ctx.strokeStyle="#ffffff";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(m[0],m[1]-bot);ctx.lineTo(m[0],m[1]-top);ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawRoofTile(r,z,alpha){
+  const c=iso(r.x+0.5,r.y+0.5,z),apex=[c[0],c[1]-wallH()*0.62];
+  const T=[c[0],c[1]-th()/2],R=[c[0]+tw()/2,c[1]],B=[c[0],c[1]+th()/2],L=[c[0]-tw()/2,c[1]];
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+  poly([L,B,apex],shade(r.color,0.8));poly([B,R,apex],shade(r.color,0.95));
+  poly([R,T,apex],shade(r.color,1.1));poly([T,L,apex],shade(r.color,1.02));
+  ctx.strokeStyle="rgba(80,40,20,.28)";ctx.lineWidth=1;
+  [L,B,R,T].forEach(p=>{ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(apex[0],apex[1]);ctx.stroke();});
+  ctx.restore();
+}
+function collectLevel(draws,level,levelIdx,opts){
+  opts=opts||{};const z=levelIdx*wallH();
+  Object.values(level.floors).forEach(f=>draws.push({d:f.x+f.y-0.6+levelIdx*0.02,fn:()=>{
+    diamond(f.x,f.y,z+1,f.material==="marbre"?"#f7f3ea":shade(f.color,1),"rgba(90,60,30,.18)");
+    if(f.material==="bois"){const c=iso(f.x+0.5,f.y+0.5,z+1);ctx.strokeStyle="rgba(120,80,40,.3)";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(c[0]-tw()*0.3,c[1]-th()*0.1);ctx.lineTo(c[0]+tw()*0.3,c[1]+th()*0.2);ctx.stroke();}
+  }}));
+  Object.values(level.walls).forEach(w=>{
+    const front=(w.side==="x0"&&w.x>0)||w.side==="y0";
+    draws.push({d:w.x+w.y+(w.side==="y0"?0.55:0.15)+levelIdx*0.02,fn:()=>drawWall(w,z,opts.cutaway,opts.wallAlpha)});
+  });
+  level.objects.forEach(o=>draws.push({d:o.x+o.y+0.45+levelIdx*0.02,fn:()=>drawObject(o,z)}));
+  if(opts.roof)Object.values(level.roof).forEach(r=>draws.push({d:200+r.x+r.y,fn:()=>drawRoofTile(r,opts.roofZ,opts.roofAlpha)}));
+}
+function drawSign(x,y,text,bg){
+  const p=iso(x,y,26*cam.scale);
+  ctx.font="800 "+Math.max(10,12*cam.scale+3)+"px Nunito,sans-serif";
+  const w=ctx.measureText(text).width+16;
+  ctx.fillStyle="rgba(90,60,35,.9)";ctx.fillRect(p[0]-1.5,p[1],3,16*cam.scale);
+  ctx.fillStyle=bg||"rgba(255,255,255,.94)";
+  ctx.beginPath();ctx.roundRect(p[0]-w/2,p[1]-20,w,20,9);ctx.fill();
+  ctx.strokeStyle="rgba(23,61,42,.25)";ctx.stroke();
+  ctx.fillStyle="#173d2a";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,p[0],p[1]-9.5);
+}
+function drawAvatar(person,isPlayer){
+  const moving=Math.hypot(person.tx-person.x,person.ty-person.y)>0.05;
+  const bob=moving?Math.abs(Math.sin(now()/130+person.x))*4*cam.scale:Math.sin(now()/700+person.x)*1.2*cam.scale;
+  const p=iso(person.x,person.y,0),u=cam.scale;
+  ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(p[0],p[1],12*u,5*u,0,0,7);ctx.fill();
+  const bodyY=p[1]-bob;
+  ctx.fillStyle=shade(person.color,0.85);
+  ctx.beginPath();ctx.roundRect(p[0]-9*u,bodyY-30*u,18*u,30*u,8*u);ctx.fill();
+  ctx.fillStyle=person.color;ctx.beginPath();ctx.roundRect(p[0]-9*u,bodyY-30*u,18*u,13*u,8*u);ctx.fill();
+  ctx.fillStyle=person.skin;ctx.beginPath();ctx.arc(p[0],bodyY-40*u,10.5*u,0,7);ctx.fill();
+  ctx.fillStyle=person.hair;ctx.beginPath();ctx.arc(p[0],bodyY-44*u,10.5*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+  ctx.fillStyle="#263238";
+  ctx.beginPath();ctx.arc(p[0]-3.6*u,bodyY-39*u,1.5*u,0,7);ctx.arc(p[0]+3.6*u,bodyY-39*u,1.5*u,0,7);ctx.fill();
+  ctx.strokeStyle="#263238";ctx.lineWidth=1.6*u;ctx.beginPath();ctx.arc(p[0],bodyY-35.5*u,3.6*u,0.25,Math.PI-0.25);ctx.stroke();
+  if(isPlayer&&S.job){ctx.font=(15*u+4)+"px sans-serif";ctx.textAlign="center";
+    ctx.fillText(BUILDINGS[S.job].jobIcon,p[0]+14*u,bodyY-30*u);}
+  if(!isPlayer&&person.job){ctx.font=(13*u+3)+"px sans-serif";ctx.textAlign="center";
+    ctx.fillText(BUILDINGS[person.job].jobIcon,p[0]+13*u,bodyY-30*u);}
+  /* étiquette nom */
+  ctx.font="900 "+Math.max(9.5,11*u+2)+"px Nunito,sans-serif";
+  const label=isPlayer?"⭐ "+person.name:person.name;
+  const w=ctx.measureText(label).width+13;
+  ctx.fillStyle=isPlayer?"rgba(255,122,89,.95)":"rgba(255,255,255,.92)";
+  ctx.beginPath();ctx.roundRect(p[0]-w/2,bodyY-70*u-8,w,17,8);ctx.fill();
+  ctx.fillStyle=isPlayer?"#fff":"#173d2a";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(label,p[0],bodyY-70*u+0.5);
+  /* bulle de discussion */
+  if(person.bubble&&now()<person.bubbleUntil){
+    const text=person.bubble;
+    ctx.font="700 "+Math.max(10,12*u+2)+"px Nunito,sans-serif";
+    const words=text.split(" "),lines=[];let line="";
+    words.forEach(wd=>{if((line+" "+wd).trim().length>24){lines.push(line.trim());line=wd;}else line+=" "+wd;});
+    if(line.trim())lines.push(line.trim());
+    const bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+18,bh=lines.length*16+12;
+    const bx=clamp(p[0]-bw/2,6,CW-bw-6),by=bodyY-78*u-bh;
+    ctx.fillStyle="rgba(255,255,255,.97)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.fill();
+    ctx.strokeStyle="rgba(23,61,42,.2)";ctx.stroke();
+    ctx.beginPath();ctx.moveTo(p[0]-6,by+bh-1);ctx.lineTo(p[0]+6,by+bh-1);ctx.lineTo(p[0],by+bh+8);ctx.closePath();
+    ctx.fillStyle="rgba(255,255,255,.97)";ctx.fill();
+    ctx.fillStyle="#173d2a";lines.forEach((l,i)=>ctx.fillText(l,bx+bw/2,by+14+i*16));
+  }
+}
+function draw(){
+  /* ciel */
+  const g=ctx.createLinearGradient(0,0,0,CH);
+  g.addColorStop(0,"#aee3f7");g.addColorStop(0.45,"#d8f3e2");g.addColorStop(1,"#8fd694");
+  ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);
+  ctx.fillStyle="rgba(255,255,255,.75)";
+  for(let i=0;i<5;i++){const cx=((now()/90+i*330)%(CW+260))-130,cy=26+i*22;
+    ctx.beginPath();ctx.ellipse(cx,cy,46,15,0,0,7);ctx.ellipse(cx+30,cy+5,34,12,0,0,7);ctx.fill();}
+  ctx.fillStyle="#f7d154";ctx.beginPath();ctx.arc(CW-56,50,26,0,7);ctx.fill();
+  ctx.fillStyle="rgba(247,209,84,.3)";ctx.beginPath();ctx.arc(CW-56,50,40,0,7);ctx.fill();
+  /* sol */
+  const groundColors={grass:["#79c76e","#71bd66"],park:["#5fb95e","#57ae58"],path:["#eed9ae","#e7d0a0"],
+    street:["#8d99a6","#85919e"],sidewalk:["#d8dee2","#cfd6db"],parcel:["#8ed081","#84c678"],comm:["#a8dba0","#9ed196"]};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const k=groundKind(x,y);
+    diamond(x,y,0,groundColors[k][(x+y)%2]);
+    if(k==="street"&&(x+y)%3===0){const c=iso(x+0.5,y+0.5,0);
+      ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(c[0]-tw()*0.16,c[1]);ctx.lineTo(c[0]+tw()*0.16,c[1]);ctx.stroke();}
+    if(k==="park"&&(x*7+y*13)%11===0){const c=iso(x+0.5,y+0.5,0);
+      ctx.fillStyle=pick(["#ffffff","#f6c6d9","#f4d35e"]);ctx.beginPath();ctx.arc(c[0],c[1],2.4,0,7);ctx.fill();}
+  }
+  /* bordures de parcelles */
+  S.neighbors.forEach(n=>rectPoly(RECT[n.parcel],1,null,"rgba(255,255,255,.65)",2));
+  rectPoly(RECT.player,1,null,"rgba(255,255,255,.5)",2);
+  S.ownedRects.forEach(r=>rectPoly(r,2,null,S.mode==="build"?"rgba(255,255,255,.95)":"rgba(255,214,90,.9)",S.mode==="build"?3:2.4));
+  ["libre","absent"].forEach(id=>{
+    const a=S.auctions[id];
+    if(a.status==="open"||a.status==="bidding"){
+      const pulse=0.55+0.4*Math.sin(now()/280);
+      rectPoly(a.rect,2,"rgba(244,185,66,"+(0.1+0.08*pulse)+")","rgba(230,150,20,"+pulse+")",3);
+    }
+  });
+  S.lots.forEach(lot=>{
+    rectPoly(lot.rect,2,lot.status==="built"?null:"rgba(139,111,216,.1)","rgba(139,111,216,.85)",2.6);
+  });
+  if(S.mode==="build"){
+    ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=1;
+    S.ownedRects.forEach(r=>{for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)diamond(x,y,3,null,"rgba(255,255,255,.45)");});
+    if(hover&&inOwned(hover.x,hover.y)){
+      diamond(hover.x,hover.y,4,"rgba(255,255,255,.35)","#ffffff");
+      if(["wall","door","window"].includes(S.tool)&&hover.wall){
+        const [a,b]=wallEndpoints(hover.wall,S.level*wallH());
+        ctx.strokeStyle="#ff7a59";ctx.lineWidth=5;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(a[0],a[1]-wallH()*0.2);ctx.lineTo(b[0],b[1]-wallH()*0.2);ctx.stroke();
+      }
+    }
+  }
+  /* entités triées par profondeur */
+  const draws=[];
+  PARK_TREES.forEach(([x,y],i)=>draws.push({d:x+y+0.4,fn:()=>drawTree(x+0.5,y+0.5,0,i%3?"#2e9e5b":"#57ae58",1.12)}));
+  PARK_BENCHES.forEach(([x,y])=>draws.push({d:x+y+0.45,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
+  [[12,11],[22,11],[12,14],[22,14]].forEach(([x,y])=>draws.push({d:x+y+0.45,fn:()=>drawObject({type:"lampe",x,y,color:"#f4d35e"},0)}));
+  draws.push({d:17+12.5+0.5,fn:()=>drawFountain(17.5,12.5,0,1)});
+  /* marché / fête */
+  if(S.event&&S.event.active&&S.event.type==="marche"){
+    [[13,11,"#d64550"],[21,11,"#4a6fa5"],[13,14,"#ee964b"],[21,14,"#2e9e5b"]].forEach(([x,y,c])=>{
+      draws.push({d:x+y+0.5,fn:()=>{
+        drawBox(x+0.08,y+0.2,0.84,0.55,15*cam.scale,"#a9744f",0);
+        const p=iso(x+0.5,y+0.5,34*cam.scale);
+        poly([[p[0]-tw()*0.55,p[1]],[p[0],p[1]-th()*0.55],[p[0]+tw()*0.55,p[1]],[p[0],p[1]+th()*0.4]],c);
+        ctx.font=(17*cam.scale+5)+"px sans-serif";ctx.textAlign="center";ctx.fillText("🧺",p[0],p[1]+16*cam.scale);
+      }});
+    });
+  }
+  /* maisons des voisins */
+  S.neighbors.forEach(n=>{
+    const visiting=S.visiting===n.id;
+    collectLevel(draws,n.level,0,{roof:!visiting,roofZ:wallH(),cutaway:visiting,wallAlpha:visiting?0.55:1});
+  });
+  if(!S.absent.gone)collectLevel(draws,S.absent.level,0,{roof:true,roofZ:wallH()});
+  /* parcelles communautaires */
+  S.lots.forEach(lot=>{
+    if(lot.status==="built"&&lot.level)collectLevel(draws,lot.level,0,{roof:true,roofZ:wallH()});
+    if(lot.status==="construction"){
+      draws.push({d:lot.rect.x+lot.rect.y+8,fn:()=>{
+        const r=lot.rect,hgt=wallH()*(0.4+lot.progress*0.9);
+        [[r.x+1,r.y+1],[r.x+r.w-1,r.y+1],[r.x+1,r.y+r.h-1],[r.x+r.w-1,r.y+r.h-1]].forEach(([x,y])=>{
+          const p=iso(x,y,0);ctx.strokeStyle="#a9744f";ctx.lineWidth=4*cam.scale+1;
+          ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-hgt);ctx.stroke();});
+        const c=iso(r.x+r.w/2,r.y+r.h/2,hgt+14*cam.scale);
+        ctx.font="800 "+Math.max(11,13*cam.scale+3)+"px Nunito";ctx.textAlign="center";
+        ctx.fillStyle="rgba(255,255,255,.94)";const t="🏗️ "+BUILDINGS[lot.type].name+" "+Math.round(lot.progress*100)+" %";
+        const w=ctx.measureText(t).width+16;ctx.beginPath();ctx.roundRect(c[0]-w/2,c[1]-11,w,22,11);ctx.fill();
+        ctx.fillStyle="#173d2a";ctx.fillText(t,c[0],c[1]+1);
+      }});
+    }
+  });
+  /* maison du joueur */
+  if(S.mode==="build"){
+    S.levels.forEach((lv,i)=>{
+      if(i<S.level)collectLevel(draws,lv,i,{cutaway:true,wallAlpha:0.4,roof:false});
+      else if(i===S.level)collectLevel(draws,lv,i,{cutaway:true,roof:S.roofInEdit,roofZ:S.levels.length*wallH(),roofAlpha:0.92});
+    });
+  }else{
+    S.levels.forEach((lv,i)=>collectLevel(draws,lv,i,{roof:i===S.levels.length-1,roofZ:S.levels.length*wallH()}));
+  }
+  (S.extraHouses||[]).forEach(h=>collectLevel(draws,h.level,0,{roof:true,roofZ:wallH()}));
+  /* avatars */
+  S.neighbors.forEach(n=>draws.push({d:n.x+n.y+0.6,fn:()=>drawAvatar(n,false)}));
+  draws.push({d:S.player.x+S.player.y+0.65,fn:()=>drawAvatar(S.player,true)});
+  draws.sort((a,b)=>a.d-b.d).forEach(d=>d.fn());
+  /* guirlandes de fête */
+  if(S.event&&S.event.active&&S.event.type==="fete"){
+    const pts=[[11,10],[17,10],[24,10],[24,15],[17,15],[11,15]];
+    for(let i=0;i<pts.length;i++){
+      const a=iso(pts[i][0],pts[i][1],52*cam.scale),b=iso(pts[(i+1)%pts.length][0],pts[(i+1)%pts.length][1],52*cam.scale);
+      ctx.strokeStyle="rgba(90,60,35,.7)";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);
+      ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+26*cam.scale,b[0],b[1]);ctx.stroke();
+      for(let t=0.08;t<1;t+=0.11){
+        const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t+Math.sin(t*Math.PI)*26*cam.scale;
+        ctx.fillStyle=PALETTE[Math.floor(t*40+i*3)%PALETTE.length];
+        ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.lineTo(x,y+11);ctx.closePath();ctx.fill();
+      }
+    }
+  }
+  /* panneaux */
+  if(S.mode==="explore"){
+    S.neighbors.forEach(n=>drawSign(RECT[n.parcel].x+RECT[n.parcel].w/2,RECT[n.parcel].y+RECT[n.parcel].h-0.4,"🏡 "+n.name));
+    drawSign(13,25.6,"⭐ Chez Micael","rgba(255,227,218,.96)");
+    const la=S.auctions.libre,aa=S.auctions.absent;
+    if(la.status==="open")drawSign(21,25.6,"🏷️ Libre · "+fmt(la.buyPrice)+" 🪙","rgba(255,243,214,.97)");
+    if(la.status==="bidding")drawSign(21,25.6,"🔨 "+fmt(la.current)+" 🪙 · "+personName(la.leader),"rgba(255,243,214,.97)");
+    if(aa.status==="open")drawSign(5,25.6,"🔨 Enchères · dès "+fmt(aa.startBid)+" 🪙","rgba(255,243,214,.97)");
+    if(aa.status==="bidding")drawSign(5,25.6,"🔨 "+fmt(aa.current)+" 🪙 · "+personName(aa.leader),"rgba(255,243,214,.97)");
+    S.lots.forEach(lot=>{
+      const cx=lot.rect.x+lot.rect.w/2,cy=lot.rect.y+lot.rect.h-0.3;
+      if(lot.status==="vote")drawSign(cx,cy,"🗳️ À vous de voter !","rgba(239,231,251,.97)");
+      else if(lot.status==="propose")drawSign(cx,cy,"💡 Propose un bâtiment","rgba(239,231,251,.97)");
+      else if(lot.status==="locked")drawSign(cx,cy,"🏛️ Parcelle communautaire","rgba(239,231,251,.9)");
+      else if(lot.status==="built")drawSign(cx,cy,BUILDINGS[lot.type].icon+" "+BUILDINGS[lot.type].name,"rgba(239,231,251,.97)");
+    });
+    drawSign(17.5,10.2,"🌳 Parc central");
+    (S.extraHouses||[]).forEach(h=>drawSign(h.rect.x+h.rect.w/2,h.rect.y+h.rect.h-0.4,"🏡 "+h.name));
+    if(S.entraide&&S.entraide.accepted){
+      const n=S.neighbors.find(x=>x.id===S.entraide.neighborId);
+      if(n){const p=iso(n.x,n.y,86*cam.scale+Math.sin(now()/300)*5);
+        ctx.font=(22*cam.scale+8)+"px sans-serif";ctx.textAlign="center";ctx.fillText("💛",p[0],p[1]);}
+    }
+  }
+  /* sélection */
+  if(S.selection&&S.mode==="build"){
+    const s=S.selection;
+    if(s.kind==="object")diamond(s.obj.x,s.obj.y,S.level*wallH()+5,null,"#ff7a59");
+  }
+  /* confettis */
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;
+    ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s*0.6);});
+}
+function resize(){
+  const r=canvas.parentElement.getBoundingClientRect();
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  CW=Math.max(280,r.width);CH=Math.max(240,r.height);
+  canvas.width=CW*DPR;canvas.height=CH*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function fitWorld(){
+  const corners=[[0,0],[W,0],[0,H],[W,H]].map(([x,y])=>[(x-y)*32,(x+y)*16]);
+  const minX=Math.min(...corners.map(c=>c[0])),maxX=Math.max(...corners.map(c=>c[0]));
+  const minY=Math.min(...corners.map(c=>c[1])),maxY=Math.max(...corners.map(c=>c[1]));
+  cam.scale=clamp(Math.min(CW/(maxX-minX+90),CH/(maxY-minY+150)),0.15,1.25);
+  cam.ox=CW/2-(minX+maxX)/2*cam.scale;
+  cam.oy=CH/2-(minY+maxY)/2*cam.scale+26;
+}
+function focusOn(x,y,scale){
+  if(scale)cam.scale=clamp(scale,0.3,1.6);
+  const p=iso(x,y,0);cam.ox+=CW/2-p[0];cam.oy+=CH/2-p[1];
+}
+function pickTile(sx,sy){
+  const a=(sx-cam.ox)/(tw()/2),b=(sy-cam.oy)/(th()/2);
+  const fx=(a+b)/2,fy=(b-a)/2;
+  const x=Math.floor(fx),y=Math.floor(fy);
+  const lx=fx-x,ly=fy-y;
+  let wall=null;
+  const edges=[["x0",lx],["y0",ly],["x1",1-lx],["y1",1-ly]].sort((p,q)=>p[1]-q[1]);
+  const side=edges[0][0];
+  if(side==="x0")wall={x,y,side:"x0"};
+  else if(side==="y0")wall={x,y,side:"y0"};
+  else if(side==="x1")wall={x:x+1,y,side:"x0"};
+  else wall={x,y:y+1,side:"y0"};
+  return {x,y,fx,fy,wall};
+}
+
+/* ---------- Vie de la cité : réputation, événements, entraide ---------- */
+const EVENT_TYPES={
+  fete:{name:"Fête du parc",icon:"🎉",desc:"Guirlandes, musique et voisins réunis autour de la fontaine."},
+  marche:{name:"Marché du quartier",icon:"🧺",desc:"Les étals des habitants s'installent au parc central."},
+  concours:{name:"Concours de la plus belle maison",icon:"🏆",desc:"Inscris ta maison : beauté, luxe et jardin seront jugés par les voisins."}
+};
+const ENTRAIDE_TEXTS=[
+  "arroser ses fleurs pendant son absence 🌸","l'aider à porter ses courses 🛍️",
+  "goûter son nouveau gâteau et donner ton avis 🍰","l'aider à accrocher ses guirlandes 🎏",
+  "promener son chat dans le parc 🐱","l'aider à choisir la couleur de sa porte 🎨"
+];
+function ensureExtras(){
+  if(S.reputation==null)S.reputation=0;
+  if(!S.event)S.event={type:null,active:false,nextAt:now()+30000,endsAt:0,participated:false,order:["fete","marche","concours"],idx:0,lastContest:null};
+  if(!S.entraide)S.entraide={neighborId:pick(S.neighbors).id,text:pick(ENTRAIDE_TEXTS),accepted:false,done:0};
+  if(!S.tour)S.tour={active:false,idx:0,nextAt:0,stops:[]};
+  if(!S.extraHouses)S.extraHouses=[];
+  S.lots.forEach(l=>{if(!l.votedBy)l.votedBy=[];if(!l.nextVoteAt)l.nextVoteAt=now()+rnd(3000,7000);});
+}
+ensureExtras();
+function repTitle(){
+  const r=S.reputation;
+  return r>=100?"Légende de la cité 👑":r>=60?"Âme du quartier 🌟":r>=30?"Voisin en or 💛":r>=10?"Bon voisin 🤝":"Nouveau voisin 🌱";
+}
+function addRep(n,why){
+  const before=repTitle();S.reputation+=n;
+  if(repTitle()!==before){toast("🤝 Réputation : tu deviens « "+repTitle()+" » !");chatSys("Micael devient « "+repTitle()+" » grâce à sa gentillesse envers le quartier.");}
+  renderCity();
+}
+function recomputeNeeds(){
+  const base={sante:25,securite:30,nourriture:35,commerce:30,culture:20};
+  S.needs={...base};
+  S.lots.filter(l=>l.status==="built").forEach(l=>{
+    const b=BUILDINGS[l.type];
+    Object.entries(b.needs).forEach(([k,v])=>S.needs[k]=clamp(S.needs[k]+v,0,100));
+    const workers=S.neighbors.filter(n=>n.job===l.type).length+(S.job===l.type?1:0);
+    Object.keys(b.needs).forEach(k=>S.needs[k]=clamp(S.needs[k]+workers*2,0,100));
+  });
+}
+
+/* ---------- Interface : messages, discussion ---------- */
+let toastTimer=null;
+function toast(text){
+  const t=$("#toast");t.textContent=text;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3600);
+}
+function bubble(person,text,dur){person.bubble=text;person.bubbleUntil=now()+(dur||4200);}
+function chatAdd(who,text,color,cls){
+  const log=$("#chatlog"),div=document.createElement("div");
+  div.className="msg "+(cls||"them");
+  if(who){const w=document.createElement("span");w.className="who";w.textContent=who;if(color)w.style.color=color;div.appendChild(w);}
+  div.appendChild(document.createTextNode(text));
+  log.appendChild(div);
+  while(log.children.length>60)log.removeChild(log.firstChild);
+  log.scrollTop=log.scrollHeight;
+}
+const chatSys=text=>chatAdd(null,text,null,"sys");
+function neighborSay(n,text){
+  bubble(n,text);chatAdd(n.name,text,n.color);
+}
+let confirmCb=null;
+function confirmBox(title,text,cb){
+  $("#confirm-title").textContent=title;$("#confirm-text").textContent=text;
+  $("#confirm").classList.add("open");confirmCb=cb;
+}
+$("#confirm-no").onclick=()=>{$("#confirm").classList.remove("open");confirmCb=null;};
+$("#confirm-yes").onclick=()=>{$("#confirm").classList.remove("open");if(confirmCb)confirmCb();confirmCb=null;};
+
+/* ---------- Onglet Ville (besoins, vote, métiers, événements) ---------- */
+(function injectCityTab(){
+  const nav=$("nav.tabs");nav.style.gridTemplateColumns="repeat(5,1fr)";
+  const btn=document.createElement("button");btn.dataset.tab="city";
+  btn.innerHTML='<span class="ic">🏛️</span>Ville';
+  nav.insertBefore(btn,nav.children[3]);
+  const page=document.createElement("div");page.className="tabpage";page.id="tab-city";
+  page.innerHTML=
+    '<h2>La cité ensemble</h2>'+
+    '<p class="sub">La compétition entre villes se joue sur la beauté et surtout l\'attractivité : plus la ville répond aux besoins, plus les habitants restent et la population grandit.</p>'+
+    '<div class="card" id="rep-card"></div>'+
+    '<div class="card" id="event-card"></div>'+
+    '<div class="card"><h3>🧭 Besoins de la ville</h3><div id="needs-list"></div>'+
+    '<p class="sub" id="attract-desc" style="margin:8px 0 0"></p></div>'+
+    '<div id="vote-cards"></div>'+
+    '<div class="card"><h3>💼 Les métiers des joueurs</h3>'+
+    '<p class="sub" style="margin-bottom:8px">Dans chaque bâtiment communautaire, ce sont de vrais joueurs qui travaillent : médecins, policiers, restaurateurs, caissiers… Choisis ton métier et fais des services.</p>'+
+    '<div id="jobs-list"></div></div>'+
+    '<div class="card" id="entraide-card"></div>'+
+    '<div class="card"><h3>🚶 Visite guidée des belles maisons</h3>'+
+    '<p class="sub" style="margin-bottom:8px">Un tour du quartier, de la maison la plus modeste à la plus belle selon le classement.</p>'+
+    '<button class="btn small" id="btn-tour">Lancer la visite guidée</button></div>';
+  $("#tab-ranks").parentElement.insertBefore(page,$("#tab-ranks"));
+})();
+function setTab(id){
+  $$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+  $$(".tabpage").forEach(p=>p.classList.toggle("on",p.id==="tab-"+id));
+}
+$$("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function setMode(mode){
+  S.mode=mode;
+  $("#mode-explore").classList.toggle("on",mode==="explore");
+  $("#mode-build").classList.toggle("on",mode==="build");
+  $("#hint").textContent=mode==="build"
+    ?"Éditeur : clique près du bord d'une case pour un mur, une porte ou une fenêtre. Glisse pour peindre en série."
+    :"Clique sur le sol pour te déplacer, discute avec les voisins, puis construis ta maison.";
+  if(mode==="build"){setTab("build");const r=S.ownedRects[0];focusOn(r.x+r.w/2+ (S.ownedRects.length>1?4:0),r.y+r.h/2,Math.max(cam.scale,0.78));}
+  renderBuildPanel();
+}
+$("#mode-explore").onclick=()=>setMode("explore");
+$("#mode-build").onclick=()=>setMode("build");
+
+function updateHUD(){
+  $("#hud-city").textContent=city().name;
+  $("#hud-city-sub").textContent=fmt(S.pop)+" habitants · attractivité "+attractiveness()+" %";
+  $("#hud-coins").textContent=fmt(S.coins);
+  const p=prestigeInfo();
+  $("#hud-prestige").textContent="Niv. "+p.level;
+  $("#hud-prestige-fill").style.width=Math.round(p.progress*100)+"%";
+  if(p.level>S.prestigeLevel){
+    S.prestigeLevel=p.level;
+    if(S.entered){
+      toast("⭐ "+city().name+" passe au niveau de prestige "+p.level+" !");
+      chatSys("⭐ "+city().name+" passe au niveau de prestige "+p.level+" grâce à ses habitants !");
+      burst(17.5,12.5);
+    }
+  }
+}
+function spend(amount){
+  if(S.coins<amount){toast("🪙 Pas assez de pièces : il te faut "+fmt(amount)+" 🪙. Gagne-en au parc ou en faisant un service.");return false;}
+  S.coins-=amount;updateHUD();return true;
+}
+function earn(amount,why){
+  S.coins+=amount;updateHUD();
+  if(why)toast("🪙 +"+amount+" pièces — "+why);
+}
+
+/* ---------- Panneau Construire ---------- */
+function renderBuildPanel(){
+  const tb=$("#tools");tb.innerHTML="";
+  TOOLS.forEach(t=>{
+    const b=document.createElement("button");
+    b.className=S.tool===t.id?"on":"";
+    b.innerHTML='<span class="ic">'+t.icon+'</span>'+t.name+(t.cost?'<br><small>'+t.cost+' 🪙</small>':"");
+    b.onclick=()=>{S.tool=t.id;if(S.mode!=="build")setMode("build");renderBuildPanel();};
+    tb.appendChild(b);
+  });
+  const pal=$("#palette");pal.innerHTML="";
+  PALETTE.forEach(c=>{
+    const b=document.createElement("button");
+    b.style.background=c;b.className=S.color===c?"on":"";b.title=c;b.setAttribute("aria-label","Couleur "+c);
+    b.onclick=()=>{S.color=c;renderBuildPanel();};
+    pal.appendChild(b);
+  });
+  const mats=$("#materials");mats.innerHTML="";
+  Object.entries(MATERIALS).forEach(([id,m])=>{
+    const b=document.createElement("button");
+    b.className=S.material===id?"on":"";
+    b.textContent=m.name+(m.mult>1?" ×"+m.mult:"")+(m.luxe?" · luxe +"+m.luxe:"");
+    b.onclick=()=>{S.material=id;renderBuildPanel();};
+    mats.appendChild(b);
+  });
+  const cat=$("#catalog");cat.innerHTML="";
+  CATALOG.forEach(item=>{
+    const b=document.createElement("button");
+    b.className=(S.tool==="object"&&S.catalogSel===item.id)?"on":"";
+    b.innerHTML='<span class="ic">'+item.icon+'</span>'+item.name+'<small>'+item.cost+' 🪙 · luxe +'+item.luxe+(item.garden?" · jardin":"")+'</small>';
+    b.onclick=()=>{S.catalogSel=item.id;S.tool="object";if(S.mode!=="build")setMode("build");renderBuildPanel();};
+    cat.appendChild(b);
+  });
+  const fb=$("#floor-btns");fb.innerHTML="";
+  S.levels.forEach((lv,i)=>{
+    const b=document.createElement("button");
+    b.className=S.level===i?"on":"";
+    b.textContent=i===0?"Rez-de-chaussée":"Étage "+i;
+    b.onclick=()=>{S.level=i;S.selection=null;renderBuildPanel();};
+    fb.appendChild(b);
+  });
+  const floorCost=S.levels.length===1?500:900;
+  $("#add-floor").textContent=S.levels.length>=3?"🏢 3 étages maximum":"➕ Ajouter un étage ("+floorCost+" 🪙)";
+  $("#add-floor").disabled=S.levels.length>=3;
+  $("#toggle-roof").textContent=S.roofInEdit?"🏠 Toit : visible en édition":"🏠 Toit : masqué en édition";
+  $("#domain-tag").textContent="Domaine : "+S.ownedRects.length+" parcelle"+(S.ownedRects.length>1?"s fusionnées":"");
+  const sc=$("#selection-card");
+  if(S.selection){
+    sc.style.display="block";
+    const s=S.selection;
+    $("#selection-title").textContent=s.kind==="object"?(CAT(s.obj.type).icon+" "+CAT(s.obj.type).name):"🧱 "+({wall:"Mur",door:"Porte",window:"Fenêtre"}[s.wall.type]);
+    $("#selection-sub").textContent="Recolore avec la couleur choisie ci-dessus, tourne ou supprime cet élément.";
+    $("#sel-rotate").style.display=s.kind==="object"?"":"none";
+  }else sc.style.display="none";
+  let walls=0,objs=0,roof=0;
+  S.levels.forEach(lv=>{walls+=Object.keys(lv.walls).length;objs+=lv.objects.length;roof+=Object.keys(lv.roof).length;});
+  const p=playerScores();
+  $("#data-stats").textContent="Donnée actuelle : "+S.levels.length+" étage(s), "+walls+" murs/portes/fenêtres, "+objs+" objets, "+roof+" cases de toit · Beauté "+p.beauty+" · Luxe "+p.luxe+" · Taille "+p.size;
+}
+$("#add-floor").onclick=()=>{
+  if(S.levels.length>=3)return;
+  const cost=S.levels.length===1?500:900;
+  if(!spend(cost))return;
+  S.levels.push(emptyLevel());S.level=S.levels.length-1;
+  toast("🏢 Nouvel étage créé ! Édite-le séparément, le toit monte tout seul.");
+  chatSys("🏢 Micael ajoute un étage à sa maison !");
+  afterBuild();
+};
+$("#toggle-roof").onclick=()=>{S.roofInEdit=!S.roofInEdit;renderBuildPanel();};
+$("#sel-recolor").onclick=()=>{
+  const s=S.selection;if(!s)return;
+  if(s.kind==="object")s.obj.color=S.color;else s.wall.color=S.color;
+  toast("🎨 Recoloré !");afterBuild();
+};
+$("#sel-rotate").onclick=()=>{
+  const s=S.selection;if(s&&s.kind==="object"){s.obj.rot=((s.obj.rot||0)+1)%4;afterBuild();}
+};
+$("#sel-delete").onclick=()=>{
+  const s=S.selection;if(!s)return;
+  const lv=S.levels[S.level];
+  if(s.kind==="object")lv.objects=lv.objects.filter(o=>o!==s.obj);
+  else delete lv.walls[wallKey(s.wall.x,s.wall.y,s.wall.side)];
+  S.selection=null;toast("🗑️ Supprimé.");afterBuild();
+};
+function afterBuild(){
+  renderBuildPanel();renderRanks();updateHUD();renderParcelsInfo();
+}
+
+/* ---------- Parcelles & enchères ---------- */
+function renderParcelsInfo(){
+  $("#domain-size").textContent=ownedTiles()+" cases · "+S.ownedRects.length+" parcelle"+(S.ownedRects.length>1?"s":"");
+  $("#domain-desc").textContent=S.ownedRects.length>1
+    ?"Ton domaine fusionné couvre plusieurs parcelles côte à côte : l'éditeur couvre tout, construis à cheval sur les anciennes limites !"
+    :"Tu possèdes une parcelle. Récupère celle d'à côté pour agrandir ta maison et ton jardin.";
+}
+function auctionCardHTML(a){
+  let status="";
+  if(a.status==="open")status='<span class="tag gold">En vente</span>';
+  else if(a.status==="bidding")status='<span class="tag coral">🔨 Enchère en cours</span>';
+  else if(a.status==="won")status='<span class="tag">✅ Fusionnée à ton domaine</span>';
+  else if(a.status==="lost")status='<span class="tag">Vendue à '+personName(a.leader)+'</span>';
+  let body="";
+  if(a.status==="open"||a.status==="bidding"){
+    const current=a.status==="bidding"?a.current:a.startBid;
+    body=
+      '<div class="row"><div><div class="sub" style="margin:0">'+(a.status==="bidding"?"Enchère actuelle":"Première enchère dès")+'</div>'+
+      '<div class="price" id="price-'+a.id+'">'+fmt(current)+' 🪙</div></div><div class="grow"></div>'+
+      (a.status==="bidding"
+        ?'<div style="text-align:right"><div class="sub" style="margin:0">Temps restant</div><div class="countdown" id="cd-'+a.id+'">--</div></div>'
+        :(a.buyPrice?'<div style="text-align:right"><div class="sub" style="margin:0">Achat immédiat</div><div class="price">'+fmt(a.buyPrice)+' 🪙</div></div>':""))+
+      '</div>'+
+      (a.status==="bidding"?'<div class="countbar"><div class="fill" id="cdbar-'+a.id+'" style="width:100%"></div></div>'+
+        '<p class="sub" style="margin:0" id="leader-'+a.id+'"></p>':"")+
+      '<div class="row" style="margin-top:10px">'+
+      (a.buyPrice&&a.status==="open"?'<button class="btn sun" data-buy="'+a.id+'">Acheter maintenant · '+fmt(a.buyPrice)+' 🪙</button>':"")+
+      '<button class="btn coral" data-bid="'+a.id+'" id="bidbtn-'+a.id+'"></button></div>'+
+      '<p class="sub" style="margin:8px 0 0">Voisins intéressés : '+a.bidders.map(personName).join(" et ")+
+      '. Ton argent est bloqué pendant l\'enchère et rendu si tu perds. Chaque enchère prolonge le compte à rebours (15 s minimum).</p>'+
+      '<ul class="bidlog" id="log-'+a.id+'"></ul>';
+  }else if(a.status==="won"){
+    body='<p class="sub" style="margin:0">Bravo ! Cette parcelle fait partie de ton domaine. Ouvre l\'éditeur : il couvre maintenant les deux parcelles.</p>';
+  }else{
+    body='<p class="sub" style="margin:0">'+personName(a.leader)+' a remporté cette parcelle pour '+fmt(a.current)+' 🪙. Ton argent bloqué t\'a été rendu. Une autre occasion viendra !</p>';
+  }
+  return '<div class="card auction"><div class="row"><h3 class="grow">'+a.title+'</h3>'+status+'</div>'+
+    '<p class="sub">'+a.desc+'</p>'+body+'</div>';
+}
+function renderAuctions(){
+  renderParcelsInfo();
+  $("#auction-cards").innerHTML=Object.values(S.auctions).map(auctionCardHTML).join("");
+  $$("[data-buy]").forEach(b=>b.onclick=()=>buyParcel(b.dataset.buy));
+  $$("[data-bid]").forEach(b=>b.onclick=()=>playerBid(b.dataset.bid));
+  Object.values(S.auctions).forEach(updateAuctionCard);
+}
+function updateAuctionCard(a){
+  const price=$("#price-"+a.id);if(price)price.textContent=fmt(a.status==="bidding"?a.current:a.startBid)+" 🪙";
+  const leader=$("#leader-"+a.id);
+  if(leader)leader.innerHTML=a.leader==="player"
+    ?"⭐ Tu es en tête ! <b>"+fmt(a.current)+" 🪙 bloqués</b> jusqu'à la fin de l'enchère."
+    :"En tête : <b>"+personName(a.leader)+"</b>. Surenchéris pour reprendre la parcelle !";
+  const btn=$("#bidbtn-"+a.id);
+  if(btn){
+    if(a.leader==="player"){btn.textContent="⭐ Tu es en tête";btn.disabled=true;}
+    else{
+      const amount=a.status==="bidding"?a.current+S.bidStep:a.startBid;
+      btn.textContent=(a.status==="bidding"?"Surenchérir · ":"Poser la première enchère · ")+fmt(amount)+" 🪙";
+      btn.disabled=S.coins<amount;
+    }
+  }
+  const log=$("#log-"+a.id);
+  if(log)log.innerHTML=a.log.slice(-4).reverse().map(e=>"<li><b>"+personName(e.who)+"</b> · "+fmt(e.amount)+" 🪙</li>").join("");
+}
+$$("#bid-steps button").forEach(b=>b.onclick=()=>{
+  S.bidStep=+b.dataset.step;
+  $$("#bid-steps button").forEach(x=>x.classList.toggle("on",x===b));
+  Object.values(S.auctions).forEach(updateAuctionCard);
+});
+function placeBid(a,who,amount){
+  const wasOpen=a.status==="open";
+  if(a.leader==="player"&&who!=="player"){
+    earn(a.current);toast("🔨 "+personName(who)+" surenchérit sur « "+a.title+" » : tes "+fmt(a.current)+" 🪙 bloqués te sont rendus.");
+  }
+  if(who==="player"){S.coins-=amount;updateHUD();}
+  a.current=amount;a.leader=who;a.status="bidding";
+  a.endsAt=Math.max(a.endsAt,now()+15000);
+  if(a.log.length===0)a.endsAt=now()+45000;
+  a.log.push({who,amount});
+  a.nextBidAt=now()+rnd(2600,5600);
+  const n=S.neighbors.find(x=>x.id===who);
+  if(n)bubble(n,"🔨 "+fmt(amount)+" pièces !");
+  if(wasOpen)renderAuctions();else updateAuctionCard(a);
+}
+function playerBid(id){
+  const a=S.auctions[id];
+  if(a.leader==="player")return;
+  const amount=a.status==="bidding"?a.current+S.bidStep:a.startBid;
+  if(S.coins<amount){toast("🪙 Pas assez de pièces pour enchérir "+fmt(amount)+" 🪙.");return;}
+  if(!a.budgets||!Object.keys(a.budgets).length){
+    a.budgets={};
+    a.bidders.forEach(bid=>a.budgets[bid]=Math.round((id==="libre"?rnd(980,1320):rnd(820,1120))/10)*10);
+  }
+  placeBid(a,"player",amount);
+  chatSys("🔨 Micael enchérit "+fmt(amount)+" 🪙 sur « "+a.title+" ».");
+  toast("🔨 Enchère posée : "+fmt(amount)+" 🪙 bloqués. Les voisins vont réagir…");
+}
+function buyParcel(id){
+  const a=S.auctions[id];
+  confirmBox("Acheter la parcelle ?","Tu achètes « "+a.title+" » pour "+fmt(a.buyPrice)+" 🪙. Elle fusionnera immédiatement avec ton domaine.",()=>{
+    if(!spend(a.buyPrice))return;
+    a.current=a.buyPrice;a.leader="player";
+    winParcel(a);
+  });
+}
+function winParcel(a){
+  a.status="won";
+  S.ownedRects.push({...a.rect});
+  if(a.id==="absent")S.absent.gone=true;
+  burst(a.rect.x+a.rect.w/2,a.rect.y+a.rect.h/2);
+  toast("🎉 Parcelle gagnée ! Ton domaine fusionne : l'éditeur couvre maintenant les deux parcelles.");
+  chatSys("🎉 Micael remporte « "+a.title+" » : son domaine s'agrandit !");
+  S.neighbors.forEach(n=>{if(Math.random()<0.7)setTimeout(()=>neighborSay(n,pick(["Bravo Micael ! 🎉","Quel beau domaine ça va faire !","Félicitations, voisin ! 🏡"])),rnd(600,2200));});
+  addRep(3);focusOn(a.rect.x+a.rect.w/2,a.rect.y+a.rect.h/2,Math.max(cam.scale,0.72));
+  renderAuctions();afterBuild();
+}
+function endAuction(a){
+  if(a.leader==="player"){winParcel(a);return;}
+  a.status="lost";
+  const winner=S.neighbors.find(n=>n.id===a.leader);
+  if(a.id==="absent")S.absent.gone=true;
+  if(winner){
+    const lv=emptyLevel();
+    genHouse(lv,{x:a.rect.x+2,y:a.rect.y+2,w:4,h:4},{wall:winner.wall,roof:winner.roof,floor:winner.floor,doorX:a.rect.x+3,
+      windows:[[a.rect.x+4,a.rect.y+6,"y0"]],
+      objects:[{type:"arbre",x:a.rect.x+1,y:a.rect.y+1,color:"#2e9e5b"},{type:"fleurs",x:a.rect.x+6,y:a.rect.y+6,color:winner.color}]});
+    S.extraHouses.push({level:lv,rect:a.rect,name:winner.name});
+    neighborSay(winner,"Je remporte la parcelle ! On agrandit la famille 🏡");
+  }
+  toast("🔨 Enchère terminée : "+personName(a.leader)+" remporte « "+a.title+" ». Ton argent t'a été rendu.");
+  chatSys("🔨 "+personName(a.leader)+" remporte « "+a.title+" » pour "+fmt(a.current)+" 🪙.");
+  renderAuctions();updateHUD();
+}
+const ACTIVITIES=[
+  {id:"arroser",name:"🌸 Arroser les fleurs du parc",reward:25,cd:30000,text:"les fleurs du parc te remercient"},
+  {id:"guitare",name:"🎵 Concert de guitare",reward:40,cd:60000,text:"les voisins applaudissent"},
+  {id:"aider",name:"🤝 Aider un voisin",reward:30,cd:45000,text:"un voisin te remercie"}
+];
+function renderActivities(){
+  const box=$("#activities");box.innerHTML="";
+  ACTIVITIES.forEach(act=>{
+    const b=document.createElement("button");
+    b.className="btn small ghost";b.id="act-"+act.id;b.textContent=act.name+" · +"+act.reward+" 🪙";
+    b.onclick=()=>{
+      if(now()<S.activities[act.id])return;
+      S.activities[act.id]=now()+act.cd;
+      earn(act.reward,act.text);
+      bubble(S.player,act.id==="guitare"?"🎵🎶":act.id==="arroser"?"🌸💧":"🤝");
+      if(act.id==="aider")addRep(2);
+      if(act.id==="guitare")S.neighbors.slice(0,3).forEach((n,i)=>setTimeout(()=>bubble(n,"👏🎵"),700+i*500));
+      renderActivities();
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- Ville : besoins, vote, métiers, événements ---------- */
+function renderCity(){
+  if(!$("#needs-list"))return;
+  $("#rep-card").innerHTML='<div class="row"><h3 class="grow">🤝 Réputation de bon voisin</h3><span class="tag gold">'+S.reputation+' pts</span></div>'+
+    '<p class="sub" style="margin:0">Tu es « <b>'+repTitle()+'</b> ». Invite, aide, vote, travaille et participe aux fêtes pour monter en réputation.</p>';
+  const ev=S.event;
+  let evHTML;
+  if(ev.active){
+    const t=EVENT_TYPES[ev.type];
+    evHTML='<div class="row"><h3 class="grow">'+t.icon+" "+t.name+'</h3><span class="tag coral">En cours · <span data-ev-cd></span></span></div>'+
+      '<p class="sub">'+t.desc+'</p>'+
+      (ev.participated?'<span class="tag">✅ Tu participes, profite du moment !</span>'
+        :'<button class="btn coral small" id="btn-event">'+(ev.type==="concours"?"Inscrire ma maison":"Participer")+'</button>');
+  }else{
+    const next=EVENT_TYPES[ev.order[ev.idx%ev.order.length]];
+    evHTML='<div class="row"><h3 class="grow">🎪 Événements de quartier</h3><span class="tag">Prochain dans <span data-ev-cd></span></span></div>'+
+      '<p class="sub" style="margin:0">Bientôt : <b>'+next.icon+" "+next.name+'</b> — '+next.desc+'</p>'+
+      (ev.lastContest?'<p class="sub" style="margin:6px 0 0">Dernier concours : '+ev.lastContest+'</p>':"");
+  }
+  $("#event-card").innerHTML=evHTML;
+  const eb=$("#btn-event");if(eb)eb.onclick=participateEvent;
+  $("#needs-list").innerHTML=NEEDS.map(n=>{
+    const v=Math.round(S.needs[n.id]);
+    return '<div class="row" style="margin-top:7px"><span style="width:118px;font-weight:900;font-size:13px">'+n.icon+" "+n.name+'</span>'+
+      '<div class="bigbar grow" style="margin:0"><div class="fill" style="width:'+v+'%"></div></div>'+
+      '<b style="width:44px;text-align:right">'+v+' %</b></div>';
+  }).join("");
+  const attr=attractiveness();
+  $("#attract-desc").innerHTML="Attractivité de "+city().name+" : <b>"+attr+" %</b> (besoins couverts + beauté). Population : <b>"+fmt(S.pop)+" habitants</b> "+
+    (S.popTrend>0?"📈 elle grandit, les habitants restent !":S.popTrend<0?"📉 elle baisse : couvre plus de besoins pour les retenir.":"➡️ stable pour le moment.");
+  renderVoteCards();renderJobs();
+  const e=S.entraide,n=S.neighbors.find(x=>x.id===e.neighborId);
+  $("#entraide-card").innerHTML='<h3>💛 Entraide entre voisins</h3>'+
+    '<p class="sub" style="margin-bottom:8px"><b>'+(n?n.name:"Un voisin")+'</b> cherche quelqu\'un pour '+e.text+'</p>'+
+    (e.accepted?'<span class="tag gold">En cours : rejoins '+n.name+' dans le parc (clique sur le sol pour marcher jusqu\'à lui/elle)</span>'
+      :'<button class="btn small" id="btn-entraide">Accepter d\'aider (+35 🪙, +4 réputation)</button>')+
+    (e.done?'<p class="sub" style="margin:8px 0 0">Entraides accomplies : '+e.done+'</p>':"");
+  const hb=$("#btn-entraide");
+  if(hb)hb.onclick=()=>{e.accepted=true;toast("💛 Rejoins "+n.name+" dans le parc pour l'aider.");bubble(n,"Merci Micael ! 💛");renderCity();};
+  const tb=$("#btn-tour");if(tb)tb.onclick=startTour;
+}
+function renderVoteCards(){
+  const box=$("#vote-cards");if(!box)return;
+  box.innerHTML=S.lots.map(lot=>{
+    let body="";
+    if(lot.status==="vote"){
+      const counts={};Object.values(lot.votes).forEach(v=>counts[v]=(counts[v]||0)+1);
+      body='<p class="sub">Cette parcelle appartient à tout le monde. Vote pour le bâtiment communautaire à construire — les voisins votent aussi, en direct.</p>'+
+        '<div class="catalog" style="grid-template-columns:repeat(2,1fr)">'+
+        Object.entries(BUILDINGS).map(([id,b])=>{
+          const needTxt=Object.entries(b.needs).map(([k,v])=>NEEDS.find(n=>n.id===k).icon+" +"+v).join(" · ");
+          return '<button data-vote="'+lot.id+":"+id+'" class="'+(lot.playerVote===id?"on":"")+'">'+
+            '<span class="ic">'+b.icon+'</span>'+b.name+'<small>'+needTxt+'</small>'+
+            '<small><b>'+(counts[id]||0)+' vote(s)</b>'+(lot.playerVote===id?" · ton vote ⭐":"")+'</small></button>';
+        }).join("")+'</div>'+
+        '<div class="row" style="margin-top:10px"><span class="tag">Clôture dans <span data-vote-cd="'+lot.id+'"></span></span>'+
+        '<button class="btn small coral" data-close-vote="'+lot.id+'" '+(lot.playerVote?"":"disabled")+'>Clore le vote et construire</button></div>';
+    }else if(lot.status==="propose"){
+      const remaining=Object.entries(BUILDINGS).filter(([id])=>!S.lots.some(l=>l.status==="built"&&l.type===id));
+      body='<p class="sub">La première parcelle est construite, celle-ci s\'ouvre ! <b>Propose un bâtiment communautaire</b> : les voisins voteront pour ou contre ta proposition.</p>'+
+        '<div class="catalog" style="grid-template-columns:repeat(2,1fr)">'+
+        remaining.map(([id,b])=>'<button data-propose="'+lot.id+":"+id+'"><span class="ic">'+b.icon+'</span>Proposer : '+b.name+
+          '<small>'+b.desc+'</small></button>').join("")+'</div>';
+    }else if(lot.status==="proposal-vote"){
+      const b=BUILDINGS[lot.type];
+      body='<p class="sub">Proposition de Micael : construire <b>'+b.icon+" "+b.name+'</b>. Les voisins votent…</p>'+
+        '<div class="row"><span class="tag gold">👍 Pour : '+lot.yes+'</span><span class="tag">👎 Contre : '+lot.no+'</span>'+
+        '<span class="tag">Clôture dans <span data-vote-cd="'+lot.id+'"></span></span></div>'+
+        '<div class="row" style="margin-top:10px"><button class="btn small coral" data-close-vote="'+lot.id+'">Clore le vote</button></div>';
+    }else if(lot.status==="construction"){
+      const b=BUILDINGS[lot.type];
+      body='<p class="sub">🏗️ Construction de <b>'+b.icon+" "+b.name+'</b> en cours, tout le quartier regarde pousser le bâtiment…</p>'+
+        '<div class="bigbar"><div class="fill" style="width:'+Math.round(lot.progress*100)+'%"></div></div>'+
+        '<p class="sub" style="margin:0">'+Math.round(lot.progress*100)+' % — bientôt, des joueurs y exerceront le métier de '+b.job.toLowerCase()+'.</p>';
+    }else if(lot.status==="built"){
+      const b=BUILDINGS[lot.type];
+      const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>n.name).concat(S.job===lot.type?["Micael (toi)"]:[]);
+      body='<p class="sub" style="margin:0">'+b.icon+' <b>'+b.name+'</b> — '+b.desc+'<br>En poste : '+(workers.length?workers.join(", "):"personne pour le moment")+'.</p>';
+    }else{
+      body='<p class="sub" style="margin:0">Cette parcelle communautaire ouvrira quand le premier bâtiment sera construit. La ville grandit pas à pas, ensemble.</p>';
+    }
+    return '<div class="card" style="border-color:#cdbcf0"><div class="row"><h3 class="grow">🏛️ '+lot.name+'</h3>'+
+      '<span class="tag">'+({vote:"🗳️ Vote en cours",propose:"💡 À proposer","proposal-vote":"🗳️ Vote sur ta proposition",construction:"🏗️ En construction",built:"✅ Construit",locked:"🔒 Bientôt"}[lot.status])+'</span></div>'+body+'</div>';
+  }).join("");
+  $$("[data-vote]").forEach(b=>b.onclick=()=>{
+    const [lotId,type]=b.dataset.vote.split(":");
+    const lot=S.lots.find(l=>l.id===lotId);
+    lot.playerVote=type;lot.votes.player=type;
+    toast("🗳️ Tu votes pour : "+BUILDINGS[type].icon+" "+BUILDINGS[type].name);
+    chatSys("🗳️ Micael vote pour "+BUILDINGS[type].name+" sur la parcelle communautaire.");
+    renderVoteCards();
+  });
+  $$("[data-propose]").forEach(b=>b.onclick=()=>{
+    const [lotId,type]=b.dataset.propose.split(":");
+    const lot=S.lots.find(l=>l.id===lotId);
+    lot.type=type;lot.status="proposal-vote";lot.proposedBy="player";lot.yes=1;lot.no=0;
+    lot.votedBy=[];lot.endsAt=now()+45000;lot.nextVoteAt=now()+2500;
+    toast("💡 Proposition déposée : "+BUILDINGS[type].name+". Les voisins votent !");
+    chatSys("💡 Micael propose de construire "+BUILDINGS[type].icon+" "+BUILDINGS[type].name+" sur la parcelle communautaire B.");
+    addRep(2);renderCity();
+  });
+  $$("[data-close-vote]").forEach(b=>b.onclick=()=>closeVote(S.lots.find(l=>l.id===b.dataset.closeVote)));
+}
+function closeVote(lot){
+  if(!lot)return;
+  if(lot.status==="vote"){
+    const counts={};Object.values(lot.votes).forEach(v=>counts[v]=(counts[v]||0)+1);
+    const winner=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+    if(!winner){toast("🗳️ Aucun vote pour le moment.");return;}
+    lot.type=winner[0];
+    chatSys("🗳️ Le quartier a choisi : "+BUILDINGS[lot.type].icon+" "+BUILDINGS[lot.type].name+" ("+winner[1]+" voix). La construction commence !");
+    if(lot.playerVote===lot.type)addRep(3);
+  }else if(lot.status==="proposal-vote"){
+    if(lot.yes<=lot.no){
+      chatSys("🗳️ La proposition "+BUILDINGS[lot.type].name+" est refusée ("+lot.yes+" pour, "+lot.no+" contre). Propose autre chose !");
+      toast("🗳️ Proposition refusée par les voisins. Essaie un autre bâtiment.");
+      lot.status="propose";lot.type=null;renderCity();return;
+    }
+    chatSys("🗳️ Proposition acceptée ("+lot.yes+" pour, "+lot.no+" contre) : "+BUILDINGS[lot.type].icon+" "+BUILDINGS[lot.type].name+" va être construit !");
+    addRep(3);
+  }else return;
+  lot.status="construction";lot.progress=0;lot.endsAt=now()+20000;
+  toast("🏗️ Construction de "+BUILDINGS[lot.type].name+" lancée ! Regarde la parcelle communautaire.");
+  renderCity();
+}
+function finishConstruction(lot){
+  lot.status="built";lot.progress=1;lot.level=communityLevel(lot,lot.type);
+  const b=BUILDINGS[lot.type];
+  const free=S.neighbors.filter(n=>!n.job);
+  free.slice(0,2).forEach(n=>{n.job=lot.type;});
+  recomputeNeeds();
+  burst(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2);
+  toast(b.icon+" "+b.name+" ouvre ses portes ! Les besoins de la ville montent.");
+  chatSys(b.icon+" "+b.name+" est terminé ! "+free.slice(0,2).map(n=>n.name).join(" et ")+" y travaillent comme "+b.job.toLowerCase()+"s. À toi de choisir ton métier dans l'onglet Ville.");
+  const other=S.lots.find(l=>l.status==="locked");
+  if(other){other.status="propose";chatSys("🏛️ Une deuxième parcelle communautaire s'ouvre : propose le prochain bâtiment !");}
+  renderCity();renderRanks();updateHUD();renderNeighbors();
+}
+function renderJobs(){
+  const box=$("#jobs-list");if(!box)return;
+  const built=S.lots.filter(l=>l.status==="built");
+  if(!built.length){
+    box.innerHTML='<p class="sub" style="margin:0">Aucun bâtiment communautaire pour le moment : vote ci-dessus, et les métiers s\'ouvriront dès l\'inauguration.</p>';
+    return;
+  }
+  box.innerHTML=built.map(lot=>{
+    const b=BUILDINGS[lot.type];
+    const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>n.name).join(", ");
+    const mine=S.job===lot.type;
+    return '<div class="neighbor"><div class="avatar-dot" style="background:'+b.roof+'">'+b.jobIcon+'</div>'+
+      '<div class="grow"><div class="nm">'+b.job+' · '+b.icon+" "+b.name+'</div>'+
+      '<div class="st">En poste : '+(workers||"—")+(mine?" · Micael (toi) ⭐":"")+'</div></div>'+
+      (mine?'<button class="btn small sun" id="btn-service">Faire un service · +60 🪙</button>'
+           :'<button class="btn small" data-job="'+lot.type+'">Choisir ce métier</button>')+'</div>';
+  }).join("");
+  $$("[data-job]").forEach(btn=>btn.onclick=()=>{
+    S.job=btn.dataset.job;recomputeNeeds();
+    const b=BUILDINGS[S.job];
+    toast(b.jobIcon+" Tu es maintenant "+b.job.toLowerCase()+" à "+b.name+" !");
+    chatSys(b.jobIcon+" Micael devient "+b.job.toLowerCase()+" : la cité vit grâce à ses habitants.");
+    bubble(S.player,b.jobIcon+" "+b.job);
+    renderCity();updateHUD();
+  });
+  const sb=$("#btn-service");
+  if(sb)sb.onclick=doService;
+}
+function doService(){
+  if(!S.job)return;
+  if(now()<S.serviceReadyAt){toast("💼 Ton prochain service commence dans "+Math.ceil((S.serviceReadyAt-now())/1000)+" s.");return;}
+  S.serviceReadyAt=now()+45000;
+  const lot=S.lots.find(l=>l.type===S.job&&l.status==="built");
+  if(lot){S.player.tx=lot.rect.x+lot.rect.w/2;S.player.ty=lot.rect.y+lot.rect.h+0.6;
+    focusOn(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2,Math.max(cam.scale,0.7));}
+  const b=BUILDINGS[S.job];
+  bubble(S.player,b.jobIcon+" En service !",5000);
+  earn(60,"service de "+b.job.toLowerCase()+" accompli");
+  addRep(4);
+  chatSys(b.jobIcon+" Micael termine son service de "+b.job.toLowerCase()+" : les habitants sont contents.");
+  renderCity();
+}
+function participateEvent(){
+  const ev=S.event;if(!ev.active||ev.participated)return;
+  ev.participated=true;
+  S.player.tx=17.5;S.player.ty=14.5;
+  focusOn(17.5,12.5,Math.max(cam.scale,0.72));
+  if(ev.type==="concours"){
+    toast("🏆 Ta maison est inscrite au concours ! Verdict à la fin de l'événement.");
+    chatSys("🏆 Micael inscrit sa maison au concours de la plus belle maison !");
+  }else{
+    bubble(S.player,ev.type==="fete"?"🎉💃":"🧺😀",5000);
+    earn(35,EVENT_TYPES[ev.type].name.toLowerCase());
+    addRep(5);
+    chatSys(EVENT_TYPES[ev.type].icon+" Micael participe à : "+EVENT_TYPES[ev.type].name+".");
+  }
+  renderCity();
+}
+function startTour(){
+  const rows=houseRankings().slice().reverse();
+  S.tour={active:true,idx:0,nextAt:0,stops:rows.map(r=>{
+    if(r.me)return {name:"Chez Micael (toi) ⭐",x:13,y:22,beauty:r.beauty};
+    const n=S.neighbors.find(x=>x.name===r.name);
+    const rect=RECT[n.parcel];
+    return {name:"Chez "+n.name,x:rect.x+rect.w/2,y:rect.y+rect.h/2,beauty:r.beauty,neighbor:n};
+  })};
+  setMode("explore");
+  toast("🚶 Visite guidée : on commence par les maisons les plus modestes, on finit par la plus belle !");
+  chatSys("🚶 La visite guidée des belles maisons commence !");
+}
+
+/* ---------- Social ---------- */
+function neighborStatus(n){
+  if(now()<n.invitedUntil)return "en visite chez toi 💛";
+  if(n.job)return BUILDINGS[n.job].jobIcon+" "+BUILDINGS[n.job].job+" · en ligne";
+  return "au parc · en ligne";
+}
+function renderNeighbors(){
+  $("#neighbor-list").innerHTML=S.neighbors.map(n=>
+    '<div class="neighbor"><div class="avatar-dot" style="background:'+n.color+'">'+n.name[0]+'</div>'+
+    '<div class="grow"><div class="nm">'+n.name+'</div><div class="st">'+neighborStatus(n)+'</div></div>'+
+    '<button class="btn small ghost" data-invite="'+n.id+'">Inviter</button>'+
+    '<button class="btn small" data-visit="'+n.id+'">Visiter</button></div>').join("");
+  $$("[data-invite]").forEach(b=>b.onclick=()=>inviteNeighbor(b.dataset.invite));
+  $$("[data-visit]").forEach(b=>b.onclick=()=>visitNeighbor(b.dataset.visit));
+}
+function inviteNeighbor(id){
+  const n=S.neighbors.find(x=>x.id===id);if(!n)return;
+  n.tx=13.6;n.ty=24.6;n.invitedUntil=now()+45000;n.repGiven=false;
+  neighborSay(n,"J'arrive chez toi, Micael ! 🏡");
+  toast("💌 "+n.name+" vient te rendre visite chez toi.");
+  setMode("explore");focusOn(13,23,Math.max(cam.scale,0.75));
+  renderNeighbors();
+}
+function visitNeighbor(id){
+  const n=S.neighbors.find(x=>x.id===id);if(!n)return;
+  S.visiting=id;setMode("explore");
+  const r=RECT[n.parcel];
+  focusOn(r.x+r.w/2,r.y+r.h/2,Math.max(cam.scale,0.85));
+  S.player.tx=r.x+r.w/2;S.player.ty=r.y+r.h+0.7;
+  $("#visit-text").textContent="🏡 Tu visites la maison de "+n.name+" (toit retiré pour voir l'intérieur)";
+  $("#visit-banner").style.display="flex";
+  neighborSay(n,"Bienvenue chez moi ! Fais comme chez toi 😀");
+  addRep(1);
+}
+$("#visit-back").onclick=()=>{
+  S.visiting=null;$("#visit-banner").style.display="none";
+  focusOn(17.5,12.5,Math.max(cam.scale,0.7));
+  S.player.tx=17.5;S.player.ty=14.5;
+};
+$$("#emotes button").forEach(b=>b.onclick=()=>{
+  bubble(S.player,b.dataset.emote,3000);
+  chatAdd("Micael",b.dataset.emote,"#ff7a59","me");
+  const n=pick(S.neighbors);
+  setTimeout(()=>bubble(n,pick(["😀","❤️","👋","🎵","💃"])),800);
+});
+$("#chatform").onsubmit=e=>{
+  e.preventDefault();
+  const input=$("#chatinput"),text=input.value.trim();if(!text)return;
+  input.value="";
+  chatAdd("Micael",text,"#ff7a59","me");
+  bubble(S.player,text,5000);
+  const n=pick(S.neighbors);
+  setTimeout(()=>neighborSay(n,pick(REPLIES)),rnd(900,2000));
+};
+
+/* ---------- Classements ---------- */
+function renderRanks(){
+  const p=prestigeInfo(),attr=attractiveness();
+  $("#city-growth-title").textContent="🌱 Croissance de "+city().name;
+  $("#city-level-tag").textContent="Prestige niv. "+p.level+" · "+fmt(p.score)+" pts";
+  $("#city-growth-fill").style.width=Math.round(p.progress*100)+"%";
+  $("#city-growth-desc").innerHTML="Score de la ville = <b>beauté des maisons + population + besoins couverts</b>. "+
+    "Attractivité actuelle : <b>"+attr+" %</b>. Construis, embellissez ensemble, votez des bâtiments communautaires et exercez vos métiers pour monter.";
+  $("#city-pop-desc").innerHTML="👥 <b>"+fmt(S.pop)+" habitants</b> "+
+    (S.popTrend>0?"📈 en croissance : la ville répond aux besoins, les gens restent et d'autres arrivent."
+      :S.popTrend<0?"📉 en baisse : des habitants partent, couvre plus de besoins (santé, sécurité, nourriture, commerce, culture)."
+      :"➡️ population stable.")+
+    " Besoins couverts en moyenne : <b>"+Math.round(needsAvg())+" %</b>.";
+  const medals=["🥇","🥈","🥉"];
+  $("#house-ranks").innerHTML=houseRankings().map((r,i)=>
+    '<div class="rankrow'+(r.me?" me":"")+'"><div class="pos">'+(medals[i]||(i+1))+'</div>'+
+    '<div class="avatar-dot" style="background:'+r.color+'">'+r.name[0]+'</div>'+
+    '<div><div class="nm">'+r.name+'</div><div class="detail">Beauté '+r.beauty+' · Luxe intérieur '+r.luxe+' · Domaine '+r.size+' cases</div></div>'+
+    '<div class="score">'+fmt(r.total)+'</div></div>').join("");
+  $("#city-ranks").innerHTML=cityRankings().map((c,i)=>
+    '<div class="rankrow'+(c.me?" me":"")+'"><div class="pos">'+(medals[i]||(i+1))+'</div>'+
+    '<div><div class="nm">'+c.name+(c.me?" (ta ville) ⭐":"")+'</div>'+
+    '<div class="detail">Beauté '+fmt(c.beauty)+' · 👥 '+fmt(c.pop)+' hab. · Besoins '+c.needs+' %</div></div>'+
+    '<div class="score">'+fmt(c.score)+'</div></div>').join("");
+  const serverPlayers=842+Math.max(0,S.pop-342);
+  $("#new-city-desc").innerHTML="Le serveur compte <b>"+fmt(serverPlayers)+" joueurs</b>. À <b>1 200 joueurs</b>, la ville de <b>⛰️ Montclair</b> ouvrira ses parcelles aux nouveaux habitants. Plus vos villes sont attractives, plus le serveur grandit !";
+  $("#new-city-fill").style.width=clamp(serverPlayers/1200*100,0,100)+"%";
+}
+
+/* ---------- Éditeur : appliquer les outils ---------- */
+function wallOwned(w){
+  if(w.side==="x0")return inOwned(w.x,w.y)||inOwned(w.x-1,w.y);
+  return inOwned(w.x,w.y)||inOwned(w.x,w.y-1);
+}
+function applyTool(tile,isDrag){
+  const lv=S.levels[S.level],tool=S.tool;
+  if(tool==="select"){
+    if(isDrag)return;
+    const obj=[...lv.objects].reverse().find(o=>o.x===tile.x&&o.y===tile.y);
+    if(obj){S.selection={kind:"object",obj};renderBuildPanel();return;}
+    const wk=wallKey(tile.wall.x,tile.wall.y,tile.wall.side);
+    if(lv.walls[wk]){S.selection={kind:"wall",wall:lv.walls[wk]};renderBuildPanel();return;}
+    S.selection=null;renderBuildPanel();return;
+  }
+  if(tool==="wall"||tool==="door"||tool==="window"){
+    const w=tile.wall;
+    if(!wallOwned(w)){if(!isDrag)toast("🏡 Tu ne peux construire que dans ton domaine.");return;}
+    const wk=wallKey(w.x,w.y,w.side),existing=lv.walls[wk];
+    if(existing&&existing.type===tool&&existing.color===S.color&&existing.material===S.material)return;
+    const base=TOOLS.find(t=>t.id===tool).cost;
+    if(!spend(Math.round(base*MATERIALS[S.material].mult)))return;
+    setWall(lv,w.x,w.y,w.side,tool,S.color,S.material);
+    afterBuild();return;
+  }
+  if(!inOwned(tile.x,tile.y)){if(!isDrag)toast("🏡 Tu ne peux construire que dans ton domaine.");return;}
+  const key=tile.x+","+tile.y;
+  if(tool==="floor"){
+    const ex=lv.floors[key];
+    if(ex&&ex.color===S.color&&ex.material===S.material)return;
+    if(!spend(Math.round(8*MATERIALS[S.material].mult)))return;
+    lv.floors[key]={x:tile.x,y:tile.y,color:S.color,material:S.material};
+    afterBuild();return;
+  }
+  if(tool==="roof"){
+    const ex=lv.roof[key];
+    if(ex&&ex.color===S.color)return;
+    if(!spend(25))return;
+    lv.roof[key]={x:tile.x,y:tile.y,color:S.color};
+    afterBuild();return;
+  }
+  if(tool==="object"){
+    if(isDrag)return;
+    const item=CAT(S.catalogSel);
+    if(item.garden&&S.level>0){toast("🌳 Les éléments de jardin se posent au rez-de-chaussée.");return;}
+    const occupied=lv.objects.some(o=>o.x===tile.x&&o.y===tile.y&&o.type!=="tapis"&&item.id!=="tapis");
+    if(occupied){toast("📦 Cette case est déjà occupée. Gomme-la ou choisis une autre case.");return;}
+    if(!spend(item.cost))return;
+    const obj={id:Math.random().toString(36).slice(2),type:item.id,x:tile.x,y:tile.y,rot:0,color:S.color};
+    lv.objects.push(obj);S.selection={kind:"object",obj};
+    toast(item.icon+" "+item.name+" posé ! Luxe +"+item.luxe);
+    afterBuild();return;
+  }
+  if(tool==="erase"){
+    const obj=[...lv.objects].reverse().find(o=>o.x===tile.x&&o.y===tile.y);
+    if(obj){lv.objects=lv.objects.filter(o=>o!==obj);if(S.selection&&S.selection.obj===obj)S.selection=null;afterBuild();return;}
+    const wk=wallKey(tile.wall.x,tile.wall.y,tile.wall.side);
+    if(lv.walls[wk]){delete lv.walls[wk];afterBuild();return;}
+    if(lv.roof[key]){delete lv.roof[key];afterBuild();return;}
+    if(lv.floors[key]){delete lv.floors[key];afterBuild();return;}
+  }
+}
+
+/* ---------- Entrées : pointeur, clavier, zoom ---------- */
+let pointer=null;
+canvas.addEventListener("pointerdown",e=>{
+  canvas.setPointerCapture(e.pointerId);
+  const r=canvas.getBoundingClientRect();
+  pointer={x:e.clientX-r.left,y:e.clientY-r.top,startX:e.clientX-r.left,startY:e.clientY-r.top,moved:false,painted:false};
+  const tile=pickTile(pointer.x,pointer.y);
+  if(S.mode==="build"&&S.tool!=="select"){applyTool(tile,false);pointer.painted=true;}
+});
+canvas.addEventListener("pointermove",e=>{
+  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  hover=pickTile(x,y);
+  if(!pointer)return;
+  const dx=x-pointer.x,dy=y-pointer.y;
+  if(Math.hypot(x-pointer.startX,y-pointer.startY)>7)pointer.moved=true;
+  if(S.mode==="build"&&["wall","door","window","floor","roof","erase"].includes(S.tool)){
+    applyTool(hover,true);
+  }else if(pointer.moved){
+    cam.ox+=dx;cam.oy+=dy;
+  }
+  pointer.x=x;pointer.y=y;
+});
+canvas.addEventListener("pointerup",e=>{
+  if(!pointer)return;
+  const wasClick=!pointer.moved&&!pointer.painted;
+  const x=pointer.x,y=pointer.y;pointer=null;
+  if(!wasClick)return;
+  const tile=pickTile(x,y);
+  if(S.mode==="build"){applyTool(tile,false);return;}
+  /* Explorer : voisin ? parcelle aux enchères ? parcelle communautaire ? */
+  for(const n of S.neighbors){
+    const p=iso(n.x,n.y,0);
+    if(Math.hypot(p[0]-x,p[1]-24*cam.scale-y)<34){
+      neighborSay(n,pick(["Salut Micael ! 👋","Tu as vu ma maison ? Viens visiter !","On se retrouve à la fontaine ? ⛲","Belle journée pour le parc, non ? 🌳"]));
+      setTab("social");return;
+    }
+  }
+  if(S.lots.some(l=>inRect(tile.x,tile.y,l.rect))){setTab("city");toast("🏛️ Parcelle communautaire : vote, propose et choisis ton métier dans l'onglet Ville.");return;}
+  if(["libre","absent"].some(id=>inRect(tile.x,tile.y,S.auctions[id].rect)&&(S.auctions[id].status==="open"||S.auctions[id].status==="bidding"))){
+    setTab("parcels");toast("🔨 Cette parcelle est en vente : achète-la ou pose une enchère !");return;
+  }
+  S.tour.active=false;
+  if(S.visiting){S.visiting=null;$("#visit-banner").style.display="none";}
+  S.player.tx=clamp(tile.fx,0.4,W-0.4);S.player.ty=clamp(tile.fy,0.4,H-0.4);
+});
+canvas.addEventListener("wheel",e=>{
+  e.preventDefault();
+  cam.scale=clamp(cam.scale*(e.deltaY<0?1.1:0.9),0.15,1.7);
+},{passive:false});
+$("#zoom-in").onclick=()=>cam.scale=clamp(cam.scale*1.18,0.28,1.7);
+$("#zoom-out").onclick=()=>cam.scale=clamp(cam.scale*0.85,0.15,1.7);
+$("#zoom-home").onclick=fitWorld;
+window.addEventListener("keydown",e=>{
+  const step=1.6;
+  if(e.key==="ArrowUp"||e.key==="z"){S.player.ty=clamp(S.player.ty-step,0.4,H-0.4);S.player.tx=clamp(S.player.tx-step,0.4,W-0.4);}
+  if(e.key==="ArrowDown"||e.key==="s"){S.player.ty=clamp(S.player.ty+step,0.4,H-0.4);S.player.tx=clamp(S.player.tx+step,0.4,W-0.4);}
+  if(e.key==="ArrowLeft"||e.key==="q"){S.player.tx=clamp(S.player.tx-step,0.4,W-0.4);S.player.ty=clamp(S.player.ty+step,0.4,H-0.4);}
+  if(e.key==="ArrowRight"||e.key==="d"){S.player.tx=clamp(S.player.tx+step,0.4,W-0.4);S.player.ty=clamp(S.player.ty-step,0.4,H-0.4);}
+  if((e.key==="r"||e.key==="R")&&S.selection&&S.selection.kind==="object")$("#sel-rotate").click();
+});
+
+/* ---------- Sauvegarde structurée : export / import / réinitialiser ---------- */
+$("#btn-export").onclick=()=>{
+  const data={jeu:"MimsPark",version:1,ville:S.cityId,pieces:S.coins,reputation:S.reputation,
+    domaine:S.ownedRects,etages:S.levels,metier:S.job,
+    communautaire:S.lots.map(l=>({id:l.id,statut:l.status,type:l.type}))};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="mimspark-ma-parcelle.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("💾 Construction sauvegardée en JSON : parcelle, étages, murs, sols, objets, couleurs.");
+};
+$("#btn-import").onclick=()=>$("#import-file").click();
+$("#import-file").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  file.text().then(text=>{
+    try{
+      const data=JSON.parse(text);
+      if(data.jeu!=="MimsPark"||!Array.isArray(data.etages))throw new Error("format");
+      S.levels=data.etages;S.level=0;S.selection=null;
+      if(Array.isArray(data.domaine)&&data.domaine.length)S.ownedRects=data.domaine;
+      if(typeof data.pieces==="number")S.coins=data.pieces;
+      if(typeof data.reputation==="number")S.reputation=data.reputation;
+      if(data.metier&&BUILDINGS[data.metier])S.job=data.metier;
+      if(Array.isArray(data.communautaire))data.communautaire.forEach(saved=>{
+        const lot=S.lots.find(l=>l.id===saved.id);
+        if(lot&&saved.statut==="built"&&BUILDINGS[saved.type]&&lot.status!=="built"){
+          lot.type=saved.type;lot.status="built";lot.level=communityLevel(lot,saved.type);
+          S.neighbors.filter(n=>!n.job).slice(0,2).forEach(n=>n.job=saved.type);
+          const other=S.lots.find(l=>l.status==="locked");if(other)other.status="propose";
+        }
+      });
+      S.ownedRects.forEach(r=>{
+        if(r.x===RECT.absent.x&&r.y===RECT.absent.y)S.absent.gone=true;
+        ["libre","absent"].forEach(id=>{
+          const a=S.auctions[id];
+          if(r.x===a.rect.x&&r.y===a.rect.y)a.status="won";
+        });
+      });
+      recomputeNeeds();renderAuctions();renderCity();afterBuild();renderNeighbors();
+      toast("⬆️ Construction chargée : tout est de nouveau éditable, élément par élément.");
+    }catch(err){toast("⚠️ Ce fichier n'est pas une sauvegarde MimsPark valide.");}
+  });
+  e.target.value="";
+};
+$("#btn-reset").onclick=()=>confirmBox("Réinitialiser la démo ?",
+  "Ta parcelle, tes pièces, les enchères et la ville repartent de zéro dans "+city().name+".",()=>{
+    const cityId=S.cityId;
+    S=freshState(cityId);ensureExtras();recomputeNeeds();S.entered=true;
+    $("#chatlog").innerHTML="";
+    welcomeChat();renderAll();fitWorld();setMode("explore");setTab("build");
+    toast("↺ Nouvelle partie à "+city().name+" !");
+  });
+
+/* ---------- Entrée : choix de ville ---------- */
+let chosenCity="valfleur";
+function renderCityChoice(){
+  $("#city-choice").innerHTML=CITIES.map(c=>
+    '<button class="city-card'+(chosenCity===c.id?" on":"")+'" data-city="'+c.id+'" '+(c.open?"":"disabled")+'>'+
+    '<span class="ic">'+c.icon+'</span><span class="nm">'+c.name+'</span>'+
+    '<small>'+c.desc+'</small>'+
+    '<small>'+(c.open?"👥 "+fmt(c.pop)+" habitants · ⭐ prestige "+fmt(c.prestige):"🔒 Ouvre à 1 200 joueurs du serveur")+'</small></button>').join("");
+  $$("[data-city]").forEach(b=>b.onclick=()=>{chosenCity=b.dataset.city;renderCityChoice();});
+}
+$("#btn-enter").onclick=()=>{
+  if(chosenCity!==S.cityId){
+    S=freshState(chosenCity);ensureExtras();recomputeNeeds();
+    $("#chatlog").innerHTML="";welcomeChat();renderAll();fitWorld();
+  }
+  S.entered=true;
+  $("#entry").classList.remove("open");
+  toast("🌳 Bienvenue à "+city().name+", Micael ! Ta parcelle t'attend en bas du parc, près de la parcelle libre.");
+  bubble(S.player,"Bonjour "+city().name+" ! 👋",4500);
+};
+$("#btn-help").onclick=()=>{chosenCity=S.cityId;renderCityChoice();$("#entry").classList.add("open");};
+$("#btn-cities").onclick=()=>{chosenCity=S.cityId;renderCityChoice();$("#entry").classList.add("open");};
+
+/* ---------- Boucle de vie ---------- */
+function movePerson(p,dt,speed){
+  const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy);
+  if(dist<0.04)return true;
+  const step=Math.min(dist,speed*dt);
+  p.x+=dx/dist*step;p.y+=dy/dist*step;
+  return dist-step<0.05;
+}
+const WANDER_POINTS=[[13,11],[21,11],[13,14],[21,14],[17.5,14.5],[12,16.5],[23,16.5],[17.5,9.5],[15,12.5],[20,12.5]];
+let lastFrame=now();
+function frame(){
+  const t=now(),dt=Math.min(0.05,(t-lastFrame)/1000);lastFrame=t;
+  movePerson(S.player,dt,3.4);
+  S.neighbors.forEach(n=>{
+    const arrived=movePerson(n,dt,1.7);
+    if(arrived&&now()<n.invitedUntil&&!n.repGiven){
+      n.repGiven=true;bubble(n,"💛 Merci pour l'invitation !");addRep(2);
+      chatAdd(n.name,"Merci pour l'invitation, ta maison est superbe ! 💛",n.color);
+    }
+    if(t>n.wanderAt){
+      n.wanderAt=t+rnd(6000,15000);
+      if(t<n.invitedUntil){n.tx=13.6+rnd(-1,1);n.ty=24.6+rnd(-0.6,0.6);}
+      else if(S.event.active){const p=pick(WANDER_POINTS);n.tx=p[0]+rnd(-1,1);n.ty=p[1]+rnd(-0.7,0.7);
+        if(Math.random()<0.5)bubble(n,pick(["🎉","🎵","😀","💃","🧺"]));}
+      else if(Math.random()<0.3){const r=RECT[n.parcel];n.tx=r.x+rnd(1,r.w-1);n.ty=r.y+r.h-0.6;}
+      else{const p=pick(WANDER_POINTS);n.tx=p[0]+rnd(-1.4,1.4);n.ty=p[1]+rnd(-0.8,0.8);}
+    }
+  });
+  /* entraide : rejoindre le voisin */
+  if(S.entraide.accepted){
+    const n=S.neighbors.find(x=>x.id===S.entraide.neighborId);
+    if(n&&Math.hypot(S.player.x-n.x,S.player.y-n.y)<1.5){
+      S.entraide.accepted=false;S.entraide.done++;
+      earn(35,"entraide accomplie");addRep(4);
+      neighborSay(n,"Merci mille fois, Micael ! 💛");
+      S.entraide.neighborId=pick(S.neighbors.filter(x=>x.id!==n.id)).id;
+      S.entraide.text=pick(ENTRAIDE_TEXTS);
+      renderCity();
+    }
+  }
+  /* visite guidée */
+  if(S.tour.active&&t>S.tour.nextAt){
+    if(S.tour.idx>=S.tour.stops.length){
+      S.tour.active=false;focusOn(17.5,12.5,Math.max(cam.scale,0.7));
+      toast("🚶 Fin de la visite guidée. À toi de faire de ta maison la plus belle du quartier !");
+      chatSys("🚶 Fin de la visite guidée des belles maisons.");
+      addRep(3);
+    }else{
+      const stop=S.tour.stops[S.tour.idx++];
+      focusOn(stop.x,stop.y,Math.max(cam.scale,0.85));
+      $("#hint").textContent="🚶 Visite guidée — "+stop.name+" · beauté "+stop.beauty;
+      if(stop.neighbor)bubble(stop.neighbor,"Bienvenue chez moi ! 🏡");
+      chatSys("🚶 Visite guidée : "+stop.name+" (beauté "+stop.beauty+").");
+      S.tour.nextAt=t+4200;
+    }
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+function fmtCountdown(ms){
+  const s=Math.max(0,Math.ceil(ms/1000));
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function tick(){
+  const t=now();
+  /* enchères */
+  Object.values(S.auctions).forEach(a=>{
+    if(a.status!=="bidding")return;
+    const cd=$("#cd-"+a.id);if(cd)cd.textContent=fmtCountdown(a.endsAt-t);
+    const bar=$("#cdbar-"+a.id);if(bar)bar.style.width=clamp((a.endsAt-t)/450,0,100)+"%";
+    if(t>=a.endsAt){endAuction(a);return;}
+    if(a.leader!=="player"&&a.nextBidAt&&t>a.nextBidAt){
+      /* un voisin peut encore surenchérir contre un autre voisin, rarement */
+      a.nextBidAt=t+rnd(5000,9000);
+    }
+    if(a.leader==="player"&&a.nextBidAt&&t>a.nextBidAt){
+      const candidates=a.bidders.filter(id=>(a.budgets[id]||0)>a.current+40);
+      if(candidates.length){
+        const who=pick(candidates);
+        const amount=Math.min(a.budgets[who],a.current+pick([50,100,100,150]));
+        placeBid(a,who,amount);
+        chatSys("🔨 "+personName(who)+" surenchérit à "+fmt(amount)+" 🪙 sur « "+a.title+" » !");
+      }else a.nextBidAt=t+4000;
+    }
+  });
+  /* votes communautaires */
+  S.lots.forEach(lot=>{
+    const cd=document.querySelector('[data-vote-cd="'+lot.id+'"]');
+    if(cd)cd.textContent=fmtCountdown(lot.endsAt-t);
+    if(lot.status==="vote"){
+      if(t>lot.nextVoteAt){
+        lot.nextVoteAt=t+rnd(3500,8000);
+        const remaining=S.neighbors.filter(n=>!lot.votedBy.includes(n.id));
+        if(remaining.length){
+          const n=pick(remaining);lot.votedBy.push(n.id);
+          const lowest=NEEDS.slice().sort((a,b)=>S.needs[a.id]-S.needs[b.id])[0];
+          const covering=Object.entries(BUILDINGS).filter(([id,b])=>b.needs[lowest.id]);
+          const choice=Math.random()<0.62?pick(covering)[0]:pick(Object.keys(BUILDINGS));
+          lot.votes[n.id]=choice;
+          bubble(n,"🗳️ "+BUILDINGS[choice].icon);
+          chatAdd(n.name,"Je vote pour "+BUILDINGS[choice].icon+" "+BUILDINGS[choice].name+" !",n.color);
+          renderVoteCards();
+        }
+      }
+      if(t>=lot.endsAt&&Object.keys(lot.votes).length)closeVote(lot);
+    }
+    if(lot.status==="proposal-vote"){
+      if(t>lot.nextVoteAt){
+        lot.nextVoteAt=t+rnd(3000,6500);
+        const remaining=S.neighbors.filter(n=>!lot.votedBy.includes(n.id));
+        if(remaining.length){
+          const n=pick(remaining);lot.votedBy.push(n.id);
+          const yes=Math.random()<0.72;
+          if(yes)lot.yes++;else lot.no++;
+          bubble(n,yes?"👍":"👎");
+          chatAdd(n.name,yes?"👍 Pour "+BUILDINGS[lot.type].name+" !":"👎 Je préfère autre chose…",n.color);
+          renderVoteCards();
+        }
+      }
+      if(t>=lot.endsAt)closeVote(lot);
+    }
+    if(lot.status==="construction"){
+      lot.progress=clamp(1-(lot.endsAt-t)/20000,0,1);
+      if(lot.progress>=1)finishConstruction(lot);
+      else if(Math.random()<0.25)renderVoteCards();
+    }
+  });
+  /* événements */
+  const ev=S.event;
+  const evCd=document.querySelector("[data-ev-cd]");
+  if(evCd)evCd.textContent=fmtCountdown((ev.active?ev.endsAt:ev.nextAt)-t);
+  if(!ev.active&&t>=ev.nextAt){
+    ev.type=ev.order[ev.idx%ev.order.length];ev.idx++;
+    ev.active=true;ev.participated=false;ev.endsAt=t+70000;
+    const et=EVENT_TYPES[ev.type];
+    toast(et.icon+" "+et.name+" commence au parc central ! Onglet Ville pour participer.");
+    chatSys(et.icon+" Événement de quartier : "+et.name+" ! "+et.desc);
+    S.neighbors.forEach(n=>{const p=pick(WANDER_POINTS);n.tx=p[0];n.ty=p[1];n.wanderAt=t+rnd(4000,9000);});
+    renderCity();
+  }
+  if(ev.active&&t>=ev.endsAt){
+    const et=EVENT_TYPES[ev.type];
+    if(ev.type==="concours"){
+      const rows=houseRankings().map(r=>({...r,jury:r.beauty+r.luxe*0.6+rnd(0,26)})).sort((a,b)=>b.jury-a.jury);
+      const winner=rows[0];
+      ev.lastContest=winner.name+" remporte le concours 🏆";
+      chatSys("🏆 Concours de la plus belle maison : "+winner.name+" gagne !");
+      if(winner.me&&ev.participated){
+        earn(220,"prix de la plus belle maison");addRep(10);burst(13,22);
+        toast("🏆 Ta maison remporte le concours de la plus belle maison ! +220 🪙");
+      }else if(ev.participated){
+        const pos=rows.findIndex(r=>r.me)+1;
+        toast("🏆 Concours terminé : ta maison finit "+pos+"e. Embellis-la pour la prochaine édition !");
+        addRep(3);
+      }
+    }else{
+      chatSys(et.icon+" "+et.name+" se termine. Merci à tous les voisins !");
+      if(ev.participated)addRep(2);
+    }
+    ev.active=false;ev.type=null;ev.nextAt=t+rnd(75000,110000);
+    renderCity();
+  }
+  /* population & attractivité */
+  if(t>S.lastPopTick){
+    S.lastPopTick=t+6000;
+    const target=Math.round(170+attractiveness()*6.4);
+    const diff=target-S.pop;
+    const delta=clamp(Math.round(diff*0.06),-4,5);
+    if(delta!==0){
+      S.pop+=delta;S.popTrend=delta;
+      if(delta>0&&Math.random()<0.55)chatSys("👥 Une nouvelle famille s'installe à "+city().name+" : la ville est attractive ! ("+fmt(S.pop)+" habitants)");
+      if(delta<0&&Math.random()<0.55)chatSys("👥 Des habitants quittent "+city().name+" : il faut mieux couvrir les besoins pour les retenir. ("+fmt(S.pop)+" habitants)");
+    }else S.popTrend=0;
+    updateHUD();renderRanks();
+    if(Math.random()<0.5)renderCity();
+  }
+  /* autres villes */
+  if(t>S.lastCityTick){
+    S.lastCityTick=t+9000;
+    S.simCities.forEach(c=>{c.beauty+=Math.round(rnd(0,9));c.pop+=Math.round(rnd(-2,5));c.needs=clamp(c.needs+rnd(-1,1.6),30,96);});
+    renderRanks();
+  }
+  /* vie des voisins : discussions et constructions */
+  if(t>S.lastAmbient){
+    S.lastAmbient=t+rnd(16000,28000);
+    neighborSay(pick(S.neighbors),pick(CHAT_LINES));
+  }
+  if(t>S.lastBuildEvent){
+    S.lastBuildEvent=t+rnd(45000,75000);
+    const n=pick(S.neighbors);
+    if(Math.random()<0.5){n.beauty+=Math.round(rnd(3,9));neighborSay(n,pick(["Je viens d'embellir mon jardin 🌸","Nouvelle couleur pour ma façade, vous aimez ? 🎨","J'ai ajouté une terrasse ! ☀️"]));}
+    else{n.luxe+=Math.round(rnd(3,9));neighborSay(n,pick(["Nouveau canapé, intérieur de plus en plus luxueux 🛋️","Je me suis offert un piano 🎹","Ma cuisine est enfin terminée 🍳"]));}
+    chatSys("✨ "+n.name+" embellit sa maison : le prestige de "+city().name+" monte.");
+    renderRanks();updateHUD();
+  }
+  /* activités : compteurs */
+  ACTIVITIES.forEach(act=>{
+    const b=$("#act-"+act.id);if(!b)return;
+    const left=S.activities[act.id]-t;
+    b.disabled=left>0;
+    b.textContent=act.name+(left>0?" · "+Math.ceil(left/1000)+" s":" · +"+act.reward+" 🪙");
+  });
+  const sb=$("#btn-service");
+  if(sb){
+    const left=S.serviceReadyAt-t;
+    sb.disabled=left>0;
+    sb.textContent=left>0?"Prochain service dans "+Math.ceil(left/1000)+" s":"Faire un service · +60 🪙";
+  }
+}
+
+/* ---------- Démarrage ---------- */
+function welcomeChat(){
+  chatSys("🌳 Bienvenue dans le parc de "+city().name+", Micael !");
+  chatAdd("Lina","Salut Micael ! Ta parcelle est juste à côté de la parcelle libre 🏡","#e88ca0");
+  chatAdd("Chloé","On vote bientôt pour le premier bâtiment communautaire, onglet Ville 🗳️","#2e9e5b");
+  chatAdd("Hugo","Attention, la parcelle libre m'intéresse aussi… on se battra aux enchères, en toute amitié 😄","#ee964b");
+}
+function renderAll(){
+  renderBuildPanel();renderAuctions();renderActivities();renderNeighbors();renderRanks();renderCity();updateHUD();
+}
+window.addEventListener("resize",resize);
+resize();fitWorld();recomputeNeeds();renderCityChoice();welcomeChat();renderAll();
+requestAnimationFrame(frame);
+setInterval(tick,400);
+</script>
+</body>
+</html>
