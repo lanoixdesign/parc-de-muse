@@ -186,6 +186,49 @@
   .step .ic{font-size:22px;display:block;margin-bottom:3px}
   .step b{display:block;font-size:14px}
   .fine{color:var(--muted);font-size:12px;font-weight:700;margin-top:12px;line-height:1.45}
+  /* Vie du mim : météo, besoins, inventaire, exploration */
+  .meter{height:12px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden;flex:1}
+  .meter .fill{height:100%;border-radius:99px;transition:width .5s}
+  .life-row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:13px;font-weight:800}
+  .life-row .lab{width:112px;flex:none}
+  .life-row .val{width:42px;text-align:right;flex:none}
+  .mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+  .mini-grid button,.choice-grid button{background:var(--panel2);border:2px solid var(--line);border-radius:14px;
+    padding:8px 6px;font-weight:900;font-size:12.5px;color:var(--ink);line-height:1.25}
+  .mini-grid button .ic,.choice-grid button .ic{display:block;font-size:22px}
+  .mini-grid button.on,.choice-grid button.on{border-color:var(--green);background:var(--chip)}
+  .mini-grid button small,.choice-grid button small{display:block;color:var(--muted);font-weight:800}
+  .choice-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .field{width:100%;border:2px solid var(--line);border-radius:14px;padding:9px 12px;font:inherit;font-weight:700;
+    background:var(--panel2);color:var(--ink);margin:4px 0 8px}
+  textarea.field{min-height:74px;resize:vertical}
+  select.field{appearance:auto}
+  .stars{color:var(--sun);letter-spacing:2px;font-size:15px}
+  .stars .off{color:rgba(0,0,0,.18)}
+  .inv-row,.list-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:700}
+  .inv-row:last-child,.list-row:last-child{border-bottom:0}
+  #sysline{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:16;max-width:min(94%,720px);
+    background:rgba(18,48,32,.88);color:#eafff0;border-radius:999px;padding:6px 16px;font-size:11.5px;font-weight:800;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .3s}
+  #sysline.show{opacity:1}
+  #btn-mic{position:absolute;left:10px;bottom:62px;z-index:15;background:var(--panel);color:var(--ink);
+    border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:900;font-size:12.5px;box-shadow:var(--shadow)}
+  #btn-mic.on{border-color:var(--green);background:var(--chip)}
+  #btn-mic.speaking{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,122,89,.45)}
+  #context-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;z-index:15;display:flex;gap:5px;
+    flex-wrap:wrap;justify-content:center;max-width:min(94%,640px)}
+  #context-bar button{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:999px;
+    padding:4px 10px;font-weight:900;font-size:11.5px;min-height:30px;box-shadow:var(--shadow)}
+  #context-bar button:hover{border-color:var(--green)}
+  #preview-mim{display:block;margin:0 auto;background:linear-gradient(180deg,#bfe8f7,#dff3e4);border-radius:18px;border:2px solid var(--line)}
+  #zone-scene{display:block;width:100%;height:190px;border-radius:18px;border:2px solid var(--line)}
+  .heart{color:#e88ca0}
+  .unread{background:var(--coral);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900}
+  #tab-life{overflow-x:hidden}
+  #tab-life *{min-width:0}
+  #tab-life .sub,#tab-life h3{overflow-wrap:break-word}
+  nav.tabs button{font-size:11px;min-width:0;padding:8px 1px;overflow:hidden}
+  nav.tabs button .ic{font-size:16px}
   @media (max-width:760px){
     #main{flex-direction:column}
     #stage{flex:1.15}
@@ -211,7 +254,8 @@
       <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">ville du parc</small></span>
     </div>
     <div class="gauge" title="Prestige de la ville"><span>⭐</span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
-    <div class="coins">🪙 <span id="hud-coins">3 000</span></div>
+    <div class="gauge" id="hud-weather" title="Météo réelle et heure de France — clique pour le détail" style="cursor:pointer"><span id="hud-weather-ic">🌤️</span><span id="hud-weather-txt">France · --:--</span></div>
+    <div class="coins" title="MimsCoin : 1 minute de présence réelle = 1 MC, sans plafond"><span aria-hidden="true">🪙</span> <span id="hud-coins">3 000</span> <small style="font-size:11px">MC</small></div>
     <div class="spacer"></div>
     <div class="seg" role="tablist" aria-label="Mode">
       <button id="mode-explore" class="on">🚶 Explorer</button>
@@ -237,6 +281,9 @@
         <button id="zoom-out" aria-label="Dézoomer">−</button>
         <button id="zoom-home" aria-label="Voir tout le quartier" style="font-size:15px">⌂</button>
       </div>
+      <div id="sysline" role="status" aria-live="polite"></div>
+      <button id="btn-mic" aria-label="Voix de proximité, micro coupé par défaut" title="Voix de proximité pair à pair, sans enregistrement — micro coupé par défaut">🎙️<span id="mic-state">coupé</span></button>
+      <div id="context-bar" aria-label="Actions selon le lieu"></div>
       <div id="hint">Clique sur le sol pour te déplacer, discute avec les voisins, puis construis ta maison.</div>
     </section>
 
@@ -258,6 +305,7 @@
           <div class="row" style="margin-top:9px">
             <button class="btn small sun" id="add-floor">➕ Ajouter un étage</button>
             <button class="btn small ghost" id="toggle-roof">🏠 Toit : masqué en édition</button>
+            <button class="btn small ghost" id="add-basement">🕳️ Creuser un sous-sol (600 MC)</button>
           </div>
         </div>
         <div class="label">Outils</div>
@@ -299,14 +347,14 @@
           <p class="sub" id="domain-desc" style="margin:0"></p>
           <div class="label">Pas d'enchère</div>
           <div class="mats" id="bid-steps">
-            <button data-step="50">+50 🪙</button>
-            <button data-step="100" class="on">+100 🪙</button>
-            <button data-step="250">+250 🪙</button>
+            <button data-step="50">+50 MC</button>
+            <button data-step="100" class="on">+100 MC</button>
+            <button data-step="250">+250 MC</button>
           </div>
         </div>
         <div id="auction-cards"></div>
         <div class="card">
-          <h3>🌼 Gagner des pièces au parc</h3>
+          <h3>🌼 Gagner des MC au parc</h3>
           <p class="sub" style="margin-bottom:8px">Des activités douces entre voisins, sans compétition violente : la beauté, le luxe et la taille font la différence.</p>
           <div class="row" id="activities"></div>
         </div>
@@ -315,10 +363,15 @@
       <!-- DISCUSSION -->
       <div class="tabpage" id="tab-social">
         <h2>Discussion du parc</h2>
-        <p class="sub">Le cœur de MimsPark : se retrouver, discuter, s'inviter. Tes voisins sont des joueurs simulés pour cette démo.</p>
+        <p class="sub">On se reconnaît à l'apparence : aucun prénom au-dessus des mims ni dans les bulles. En <b>proximité</b>, on n'entend que les voisins proches — le cercle de conversation est autour de la fontaine du parc central. Entre <b>amis</b>, on se parle de loin. La voix est pair à pair, sans enregistrement, micro coupé par défaut.</p>
+        <div class="seg" style="margin-bottom:8px" role="tablist" aria-label="Canal de discussion">
+          <button id="chan-prox" class="on">🗣️ Proximité</button>
+          <button id="chan-amis">💛 Amis</button>
+        </div>
+        <p class="sub" id="prox-info" style="margin-bottom:8px"></p>
         <div id="chatlog"></div>
         <form id="chatform">
-          <input id="chatinput" type="text" maxlength="140" placeholder="Écris aux voisins du parc…" autocomplete="off">
+          <input id="chatinput" type="text" maxlength="140" placeholder="Parle aux voisins proches…" autocomplete="off">
           <button class="btn" type="submit">Envoyer</button>
         </form>
         <div class="label">Voisins en ligne</div>
@@ -417,7 +470,10 @@ const CATALOG=[
   {id:"tv",name:"Écran cinéma",icon:"📺",cost:180,luxe:10},{id:"tapis",name:"Tapis",icon:"🧶",cost:50,luxe:4},
   {id:"arbre",name:"Arbre",icon:"🌳",cost:40,luxe:4,garden:1},{id:"fleurs",name:"Fleurs",icon:"🌸",cost:20,luxe:3,garden:1},
   {id:"banc",name:"Banc",icon:"🪵",cost:55,luxe:4,garden:1},{id:"piscine",name:"Piscine",icon:"🏊",cost:380,luxe:18,garden:1},
-  {id:"fontaine",name:"Fontaine",icon:"⛲",cost:240,luxe:13,garden:1},{id:"balançoire",name:"Balançoire",icon:"🎠",cost:130,luxe:7,garden:1}
+  {id:"fontaine",name:"Fontaine",icon:"⛲",cost:240,luxe:13,garden:1},{id:"balançoire",name:"Balançoire",icon:"🎠",cost:130,luxe:7,garden:1},
+  {id:"cheminee",name:"Cheminée",icon:"🔥",cost:220,luxe:12},{id:"bureau",name:"Bureau d'écrivain",icon:"✍️",cost:130,luxe:8},
+  {id:"coffre",name:"Coffre aux trésors",icon:"🧰",cost:150,luxe:10},{id:"tonneau",name:"Tonneau de cave",icon:"🛢️",cost:70,luxe:5},
+  {id:"aquarium",name:"Aquarium",icon:"🐠",cost:190,luxe:12},{id:"hamac",name:"Hamac",icon:"🌴",cost:90,luxe:6,garden:1}
 ];
 const CAT=id=>CATALOG.find(c=>c.id===id);
 const TOOLS=[
@@ -450,7 +506,7 @@ const CHAT_LINES=[
   "Il nous faudrait un supermarché, je dois traverser toute la ville pour du pain 🥖",
   "Qui vote quoi pour la parcelle communautaire ?","J'ai ajouté un étage, venez visiter !",
   "La ville monte au classement quand on embellit tous ensemble ✨","Un petit concert de guitare près des bancs ? 🎵",
-  "Je garde mes pièces pour la parcelle libre, désolé les voisins 😄","Le parc est magnifique aujourd'hui 🌳",
+  "Je garde mes MC pour la parcelle libre, désolé les voisins 😄","Le parc est magnifique aujourd'hui 🌳",
   "Si on couvre tous les besoins, les habitants resteront et la ville grandira !"
 ];
 const REPLIES=[
@@ -569,25 +625,31 @@ function freshState(cityId){
 }
 S=freshState("valfleur");
 const city=()=>CITIES.find(c=>c.id===S.cityId);
-const personName=id=>id==="player"?"Micael":(S.neighbors.find(n=>n.id===id)||{}).name||id;
+const personName=id=>{
+  if(id==="player")return "Micael";
+  const n=S.neighbors.find(x=>x.id===id);
+  if(!n)return id;
+  if(S.life&&(S.life.friendship[id]||0)<15&&typeof appearanceDesc==="function")return appearanceDesc(n);
+  return n.name;
+};
 const ownedTiles=()=>S.ownedRects.reduce((a,r)=>a+r.w*r.h,0);
 const inOwned=(x,y)=>S.ownedRects.some(r=>inRect(x,y,r));
 
 /* ---------- Scores : beauté, luxe, taille, besoins, attractivité ---------- */
 function playerScores(){
   let walls=0,roof=0,floors=0,luxe=0,garden=0;const colors=new Set();
-  S.levels.forEach(lv=>{
+  [...S.levels,...(S.basement?[S.basement]:[])].forEach(lv=>{
     Object.values(lv.walls).forEach(w=>{walls++;colors.add(w.color);luxe+=MATERIALS[w.material].luxe;});
     Object.values(lv.roof).forEach(r=>{roof++;colors.add(r.color);});
     Object.values(lv.floors).forEach(f=>{floors++;luxe+=MATERIALS[f.material].luxe;});
     lv.objects.forEach(o=>{const c=CAT(o.type);luxe+=c?c.luxe:0;if(c&&c.garden)garden++;colors.add(o.color);});
   });
-  const beauty=Math.round(walls*1.6+roof*2.2+garden*4+colors.size*3+(S.levels.length-1)*25);
+  const beauty=Math.round(walls*1.6+roof*2.2+garden*4+colors.size*3+(S.levels.length-1)*25+(S.basement?18:0)+(S.life?Math.round((S.life.houseCondition-70)/6):0));
   const size=ownedTiles();
   return {beauty,luxe:Math.round(luxe),size,total:beauty+Math.round(luxe)+size};
 }
 function houseRankings(){
-  const rows=S.neighbors.map(n=>({name:n.name,color:n.color,beauty:n.beauty,luxe:n.luxe,size:64,total:n.beauty+n.luxe+64,me:false}));
+  const rows=S.neighbors.map(n=>({name:personName(n.id),color:n.color,beauty:n.beauty,luxe:n.luxe,size:64,total:n.beauty+n.luxe+64,me:false}));
   const p=playerScores();
   rows.push({name:"Micael (toi)",color:"#ff7a59",...p,me:true});
   return rows.sort((a,b)=>b.total-a.total);
@@ -743,6 +805,8 @@ function drawObject(o,z){
       ctx.fillStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.arc(p[0]-8*u,p[1]-34*u,5*u,0,7);ctx.fill();
       ctx.fillStyle="#2e9e5b";ctx.beginPath();ctx.moveTo(p[0]-21*u,p[1]-19*u);ctx.lineTo(p[0]-4*u,p[1]-30*u);ctx.lineTo(p[0]+8*u,p[1]-19*u);ctx.closePath();ctx.fill();break;
     default: drawBox(o.x+0.2,o.y+0.2,0.6,0.6,18*u,c,z);
+      ctx.font=(24*u+6)+"px sans-serif";ctx.textAlign="center";
+      ctx.fillText(o.icon||(CAT(o.type)?CAT(o.type).icon:"📦"),p[0],p[1]-16*u);
   }
 }
 function drawFountain(x,y,z,s){
@@ -859,6 +923,10 @@ function drawSign(x,y,text,bg){
   ctx.fillStyle="#173d2a";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,cx,top+10.5);
 }
 function drawAvatar(person,isPlayer){
+  /* Dans un bâtiment, un appartement ou un véhicule : pas d'avatar visible,
+     seulement l'épingle pour les amis et le groupe (voir drawLifeOverlay) */
+  if(isPlayer&&S.life&&S.life.inside)return;
+  if(!isPlayer&&person.inside)return;
   const moving=Math.hypot(person.tx-person.x,person.ty-person.y)>0.05;
   const bob=moving?Math.abs(Math.sin(now()/130+person.x))*4*cam.scale:Math.sin(now()/700+person.x)*1.2*cam.scale;
   const p=iso(person.x,person.y,0),u=cam.scale;
@@ -868,7 +936,28 @@ function drawAvatar(person,isPlayer){
   ctx.beginPath();ctx.roundRect(p[0]-9*u,bodyY-30*u,18*u,30*u,8*u);ctx.fill();
   ctx.fillStyle=person.color;ctx.beginPath();ctx.roundRect(p[0]-9*u,bodyY-30*u,18*u,13*u,8*u);ctx.fill();
   ctx.fillStyle=person.skin;ctx.beginPath();ctx.arc(p[0],bodyY-40*u,10.5*u,0,7);ctx.fill();
-  ctx.fillStyle=person.hair;ctx.beginPath();ctx.arc(p[0],bodyY-44*u,10.5*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+  const look=isPlayer&&S.life?S.life.look:null;
+  ctx.fillStyle=person.hair;
+  if(look&&look.hairStyle==="long"){
+    ctx.beginPath();ctx.roundRect(p[0]-12*u,bodyY-52*u,24*u,34*u,10*u);ctx.fill();
+    ctx.fillStyle=person.skin;ctx.beginPath();ctx.arc(p[0],bodyY-40*u,9.5*u,0,7);ctx.fill();
+    ctx.fillStyle=person.hair;ctx.beginPath();ctx.arc(p[0],bodyY-45*u,10*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+  }else if(look&&look.hairStyle==="crete"){
+    ctx.beginPath();ctx.moveTo(p[0]-4*u,bodyY-48*u);ctx.lineTo(p[0],bodyY-64*u);ctx.lineTo(p[0]+5*u,bodyY-48*u);ctx.closePath();ctx.fill();
+  }else if(look&&look.hairStyle==="chignon"){
+    ctx.beginPath();ctx.arc(p[0],bodyY-44*u,10.5*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+    ctx.beginPath();ctx.arc(p[0],bodyY-54*u,5.5*u,0,7);ctx.fill();
+  }else if(!(look&&look.hairStyle==="chauve")){
+    ctx.beginPath();ctx.arc(p[0],bodyY-44*u,10.5*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+  }
+  if(look&&look.accessory&&look.accessory!=="aucun"){
+    ctx.font=(15*u+4)+"px sans-serif";ctx.textAlign="center";
+    const acc={chapeau:"🎩",casquette:"🧢",lunettes:"🕶️",fleur:"🌸",couronne:"👑"}[look.accessory];
+    if(acc)ctx.fillText(acc,p[0]+(look.accessory==="fleur"?9*u:0),bodyY-(look.accessory==="lunettes"?36:52)*u);
+    if(look.accessory==="echarpe"){ctx.fillStyle="#d64550";ctx.beginPath();ctx.roundRect(p[0]-10*u,bodyY-31*u,20*u,6*u,3*u);ctx.fill();}
+  }
+  if(look&&look.outfit==="raye"){ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillRect(p[0]-9*u,bodyY-22*u,18*u,4*u);ctx.fillRect(p[0]-9*u,bodyY-13*u,18*u,4*u);}
+  if(look&&look.outfit==="etoile"){ctx.font=(12*u+3)+"px sans-serif";ctx.textAlign="center";ctx.fillText("⭐",p[0],bodyY-13*u);}
   ctx.fillStyle="#263238";
   ctx.beginPath();ctx.arc(p[0]-3.6*u,bodyY-39*u,1.5*u,0,7);ctx.arc(p[0]+3.6*u,bodyY-39*u,1.5*u,0,7);ctx.fill();
   ctx.strokeStyle="#263238";ctx.lineWidth=1.6*u;ctx.beginPath();ctx.arc(p[0],bodyY-35.5*u,3.6*u,0.25,Math.PI-0.25);ctx.stroke();
@@ -876,16 +965,7 @@ function drawAvatar(person,isPlayer){
     ctx.fillText(BUILDINGS[S.job].jobIcon,p[0]+14*u,bodyY-30*u);}
   if(!isPlayer&&person.job){ctx.font=(13*u+3)+"px sans-serif";ctx.textAlign="center";
     ctx.fillText(BUILDINGS[person.job].jobIcon,p[0]+13*u,bodyY-30*u);}
-  /* étiquette nom */
-  ctx.font="900 "+Math.max(9.5,11*u+2)+"px Nunito,sans-serif";
-  const label=isPlayer?"⭐ "+person.name:person.name;
-  const w=ctx.measureText(label).width+13;
-  const lx=clamp(p[0],w/2+4,CW-w/2-4);
-  const lt=placeLabel(lx,w,17,bodyY-70*u-8);
-  ctx.fillStyle=isPlayer?"rgba(255,122,89,.95)":"rgba(255,255,255,.92)";
-  ctx.beginPath();ctx.roundRect(lx-w/2,lt,w,17,8);ctx.fill();
-  ctx.fillStyle=isPlayer?"#fff":"#173d2a";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(label,lx,lt+8.5);
+  /* aucun prénom au-dessus des mims : on se reconnaît à l'apparence */
   /* bulle de discussion */
   if(person.bubble&&now()<person.bubbleUntil){
     const text=person.bubble;
@@ -995,7 +1075,9 @@ function draw(){
     }
   });
   /* maison du joueur */
-  if(S.mode==="build"){
+  if(S.mode==="build"&&S.level===-1&&S.basement){
+    collectLevel(draws,S.basement,0,{cutaway:true,roof:false});
+  }else if(S.mode==="build"){
     S.levels.forEach((lv,i)=>{
       if(i<S.level)collectLevel(draws,lv,i,{cutaway:true,wallAlpha:0.4,roof:false});
       else if(i===S.level)collectLevel(draws,lv,i,{cutaway:true,roof:S.roofInEdit,roofZ:S.levels.length*wallH(),roofAlpha:0.92});
@@ -1026,11 +1108,11 @@ function draw(){
   if(S.mode==="explore"){
     /* Les grandes étiquettes d'abord : les noms des voisins s'ajustent autour d'elles */
     const la=S.auctions.libre,aa=S.auctions.absent;
-    if(aa.status==="open")drawSign(5,25.6,"🔨 Enchères · dès "+fmt(aa.startBid)+" 🪙","rgba(255,243,214,.97)");
-    if(aa.status==="bidding")drawSign(5,25.6,"🔨 "+fmt(aa.current)+" 🪙 · "+personName(aa.leader),"rgba(255,243,214,.97)");
-    if(la.status==="open")drawSign(21,25.6,"🏷️ Libre · "+fmt(la.buyPrice)+" 🪙","rgba(255,243,214,.97)");
-    if(la.status==="bidding")drawSign(21,25.6,"🔨 "+fmt(la.current)+" 🪙 · "+personName(la.leader),"rgba(255,243,214,.97)");
-    drawSign(13,25.6,"⭐ Chez Micael","rgba(255,227,218,.96)");
+    if(aa.status==="open")drawSign(5,25.6,"🔨 Enchères · dès "+fmt(aa.startBid)+" MC","rgba(255,243,214,.97)");
+    if(aa.status==="bidding")drawSign(5,25.6,"🔨 "+fmt(aa.current)+" MC · "+personName(aa.leader),"rgba(255,243,214,.97)");
+    if(la.status==="open")drawSign(21,25.6,"🏷️ Libre · "+fmt(la.buyPrice)+" MC","rgba(255,243,214,.97)");
+    if(la.status==="bidding")drawSign(21,25.6,"🔨 "+fmt(la.current)+" MC · "+personName(la.leader),"rgba(255,243,214,.97)");
+    drawSign(13,25.6,"🏡 Ta parcelle","rgba(255,227,218,.96)");
     S.lots.forEach(lot=>{
       const cx=lot.rect.x+lot.rect.w/2,cy=lot.rect.y+lot.rect.h-0.3;
       if(lot.status==="vote")drawSign(cx,cy,"🗳️ À vous de voter !","rgba(239,231,251,.97)");
@@ -1039,8 +1121,7 @@ function draw(){
       else if(lot.status==="built")drawSign(cx,cy,BUILDINGS[lot.type].icon+" "+BUILDINGS[lot.type].name,"rgba(239,231,251,.97)");
     });
     drawSign(17.5,10.2,"🌳 Parc central");
-    S.neighbors.forEach(n=>drawSign(RECT[n.parcel].x+RECT[n.parcel].w/2,RECT[n.parcel].y+RECT[n.parcel].h-0.4,"🏡 "+n.name));
-    (S.extraHouses||[]).forEach(h=>drawSign(h.rect.x+h.rect.w/2,h.rect.y+h.rect.h-0.4,"🏡 "+h.name));
+    /* parcelles occupées : aucun nom, juste la boîte aux lettres devant */
     if(S.entraide&&S.entraide.accepted){
       const n=S.neighbors.find(x=>x.id===S.entraide.neighborId);
       if(n){const p=iso(n.x,n.y,86*cam.scale+Math.sin(now()/300)*5);
@@ -1050,12 +1131,13 @@ function draw(){
   /* sélection */
   if(S.selection&&S.mode==="build"){
     const s=S.selection;
-    if(s.kind==="object")diamond(s.obj.x,s.obj.y,S.level*wallH()+5,null,"#ff7a59");
+    if(s.kind==="object")diamond(s.obj.x,s.obj.y,Math.max(0,S.level)*wallH()+5,null,"#ff7a59");
   }
   /* confettis */
   particles=particles.filter(p=>p.life>0);
   particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;
     ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s*0.6);});
+  drawLifeOverlay();
 }
 function resize(){
   const r=canvas.parentElement.getBoundingClientRect();
@@ -1147,9 +1229,9 @@ function chatAdd(who,text,color,cls){
   while(log.children.length>60)log.removeChild(log.firstChild);
   log.scrollTop=log.scrollHeight;
 }
-const chatSys=text=>chatAdd(null,text,null,"sys");
+const chatSys=text=>{chatAdd(null,text,null,"sys");if(typeof showSysline==="function")showSysline(text);};
 function neighborSay(n,text){
-  bubble(n,text);chatAdd(n.name,text,n.color);
+  bubble(n,text);
 }
 let confirmCb=null;
 function confirmBox(title,text,cb){
@@ -1217,13 +1299,16 @@ function updateHUD(){
     }
   }
 }
-function spend(amount){
-  if(S.coins<amount){toast("🪙 Pas assez de pièces : il te faut "+fmt(amount)+" 🪙. Gagne-en au parc ou en faisant un service.");return false;}
-  S.coins-=amount;updateHUD();return true;
+function spend(amount,reason){
+  if(S.coins<amount){toast("Solde insuffisant : il te faut "+fmt(amount)+" MC (solde vérifié : "+fmt(S.coins)+" MC).");return false;}
+  S.coins-=amount;updateHUD();
+  if(typeof journalMC==="function")journalMC(-amount,reason||"Dépense");
+  return true;
 }
 function earn(amount,why){
   S.coins+=amount;updateHUD();
-  if(why)toast("🪙 +"+amount+" pièces — "+why);
+  if(typeof journalMC==="function")journalMC(amount,why||"Gain");
+  if(why)toast("+"+amount+" MC — "+why);
 }
 
 /* ---------- Panneau Construire ---------- */
@@ -1232,7 +1317,7 @@ function renderBuildPanel(){
   TOOLS.forEach(t=>{
     const b=document.createElement("button");
     b.className=S.tool===t.id?"on":"";
-    b.innerHTML='<span class="ic">'+t.icon+'</span>'+t.name+(t.cost?'<br><small>'+t.cost+' 🪙</small>':"");
+    b.innerHTML='<span class="ic">'+t.icon+'</span>'+t.name+(t.cost?'<br><small>'+t.cost+' MC</small>':"");
     b.onclick=()=>{S.tool=t.id;if(S.mode!=="build")setMode("build");renderBuildPanel();};
     tb.appendChild(b);
   });
@@ -1255,11 +1340,19 @@ function renderBuildPanel(){
   CATALOG.forEach(item=>{
     const b=document.createElement("button");
     b.className=(S.tool==="object"&&S.catalogSel===item.id)?"on":"";
-    b.innerHTML='<span class="ic">'+item.icon+'</span>'+item.name+'<small>'+item.cost+' 🪙 · luxe +'+item.luxe+(item.garden?" · jardin":"")+'</small>';
+    b.innerHTML='<span class="ic">'+item.icon+'</span>'+item.name+'<small>'+item.cost+' MC · luxe +'+item.luxe+(item.garden?" · jardin":"")+'</small>';
     b.onclick=()=>{S.catalogSel=item.id;S.tool="object";if(S.mode!=="build")setMode("build");renderBuildPanel();};
     cat.appendChild(b);
   });
   const fb=$("#floor-btns");fb.innerHTML="";
+  if(S.basement){
+    const bb=document.createElement("button");
+    bb.className=S.level===-1?"on":"";bb.textContent="🕳️ Sous-sol";
+    bb.onclick=()=>{S.level=-1;S.selection=null;renderBuildPanel();};
+    fb.appendChild(bb);
+  }
+  const ab=$("#add-basement");
+  if(ab){ab.style.display=S.basement?"none":"";ab.onclick=buyBasement;}
   S.levels.forEach((lv,i)=>{
     const b=document.createElement("button");
     b.className=S.level===i?"on":"";
@@ -1268,7 +1361,7 @@ function renderBuildPanel(){
     fb.appendChild(b);
   });
   const floorCost=S.levels.length===1?500:900;
-  $("#add-floor").textContent=S.levels.length>=3?"🏢 3 étages maximum":"➕ Ajouter un étage ("+floorCost+" 🪙)";
+  $("#add-floor").textContent=S.levels.length>=3?"🏢 3 étages maximum":"➕ Ajouter un étage ("+floorCost+" MC)";
   $("#add-floor").disabled=S.levels.length>=3;
   $("#toggle-roof").textContent=S.roofInEdit?"🏠 Toit : visible en édition":"🏠 Toit : masqué en édition";
   $("#domain-tag").textContent="Domaine : "+S.ownedRects.length+" parcelle"+(S.ownedRects.length>1?"s fusionnées":"");
@@ -1277,13 +1370,14 @@ function renderBuildPanel(){
     sc.style.display="block";
     const s=S.selection;
     $("#selection-title").textContent=s.kind==="object"?(CAT(s.obj.type).icon+" "+CAT(s.obj.type).name):"🧱 "+({wall:"Mur",door:"Porte",window:"Fenêtre"}[s.wall.type]);
-    $("#selection-sub").textContent="Recolore avec la couleur choisie ci-dessus, tourne ou supprime cet élément.";
+    $("#selection-sub").textContent="Recolore avec la couleur choisie ci-dessus, tourne ou supprime cet élément."+
+      (s.kind==="object"&&typeof objectValueIndex==="function"?" Examen — indice de valeur : "+objectValueIndex(s.obj)+" (rareté × ancienneté en jours).":"");
     $("#sel-rotate").style.display=s.kind==="object"?"":"none";
   }else sc.style.display="none";
   let walls=0,objs=0,roof=0;
-  S.levels.forEach(lv=>{walls+=Object.keys(lv.walls).length;objs+=lv.objects.length;roof+=Object.keys(lv.roof).length;});
+  [...S.levels,...(S.basement?[S.basement]:[])].forEach(lv=>{walls+=Object.keys(lv.walls).length;objs+=lv.objects.length;roof+=Object.keys(lv.roof).length;});
   const p=playerScores();
-  $("#data-stats").textContent="Donnée actuelle : "+S.levels.length+" étage(s), "+walls+" murs/portes/fenêtres, "+objs+" objets, "+roof+" cases de toit · Beauté "+p.beauty+" · Luxe "+p.luxe+" · Taille "+p.size;
+  $("#data-stats").textContent="Donnée actuelle : "+S.levels.length+" étage(s)"+(S.basement?" + sous-sol":"")+", "+walls+" murs/portes/fenêtres, "+objs+" objets, "+roof+" cases de toit · Beauté "+p.beauty+" · Luxe "+p.luxe+" · Taille "+p.size;
 }
 $("#add-floor").onclick=()=>{
   if(S.levels.length>=3)return;
@@ -1305,7 +1399,7 @@ $("#sel-rotate").onclick=()=>{
 };
 $("#sel-delete").onclick=()=>{
   const s=S.selection;if(!s)return;
-  const lv=S.levels[S.level];
+  const lv=S.level===-1?S.basement:S.levels[S.level];
   if(s.kind==="object")lv.objects=lv.objects.filter(o=>o!==s.obj);
   else delete lv.walls[wallKey(s.wall.x,s.wall.y,s.wall.side)];
   S.selection=null;toast("🗑️ Supprimé.");afterBuild();
@@ -1332,15 +1426,15 @@ function auctionCardHTML(a){
     const current=a.status==="bidding"?a.current:a.startBid;
     body=
       '<div class="row"><div><div class="sub" style="margin:0">'+(a.status==="bidding"?"Enchère actuelle":"Première enchère dès")+'</div>'+
-      '<div class="price" id="price-'+a.id+'">'+fmt(current)+' 🪙</div></div><div class="grow"></div>'+
+      '<div class="price" id="price-'+a.id+'">'+fmt(current)+' MC</div></div><div class="grow"></div>'+
       (a.status==="bidding"
         ?'<div style="text-align:right"><div class="sub" style="margin:0">Temps restant</div><div class="countdown" id="cd-'+a.id+'">--</div></div>'
-        :(a.buyPrice?'<div style="text-align:right"><div class="sub" style="margin:0">Achat immédiat</div><div class="price">'+fmt(a.buyPrice)+' 🪙</div></div>':""))+
+        :(a.buyPrice?'<div style="text-align:right"><div class="sub" style="margin:0">Achat immédiat</div><div class="price">'+fmt(a.buyPrice)+' MC</div></div>':""))+
       '</div>'+
       (a.status==="bidding"?'<div class="countbar"><div class="fill" id="cdbar-'+a.id+'" style="width:100%"></div></div>'+
         '<p class="sub" style="margin:0" id="leader-'+a.id+'"></p>':"")+
       '<div class="row" style="margin-top:10px">'+
-      (a.buyPrice&&a.status==="open"?'<button class="btn sun" data-buy="'+a.id+'">Acheter maintenant · '+fmt(a.buyPrice)+' 🪙</button>':"")+
+      (a.buyPrice&&a.status==="open"?'<button class="btn sun" data-buy="'+a.id+'">Acheter maintenant · '+fmt(a.buyPrice)+' MC</button>':"")+
       '<button class="btn coral" data-bid="'+a.id+'" id="bidbtn-'+a.id+'"></button></div>'+
       '<p class="sub" style="margin:8px 0 0">Voisins intéressés : '+a.bidders.map(personName).join(" et ")+
       '. Ton argent est bloqué pendant l\'enchère et rendu si tu perds. Chaque enchère prolonge le compte à rebours (15 s minimum).</p>'+
@@ -1348,7 +1442,7 @@ function auctionCardHTML(a){
   }else if(a.status==="won"){
     body='<p class="sub" style="margin:0">Bravo ! Cette parcelle fait partie de ton domaine. Ouvre l\'éditeur : il couvre maintenant les deux parcelles.</p>';
   }else{
-    body='<p class="sub" style="margin:0">'+personName(a.leader)+' a remporté cette parcelle pour '+fmt(a.current)+' 🪙. Ton argent bloqué t\'a été rendu. Une autre occasion viendra !</p>';
+    body='<p class="sub" style="margin:0">'+personName(a.leader)+' a remporté cette parcelle pour '+fmt(a.current)+' MC. Ton argent bloqué t\'a été rendu. Une autre occasion viendra !</p>';
   }
   return '<div class="card auction"><div class="row"><h3 class="grow">'+a.title+'</h3>'+status+'</div>'+
     '<p class="sub">'+a.desc+'</p>'+body+'</div>';
@@ -1361,22 +1455,22 @@ function renderAuctions(){
   Object.values(S.auctions).forEach(updateAuctionCard);
 }
 function updateAuctionCard(a){
-  const price=$("#price-"+a.id);if(price)price.textContent=fmt(a.status==="bidding"?a.current:a.startBid)+" 🪙";
+  const price=$("#price-"+a.id);if(price)price.textContent=fmt(a.status==="bidding"?a.current:a.startBid)+" MC";
   const leader=$("#leader-"+a.id);
   if(leader)leader.innerHTML=a.leader==="player"
-    ?"⭐ Tu es en tête ! <b>"+fmt(a.current)+" 🪙 bloqués</b> jusqu'à la fin de l'enchère."
+    ?"⭐ Tu es en tête ! <b>"+fmt(a.current)+" MC bloqués</b> jusqu'à la fin de l'enchère."
     :"En tête : <b>"+personName(a.leader)+"</b>. Surenchéris pour reprendre la parcelle !";
   const btn=$("#bidbtn-"+a.id);
   if(btn){
     if(a.leader==="player"){btn.textContent="⭐ Tu es en tête";btn.disabled=true;}
     else{
       const amount=a.status==="bidding"?a.current+S.bidStep:a.startBid;
-      btn.textContent=(a.status==="bidding"?"Surenchérir · ":"Poser la première enchère · ")+fmt(amount)+" 🪙";
+      btn.textContent=(a.status==="bidding"?"Surenchérir · ":"Poser la première enchère · ")+fmt(amount)+" MC";
       btn.disabled=S.coins<amount;
     }
   }
   const log=$("#log-"+a.id);
-  if(log)log.innerHTML=a.log.slice(-4).reverse().map(e=>"<li><b>"+personName(e.who)+"</b> · "+fmt(e.amount)+" 🪙</li>").join("");
+  if(log)log.innerHTML=a.log.slice(-4).reverse().map(e=>"<li><b>"+personName(e.who)+"</b> · "+fmt(e.amount)+" MC</li>").join("");
 }
 $$("#bid-steps button").forEach(b=>b.onclick=()=>{
   S.bidStep=+b.dataset.step;
@@ -1386,7 +1480,7 @@ $$("#bid-steps button").forEach(b=>b.onclick=()=>{
 function placeBid(a,who,amount){
   const wasOpen=a.status==="open";
   if(a.leader==="player"&&who!=="player"){
-    earn(a.current);toast("🔨 "+personName(who)+" surenchérit sur « "+a.title+" » : tes "+fmt(a.current)+" 🪙 bloqués te sont rendus.");
+    earn(a.current);toast("🔨 "+personName(who)+" surenchérit sur « "+a.title+" » : tes "+fmt(a.current)+" MC bloqués te sont rendus.");
   }
   if(who==="player"){S.coins-=amount;updateHUD();}
   a.current=amount;a.leader=who;a.status="bidding";
@@ -1395,25 +1489,25 @@ function placeBid(a,who,amount){
   a.log.push({who,amount});
   a.nextBidAt=now()+rnd(2600,5600);
   const n=S.neighbors.find(x=>x.id===who);
-  if(n)bubble(n,"🔨 "+fmt(amount)+" pièces !");
+  if(n)bubble(n,"🔨 "+fmt(amount)+" MC !");
   if(wasOpen)renderAuctions();else updateAuctionCard(a);
 }
 function playerBid(id){
   const a=S.auctions[id];
   if(a.leader==="player")return;
   const amount=a.status==="bidding"?a.current+S.bidStep:a.startBid;
-  if(S.coins<amount){toast("🪙 Pas assez de pièces pour enchérir "+fmt(amount)+" 🪙.");return;}
+  if(S.coins<amount){toast("MC Pas assez de MC pour enchérir "+fmt(amount)+" MC.");return;}
   if(!a.budgets||!Object.keys(a.budgets).length){
     a.budgets={};
     a.bidders.forEach(bid=>a.budgets[bid]=Math.round((id==="libre"?rnd(980,1320):rnd(820,1120))/10)*10);
   }
   placeBid(a,"player",amount);
-  chatSys("🔨 Micael enchérit "+fmt(amount)+" 🪙 sur « "+a.title+" ».");
-  toast("🔨 Enchère posée : "+fmt(amount)+" 🪙 bloqués. Les voisins vont réagir…");
+  chatSys("🔨 Micael enchérit "+fmt(amount)+" MC sur « "+a.title+" ».");
+  toast("🔨 Enchère posée : "+fmt(amount)+" MC bloqués. Les voisins vont réagir…");
 }
 function buyParcel(id){
   const a=S.auctions[id];
-  confirmBox("Acheter la parcelle ?","Tu achètes « "+a.title+" » pour "+fmt(a.buyPrice)+" 🪙. Elle fusionnera immédiatement avec ton domaine.",()=>{
+  confirmBox("Acheter la parcelle ?","Tu achètes « "+a.title+" » pour "+fmt(a.buyPrice)+" MC. Elle fusionnera immédiatement avec ton domaine.",()=>{
     if(!spend(a.buyPrice))return;
     a.current=a.buyPrice;a.leader="player";
     winParcel(a);
@@ -1421,6 +1515,10 @@ function buyParcel(id){
 }
 function winParcel(a){
   a.status="won";
+  const tax=Math.round((a.current||0)*0.05);
+  if(tax>0&&S.coins>=tax){S.coins-=tax;updateHUD();
+    if(typeof journalMC==="function")journalMC(-tax,"Taxe de rachat de parcelle (5 %, reversée à la cité)");
+    chatSys("🧾 Rachat taxé : "+fmt(tax)+" MC de taxe (5 %) reversés à la cité pour les parcelles communautaires.");}
   S.ownedRects.push({...a.rect});
   if(a.id==="absent")S.absent.gone=true;
   burst(a.rect.x+a.rect.w/2,a.rect.y+a.rect.h/2);
@@ -1444,7 +1542,7 @@ function endAuction(a){
     neighborSay(winner,"Je remporte la parcelle ! On agrandit la famille 🏡");
   }
   toast("🔨 Enchère terminée : "+personName(a.leader)+" remporte « "+a.title+" ». Ton argent t'a été rendu.");
-  chatSys("🔨 "+personName(a.leader)+" remporte « "+a.title+" » pour "+fmt(a.current)+" 🪙.");
+  chatSys("🔨 "+personName(a.leader)+" remporte « "+a.title+" » pour "+fmt(a.current)+" MC.");
   renderAuctions();updateHUD();
 }
 const ACTIVITIES=[
@@ -1456,7 +1554,7 @@ function renderActivities(){
   const box=$("#activities");box.innerHTML="";
   ACTIVITIES.forEach(act=>{
     const b=document.createElement("button");
-    b.className="btn small ghost";b.id="act-"+act.id;b.textContent=act.name+" · +"+act.reward+" 🪙";
+    b.className="btn small ghost";b.id="act-"+act.id;b.textContent=act.name+" · +"+act.reward+" MC";
     b.onclick=()=>{
       if(now()<S.activities[act.id])return;
       S.activities[act.id]=now()+act.cd;
@@ -1503,12 +1601,12 @@ function renderCity(){
   renderVoteCards();renderJobs();
   const e=S.entraide,n=S.neighbors.find(x=>x.id===e.neighborId);
   $("#entraide-card").innerHTML='<h3>💛 Entraide entre voisins</h3>'+
-    '<p class="sub" style="margin-bottom:8px"><b>'+(n?n.name:"Un voisin")+'</b> cherche quelqu\'un pour '+e.text+'</p>'+
-    (e.accepted?'<span class="tag gold">En cours : rejoins '+n.name+' dans le parc (clique sur le sol pour marcher jusqu\'à lui/elle)</span>'
-      :'<button class="btn small" id="btn-entraide">Accepter d\'aider (+35 🪙, +4 réputation)</button>')+
+    '<p class="sub" style="margin-bottom:8px"><b>'+(n?personName(n.id):"Un voisin")+'</b> cherche quelqu\'un pour '+e.text+'</p>'+
+    (e.accepted?'<span class="tag gold">En cours : rejoins '+personName(n.id)+' dans le parc (clique sur le sol pour marcher jusqu\'à lui/elle)</span>'
+      :'<button class="btn small" id="btn-entraide">Accepter d\'aider (+35 MC, +4 réputation)</button>')+
     (e.done?'<p class="sub" style="margin:8px 0 0">Entraides accomplies : '+e.done+'</p>':"");
   const hb=$("#btn-entraide");
-  if(hb)hb.onclick=()=>{e.accepted=true;toast("💛 Rejoins "+n.name+" dans le parc pour l'aider.");bubble(n,"Merci Micael ! 💛");renderCity();};
+  if(hb)hb.onclick=()=>{e.accepted=true;toast("💛 Rejoins "+personName(n.id)+" dans le parc pour l'aider.");bubble(n,"Merci Micael ! 💛");renderCity();};
   const tb=$("#btn-tour");if(tb)tb.onclick=startTour;
 }
 function renderVoteCards(){
@@ -1546,7 +1644,7 @@ function renderVoteCards(){
         '<p class="sub" style="margin:0">'+Math.round(lot.progress*100)+' % — bientôt, des joueurs y exerceront le métier de '+b.job.toLowerCase()+'.</p>';
     }else if(lot.status==="built"){
       const b=BUILDINGS[lot.type];
-      const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>n.name).concat(S.job===lot.type?["Micael (toi)"]:[]);
+      const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>personName(n.id)).concat(S.job===lot.type?["Micael (toi)"]:[]);
       body='<p class="sub" style="margin:0">'+b.icon+' <b>'+b.name+'</b> — '+b.desc+'<br>En poste : '+(workers.length?workers.join(", "):"personne pour le moment")+'.</p>';
     }else{
       body='<p class="sub" style="margin:0">Cette parcelle communautaire ouvrira quand le premier bâtiment sera construit. La ville grandit pas à pas, ensemble.</p>';
@@ -1603,7 +1701,7 @@ function finishConstruction(lot){
   recomputeNeeds();
   burst(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2);
   toast(b.icon+" "+b.name+" ouvre ses portes ! Les besoins de la ville montent.");
-  chatSys(b.icon+" "+b.name+" est terminé ! "+free.slice(0,2).map(n=>n.name).join(" et ")+" y travaillent comme "+b.job.toLowerCase()+"s. À toi de choisir ton métier dans l'onglet Ville.");
+  chatSys(b.icon+" "+b.name+" est terminé ! "+free.slice(0,2).map(n=>personName(n.id)).join(" et ")+" y travaillent comme "+b.job.toLowerCase()+"s. À toi de choisir ton métier dans l'onglet Ville.");
   const other=S.lots.find(l=>l.status==="locked");
   if(other){other.status="propose";chatSys("🏛️ Une deuxième parcelle communautaire s'ouvre : propose le prochain bâtiment !");}
   renderCity();renderRanks();updateHUD();renderNeighbors();
@@ -1617,12 +1715,12 @@ function renderJobs(){
   }
   box.innerHTML=built.map(lot=>{
     const b=BUILDINGS[lot.type];
-    const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>n.name).join(", ");
+    const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>personName(n.id)).join(", ");
     const mine=S.job===lot.type;
     return '<div class="neighbor"><div class="avatar-dot" style="background:'+b.roof+'">'+b.jobIcon+'</div>'+
       '<div class="grow"><div class="nm">'+b.job+' · '+b.icon+" "+b.name+'</div>'+
       '<div class="st">En poste : '+(workers||"—")+(mine?" · Micael (toi) ⭐":"")+'</div></div>'+
-      (mine?'<button class="btn small sun" id="btn-service">Faire un service · +60 🪙</button>'
+      (mine?'<button class="btn small sun" id="btn-service">Faire un service · +60 MC</button>'
            :'<button class="btn small" data-job="'+lot.type+'">Choisir ce métier</button>')+'</div>';
   }).join("");
   $$("[data-job]").forEach(btn=>btn.onclick=()=>{
@@ -1670,9 +1768,9 @@ function startTour(){
   const rows=houseRankings().slice().reverse();
   S.tour={active:true,idx:0,nextAt:0,stops:rows.map(r=>{
     if(r.me)return {name:"Chez Micael (toi) ⭐",x:13,y:22,beauty:r.beauty};
-    const n=S.neighbors.find(x=>x.name===r.name);
+    const n=S.neighbors.find(x=>personName(x.id)===r.name)||S.neighbors[0];
     const rect=RECT[n.parcel];
-    return {name:"Chez "+n.name,x:rect.x+rect.w/2,y:rect.y+rect.h/2,beauty:r.beauty,neighbor:n};
+    return {name:"Chez "+personName(n.id),x:rect.x+rect.w/2,y:rect.y+rect.h/2,beauty:r.beauty,neighbor:n};
   })};
   setMode("explore");
   toast("🚶 Visite guidée : on commence par les maisons les plus modestes, on finit par la plus belle !");
@@ -1688,7 +1786,7 @@ function neighborStatus(n){
 function renderNeighbors(){
   $("#neighbor-list").innerHTML=S.neighbors.map(n=>
     '<div class="neighbor"><div class="avatar-dot" style="background:'+n.color+'">'+n.name[0]+'</div>'+
-    '<div class="grow"><div class="nm">'+n.name+'</div><div class="st">'+neighborStatus(n)+'</div></div>'+
+    '<div class="grow"><div class="nm">'+n.name+' <span class="heart">'+friendHearts(n.id)+'</span></div><div class="st">'+neighborStatus(n)+' · '+friendLabel(n.id)+'</div></div>'+
     '<button class="btn small ghost" data-invite="'+n.id+'">Inviter</button>'+
     '<button class="btn small" data-visit="'+n.id+'">Visiter</button></div>').join("");
   $$("[data-invite]").forEach(b=>b.onclick=()=>inviteNeighbor(b.dataset.invite));
@@ -1697,8 +1795,8 @@ function renderNeighbors(){
 function inviteNeighbor(id){
   const n=S.neighbors.find(x=>x.id===id);if(!n)return;
   n.tx=13.6;n.ty=24.6;n.invitedUntil=now()+45000;n.repGiven=false;
-  neighborSay(n,"J'arrive chez toi, Micael ! 🏡");
-  toast("💌 "+n.name+" vient te rendre visite chez toi.");
+  addFriend(id,3);neighborSay(n,"J'arrive chez toi, Micael ! 🏡");
+  toast("💌 "+personName(n.id)+" vient te rendre visite chez toi.");
   setMode("explore");focusOn(13,23,Math.max(cam.scale,0.75));
   renderNeighbors();
 }
@@ -1708,10 +1806,10 @@ function visitNeighbor(id){
   const r=RECT[n.parcel];
   focusOn(r.x+r.w/2,r.y+r.h/2,Math.max(cam.scale,0.85));
   S.player.tx=r.x+r.w/2;S.player.ty=r.y+r.h+0.7;
-  $("#visit-text").textContent="🏡 Tu visites la maison de "+n.name+" (toit retiré pour voir l'intérieur)";
+  $("#visit-text").textContent="🏡 Tu visites la maison de "+personName(n.id)+" (toit retiré pour voir l'intérieur)";
   $("#visit-banner").style.display="flex";
   neighborSay(n,"Bienvenue chez moi ! Fais comme chez toi 😀");
-  addRep(1);
+  addRep(1);addFriend(id,2);
 }
 $("#visit-back").onclick=()=>{
   S.visiting=null;$("#visit-banner").style.display="none";
@@ -1728,9 +1826,20 @@ $("#chatform").onsubmit=e=>{
   e.preventDefault();
   const input=$("#chatinput"),text=input.value.trim();if(!text)return;
   input.value="";
-  chatAdd("Micael",text,"#ff7a59","me");
+  const L=life();
+  if(L.channel==="amis"){
+    const friends=S.neighbors.filter(n=>(L.friendship[n.id]||0)>=32);
+    chatAdd("Toi · amis",text,"#ff7a59","me");
+    if(!friends.length){chatSys("💛 Aucun ami proche pour le moment : l'amitié grandit avec les échanges, puis le canal Amis s'ouvre.");return;}
+    const n=pick(friends);addFriend(n.id,2);
+    setTimeout(()=>{chatAdd(n.name+" · amis",pick(REPLIES),n.color);},rnd(900,2000));
+    return;
+  }
+  chatAdd("Toi · proximité",text,"#ff7a59","me");
   bubble(S.player,text,5000);
-  const n=pick(S.neighbors);
+  const near=nearbyNeighbors();
+  if(!near.length){chatSys("🗣️ Personne d'assez proche pour t'entendre : approche-toi d'un voisin ou rejoins le cercle de conversation de la fontaine.");return;}
+  const n=pick(near);addFriend(n.id,1);
   setTimeout(()=>neighborSay(n,pick(REPLIES)),rnd(900,2000));
 };
 
@@ -1769,7 +1878,8 @@ function wallOwned(w){
   return inOwned(w.x,w.y)||inOwned(w.x,w.y-1);
 }
 function applyTool(tile,isDrag){
-  const lv=S.levels[S.level],tool=S.tool;
+  const lv=S.level===-1?S.basement:S.levels[S.level],tool=S.tool;
+  if(!lv)return;
   if(tool==="select"){
     if(isDrag)return;
     const obj=[...lv.objects].reverse().find(o=>o.x===tile.x&&o.y===tile.y);
@@ -1807,11 +1917,11 @@ function applyTool(tile,isDrag){
   if(tool==="object"){
     if(isDrag)return;
     const item=CAT(S.catalogSel);
-    if(item.garden&&S.level>0){toast("🌳 Les éléments de jardin se posent au rez-de-chaussée.");return;}
+    if(item.garden&&S.level!==0){toast("🌳 Les éléments de jardin se posent au rez-de-chaussée.");return;}
     const occupied=lv.objects.some(o=>o.x===tile.x&&o.y===tile.y&&o.type!=="tapis"&&item.id!=="tapis");
     if(occupied){toast("📦 Cette case est déjà occupée. Gomme-la ou choisis une autre case.");return;}
     if(!spend(item.cost))return;
-    const obj={id:Math.random().toString(36).slice(2),type:item.id,x:tile.x,y:tile.y,rot:0,color:S.color};
+    const obj={id:Math.random().toString(36).slice(2),type:item.id,x:tile.x,y:tile.y,rot:0,color:S.color,icon:item.icon,placedAt:now()};
     lv.objects.push(obj);S.selection={kind:"object",obj};
     toast(item.icon+" "+item.name+" posé ! Luxe +"+item.luxe);
     afterBuild();return;
@@ -1855,7 +1965,12 @@ canvas.addEventListener("pointerup",e=>{
   if(!wasClick)return;
   const tile=pickTile(x,y);
   if(S.mode==="build"){applyTool(tile,false);return;}
-  /* Explorer : voisin ? parcelle aux enchères ? parcelle communautaire ? */
+  /* Explorer : boîte aux lettres ? véhicule ? voisin ? parcelle ? */
+  if(typeof mailboxAt==="function"){
+    const mb=mailboxAt(x,y);
+    if(mb){openMailbox(mb);return;}
+  }
+  if(typeof vehicleAt==="function"&&vehicleAt(x,y)){toggleVehicle();return;}
   for(const n of S.neighbors){
     const p=iso(n.x,n.y,0);
     if(Math.hypot(p[0]-x,p[1]-24*cam.scale-y)<34){
@@ -1869,6 +1984,7 @@ canvas.addEventListener("pointerup",e=>{
   }
   S.tour.active=false;
   if(S.visiting){S.visiting=null;$("#visit-banner").style.display="none";}
+  if(S.life)S.life.inside=null;
   S.player.tx=clamp(tile.fx,0.4,W-0.4);S.player.ty=clamp(tile.fy,0.4,H-0.4);
 });
 canvas.addEventListener("wheel",e=>{
@@ -1890,7 +2006,10 @@ window.addEventListener("keydown",e=>{
 /* ---------- Sauvegarde structurée : export / import / réinitialiser ---------- */
 $("#btn-export").onclick=()=>{
   const data={jeu:"MimsPark",version:1,ville:S.cityId,pieces:S.coins,reputation:S.reputation,
-    domaine:S.ownedRects,etages:S.levels,metier:S.job,
+    domaine:S.ownedRects,etages:S.levels,sousSol:S.basement||null,metier:S.job,
+    vie:S.life?{look:S.life.look,skills:S.life.skills,pet:S.life.pet,books:S.life.books,
+      medals:S.life.medals,guestbook:S.life.guestbook,friendship:S.life.friendship,
+      inventory:S.life.inventory,backpack:S.life.backpack,presenceCoins:S.life.presenceCoins}:null,
     communautaire:S.lots.map(l=>({id:l.id,statut:l.status,type:l.type}))};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const a=document.createElement("a");
@@ -1906,6 +2025,8 @@ $("#import-file").onchange=e=>{
       const data=JSON.parse(text);
       if(data.jeu!=="MimsPark"||!Array.isArray(data.etages))throw new Error("format");
       S.levels=data.etages;S.level=0;S.selection=null;
+      if(data.sousSol)S.basement=data.sousSol;
+      if(data.vie&&S.life)Object.assign(S.life,data.vie);
       if(Array.isArray(data.domaine)&&data.domaine.length)S.ownedRects=data.domaine;
       if(typeof data.pieces==="number")S.coins=data.pieces;
       if(typeof data.reputation==="number")S.reputation=data.reputation;
@@ -1932,7 +2053,7 @@ $("#import-file").onchange=e=>{
   e.target.value="";
 };
 $("#btn-reset").onclick=()=>confirmBox("Réinitialiser la démo ?",
-  "Ta parcelle, tes pièces, les enchères et la ville repartent de zéro dans "+city().name+".",()=>{
+  "Ta parcelle, tes MC, les enchères et la ville repartent de zéro dans "+city().name+".",()=>{
     const cityId=S.cityId;
     S=freshState(cityId);ensureExtras();recomputeNeeds();S.entered=true;
     $("#chatlog").innerHTML="";
@@ -1957,7 +2078,7 @@ $("#btn-enter").onclick=()=>{
   }
   S.entered=true;
   $("#entry").classList.remove("open");
-  toast("🌳 Bienvenue à "+city().name+", Micael ! Ta parcelle t'attend en bas du parc, près de la parcelle libre.");
+  toast("🌳 Bienvenue à "+city().name+", Micael !");
   bubble(S.player,"Bonjour "+city().name+" ! 👋",4500);
 };
 $("#btn-help").onclick=()=>{chosenCity=S.cityId;renderCityChoice();$("#entry").classList.add("open");};
@@ -1975,12 +2096,12 @@ const WANDER_POINTS=[[13,11],[21,11],[13,14],[21,14],[17.5,14.5],[12,16.5],[23,1
 let lastFrame=now();
 function frame(){
   const t=now(),dt=Math.min(0.05,(t-lastFrame)/1000);lastFrame=t;
-  movePerson(S.player,dt,3.4);
+  movePerson(S.player,dt,3.4*(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1));
   S.neighbors.forEach(n=>{
     const arrived=movePerson(n,dt,1.7);
     if(arrived&&now()<n.invitedUntil&&!n.repGiven){
       n.repGiven=true;bubble(n,"💛 Merci pour l'invitation !");addRep(2);
-      chatAdd(n.name,"Merci pour l'invitation, ta maison est superbe ! 💛",n.color);
+      chatAdd(personName(n.id)+" · proximité","Merci pour l'invitation, ta maison est superbe ! 💛",n.color);
     }
     if(t>n.wanderAt){
       n.wanderAt=t+rnd(6000,15000);
@@ -1996,7 +2117,7 @@ function frame(){
     const n=S.neighbors.find(x=>x.id===S.entraide.neighborId);
     if(n&&Math.hypot(S.player.x-n.x,S.player.y-n.y)<1.5){
       S.entraide.accepted=false;S.entraide.done++;
-      earn(35,"entraide accomplie");addRep(4);
+      earn(35,"entraide accomplie");addRep(4);addFriend(n.id,8);gainSkill("amitie",10);
       neighborSay(n,"Merci mille fois, Micael ! 💛");
       S.entraide.neighborId=pick(S.neighbors.filter(x=>x.id!==n.id)).id;
       S.entraide.text=pick(ENTRAIDE_TEXTS);
@@ -2044,7 +2165,7 @@ function tick(){
         const who=pick(candidates);
         const amount=Math.min(a.budgets[who],a.current+pick([50,100,100,150]));
         placeBid(a,who,amount);
-        chatSys("🔨 "+personName(who)+" surenchérit à "+fmt(amount)+" 🪙 sur « "+a.title+" » !");
+        chatSys("🔨 "+personName(who)+" surenchérit à "+fmt(amount)+" MC sur « "+a.title+" » !");
       }else a.nextBidAt=t+4000;
     }
   });
@@ -2063,7 +2184,7 @@ function tick(){
           const choice=Math.random()<0.62?pick(covering)[0]:pick(Object.keys(BUILDINGS));
           lot.votes[n.id]=choice;
           bubble(n,"🗳️ "+BUILDINGS[choice].icon);
-          chatAdd(n.name,"Je vote pour "+BUILDINGS[choice].icon+" "+BUILDINGS[choice].name+" !",n.color);
+          chatSys("🗳️ "+personName(n.id)+" vote pour "+BUILDINGS[choice].icon+" "+BUILDINGS[choice].name+".");
           renderVoteCards();
         }
       }
@@ -2078,7 +2199,7 @@ function tick(){
           const yes=Math.random()<0.72;
           if(yes)lot.yes++;else lot.no++;
           bubble(n,yes?"👍":"👎");
-          chatAdd(n.name,yes?"👍 Pour "+BUILDINGS[lot.type].name+" !":"👎 Je préfère autre chose…",n.color);
+          chatSys("🗳️ "+personName(n.id)+(yes?" vote pour ":" vote contre ")+BUILDINGS[lot.type].name+".");
           renderVoteCards();
         }
       }
@@ -2112,7 +2233,7 @@ function tick(){
       chatSys("🏆 Concours de la plus belle maison : "+winner.name+" gagne !");
       if(winner.me&&ev.participated){
         earn(220,"prix de la plus belle maison");addRep(10);burst(13,22);
-        toast("🏆 Ta maison remporte le concours de la plus belle maison ! +220 🪙");
+        toast("🏆 Ta maison remporte le concours de la plus belle maison ! +220 MC");
       }else if(ev.participated){
         const pos=rows.findIndex(r=>r.me)+1;
         toast("🏆 Concours terminé : ta maison finit "+pos+"e. Embellis-la pour la prochaine édition !");
@@ -2148,14 +2269,14 @@ function tick(){
   /* vie des voisins : discussions et constructions */
   if(t>S.lastAmbient){
     S.lastAmbient=t+rnd(16000,28000);
-    neighborSay(pick(S.neighbors),pick(CHAT_LINES));
+    const nearAmb=nearbyNeighbors();if(nearAmb.length)neighborSay(pick(nearAmb),pick(CHAT_LINES));
   }
   if(t>S.lastBuildEvent){
     S.lastBuildEvent=t+rnd(45000,75000);
     const n=pick(S.neighbors);
     if(Math.random()<0.5){n.beauty+=Math.round(rnd(3,9));neighborSay(n,pick(["Je viens d'embellir mon jardin 🌸","Nouvelle couleur pour ma façade, vous aimez ? 🎨","J'ai ajouté une terrasse ! ☀️"]));}
     else{n.luxe+=Math.round(rnd(3,9));neighborSay(n,pick(["Nouveau canapé, intérieur de plus en plus luxueux 🛋️","Je me suis offert un piano 🎹","Ma cuisine est enfin terminée 🍳"]));}
-    chatSys("✨ "+n.name+" embellit sa maison : le prestige de "+city().name+" monte.");
+    chatSys("✨ "+personName(n.id)+" embellit sa maison : le prestige de "+city().name+" monte.");
     renderRanks();updateHUD();
   }
   /* activités : compteurs */
@@ -2163,25 +2284,1805 @@ function tick(){
     const b=$("#act-"+act.id);if(!b)return;
     const left=S.activities[act.id]-t;
     b.disabled=left>0;
-    b.textContent=act.name+(left>0?" · "+Math.ceil(left/1000)+" s":" · +"+act.reward+" 🪙");
+    b.textContent=act.name+(left>0?" · "+Math.ceil(left/1000)+" s":" · +"+act.reward+" MC");
   });
   const sb=$("#btn-service");
   if(sb){
     const left=S.serviceReadyAt-t;
     sb.disabled=left>0;
-    sb.textContent=left>0?"Prochain service dans "+Math.ceil(left/1000)+" s":"Faire un service · +60 🪙";
+    sb.textContent=left>0?"Prochain service dans "+Math.ceil(left/1000)+" s":"Faire un service · +60 MC";
   }
+  tickLife(t);
+}
+
+
+/* ================= Vie du mim — repris du parc initial, adapté à la cité =================
+   Météo et jour/nuit réels (heure de France), apparence, compétences, MimsCoin
+   de présence, inventaire, livres, courrier secret, compagnons, exploration,
+   survie douce, sports, coupes hebdo, entretien, livre d'or, sous-sol,
+   annonces, amitié, actions contextuelles, création libre votée. */
+const SKILLS=[
+  {id:"jardin",name:"Jardinage",icon:"🌱",practice:"Arroser et planter",mentor:"chloe"},
+  {id:"cuisine",name:"Cuisine",icon:"🍳",practice:"Cuisiner un plat",mentor:"lina"},
+  {id:"musique",name:"Musique",icon:"🎵",practice:"Répéter un morceau",mentor:"sam"},
+  {id:"bricolage",name:"Bricolage",icon:"🔨",practice:"Fabriquer un objet",mentor:"hugo"},
+  {id:"sport",name:"Sport",icon:"⚽",practice:"S'entraîner",mentor:"noah"},
+  {id:"ecriture",name:"Écriture",icon:"✍️",practice:"Écrire une page",mentor:"lina"},
+  {id:"nature",name:"Nature & exploration",icon:"🧭",practice:"Observer la nature",mentor:"chloe"},
+  {id:"amitie",name:"Amitié",icon:"💛",practice:"Discuter avec un voisin",mentor:"sam"}
+];
+const SKILL_XP=[0,25,60,115,190];
+const skillLevel=xp=>{let l=1;SKILL_XP.forEach((t,i)=>{if(xp>=t)l=i+1;});return l;};
+const ITEMS={
+  pomme:{name:"Pomme",icon:"🍎",kg:0.2,use:"manger"},pain:{name:"Pain frais",icon:"🥖",kg:0.4,use:"manger"},
+  gateau:{name:"Part de gâteau",icon:"🍰",kg:0.3,use:"manger"},champignon:{name:"Champignons",icon:"🍄",kg:0.2,use:"manger"},
+  poisson:{name:"Poisson de rivière",icon:"🐟",kg:0.8,use:"manger"},baies:{name:"Baies sauvages",icon:"🫐",kg:0.15,use:"manger"},
+  bouteille:{name:"Bouteille d'eau",icon:"💧",kg:0.5,use:"boire"},the:{name:"Thermos de thé",icon:"🍵",kg:0.6,use:"boire"},
+  lampe:{name:"Lampe de poche",icon:"🔦",kg:0.4,use:"lampe"},livre:{name:"Livre",icon:"📖",kg:0.6,use:"lire"},
+  coquillage:{name:"Coquillage",icon:"🐚",kg:0.1},fleur:{name:"Fleur cueillie",icon:"🌸",kg:0.1},
+  bois:{name:"Bois flotté",icon:"🪵",kg:2},pierre:{name:"Belle pierre",icon:"🪨",kg:3},
+  tresor:{name:"Petit trésor",icon:"💎",kg:1.2},etoile:{name:"Étoile filante en bocal",icon:"🌟",kg:0.3},
+  miel:{name:"Pot de miel",icon:"🍯",kg:0.7,use:"manger"}
+};
+const PET_TYPES={
+  chien:{name:"Chien",icon:"🐶",color:"#c98d64",desc:"Fidèle, il te suit partout et adore les promenades."},
+  chat:{name:"Chat",icon:"🐱",color:"#8d99a6",desc:"Indépendant mais câlin, il ronronne près de la fontaine."},
+  lapin:{name:"Lapin",icon:"🐰",color:"#f2e3ec",desc:"Doux et gourmand, il sautille dans les fleurs."},
+  oiseau:{name:"Oiseau",icon:"🐦",color:"#6aa9e9",desc:"Il vole en cercles au-dessus de toi et chante le matin."}
+};
+const ZONES={
+  foret:{name:"Forêt",icon:"🌲",desc:"Grands pins, champignons et baies, juste derrière la cité.",sky:["#9fd8a8","#2e7a44"],ground:"#3f9155",find:["champignon","baies","bois","fleur"],action:"Cueillir"},
+  riviere:{name:"Rivière",icon:"🏞️",desc:"Une eau claire où boire, pêcher et écouter les grenouilles.",sky:["#aee3f7","#dff3e4"],ground:"#5fb95e",find:["poisson","pierre","fleur"],action:"Pêcher"},
+  plage:{name:"Plage & mer",icon:"🏖️",desc:"Sable chaud, coquillages et baignade face au large.",sky:["#8fd4f2","#fff3d6"],ground:"#f2ddae",find:["coquillage","bois","tresor"],action:"Fouiller le sable"},
+  montagne:{name:"Montagne",icon:"⛰️",desc:"Un sentier qui grimpe, de l'air frais et une vue sur toute la cité.",sky:["#bcd9f7","#eef6ff"],ground:"#9db8a4",find:["pierre","fleur","tresor"],action:"Grimper"},
+  nuages:{name:"Plateau dans les nuages",icon:"☁️",desc:"Au sommet, un plateau au-dessus des nuages : on y touche presque les étoiles.",sky:["#7a8fd8","#f6e7f7"],ground:"#ffffff",find:["etoile","tresor","fleur"],action:"Observer le ciel"}
+};
+function ensureLife(){
+  if(S.life)return;
+  S.life={
+    look:{skin:"#f2c9a4",hair:"#3a2a1a",hairStyle:"court",outfitColor:"#ff7a59",outfit:"uni",accessory:"aucun"},
+    needs:{faim:82,soif:78,fatigue:88,froid:92},
+    skills:{},skillCd:{},mentorCd:0,
+    inventory:[{id:"lampe",n:1},{id:"pomme",n:2},{id:"bouteille",n:1},{id:"livre",n:1}],
+    backpack:false,flashlight:false,
+    sessionStart:now(),presenceCoins:0,presenceVisibleSec:0,presenceCreditedMin:0,lastPresenceTick:now(),
+    friendship:{},pet:null,zone:null,zoneLog:"Choisis une destination autour de la cité pour partir explorer.",
+    books:[],bookSales:0,
+    mail:[{id:"m0",from:"lina",to:"player",text:"Psst… merci pour ton accueil dans le quartier. Ce courrier est rien que pour toi, strictement privé. Tu peux me répondre depuis ta boîte aux lettres, devant ta parcelle. 💌",at:now(),read:false,signed:false,special:""},
+      {id:"m1",from:"hugo",to:"player",text:"Partez à la découverte du trésor ! 🗺️ Un petit trésor est caché autour de la cité — forêt, rivière ou plage, à toi de chercher. La récompense sera partagée avec ceux qui t'accompagnent.",at:now(),read:false,signed:false,special:"tresor"}],
+    mailSeq:0,
+    announcements:[
+      {who:"Chloé",text:"🌸 Concours de jardins fleuris ce week-end, inscrivez vos parcelles !",likes:4,at:now()-3600000},
+      {who:"Hugo",text:"⚽ Foot entre voisins au parc central, tous les niveaux bienvenus, score discret et bonne humeur.",likes:6,at:now()-7200000},
+      {who:"Lina",text:"📚 Je prête mes livres à qui veut, passez me voir !",likes:3,at:now()-10800000}
+    ],
+    houseCondition:92,guestbook:[
+      {who:"Lina",text:"Une maison pleine de lumière, on s'y sent bien. 💛",at:now()-86400000},
+      {who:"Sam",text:"Le jardin est magnifique, bravo voisin ! 🌸",at:now()-43200000}
+    ],
+    sport:{us:0,them:0,shots:0,phase:"pret",log:"Match amical contre les voisins : 5 tirs, score discret, zéro violence."},
+    medals:[],customVote:null,customSeq:0,
+    weather:null,weatherAt:0,lastNeedTick:now(),lastContext:"",lastMailAt:now()+150000,lastBookTick:now()+40000
+  };
+  Object.assign(S.life,{channel:"prox",group:[],journal:[],servicePrice:50,inside:null,viewAs:"moi",
+    pilotUntil:0,petPos:{x:12,y:15.5},speaking:false,micOn:false,lastCeremony:0,cityFund:0});
+  S.life.inventory.forEach((it,i)=>{it.acquiredAt=now()-(i+2)*86400000;});
+  SKILLS.forEach(sk=>S.life.skills[sk.id]=0);
+  S.neighbors.forEach(n=>S.life.friendship[n.id]=8);
+  fetchWeather();
+}
+const life=()=>{ensureLife();return S.life;};
+/* ---------- Heure de France, jour/nuit réels, vraie météo ---------- */
+function parisNow(){
+  const parts=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,weekday:"long",day:"numeric",month:"long"}).formatToParts(new Date());
+  const get=t=>(parts.find(p=>p.type===t)||{}).value||"";
+  return {h:+get("hour")%24,m:+get("minute"),label:get("weekday")+" "+get("day")+" "+get("month")+" · "+get("hour")+":"+get("minute")};
+}
+function sunTimes(){
+  /* Approximation du lever/coucher du soleil à Paris selon le jour de l'année */
+  const d=new Date(),start=new Date(d.getFullYear(),0,0);
+  const doy=Math.floor((d-start)/86400000);
+  const decl=-23.44*Math.cos((360/365)*(doy+10)*Math.PI/180);
+  const lat=48.85*Math.PI/180,dec=decl*Math.PI/180;
+  const cosH=clamp(-Math.tan(lat)*Math.tan(dec),-1,1);
+  const half=Math.acos(cosH)*180/Math.PI/15;
+  return {rise:12.75-half,set:12.75+half};
+}
+function dayPhase(){
+  const p=parisNow(),t=p.h+p.m/60,s=sunTimes();
+  if(t<s.rise-0.7||t>s.set+0.7)return{id:"nuit",name:"Nuit",icon:"🌙",dark:0.36};
+  if(t<s.rise+0.6)return{id:"aube",name:"Aube",icon:"🌅",dark:0.14};
+  if(t>s.set-0.6)return{id:"crepuscule",name:"Crépuscule",icon:"🌇",dark:0.17};
+  return{id:"jour",name:"Jour",icon:"☀️",dark:0};
+}
+const WEATHER_CODES={0:["Ciel dégagé","☀️"],1:["Plutôt dégagé","🌤️"],2:["Partiellement nuageux","⛅"],3:["Couvert","☁️"],
+  45:["Brouillard","🌫️"],48:["Brouillard givrant","🌫️"],51:["Bruine légère","🌦️"],53:["Bruine","🌦️"],55:["Bruine forte","🌧️"],
+  61:["Pluie légère","🌦️"],63:["Pluie","🌧️"],65:["Pluie forte","🌧️"],66:["Pluie verglaçante","🌧️"],67:["Pluie verglaçante","🌧️"],
+  71:["Neige légère","🌨️"],73:["Neige","❄️"],75:["Neige forte","❄️"],77:["Grains de neige","🌨️"],
+  80:["Averses légères","🌦️"],81:["Averses","🌧️"],82:["Averses violentes","⛈️"],85:["Averses de neige","🌨️"],86:["Averses de neige","❄️"],
+  95:["Orage","⛈️"],96:["Orage avec grêle","⛈️"],99:["Orage avec grêle","⛈️"]};
+function fetchWeather(){
+  const L=life();
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=48.8566&longitude=2.3522&current=temperature_2m,weather_code,wind_speed_10m&timezone=Europe%2FParis")
+    .then(r=>r.ok?r.json():Promise.reject(new Error("météo")))
+    .then(data=>{
+      const c=data.current||{};
+      const wc=WEATHER_CODES[c.weather_code]||["Météo parisienne","🌤️"];
+      L.weather={temp:Math.round(c.temperature_2m),label:wc[0],icon:wc[1],code:c.weather_code,
+        wind:Math.round(c.wind_speed_10m||0),real:true,at:now()};
+      updateWeatherUI();const el=$("#weather-detail");if(el)el.innerHTML=weatherDetailHTML();
+    })
+    .catch(()=>{
+      const m=new Date().getMonth();
+      const base=[4,6,10,14,18,22,25,24,20,15,9,5][m];
+      L.weather={temp:base,label:"Ciel de saison (météo réelle injoignable pour le moment)",icon:"🌤️",code:2,wind:10,real:false,at:now()};
+      updateWeatherUI();
+    });
+}
+function weatherDetailHTML(){
+  const L=life(),p=parisNow(),ph=dayPhase(),s=sunTimes(),w=L.weather;
+  const fmtH=t=>Math.floor(t)+":"+String(Math.round((t%1)*60)).padStart(2,"0");
+  return '<div class="row"><h3 class="grow">'+(w?w.icon:"🌤️")+" Météo réelle · Paris, France</h3>"+
+    '<span class="tag gold">'+ph.icon+" "+ph.name+"</span></div>"+
+    '<p class="sub" style="margin:0">🕐 <b>'+p.label+"</b> (heure de France)<br>"+
+    (w?"🌡️ <b>"+w.temp+" °C</b> · "+w.label+" · vent "+w.wind+" km/h"+(w.real?" · source Open-Meteo, relevé à l'instant":""):"Relevé météo en cours…")+
+    "<br>🌅 Lever du soleil ≈ "+fmtH(s.rise)+" · 🌇 coucher ≈ "+fmtH(s.set)+
+    ". Le parc suit le vrai jour et la vraie nuit : la nuit, allume ta lampe de poche 🔦.</p>";
+}
+function updateWeatherUI(){
+  const el=$("#hud-weather-txt");if(!el)return;
+  const p=parisNow(),ph=dayPhase(),w=S.life&&S.life.weather;
+  $("#hud-weather-ic").textContent=w?w.icon:ph.icon;
+  el.textContent="France "+String(p.h).padStart(2,"0")+":"+String(p.m).padStart(2,"0")+(w?" · "+w.temp+" °C":"");
+}
+/* ---------- Amitié ---------- */
+function addFriend(id,pts){
+  const L=life();if(!(id in L.friendship))L.friendship[id]=0;
+  const before=L.friendship[id];
+  L.friendship[id]=clamp(before+pts,0,100);
+  const lvl=v=>v>=80?4:v>=55?3:v>=32?2:v>=15?1:0;
+  if(lvl(L.friendship[id])>lvl(before)){
+    const n=S.neighbors.find(x=>x.id===id);
+    toast("💛 Ton amitié avec "+(n?personName(id):id)+" grandit : "+friendLabel(id)+" !");
+    gainSkill("amitie",6,true);
+  }
+  renderNeighbors();
+}
+function friendLabel(id){
+  const v=life().friendship[id]||0;
+  return v>=80?"Ami·e pour la vie 💖":v>=55?"Grand·e ami·e 💛":v>=32?"Bon·ne ami·e 🤝":v>=15?"Copain·copine 🙂":"Connaissance 🌱";
+}
+function friendHearts(id){
+  const v=life().friendship[id]||0,n=v>=80?5:v>=55?4:v>=32?3:v>=15?2:1;
+  return "♥".repeat(n)+"♡".repeat(5-n);
+}
+/* ---------- Compétences ---------- */
+function gainSkill(id,xp,silent){
+  const L=life(),before=skillLevel(L.skills[id]||0);
+  L.skills[id]=(L.skills[id]||0)+xp;
+  const after=skillLevel(L.skills[id]);
+  if(after>before){
+    const sk=SKILLS.find(s=>s.id===id);
+    toast(sk.icon+" Compétence "+sk.name+" : niveau "+after+" / 5 !");
+    chatSys(sk.icon+" Micael passe niveau "+after+" en "+sk.name.toLowerCase()+" — à force de pratiquer et d'apprendre des autres.");
+    burst(S.player.x,S.player.y);
+  }else if(!silent){
+    const sk=SKILLS.find(s=>s.id===id);
+    toast(sk.icon+" "+sk.name+" +"+xp+" XP (niveau "+after+" / 5)");
+  }
+}
+/* ---------- Inventaire ---------- */
+const invWeight=()=>life().inventory.reduce((a,it)=>a+ITEMS[it.id].kg*it.n,0);
+const invCapacity=()=>life().backpack?16:8;
+function addItem(id,n){
+  n=n||1;const L=life();
+  if(invWeight()+ITEMS[id].kg*n>invCapacity()+0.001){
+    toast("🎒 Sac trop lourd ("+invWeight().toFixed(1)+" / "+invCapacity()+" kg) : dépose ou offre quelque chose, ou achète le grand sac à dos.");
+    return false;
+  }
+  const ex=L.inventory.find(it=>it.id===id);
+  if(ex)ex.n+=n;else L.inventory.push({id,n,acquiredAt:now()});
+  return true;
+}
+function removeItem(id){
+  const L=life(),ex=L.inventory.find(it=>it.id===id);
+  if(!ex)return false;
+  ex.n--;if(ex.n<=0)L.inventory=L.inventory.filter(it=>it!==ex);
+  return true;
+}
+function useItem(id){
+  const L=life(),it=ITEMS[id];
+  if(id==="lampe"){
+    L.flashlight=!L.flashlight;
+    toast(L.flashlight?"🔦 Lampe de poche allumée : elle éclaire ton chemin la nuit.":"🔦 Lampe de poche éteinte.");
+    renderLife();return;
+  }
+  if(!removeItem(id))return;
+  if(it.use==="manger"){L.needs.faim=clamp(L.needs.faim+34,0,100);bubble(S.player,"😋 "+it.icon);toast(it.icon+" Tu manges : faim apaisée.");}
+  else if(it.use==="boire"){L.needs.soif=clamp(L.needs.soif+38,0,100);bubble(S.player,"💧");toast(it.icon+" Tu bois : soif apaisée.");}
+  else if(it.use==="lire"){gainSkill("ecriture",5);bubble(S.player,"📖");toast("📖 Un moment de lecture au calme.");}
+  else if(id==="tresor"){earn(90,"trésor vendu au marché du quartier");addRep(2);}
+  else toast(it.icon+" "+it.name+" utilisé.");
+  renderLife();
+}
+
+
+/* ---------- Onglet Vie ---------- */
+(function injectLifeTab(){
+  const nav=$("nav.tabs");nav.style.gridTemplateColumns="repeat(6,1fr)";
+  const btn=document.createElement("button");btn.dataset.tab="life";
+  btn.innerHTML='<span class="ic">🌿</span>Vie';
+  nav.insertBefore(btn,nav.children[4]);
+  btn.onclick=()=>{setTab("life");renderLife();};
+  const page=document.createElement("div");page.className="tabpage";page.id="tab-life";
+  $("#tab-ranks").parentElement.insertBefore(page,$("#tab-ranks"));
+  const hw=$("#hud-weather");if(hw)hw.onclick=()=>{setTab("life");renderLife();};
+})();
+function meterHTML(id,label,icon,val,color){
+  return '<div class="life-row"><span class="lab">'+icon+" "+label+'</span>'+
+    '<div class="meter"><div class="fill" id="meter-'+id+'" style="width:'+Math.round(val)+'%;background:'+color+'"></div></div>'+
+    '<span class="val" id="meterval-'+id+'">'+Math.round(val)+" %</span></div>";
+}
+function starsHTML(level){
+  let s='<span class="stars">';
+  for(let i=1;i<=5;i++)s+=i<=level?"★":'<span class="off">★</span>';
+  return s+"</span>";
+}
+const FORM_IDS=["mail-special","book-title","book-genre","book-price","book-text","mail-to","mail-text","announce-text","pet-name","custom-name","custom-icon","custom-size","custom-desc"];
+function renderLife(){
+  const page=$("#tab-life");if(!page)return;
+  const L=life();
+  const saved={};FORM_IDS.forEach(id=>{const el=document.getElementById(id);if(el)saved[id]=el.value;});
+  const unread=L.mail.filter(m=>!m.read).length;
+  const sessionSec=Math.floor((now()-L.sessionStart)/1000);
+  const look=L.look;
+  page.innerHTML=
+  '<h2>La vie du mim 🌿</h2>'+
+  '<p class="sub">Le meilleur du parc initial, repris dans la cité : vraie météo, compétences, compagnons, exploration, livres, courrier secret… tout en douceur, sans violence et sans bots de service — ce sont les voisins joueurs qui font vivre la ville.</p>'+
+
+  '<div class="card" id="weather-detail">'+weatherDetailHTML()+'</div>'+
+
+  '<div class="card"><div class="row"><h3 class="grow">MC MimsCoin de présence</h3><span class="tag gold" id="presence-tag">+1 dans …</span></div>'+
+  '<p class="sub" style="margin:0">1 minute de vie connectée en présence réelle = <b>1 MC</b>, <b>sans plafond</b>. Aucun cumul hors ligne, et les onglets parallèles ne multiplient rien : un seul onglet actif crédite, seulement quand il est visible. '+
+  'Session : <b id="presence-session">'+Math.floor(sessionSec/60)+" min "+String(sessionSec%60).padStart(2,"0")+' s</b> · gagnés par la présence cette session : <b>'+fmt(L.presenceCoins)+' MC</b>.</p></div>'+
+
+  '<div class="card"><h3>🗣️ Communication entre joueurs</h3>'+commHTML(L)+"</div>"+
+      '<div class="card"><h3>🪙 MimsCoin — usages et journal</h3>'+moneyHTML(L)+"</div>"+
+      '<div class="card"><h3>🎨 Apparence de ton mim</h3>'+
+  '<canvas id="preview-mim" width="220" height="230" aria-label="Aperçu de ton mim"></canvas>'+
+  '<div class="label">Peau</div><div class="palette" data-look="skin">'+
+    ["#f7d7b5","#f2c9a4","#d9a06b","#a96b3f","#6e4423"].map(c=>'<button data-val="'+c+'" style="background:'+c+'" class="'+(look.skin===c?"on":"")+'" aria-label="Peau '+c+'"></button>').join("")+"</div>"+
+  '<div class="label">Cheveux</div><div class="palette" data-look="hair">'+
+    ["#3a2a1a","#6b4423","#b5651d","#e8c39a","#d64550","#4a6fa5","#9b7ede","#2e9e5b","#f2f2f2"].map(c=>'<button data-val="'+c+'" style="background:'+c+'" class="'+(look.hair===c?"on":"")+'" aria-label="Cheveux '+c+'"></button>').join("")+"</div>"+
+  '<div class="label">Coiffure</div><div class="choice-grid" data-look="hairStyle">'+
+    [["court","💇","Courts"],["long","💁","Longs"],["chignon","🪮","Chignon"],["crete","🦔","Crête"]].map(([v,ic,n])=>'<button data-val="'+v+'" class="'+(look.hairStyle===v?"on":"")+'"><span class="ic">'+ic+"</span>"+n+"</button>").join("")+"</div>"+
+  '<div class="label">Tenue</div><div class="palette" data-look="outfitColor">'+
+    PALETTE.map(c=>'<button data-val="'+c+'" style="background:'+c+'" class="'+(look.outfitColor===c?"on":"")+'" aria-label="Tenue '+c+'"></button>').join("")+"</div>"+
+  '<div class="choice-grid" data-look="outfit" style="margin-top:7px">'+
+    [["uni","👕","Unie"],["raye","🦓","Rayée"],["etoile","⭐","Étoile"],["chauve-note","🧥","Veste"]].map(([v,ic,n])=>'<button data-val="'+(v==="chauve-note"?"uni":v)+'" class="'+(look.outfit===(v==="chauve-note"?"uni":v)&&v!=="chauve-note"?"on":"")+'"><span class="ic">'+ic+"</span>"+n+"</button>").join("")+"</div>"+
+  '<div class="label">Accessoire</div><div class="choice-grid" data-look="accessory">'+
+    [["aucun","🚫","Aucun"],["chapeau","🎩","Chapeau"],["casquette","🧢","Casquette"],["lunettes","🕶️","Lunettes"],["fleur","🌸","Fleur"],["couronne","👑","Couronne"],["echarpe","🧣","Écharpe"],["chauve","🥚","Crâne lisse"]].map(([v,ic,n])=>'<button data-val="'+v+'" class="'+(look.accessory===v?"on":"")+'"><span class="ic">'+ic+"</span>"+n+"</button>").join("")+"</div>"+
+  '<p class="sub" style="margin:8px 0 0">L\'aperçu se met à jour en direct, et ton mim dans le parc aussi.</p></div>'+
+
+  '<div class="card"><h3>🍎 Survie douce</h3>'+
+  '<p class="sub">Faim, soif, fatigue et froid évoluent lentement. Rien de punitif : mange, bois, dors, réchauffe-toi — chez toi, à la fontaine, au restaurant ou près d\'une cheminée.</p>'+
+  meterHTML("faim","Faim","🍎",L.needs.faim,"#ee964b")+
+  meterHTML("soif","Soif","💧",L.needs.soif,"#4aa8e0")+
+  meterHTML("fatigue","Énergie","😴",L.needs.fatigue,"#9b7ede")+
+  meterHTML("froid","Chaleur","🧣",L.needs.froid,"#d64550")+
+  '<div class="row" style="margin-top:10px">'+
+  '<button class="btn small" data-need="manger">🍽️ Manger (sac)</button>'+
+  '<button class="btn small" data-need="boire">💧 Boire (sac)</button>'+
+  '<button class="btn small" data-need="dormir">🛏️ Dormir chez moi</button>'+
+  '<button class="btn small" data-need="chauffer">🔥 Se réchauffer</button></div></div>'+
+
+  '<div class="card"><h3>⭐ Compétences — 5 niveaux</h3>'+
+  '<p class="sub">On apprend en pratiquant, et auprès des autres : chaque voisin a une spécialité et peut te mentorer.</p>'+
+  SKILLS.map(sk=>{
+    const xp=L.skills[sk.id]||0,lv=skillLevel(xp);
+    const next=lv<5?SKILL_XP[lv]:null;
+    const mentor=S.neighbors.find(n=>n.id===sk.mentor);
+    return '<div class="list-row"><span style="font-size:20px">'+sk.icon+'</span>'+
+      '<div class="grow"><b>'+sk.name+'</b> · niveau '+lv+" / 5 "+starsHTML(lv)+
+      '<div class="sub" style="margin:0">'+xp+" XP"+(next?" · prochain niveau à "+next+" XP":" · maîtrise !")+" · mentor : "+(mentor?speakerLabel(mentor):"")+"</div></div>"+
+      '<button class="btn small ghost" data-practice="'+sk.id+'">Pratiquer</button>'+
+      '<button class="btn small" data-mentor="'+sk.id+'">Apprendre de '+(mentor?speakerLabel(mentor):"")+"</button></div>";
+  }).join("")+"</div>"+
+
+  '<div class="card"><div class="row"><h3 class="grow">🎒 '+(L.backpack?"Grand sac à dos":"Sac à dos")+'</h3>'+
+  '<span class="tag gold">'+invWeight().toFixed(1)+" / "+invCapacity()+" kg</span></div>"+
+  '<div class="meter" style="margin:6px 0"><div class="fill" style="width:'+clamp(invWeight()/invCapacity()*100,0,100)+'%;background:var(--green)"></div></div>'+
+  (L.inventory.length?L.inventory.map(it=>{
+    const d=ITEMS[it.id];
+    return '<div class="inv-row"><span style="font-size:20px">'+d.icon+'</span><div class="grow"><b>'+d.name+"</b> × "+it.n+
+      '<div class="sub" style="margin:0">'+(d.kg*it.n).toFixed(1)+" kg · rareté "+itemRarity(it.id)+" · ancienneté "+itemAgeDays(it).toFixed(1)+" j · indice de valeur <b>"+itemValueIndex(it)+"</b></div></div>"+
+          '<button class="btn small ghost" data-examine="'+it.id+'">Examiner</button>'+
+      (it.id==="lampe"?'<button class="btn small '+(L.flashlight?"sun":"ghost")+'" data-use="lampe">'+(L.flashlight?"Éteindre":"Allumer")+"</button>"
+        :d.use||it.id==="tresor"?'<button class="btn small" data-use="'+it.id+'">'+({manger:"Manger",boire:"Boire",lire:"Lire"}[d.use]||"Vendre")+"</button>":"")+
+      '<button class="btn small ghost" data-gift="'+it.id+'">Offrir</button>'+
+      '<button class="btn small ghost" data-drop="'+it.id+'">Déposer</button></div>';
+  }).join(""):'<p class="sub">Sac vide : explore les alentours, cueille, pêche, fouille la plage…</p>')+
+  (L.backpack?"":'<button class="btn small sun" id="btn-backpack" style="margin-top:8px">🎒 Grand sac à dos (16 kg) · 250 MC</button>')+
+  '<p class="sub" style="margin:8px 0 0">🔦 La lampe de poche éclaire vraiment la nuit dans le parc. Offrir un objet fait grandir l\'amitié.</p></div>'+
+
+  '<div class="card"><h3>🐾 Compagnon animal</h3>'+petHTML(L)+"</div>"+
+
+  '<div class="card"><h3>🧭 Explorer autour de la cité</h3>'+
+  '<p class="sub">Forêt, rivière, plage et mer, montagne, plateau dans les nuages — et des trésors cachés. Les trouvailles vont dans ton sac (attention au poids !).</p>'+
+  '<div class="mini-grid">'+Object.entries(ZONES).map(([id,z])=>
+    '<button data-zone="'+id+'" class="'+(L.zone===id?"on":"")+'"><span class="ic">'+z.icon+"</span>"+z.name+"<small>"+z.desc+"</small></button>").join("")+"</div>"+
+  (L.zone?'<canvas id="zone-scene" width="640" height="380" style="margin-top:10px" aria-label="Paysage : '+ZONES[L.zone].name+'"></canvas>'+
+    '<p class="sub" id="zone-log" style="margin:8px 0">'+L.zoneLog+"</p>"+
+    '<div class="row"><button class="btn coral small" id="btn-zone-action">'+ZONES[L.zone].icon+" "+ZONES[L.zone].action+"</button>"+
+    '<button class="btn small ghost" id="btn-zone-treasure">🗺️ Chercher un trésor</button>'+
+    '<button class="btn small ghost" id="btn-zone-home">🏡 Rentrer à la cité</button></div>'+
+        '<p class="sub" style="margin:8px 0 0">'+(L.pilotUntil&&now()<L.pilotUntil?"🧑‍✈️ Pilote qualifié engagé : montagne et plateau dans les nuages accessibles.":"🧑‍✈️ Montagne et plateau dans les nuages : il faut un pilote qualifié (prix fixé par le pilote, consentement avant paiement).")+
+        ' <button class="btn small ghost" id="btn-pilot">Engager le pilote · 80 MC</button></p>'
+    :'<p class="sub" style="margin:8px 0 0">'+L.zoneLog+"</p>")+"</div>"+
+
+  '<div class="card"><h3>⚽ Sports entre voisins</h3>'+sportHTML(L)+
+  '<div class="row" style="margin-top:10px">'+
+  '<button class="btn small ghost" data-sport2="petanque">🎯 Pétanque</button>'+
+  '<button class="btn small ghost" data-sport2="course">🏃 Course du parc</button>'+
+  '<button class="btn small ghost" data-sport2="yoga">🧘 Yoga à la fontaine</button></div></div>'+
+
+  '<div class="card"><h3>📚 Écrire et vendre des livres</h3>'+
+  '<p class="sub">Écris un vrai petit livre, fixe son prix : les voisins l\'achètent, ta compétence Écriture grandit et les MimsCoin rentrent.</p>'+
+  '<input class="field" id="book-title" maxlength="60" placeholder="Titre de ton livre…">'+
+  '<div class="row"><select class="field grow" id="book-genre" style="width:auto">'+
+  ["Conte","Poésie","Aventure","Jardinage","Cuisine","Histoire de la cité","Humour"].map(g=>"<option>"+g+"</option>").join("")+"</select>"+
+  '<input class="field" id="book-price" type="number" min="5" max="300" value="40" style="width:110px" aria-label="Prix en MimsCoin"><span class="tag gold">MC prix</span></div>'+
+  '<textarea class="field" id="book-text" maxlength="1200" placeholder="Écris ton histoire ici… (quelques lignes suffisent pour commencer)"></textarea>'+
+  '<button class="btn small" id="btn-publish">✍️ Publier mon livre</button>'+
+  (L.books.length?'<div class="label">Tes livres en vente · '+L.bookSales+" vente(s)</div>"+
+    L.books.map((b,i)=>'<div class="list-row"><span style="font-size:20px">📖</span><div class="grow"><b>'+escapeHTML(b.title)+"</b>"+
+      '<div class="sub" style="margin:0">'+b.genre+" · "+b.price+" MC · "+b.sales+" vente(s)</div></div>"+
+      '<button class="btn small ghost" data-readmine="'+i+'">Relire</button></div>').join(""):"")+
+  '<div class="label">Livres des voisins</div>'+
+  NEIGHBOR_BOOKS.map((b,i)=>'<div class="list-row"><span style="font-size:20px">📚</span><div class="grow"><b>'+b.title+"</b>"+
+    '<div class="sub" style="margin:0">par '+authorLabel(b.author)+" · "+b.genre+" · "+b.price+" MC</div></div>"+
+    '<button class="btn small" data-buybook="'+i+'">Acheter et lire</button></div>').join("")+"</div>"+
+
+  '<div class="card"><div class="row"><h3 class="grow">💌 Courrier secret entre voisins</h3>'+
+  (unread?'<span class="unread">'+unread+" non lu(s)</span>":"")+"</div>"+
+  '<p class="sub">Des lettres rien que pour le destinataire — elles n\'apparaissent jamais dans la discussion publique.</p>'+
+  '<select class="field" id="mail-to">'+S.neighbors.map(n=>'<option value="'+n.id+'">Pour '+speakerLabel(n)+"</option>").join("")+"</select>"+
+  '<textarea class="field" id="mail-text" maxlength="500" placeholder="Ton mot secret…"></textarea>'+
+  '<div class="row"><select class="field grow" id="mail-special" style="width:auto">'+
+  '<option value="">Lettre ordinaire</option><option value="tresor">🗺️ Chasse au trésor — « Partez à la découverte du trésor »</option>'+
+  '<option value="invitation">🏡 Invitation chez moi</option><option value="merci">💛 Remerciement</option></select></div>'+
+  '<label class="sub" style="display:block;margin:4px 0 8px"><input type="checkbox" id="mail-signed" checked> Signer ma lettre (sinon lettre discrète, la réponse est routée sans révéler ton identité)</label>'+
+  '<div class="row"><button class="btn small" id="btn-mail">💌 Envoyer en secret</button>'+
+  '<button class="btn small ghost" id="btn-my-mailbox">📬 Ouvrir ma boîte aux lettres</button></div>'+
+  '<p class="sub" style="margin:8px 0 0">Chaque parcelle occupée a sa boîte aux lettres devant, sans nom dessus : clique celle d\'un autre mim dans le parc pour lui écrire, la tienne pour lire, répondre et supprimer.</p>'+
+  '<div class="label">Ta boîte aux lettres</div>'+
+  (L.mail.length?L.mail.slice().reverse().map(m=>{
+    const n=S.neighbors.find(x=>x.id===m.from);
+    return '<div class="list-row"><span style="font-size:20px">'+(m.read?"💌":"✉️")+'</span><div class="grow"><b>'+(m.special==="tresor"?"🗺️ Chasse au trésor":m.signed&&n?speakerLabel(n):"Lettre discrète")+"</b>"+
+      '<div class="sub" style="margin:0">'+escapeHTML(m.text)+"</div></div></div>";
+  }).join(""):'<p class="sub">Aucun courrier pour le moment.</p>')+"</div>"+
+
+  '<div class="card"><h3>📌 Annonces communautaires</h3>'+
+  '<input class="field" id="announce-text" maxlength="160" placeholder="Ton annonce pour tout le quartier…">'+
+  '<button class="btn small" id="btn-announce">📌 Épingler au panneau</button>'+
+  L.announcements.slice().reverse().map((a,i)=>{
+    const idx=L.announcements.length-1-i;
+    return '<div class="list-row"><span style="font-size:20px">📌</span><div class="grow"><b>'+escapeHTML(maskWho(a.who))+"</b>"+
+      '<div class="sub" style="margin:0">'+escapeHTML(a.text)+"</div></div>"+
+      '<button class="btn small ghost" data-like="'+idx+'">💛 '+a.likes+"</button></div>";
+  }).join("")+"</div>"+
+
+  '<div class="card"><h3>🏡 Entretien doux de la maison &amp; livre d\'or</h3>'+
+  meterHTML("house","État de la maison","🏡",L.houseCondition,"#2e9e5b")+
+  '<p class="sub" style="margin:6px 0">Une maison entretenue est plus belle au classement. '+
+  (S.basement?"Ton sous-sol est creusé : édite-le dans Construire (bouton Sous-sol), parfait pour un coffre, des tonneaux ou un atelier.":"Pas encore de sous-sol : creuse-en un depuis l'onglet Construire pour 600 MC.")+"</p>"+
+  '<div class="row"><button class="btn small" data-upkeep="nettoyer">🧹 Nettoyer</button>'+
+  '<button class="btn small" data-upkeep="reparer">🔨 Réparer</button>'+
+  '<button class="btn small" data-upkeep="arroser">🌸 Arroser les plantes</button>'+
+  '<button class="btn small ghost" id="btn-guestbook">📖 Inviter un voisin à signer le livre d\'or</button></div>'+
+  '<div class="label">📖 Livre d\'or de ta maison</div>'+
+  L.guestbook.slice().reverse().map(g=>'<div class="list-row"><span style="font-size:18px">✒️</span><div class="grow"><b>'+escapeHTML(maskWho(g.who))+"</b>"+
+    '<div class="sub" style="margin:0">« '+escapeHTML(g.text)+" »</div></div></div>").join("")+"</div>"+
+
+  '<div class="card"><h3>💛 Amitiés qui grandissent</h3>'+
+  '<p class="sub">Discuter, inviter, aider, offrir, écrire en secret, jouer ensemble : chaque échange rapproche.</p>'+
+  S.neighbors.map(n=>'<div class="list-row"><div class="avatar-dot" style="background:'+n.color+'">'+((L.friendship[n.id]||0)>=15?n.name[0]:"?")+'</div>'+
+    '<div class="grow"><b>'+speakerLabel(n)+'</b> <span class="heart">'+friendHearts(n.id)+'</span>'+
+    '<div class="sub" style="margin:0">'+friendLabel(n.id)+" · "+Math.round(L.friendship[n.id]||0)+" / 100</div></div>"+
+    '<div class="meter" style="max-width:110px"><div class="fill" style="width:'+(L.friendship[n.id]||0)+'%;background:#e88ca0"></div></div></div>').join("")+"</div>"+
+
+  '<div class="card"><h3>🏆 Coupes &amp; médailles hebdomadaires</h3>'+awardsHTML(L)+"</div>"+
+
+  '<div class="card"><h3>🛠️ Création libre d\'objets</h3>'+
+  '<p class="sub">Crée l\'objet de tes rêves pour ton catalogue. Petit ou moyen : il est fabriqué tout de suite. Grand ou lourd : la communauté vote, comme pour les parcelles communautaires.</p>'+
+  '<input class="field" id="custom-name" maxlength="40" placeholder="Nom de ton objet… (ex. Fontaine à chocolat)">'+
+  '<div class="row"><select class="field grow" id="custom-icon" style="width:auto">'+
+  ["🍫","🎠","🛝","🏖️","🎡","🗿","⛲","🎹","🧸","🚀","🏰","🌋","🎪","🛋️","💡","🌳"].map(e=>'<option value="'+e+'">'+e+"</option>").join("")+"</select>"+
+  '<select class="field grow" id="custom-size" style="width:auto">'+
+  '<option value="petit">Petit · 60 MC · sans vote</option><option value="moyen">Moyen · 140 MC · sans vote</option>'+
+  '<option value="grand">Grand · 320 MC · vote de la communauté</option><option value="lourd">Lourd · 450 MC · vote de la communauté</option></select></div>'+
+  '<input class="field" id="custom-desc" maxlength="120" placeholder="À quoi ça sert ? (pour convaincre les voisins si vote)">'+
+  '<button class="btn small coral" id="btn-custom">🛠️ Créer mon objet</button>'+
+  (L.customVote?customVoteHTML(L):"")+
+  '<p class="sub" style="margin:8px 0 0">Une fois créé, ton objet rejoint le catalogue de l\'onglet Construire, avec la couleur choisie.</p></div>';
+
+  FORM_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&saved[id]!=null)el.value=saved[id];});
+  bindLifeHandlers();
+  drawPreview();
+  if(L.zone)drawZoneScene();
+}
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+const NEIGHBOR_BOOKS=[
+  {title:"Les fleurs de la fontaine",author:"Lina",genre:"Poésie",price:25,text:"Près de la fontaine, les fleurs écoutent les voisins. Elles ne disent rien, mais elles retiennent tout : les rires, les promesses, les petits bonjours du matin."},
+  {title:"Comment j'ai gagné ma parcelle",author:"Hugo",genre:"Aventure",price:35,text:"L'enchère battait son plein. Mon cœur aussi. Mais au fond, gagner une parcelle, c'est surtout gagner des voisins."},
+  {title:"Le jardin qui rend heureux",author:"Chloé",genre:"Jardinage",price:30,text:"Un jardin n'a pas besoin d'être grand. Il a besoin d'être regardé chaque jour, arrosé avec patience, et partagé sans compter."},
+  {title:"Partition pour un parc",author:"Sam",genre:"Conte",price:28,text:"Chaque banc du parc a sa note. Chaque arbre, son accord. Le soir, quand la ville s'endort, le parc joue sa plus belle mélodie."}
+];
+
+
+function petHTML(L){
+  if(!L.pet){
+    return '<p class="sub">Adopte un compagnon au refuge du quartier : il te suivra dans le parc et en exploration.</p>'+
+    '<div class="choice-grid">'+Object.entries(PET_TYPES).map(([id,p])=>
+      '<button data-adopt="'+id+'"><span class="ic">'+p.icon+"</span>"+p.name+"<small>"+p.desc+"</small></button>").join("")+"</div>"+
+    '<input class="field" id="pet-name" maxlength="20" placeholder="Son petit nom… (ex. Pixel)" style="margin-top:8px">';
+  }
+  const p=PET_TYPES[L.pet.type];
+  return '<div class="row"><span style="font-size:34px">'+p.icon+'</span><div class="grow"><b>'+escapeHTML(L.pet.name)+"</b> · "+p.name+
+    '<div class="sub" style="margin:0">'+p.desc+"</div></div></div>"+
+    meterHTML("pet-joie","Bonheur","💛",L.pet.happy,"#e88ca0")+
+    meterHTML("pet-faim","Faim","🍎",L.pet.hunger,"#ee964b")+
+    '<div class="row" style="margin-top:10px"><button class="btn small" data-pet="caresse">🤲 Caresser</button>'+
+    '<button class="btn small" data-pet="nourrir">🍎 Nourrir (du sac)</button>'+
+    '<button class="btn small" data-pet="jouer">🎾 Jouer</button>'+
+    '<button class="btn small ghost" data-pet="promener">🚶 Promener au parc</button>'+
+        '<button class="btn small sun" data-pet="dresser">🎓 Dresser (compagnon dressé) · 60 MC</button></div>'+
+    '<p class="sub" style="margin:8px 0 0">'+escapeHTML(L.pet.name)+" te suit partout dans la cité. Un compagnon heureux rend les voisins plus amicaux.</p>";
+}
+function sportHTML(L){
+  const s=L.sport;
+  return '<p class="sub" style="margin-bottom:6px">⚽ <b>Foot entre voisins</b> — tirs au but amicaux, score discret : '+
+  '<b>Toi '+s.us+" · "+s.them+' Voisins</b> · tir '+(Math.min(s.shots+ (s.phase==="jeu"?1:0),5))+" / 5</p>"+
+  '<p class="sub" id="sport-log">'+s.log+"</p>"+
+  (s.phase==="jeu"
+    ?'<div class="row"><button class="btn small" data-shot="gauche">🥅 Tirer à gauche</button>'+
+     '<button class="btn small" data-shot="centre">🥅 Au centre</button>'+
+     '<button class="btn small" data-shot="droite">🥅 Tirer à droite</button></div>'
+    :'<button class="btn small coral" id="btn-foot">⚽ Lancer un match amical (5 tirs)</button>');
+}
+function awardsHTML(L){
+  const rows=houseRankings();
+  const byBeauty=rows.slice().sort((a,b)=>b.beauty-a.beauty)[0];
+  const byLuxe=rows.slice().sort((a,b)=>b.luxe-a.luxe)[0];
+  const bySize=rows.slice().sort((a,b)=>b.size-a.size)[0];
+  const d=new Date();const toSunday=(7-d.getDay())%7||7;
+  const cats=[
+    ["🏆 Plus belle maison",byBeauty],["🛋️ Plus bel intérieur",byLuxe],["🏡 Plus grand domaine",bySize]
+  ];
+  return '<p class="sub">Chaque semaine, la cité décerne ses coupes. Prochaine cérémonie : <b>dimanche dans '+toSunday+" jour(s)</b>. En tête pour l'instant :</p>"+
+  cats.map(([name,r])=>'<div class="list-row"><span style="font-size:20px">'+name.split(" ")[0]+'</span><div class="grow"><b>'+name.slice(name.indexOf(" ")+1)+'</b>'+
+    '<div class="sub" style="margin:0">'+r.name+(r.me?" ⭐ c'est toi !":"")+"</div></div></div>").join("")+
+  '<div class="row" style="margin-top:10px"><button class="btn small sun" id="btn-ceremony">🎖️ Cérémonie de la semaine</button></div>'+
+  (L.medals.length?'<div class="label">🎖️ Ton armoire à trophées</div>'+
+    L.medals.slice().reverse().map(m=>'<div class="list-row"><span style="font-size:20px">'+m.icon+'</span><div class="grow"><b>'+escapeHTML(m.title)+'</b>'+
+      '<div class="sub" style="margin:0">'+escapeHTML(m.detail)+"</div></div></div>").join("")
+    :'<p class="sub" style="margin:8px 0 0">Pas encore de médaille : embellie ta maison, luxue ton intérieur, puis lance la cérémonie.</p>');
+}
+function customVoteHTML(L){
+  const v=L.customVote;
+  return '<div class="card" style="margin-top:12px;border-color:#cdbcf0"><h3>🗳️ Vote de la communauté</h3>'+
+  '<p class="sub" style="margin-bottom:6px">'+v.icon+" <b>"+escapeHTML(v.name)+"</b> ("+v.size+") — "+escapeHTML(v.desc||"Un objet unique pour la cité.")+"</p>"+
+  '<div class="row"><span class="tag gold">👍 Pour : '+v.yes+'</span><span class="tag">👎 Contre : '+v.no+"</span>"+
+  '<span class="tag">Les voisins votent…</span></div></div>';
+}
+function drawPreview(){
+  const c=$("#preview-mim");if(!c)return;
+  const g=c.getContext("2d"),L=life(),look=L.look;
+  g.clearRect(0,0,220,230);
+  g.fillStyle="rgba(255,255,255,.8)";
+  [[40,34],[170,26],[110,16]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,30,11,0,0,7);g.fill();});
+  g.fillStyle="#7ed957";g.beginPath();g.ellipse(110,208,86,20,0,0,7);g.fill();
+  g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(110,202,34,9,0,0,7);g.fill();
+  /* jambes + tenue */
+  g.fillStyle=shade(look.outfitColor,0.72);
+  g.beginPath();g.roundRect(88,158,17,42,7);g.roundRect(115,158,17,42,7);g.fill();
+  g.fillStyle="#5a4632";g.beginPath();g.roundRect(84,194,24,10,5);g.roundRect(112,194,24,10,5);g.fill();
+  g.fillStyle=look.outfitColor;g.beginPath();g.roundRect(78,102,64,66,20);g.fill();
+  if(look.outfit==="raye"){g.fillStyle="rgba(255,255,255,.8)";g.fillRect(78,122,64,9);g.fillRect(78,142,64,9);}
+  if(look.outfit==="etoile"){g.font="30px sans-serif";g.textAlign="center";g.fillText("⭐",110,146);}
+  g.fillStyle=shade(look.outfitColor,0.88);
+  g.beginPath();g.roundRect(58,108,18,52,9);g.roundRect(144,108,18,52,9);g.fill();
+  g.fillStyle=look.skin;
+  g.beginPath();g.arc(67,164,9,0,7);g.arc(153,164,9,0,7);g.fill();
+  /* tête + coiffure */
+  if(look.hairStyle==="long"){g.fillStyle=look.hair;g.beginPath();g.roundRect(72,30,76,86,30);g.fill();}
+  g.fillStyle=look.skin;g.beginPath();g.arc(110,66,36,0,7);g.fill();
+  g.fillStyle=look.hair;
+  if(look.hairStyle==="crete"){g.beginPath();g.moveTo(98,40);g.lineTo(112,4);g.lineTo(126,40);g.closePath();g.fill();}
+  else if(look.accessory!=="chauve"){
+    g.beginPath();g.arc(110,58,37,Math.PI*0.95,Math.PI*2.05);g.fill();
+    if(look.hairStyle==="chignon"){g.beginPath();g.arc(110,24,15,0,7);g.fill();}
+  }
+  g.fillStyle="#263238";
+  g.beginPath();g.arc(97,68,3.4,0,7);g.arc(123,68,3.4,0,7);g.fill();
+  g.strokeStyle="#263238";g.lineWidth=3;g.beginPath();g.arc(110,78,11,0.25,Math.PI-0.25);g.stroke();
+  g.fillStyle="rgba(232,140,160,.55)";
+  g.beginPath();g.arc(88,80,7,0,7);g.arc(132,80,7,0,7);g.fill();
+  if(look.accessory==="echarpe"){g.fillStyle="#d64550";g.beginPath();g.roundRect(82,96,56,15,7);g.fill();}
+  else if(look.accessory&&look.accessory!=="aucun"&&look.accessory!=="chauve"){
+    g.font="42px sans-serif";g.textAlign="center";
+    const acc={chapeau:"🎩",casquette:"🧢",lunettes:"🕶️",fleur:"🌸",couronne:"👑"}[look.accessory];
+    if(acc)g.fillText(acc,110+(look.accessory==="fleur"?30:0),look.accessory==="lunettes"?76:42);
+  }
+  if(L.pet){g.font="34px sans-serif";g.textAlign="center";g.fillText(PET_TYPES[L.pet.type].icon,176,196);}
+}
+function drawZoneScene(){
+  const c=$("#zone-scene");if(!c)return;
+  const L=life(),z=ZONES[L.zone],g=c.getContext("2d");
+  const ph=dayPhase();
+  const grad=g.createLinearGradient(0,0,0,380);
+  grad.addColorStop(0,ph.id==="nuit"?"#1c2a52":z.sky[0]);grad.addColorStop(1,z.sky[1]);
+  g.fillStyle=grad;g.fillRect(0,0,640,380);
+  if(ph.id==="nuit"){g.fillStyle="#fff";for(let i=0;i<70;i++){g.globalAlpha=0.4+((i*37)%60)/100;
+    g.beginPath();g.arc((i*89)%640,(i*53)%190,1.8,0,7);g.fill();}g.globalAlpha=1;
+    g.fillStyle="#f6efce";g.beginPath();g.arc(560,58,26,0,7);g.fill();
+    g.fillStyle=ph.id==="nuit"?"#1c2a52":"#fff";g.beginPath();g.arc(572,50,22,0,7);g.fill();}
+  else{g.fillStyle="#f7d154";g.beginPath();g.arc(560,58,30,0,7);g.fill();}
+  g.fillStyle="rgba(255,255,255,.85)";
+  [[110,60],[300,42],[470,84]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,52,17,0,0,7);g.ellipse(x+36,y+7,38,13,0,0,7);g.fill();});
+  const zone=L.zone;
+  if(zone==="montagne"||zone==="nuages"){
+    g.fillStyle="#8fa8bf";g.beginPath();g.moveTo(40,330);g.lineTo(240,110);g.lineTo(420,330);g.closePath();g.fill();
+    g.fillStyle="#a9c2d8";g.beginPath();g.moveTo(300,330);g.lineTo(480,150);g.lineTo(640,330);g.closePath();g.fill();
+    g.fillStyle="#fff";g.beginPath();g.moveTo(205,152);g.lineTo(240,110);g.lineTo(276,152);g.lineTo(252,140);g.lineTo(240,154);g.lineTo(226,140);g.closePath();g.fill();
+  }
+  g.fillStyle=z.ground;g.fillRect(0,300,640,80);
+  g.beginPath();g.ellipse(320,302,360,42,0,0,7);g.fill();
+  if(zone==="foret"){
+    for(let i=0;i<9;i++){const x=40+i*72,h=110+((i*41)%60);
+      g.fillStyle="#6b4423";g.fillRect(x-5,330-h*0.35,10,h*0.35);
+      g.fillStyle=i%2?"#2e7a44":"#35985a";
+      g.beginPath();g.moveTo(x-38,330-h*0.3);g.lineTo(x,330-h);g.lineTo(x+38,330-h*0.3);g.closePath();g.fill();}
+    g.font="30px sans-serif";g.fillText("🍄",150,352);g.fillText("🫐",470,358);
+  }
+  if(zone==="riviere"){
+    g.fillStyle="#38b6e3";g.beginPath();g.ellipse(320,342,330,40,0,0,7);g.fill();
+    g.strokeStyle="rgba(255,255,255,.8)";g.lineWidth=4;
+    [150,320,490].forEach(x=>{g.beginPath();g.arc(x,340,26,0.2,2.7);g.stroke();});
+    g.font="34px sans-serif";g.fillText("🐟",270,338);g.fillText("🌳",60,300);g.fillText("🌳",560,300);
+  }
+  if(zone==="plage"){
+    g.fillStyle="#38b6e3";g.fillRect(0,238,640,72);
+    g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=5;
+    g.beginPath();for(let x=0;x<=640;x+=16)g.lineTo(x,306+Math.sin(x/46)*5);g.stroke();
+    g.font="36px sans-serif";g.fillText("🐚",150,356);g.fillText("⛱️",470,330);g.fillText("🦀",330,362);
+  }
+  if(zone==="nuages"){
+    g.fillStyle="rgba(255,255,255,.95)";
+    [[90,318],[250,338],[430,322],[570,342]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,96,30,0,0,7);g.ellipse(x+50,y-14,64,24,0,0,7);g.fill();});
+    g.font="34px sans-serif";g.fillText("🌟",180,250);g.fillText("✨",450,220);
+  }
+  if(zone==="montagne"){g.font="34px sans-serif";g.fillText("🚩",232,108);g.fillText("🦅",430,120);}
+  /* ton mim dans le paysage */
+  const look=L.look;
+  g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(320,352,30,8,0,0,7);g.fill();
+  g.fillStyle=look.outfitColor;g.beginPath();g.roundRect(300,292,40,52,14);g.fill();
+  g.fillStyle=look.skin;g.beginPath();g.arc(320,272,21,0,7);g.fill();
+  g.fillStyle=look.hair;g.beginPath();g.arc(320,266,21,Math.PI*0.95,Math.PI*2.05);g.fill();
+  if(L.pet){g.font="36px sans-serif";g.textAlign="center";g.fillText(PET_TYPES[L.pet.type].icon,382,350);}
+  g.font="800 25px Nunito,sans-serif";g.textAlign="left";
+  g.fillStyle="rgba(255,255,255,.92)";const t=z.icon+" "+z.name;
+  g.beginPath();g.roundRect(16,16,g.measureText(t).width+28,42,21);g.fill();
+  g.fillStyle="#173d2a";g.fillText(t,30,45);
+}
+
+
+/* ---------- Actions de la vie du mim ---------- */
+function buyBasement(){
+  if(S.basement)return;
+  confirmBox("Creuser un sous-sol ?","600 MC pour un sous-sol sous ta maison : cave, atelier, coffre aux trésors… Il s'édite comme un étage, en donnée structurée.",()=>{
+    if(!spend(600,"Creusement du sous-sol"))return;
+    const lv=emptyLevel();
+    const r=S.ownedRects[0];
+    for(let x=r.x+1;x<r.x+r.w-1;x++)for(let y=r.y+1;y<r.y+r.h-1;y++)
+      lv.floors[x+","+y]={x,y,color:"#8d99a6",material:"pierre"};
+    for(let y=r.y+1;y<r.y+r.h-1;y++){setWall(lv,r.x+1,y,"x0","wall","#9db8a4","pierre");setWall(lv,r.x+r.w-1,y,"x0","wall","#9db8a4","pierre");}
+    for(let x=r.x+1;x<r.x+r.w-1;x++){setWall(lv,x,r.y+1,"y0","wall","#9db8a4","pierre");setWall(lv,x,r.y+r.h-1,"y0","wall","#9db8a4","pierre");}
+    lv.objects.push({id:"basement-coffre",type:"coffre",x:r.x+2,y:r.y+2,rot:0,color:"#8a5a3b",icon:"🧰",placedAt:now()},
+      {id:"basement-tonneau",type:"tonneau",x:r.x+r.w-3,y:r.y+2,rot:0,color:"#a9744f",icon:"🛢️",placedAt:now()});
+    S.basement=lv;S.level=-1;setMode("build");
+    toast("🕳️ Sous-sol creusé ! Édite-le ici, le rez-de-chaussée reste intact au-dessus.");
+    chatSys("🕳️ Une nouvelle cave voit le jour sous une maison du quartier.");
+    afterBuild();renderLife();
+  });
+}
+function bindLifeHandlers(){
+  const L=life();
+  $$("[data-look]").forEach(group=>{
+    group.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      const key=group.dataset.look;
+      if(b.dataset.val==="chauve"&&key==="accessory"){L.look.hairStyle="chauve";L.look.accessory="aucun";}
+      else L.look[key]=b.dataset.val;
+      S.player.skin=L.look.skin;S.player.hair=L.look.hair;S.player.color=L.look.outfitColor;
+      renderLife();
+    });
+  });
+  $$("[data-need]").forEach(b=>b.onclick=()=>{
+    const a=b.dataset.need;
+    if(a==="manger"||a==="boire"){
+      const use=a==="manger"?"manger":"boire";
+      const it=L.inventory.find(x=>ITEMS[x.id].use===use);
+      if(it)useItem(it.id);
+      else toast(a==="manger"?"🍎 Rien à manger dans ton sac : cueille, pêche, ou passe au supermarché / restaurant de la cité."
+                            :"💧 Rien à boire dans ton sac : la fontaine du parc central est là pour ça.");
+    }
+    if(a==="dormir"){
+      const r=S.ownedRects[0];S.player.tx=r.x+2.5;S.player.ty=r.y+2.5;L.zone=null;L.inside="maison";
+      L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+25,0,100);
+      bubble(S.player,"😴💤",4500);toast("🛏️ Tu dors chez toi : énergie retrouvée. Ton épingle n'est visible que par tes amis et ton groupe.");
+      renderLife();
+    }
+    if(a==="chauffer"){
+      const hasFire=S.levels.some(lv=>lv.objects.some(o=>o.type==="cheminee"));
+      L.needs.froid=100;bubble(S.player,"🔥😌");
+      toast(hasFire?"🔥 Près de ta cheminée, tu te réchauffes doucement.":"🧣 Tu te réchauffes chez toi, sous un plaid. Une cheminée du catalogue aiderait les soirs froids.");
+      renderLife();
+    }
+  });
+  $$("[data-practice]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.practice,sk=SKILLS.find(s=>s.id===id);
+    if(now()<(L.skillCd[id]||0)){toast(sk.icon+" Petit repos avant de repratiquer "+sk.name.toLowerCase()+".");return;}
+    L.skillCd[id]=now()+20000;
+    L.needs.fatigue=clamp(L.needs.fatigue-4,0,100);
+    bubble(S.player,sk.icon+" "+sk.practice,3500);
+    gainSkill(id,12);
+    if(id==="jardin")addRep(1);
+    if(id==="musique")nearbyNeighbors().slice(0,2).forEach((n,i)=>setTimeout(()=>bubble(n,"🎵👏"),700+i*500));
+    if(id==="amitie"){const n=pick(nearbyNeighbors().length?nearbyNeighbors():S.neighbors);addFriend(n.id,3);neighborSay(n,pick(REPLIES));}
+    renderLife();
+  });
+  $$("[data-mentor]").forEach(b=>b.onclick=()=>{
+    const sk=SKILLS.find(s=>s.id===b.dataset.mentor);
+    const mentor=S.neighbors.find(n=>n.id===sk.mentor);
+    if(now()<L.mentorCd){toast("🎓 Laisse le temps d'assimiler la dernière leçon.");return;}
+    confirmBox("Apprendre auprès de "+speakerLabel(mentor)+" ?",
+      speakerLabel(mentor)+" fixe son prix de service : 15 MC pour une leçon de "+sk.name.toLowerCase()+". Tu consens avant de payer, le solde est vérifié et l'échange journalisé.",()=>{
+      if(!spend(15,"Leçon de "+sk.name+" auprès d'un voisin"))return;
+      L.mentorCd=now()+60000;
+      S.player.tx=mentor.x+0.8;S.player.ty=mentor.y+0.8;
+      bubble(mentor,sk.icon+" Regarde, c'est comme ça…",4500);
+      gainSkill(sk.id,22);addFriend(mentor.id,5);
+      chatSys("🎓 Une leçon de "+sk.name.toLowerCase()+" se transmet entre voisins, au parc.");
+      renderLife();
+    });
+  });
+  $$("[data-use]").forEach(b=>b.onclick=()=>useItem(b.dataset.use));
+  $$("[data-examine]").forEach(b=>b.onclick=()=>{
+    const it=L.inventory.find(x=>x.id===b.dataset.examine);if(!it)return;
+    const d=ITEMS[it.id];
+    toast(d.icon+" "+d.name+" — rareté "+itemRarity(it.id)+" × ancienneté "+itemAgeDays(it).toFixed(1)+" jour(s) = indice de valeur "+itemValueIndex(it)+". Poids "+d.kg+" kg.");
+  });
+  $$("[data-gift]").forEach(b=>b.onclick=()=>{
+    const near=nearbyNeighbors();
+    const n=near.length?pick(near):pick(S.neighbors);
+    if(!removeItem(b.dataset.gift))return;
+    addFriend(n.id,7);gainSkill("amitie",5,true);
+    neighborSay(n,"Oh, merci pour ce cadeau ! 💛");
+    toast("🎁 Offert à un voisin proche : l'amitié grandit.");
+    renderLife();
+  });
+  $$("[data-drop]").forEach(b=>b.onclick=()=>{
+    if(removeItem(b.dataset.drop)){toast("📦 Déposé : ton sac respire.");renderLife();}
+  });
+  const bp=$("#btn-backpack");
+  if(bp)bp.onclick=()=>{if(spend(250,"Grand sac à dos")){L.backpack=true;toast("🎒 Grand sac à dos : 16 kg de capacité !");renderLife();}};
+  $$("[data-adopt]").forEach(b=>b.onclick=()=>{
+    const type=b.dataset.adopt;
+    const name=($("#pet-name")&&$("#pet-name").value.trim())||pick(["Pixel","Miette","Bulle","Noisette","Praline"]);
+    confirmBox("Adopter ce "+PET_TYPES[type].name.toLowerCase()+" ?",
+      name+" te suivra partout. Adoption au refuge : 40 MC de frais, reversés au refuge du quartier.",()=>{
+      if(!spend(40,"Adoption d'un compagnon au refuge"))return;
+      L.pet={type,name,happy:85,hunger:80,trained:0};
+      L.petPos={x:S.player.x+1,y:S.player.y+1};
+      bubble(S.player,PET_TYPES[type].icon+" Bienvenue "+name+" !",4500);
+      chatSys(PET_TYPES[type].icon+" Un nouveau compagnon rejoint le quartier.");
+      burst(S.player.x,S.player.y);
+      renderLife();
+    });
+  });
+  $$("[data-pet]").forEach(b=>b.onclick=()=>{
+    if(!L.pet)return;const a=b.dataset.pet;
+    if(a==="caresse"){L.pet.happy=clamp(L.pet.happy+14,0,100);bubble(S.player,"💛 "+PET_TYPES[L.pet.type].icon);}
+    if(a==="nourrir"){
+      const it=L.inventory.find(x=>ITEMS[x.id].use==="manger");
+      if(!it){toast("🍎 Rien à lui donner dans ton sac.");return;}
+      removeItem(it.id);L.pet.hunger=clamp(L.pet.hunger+40,0,100);L.pet.happy=clamp(L.pet.happy+8,0,100);
+      toast(PET_TYPES[L.pet.type].icon+" "+L.pet.name+" se régale.");
+    }
+    if(a==="jouer"){L.pet.happy=clamp(L.pet.happy+16,0,100);L.needs.fatigue=clamp(L.needs.fatigue-3,0,100);bubble(S.player,"🎾");}
+    if(a==="promener"){
+      L.zone=null;S.player.tx=17.5;S.player.ty=14.5;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.72));
+      L.pet.happy=clamp(L.pet.happy+10,0,100);toast("🚶 Promenade au parc central avec "+L.pet.name+".");
+    }
+    if(a==="dresser"){
+      confirmBox("Dresser "+L.pet.name+" ?","Un voisin dresseur fixe son prix : 60 MC la séance. Consentement, solde vérifié, échange journalisé. Un compagnon dressé rapporte parfois des trouvailles.",()=>{
+        if(!spend(60,"Dressage de compagnon"))return;
+        L.pet.trained=(L.pet.trained||0)+1;L.pet.happy=clamp(L.pet.happy+10,0,100);
+        toast("🎓 "+L.pet.name+" apprend un tour (niveau de dressage "+L.pet.trained+") !");
+        if(Math.random()<0.6&&addItem(pick(["fleur","coquillage","baies"])))toast(PET_TYPES[L.pet.type].icon+" "+L.pet.name+" te rapporte une trouvaille !");
+        renderLife();
+      });
+      return;
+    }
+    renderLife();
+  });
+  $$("[data-zone]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.zone;
+    if((id==="montagne"||id==="nuages")&&!(L.pilotUntil&&now()<L.pilotUntil)){
+      toast("🧑‍✈️ Il faut un pilote qualifié pour la montagne et le plateau dans les nuages : engage-le ci-dessous (80 MC, prix fixé par le pilote).");
+      L.zone=id;L.zoneLog="Le pilote qualifié t'attend : engage-le pour décoller vers "+ZONES[id].name+".";
+      renderLife();return;
+    }
+    L.zone=id;L.inside=null;
+    L.needs.fatigue=clamp(L.needs.fatigue-6,0,100);
+    if(id==="montagne"||id==="nuages")L.needs.froid=clamp(L.needs.froid-14,0,100);
+    if(id==="plage")L.needs.froid=clamp(L.needs.froid+10,0,100);
+    L.zoneLog="Tu arrives : "+ZONES[id].desc+(L.pet?" "+L.pet.name+" t'accompagne.":"");
+    gainSkill("nature",4,true);
+    renderLife();
+  });
+  const pilotBtn=$("#btn-pilot");
+  if(pilotBtn)pilotBtn.onclick=()=>{
+    confirmBox("Engager le pilote qualifié ?","Le pilote qualifié du quartier (mim en orange) fixe son prix : 80 MC pour la journée (montagne + plateau dans les nuages). Tu consens avant de payer.",()=>{
+      if(!spend(80,"Pilote qualifié (montagne et nuages)"))return;
+      L.pilotUntil=now()+30*60000;addFriend("hugo",4);
+      toast("🧑‍✈️ Pilote engagé : à toi la montagne et le plateau dans les nuages !");
+      renderLife();
+    });
+  };
+  const za=$("#btn-zone-action");
+  if(za)za.onclick=()=>{
+    const z=ZONES[L.zone];
+    L.needs.fatigue=clamp(L.needs.fatigue-5,0,100);
+    if(L.zone==="riviere")L.needs.soif=clamp(L.needs.soif+30,0,100);
+    if(L.zone==="plage")L.needs.froid=clamp(L.needs.froid+8,0,100);
+    gainSkill("nature",9);
+    if(Math.random()<0.78){
+      const found=pick(z.find);
+      if(addItem(found))L.zoneLog=z.icon+" Trouvaille : "+ITEMS[found].icon+" "+ITEMS[found].name+" rejoint ton sac ("+invWeight().toFixed(1)+" / "+invCapacity()+" kg).";
+      else L.zoneLog=z.icon+" Tu trouves "+ITEMS[found].icon+" "+ITEMS[found].name+", mais ton sac est trop lourd pour l'emporter.";
+    }else L.zoneLog=z.icon+" Rien cette fois, mais le paysage vaut le détour. Réessaie !";
+    renderLife();
+  };
+  const zt=$("#btn-zone-treasure");
+  if(zt)zt.onclick=()=>{
+    L.needs.fatigue=clamp(L.needs.fatigue-7,0,100);
+    gainSkill("nature",11);
+    if(Math.random()<(L.treasureBoost?0.92:0.45)){
+      L.treasureBoost=false;
+      const total=Math.round(rnd(120,260));
+      const companions=(L.pet?1:0)+nearbyNeighbors().length;
+      const share=Math.round(total/(1+companions*0.5));
+      earn(share,"récompense de trésor partagée ("+total+" MC au total, partagée avec tes compagnons)");
+      if(addItem("tresor"))L.zoneLog="💎 Trésor découvert ! Récompense de "+total+" MC partagée : ta part est de "+share+" MC, et un petit trésor rejoint ton sac.";
+      else L.zoneLog="💎 Trésor découvert ! Récompense de "+total+" MC partagée : ta part est de "+share+" MC (sac trop plein pour le trésor lui-même).";
+      burst(S.player.x,S.player.y,["#f4d35e","#ffffff","#38b6e3"]);
+      chatSys("💎 Un trésor a été découvert autour de la cité, récompense partagée entre compagnons !");
+    }else L.zoneLog="🗺️ La carte mène à un vieil arbre… pas de trésor cette fois. Les lettres de chasse au trésor donnent parfois de meilleurs indices.";
+    renderLife();
+  };
+  const zh=$("#btn-zone-home");
+  if(zh)zh.onclick=()=>{L.zone=null;L.zoneLog="De retour à la cité. Choisis une autre destination quand tu veux.";S.player.tx=17.5;S.player.ty=14.5;renderLife();};
+  const foot=$("#btn-foot");
+  if(foot)foot.onclick=()=>{
+    L.sport={us:0,them:0,shots:0,phase:"jeu",log:"À toi de tirer : choisis un côté, le gardien voisin plonge au hasard. Score discret, bonne humeur obligatoire."};
+    S.player.tx=17.5;S.player.ty=13.5;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.72));
+    renderLife();
+  };
+  $$("[data-shot]").forEach(b=>b.onclick=()=>{
+    const s=L.sport,keeper=pick(["gauche","centre","droite"]);
+    const goal=b.dataset.shot!==keeper;
+    if(goal)s.us++;else if(Math.random()<0.55)s.them++;
+    s.shots++;
+    gainSkill("sport",8,true);
+    bubble(S.player,goal?"⚽ BUT !":"🧤 Arrêté !",3500);
+    nearbyNeighbors().slice(0,3).forEach((n,i)=>setTimeout(()=>bubble(n,goal?"👏⚽":"😄🧤"),600+i*450));
+    if(s.shots>=5){
+      s.phase="pret";
+      const win=s.us>s.them,draw=s.us===s.them;
+      s.log="Fin du match amical : Toi "+s.us+" · "+s.them+" Voisins. "+(win?"Victoire tout en douceur, les voisins applaudissent !":draw?"Match nul, tout le monde est content.":"Les voisins gagnent cette fois, revanche quand tu veux !");
+      if(win)earn(45,"match de foot amical gagné");
+      S.neighbors.slice(0,3).forEach(n=>addFriend(n.id,4));
+      addRep(3);
+      chatSys("⚽ Match de foot entre voisins terminé dans la bonne humeur.");
+    }else s.log=(goal?"But ! Le gardien avait plongé à "+keeper+".":"Arrêté par le gardien ("+keeper+") !")+" Score discret : Toi "+s.us+" · "+s.them+" Voisins.";
+    renderLife();
+  });
+  $$("[data-sport2]").forEach(b=>b.onclick=()=>{
+    const kind=b.dataset.sport2;
+    gainSkill("sport",10);
+    L.needs.fatigue=clamp(L.needs.fatigue-(kind==="yoga"?-8:6),0,100);
+    const near=nearbyNeighbors().length?nearbyNeighbors():S.neighbors.slice(0,2);
+    near.forEach(n=>addFriend(n.id,3));
+    bubble(S.player,{petanque:"🎯",course:"🏃",yoga:"🧘"}[kind],3500);
+    toast({petanque:"🎯 Pétanque entre voisins : tu pointes au plus près du cochonnet.",
+           course:"🏃 Course douce autour du parc central, sans chronomètre agressif.",
+           yoga:"🧘 Yoga à la fontaine : énergie retrouvée, voisins apaisés."}[kind]);
+    renderLife();
+  });
+  const pub=$("#btn-publish");
+  if(pub)pub.onclick=()=>{
+    const title=$("#book-title").value.trim(),text=$("#book-text").value.trim();
+    const genre=$("#book-genre").value,price=clamp(+$("#book-price").value||40,5,300);
+    if(title.length<3||text.length<20){toast("📚 Donne un titre et écris au moins quelques lignes pour publier.");return;}
+    L.books.push({title,genre,price,text,sales:0,at:now()});
+    gainSkill("ecriture",18);
+    chatSys("📚 Un nouveau livre paraît dans la cité : « "+title+" » ("+genre+", "+price+" MC).");
+    toast("📚 « "+title+" » est en vente à "+price+" MC. Les voisins vont le découvrir…");
+    $("#book-title").value="";$("#book-text").value="";
+    renderLife();
+  };
+  $$("[data-readmine]").forEach(b=>b.onclick=()=>{
+    const book=L.books[+b.dataset.readmine];
+    confirmBox("📖 "+book.title,book.text+" — "+book.sales+" vente(s) à "+book.price+" MC.",()=>{});
+    $("#confirm-yes").textContent="Fermer";
+    setTimeout(()=>{$("#confirm-yes").textContent="Confirmer";},400);
+  });
+  $$("[data-buybook]").forEach(b=>b.onclick=()=>{
+    const book=NEIGHBOR_BOOKS[+b.dataset.buybook];
+    confirmBox("Acheter « "+book.title+" » ?","Prix fixé par l'auteur : "+book.price+" MC. Consentement, solde vérifié, échange journalisé. Le livre rejoint ton sac si la place le permet.",()=>{
+      if(!spend(book.price,"Livre « "+book.title+" »"))return;
+      addItem("livre");
+      gainSkill("ecriture",7);
+      confirmBox("📖 "+book.title+" — par "+authorLabel(book.author),book.text,()=>{});
+      $("#confirm-yes").textContent="Fermer";
+      setTimeout(()=>{$("#confirm-yes").textContent="Confirmer";},400);
+      renderLife();
+    });
+  });
+  const mailBtn=$("#btn-mail");
+  if(mailBtn)mailBtn.onclick=()=>{
+    const to=$("#mail-to").value,text=$("#mail-text").value.trim();
+    const signed=$("#mail-signed")?$("#mail-signed").checked:true;
+    const special=$("#mail-special")?$("#mail-special").value:"";
+    if(!sendLetter(to,text,signed,special))return;
+    $("#mail-text").value="";
+    renderLife();
+  };
+  const myBox=$("#btn-my-mailbox");
+  if(myBox)myBox.onclick=()=>openMailbox("player");
+  const ann=$("#btn-announce");
+  if(ann)ann.onclick=()=>{
+    const text=$("#announce-text").value.trim();
+    if(text.length<4){toast("📌 Écris une petite annonce pour le quartier.");return;}
+    L.announcements.push({who:"Micael",text,likes:0,at:now()});
+    $("#announce-text").value="";
+    chatSys("📌 Nouvelle annonce communautaire épinglée au panneau du parc.");
+    addRep(2);
+    setTimeout(()=>{const a=L.announcements[L.announcements.length-1];if(a){a.likes+=Math.round(rnd(1,4));renderLife();}},rnd(4000,9000));
+    renderLife();
+  };
+  $$("[data-like]").forEach(b=>b.onclick=()=>{
+    const a=L.announcements[+b.dataset.like];if(a)a.likes++;
+    renderLife();
+  });
+  $$("[data-upkeep]").forEach(b=>b.onclick=()=>{
+    const a=b.dataset.upkeep;
+    if(a==="reparer"&&!spend(25,"Entretien de la maison"))return;
+    L.houseCondition=clamp(L.houseCondition+(a==="reparer"?16:11),0,100);
+    L.needs.fatigue=clamp(L.needs.fatigue-4,0,100);
+    gainSkill(a==="arroser"?"jardin":"bricolage",7);
+    bubble(S.player,{nettoyer:"🧹✨",reparer:"🔨🏡",arroser:"🌸💧"}[a],3500);
+    toast("🏡 Maison entretenue : état "+Math.round(L.houseCondition)+" %. Elle n'en est que plus belle au classement.");
+    renderLife();renderRanks();
+  });
+  const gb=$("#btn-guestbook");
+  if(gb)gb.onclick=()=>{
+    const n=pick(S.neighbors);
+    const texts=["On se sent tellement bien ici, merci pour l'accueil ! 💛","Quelle belle maison, et quel jardin ! 🌸",
+      "L'intérieur est de plus en plus luxueux, bravo ! 🛋️","Un thé, des rires, un beau parc : parfait. 🍵",
+      "Je reviendrai avec un gâteau. 🍰"];
+    L.guestbook.push({who:n.name,text:pick(texts),at:now()});
+    addFriend(n.id,4);addRep(2);
+    neighborSay(n,"Je signe ton livre d'or avec plaisir ! 📖");
+    renderLife();
+  };
+  const cer=$("#btn-ceremony");
+  if(cer)cer.onclick=()=>{
+    if(now()-L.lastCeremony<120000){toast("🎖️ La cérémonie vient d'avoir lieu : laisse la semaine avancer (démo : 2 minutes).");return;}
+    L.lastCeremony=now();
+    const rows=houseRankings();
+    const cats=[["🏆","Plus belle maison",rows.slice().sort((a,b)=>b.beauty-a.beauty)[0]],
+                ["🛋️","Plus bel intérieur",rows.slice().sort((a,b)=>b.luxe-a.luxe)[0]],
+                ["🏡","Plus grand domaine",rows.slice().sort((a,b)=>b.size-a.size)[0]]];
+    let mine=0;
+    cats.forEach(([icon,title,winner])=>{
+      chatSys(icon+" Coupe hebdomadaire « "+title+" » : "+winner.name+" !");
+      if(winner.me){mine++;L.medals.push({icon,title,detail:"Cérémonie hebdomadaire de "+city().name,at:now()});}
+    });
+    if(mine){earn(60*mine,"coupes hebdomadaires");addRep(6*mine);burst(13,22);
+      toast("🎖️ Tu remportes "+mine+" coupe(s) cette semaine ! Elles rejoignent ton armoire à trophées.");}
+    else toast("🎖️ Cérémonie terminée : embellie ta maison et ton intérieur pour la semaine prochaine.");
+    renderLife();renderRanks();
+  };
+  const custom=$("#btn-custom");
+  if(custom)custom.onclick=()=>{
+    const name=$("#custom-name").value.trim(),icon=$("#custom-icon").value,size=$("#custom-size").value,desc=$("#custom-desc").value.trim();
+    if(name.length<3){toast("🛠️ Donne un nom à ton objet.");return;}
+    if(L.customVote){toast("🗳️ Un vote de création est déjà en cours.");return;}
+    const costs={petit:60,moyen:140,grand:320,lourd:450};
+    if(size==="petit"||size==="moyen"){
+      if(!spend(costs[size],"Création libre d'objet"))return;
+      addCustomObject(name,icon,size,desc);
+      gainSkill("bricolage",14);
+      toast(icon+" « "+name+" » fabriqué ! Il est dans ton catalogue Construire.");
+      renderLife();renderBuildPanel();
+    }else{
+      confirmBox("Proposer au vote de la communauté ?",
+        "« "+name+" » est "+size+" : comme les parcelles communautaires, les voisins votent avant sa création. Coût de fabrication si accepté : "+costs[size]+" MC.",()=>{
+        L.customVote={name,icon,size,desc,cost:costs[size],yes:1,no:0,votedBy:[],nextVoteAt:now()+2500,endsAt:now()+50000};
+        chatSys("🛠️ Proposition de création libre : "+icon+" « "+name+" » ("+size+"). La communauté vote !");
+        addRep(2);renderLife();
+      });
+    }
+  };
+  bindCommHandlers();
+  bindMoneyHandlers();
+}
+function addCustomObject(name,icon,size,desc){
+  const L=life();L.customSeq++;
+  const luxe={petit:6,moyen:11,grand:20,lourd:26}[size]||8;
+  CATALOG.push({id:"custom-"+L.customSeq+"-"+Date.now(),name,icon,cost:0,luxe,custom:true,desc});
+  chatSys(icon+" Nouvel objet créé par un habitant : « "+name+" » rejoint les catalogues de la cité.");
+}
+
+
+/* ---------- Communication : proximité, amis, voix, épingle, profil ---------- */
+let syslineTimer=null;
+function showSysline(text){
+  const el=$("#sysline");if(!el)return;
+  el.textContent=text;el.classList.add("show");
+  clearTimeout(syslineTimer);
+  syslineTimer=setTimeout(()=>el.classList.remove("show"),6500);
+}
+/* Informations système : une ligne en haut, jamais en bulle */
+function toast(text){showSysline(text);}
+function nearbyNeighbors(){
+  return S.neighbors.filter(n=>{
+    if(n.inside)return false;
+    const d=Math.hypot(n.x-S.player.x,n.y-S.player.y);
+    const inCircle=inRect(S.player.x,S.player.y,RECT.park)&&inRect(n.x,n.y,RECT.park);
+    return d<=6.5||inCircle;
+  });
+}
+function appearanceDesc(n){
+  const colors={"#e88ca0":"en rose","#4a6fa5":"en bleu","#2e9e5b":"en vert","#9b7ede":"en violet","#ee964b":"en orange"};
+  return "Mim "+(colors[n.color]||"du quartier");
+}
+function speakerLabel(n){
+  const L=life();
+  return (L.friendship[n.id]||0)>=15?n.name:appearanceDesc(n);
+}
+function maskWho(who){
+  const n=S.neighbors.find(x=>x.name===who);
+  return n?speakerLabel(n):who;
+}
+function authorLabel(author){
+  const n=S.neighbors.find(x=>x.name===author);
+  return n?speakerLabel(n):author;
+}
+/* Bulles de parole rectangulaires à coins arrondis, réservées à la parole,
+   sans prénom ; on n'entend que les voisins proches. */
+function neighborSay(n,text){
+  const near=nearbyNeighbors().includes(n);
+  const friend=(life().friendship[n.id]||0)>=32;
+  if(near)bubble(n,text);
+  if(near)chatAdd(speakerLabel(n)+" · proximité",text,n.color);
+  else if(friend&&life().channel==="amis")chatAdd(n.name+" · amis",text,n.color);
+}
+function renderNeighbors(){
+  const L=life();
+  $("#neighbor-list").innerHTML=S.neighbors.map(n=>{
+    const known=(L.friendship[n.id]||0)>=15;
+    const inGroup=L.group.includes(n.id);
+    return '<div class="neighbor"><div class="avatar-dot" style="background:'+n.color+'">'+(known?n.name[0]:"?")+'</div>'+
+    '<div class="grow"><div class="nm">'+(known?n.name:appearanceDesc(n))+' <span class="heart">'+friendHearts(n.id)+'</span></div>'+
+    '<div class="st">'+neighborStatus(n)+' · '+friendLabel(n.id)+(inGroup?" · dans ton groupe 👥":"")+(known?"":" · prénom à découvrir en échangeant")+'</div></div>'+
+    '<button class="btn small ghost" data-profile="'+n.id+'">Profil</button>'+
+    '<button class="btn small ghost" data-group="'+n.id+'">'+(inGroup?"Retirer du groupe":"Groupe")+'</button>'+
+    '<button class="btn small ghost" data-invite="'+n.id+'">Inviter</button>'+
+    '<button class="btn small" data-visit="'+n.id+'">Visiter</button></div>';
+  }).join("");
+  $$("[data-invite]").forEach(b=>b.onclick=()=>inviteNeighbor(b.dataset.invite));
+  $$("[data-visit]").forEach(b=>b.onclick=()=>visitNeighbor(b.dataset.visit));
+  $$("[data-profile]").forEach(b=>b.onclick=()=>openProfile(b.dataset.profile));
+  $$("[data-group]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.group;
+    if(L.group.includes(id)){L.group=L.group.filter(x=>x!==id);toast("👥 Retiré de ton groupe.");}
+    else{L.group.push(id);addFriend(id,3);toast("👥 Ajouté à ton groupe : vous voyez vos épingles même dans un bâtiment ou un véhicule.");}
+    renderNeighbors();renderLife();
+  });
+}
+(function injectCommOverlays(){
+  const mk=(id,html)=>{const d=document.createElement("div");d.className="overlay";d.id=id;
+    d.innerHTML='<div class="sheet" style="max-width:560px">'+html+"</div>";document.body.appendChild(d);return d;};
+  mk("mailbox-overlay",'<div id="mailbox-content"></div>');
+  mk("profile-overlay",'<div id="profile-content"></div>');
+  ["mailbox-overlay","profile-overlay"].forEach(id=>{
+    document.getElementById(id).addEventListener("click",e=>{
+      if(e.target.id===id)e.target.classList.remove("open");
+    });
+  });
+  const cp=$("#chan-prox"),ca=$("#chan-amis");
+  if(cp)cp.onclick=()=>setChannel("prox");
+  if(ca)ca.onclick=()=>setChannel("amis");
+  const mic=$("#btn-mic");
+  if(mic)mic.onclick=toggleMic;
+})();
+function setChannel(ch){
+  const L=life();L.channel=ch;
+  $("#chan-prox").classList.toggle("on",ch==="prox");
+  $("#chan-amis").classList.toggle("on",ch==="amis");
+  $("#chatinput").placeholder=ch==="amis"?"Écris à tes amis, même de loin…":"Parle aux voisins proches…";
+  updateProxInfo();
+}
+function updateProxInfo(){
+  const el=$("#prox-info");if(!el)return;
+  const L=life(),near=nearbyNeighbors();
+  const friends=S.neighbors.filter(n=>(L.friendship[n.id]||0)>=32);
+  el.innerHTML=L.channel==="amis"
+    ?"💛 Canal Amis : "+(friends.length?friends.map(n=>n.name).join(", ")+" peuvent t'entendre de loin.":"aucun ami assez proche pour l'instant — l'amitié grandit avec les échanges (32/100 pour ouvrir ce canal).")
+    :"🗣️ Proximité : "+(near.length?near.length+" voisin(s) assez proche(s) pour t'entendre ("+near.map(speakerLabel).join(", ")+")."
+      :"personne d'assez proche. Le cercle de conversation autour de la fontaine du parc central rassemble les voix.");
+}
+function commHTML(L){
+  const near=nearbyNeighbors();
+  return '<p class="sub" style="margin-bottom:8px">Bulles de parole rectangulaires au-dessus de la tête, réservées à la parole et sans prénom — on se reconnaît à l\'apparence. Les informations système passent en <b>une ligne en haut de l\'écran</b>, jamais en bulle.</p>'+
+  '<div class="list-row"><span style="font-size:20px">🗣️</span><div class="grow"><b>Discussion de proximité</b>'+
+  '<div class="sub" style="margin:0">On n\'entend que les voisins proches ; le cercle de conversation est autour de la fontaine du parc central. Actuellement : '+(near.length?near.map(speakerLabel).join(", "):"personne à portée")+'.</div></div>'+
+  '<button class="btn small" id="btn-go-circle">Rejoindre le cercle</button></div>'+
+  '<div class="list-row"><span style="font-size:20px">💛</span><div class="grow"><b>Discussion entre amis</b>'+
+  '<div class="sub" style="margin:0">Canal Amis dans l\'onglet Discussion, ouvert dès 32/100 d\'amitié, même de loin.</div></div></div>'+
+  '<div class="list-row"><span style="font-size:20px">🎙️</span><div class="grow"><b>Voix de proximité pair à pair</b>'+
+  '<div class="sub" style="margin:0">Sans enregistrement, rien n\'est stocké. Micro <b>coupé par défaut</b> ; un indicateur s\'allume quand tu parles, seuls les voisins proches t\'entendent.</div></div>'+
+  '<button class="btn small '+(L.micOn?"coral":"ghost")+'" id="btn-mic2">'+(L.micOn?"Couper le micro":"Activer le micro")+"</button></div>"+
+  '<div class="list-row"><span style="font-size:20px">📍</span><div class="grow"><b>Épingle avatar</b>'+
+  '<div class="sub" style="margin:0">Dans un bâtiment, un appartement ou un véhicule, ton épingle n\'est visible que par tes amis et ton groupe. Les inconnus ne voient que le bâtiment ou le véhicule, sans identité.</div></div></div>'+
+  '<div class="row"><span class="sub" style="margin:0">Aperçu confidentialité :</span>'+
+  [["moi","👀 Moi"],["ami","💛 Vue d'un ami"],["inconnu","🕶️ Vue d'un inconnu"]].map(([v,n])=>
+    '<button class="btn small '+(L.viewAs===v?"":"ghost")+'" data-viewas="'+v+'">'+n+"</button>").join("")+"</div>"+
+  '<div class="list-row"><span style="font-size:20px">👥</span><div class="grow"><b>Ton groupe</b>'+
+  '<div class="sub" style="margin:0">'+(L.group.length?L.group.map(id=>{const n=S.neighbors.find(x=>x.id===id);return n?speakerLabel(n):id;}).join(", "):"Personne pour l'instant — ajoute des voisins depuis l'onglet Discussion.")+"</div></div></div>"+
+  '<div class="list-row"><span style="font-size:20px">📬</span><div class="grow"><b>Boîtes aux lettres</b>'+
+  '<div class="sub" style="margin:0">Une boîte devant chaque parcelle occupée, sans nom dessus. Clique celle d\'un autre mim pour lui écrire, la tienne pour lire, répondre, supprimer.</div></div>'+
+  '<button class="btn small" id="btn-my-mailbox2">Ouvrir la mienne</button></div>'+
+  '<p class="sub" style="margin:8px 0 0">🤝 L\'amitié grandit avec les échanges et débloque progressivement le profil : apparence, puis prénom, métier, maison et livre d\'or, enfin courrier direct et groupe proche.</p>';
+}
+function bindCommHandlers(){
+  const L=life();
+  const go=$("#btn-go-circle");
+  if(go)go.onclick=()=>{L.zone=null;L.inside=null;S.player.tx=17.5;S.player.ty=14.2;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.75));toast("⛲ Tu rejoins le cercle de conversation de la fontaine.");};
+  const mic2=$("#btn-mic2");if(mic2)mic2.onclick=toggleMic;
+  $$("[data-viewas]").forEach(b=>b.onclick=()=>{
+    L.viewAs=b.dataset.viewas;
+    toast(L.viewAs==="inconnu"?"🕶️ Vue d'un inconnu : aucune épingle, aucune identité dans les bâtiments et véhicules."
+      :L.viewAs==="ami"?"💛 Vue d'un ami : l'épingle avatar est visible.":"👀 Ta propre vue.");
+    renderLife();
+  });
+  const mb=$("#btn-my-mailbox2");if(mb)mb.onclick=()=>openMailbox("player");
+}
+/* Voix de proximité : micro coupé par défaut, aucun enregistrement */
+let micStream=null,micAnalyser=null,micRAF=null;
+function toggleMic(){
+  const L=life();
+  if(L.micOn){stopMic();toast("🎙️ Micro coupé.");renderLife();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast("🎙️ Micro indisponible dans ce navigateur : la voix de proximité reste coupée.");return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    micStream=stream;L.micOn=true;
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      const ac=new AC(),src=ac.createMediaStreamSource(stream);
+      micAnalyser=ac.createAnalyser();micAnalyser.fftSize=512;src.connect(micAnalyser);
+      const data=new Uint8Array(micAnalyser.frequencyBinCount);
+      const loop=()=>{
+        if(!L.micOn)return;
+        micAnalyser.getByteTimeDomainData(data);
+        let sum=0;for(let i=0;i<data.length;i++){const v=(data[i]-128)/128;sum+=v*v;}
+        L.speaking=Math.sqrt(sum/data.length)>0.045;
+        const btn=$("#btn-mic");
+        if(btn){btn.classList.toggle("speaking",L.speaking);
+          $("#mic-state").textContent=L.speaking?"tu parles":"ouvert";}
+        micRAF=requestAnimationFrame(loop);
+      };
+      loop();
+    }
+    const btn=$("#btn-mic");if(btn){btn.classList.add("on");$("#mic-state").textContent="ouvert";}
+    const near=nearbyNeighbors();
+    toast("🎙️ Voix de proximité ouverte, sans enregistrement. "+(near.length?near.length+" voisin(s) proche(s) peuvent t'entendre.":"Personne d'assez proche pour t'entendre."));
+    renderLife();
+  }).catch(()=>toast("🎙️ Micro refusé ou indisponible : il reste coupé, comme par défaut."));
+}
+function stopMic(){
+  const L=life();L.micOn=false;L.speaking=false;
+  if(micStream)micStream.getTracks().forEach(t=>t.stop());
+  micStream=null;micAnalyser=null;
+  if(micRAF)cancelAnimationFrame(micRAF);
+  const btn=$("#btn-mic");if(btn){btn.classList.remove("on","speaking");$("#mic-state").textContent="coupé";}
+}
+/* Profil débloqué progressivement par l'amitié */
+function openProfile(id){
+  const L=life(),n=S.neighbors.find(x=>x.id===id);if(!n)return;
+  const f=L.friendship[id]||0;
+  const lock=(need,label,value)=>'<div class="list-row"><span style="font-size:18px">'+(f>=need?"🔓":"🔒")+'</span><div class="grow"><b>'+label+"</b>"+
+    '<div class="sub" style="margin:0">'+(f>=need?value:"Se débloque à "+need+"/100 d'amitié (actuellement "+Math.round(f)+") — échangez davantage.")+"</div></div></div>";
+  $("#profile-content").innerHTML=
+    '<div class="row"><div class="avatar-dot" style="background:'+n.color+';width:52px;height:52px;font-size:26px">'+(f>=15?n.name[0]:"?")+"</div>"+
+    '<div class="grow"><h2 style="margin:0">'+(f>=15?n.name:appearanceDesc(n))+'</h2>'+
+    '<p class="sub" style="margin:0"><span class="heart">'+friendHearts(id)+"</span> "+friendLabel(id)+" · "+Math.round(f)+" / 100</p></div>"+
+    '<button class="icon-btn" data-close-profile aria-label="Fermer">✕</button></div>'+
+    lock(0,"Apparence",appearanceDesc(n)+", cheveux "+(n.hair==="#2b2b2b"?"noirs":n.hair==="#b5651d"?"roux":"bruns")+". On se reconnaît à l'apparence, sans prénom au-dessus du mim.")+
+    lock(15,"Prénom",n.name)+
+    lock(32,"Métier et canal Amis",(n.job?BUILDINGS[n.job].jobIcon+" "+BUILDINGS[n.job].job:"Pas encore de métier dans un bâtiment communautaire")+" · discussion entre amis ouverte, épingle visible.")+
+    lock(55,"Maison et livre d'or","Beauté "+n.beauty+" · luxe intérieur "+n.luxe+". Tu peux signer son livre d'or en visitant sa maison.")+
+    lock(80,"Ami·e pour la vie","Courrier direct prioritaire, groupe proche, épingle toujours visible pour toi.")+
+    '<div class="row" style="margin-top:12px"><button class="btn small" data-profile-mail="'+id+'">📬 Écrire via sa boîte aux lettres</button>'+
+    '<button class="btn small ghost" data-profile-visit="'+id+'">🏡 Visiter</button>'+
+    (f>=55?'<button class="btn small ghost" data-profile-sign="'+id+'">📖 Signer son livre d\'or</button>':"")+"</div>";
+  $("#profile-overlay").classList.add("open");
+  $("[data-close-profile]").onclick=()=>$("#profile-overlay").classList.remove("open");
+  $("[data-profile-mail]").onclick=()=>{$("#profile-overlay").classList.remove("open");openMailbox(id);};
+  $("[data-profile-visit]").onclick=()=>{$("#profile-overlay").classList.remove("open");visitNeighbor(id);};
+  const sign=$("[data-profile-sign]");
+  if(sign)sign.onclick=()=>{addFriend(id,4);toast("📖 Tu signes le livre d'or de "+n.name+" : « Merci pour cette belle maison ! »");$("#profile-overlay").classList.remove("open");};
+}
+/* ---------- Boîtes aux lettres devant chaque parcelle occupée ---------- */
+function mailboxPositions(){
+  const list=[{owner:"player",x:RECT.player.x+RECT.player.w/2,y:RECT.player.y+RECT.player.h+0.35}];
+  S.neighbors.forEach(n=>{const r=RECT[n.parcel];list.push({owner:n.id,x:r.x+r.w/2,y:r.y+r.h+0.35});});
+  (S.extraHouses||[]).forEach(h=>list.push({owner:"extra",x:h.rect.x+h.rect.w/2,y:h.rect.y+h.rect.h+0.35}));
+  return list;
+}
+function mailboxAt(sx,sy){
+  for(const mb of mailboxPositions()){
+    const p=iso(mb.x,mb.y,0);
+    if(Math.hypot(p[0]-sx,p[1]-26*cam.scale-sy)<34)return mb.owner;
+  }
+  return null;
+}
+let currentLetterId=null;
+function openMailbox(owner){
+  const L=life(),box=$("#mailbox-content");
+  if(owner!=="player"){
+    const n=S.neighbors.find(x=>x.id===owner);
+    box.innerHTML='<div class="row"><h2 class="grow" style="margin:0">📬 Boîte aux lettres</h2>'+
+      '<button class="icon-btn" data-close-mail aria-label="Fermer">✕</button></div>'+
+      '<p class="sub">Aucun nom sur la boîte : tu écris au mim de cette parcelle ('+(n?appearanceDesc(n):"parcelle occupée")+'). Lettre strictement réservée au destinataire, jamais publique.</p>'+
+      '<textarea class="field" id="mb-text" maxlength="500" placeholder="Ta lettre…"></textarea>'+
+      '<select class="field" id="mb-special"><option value="">Lettre ordinaire</option>'+
+      '<option value="tresor">🗺️ Chasse au trésor — « Partez à la découverte du trésor »</option>'+
+      '<option value="invitation">🏡 Invitation chez moi</option><option value="merci">💛 Remerciement</option></select>'+
+      '<label class="sub" style="display:block;margin:4px 0 10px"><input type="checkbox" id="mb-signed" checked> Signer ma lettre (sinon lettre discrète : la réponse est routée vers ta boîte sans révéler ton identité)</label>'+
+      '<button class="btn coral" id="mb-send">💌 Glisser la lettre dans la boîte</button>';
+    $("#mailbox-overlay").classList.add("open");
+    $("[data-close-mail]").onclick=()=>$("#mailbox-overlay").classList.remove("open");
+    $("#mb-send").onclick=()=>{
+      if(!n){toast("📬 Cette parcelle vient d'être occupée : réessaie dans un instant.");return;}
+      if(sendLetter(n.id,$("#mb-text").value.trim(),$("#mb-signed").checked,$("#mb-special").value))
+        $("#mailbox-overlay").classList.remove("open");
+    };
+    return;
+  }
+  const unread=L.mail.filter(m=>!m.read).length;
+  const letter=L.mail.find(m=>m.id===currentLetterId);
+  if(letter){
+    letter.read=true;
+    const from=S.neighbors.find(x=>x.id===letter.from);
+    box.innerHTML='<div class="row"><button class="btn small ghost" id="mb-back">← Boîte aux lettres</button><div class="grow"></div>'+
+      '<button class="icon-btn" data-close-mail aria-label="Fermer">✕</button></div>'+
+      '<h2 style="margin:10px 0 2px">'+(letter.special==="tresor"?"🗺️ Chasse au trésor":letter.special==="invitation"?"🏡 Invitation":letter.special==="merci"?"💛 Remerciement":"💌 Lettre privée")+"</h2>"+
+      '<p class="sub">'+(letter.signed&&from?"De "+from.name+" · ":"Lettre discrète, sans signature · ")+"strictement réservée à toi, jamais publique.</p>"+
+      '<div class="card" style="white-space:pre-wrap;font-weight:700;line-height:1.5">'+escapeHTML(letter.text)+"</div>"+
+      (letter.special==="tresor"?'<button class="btn sun" id="mb-treasure" style="margin-bottom:10px">🗺️ Partez à la découverte du trésor</button>':"")+
+      '<textarea class="field" id="mb-reply" maxlength="500" placeholder="Ta réponse…"></textarea>'+
+      '<label class="sub" style="display:block;margin:4px 0 10px"><input type="checkbox" id="mb-reply-signed" checked> Signer ma réponse</label>'+
+      '<div class="row"><button class="btn" id="mb-reply-send">↩️ Répondre</button>'+
+      '<button class="btn ghost" id="mb-delete">🗑️ Supprimer la lettre</button></div>';
+    $("#mailbox-overlay").classList.add("open");
+    $("[data-close-mail]").onclick=()=>{$("#mailbox-overlay").classList.remove("open");currentLetterId=null;};
+    $("#mb-back").onclick=()=>{currentLetterId=null;openMailbox("player");};
+    $("#mb-delete").onclick=()=>{
+      L.mail=L.mail.filter(m=>m.id!==letter.id);currentLetterId=null;
+      toast("🗑️ Lettre supprimée de ta boîte.");openMailbox("player");renderLife();
+    };
+    $("#mb-reply-send").onclick=()=>{
+      const text=$("#mb-reply").value.trim();
+      if(sendLetter(letter.from,text,$("#mb-reply-signed").checked,"",true)){
+        currentLetterId=null;$("#mailbox-overlay").classList.remove("open");renderLife();
+      }
+    };
+    const tb=$("#mb-treasure");
+    if(tb)tb.onclick=()=>{
+      $("#mailbox-overlay").classList.remove("open");currentLetterId=null;
+      L.zone=pick(["foret","riviere","plage"]);L.inside=null;
+      L.zoneLog="🗺️ La lettre disait vrai : un trésor est caché ici. Cherche-le !";
+      L.treasureBoost=true;
+      setTab("life");renderLife();
+      toast("🗺️ Partez à la découverte du trésor : direction "+ZONES[L.zone].name+" !");
+    };
+    renderLife();
+    return;
+  }
+  box.innerHTML='<div class="row"><h2 class="grow" style="margin:0">📬 Ta boîte aux lettres</h2>'+
+    '<button class="icon-btn" data-close-mail aria-label="Fermer">✕</button></div>'+
+    '<p class="sub">Devant ta parcelle, sans nom dessus. '+(unread?unread+" lettre(s) en attente.":"Aucune lettre en attente.")+
+    ' Courrier strictement privé : lire, répondre, supprimer.</p>'+
+    (L.mail.length?L.mail.slice().reverse().map(m=>{
+      const from=S.neighbors.find(x=>x.id===m.from);
+      return '<div class="list-row"><span style="font-size:22px">'+(m.read?"💌":"✉️")+'</span><div class="grow"><b>'+
+        (m.special==="tresor"?"🗺️ Chasse au trésor":m.signed&&from?"De "+from.name:"Lettre discrète")+"</b>"+
+        '<div class="sub" style="margin:0">'+escapeHTML(m.text.slice(0,72))+(m.text.length>72?"…":"")+"</div></div>"+
+        '<button class="btn small" data-open-letter="'+m.id+'">Lire</button>'+
+        '<button class="btn small ghost" data-del-letter="'+m.id+'">Supprimer</button></div>';
+    }).join(""):'<p class="sub">Ta boîte est vide. Écris à un voisin depuis sa boîte : la réponse arrivera ici.</p>');
+  $("#mailbox-overlay").classList.add("open");
+  $("[data-close-mail]").onclick=()=>$("#mailbox-overlay").classList.remove("open");
+  $$("[data-open-letter]").forEach(b=>b.onclick=()=>{currentLetterId=b.dataset.openLetter;openMailbox("player");});
+  $$("[data-del-letter]").forEach(b=>b.onclick=()=>{
+    L.mail=L.mail.filter(m=>m.id!==b.dataset.delLetter);
+    toast("🗑️ Lettre supprimée.");openMailbox("player");renderLife();
+  });
+}
+function sendLetter(to,text,signed,special,isReply){
+  const L=life();
+  if(!text||text.length<2){toast("💌 Écris quelques mots avant d'envoyer.");return false;}
+  if(special==="tresor"&&!/trésor/i.test(text))text="Partez à la découverte du trésor ! 🗺️ "+text;
+  L.sent=L.sent||[];
+  L.sent.push({to,text,signed,special,at:now()});
+  addFriend(to,signed?4:2);
+  toast(signed?"💌 Lettre signée glissée dans la boîte : strictement privée."
+              :"💌 Lettre discrète envoyée : la réponse sera routée vers ta boîte, sans révéler ton identité.");
+  const n=S.neighbors.find(x=>x.id===to);
+  setTimeout(()=>{
+    const replies={
+      tresor:"Merci pour la chasse au trésor ! 🗺️ Je pars chercher autour de la cité, on partagera la récompense si je trouve.",
+      invitation:"Avec plaisir pour l'invitation ! 🏡 Je passerai te voir très bientôt.",
+      merci:"Ton mot m'a fait chaud au cœur, merci à toi. 💛"
+    };
+    const reply=isReply?"Merci pour ta réponse, ça me fait très plaisir de te lire. 💌"
+      :(replies[special]||pick(["Merci pour ta lettre, je la garde précieusement. 💌",
+        "Je te réponds en secret, comme il se doit : à très vite au parc ! 🌳",
+        "Ton courrier m'a fait sourire. On se voit près de la fontaine ? ⛲"]));
+    receiveLetter(to,reply,(life().friendship[to]||0)>=15,"");
+    if(special==="invitation"&&n)inviteNeighbor(to);
+  },rnd(7000,16000));
+  return true;
+}
+function receiveLetter(from,text,signed,special){
+  const L=life();
+  L.mail.push({id:"m"+(++L.mailSeq)+"-"+now(),from,to:"player",text,at:now(),read:false,signed,special:special||""});
+  showSysline("📬 Une lettre t'attend dans ta boîte aux lettres, devant ta parcelle.");
+  renderLife();
+}
+/* ---------- MimsCoin : journal, prix des joueurs, indice de valeur ---------- */
+function journalMC(amount,reason){
+  const L=S.life;if(!L)return;
+  L.journal=L.journal||[];
+  L.journal.push({amount,reason,at:now(),balance:S.coins});
+  if(L.journal.length>50)L.journal=L.journal.slice(-50);
+}
+const ITEM_RARITY={pomme:1,pain:1,gateau:2,champignon:3,poisson:3,baies:2,bouteille:1,the:2,lampe:4,livre:5,
+  coquillage:3,fleur:2,bois:2,pierre:3,tresor:9,etoile:10,miel:4};
+const itemRarity=id=>ITEM_RARITY[id]||3;
+const itemAgeDays=it=>Math.max(0.1,((now()-(it.acquiredAt||now()))/86400000));
+const itemValueIndex=it=>Math.round(itemRarity(it.id)*itemAgeDays(it)*10)/10;
+function objectValueIndex(obj){
+  const cat=CAT(obj.type);
+  const rarity=clamp(Math.round((cat?cat.luxe:6)/2),1,10);
+  const age=Math.max(0.1,(now()-(obj.placedAt||now()-3*86400000))/86400000);
+  return (Math.round(rarity*age*10)/10)+" (rareté "+rarity+" × "+age.toFixed(1)+" jour(s))";
+}
+function moneyHTML(L){
+  return '<p class="sub" style="margin-bottom:8px">🪙 Solde : <b>'+fmt(S.coins)+' MC</b> · 1 minute de présence réelle = 1 MC, <b>sans plafond</b>, aucun cumul hors ligne, onglets parallèles sans multiplication. La notoriété ne s\'achète jamais : réputation et amitié se gagnent en échangeant.</p>'+
+  '<div class="label">Usages du MC dans la cité</div>'+
+  '<p class="sub" style="margin:0">Services des métiers · livres écrits par les joueurs · compagnons dressés · objets et création libre · pilote qualifié · enchères et rachat taxé (5 % reversés à la cité) · récompenses de trésor partagées · achat de parcelles et construction.</p>'+
+  '<div class="label">Ton prix de service (métier)</div>'+
+  '<div class="row"><input class="field" id="service-price" type="number" min="5" max="500" value="'+L.servicePrice+'" style="width:110px" aria-label="Ton prix en MC"><span class="tag gold">MC</span>'+
+  '<button class="btn small" id="btn-my-service">Proposer mon service à un voisin</button></div>'+
+  '<p class="sub" style="margin:4px 0 0">Prix fixé par toi, consentement du client, solde vérifié, échange journalisé.'+(S.job?" Ton métier : "+BUILDINGS[S.job].job+".":" Choisis d'abord un métier dans l'onglet Ville pour vendre tes services.")+"</p>"+
+  '<div class="label">Journal des échanges</div>'+
+  (L.journal&&L.journal.length?L.journal.slice(-8).reverse().map(j=>
+    '<div class="list-row"><span style="font-size:16px">'+(j.amount>=0?"🟢":"🔴")+'</span><div class="grow">'+escapeHTML(j.reason)+
+    '<div class="sub" style="margin:0">Solde après échange : '+fmt(j.balance)+' MC</div></div><b>'+(j.amount>=0?"+":"")+fmt(j.amount)+" MC</b></div>").join("")
+    :'<p class="sub" style="margin:0">Aucun échange journalisé pour cette session.</p>');
+}
+function bindMoneyHandlers(){
+  const L=life();
+  const btn=$("#btn-my-service");
+  if(btn)btn.onclick=()=>{
+    L.servicePrice=clamp(+($("#service-price").value)||50,5,500);
+    if(!S.job){toast("💼 Choisis d'abord un métier dans l'onglet Ville.");setTab("city");return;}
+    const client=pick(nearbyNeighbors().length?nearbyNeighbors():S.neighbors);
+    const accept=L.servicePrice<=140||Math.random()<0.4;
+    confirmBox("Proposer ton service ?",
+      "Tu proposes ton service de "+BUILDINGS[S.job].job.toLowerCase()+" à "+L.servicePrice+" MC (ton prix). Le client consent ou refuse avant tout paiement.",()=>{
+      if(!accept){neighborSay(client,"C'est un peu cher pour moi, désolé·e !");toast("🤝 Le client refuse le prix : rien n'est prélevé.");return;}
+      earn(L.servicePrice,"service de "+BUILDINGS[S.job].job.toLowerCase()+" payé par un client consentant");
+      addFriend(client.id,4);addRep(3);
+      neighborSay(client,"Merci pour le service, c'était parfait ! 💛");
+      renderLife();
+    });
+  };
+}
+
+
+/* ---------- Véhicule, intérieur, actions contextuelles ---------- */
+const VEHICLE={x:25.5,y:16.5};
+function vehicleAt(sx,sy){
+  const p=iso(VEHICLE.x,VEHICLE.y,0);
+  return Math.hypot(p[0]-sx,p[1]-18*cam.scale-sy)<42;
+}
+function toggleVehicle(){
+  const L=life();
+  if(L.inside==="vehicule"){
+    L.inside=null;S.player.tx=VEHICLE.x;S.player.ty=VEHICLE.y+1.2;
+    toast("🚗 Tu descends de la voiturette du quartier.");
+  }else{
+    L.zone=null;L.inside="vehicule";
+    S.player.x=VEHICLE.x;S.player.y=VEHICLE.y;S.player.tx=VEHICLE.x;S.player.ty=VEHICLE.y;
+    toast("🚗 Tu montes dans la voiturette : les inconnus ne voient que le véhicule, ton épingle n'est visible que par tes amis et ton groupe.");
+  }
+  renderLife();
+}
+function contextActions(){
+  const L=life(),acts=[];
+  const px=S.player.x,py=S.player.y;
+  if(L.zone){
+    acts.push(["zone-action",ZONES[L.zone].icon+" "+ZONES[L.zone].action+" ici"]);
+    acts.push(["zone-treasure","🗺️ Chercher un trésor"]);
+    acts.push(["zone-home","🏡 Rentrer à la cité"]);
+    return acts;
+  }
+  if(L.inside==="vehicule"){acts.push(["exit-vehicle","🚗 Descendre du véhicule"]);return acts;}
+  if(L.inside){acts.push(["exit-inside","🚪 Sortir"]);acts.push(["sleep","🛏️ Dormir"]);acts.push(["cook","🍳 Cuisiner"]);return acts;}
+  const nearFountain=Math.hypot(px-17.5,py-12.5)<3.2;
+  if(inRect(px,py,RECT.park)||nearFountain){
+    acts.push(["drink-fountain","⛲ Boire à la fontaine"]);
+    acts.push(["sit","🪵 S'asseoir sur un banc"]);
+    acts.push(["circle","🗣️ Cercle de conversation"]);
+    if(L.pet)acts.push(["play-pet","🎾 Jouer avec "+L.pet.name]);
+  }
+  if(inOwned(Math.floor(px),Math.floor(py))){
+    acts.push(["enter-home","🏡 Entrer chez moi"]);
+    acts.push(["sleep","🛏️ Dormir"]);
+    acts.push(["cook","🍳 Cuisiner"]);
+    acts.push(["mailbox","📬 Ma boîte aux lettres"]);
+    if(S.basement)acts.push(["basement","🕳️ Descendre au sous-sol"]);
+  }
+  S.lots.filter(l=>l.status==="built").forEach(lot=>{
+    if(inRect(px,py,lot.rect)||Math.hypot(px-(lot.rect.x+lot.rect.w/2),py-(lot.rect.y+lot.rect.h))<2.4){
+      const b=BUILDINGS[lot.type];
+      acts.push(["enter-building:"+lot.type,b.icon+" Entrer : "+b.name]);
+      if(lot.type==="bibliotheque")acts.push(["read","📚 Lire un livre"]);
+      if(lot.type==="supermarche")acts.push(["shop","🥖 Acheter du pain · 12 MC"]);
+      if(lot.type==="restaurant")acts.push(["eat-out","🍽️ Manger au restaurant · 35 MC"]);
+      if(lot.type==="hopital")acts.push(["care","🩺 Se faire soigner · 30 MC"]);
+    }
+  });
+  const near=nearbyNeighbors();
+  if(near.length){
+    acts.push(["greet","👋 Saluer "+speakerLabel(near[0])]);
+    acts.push(["gift-near","🎁 Offrir un objet"]);
+  }
+  if(Math.hypot(px-VEHICLE.x,py-VEHICLE.y)<2.6)acts.push(["vehicle","🚗 Monter dans la voiturette"]);
+  const ph=dayPhase();
+  if(ph.dark>0.15)acts.push(["flashlight",L.flashlight?"🔦 Éteindre la lampe":"🔦 Allumer la lampe de poche"]);
+  if(!acts.length)acts.push(["go-park","🌳 Aller au parc central"]);
+  return acts.slice(0,4);
+}
+function runContextAction(id){
+  const L=life();
+  const [kind,arg]=id.split(":");
+  switch(kind){
+    case "zone-action":{const b=$("#btn-zone-action");if(b)b.click();else setTab("life");break;}
+    case "zone-treasure":{const b=$("#btn-zone-treasure");if(b)b.click();else setTab("life");break;}
+    case "zone-home":{const b=$("#btn-zone-home");if(b)b.click();L.zone=null;break;}
+    case "exit-vehicle":toggleVehicle();break;
+    case "vehicle":toggleVehicle();break;
+    case "exit-inside":L.inside=null;S.player.ty+=1.6;toast("🚪 Tu ressors dans la rue.");break;
+    case "enter-home":L.inside="maison";toast("🏡 Tu es chez toi : épingle visible seulement par tes amis et ton groupe.");break;
+    case "enter-building":L.inside="batiment";toast(BUILDINGS[arg].icon+" Tu entres dans "+BUILDINGS[arg].name+" : les inconnus ne voient que le bâtiment, sans identité.");break;
+    case "sleep":L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+20,0,100);bubble(S.player,"😴💤",4000);toast("🛏️ Repos réparateur.");break;
+    case "cook":{
+      L.needs.faim=clamp(L.needs.faim+42,0,100);gainSkill("cuisine",10);bubble(S.player,"🍳😋",4000);
+      toast("🍳 Tu cuisines un bon plat maison : faim apaisée.");break;}
+    case "drink-fountain":L.needs.soif=100;bubble(S.player,"⛲💧",3500);toast("⛲ Eau fraîche de la fontaine : soif apaisée.");break;
+    case "sit":L.needs.fatigue=clamp(L.needs.fatigue+16,0,100);bubble(S.player,"🪵😌",3500);toast("🪵 Un moment sur un banc du parc, à regarder la cité vivre.");break;
+    case "circle":S.player.tx=17.5;S.player.ty=14.2;focusOn(17.5,12.5,Math.max(cam.scale,0.75));toast("🗣️ Cercle de conversation : les voisins proches t'entendent.");break;
+    case "play-pet":if(L.pet){L.pet.happy=clamp(L.pet.happy+14,0,100);bubble(S.player,"🎾 "+PET_TYPES[L.pet.type].icon,3500);}break;
+    case "mailbox":openMailbox("player");break;
+    case "basement":S.level=-1;setMode("build");toast("🕳️ Sous-sol : édite ta cave.");break;
+    case "read":gainSkill("ecriture",8);bubble(S.player,"📚",4000);toast("📚 Lecture au calme à la bibliothèque.");break;
+    case "shop":if(spend(12,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("🥖 Pain frais dans ton sac, merci au caissier joueur !");}break;
+    case "eat-out":if(spend(35,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);toast("🍽️ Repas chez le restaurateur joueur : délicieux.");}break;
+    case "care":if(spend(30,"Soin à l'hôpital (médecin joueur)")){L.needs.fatigue=clamp(L.needs.fatigue+25,0,100);L.needs.froid=clamp(L.needs.froid+25,0,100);toast("🩺 Soigné par un médecin joueur : tu te sens mieux.");}break;
+    case "greet":{const n=nearbyNeighbors()[0];if(n){addFriend(n.id,2);bubble(S.player,"👋",3000);neighborSay(n,pick(["Salut ! 👋","Belle journée, non ? 🌳","Tu as vu comme la cité grandit ? ✨"]));}break;}
+    case "gift-near":{
+      const it=L.inventory.find(x=>x.id!=="lampe");
+      const n=nearbyNeighbors()[0];
+      if(!it||!n){toast("🎁 Rien à offrir dans ton sac.");break;}
+      removeItem(it.id);addFriend(n.id,7);neighborSay(n,"Oh, merci pour ce cadeau ! 💛");break;}
+    case "flashlight":useItem("lampe");break;
+    case "go-park":S.player.tx=17.5;S.player.ty=14.5;focusOn(17.5,12.5,Math.max(cam.scale,0.72));break;
+  }
+  renderLife();
+}
+function updateContextBar(){
+  const bar=$("#context-bar");if(!bar)return;
+  const acts=S.mode==="explore"?contextActions():[];
+  const sig=acts.map(a=>a[0]).join("|");
+  if(sig===life().lastContext)return;
+  life().lastContext=sig;
+  bar.innerHTML="";
+  acts.forEach(([id,label])=>{
+    const b=document.createElement("button");b.textContent=label;
+    b.onclick=()=>runContextAction(id);
+    bar.appendChild(b);
+  });
+}
+/* ---------- Rendu vie : nuit, météo, boîtes, épingles, compagnon ---------- */
+let weatherParticles=[];
+function drawMailbox(mb){
+  const p=iso(mb.x,mb.y,0),u=cam.scale;
+  ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(p[0],p[1],11*u,4.5*u,0,0,7);ctx.fill();
+  ctx.fillStyle="#7a5a3b";ctx.fillRect(p[0]-2*u,p[1]-22*u,4*u,22*u);
+  ctx.fillStyle=mb.owner==="player"?"#2e9e5b":"#4a6fa5";
+  ctx.beginPath();ctx.roundRect(p[0]-13*u,p[1]-38*u,26*u,17*u,6*u);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillRect(p[0]-8*u,p[1]-31*u,16*u,3*u);
+  ctx.fillStyle="#d64550";ctx.fillRect(p[0]+11*u,p[1]-42*u,3*u,12*u);
+  ctx.beginPath();ctx.moveTo(p[0]+14*u,p[1]-42*u);ctx.lineTo(p[0]+22*u,p[1]-38*u);ctx.lineTo(p[0]+14*u,p[1]-34*u);ctx.closePath();ctx.fill();
+  if(mb.owner==="player"&&life().mail.some(m=>!m.read)){
+    const bobY=Math.sin(now()/320)*3;
+    ctx.font=(17*u+6)+"px sans-serif";ctx.textAlign="center";
+    ctx.fillText("✉️",p[0],p[1]-48*u+bobY);
+    ctx.fillStyle="#d64550";ctx.beginPath();ctx.arc(p[0]+14*u,p[1]-52*u+bobY,4.5*u+1.5,0,7);ctx.fill();
+  }
+}
+function drawPin(x,y,icon){
+  const p=iso(x,y,74*cam.scale+Math.sin(now()/420)*4);
+  ctx.fillStyle="rgba(255,255,255,.95)";
+  ctx.beginPath();ctx.arc(p[0],p[1],15*cam.scale+5,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(23,61,42,.35)";ctx.lineWidth=1.6;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(p[0]-6,p[1]+12*cam.scale+3);ctx.lineTo(p[0]+6,p[1]+12*cam.scale+3);ctx.lineTo(p[0],p[1]+24*cam.scale+7);ctx.closePath();
+  ctx.fillStyle="rgba(255,255,255,.95)";ctx.fill();
+  ctx.font=(16*cam.scale+6)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(icon,p[0],p[1]+1);
+}
+function drawPet(){
+  const L=life();if(!L.pet||L.zone)return;
+  const t=now()/1000;
+  let tx,ty;
+  if(L.pet.type==="oiseau"){
+    tx=S.player.x+Math.cos(t*1.4)*1.6;ty=S.player.y+Math.sin(t*1.4)*1.6;
+    L.petPos.x+=(tx-L.petPos.x)*0.08;L.petPos.y+=(ty-L.petPos.y)*0.08;
+  }else{
+    tx=S.player.x+0.85;ty=S.player.y+0.55;
+    const d=Math.hypot(tx-L.petPos.x,ty-L.petPos.y);
+    if(d>0.25){const sp=Math.min(d,0.055);L.petPos.x+=(tx-L.petPos.x)/d*sp;L.petPos.y+=(ty-L.petPos.y)/d*sp;}
+  }
+  if(L.inside)return;
+  const hop=L.pet.type==="lapin"?Math.abs(Math.sin(t*7))*7:L.pet.type==="oiseau"?26+Math.sin(t*6)*5:0;
+  const p=iso(L.petPos.x,L.petPos.y,hop*cam.scale),u=cam.scale;
+  ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(p[0],p[1]+hop*cam.scale,11*u,4.5*u,0,0,7);ctx.fill();
+  const c=PET_TYPES[L.pet.type].color;
+  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(p[0],p[1]-9*u,13*u,9*u,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(p[0]+11*u,p[1]-16*u,8*u,0,7);ctx.fill();
+  if(L.pet.type==="chien"){
+    ctx.fillStyle=shade(c,0.75);
+    ctx.beginPath();ctx.ellipse(p[0]+6*u,p[1]-22*u,4*u,7*u,0.5,0,7);ctx.fill();
+    ctx.strokeStyle=c;ctx.lineWidth=3.4*u;ctx.beginPath();
+    ctx.moveTo(p[0]-12*u,p[1]-12*u);ctx.quadraticCurveTo(p[0]-20*u,p[1]-22*u+Math.sin(t*9)*3*u,p[0]-17*u,p[1]-27*u);ctx.stroke();
+  }
+  if(L.pet.type==="chat"){
+    ctx.fillStyle=c;
+    [[5,-24],[15,-24]].forEach(([dx,dy])=>{ctx.beginPath();ctx.moveTo(p[0]+(dx-4)*u,p[1]+(dy+5)*u);
+      ctx.lineTo(p[0]+dx*u,p[1]+dy*u);ctx.lineTo(p[0]+(dx+4)*u,p[1]+(dy+5)*u);ctx.closePath();ctx.fill();});
+    ctx.strokeStyle=c;ctx.lineWidth=3*u;ctx.beginPath();
+    ctx.moveTo(p[0]-12*u,p[1]-10*u);ctx.quadraticCurveTo(p[0]-22*u,p[1]-26*u,p[0]-15*u,p[1]-32*u+Math.sin(t*3)*3*u);ctx.stroke();
+  }
+  if(L.pet.type==="lapin"){
+    ctx.fillStyle=c;
+    [[7,-34],[14,-34]].forEach(([dx,dy])=>{ctx.beginPath();ctx.ellipse(p[0]+dx*u,p[1]+dy*u,3.6*u,11*u,dx===7?-0.18:0.18,0,7);ctx.fill();});
+    ctx.fillStyle="#f6c6d9";
+    [[7,-34],[14,-34]].forEach(([dx,dy])=>{ctx.beginPath();ctx.ellipse(p[0]+dx*u,p[1]+dy*u,1.7*u,7*u,0,0,7);ctx.fill();});
+  }
+  if(L.pet.type==="oiseau"){
+    const flap=Math.sin(t*16)*8*u;
+    ctx.fillStyle=shade(c,0.85);
+    ctx.beginPath();ctx.ellipse(p[0]-10*u,p[1]-14*u-flap,11*u,5*u,-0.6,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(p[0]+10*u,p[1]-14*u-flap,11*u,5*u,0.6,0,7);ctx.fill();
+    ctx.fillStyle="#f4b942";ctx.beginPath();
+    ctx.moveTo(p[0]+18*u,p[1]-16*u);ctx.lineTo(p[0]+25*u,p[1]-13*u);ctx.lineTo(p[0]+18*u,p[1]-11*u);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle="#263238";ctx.beginPath();ctx.arc(p[0]+13*u,p[1]-17*u,1.7*u,0,7);ctx.fill();
+}
+function drawLifeOverlay(){
+  if(!S.life)return;
+  const L=S.life,ph=dayPhase();
+  /* cercle de conversation + portée de proximité */
+  if(S.mode==="explore"){
+    const c=iso(17.5,12.5,0);
+    ctx.save();ctx.setLineDash([7,7]);ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(c[0],c[1],tw()*3.1,th()*3.1,0,0,7);ctx.stroke();ctx.restore();
+    if(L.channel==="prox"&&!L.inside){
+      const p=iso(S.player.x,S.player.y,0);
+      ctx.save();ctx.setLineDash([4,8]);ctx.strokeStyle="rgba(255,122,89,.4)";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.ellipse(p[0],p[1],tw()*3.25,th()*3.25,0,0,7);ctx.stroke();ctx.restore();
+    }
+  }
+  /* véhicule du quartier */
+  {
+    const p=iso(VEHICLE.x,VEHICLE.y,0),u=cam.scale;
+    ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(p[0],p[1],30*u,11*u,0,0,7);ctx.fill();
+    ctx.fillStyle="#4aa8e0";ctx.beginPath();ctx.roundRect(p[0]-30*u,p[1]-20*u,60*u,20*u,9*u);ctx.fill();
+    ctx.fillStyle="#bfe8f7";ctx.beginPath();ctx.roundRect(p[0]-17*u,p[1]-34*u,34*u,17*u,8*u);ctx.fill();
+    ctx.fillStyle="#263238";
+    [-19,19].forEach(dx=>{ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]-2*u,7*u,0,7);ctx.fill();});
+    ctx.fillStyle="#f4d35e";ctx.beginPath();ctx.arc(p[0]+28*u,p[1]-13*u,3.4*u,0,7);ctx.fill();
+  }
+  /* boîtes aux lettres, sans nom */
+  mailboxPositions().forEach(drawMailbox);
+  drawPet();
+  /* épingles : amis et groupe seulement */
+  S.neighbors.forEach(n=>{
+    if(!n.inside)return;
+    const canSee=(L.friendship[n.id]||0)>=32||L.group.includes(n.id);
+    if(canSee&&L.viewAs!=="inconnu"){
+      const r=RECT[n.parcel];
+      drawPin(r.x+r.w/2,r.y+r.h/2,"📍");
+    }
+  });
+  if(L.inside&&L.viewAs!=="inconnu"){
+    drawPin(S.player.x,S.player.y,L.inside==="vehicule"?"🚗":"📍");
+  }
+  /* indicateur quand on parle (voix de proximité) */
+  if(L.micOn&&L.speaking&&!L.inside){
+    const p=iso(S.player.x,S.player.y,0),u=cam.scale;
+    ctx.strokeStyle="rgba(255,122,89,.9)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(p[0],p[1]-38*u,20*u+Math.sin(now()/120)*3,0,7);ctx.stroke();
+    ctx.font=(15*u+5)+"px sans-serif";ctx.textAlign="center";
+    ctx.fillText("🎙️",p[0]+22*u,p[1]-52*u);
+  }
+  /* jour/nuit réels + vraie météo */
+  if(ph.dark>0){
+    ctx.fillStyle="rgba(16,24,64,"+ph.dark+")";ctx.fillRect(0,0,CW,CH);
+    if(ph.id==="nuit"){
+      ctx.fillStyle="#fff";
+      for(let i=0;i<90;i++){ctx.globalAlpha=0.25+((i*37)%70)/100;
+        ctx.beginPath();ctx.arc((i*173)%Math.max(CW,1),(i*97)%Math.max(CH*0.55,1),1.4,0,7);ctx.fill();}
+      ctx.globalAlpha=1;
+      ctx.fillStyle="#f6efce";ctx.beginPath();ctx.arc(CW-64,54,21,0,7);ctx.fill();
+      ctx.fillStyle="rgba(16,24,64,.92)";ctx.beginPath();ctx.arc(CW-54,47,18,0,7);ctx.fill();
+      /* lampadaires du parc */
+      [[12,11],[22,11],[12,14],[22,14]].forEach(([x,y])=>{
+        const p=iso(x+0.5,y+0.5,34*cam.scale);
+        const g=ctx.createRadialGradient(p[0],p[1],2,p[0],p[1],54*cam.scale+18);
+        g.addColorStop(0,"rgba(255,220,130,.5)");g.addColorStop(1,"rgba(255,220,130,0)");
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],54*cam.scale+18,0,7);ctx.fill();
+      });
+    }
+  }
+  const w=L.weather;
+  if(w&&w.real){
+    const rainy=[51,53,55,61,63,65,66,67,80,81,82,95,96,99].includes(w.code);
+    const snowy=[71,73,75,77,85,86].includes(w.code);
+    if(rainy||snowy){
+      while(weatherParticles.length<110)weatherParticles.push({x:Math.random()*CW,y:Math.random()*CH,s:rnd(0.6,1.5)});
+      ctx.strokeStyle=snowy?"rgba(255,255,255,.9)":"rgba(150,205,245,.75)";
+      ctx.fillStyle="rgba(255,255,255,.92)";ctx.lineWidth=1.6;
+      weatherParticles.forEach(p=>{
+        p.y+=snowy?1.1*p.s:9*p.s;p.x+=snowy?Math.sin(now()/700+p.s*9)*0.7:2.2*p.s;
+        if(p.y>CH){p.y=-6;p.x=Math.random()*CW;}
+        if(p.x>CW)p.x=0;
+        if(snowy){ctx.beginPath();ctx.arc(p.x,p.y,2.2*p.s,0,7);ctx.fill();}
+        else{ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-3,p.y+11*p.s);ctx.stroke();}
+      });
+    }else weatherParticles=[];
+    if(w.code===45||w.code===48){
+      ctx.fillStyle="rgba(235,242,245,.28)";ctx.fillRect(0,0,CW,CH);
+    }
+  }
+  /* lampe de poche */
+  if(L.flashlight&&ph.dark>0.1&&!L.inside){
+    const p=iso(S.player.x,S.player.y,30*cam.scale);
+    const g=ctx.createRadialGradient(p[0],p[1],4,p[0],p[1],150*cam.scale+50);
+    g.addColorStop(0,"rgba(255,240,180,.5)");g.addColorStop(1,"rgba(255,240,180,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],150*cam.scale+50,0,7);ctx.fill();
+  }
+}
+
+
+/* ---------- Présence réelle : 1 minute = 1 MC, sans plafond ---------- */
+const TAB_ID=Math.random().toString(36).slice(2);
+const peerTabs={};
+let presenceChannel=null;
+try{
+  if("BroadcastChannel" in window){
+    presenceChannel=new BroadcastChannel("mimspark-presence");
+    presenceChannel.onmessage=e=>{
+      if(e.data&&e.data.tab&&e.data.tab!==TAB_ID)peerTabs[e.data.tab]=now();
+    };
+  }
+}catch(err){presenceChannel=null;}
+function isPresenceLeader(){
+  const t=now();
+  Object.keys(peerTabs).forEach(id=>{if(t-peerTabs[id]>6000)delete peerTabs[id];});
+  /* un seul onglet crédite : le plus ancien identifiant actif */
+  return Object.keys(peerTabs).every(id=>TAB_ID<id);
+}
+function tickPresence(t){
+  const L=life();
+  const dt=Math.min(2,(t-L.lastPresenceTick)/1000);
+  L.lastPresenceTick=t;
+  if(presenceChannel&&(!L.lastHeartbeat||t-L.lastHeartbeat>2000)){
+    L.lastHeartbeat=t;
+    try{presenceChannel.postMessage({tab:TAB_ID});}catch(err){}
+  }
+  /* présence réelle : onglet visible seulement, aucun cumul hors ligne,
+     les onglets parallèles ne multiplient rien */
+  if(document.visibilityState==="visible"&&isPresenceLeader()){
+    L.presenceVisibleSec+=dt;
+    const fullMin=Math.floor(L.presenceVisibleSec/60);
+    if(fullMin>L.presenceCreditedMin){
+      const gain=fullMin-L.presenceCreditedMin;
+      L.presenceCreditedMin=fullMin;
+      L.presenceCoins+=gain;
+      earn(gain,"présence réelle ("+gain+" minute(s) connectée(s), sans plafond)");
+    }
+  }
+  const tag=$("#presence-tag");
+  if(tag){
+    const intoMin=Math.floor(L.presenceVisibleSec%60);
+    tag.textContent=document.visibilityState!=="visible"?"en pause (onglet masqué)"
+      :!isPresenceLeader()?"autre onglet actif : pas de double crédit"
+      :"+1 MC dans "+(60-intoMin)+" s";
+  }
+  const sess=$("#presence-session");
+  if(sess){
+    const sec=Math.floor(L.presenceVisibleSec);
+    sess.textContent=Math.floor(sec/60)+" min "+String(sec%60).padStart(2,"0")+" s de présence réelle";
+  }
+}
+/* ---------- Boucle vie ---------- */
+function tickLife(t){
+  if(!S.life)return;
+  const L=S.life;
+  tickPresence(t);
+  updateWeatherUI();
+  if(!L.weatherAt||t-L.weatherAt>600000){L.weatherAt=t;fetchWeather();}
+  const dt=Math.min(2,(t-(L.lastNeedTick||t))/1000);
+  L.lastNeedTick=t;
+  if(dt>0){
+    L.needs.faim=clamp(L.needs.faim-dt*0.032,0,100);
+    L.needs.soif=clamp(L.needs.soif-dt*0.045,0,100);
+    L.needs.fatigue=clamp(L.needs.fatigue-dt*0.024,0,100);
+    const temp=L.weather?L.weather.temp:16;
+    const ph=dayPhase();
+    let target=clamp(52+temp*1.9-(ph.id==="nuit"?16:0)+(L.inside?38:0)
+      -(L.zone==="montagne"||L.zone==="nuages"?26:0)+(L.zone==="plage"?12:0),4,100);
+    L.needs.froid=clamp(L.needs.froid+clamp(target-L.needs.froid,-dt*0.55,dt*0.55),0,100);
+    L.houseCondition=clamp(L.houseCondition-dt*0.006,18,100);
+    if(L.pet){
+      L.pet.hunger=clamp(L.pet.hunger-dt*0.03,0,100);
+      L.pet.happy=clamp(L.pet.happy-dt*(L.pet.hunger<25?0.05:0.008),0,100);
+    }
+    /* avertissements doux, en ligne système, jamais en bulle */
+    const warn=(key,val,msg)=>{if(val<22&&(!L["warn_"+key]||t-L["warn_"+key]>180000)){L["warn_"+key]=t;showSysline(msg);}};
+    warn("faim",L.needs.faim,"🍎 Tu as faim : mange un morceau, cuisine, ou passe au restaurant de la cité.");
+    warn("soif",L.needs.soif,"💧 Tu as soif : la fontaine du parc central t'attend.");
+    warn("fatigue",L.needs.fatigue,"😴 Tu es fatigué·e : un banc, un hamac ou ton lit te feront du bien.");
+    warn("froid",L.needs.froid,"🧣 Tu as froid : rentre te réchauffer, mets une écharpe, allume la cheminée.");
+  }
+  /* jauges en direct si l'onglet Vie est affiché */
+  [["faim",L.needs.faim],["soif",L.needs.soif],["fatigue",L.needs.fatigue],["froid",L.needs.froid],["house",L.houseCondition]]
+    .forEach(([id,val])=>{
+      const m=$("#meter-"+id),v=$("#meterval-"+id);
+      if(m)m.style.width=Math.round(val)+"%";
+      if(v)v.textContent=Math.round(val)+" %";
+    });
+  if(L.pet){
+    const m=$("#meter-pet-joie"),v=$("#meterval-pet-joie");
+    if(m)m.style.width=Math.round(L.pet.happy)+"%";if(v)v.textContent=Math.round(L.pet.happy)+" %";
+    const m2=$("#meter-pet-faim"),v2=$("#meterval-pet-faim");
+    if(m2)m2.style.width=Math.round(L.pet.hunger)+"%";if(v2)v2.textContent=Math.round(L.pet.hunger)+" %";
+  }
+  /* voisins qui rentrent chez eux : épingle amis/groupe seulement */
+  S.neighbors.forEach(n=>{
+    if(!n.insideFlipAt)n.insideFlipAt=t+rnd(25000,70000);
+    if(t>n.insideFlipAt){
+      n.insideFlipAt=t+rnd(30000,80000);
+      if(n.inside){n.inside=false;const p=pick(WANDER_POINTS);n.tx=p[0];n.ty=p[1];}
+      else if(Math.random()<0.55){
+        const r=RECT[n.parcel];
+        n.tx=r.x+r.w/2;n.ty=r.y+r.h/2;n.inside=true;
+      }
+    }
+  });
+  /* ventes de livres */
+  if(t>L.lastBookTick){
+    L.lastBookTick=t+rnd(35000,60000);
+    L.books.forEach(book=>{
+      const chance=clamp(0.75-book.price/320,0.12,0.7);
+      if(Math.random()<chance){
+        book.sales++;L.bookSales++;
+        const buyer=pick(S.neighbors);
+        earn(book.price,"vente du livre « "+book.title+" »");
+        addFriend(buyer.id,3);
+        chatSys("📚 « "+book.title+" » trouve un nouveau lecteur dans la cité.");
+        renderLife();
+      }
+    });
+  }
+  /* courrier spontané, toujours privé */
+  if(t>L.lastMailAt){
+    L.lastMailAt=t+rnd(150000,260000);
+    const from=pick(S.neighbors);
+    const texts=[
+      "Petit mot secret : ta maison devient vraiment belle, je suis passé·e devant tout à l'heure. 💌",
+      "On se fait un foot entre voisins bientôt ? Score discret, promis. ⚽",
+      "J'ai pensé à toi en cueillant des fleurs près de la fontaine. 🌸",
+      "Partez à la découverte du trésor ! 🗺️ On m'a dit qu'un trésor dormait près de la rivière…"
+    ];
+    const text=pick(texts);
+    receiveLetter(from.id,text,Math.random()<0.8,/trésor/.test(text)?"tresor":"");
+  }
+  /* vote de création libre lourde */
+  if(L.customVote){
+    const v=L.customVote;
+    if(t>v.nextVoteAt){
+      v.nextVoteAt=t+rnd(2800,5500);
+      const remaining=S.neighbors.filter(n=>!v.votedBy.includes(n.id));
+      if(remaining.length){
+        const n=pick(remaining);v.votedBy.push(n.id);
+        const yes=Math.random()<0.72;
+        if(yes)v.yes++;else v.no++;
+        bubble(n,yes?"👍":"👎");
+        chatSys("🗳️ "+speakerLabel(n)+(yes?" vote pour ":" vote contre ")+v.icon+" « "+v.name+" ».");
+        renderLife();
+      }
+    }
+    if(t>=v.endsAt||v.votedBy.length>=S.neighbors.length){
+      if(v.yes>v.no){
+        if(spend(v.cost,"Création libre votée par la communauté")){
+          addCustomObject(v.name,v.icon,v.size,v.desc);
+          gainSkill("bricolage",20);
+          toast(v.icon+" Vote accepté ("+v.yes+" pour, "+v.no+" contre) : « "+v.name+" » rejoint ton catalogue Construire !");
+          burst(S.player.x,S.player.y);
+        }else toast("🗳️ Vote accepté, mais solde insuffisant pour fabriquer « "+v.name+" » ("+v.cost+" MC).");
+      }else{
+        toast("🗳️ La communauté refuse « "+v.name+" » ("+v.yes+" pour, "+v.no+" contre). Essaie plus petit, sans vote.");
+        chatSys("🗳️ Proposition de création refusée par les voisins.");
+      }
+      L.customVote=null;renderLife();renderBuildPanel();
+    }
+  }
+  updateContextBar();
+  if(!L.lastProxAt||t-L.lastProxAt>1500){L.lastProxAt=t;updateProxInfo();}
 }
 
 /* ---------- Démarrage ---------- */
 function welcomeChat(){
   chatSys("🌳 Bienvenue dans le parc de "+city().name+", Micael !");
-  chatAdd("Lina","Salut Micael ! Ta parcelle est juste à côté de la parcelle libre 🏡","#e88ca0");
-  chatAdd("Chloé","On vote bientôt pour le premier bâtiment communautaire, onglet Ville 🗳️","#2e9e5b");
-  chatAdd("Hugo","Attention, la parcelle libre m'intéresse aussi… on se battra aux enchères, en toute amitié 😄","#ee964b");
+  chatAdd("Mim en rose · proximité","Salut ! Ta parcelle est juste à côté de la parcelle libre 🏡","#e88ca0");
+  chatAdd("Mim en vert · proximité","On vote bientôt pour le premier bâtiment communautaire, onglet Ville 🗳️","#2e9e5b");
+  chatSys("🔨 La parcelle libre à côté de chez toi est en vente : achat direct ou enchères contre tes voisins, en toute amitié.");
 }
 function renderAll(){
-  renderBuildPanel();renderAuctions();renderActivities();renderNeighbors();renderRanks();renderCity();updateHUD();
+  ensureLife();
+  renderBuildPanel();renderAuctions();renderActivities();renderNeighbors();renderRanks();renderCity();renderLife();updateHUD();
 }
 window.addEventListener("resize",resize);
 resize();fitWorld();recomputeNeeds();renderCityChoice();welcomeChat();renderAll();
