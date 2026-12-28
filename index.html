@@ -639,6 +639,89 @@
     #build-bar{left:8px;top:8px}
     #build-bar .bb-sub{display:none}
   }
+
+  /* ===== Corrections d'usage : modes justes, panneaux épurés, arrivée par étapes ===== */
+  /* Construire n'est coloré que lorsqu'il est le mode actif */
+  #mode-nav button[data-mode="build"]{color:var(--muted)}
+  #mode-nav button[data-mode="build"].on{color:var(--coral)}
+  /* Un panneau ouvert remplace les contrôles du parc */
+  #app.panel-open #joystick,#app.panel-open #btn-actions,#app.panel-open #context-bar,#app.panel-open #objective{display:none!important}
+  /* Le solde garde toujours son unité, même sur mobile */
+  .coins{position:relative}
+  .coins small{display:inline!important}
+  #mc-float{position:absolute;right:0;top:calc(100% + 5px);z-index:55;pointer-events:none;
+    background:rgba(34,49,41,.92);color:#f0ecdf;border-radius:999px;padding:3px 9px;
+    font-size:12px;font-weight:700;white-space:nowrap;opacity:0}
+  #mc-float.show{animation:mcFloat 2.2s ease forwards}
+  @keyframes mcFloat{0%{opacity:0;transform:translateY(4px)}18%{opacity:1;transform:none}
+    72%{opacity:1}100%{opacity:0;transform:translateY(-5px)}}
+  @media (prefers-reduced-motion: reduce){#mc-float.show{animation:none;opacity:1}}
+  /* Discuter : conversation d'abord, expressions visibles sans défiler */
+  #app[data-tab="social"] #panel-chips{display:none}
+  #tab-social.on{display:flex;flex-direction:column}
+  #tab-social #chatlog{height:clamp(118px,29dvh,290px);overflow-y:auto;flex:none;margin-bottom:6px;padding-right:2px}
+  #tab-social #emotes{margin:2px 0 7px;gap:5px}
+  #tab-social #emotes button{font-size:11.5px;padding:5px 9px;min-height:30px}
+  #tab-social .seg{margin-top:12px}
+  #tab-social #prox-info{margin:0 0 4px}
+  /* Construire : peu d'outils au démarrage, le reste à la demande */
+  #build-dock #tools.collapsed{grid-template-columns:repeat(5,1fr)}
+  #build-dock #tools.expanded{grid-template-columns:repeat(9,1fr)}
+  #app:not(.tools-expanded) #build-dock [data-dock="catalog"],
+  #app:not(.tools-expanded) #build-dock [data-dock="plus"]{display:none}
+  #build-bar{max-width:min(96%,620px)}
+  #build-bar .bb-sub{display:block}
+  /* Arrivée : une étape courte par écran */
+  #entry{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #entry .sheet{display:flex;flex-direction:column;
+    height:min(880px,calc(100dvh - 28px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));
+    max-height:calc(100dvh - 28px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:20px 24px 14px;overflow:hidden}
+  #entry:not([data-step="0"]) .entry-condition{display:none}
+  .entry-top{display:flex;align-items:baseline;gap:12px}
+  .entry-top h1{flex:1}
+  #entry-step-label{color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap}
+  .entry-condition{margin-top:10px;background:var(--chip);border:1px solid var(--line);
+    border-radius:12px;padding:10px 13px;font-size:13.5px;line-height:1.45}
+  .entry-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}
+  .entry-progress span{height:4px;border-radius:99px;background:var(--line)}
+  .entry-progress span.on{background:var(--green)}
+  .entry-step{display:none;overflow-y:auto;min-height:0;padding:8px 2px 12px}
+  .entry-step.on{display:block}
+  .entry-step h2{margin:6px 0 6px}
+  .entry-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);
+    padding-top:12px;margin-top:4px}
+  .entry-nav .grow{flex:1 1 150px}
+  #entry-msg{color:var(--danger);font-size:13px;font-weight:600;line-height:1.35}
+  .age-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  .age-row button{background:transparent;border:1px solid var(--line);border-radius:999px;
+    padding:9px 16px;font-weight:600;color:var(--ink)}
+  .age-row button.on{border-color:var(--green);background:var(--chip);color:var(--green-d)}
+  #account-preview{width:min(280px,74vw);height:auto;aspect-ratio:260/270;margin:2px auto 4px}
+  #entry-step-charter.on{display:flex;flex-direction:column;overflow:hidden}
+  #charter-scroll{flex:1;min-height:170px;overflow-y:auto;border:1px solid var(--line);
+    border-radius:14px;padding:4px 12px 12px;background:#faf8f1}
+  @media (prefers-color-scheme: dark){#charter-scroll{background:#24332b}}
+  .entry-recap{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+  .entry-recap div{background:#faf8f1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+  @media (prefers-color-scheme: dark){.entry-recap div{background:#24332b}}
+  @media (max-width:760px){
+    #build-dock #tools.collapsed{grid-template-columns:repeat(5,1fr)}
+    #build-dock #tools.expanded{grid-template-columns:repeat(5,1fr)}
+    #build-dock #tools button{font-size:10.5px}
+    #build-bar .bb-sub{display:block;font-size:11px}
+    #entry .sheet{padding:16px 16px 12px}
+    .entry-top h1{font-size:29px}
+    #entry .cities{grid-template-columns:repeat(3,1fr);gap:7px}
+    #entry .city-card{padding:10px 8px}
+    #entry .city-card .nm{font-size:17px}
+    #entry .city-card small{display:none}
+    #entry .city-card .open-tag,#entry .city-card .lock{font-size:10px;line-height:1.3}
+    .entry-recap{grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+    .entry-recap div{padding:8px 10px;font-size:12px}
+    #tab-social #chatlog{height:104px}
+    #tab-social #emotes button{font-size:11px;padding:4px 8px}
+  }
 </style>
 </head>
 <body>
@@ -647,7 +730,7 @@
     <div class="city-badge"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14c-3.5 0-6-2.4-6-5.5C6 5 8.7 3 12 3s6 2 6 5.5c0 3.1-2.5 5.5-6 5.5Z"/><path d="M5 21h14"/></svg>
       <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">1re ville · ouverte</small></span>
     </div>
-    <div class="coins" title="MimsCoin : solde de départ 3 000 MC, puis 1 minute de présence réelle = 1 MC, sans plafond"><span id="hud-coins">3 000</span> <small>MC</small></div>
+    <div class="coins" title="MimsCoin : solde de départ 3 000 MC, puis 1 minute de présence réelle = 1 MC, sans plafond"><span id="hud-coins">3 000</span> <small>MC</small><span id="mc-float" role="status" aria-live="polite"></span></div>
     <div class="gauge" id="hud-weather" title="Météo réelle et heure de France — clique pour le détail" style="cursor:pointer"><span id="hud-weather-ic"></span><span id="hud-weather-txt">France · --:--</span></div>
     <div class="gauge" title="Prestige de la ville" style="display:none"><span></span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
     <div class="spacer"></div>
@@ -683,7 +766,7 @@
       </div>
       <div id="sysline" role="status" aria-live="polite"></div>
       <div id="objective" role="status"><span class="obj-txt" id="obj-txt"></span><button id="obj-show">Montrer</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
-      <div id="build-bar"><span class="bb-title">Construire<span class="bb-sub">Ta parcelle, case par case — touche une case de la grille</span></span><button id="btn-build-preview">Aperçu</button><button id="btn-build-back">Retour au parc</button></div>
+      <div id="build-bar"><span class="bb-title" id="build-bar-title">Ta parcelle — touche la grille pour poser un mur<span class="bb-sub" id="build-bar-sub">Outil Mur actif · 20 MC par mur · glisse pour en poser plusieurs</span></span><button id="btn-build-preview">Aperçu</button><button id="btn-build-back">Retour au parc</button></div>
       <div id="build-dock" aria-label="Outils de construction"><div class="dock-row"><button data-dock="palette">Couleurs &amp; matériaux</button><button data-dock="catalog">Catalogue</button><button data-dock="plus">Étages &amp; sauvegarde</button></div></div>
       <div id="joystick" aria-label="Joystick : glisse pour déplacer ton mim"><div id="joy-knob"></div></div>
       <button id="btn-mic" aria-label="Voix de proximité, micro coupé par défaut" title="Voix de proximité pair à pair, sans enregistrement — micro coupé par défaut"><span id="mic-state">coupé</span></button>
@@ -769,19 +852,17 @@
 
       <!-- DISCUSSION -->
       <div class="tabpage" id="tab-social">
-        <h2>Discuter</h2>
-        <p class="sub">La discussion de proximité fonctionnera dès que des joueurs seront là : on n'entend que les mims proches, sans prénom au-dessus de la tête. En attendant les premiers habitants, tu peux déjà dire bonjour à la fontaine et laisser un mot dans le journal ci-dessous.</p>
-        <div class="seg" style="margin-bottom:8px" role="tablist" aria-label="Canal de discussion">
-          <button id="chan-prox" class="on"> Proximité</button>
-          <button id="chan-amis"> Amis</button>
-          <button id="chan-epoux" disabled title="S'ouvre après le mariage"> Époux</button>
-        </div>
-        <p class="sub" id="prox-info" style="margin-bottom:8px"></p>
-        <div id="chatlog"></div>
+        <div id="chatlog" aria-label="Conversation"></div>
         <form id="chatform">
           <input id="chatinput" type="text" maxlength="140" placeholder="Parle aux voisins proches…" autocomplete="off">
           <button class="btn" type="submit">Envoyer</button>
         </form>
+        <div class="seg" role="tablist" aria-label="Canal de discussion">
+          <button id="chan-prox" class="on"> Proximité</button>
+          <button id="chan-amis"> Amis</button>
+          <button id="chan-epoux" disabled title="S'ouvre après le mariage"> Époux</button>
+        </div>
+        <p class="sub" id="prox-info"></p>
         <div class="label">Habitants</div>
         <div class="card" id="neighbor-list" style="padding:4px 12px"></div>
         <div class="label">Amour, fiançailles &amp; mariage</div>
@@ -820,58 +901,87 @@
   </nav>
 </div>
 
-<!-- Entrée : compte, ville unique ouverte, charte -->
+<!-- Entrée : quatre étapes courtes, une par écran -->
 <div class="overlay open" id="entry">
   <div class="sheet">
-    <h1>Bienvenue à MimsPark</h1>
-    <p class="sub" style="font-size:14.5px;margin-top:6px">Une cité à fonder, entre adultes : ta première maison, ta carrière, ta vie sociale et amoureuse, et une ville qui grandit avec ses habitants. Le terrain est vierge — parc central, fontaine et parcelles libres. La première maison sera la tienne.</p>
+    <div class="entry-top">
+      <h1>Bienvenue à MimsPark</h1>
+      <span id="entry-step-label">Étape 1 sur 4 · Compte</span>
+    </div>
+    <p class="entry-condition"><b>Pour entrer dans la cité :</b> avoir <b>25 ans ou plus</b>, choisir un pseudo, créer ton cube, puis lire et accepter la charte. MimsPark est un jeu de vie sociale pensé pour des adultes.</p>
+    <div class="entry-progress" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
 
-    <h2>1. Ton compte</h2>
-    <p class="sub">Choisis ton pseudo et l'apparence de ton mim cube. Ton pseudo s'affiche dans ton compte, ta signature de discussion et tes lettres — jamais au-dessus de ton mim dans le parc, où l'on se reconnaît à l'apparence.</p>
-    <div class="account-grid">
-      <div>
-        <canvas id="account-preview" width="190" height="200" aria-label="Aperçu de ton mim"></canvas>
-        <p class="sub" style="text-align:center;margin-top:6px">Ton mim cube, tel qu'on le verra dans le parc.</p>
+    <!-- Étape 1 : compte -->
+    <section class="entry-step on" id="entry-step-account" aria-label="Étape 1 : ton compte">
+      <h2>Ton compte</h2>
+      <p class="sub">D'abord, ton âge : la cité est réservée aux adultes de 25 ans et plus.</p>
+      <div class="age-row" role="group" aria-label="Vérification d'âge">
+        <button type="button" id="age-yes">J'ai 25 ans ou plus</button>
+        <button type="button" id="age-no">J'ai moins de 25 ans</button>
       </div>
-      <div>
-        <div class="label" style="margin-top:0">Ton pseudo</div>
-        <input class="field" id="account-pseudo" type="text" maxlength="16" placeholder="Ex. Léa, Hugo, Nadia…" autocomplete="off">
-        <div id="account-look"></div>
+      <p class="sub" id="age-status">Choisis une réponse pour continuer.</p>
+      <div class="label">Ton pseudo</div>
+      <input class="field" id="account-pseudo" type="text" maxlength="16" placeholder="Ex. Léa, Hugo, Nadia…" autocomplete="off">
+      <p class="sub">Ton pseudo s'affiche dans ton compte, ta signature de discussion et tes lettres — jamais au-dessus de ton cube dans le parc, où l'on se reconnaît à l'apparence.</p>
+      <div class="card" style="margin-top:12px">
+        <h3>Sauvegarder et reprendre ton profil</h3>
+        <p class="sub" style="margin-bottom:8px">Ton profil n'est pas enregistré automatiquement : <b>« Sauvegarder mon profil » télécharge un fichier</b> avec ton pseudo, ton cube et l'acceptation de la charte. Quand tu reviens, <b>« Reprendre un profil »</b> te fait choisir ce fichier et tout est restauré. Sans ce fichier, tu repars avec un nouveau profil. Ta maison, elle, se sauvegarde en fichier JSON depuis Construire.</p>
+        <div class="row">
+          <button class="btn small sun" id="btn-profile-save">Sauvegarder mon profil (fichier)</button>
+          <button class="btn small ghost" id="btn-profile-load">Reprendre un profil sauvegardé</button>
+          <input type="file" id="profile-file" accept="application/json" hidden>
+        </div>
+        <p class="sub" id="profile-status" style="margin:8px 0 0">Nouveau profil : confirme ton âge et choisis un pseudo pour commencer.</p>
       </div>
-    </div>
-    <div class="row" style="margin-top:6px">
-      <button class="btn small sun" id="btn-profile-save">Sauvegarder mon profil (fichier)</button>
-      <button class="btn small ghost" id="btn-profile-load">Reprendre un profil sauvegardé</button>
-      <input type="file" id="profile-file" accept="application/json" hidden>
-      <span class="tag" id="profile-status">Nouveau profil : choisis un pseudo pour commencer.</span>
-    </div>
-
-    <h2>2. Ta ville</h2>
-    <p class="sub">Une seule ville est ouverte au départ, et elle est encore vide : <b>0 habitant</b>, aucune maison, en attente des premiers habitants. Les autres villes ouvriront quand il y aura assez de joueurs pour les peupler.</p>
-    <div class="cities" id="city-choice"></div>
-
-    <h2>3. Comment jouer</h2>
-    <div class="steps">
-      <div class="step"><b>Se déplacer</b>Glisse le petit joystick en bas à gauche, ou touche le sol : ton mim marche jusque-là, la caméra le suit.</div>
-      <div class="step"><b>Discuter</b>Quand des joueurs seront là, on parlera de proximité, sans prénom au-dessus des mims. Gestes, lettres privées et voix y sont déjà prêts.</div>
-      <div class="step"><b>Construire</b>Le bouton Construire ouvre le moteur en plein écran sur ta parcelle vierge : murs, portes, fenêtres, sols, toit, meubles, étages.</div>
-      <div class="step"><b>Ville</b>Vote les bâtiments communs, choisis un métier exercé par de vrais joueurs, et suis la croissance de la cité, partie de zéro.</div>
-      <div class="step"><b>Ton solde de départ</b>Tu commences avec <b>3 000 MC</b> offerts pour ta première maison, affichés en haut de l'écran. Ensuite, 1 minute de présence = 1 MC, sans plafond.</div>
-      <div class="step"><b>Première minute</b>Un objectif discret en haut te guide : te déplacer, rejoindre la fontaine, dire bonjour, puis construire. Fermable à tout moment.</div>
-    </div>
-
-    <h2>4. La charte du jeu</h2>
-    <div class="row"><button class="btn small sun" id="btn-read-charter">Lire la charte avant d'entrer</button>
-    <span class="tag" id="charter-gate-note">La charte se lit jusqu'au bout pour pouvoir l'accepter.</span></div>
-    <section class="charter" id="charter-entry" aria-label="Charte du jeu">
-      <h2>La charte de MimsPark</h2>
-      <p class="sub" style="margin:0">Les règles fondatrices de la cité. En entrant dans le parc, tu les acceptes. Tu pourras la relire à tout moment, et le Maître du jeu te l'expliquera si tu le lui demandes.</p>
-      <div class="charter-articles" id="charter-articles-entry"></div>
-      <p class="charter-oath">« Je construis avec les autres, je crée librement chez moi, je ne fais de mal à personne, et je fais grandir ma cité par la beauté et la bienveillance. »</p>
     </section>
-    <div class="row entry-actions">
-      <button class="btn coral" id="btn-enter" style="font-size:16px;padding:12px 28px">J'accepte la charte — entrer dans la cité</button>
-      <span class="tag">Valfleur ouverte · 0 habitant · terrain vierge</span>
+
+    <!-- Étape 2 : le cube -->
+    <section class="entry-step" id="entry-step-cube" aria-label="Étape 2 : ton cube">
+      <h2>Ton cube</h2>
+      <p class="sub" style="text-align:center">C'est lui que les autres verront dans le parc, de face, avec son expression.</p>
+      <canvas id="account-preview" width="260" height="270" aria-label="Aperçu de ton mim cube"></canvas>
+      <div id="account-look"></div>
+    </section>
+
+    <!-- Étape 3 : la charte -->
+    <section class="entry-step" id="entry-step-charter" aria-label="Étape 3 : la charte">
+      <h2>La charte du jeu</h2>
+      <p class="sub">Lis-la jusqu'au bout dans le cadre ci-dessous : le bouton pour continuer s'activera à la fin.</p>
+      <div id="charter-scroll" tabindex="0" aria-label="Texte de la charte, à faire défiler">
+        <section class="charter" id="charter-entry" aria-label="Charte du jeu" style="margin-top:8px">
+          <h2>La charte de MimsPark</h2>
+          <p class="sub" style="margin:0">Les règles fondatrices de la cité. En entrant dans le parc, tu les acceptes. Tu pourras la relire à tout moment, et le Maître du jeu te l'expliquera si tu le lui demandes.</p>
+          <div class="charter-articles" id="charter-articles-entry"></div>
+          <p class="charter-oath">« Je construis avec les autres, je crée librement chez moi, je ne fais de mal à personne, et je fais grandir ma cité par la beauté et la bienveillance. »</p>
+        </section>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <p class="sub grow" id="charter-gate-note" style="margin:0">Fais défiler la charte jusqu'au serment final pour pouvoir continuer.</p>
+        <button class="btn small ghost" id="btn-charter-end" type="button">Aller à la fin de la charte</button>
+      </div>
+    </section>
+
+    <!-- Étape 4 : entrer -->
+    <section class="entry-step" id="entry-step-enter" aria-label="Étape 4 : entrer dans la cité">
+      <h2>Entrer dans la cité</h2>
+      <p class="sub">Une seule ville est ouverte au départ, sur un terrain vierge : parc central, fontaine et parcelles libres. Les autres villes ouvriront quand il y aura assez de joueurs pour les peupler.</p>
+      <div class="cities" id="city-choice"></div>
+      <div class="entry-recap">
+        <div><b id="recap-pseudo">Ton pseudo</b><br>Ton cube te représentera dans le parc, sans prénom au-dessus de la tête.</div>
+        <div><b>Solde de départ : 3 000 MC</b><br>Pour ta première maison. Ensuite, 1 minute de présence réelle = 1 MC, sans plafond.</div>
+        <div><b id="recap-pop">Population : 0 habitant</b><br>Tu seras le premier habitant : la population passera à 1 dès ton entrée, et la première maison sera la tienne.</div>
+        <div><b>Première minute</b><br>Un objectif discret en haut de l'écran te guide : te déplacer, rejoindre la fontaine, dire bonjour, construire. Fermable à tout moment.</div>
+      </div>
+      <div class="row">
+        <button class="btn coral" id="btn-enter" style="font-size:16px;padding:12px 28px">J'accepte la charte — entrer dans la cité</button>
+        <span class="tag" id="entry-pop-tag">Valfleur ouverte · population : 0 · terrain vierge</span>
+      </div>
+    </section>
+
+    <div class="entry-nav">
+      <button class="btn ghost" id="entry-prev" style="display:none">Retour</button>
+      <span class="grow" id="entry-msg" role="status"></span>
+      <button class="btn" id="entry-next">Créer mon cube</button>
     </div>
   </div>
 </div>
@@ -915,7 +1025,9 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const fmt=n=>Math.round(n).toLocaleString("fr-FR");
 const now=()=>Date.now();
 /* Compte du joueur : pseudo + apparence du mim, créés à l'entrée */
-let ACCOUNT={pseudo:"",look:null,created:false,charterAccepted:false};
+let ACCOUNT={pseudo:"",look:null,created:false,charterAccepted:false,ageConfirmed:false};
+const ENTRY_STATE={step:0,ageOk:false,charterRead:false};
+let buildToolsExpanded=false;
 const pseudo=()=>(ACCOUNT.pseudo||"").replace(/[<>&"'`\\]/g,"").slice(0,16)||"Mim";
 
 const W=36,H=27;
@@ -1044,10 +1156,10 @@ function freshState(cityId){
   const city=CITIES.find(c=>c.id===cityId)||CITIES[0];
   const neighbors=[]; /* aucun faux joueur dans le parc */
   return {
-    cityId:city.id, coins:3000, mode:"explore", tool:"select", color:"#e3d5b8", material:"standard",
+    cityId:city.id, coins:3000, mode:"explore", tool:"wall", color:"#e3d5b8", material:"standard",
     catalogSel:"canape", level:0, roofInEdit:false, bidStep:100, selection:null, visiting:null,
     ownedRects:[{...RECT.player}], levels:[starterLevel()],
-    player:{name:""+pseudo()+"",x:12.5,y:16.8,tx:12.5,ty:16.8,color:"#315c49",hair:"#3a2a1a",skin:"#f2c9a4",bubble:"",bubbleUntil:0},
+    player:{name:""+pseudo()+"",x:12.5,y:16.8,tx:12.5,ty:16.8,face:{x:0.35,y:0.85},color:"#315c49",hair:"#3a2a1a",skin:"#f2c9a4",bubble:"",bubbleUntil:0},
     neighbors, absent:{level:emptyLevel(),gone:true}, /* aucune maison préconstruite */
     auctions:{
       libre:{id:"libre",rect:{...RECT.libre},title:"Parcelle libre à côté de chez toi",desc:"Terrain vierge, côte à côte avec ton domaine. Réserve-la maintenant si tu veux un grand jardin ; plus tard, ces parcelles s'enchériront entre voisins.",
@@ -1071,6 +1183,11 @@ function freshState(cityId){
 }
 S=freshState("valfleur");
 const city=()=>CITIES.find(c=>c.id===S.cityId);
+/* Population unique partout : toi dès l'entrée, plus les vrais habitants et les enfants */
+function populationCount(){
+  const kids=S.life&&S.life.sim&&Array.isArray(S.life.sim.children)?S.life.sim.children.length:0;
+  return (S.entered?1:0)+S.neighbors.length+kids;
+}
 const personName=id=>{
   if(id==="player")return ""+pseudo()+"";
   const n=S.neighbors.find(x=>x.id===id);
@@ -1109,12 +1226,13 @@ function attractiveness(){
 }
 function cityScore(){
   const beautyTotal=houseRankings().reduce((a,r)=>a+r.beauty,0);
+  S.pop=populationCount();
   return Math.round(beautyTotal+S.pop*1.6+needsAvg()*14);
 }
 function cityRankings(){
   const beautyTotal=houseRankings().reduce((a,r)=>a+r.beauty,0);
   const rows=S.simCities.map(c=>({...c,score:Math.round(c.beauty+c.pop*1.6+c.needs*14),me:false}));
-  rows.push({name:city().name,beauty:beautyTotal,pop:S.pop,needs:Math.round(needsAvg()),score:cityScore(),me:true});
+  rows.push({name:city().name,beauty:beautyTotal,pop:populationCount(),needs:Math.round(needsAvg()),score:cityScore(),me:true});
   return rows.sort((a,b)=>b.score-a.score);
 }
 function prestigeInfo(){
@@ -1444,7 +1562,7 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
   g.translate(cx,baseY-bounce);
   g.rotate(tilt);
   g.scale(1,squash);
-  const W2=16.5*u,H=19.5*u,D=8.25*u; /* proportions de cube */
+  const W2=15*u,H=25*u,D=3.4*u; /* cube vu de face : dessus fin, visage bien visible */
   const B=[0,0],L=[-W2,-D],R=[W2,-D],F=[0,-H],TL=[-W2,-H-D],TR=[W2,-H-D],TB=[0,-H-2*D];
   const poly2=(pts,fill)=>{
     g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
@@ -1473,29 +1591,28 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
   /* motif de tenue, sobre */
   if(!back&&outfit==="raye"){
     g.strokeStyle="rgba(245,242,234,.75)";g.lineWidth=3*u;
-    [0.30,0.42].forEach(b=>{
-      const p1=fp(0.06,b),p2=fp(0.94,b);
-      g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.stroke();
+    [0.16,0.26].forEach(b=>{
+      const p1=fpb(-0.94,b),p2=fpb(0,b),p3=fpb(0.94,b);
+      g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.lineTo(p3[0],p3[1]);g.stroke();
     });
   }
   if(!back&&outfit==="veste"){
-    const j1=fp(0.10,0.46),j2=fp(0.90,0.46),j3=fp(0.90,0.06),j4=fp(0.10,0.06);
-    poly2([j1,j2,j3,j4],shade(body,0.80));
+    poly2([fpb(-0.92,0.30),fpb(0,0.32),fpb(0.92,0.30),fpb(0.92,0.04),fpb(0,0.02),fpb(-0.92,0.04)],shade(body,0.80));
     g.strokeStyle="rgba(245,242,234,.85)";g.lineWidth=2*u;
-    const c1=fp(0.5,0.46),c2=fp(0.5,0.06);
+    const c1=fpb(0,0.32),c2=fpb(0,0.02);
     g.beginPath();g.moveTo(c1[0],c1[1]);g.lineTo(c2[0],c2[1]);g.stroke();
     g.fillStyle="#e9e2cf";
-    [0.36,0.26,0.16].forEach(b=>{const d=fp(0.5,b);g.beginPath();g.arc(d[0],d[1],1.5*u,0,7);g.fill();});
+    [0.24,0.16,0.08].forEach(b=>{const d=fpb(0,b);g.beginPath();g.arc(d[0],d[1],1.5*u,0,7);g.fill();});
   }
   if(!back&&outfit==="carreaux"){
     g.strokeStyle="rgba(245,242,234,.55)";g.lineWidth=2.2*u;
-    [0.18,0.30,0.42].forEach(b=>{const p1=fp(0.05,b),p2=fp(0.95,b);
-      g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.stroke();});
-    [0.28,0.5,0.72].forEach(a=>{const p1=fp(a,0.48),p2=fp(a,0.04);
+    [0.10,0.19,0.28].forEach(b=>{const p1=fpb(-0.95,b),p2=fpb(0,b),p3=fpb(0.95,b);
+      g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.lineTo(p3[0],p3[1]);g.stroke();});
+    [-0.62,-0.3,0.3,0.62].forEach(a=>{const p1=fpb(a,0.32),p2=fpb(a,0.03);
       g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.stroke();});
   }
   if(!back&&outfit==="etoile"){
-    const c=fp(0.5,0.30);
+    const c=fpb(0,0.17);
     g.fillStyle="#b08a45";g.beginPath();
     g.moveTo(c[0],c[1]-4.5*u);g.lineTo(c[0]+3.2*u,c[1]);g.lineTo(c[0],c[1]+4.5*u);g.lineTo(c[0]-3.2*u,c[1]);
     g.closePath();g.fill();
@@ -1505,8 +1622,8 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     if(hairStyle==="long"){
       poly2([TL,F,TR,TB],shade(hair,1.05));
       /* pans latéraux */
-      poly2([TL,[-W2,-H-D+17*u],[-W2+5*u,-H-D+20*u],[-W2+5*u,-H-D+3*u]],shade(hair,0.9));
-      poly2([TR,[W2,-H-D+17*u],[W2-5*u,-H-D+20*u],[W2-5*u,-H-D+3*u]],shade(hair,0.98));
+      poly2([TL,[-W2,-H-D+20*u],[-W2+5*u,-H-D+23*u],[-W2+5*u,-H-D+3*u]],shade(hair,0.9));
+      poly2([TR,[W2,-H-D+20*u],[W2-5*u,-H-D+23*u],[W2-5*u,-H-D+3*u]],shade(hair,0.98));
     }else{
       /* calotte fine sur le dessus, frange sur la face avant */
       poly2([TL,F,TR,TB],shade(hair,1.06));
@@ -1527,29 +1644,28 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
   }
   if(back){
     /* dos sobre : panneau de tenue, aucun visage */
-    const b1=fp(0.18,0.78),b2=fp(0.82,0.78),b3=fp(0.82,0.24),b4=fp(0.18,0.24);
-    poly2([b1,b2,b3,b4],shade(body,0.88));
+    poly2([fpb(-0.7,0.82),fpb(0,0.84),fpb(0.7,0.82),fpb(0.7,0.2),fpb(0,0.18),fpb(-0.7,0.2)],shade(body,0.88));
   }else{
     /* visage simple et élégant sur la face avant */
-    const vpts=[fpb(-0.80,0.88),fpb(0,0.90),fpb(0.80,0.88),fpb(0.80,0.36),fpb(0,0.34),fpb(-0.80,0.36)];
+    const vpts=[fpb(-0.88,0.94),fpb(0,0.96),fpb(0.88,0.94),fpb(0.88,0.34),fpb(0,0.32),fpb(-0.88,0.34)];
     poly2(vpts,skin);
     g.strokeStyle="rgba(28,40,34,.14)";g.lineWidth=1.2*u;
     g.beginPath();vpts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke();
     /* arête centrale du cube, par-dessus le visage */
     g.strokeStyle="rgba(28,40,34,.10)";
-    g.beginPath();const ca=fpb(0,0.90),cb=fpb(0,0.34);g.moveTo(ca[0],ca[1]);g.lineTo(cb[0],cb[1]);g.stroke();
+    g.beginPath();const ca=fpb(0,0.96),cb=fpb(0,0.32);g.moveTo(ca[0],ca[1]);g.lineTo(cb[0],cb[1]);g.stroke();
     const expr=pose==="demande"?"demande":pose==="salut"?"saluer":expression==="joyeux"?"rire":expression;
     const brow=(a,dy,tilt)=>{
-      const e=fpb(a,0.80+dy);
-      g.strokeStyle="#26332c";g.lineWidth=1.6*u;g.lineCap="round";
-      g.beginPath();g.moveTo(e[0]-2.6*u,e[1]+tilt*u);g.lineTo(e[0]+2.6*u,e[1]-tilt*u);g.stroke();
+      const e=fpb(a,0.86+dy);
+      g.strokeStyle="#26332c";g.lineWidth=2.2*u;g.lineCap="round";
+      g.beginPath();g.moveTo(e[0]-3*u,e[1]+tilt*u);g.lineTo(e[0]+3*u,e[1]-tilt*u);g.stroke();
     };
     if(expr==="concentre"){brow(-0.34,-0.02,-1.2);brow(0.34,-0.02,1.2);}
     if(expr==="triste"){brow(-0.34,0.02,1.4);brow(0.34,0.02,-1.4);}
     if(expr==="etonne"){brow(-0.34,0.05,0);brow(0.34,0.05,0);}
     if(expr==="fier"){brow(-0.34,0.03,-0.5);brow(0.34,0.03,0.5);}
     const eye=(a)=>{
-      const e=fpb(a,0.68);
+      const e=fpb(a,0.72);
       g.strokeStyle="#26332c";g.lineWidth=1.9*u;g.lineCap="round";
       if(expr==="rire"||expr==="saluer"){
         g.beginPath();g.moveTo(e[0]-2.4*u,e[1]+1*u);g.quadraticCurveTo(e[0],e[1]-2.2*u,e[0]+2.4*u,e[1]+1*u);g.stroke();
@@ -1569,13 +1685,13 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
         g.fillStyle="#26332c";g.beginPath();g.ellipse(e[0],e[1],2*u,2.7*u,0,0,7);g.fill();
         g.fillStyle="#f5f2ea";g.beginPath();g.arc(e[0]-0.6*u,e[1]-0.9*u,0.65*u,0,7);g.fill();
       }else{
-        g.fillStyle="#26332c";g.beginPath();g.ellipse(e[0],e[1],1.55*u,2.1*u,0,0,7);g.fill();
+        g.fillStyle="#26332c";g.beginPath();g.ellipse(e[0],e[1],1.95*u,2.7*u,0,0,7);g.fill();
       }
     };
     eye(-0.34);eye(0.34);
     /* bouche selon l'expression */
     g.strokeStyle="#7a4a3a";g.lineWidth=1.7*u;g.lineCap="round";
-    const m1=fpb(-0.16,0.50),m2=fpb(0,0.46),m3=fpb(0.16,0.50);
+    const m1=fpb(-0.19,0.50),m2=fpb(0,0.45),m3=fpb(0.19,0.50);
     if(expr==="neutre"||expr==="concentre"){
       const n1=fpb(-0.11,0.49),n2=fpb(0.11,0.49);
       g.beginPath();g.moveTo(n1[0],n1[1]);g.lineTo(n2[0],n2[1]);g.stroke();
@@ -1605,31 +1721,31 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     }
     /* joues à peine rosées */
     g.fillStyle="rgba(201,122,95,.28)";
-    [-0.56,0.56].forEach(a=>{const c=fpb(a,0.55);g.beginPath();g.ellipse(c[0],c[1],2.6*u,1.6*u,0,0,7);g.fill();});
+    [-0.60,0.60].forEach(a=>{const c=fpb(a,0.57);g.beginPath();g.ellipse(c[0],c[1],3*u,1.9*u,0,0,7);g.fill();});
   }
   /* accessoires */
   if(accessory==="echarpe"){
-    poly2([fpb(-0.94,0.34),fpb(0,0.36),fpb(0.94,0.34),fpb(0.94,0.20),fpb(0,0.18),fpb(-0.94,0.20)],"#9c4a3c");
+    poly2([fpb(-0.94,0.32),fpb(0,0.34),fpb(0.94,0.32),fpb(0.94,0.18),fpb(0,0.16),fpb(-0.94,0.18)],"#9c4a3c");
     const s1=fp(0.68,0.20),s2=fp(0.84,0.20),s3=fp(0.84,0.02),s4=fp(0.68,0.02);
     poly2([s1,s2,s3,s4],"#8a4034");
   }
   if(accessory==="lunettes"&&!back){
     g.strokeStyle="#26332c";g.lineWidth=1.8*u;
     [-0.34,0.34].forEach(a=>{
-      const e=fpb(a,0.68);
+      const e=fpb(a,0.72);
       g.beginPath();g.ellipse(e[0],e[1],4.6*u,4.2*u,0,0,7);g.stroke();
     });
     const b1=fpb(-0.20,0.70),b2=fpb(0.20,0.70);
     g.beginPath();g.moveTo(b1[0],b1[1]);g.lineTo(b2[0],b2[1]);g.stroke();
   }
   if(accessory==="chapeau"){
-    g.fillStyle="#4a3b2c";g.beginPath();g.ellipse(0,-H-2*D+3*u,20*u,6.5*u,0,0,7);g.fill();
+    g.fillStyle="#4a3b2c";g.beginPath();g.ellipse(0,-H-2*D+3*u,18*u,5.5*u,0,0,7);g.fill();
     g.fillStyle="#5d4a36";g.beginPath();g.roundRect(-11*u,-H-2*D-11*u,22*u,14*u,3*u);g.fill();
     g.fillStyle="#b08a45";g.fillRect(-11*u,-H-2*D-1*u,22*u,3*u);
   }
   if(accessory==="casquette"){
     g.fillStyle=shade(body,0.72);g.beginPath();
-    g.ellipse(0,-H-2*D+3.5*u,15.5*u,6*u,0,Math.PI,0);g.fill();
+    g.ellipse(0,-H-2*D+3.5*u,14.5*u,5.5*u,0,Math.PI,0);g.fill();
     if(!back){
       const v=fp(0.5,1.0);
       g.fillStyle=shade(body,0.62);g.beginPath();
@@ -1638,15 +1754,15 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
   }
   if(accessory==="bonnet"){
     g.fillStyle="#7a3049";g.beginPath();
-    g.ellipse(0,-H-2*D+4*u,16.5*u,9*u,0,Math.PI,0);g.fill();
+    g.ellipse(0,-H-2*D+4*u,15.5*u,8.5*u,0,Math.PI,0);g.fill();
     g.fillStyle="#8f3d57";g.beginPath();
-    g.roundRect(-16.5*u,-H-2*D+1*u,33*u,6*u,3*u);g.fill();
+    g.roundRect(-15.5*u,-H-2*D+1*u,31*u,6*u,3*u);g.fill();
     g.fillStyle="#e9e2cf";g.beginPath();g.arc(0,-H-2*D-8*u,4.6*u,0,7);g.fill();
   }
   if(accessory==="casque"){
     g.strokeStyle="#2e3d5c";g.lineWidth=4.4*u;g.lineCap="round";
-    g.beginPath();g.arc(0,-H-2*D+7*u,16*u,Math.PI*1.08,Math.PI*1.92);g.stroke();
-    [-17,17].forEach(dx=>{
+    g.beginPath();g.arc(0,-H-2*D+7*u,15*u,Math.PI*1.08,Math.PI*1.92);g.stroke();
+    [-15.5,15.5].forEach(dx=>{
       g.fillStyle="#2e3d5c";g.beginPath();
       g.roundRect(dx*u-4.4*u,-H-D-4*u,8.8*u,15*u,4*u);g.fill();
       g.fillStyle="#b08a45";g.beginPath();
@@ -1655,7 +1771,7 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
   }
   if(accessory==="soleil"&&!back){
     [-0.34,0.34].forEach(a=>{
-      const e=fpb(a,0.68);
+      const e=fpb(a,0.72);
       g.fillStyle="#1d2733";g.beginPath();
       g.roundRect(e[0]-5*u,e[1]-3.6*u,10*u,7.2*u,3*u);g.fill();
       g.fillStyle="rgba(233,226,207,.5)";g.beginPath();
@@ -1672,7 +1788,7 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     g.lineTo(5*u,cy-3*u);g.lineTo(10*u,cy-8*u);g.lineTo(10*u,cy);g.closePath();g.fill();
   }
   if(accessory==="fleur"){
-    const c=[13*u,-H-2*D+4*u];
+    const c=[12*u,-H-2*D+4*u];
     g.fillStyle="#d9a7b8";
     for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
       g.beginPath();g.arc(c[0]+Math.cos(a)*3.4*u,c[1]+Math.sin(a)*3.4*u,2.6*u,0,7);g.fill();}
@@ -1729,13 +1845,17 @@ function drawAvatar(person,isPlayer){
     const sx=dxw-dyw,sy=(dxw+dyw)*0.5,m=Math.hypot(sx,sy)||1;
     person.face={x:sx/m,y:sy/m};
   }
-  const face=person.face||{x:0.45,y:0.75};
+  const rawFace=person.face||{x:0.35,y:0.85};
+  /* Au repos et en pose, le cube se tourne vers la caméra : visage et
+     expression toujours visibles. Le dos ne paraît qu'en marchant
+     franchement vers le fond du parc. */
+  const face=moving?rawFace:{x:clamp(rawFace.x,-0.55,0.55)||0.35,y:0.85};
   if(person._lx==null){person._lx=person.x;person._ly=person.y;person._walk=0;}
   person._walk+=Math.hypot(person.x-person._lx,person.y-person._ly);
   person._lx=person.x;person._ly=person.y;
   const phase=person._walk*5.4;
   const p=iso(person.x,person.y,0);
-  const u=cam.scale*(person.scale||1)*1.62;
+  const u=cam.scale*(person.scale||1)*2.3;
   const pose=requesting?"demande":(!moving&&person.pose&&now()<person.pose.until?person.pose.kind:null);
   const bounce=moving?Math.abs(Math.sin(phase))*3.4*u
     :pose==="danse"?Math.abs(Math.sin(now()/150))*4.5*u
@@ -1744,7 +1864,7 @@ function drawAvatar(person,isPlayer){
   const squash=moving?Math.sin(phase*2)*0.022:0;
   const look=isPlayer&&S.life?S.life.look:null;
   drawCubeMim(ctx,p[0],p[1]+2*u,u,person,{
-    look:look||undefined,face:face,back:face.y<-0.22,pose:pose,
+    look:look||undefined,face:face,back:moving&&face.y<-0.55,pose:pose,
     expression:isPlayer?lifeExpression(pose):(person.expression||"sourire"),
     bounce:bounce,tilt:tilt,squash:squash});
   if(isPlayer&&S.job){
@@ -2027,7 +2147,7 @@ function resize(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
 }
 const CAM={follow:true};
-const defaultScale=()=>clamp(Math.min(CW,CH)/400,0.95,1.42);
+const defaultScale=()=>clamp(Math.min(CW,CH)/360,1.05,1.55);
 function centerOnPlayer(){
   const p=iso(S.player.x,S.player.y,0);
   cam.ox+=CW/2-p[0];cam.oy+=CH*0.54-p[1];
@@ -2105,7 +2225,11 @@ function toast(text){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3600);
 }
 function bubble(person,text,dur){person.bubble=text;person.bubbleUntil=now()+(dur||4200);}
+let lastChatKey="",lastChatAt=0;
 function chatAdd(who,text,color,cls){
+  const key=(who||"")+"|"+text;
+  if(key===lastChatKey&&now()-lastChatAt<6000)return; /* jamais deux fois le même message */
+  lastChatKey=key;lastChatAt=now();
   const log=$("#chatlog"),div=document.createElement("div");
   div.className="msg "+(cls||"them");
   if(who){const w=document.createElement("span");w.className="who";w.textContent=who;if(color)w.style.color=color;div.appendChild(w);}
@@ -2114,7 +2238,12 @@ function chatAdd(who,text,color,cls){
   while(log.children.length>60)log.removeChild(log.firstChild);
   log.scrollTop=log.scrollHeight;
 }
-const chatSys=text=>{chatAdd(null,text,null,"sys");if(typeof showSysline==="function")showSysline(text);};
+const chatSys=text=>{
+  chatAdd(null,text,null,"sys");
+  /* ligne du haut seulement si Discuter n'est pas déjà ouvert : pas de doublon */
+  const discussOpen=$("#app").classList.contains("panel-open")&&$("#app").dataset.tab==="social";
+  if(!discussOpen&&typeof showSysline==="function")showSysline(text);
+};
 function neighborSay(n,text){
   bubble(n,text);
 }
@@ -2189,22 +2318,51 @@ function spend(amount,reason){
   if(typeof journalMC==="function")journalMC(-amount,reason||"Dépense");
   return true;
 }
-function earn(amount,why){
+function showMcFloat(amount){
+  const el=$("#mc-float");if(!el)return;
+  el.textContent="+"+fmt(amount)+" MC";
+  el.classList.remove("show");void el.offsetWidth;el.classList.add("show");
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2300);
+}
+function earn(amount,why,opts){
   S.coins+=amount;updateHUD();
   if(typeof journalMC==="function")journalMC(amount,why||"Gain");
-  if(why)toast("+"+amount+" MC — "+why);
+  if(opts&&opts.discreet){showMcFloat(amount);return;}
+  if(why)toast("+"+fmt(amount)+" MC — "+why);
 }
 
 /* ---------- Panneau Construire ---------- */
+const BUILD_GUIDE={
+  wall:["Ta parcelle — touche la grille pour poser un mur","Outil Mur actif · 20 MC par mur · glisse pour en poser plusieurs"],
+  door:["Ta parcelle — touche le bord d'une case pour poser une porte","Outil Porte actif · 45 MC par porte"],
+  window:["Ta parcelle — touche le bord d'une case pour poser une fenêtre","Outil Fenêtre actif · 35 MC par fenêtre"],
+  floor:["Ta parcelle — touche une case pour poser le sol","Outil Sol actif · 8 MC par case · glisse pour peindre"],
+  roof:["Ta parcelle — touche une case pour poser le toit","Outil Toit actif · 25 MC par case"],
+  object:["Ta parcelle — touche une case pour poser l'objet choisi","Choisis l'objet dans le Catalogue, puis touche la grille"],
+  erase:["Ta parcelle — touche un élément pour l'effacer","Outil Gomme actif · touche un mur, un sol ou un objet"],
+  select:["Ta parcelle — touche un élément pour le sélectionner","Sélection : recolorer, tourner ou supprimer l'élément touché"]
+};
 function renderBuildPanel(){
+  const guide=BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall;
+  const bt=$("#build-bar-title"),bs=$("#build-bar-sub");
+  if(bt&&bs){bt.firstChild.textContent=guide[0];bs.textContent=guide[1];}
+  $("#app").classList.toggle("tools-expanded",buildToolsExpanded);
   const tb=$("#tools");tb.innerHTML="";
-  TOOLS.forEach(t=>{
+  tb.className="tools "+(buildToolsExpanded?"expanded":"collapsed");
+  const primary=["wall","door","window","erase"];
+  const shown=buildToolsExpanded?TOOLS:TOOLS.filter(t=>primary.includes(t.id));
+  shown.forEach(t=>{
     const b=document.createElement("button");
     b.className=S.tool===t.id?"on":"";
     b.innerHTML='<span class="ic">'+t.icon+'</span>'+t.name+(t.cost?'<br><small>'+t.cost+' MC</small>':"");
     b.onclick=()=>{S.tool=t.id;if(S.mode!=="build")setMode("build");renderBuildPanel();};
     tb.appendChild(b);
   });
+  const more=document.createElement("button");
+  more.textContent=buildToolsExpanded?"Moins d'outils":"Plus d'outils";
+  more.setAttribute("aria-expanded",buildToolsExpanded?"true":"false");
+  more.onclick=()=>{buildToolsExpanded=!buildToolsExpanded;renderBuildPanel();};
+  tb.appendChild(more);
   const pal=$("#palette");pal.innerHTML="";
   PALETTE.forEach(c=>{
     const b=document.createElement("button");
@@ -2462,7 +2620,7 @@ function renderCity(){
       '<b style="width:44px;text-align:right">'+v+' %</b></div>';
   }).join("");
   const attr=attractiveness();
-  $("#attract-desc").innerHTML="Attractivité de "+city().name+" : <b>"+attr+" %</b> · population : <b>"+(S.entered?S.pop:0)+"</b>. "+
+  $("#attract-desc").innerHTML="Attractivité de "+city().name+" : <b>"+attr+" %</b> · population : <b>"+populationCount()+" habitant"+(populationCount()>1?"s":"")+"</b>. "+
     (attr===0?"La cité démarre à zéro, en attente des premiers habitants."
       :"Plus la ville répond aux besoins, plus les habitants resteront.");
   renderVoteCards();renderJobs();
@@ -2747,8 +2905,11 @@ function renderRanks(){
   $("#city-growth-desc").innerHTML="Attractivité : <b>"+attr+" %</b> · besoins couverts : <b>"+Math.round(needsAvg())+" %</b>. "+
     (attr===0?"Tout part de zéro : construis ta maison et vote le premier bâtiment commun pour lancer la cité."
       :"Plus la ville est belle et répond aux besoins, plus les habitants resteront.");
-  $("#city-pop-desc").innerHTML="Population : <b>"+(S.entered?S.pop:0)+" habitant"+((S.entered?S.pop:0)>1?"s":"")+"</b>"+
-    (S.pop<=1?" — en attente des premiers habitants. Aucun voisin simulé : les classements ne compteront que de vraies maisons.":"");
+  const popNow=populationCount();
+  $("#city-pop-desc").innerHTML="Population : <b>"+popNow+" habitant"+(popNow>1?"s":"")+"</b>"+
+    (!S.entered?" — la cité est encore vide ; tu seras le premier habitant dès ton entrée."
+     :popNow===1?" — toi, le premier habitant. En attente des prochains : aucun voisin simulé, les classements ne comptent que de vraies maisons."
+     :" — de vrais habitants, aucune population simulée.");
   const houses=houseRankings();
   $("#house-ranks").innerHTML=houses.length?houses.map((r,i)=>
     '<div class="rankrow'+(r.me?" me":"")+'"><div class="pos">'+(i+1)+'</div>'+
@@ -2759,7 +2920,7 @@ function renderRanks(){
   $("#city-ranks").innerHTML=cityRankings().map((c,i)=>
     '<div class="rankrow'+(c.me?" me":"")+'"><div class="pos">'+(i+1)+'</div>'+
     '<div><div class="nm">'+c.name+(c.me?" (ta ville)":"")+'</div>'+
-    '<div class="detail">Beauté '+fmt(c.beauty)+' · besoins couverts '+Math.round(c.needs)+' % · population '+(S.entered?S.pop:0)+'</div></div>'+
+    '<div class="detail">Beauté '+fmt(c.beauty)+' · besoins couverts '+Math.round(c.needs)+' % · population '+populationCount()+' habitant'+(populationCount()>1?'s':'')+'</div></div>'+
     '<div class="score">'+fmt(c.score)+'</div></div>').join("")+
     CITIES.filter(c=>!c.open).map(c=>
     '<div class="rankrow" style="opacity:.65"><div class="pos">—</div>'+
@@ -3141,7 +3302,7 @@ function tick(){
   /* population réelle : toi, puis les vrais joueurs quand ils arriveront */
   if(t>S.lastPopTick){
     S.lastPopTick=t+6000;
-    S.pop=(S.entered?1:0)+S.neighbors.length;
+    S.pop=populationCount();
     const attr=attractiveness();
     S.popTrend=attr>(S.lastAttr==null?attr:S.lastAttr)?1:attr<(S.lastAttr==null?attr:S.lastAttr)?-1:0;
     S.lastAttr=attr;
@@ -3398,7 +3559,7 @@ function renderLife(){
 
   '<div class="card" id="weather-detail">'+weatherDetailHTML()+'</div>'+
 
-  '<div class="card"><div class="row"><h3 class="grow">MC MimsCoin de présence</h3><span class="tag gold" id="presence-tag">+1 dans …</span></div>'+
+  '<div class="card"><div class="row"><h3 class="grow">MC MimsCoin de présence</h3><span class="tag gold" id="presence-tag">+1 MC dans …</span></div>'+
   '<p class="sub" style="margin:0">1 minute de vie connectée en présence réelle = <b>1 MC</b>, <b>sans plafond</b>. Aucun cumul hors ligne, et les onglets parallèles ne multiplient rien : un seul onglet actif crédite, seulement quand il est visible. '+
   'Session : <b id="presence-session">'+Math.floor(sessionSec/60)+" min "+String(sessionSec%60).padStart(2,"0")+' s</b> · gagnés par la présence cette session : <b>'+fmt(L.presenceCoins)+' MC</b>.</p></div>'+
 
@@ -3658,7 +3819,7 @@ function drawPreview(){
   [[44,32],[176,26]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,28,9,0,0,7);g.fill();});
   g.fillStyle="#8cb47a";g.beginPath();g.ellipse(110,214,104,20,0,0,7);g.fill();
   g.fillStyle="#d8cfba";g.beginPath();g.ellipse(110,212,50,10,0,0,7);g.fill();
-  drawCubeMim(g,110,206,2.5,{color:look.outfitColor,skin:look.skin,hair:look.hair},
+  drawCubeMim(g,110,206,3.6,{color:look.outfitColor,skin:look.skin,hair:look.hair},
     {look:look,face:{x:0.45,y:0.8},back:false,bounce:Math.sin(now()/900)*1.2});
 }
 function drawZoneScene(){
@@ -5721,7 +5882,7 @@ function tickPresence(t){
       const gain=fullMin-L.presenceCreditedMin;
       L.presenceCreditedMin=fullMin;
       L.presenceCoins+=gain;
-      earn(gain,"présence réelle ("+gain+" minute(s) connectée(s), sans plafond)");
+      earn(gain,"présence réelle ("+gain+" minute(s) connectée(s), sans plafond)",{discreet:true});
     }
   }
   const tag=$("#presence-tag");
@@ -5939,7 +6100,8 @@ function gameMasterEvent(icon,title,text,silent){
 function gameMasterSpeak(text,short){
   const G=ensureGameMaster();G.lastAnswer=text;
   chatAdd(" Maître du jeu · voix de la cité",text,"#9a7414","them");
-  showSysline("Maître du jeu : "+(short||text.slice(0,110)));
+  const discussOpen=$("#app").classList.contains("panel-open")&&$("#app").dataset.tab==="social";
+  if(!discussOpen)showSysline("Maître du jeu : "+(short||text.slice(0,110)));
   renderGameMaster();
 }
 function gameMasterLetter(text){
@@ -5958,8 +6120,8 @@ function gameMasterBoost(icon,title,text){
 function gameMasterWelcome(){
   const G=ensureGameMaster();if(G.welcomed)return;G.welcomed=true;
   const season=seasonOf();
-  gameMasterSpeak("Bienvenue à "+city().name+", "+pseudo()+". La cité est encore vide : parc central, fontaine et parcelles libres. Je veille sur elle, mais je ne suis pas un joueur. Tu es le premier habitant : ta parcelle vierge t'attend au sud du parc, et la première maison de la cité sera la tienne. Tu as accepté la charte — crée librement chez toi, votez ensemble pour le commun, ne fais de mal à personne, et fais grandir la ville par sa beauté et son attractivité. Quand tu voudras me parler, fais-moi une demande  (panneau  Maître du jeu, via le bouton Ville) : je t'écouterai, et je répondrai en ligne système ou par lettre dans ta boîte. "+season.icon+" Nous sommes en "+season.name.toLowerCase()+" : "+season.desc,
-    "Bienvenue à "+city().name+", "+pseudo()+", premier habitant. Construis la première maison ; fais-moi une demande quand tu veux me parler.");
+  gameMasterSpeak("Bienvenue à "+city().name+", "+pseudo()+". Je veille sur la cité, sans y jouer : tu es le premier habitant, ta parcelle vierge t'attend au sud du parc et la première maison sera la tienne. Quand tu voudras me parler, fais-moi une demande via le bouton Ville, panneau Maître du jeu. "+season.icon+" Nous sommes en "+season.name.toLowerCase()+" : "+season.desc,
+    "Bienvenue, "+pseudo()+", premier habitant. Construis la première maison ; fais-moi une demande quand tu veux me parler.");
   cityBookAdd("","Accueil du Maître du jeu","Le Maître du jeu accueille "+pseudo()+" à "+city().name+" et lui confie la charte : construire ensemble, sans violence, par la beauté et la bienveillance.");
   if(!G.quest)proposeGameMasterQuest(true);
   renderGameMaster();
@@ -6049,7 +6211,7 @@ function gameMasterAnswerText(theme,text){
     case "maison":return{short:"Crée librement chez toi : beauté, luxe et jardin font monter ta maison et ta ville.",
       long:"Ta parcelle est ton œuvre."+heard+" Murs, portes, fenêtres, sols, toit, étages, couleurs, intérieur luxueux, jardin fleuri : crée ce que tu veux, comme dans Les Sims, en donnée éditable. Agrandis ton domaine aux enchères si le cœur t'en dit. La plus belle maison se gagne par la beauté, jamais par les dégâts."};
     case "ville":return{short:"La ville grandit par l'attractivité : besoins couverts, habitants qui restent.",
-      long:city().name+" est la première ville ouverte, et elle démarre vide : tu es son premier habitant, population "+(S.entered?S.pop:0)+", en attente des prochains joueurs. Attractivité : "+attractiveness()+" %."+heard+" Le besoin le plus fragile est "+lowest.icon+" "+lowest.name.toLowerCase()+" ("+Math.round(S.needs[lowest.id])+" %). Votez les bâtiments communautaires, exercez vos métiers de vrais joueurs, embellissez vos maisons : plus la ville répond aux besoins, plus les gens restent et la population grandit."};
+      long:city().name+" est la première ville ouverte, et elle démarre vide : tu es son premier habitant, population "+populationCount()+" habitant"+(populationCount()>1?"s":"")+", en attente des prochains joueurs. Attractivité : "+attractiveness()+" %."+heard+" Le besoin le plus fragile est "+lowest.icon+" "+lowest.name.toLowerCase()+" ("+Math.round(S.needs[lowest.id])+" %). Votez les bâtiments communautaires, exercez vos métiers de vrais joueurs, embellissez vos maisons : plus la ville répond aux besoins, plus les gens restent et la population grandit."};
     case "nature":return{short:season.icon+" "+season.name+", "+ph.name.toLowerCase()+" à l'heure de France : la nature vit.",
       long:"Je fais vivre le ciel de la cité."+heard+" "+season.icon+" "+season.name+" — "+season.desc+" "+ph.icon+" "+ph.name+" à l'heure de France, météo réelle au-dessus du parc, oiseaux et papillons selon la saison. Explore forêt, rivière, plage, montagne et plateau dans les nuages, en douceur."};
     case "deuil":return{short:"Je te console : les noms vivent dans le livre de la cité et des générations.",
@@ -6274,7 +6436,7 @@ function renderGameMaster(){
   '<div class="card master-card"><div class="row"><h3 class="grow">'+season.icon+" Le ciel de "+escapeHTML(city().name)+'</h3><span class="tag gold">'+ph.icon+" "+ph.name+"</span></div>"+
   '<p class="sub" style="margin:0">'+season.name+" — "+season.desc+"<br>"+
   (w?w.icon+" Météo réelle : "+escapeHTML(w.label)+", "+w.temp+" °C · ":"Météo réelle en cours de relevé · ")+
-  "attractivité <b>"+attractiveness()+" %</b> · "+"population "+(S.entered?S.pop:0)+", en attente des premiers habitants"+
+  "attractivité <b>"+attractiveness()+" %</b> · "+"population <b>"+populationCount()+" habitant"+(populationCount()>1?"s":"")+"</b>"+(S.entered?", en attente des prochains habitants":", la cité est encore vide")+
   (fest?"<br>"+fest.icon+(fest.days<0?" Fête du moment : <b>":" Prochaine fête : <b>")+fest.name+"</b> ("+festivalWhen(fest)+") — "+fest.text:"")+
   "<br> Bienveillance de "+pseudo()+" : <b>"+kindnessScore()+"</b> (réputation, entraides, amitiés, quêtes) — la notoriété ne s'achète jamais.</p></div>"+
   (G.lastAnswer?'<div class="master-voice"><span class="who"> MAÎTRE DU JEU · VOIX DE LA CITÉ</span>'+escapeHTML(G.lastAnswer)+"</div>":"")+
@@ -6362,36 +6524,27 @@ function openCharter(){
   };
   const ov=$("#charter-overlay");
   if(ov)ov.addEventListener("click",e=>{if(e.target.id==="charter-overlay")ov.classList.remove("open");});
-  /* Acceptation à l'entrée : le bouton ne s'active qu'une fois la charte
-     affichée jusqu'à son serment final (ou déjà acceptée lors d'un retour). */
-  let charterRead=!!S.charterAccepted;
-  const enterBtn=$("#btn-enter"),gateNote=$("#charter-gate-note");
-  const refreshGate=()=>{
-    if(!enterBtn)return;
-    const ok=charterRead||!!S.charterAccepted;
-    enterBtn.disabled=!ok;
-    enterBtn.textContent=ok?"J'accepte la charte — entrer dans le parc":"Lis la charte jusqu'au bout pour entrer";
-    if(gateNote)gateNote.textContent=ok?"Charte lue : tu peux l'accepter et entrer.":"La charte se lit jusqu'au bout pour pouvoir l'accepter.";
-  };
-  const readBtn=$("#btn-read-charter");
-  if(readBtn)readBtn.onclick=()=>{
-    const sec=$("#charter-entry");
-    if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
-  };
+  /* Charte lue jusqu'au bout dans son cadre : le serment final visible
+     débloque l'étape Entrer (ou charte déjà acceptée lors d'un retour). */
+  if(S.charterAccepted||ACCOUNT.charterAccepted)ENTRY_STATE.charterRead=true;
   const oath=document.querySelector("#charter-entry .charter-oath");
-  const sheet=document.querySelector("#entry .sheet");
-  const checkGate=()=>{
-    if(charterRead||!oath||!sheet)return;
-    const o=oath.getBoundingClientRect(),s=sheet.getBoundingClientRect();
-    if(o.top<s.bottom&&o.bottom>s.top){charterRead=true;refreshGate();}
+  const scroller=$("#charter-scroll");
+  const markCharterRead=()=>{
+    if(ENTRY_STATE.charterRead)return;
+    ENTRY_STATE.charterRead=true;
+    if(typeof updateEntryUI==="function")updateEntryUI();
   };
-  if(sheet)sheet.addEventListener("scroll",checkGate,{passive:true});
-  if("IntersectionObserver" in window&&oath){
+  const checkGate=()=>{
+    if(ENTRY_STATE.charterRead||!oath||!scroller)return;
+    const o=oath.getBoundingClientRect(),r=scroller.getBoundingClientRect();
+    if(o.top<r.bottom&&o.bottom>r.top)markCharterRead();
+  };
+  if(scroller)scroller.addEventListener("scroll",checkGate,{passive:true});
+  if("IntersectionObserver" in window&&oath&&scroller){
     new IntersectionObserver(entries=>{
-      if(entries.some(e=>e.isIntersecting)){charterRead=true;refreshGate();}
-    },{root:sheet||null,threshold:0.4}).observe(oath);
+      if(entries.some(e=>e.isIntersecting))markCharterRead();
+    },{root:scroller,threshold:0.4}).observe(oath);
   }
-  refreshGate();checkGate();
   ensureGameMaster();renderGameMaster();
   setInterval(gameMasterTick,1000);
 })();
@@ -6406,14 +6559,26 @@ const PANEL_TITLES={build:"Construire",parcels:"Parcelles libres",
   ranks:"Classements",master:"Maître du jeu"};
 const NAV_FOR_TAB={build:"build",social:"discuss",city:"city",parcels:"city",
   ranks:"city",life:"city",master:"city"};
+function syncModeNav(){
+  const app=$("#app");
+  let mode="explore";
+  if(app.classList.contains("build-open"))mode="build";
+  else if(app.classList.contains("panel-open"))mode=NAV_FOR_TAB[UI.tab]||"city";
+  UI.mode=mode;
+  $$("#mode-nav button").forEach(b=>{
+    const on=b.dataset.mode===mode;
+    b.classList.toggle("on",on);
+    if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");
+  });
+}
 function showTab(id){
   UI.tab=id;
+  $("#app").dataset.tab=id;
   $$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
   $$(".tabpage").forEach(pg=>pg.classList.toggle("on",pg.id==="tab-"+id));
   const t=$("#panel-title");if(t)t.textContent=PANEL_TITLES[id]||"Panneau";
   $$("#panel-chips button").forEach(b=>b.classList.toggle("on",b.dataset.chip===id));
-  const nav=NAV_FOR_TAB[id];
-  $$("#mode-nav button").forEach(b=>b.classList.toggle("on",b.dataset.mode===nav));
+  syncModeNav();
 }
 function refreshStageSize(){requestAnimationFrame(()=>{resize();});}
 function setTab(id){
@@ -6429,9 +6594,9 @@ function goMode(m){
   UI.mode=m;
   contextOpen=false;if(typeof updateContextBar==="function")updateContextBar();
   if(m==="explore"){
-    S.mode="explore";
+    S.mode="explore";UI.tab=null;$("#app").dataset.tab="";
     $("#app").classList.remove("panel-open","build-open","build-preview","drawer-open");UI.preview=false;
-    $$("#mode-nav button").forEach(b=>b.classList.toggle("on",b.dataset.mode==="explore"));
+    syncModeNav();
     CAM.follow=true;
     refreshStageSize();
   }else if(m==="discuss"){
@@ -6444,6 +6609,7 @@ function goMode(m){
 }
 function openBuild(){
   S.mode="build";UI.mode="build";CAM.follow=false;
+  if(buildCount()===0&&S.tool==="select")S.tool="wall"; /* premier geste : poser un mur */
   const app=$("#app");app.classList.add("panel-open","build-open");
   app.classList.remove("build-preview","drawer-open");
   UI.preview=false;const pv=$("#btn-build-preview");if(pv)pv.textContent="Aperçu";
@@ -6481,7 +6647,7 @@ function renderCityChoice(){
     '<button class="city-card'+(c.open?" on":" locked")+'" data-city="'+c.id+'" '+(c.open?"":"disabled")+'>'+
     '<span class="ic">'+c.icon+'</span><span class="nm">'+c.name+'</span>'+
     '<small>'+c.desc+'</small>'+
-    (c.open?'<span class="open-tag">Ouverte — tu commences ici</span>'
+    (c.open?'<span class="open-tag">Ouverte — population : '+populationCount()+' habitant'+(populationCount()>1?'s':'')+(S.entered?'':' · tu seras le premier')+'</span>'
            :'<span class="lock">Verrouillée — ouvrira quand il y aura assez de joueurs</span>')+
     '</button>').join("");
 }
@@ -6508,23 +6674,23 @@ function applyAccountLook(){
 function drawAccountPreview(animT){
   const c=$("#account-preview");if(!c)return;
   const g=c.getContext("2d"),look=accountLook();
+  const Wc=c.width,Hc=c.height,cx=Wc/2;
   const t=animT==null?0:animT;
   const walking=animT!=null;
-  g.clearRect(0,0,190,200);
-  /* fond sobre : ciel pâle, pelouse, allée */
-  const grad=g.createLinearGradient(0,0,0,200);
+  g.clearRect(0,0,Wc,Hc);
+  const grad=g.createLinearGradient(0,0,0,Hc);
   grad.addColorStop(0,"#cfded2");grad.addColorStop(0.62,"#e9e4d2");grad.addColorStop(1,"#9dbb8d");
-  g.fillStyle=grad;g.fillRect(0,0,190,200);
+  g.fillStyle=grad;g.fillRect(0,0,Wc,Hc);
   g.fillStyle="rgba(255,252,244,.6)";
-  [[38,30],[150,24]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,26,9,0,0,7);g.fill();});
-  g.fillStyle="#8cb47a";g.beginPath();g.ellipse(95,186,92,20,0,0,7);g.fill();
-  g.fillStyle="#d8cfba";g.beginPath();g.ellipse(95,184,44,10,0,0,7);g.fill();
+  [[52,42],[208,34]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,36,12,0,0,7);g.fill();});
+  g.fillStyle="#8cb47a";g.beginPath();g.ellipse(cx,Hc-18,Wc*0.48,26,0,0,7);g.fill();
+  g.fillStyle="#d8cfba";g.beginPath();g.ellipse(cx,Hc-20,64,14,0,0,7);g.fill();
   const phase=t/160;
-  const bounce=walking?Math.abs(Math.sin(phase))*5:Math.sin(t/900)*1.2;
-  const tilt=walking?Math.sin(phase)*0.06:0;
-  const side=walking?Math.sin(t/2400):0.45;
-  drawCubeMim(g,95,178,2.15,{color:look.outfitColor,skin:look.skin,hair:look.hair},
-    {look:look,face:{x:side,y:0.8},back:false,bounce:bounce,tilt:tilt,
+  const bounce=walking?Math.abs(Math.sin(phase))*7:Math.sin(t/900)*1.6;
+  const tilt=walking?Math.sin(phase)*0.05:0;
+  const side=walking?Math.sin(t/2400)*0.45:0.35;
+  drawCubeMim(g,cx,Hc-26,5.1,{color:look.outfitColor,skin:look.skin,hair:look.hair},
+    {look:look,face:{x:side,y:0.85},back:false,bounce:bounce,tilt:tilt,
      pose:walking&&Math.sin(t/2600)>0.86?"salut":null});
 }
 let accountPreviewRAF=null;
@@ -6555,48 +6721,114 @@ function syncAccountUI(){
   const input=$("#account-pseudo");if(input&&input.value!==ACCOUNT.pseudo)input.value=ACCOUNT.pseudo;
   const st=$("#profile-status");
   if(st)st.textContent=ACCOUNT.created
-    ?"Profil de "+pseudo()+" prêt. Ton pseudo s'affiche ici, dans ta signature de discussion et tes lettres — pas au-dessus de ton mim."
-    :(ACCOUNT.pseudo?"Profil de "+ACCOUNT.pseudo+" en création : lis la charte, puis entre dans la cité. Solde de départ : 3 000 MC."
-                    :"Nouveau profil : choisis un pseudo. Tu commenceras avec 3 000 MC pour ta première maison.");
+    ?"Profil de "+pseudo()+" prêt. Pense à le sauvegarder en fichier pour le reprendre lors d'une prochaine visite."
+    :(ACCOUNT.pseudo?"Profil de "+ACCOUNT.pseudo+" en création. Solde de départ : 3 000 MC. Sauvegarde-le en fichier pour pouvoir le reprendre."
+                    :"Nouveau profil : confirme ton âge et choisis un pseudo. Tu commenceras avec 3 000 MC pour ta première maison.");
   renderAccountLook();renderCityChoice();
 }
 const cleanPseudo=v=>String(v||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,16);
 function charterOkNow(){
-  const note=$("#charter-gate-note");
-  return !!(S.charterAccepted||ACCOUNT.charterAccepted||(note&&note.textContent.trim().indexOf("Charte lue")===0));
+  return !!(ENTRY_STATE.charterRead||S.charterAccepted||ACCOUNT.charterAccepted);
 }
-function refreshEnterGate(){
-  const btn=$("#btn-enter");if(!btn||!$("#entry").classList.contains("open"))return;
-  const pseudoOk=!!ACCOUNT.pseudo.trim(),charterOk=charterOkNow();
-  btn.disabled=!(pseudoOk&&charterOk);
-  btn.textContent=!pseudoOk?"Choisis un pseudo pour entrer"
-    :!charterOk?"Lis la charte jusqu'au bout pour entrer"
-    :ACCOUNT.created?"Reprendre — retour à la cité"
-    :"J'accepte la charte — entrer dans la cité";
+function ageOkNow(){return !!(ENTRY_STATE.ageOk||ACCOUNT.ageConfirmed);}
+const ENTRY_STEPS=[
+  {id:"entry-step-account",label:"Compte",next:"Créer mon cube"},
+  {id:"entry-step-cube",label:"Ton cube",next:"Lire la charte"},
+  {id:"entry-step-charter",label:"Charte",next:"Charte lue — continuer"},
+  {id:"entry-step-enter",label:"Entrer",next:""}
+];
+function entryStepProblem(step){
+  if(step===0){
+    if(!ageOkNow())return ENTRY_STATE.ageRefused
+      ?"MimsPark est réservé aux adultes de 25 ans et plus : tu ne peux pas entrer pour l'instant."
+      :"Confirme d'abord que tu as 25 ans ou plus.";
+    if(!ACCOUNT.pseudo.trim())return "Choisis un pseudo pour continuer.";
+  }
+  if(step===2&&!charterOkNow())return "Fais défiler la charte jusqu'au bout pour continuer.";
+  return "";
 }
+function updateEntryUI(){
+  const step=clamp(ENTRY_STATE.step,0,3);
+  ENTRY_STATE.step=step;
+  $("#entry").dataset.step=String(step);
+  ENTRY_STEPS.forEach((st,i)=>{
+    const el=document.getElementById(st.id);
+    if(el)el.classList.toggle("on",i===step);
+  });
+  $$(".entry-progress span").forEach((el,i)=>el.classList.toggle("on",i<=step));
+  const label=$("#entry-step-label");
+  if(label)label.textContent="Étape "+(step+1)+" sur 4 · "+ENTRY_STEPS[step].label;
+  const prev=$("#entry-prev"),next=$("#entry-next"),msg=$("#entry-msg");
+  if(prev)prev.style.display=step===0?"none":"";
+  if(next){
+    next.style.display=step===3?"none":"";
+    next.textContent=ENTRY_STEPS[step].next;
+    next.disabled=!!entryStepProblem(step);
+  }
+  if(msg)msg.textContent=step===3?"":entryStepProblem(step);
+  const ageYes=$("#age-yes"),ageNo=$("#age-no"),ageStatus=$("#age-status");
+  if(ageYes)ageYes.classList.toggle("on",ageOkNow());
+  if(ageNo)ageNo.classList.toggle("on",!!ENTRY_STATE.ageRefused&&!ageOkNow());
+  if(ageStatus)ageStatus.textContent=ageOkNow()
+    ?"Âge confirmé : bienvenue parmi les adultes de la cité."
+    :ENTRY_STATE.ageRefused
+      ?"MimsPark est pensé pour des adultes de 25 ans : reviens nous voir plus tard."
+      :"Choisis une réponse pour continuer.";
+  const gate=$("#charter-gate-note");
+  if(gate)gate.textContent=charterOkNow()
+    ?"Charte lue jusqu'au bout : tu peux continuer, puis l'accepter à l'entrée."
+    :"Fais défiler la charte jusqu'au serment final pour pouvoir continuer.";
+  const pop=populationCount();
+  const recapPseudo=$("#recap-pseudo");
+  if(recapPseudo)recapPseudo.textContent=ACCOUNT.pseudo.trim()?ACCOUNT.pseudo.trim()+", ton compte est prêt":"Ton compte";
+  const recapPop=$("#recap-pop");
+  if(recapPop)recapPop.textContent="Population : "+pop+" habitant"+(pop>1?"s":"");
+  const popTag=$("#entry-pop-tag");
+  if(popTag)popTag.textContent="Valfleur ouverte · population : "+pop+" · terrain vierge";
+  const btn=$("#btn-enter");
+  if(btn){
+    const ok=ageOkNow()&&!!ACCOUNT.pseudo.trim()&&charterOkNow();
+    btn.disabled=!ok;
+    btn.textContent=!ageOkNow()?"Réservé aux 25 ans et plus"
+      :!ACCOUNT.pseudo.trim()?"Choisis un pseudo pour entrer"
+      :!charterOkNow()?"Lis la charte jusqu'au bout pour entrer"
+      :ACCOUNT.created?"Reprendre — retour à la cité"
+      :"J'accepte la charte — entrer dans la cité";
+  }
+  if(step===1)drawAccountPreview();
+}
+function setEntryStep(step){
+  ENTRY_STATE.step=clamp(step,0,3);
+  updateEntryUI();
+  const el=document.getElementById(ENTRY_STEPS[ENTRY_STATE.step].id);
+  if(el)el.scrollTop=0;
+}
+function refreshEnterGate(){updateEntryUI();}
 function openAccount(){
   syncAccountUI();
-  const entry=$("#entry");entry.classList.add("open");
-  const sheet=entry.querySelector(".sheet");if(sheet)sheet.scrollTop=0;
-  refreshEnterGate();animateAccountPreview();
+  $("#entry").classList.add("open");
+  /* retour d'un profil connu : directement à l'écran Entrer */
+  setEntryStep(ACCOUNT.created&&ageOkNow()&&charterOkNow()?3:0);
+  animateAccountPreview();
 }
 function enterPark(){
   const name=cleanPseudo(ACCOUNT.pseudo);
-  if(!name){toast("Choisis un pseudo pour créer ton compte.");$("#account-pseudo").focus();return;}
-  if(!charterOkNow()){toast("Lis la charte jusqu'au bout pour pouvoir l'accepter.");return;}
-  ACCOUNT.pseudo=name;applyAccountLook();
+  if(!ageOkNow()){setEntryStep(0);return;}
+  if(!name){setEntryStep(0);$("#account-pseudo").focus();return;}
+  if(!charterOkNow()){setEntryStep(2);return;}
+  ACCOUNT.pseudo=name;ACCOUNT.ageConfirmed=true;applyAccountLook();
   const firstEntry=!ACCOUNT.created;
   ACCOUNT.created=true;ACCOUNT.charterAccepted=true;
   S.entered=true;S.charterAccepted=true;S.player.name=name;
-  if(S.pop<1)S.pop=1;
+  S.player.face={x:0.35,y:0.85}; /* de face à l'arrivée : on voit ton cube */
+  S.pop=populationCount();
   $("#entry").classList.remove("open");
-  if(firstEntry){$("#chatlog").innerHTML="";welcomeChat();}
+  if(firstEntry){$("#chatlog").innerHTML="";lastChatKey="";welcomeChat();}
   goMode("explore");
   requestAnimationFrame(()=>{resize();fitWorld();});
-  /* l'objectif de première minute accueille ; le solde est dans l'en-tête et Discuter */
   if(firstEntry&&typeof gameMasterWelcome==="function")setTimeout(gameMasterWelcome,900);
   if(firstEntry)startTutorial();
-  updateHUD();renderNeighbors();
+  updateHUD();renderNeighbors();renderRanks();
 }
 
 /* ---------- Plein écran ---------- */
@@ -6681,7 +6913,7 @@ const TUT_STEPS=[
    pulse:"discuss",show:()=>goMode("discuss"),
    base:()=>{tutHello=false;return{};},
    done:()=>tutHello},
-  {text:"À toi de construire la première maison : bouton Construire, sur ta parcelle.",
+  {text:"Construire : touche la grille de ta parcelle pour poser ton premier mur.",
    pulse:"build",show:()=>{S.tool="wall";openBuild();},
    base:()=>({n:buildCount()}),
    done:b=>buildCount()>b.n}
@@ -6779,19 +7011,36 @@ setInterval(()=>{
   const input=$("#account-pseudo");
   input.addEventListener("input",()=>{
     ACCOUNT.pseudo=cleanPseudo(input.value);
-    syncAccountUI();refreshEnterGate();
+    syncAccountUI();updateEntryUI();
   });
+  $("#age-yes").onclick=()=>{
+    ENTRY_STATE.ageOk=true;ENTRY_STATE.ageRefused=false;ACCOUNT.ageConfirmed=true;
+    updateEntryUI();
+  };
+  $("#age-no").onclick=()=>{
+    ENTRY_STATE.ageOk=false;ENTRY_STATE.ageRefused=true;ACCOUNT.ageConfirmed=false;
+    updateEntryUI();
+  };
+  $("#btn-charter-end").onclick=()=>{
+    const sc=$("#charter-scroll");
+    if(sc)sc.scrollTo({top:sc.scrollHeight,behavior:"smooth"});
+  };
+  $("#entry-prev").onclick=()=>setEntryStep(ENTRY_STATE.step-1);
+  $("#entry-next").onclick=()=>{
+    if(entryStepProblem(ENTRY_STATE.step)){updateEntryUI();return;}
+    setEntryStep(ENTRY_STATE.step+1);
+  };
   $("#btn-enter").onclick=enterPark;
   $("#btn-profile-save").onclick=()=>{
     const name=ACCOUNT.pseudo.trim();
     if(!name){toast("Choisis d'abord un pseudo pour sauvegarder ton profil.");input.focus();return;}
     const data={jeu:"MimsPark-profil",version:1,pseudo:name,look:accountLook(),
-      charterAccepted:charterOkNow(),ville:"valfleur"};
+      charterAccepted:charterOkNow(),ageConfirmed:ageOkNow(),ville:"valfleur"};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob);a.download="mimspark-profil-"+name+".json";a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-    toast("Profil de "+name+" sauvegardé en fichier : reprends-le ici quand tu reviens.");
+    toast("Profil de "+name+" sauvegardé en fichier. Pour revenir : « Reprendre un profil sauvegardé », puis choisis ce fichier.");
   };
   $("#btn-profile-load").onclick=()=>$("#profile-file").click();
   $("#profile-file").onchange=e=>{
@@ -6814,14 +7063,15 @@ setInterval(()=>{
           outfit:oneOf(look.outfit,["uni","raye","etoile","veste","carreaux"])||"uni",
           expression:oneOf(look.expression,["neutre","sourire","rire","clin","etonne","concentre","fatigue","triste","amoureux","fier","endormi","saluer"])||"sourire",
           accessory:oneOf(look.accessory,["aucun","chapeau","casquette","bonnet","casque","lunettes","soleil","fleur","couronne","echarpe","chauve"])||"aucun"};
-        if(data.charterAccepted)ACCOUNT.charterAccepted=true;
-        applyAccountLook();syncAccountUI();refreshEnterGate();
-        toast("⬆ Profil de "+ACCOUNT.pseudo+" repris : vérifie ton mim, puis entre dans le parc.");
+        if(data.charterAccepted){ACCOUNT.charterAccepted=true;ENTRY_STATE.charterRead=true;}
+        if(data.ageConfirmed){ACCOUNT.ageConfirmed=true;ENTRY_STATE.ageOk=true;ENTRY_STATE.ageRefused=false;}
+        applyAccountLook();syncAccountUI();updateEntryUI();
+        toast("Profil de "+ACCOUNT.pseudo+" repris : pseudo, cube et charte restaurés. Vérifie ton cube, puis entre dans la cité.");
       }catch(err){toast("Ce fichier n'est pas un profil MimsPark valide.");}
     });
     e.target.value="";
   };
-  setInterval(refreshEnterGate,350);
+  updateEntryUI();
   /* micro : dans Discuter, pas sur le parc */
   const mic=$("#btn-mic"),form=$("#chatform");
   if(mic&&form){mic.textContent="";mic.innerHTML=' Voix de proximité · <span id="mic-state">coupé</span>';
@@ -6833,14 +7083,13 @@ setInterval(()=>{
   const emotes=$("#emotes"),chatForm=$("#chatform");
   if(emotes&&chatForm)chatForm.parentElement.insertBefore(emotes,chatForm);
   bindJoystick();
-  syncAccountUI();refreshEnterGate();animateAccountPreview();
+  syncAccountUI();updateEntryUI();animateAccountPreview();
   goMode("explore");
 })();
 
 /* ---------- Démarrage ---------- */
 function welcomeChat(){
-  chatSys("Bienvenue à "+city().name+", "+pseudo()+". La cité est encore vide : parc central, fontaine et parcelles libres, en attente des premiers habitants.");
-  chatSys("Tu es le premier habitant. Ta parcelle vierge t'attend au sud du parc ; la première maison de la cité sera la tienne.");
+  chatAdd(null,"Journal de proximité : personne d'autre dans la cité pour l'instant. Tes mots et tes gestes restent ici en attendant les premiers habitants.",null,"sys");
 }
 function renderAll(){
   ensureLife();
