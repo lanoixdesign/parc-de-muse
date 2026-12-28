@@ -877,6 +877,38 @@
   aside .sub{display:none}
   aside .tabpage>h2{display:none}
   header #btn-account,header #btn-help{display:none}
+
+  /* ===== Entrée immédiate : un écran court, aucun défilement =====
+     Cube, pseudo, trois couleurs, un accessoire, une phrase de charte,
+     un gros bouton Jouer. Tout le reste vit dans le jeu, à la demande. */
+  #entry{align-items:center;overflow:hidden;
+    padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #entry .sheet{width:min(420px,100%);max-width:420px;margin:auto;overflow:hidden;
+    max-height:calc(100dvh - 24px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:16px 20px 18px}
+  .entry-one{display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center}
+  #entry #account-preview{width:min(176px,52vw,29dvh);height:auto;aspect-ratio:260/270;margin:0}
+  #entry #account-pseudo{width:100%;margin:0;padding:13px 16px;font-size:17px;text-align:center}
+  #account-look{width:100%;display:flex;flex-direction:column;gap:9px}
+  #entry .look-row{margin:0}
+  #entry .look-row .palette{justify-content:center;gap:14px}
+  #entry .look-row .palette button{width:44px;height:44px;min-height:44px}
+  #entry .look-row .choice-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  #entry .look-row .choice-grid button{padding:9px 2px;font-size:12.5px;min-height:40px}
+  .charter-line{margin:0;font-size:13px;line-height:1.5;color:var(--muted);max-width:36ch}
+  #btn-charter-read{background:none;border:0;padding:2px 0;min-height:0;color:var(--green-d);
+    font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  @media (prefers-color-scheme: dark){#btn-charter-read{color:#b7d8c2}}
+  #btn-enter{width:100%;padding:16px;font-size:20px;font-weight:700;border-radius:14px}
+  @media (max-height:540px){
+    #entry .sheet{width:min(660px,100%);max-width:660px;padding:12px 18px}
+    .entry-one{display:grid;grid-template-columns:auto minmax(240px,340px);
+      justify-content:center;align-items:center;column-gap:22px;row-gap:8px}
+    #entry #account-preview{grid-row:1/6;width:min(190px,34vw,62dvh)}
+    .charter-line{justify-self:center}
+    #btn-enter{padding:12px;font-size:18px}
+    #entry #account-pseudo{padding:10px 14px}
+  }
 </style>
 </head>
 <body>
@@ -1066,25 +1098,11 @@
 <div class="overlay open" id="entry">
   <div class="sheet">
     <div class="entry-one">
-      <div class="entry-top">
-        <h1>MimsPark</h1>
-        <span class="entry-city">Valfleur · 3 000 MC</span>
-      </div>
       <canvas id="account-preview" width="260" height="270" aria-label="Ton cube"></canvas>
-      <input class="field" id="account-pseudo" type="text" maxlength="16" placeholder="Pseudo" autocomplete="off" aria-label="Pseudo">
+      <input class="field" id="account-pseudo" type="text" maxlength="16" placeholder="Ton pseudo" autocomplete="off" aria-label="Ton pseudo">
       <div id="account-look"></div>
-      <div class="charter-short">
-        <b>Charte</b>
-        Construire ensemble · créer librement chez soi<br>
-        ne faire de mal à personne · bienveillance
-      </div>
-      <button class="btn coral" id="btn-enter">J'ai 25 ans + · J'accepte · Jouer</button>
-      <div class="entry-small">
-        <button type="button" id="btn-profile-save">Profil ⬇</button>
-        <button type="button" id="btn-profile-load">Profil ⬆</button>
-        <input type="file" id="profile-file" accept="application/json" hidden>
-        <span id="entry-msg" role="status"></span>
-      </div>
+      <p class="charter-line">J'ai 25 ans ou plus et j'accepte la charte : construire ensemble, sans faire de mal à personne. <button type="button" id="btn-charter-read">Lire la charte</button></p>
+      <button class="btn coral" id="btn-enter">Jouer</button>
     </div>
   </div>
 </div>
@@ -1117,6 +1135,11 @@
   </div>
 </div>
 
+<div hidden>
+  <button type="button" id="btn-profile-save">Sauver mon profil</button>
+  <button type="button" id="btn-profile-load">Reprendre un profil</button>
+  <input type="file" id="profile-file" accept="application/json" hidden>
+</div>
 <div id="toast" role="status"></div>
 <script>
 "use strict";
@@ -7021,7 +7044,8 @@ function renderGameMaster(){
 }
 function openCharter(){
   const note=$("#charter-accepted-note");
-  if(note)note.textContent=S.charterAccepted?" Charte acceptée à l'entrée dans la cité. Le Maître du jeu la garde et peut te l'expliquer sur demande (thème  La charte).":"La charte s'accepte à l'entrée dans le parc, sur l'écran de bienvenue.";
+  if(note)note.textContent=S.charterAccepted?"Charte acceptée à l'entrée dans la cité. Le Maître du jeu la garde et peut te l'expliquer sur demande (menu •••, Maître du jeu).":"Elle s'accepte en appuyant sur Jouer.";
+  const ask=$("#charter-ask-master");if(ask)ask.style.display=S.entered?"":"none";
   $("#charter-overlay").classList.add("open");
 }
 (function injectGameMasterTab(){
@@ -7237,14 +7261,17 @@ function animateAccountPreview(){
   };
   accountPreviewRAF=requestAnimationFrame(step);
 }
+const QUICK_COLORS=[["#3f7f87","Turquoise"],["#bf6a44","Terracotta"],["#6d5c8d","Violet"]];
+const QUICK_ACCESSORIES=[["aucun","Aucun"],["casquette","Casquette"],["lunettes","Lunettes"],["echarpe","Écharpe"]];
 function renderAccountLook(){
   const look=accountLook(),box=$("#account-look");if(!box)return;
-  box.innerHTML=LOOK_ROWS.filter(row=>row.key==="outfitColor"||row.key==="accessory").map(row=>{
-    const btns=row.type==="color"
-      ?row.values.map(([v,n])=>'<button data-look-key="'+row.key+'" data-look-val="'+v+'" style="background:'+v+'" class="'+(look[row.key]===v?"on":"")+'" aria-label="'+row.label+" : "+n+'" title="'+n+'"></button>').join("")
-      :row.values.map(([v,ic,n])=>'<button data-look-key="'+row.key+'" data-look-val="'+v+'" class="'+(look[row.key]===v?"on":"")+'"><span class="ic">'+ic+"</span>"+n+"</button>").join("");
-    return '<div class="look-row"><div class="label">'+row.label+'</div><div class="'+(row.type==="color"?"palette":"choice-grid")+'">'+btns+"</div></div>";
-  }).join("");
+  box.innerHTML=
+    '<div class="look-row"><div class="palette" role="group" aria-label="Couleur du cube">'+
+      QUICK_COLORS.map(([v,n])=>'<button data-look-key="outfitColor" data-look-val="'+v+'" style="background:'+v+'" class="'+(look.outfitColor===v?"on":"")+'" aria-label="Cube '+n+'" aria-pressed="'+(look.outfitColor===v)+'" title="'+n+'"></button>').join("")+
+    '</div></div>'+
+    '<div class="look-row"><div class="choice-grid" role="group" aria-label="Accessoire">'+
+      QUICK_ACCESSORIES.map(([v,n])=>'<button data-look-key="accessory" data-look-val="'+v+'" class="'+(look.accessory===v?"on":"")+'" aria-pressed="'+(look.accessory===v)+'">'+n+"</button>").join("")+
+    "</div></div>";
   $$("#account-look [data-look-key]").forEach(b=>b.onclick=()=>{
     accountLook()[b.dataset.lookKey]=b.dataset.lookVal;
     applyAccountLook();renderAccountLook();drawAccountPreview();
@@ -7263,7 +7290,7 @@ function ageOkNow(){return !!(ENTRY_STATE.ageOk||ACCOUNT.ageConfirmed);}
 function entryStepProblem(){return "";}
 function updateEntryUI(){
   const btn=$("#btn-enter");
-  if(btn)btn.textContent=ACCOUNT.created?"Jouer":"J'ai 25 ans + · J'accepte · Jouer";
+  if(btn)btn.textContent="Jouer";
   drawAccountPreview();
 }
 function setEntryStep(){updateEntryUI();}
@@ -7433,7 +7460,8 @@ setInterval(()=>{
      reste. Aucune rangée de puces dans Discuter ni dans Ville. */
   const menuItems=[["parcels","Parcelles"],["ranks","Classements"],
     ["life","Ma vie"],["master","Maître du jeu"],["account","Compte"],
-    ["help","Aide"],["charter","Charte"]];
+    ["help","Aide"],["charter","Charte"],
+    ["profile-save","Sauver mon profil"],["profile-load","Reprendre un profil"]];
   const moreMenu=$("#more-menu"),moreBtn=$("#btn-more");
   const closeMenu=()=>{moreMenu.classList.remove("open");
     moreBtn.setAttribute("aria-expanded","false");};
@@ -7452,6 +7480,8 @@ setInterval(()=>{
     const id=b.dataset.chip;
     closeMenu();
     if(id==="charter"){openCharter();return;}
+    if(id==="profile-save"){$("#btn-profile-save").click();return;}
+    if(id==="profile-load"){$("#btn-profile-load").click();return;}
     if(id==="account"){openAccount();return;}
     if(id==="help"){goMode("explore");startTutorial();
       toast("Suis l'objectif en haut");return;}
@@ -7518,6 +7548,8 @@ setInterval(()=>{
     syncAccountUI();updateEntryUI();
   });
   $("#btn-enter").onclick=enterPark;
+  $("#btn-charter-read").onclick=openCharter;
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")enterPark();});
   $("#btn-profile-save").onclick=()=>{
     const name=ACCOUNT.pseudo.trim();
     if(!name){toast("Pseudo d'abord");input.focus();return;}
