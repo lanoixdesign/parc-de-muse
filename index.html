@@ -57,7 +57,7 @@
   #emotes button{width:42px;height:42px;border-radius:50%;background:var(--panel);font-size:20px;box-shadow:var(--shadow)}
   #zoomctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
   #zoomctl button{width:40px;height:40px;border-radius:50%;background:var(--panel);color:var(--ink);font-size:19px;font-weight:900;box-shadow:var(--shadow)}
-  #visit-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;
+  #visit-banner{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;
     background:var(--panel);border-radius:999px;padding:5px 6px 5px 16px;font-weight:800;font-size:13px;box-shadow:var(--shadow)}
   #visit-banner button{background:var(--coral);color:#fff;border-radius:999px;padding:5px 13px;font-weight:900}
   aside{width:368px;max-width:44vw;background:var(--panel);border-left:2px solid var(--line);
@@ -295,26 +295,136 @@
     aside{width:318px}
     .city-badge small{display:none}
   }
+
+  /* ===== HUD clair : peu d'éléments, 4 modes évidents, Construire en plein écran ===== */
+  header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  header::-webkit-scrollbar{display:none}
+  #btn-fullscreen{background:var(--green);color:#fff;border-radius:999px;padding:8px 16px;
+    font-weight:900;font-size:14px;box-shadow:0 4px 12px rgba(46,158,91,.4);white-space:nowrap}
+  #btn-account,#btn-help{background:var(--chip);color:var(--ink);border-radius:999px;
+    padding:8px 14px;font-weight:900;font-size:13.5px;white-space:nowrap}
+  #main{position:relative}
+  aside{display:none}
+  #app.panel-open aside{display:flex}
+  nav.tabs{display:none!important}
+  #panel-head{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+  #panel-title{font-family:"Baloo 2";font-size:19px;font-weight:800;flex:1;line-height:1.1}
+  #panel-close{width:36px;height:36px;border-radius:50%;background:var(--chip);color:var(--ink);font-size:16px;font-weight:900;flex:none}
+  #panel-chips{display:flex;flex-wrap:wrap;gap:5px;padding:6px 12px 2px}
+  #panel-chips button{background:var(--panel2);border:2px solid var(--line);border-radius:999px;
+    padding:4px 11px;font-weight:900;font-size:12px;color:var(--muted)}
+  #panel-chips button.on{border-color:var(--green);background:var(--chip);color:var(--green-d)}
+  @media (prefers-color-scheme: dark){#panel-chips button.on{color:#7fe0a8}}
+  #app.build-open #panel-chips{display:none}
+  #app.build-open aside{width:392px;max-width:46vw}
+  /* Barre des 4 modes */
+  #mode-nav{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr;gap:6px;padding:7px 10px;
+    padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--panel);border-top:2px solid var(--line);z-index:40}
+  #mode-nav button{border-radius:16px;background:var(--panel2);border:2px solid var(--line);
+    color:var(--muted);font-weight:900;font-size:14px;padding:7px 2px;line-height:1.15}
+  #mode-nav button .ic{display:block;font-size:21px}
+  #mode-nav button.on{background:var(--chip);border-color:var(--green);color:var(--green-d);
+    box-shadow:inset 0 0 0 1px var(--green)}
+  @media (prefers-color-scheme: dark){#mode-nav button.on{color:#7fe0a8}}
+  #mode-nav button[data-mode="build"]{background:var(--coral);border-color:var(--coral);color:#fff;
+    font-size:16.5px;box-shadow:0 6px 16px rgba(255,122,89,.45)}
+  #mode-nav button[data-mode="build"] .ic{font-size:24px}
+  #mode-nav button[data-mode="build"].on{background:var(--green);border-color:var(--green)}
+  @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(244,185,66,.85)}50%{box-shadow:0 0 0 9px rgba(244,185,66,0)}}
+  .tut-pulse{animation:tutPulse 1.1s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){.tut-pulse{animation:none;outline:3px solid var(--sun)}}
+  /* Objectif du tutoriel, toujours visible */
+  #objective{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:17;
+    display:none;align-items:center;gap:8px;width:min(96%,680px);
+    background:rgba(255,250,240,.97);color:#173d2a;border:2px solid #f0d48a;border-radius:20px;
+    padding:7px 8px 7px 15px;font-size:13px;font-weight:800;box-shadow:var(--shadow);text-align:left}
+  #objective.show{display:flex}
+  #objective .obj-txt{flex:1;line-height:1.25}
+  #objective button{border-radius:999px;padding:5px 12px;font-weight:900;font-size:12.5px;white-space:nowrap}
+  #obj-show{background:var(--sun);color:#5c3d05}
+  #obj-skip{background:transparent;color:#5d7a68}
+  #hint{display:none!important}
+  /* Joystick virtuel */
+  #joystick{position:absolute;left:16px;bottom:16px;z-index:18;width:126px;height:126px;
+    border-radius:50%;background:rgba(255,255,255,.34);border:2px solid rgba(255,255,255,.75);
+    box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none}
+  #joystick .joy-label{position:absolute;left:0;right:0;bottom:7px;text-align:center;
+    font-size:10.5px;font-weight:900;color:rgba(18,48,32,.75);pointer-events:none}
+  #joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+    background:var(--panel);border:2px solid var(--line);box-shadow:var(--shadow);
+    transform:translate(-50%,-50%);display:grid;place-items:center;font-size:23px;pointer-events:none}
+  #app.build-open #joystick{display:none}
+  #emotes{left:auto;right:14px;bottom:14px}
+  #zoomctl{right:14px;bottom:66px}
+  #context-bar{bottom:66px}
+  #btn-mic{position:static;box-shadow:none;margin-top:8px}
+  /* Barre du moteur de construction, en plein écran sur la parcelle */
+  #build-bar{position:absolute;top:44px;left:10px;z-index:17;display:none;align-items:center;gap:7px;
+    flex-wrap:wrap;max-width:min(96%,560px);background:rgba(18,48,32,.92);color:#eafff0;
+    border-radius:18px;padding:8px 10px;box-shadow:var(--shadow)}
+  #app.build-open #build-bar{display:flex}
+  #app.build-open #objective{top:auto;bottom:14px}
+  #build-bar .bb-title{font-family:"Baloo 2";font-weight:800;font-size:16px;line-height:1.1}
+  #build-bar .bb-sub{display:block;font-family:"Nunito";font-size:11.5px;font-weight:700;color:#bfe6cb}
+  #build-bar button{border-radius:999px;padding:7px 14px;font-weight:900;font-size:13px}
+  #btn-build-preview{background:var(--sun);color:#5c3d05}
+  #btn-build-back{background:var(--coral);color:#fff}
+  /* Écran de compte */
+  .account-grid{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:start;margin-top:8px}
+  #account-preview{display:block;width:190px;height:200px;background:linear-gradient(180deg,#bfe8f7,#dff3e4);
+    border:2px solid var(--line);border-radius:18px}
+  .look-row{margin-bottom:9px}
+  .look-row .label{margin:0 0 4px}
+  .look-row .palette button{width:30px;height:30px;min-height:30px}
+  .look-row .choice-grid{grid-template-columns:repeat(4,1fr)}
+  .look-row .choice-grid button{padding:6px 2px;font-size:12px}
+  .look-row .choice-grid button .ic{font-size:18px}
+  #account-pseudo{font-size:17px;font-weight:900;padding:11px 15px;border-radius:999px;margin:0}
+  .city-card.locked{opacity:.62}
+  .city-card .lock{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 9px;
+    font-size:11px;font-weight:900;color:var(--muted);margin-top:5px}
+  .city-card .open-tag{display:inline-block;background:#dff5e6;border-radius:999px;padding:1px 9px;
+    font-size:11px;font-weight:900;color:#1f7a44;margin-top:5px}
+  @media (prefers-color-scheme: dark){.city-card .open-tag{background:#1f422c;color:#7fe0a8}}
+  @media (max-width:760px){
+    .account-grid{grid-template-columns:1fr}
+    #account-preview{margin:0 auto}
+    #app.build-open aside{width:100%;max-width:none}
+    #mode-nav button{font-size:12.5px}
+    #mode-nav button[data-mode="build"]{font-size:14.5px}
+    #objective{font-size:12px;top:42px}
+    #context-bar{bottom:118px}
+    #emotes{right:8px;gap:4px}
+    #emotes button{width:38px;height:38px;font-size:18px}
+    #build-bar{top:42px}
+    #joystick{width:112px;height:112px;left:12px;bottom:12px}
+    .gauge .bar{display:none}
+    #hud-weather{display:none}
+    .city-badge small{display:none}
+    .city-badge .tree{display:none}
+    .city-badge .cname{font-size:14px}
+    .coins{font-size:12.5px;padding:3px 8px}
+    .coins small{display:none}
+    header{gap:5px;padding:5px 7px}
+    #btn-fullscreen{padding:7px 9px;font-size:11.5px}
+    #btn-account,#btn-help{padding:7px 8px;font-size:11.5px}
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <div class="city-badge"><span class="tree">🌳</span>
-      <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">ville du parc</small></span>
+      <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">1re ville · ouverte</small></span>
     </div>
-    <div class="gauge" title="Prestige de la ville"><span>⭐</span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
-    <div class="gauge" id="hud-weather" title="Météo réelle et heure de France — clique pour le détail" style="cursor:pointer"><span id="hud-weather-ic">🌤️</span><span id="hud-weather-txt">France · --:--</span></div>
     <div class="coins" title="MimsCoin : 1 minute de présence réelle = 1 MC, sans plafond"><span aria-hidden="true">🪙</span> <span id="hud-coins">3 000</span> <small style="font-size:11px">MC</small></div>
+    <div class="gauge" id="hud-weather" title="Météo réelle et heure de France — clique pour le détail" style="cursor:pointer"><span id="hud-weather-ic">🌤️</span><span id="hud-weather-txt">France · --:--</span></div>
+    <div class="gauge" title="Prestige de la ville" style="display:none"><span>⭐</span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
     <div class="spacer"></div>
-    <div class="seg" role="tablist" aria-label="Mode">
-      <button id="mode-explore" class="on">🚶 Explorer</button>
-      <button id="mode-build">🏗️ Construire</button>
-    </div>
-    <button class="pill-btn" id="btn-cities">🏙️ Villes</button>
-    <button class="pill-btn" id="btn-charter" title="Relire la charte du jeu">📜 Charte</button>
-    <button class="pill-btn" id="btn-master" title="Demander au Maître du jeu et l'écouter">✨ Maître du jeu</button>
-    <button class="icon-btn" id="btn-help" aria-label="Tutoriel">?</button>
+    <button id="btn-fullscreen" title="Mettre le jeu en plein écran">⛶ Plein écran</button>
+    <button id="btn-account" title="Ton compte : pseudo et apparence de ton mim">👤 Compte</button>
+    <button id="btn-help" title="Revoir le tutoriel pas à pas">❓ Aide</button>
   </header>
 
   <div id="main">
@@ -335,12 +445,17 @@
         <button id="zoom-home" aria-label="Voir tout le quartier" style="font-size:15px">⌂</button>
       </div>
       <div id="sysline" role="status" aria-live="polite"></div>
+      <div id="objective" role="status"><span class="obj-txt" id="obj-txt"></span><button id="obj-show">Montrer</button><button id="obj-skip">Passer</button></div>
+      <div id="build-bar"><span class="bb-title">🏗️ Moteur de construction<span class="bb-sub">Tu construis sur ta parcelle, case par case</span></span><button id="btn-build-preview">👁️ Aperçu</button><button id="btn-build-back">🌳 Retour au parc</button></div>
+      <div id="joystick" aria-label="Joystick : glisse pour déplacer ton mim"><div id="joy-knob">🕹️</div><div class="joy-label">Se déplacer</div></div>
       <button id="btn-mic" aria-label="Voix de proximité, micro coupé par défaut" title="Voix de proximité pair à pair, sans enregistrement — micro coupé par défaut">🎙️<span id="mic-state">coupé</span></button>
       <div id="context-bar" aria-label="Actions selon le lieu"></div>
       <div id="hint">Clique sur le sol pour te déplacer, discute avec les voisins, puis construis ta maison.</div>
     </section>
 
     <aside>
+      <div id="panel-head"><span id="panel-title">Panneau</span><button id="panel-close" aria-label="Fermer le panneau et revenir au parc">✕</button></div>
+      <div id="panel-chips" aria-label="Autres panneaux"></div>
       <nav class="tabs" aria-label="Panneaux">
         <button data-tab="build" class="on"><span class="ic">🏗️</span>Construire</button>
         <button data-tab="parcels"><span class="ic">🏡</span>Parcelles</button>
@@ -350,8 +465,8 @@
 
       <!-- CONSTRUIRE -->
       <div class="tabpage on" id="tab-build">
-        <h2>Éditeur de parcelle</h2>
-        <p class="sub">Crée ce que tu veux chez toi : bâtiment, étages, couleurs, intérieur, jardin. Chaque embellissement fait monter ta maison — et ta ville — dans les classements.</p>
+        <h2>🏗️ Moteur de construction</h2>
+        <p class="sub">À quoi ça sert : construire et décorer ta maison sur ta parcelle, case par case, comme dans Les Sims.</p>
         <div class="card">
           <div class="row"><h3 class="grow">Étage à éditer</h3><span class="tag" id="domain-tag">Domaine : 1 parcelle</span></div>
           <div class="floors" id="floor-btns"></div>
@@ -393,8 +508,8 @@
 
       <!-- PARCELLES -->
       <div class="tabpage" id="tab-parcels">
-        <h2>Parcelles &amp; enchères</h2>
-        <p class="sub">Agrandis ton domaine en récupérant la parcelle d'à côté : achat direct au prix affiché, ou première enchère — les voisins intéressés surenchériront, et chaque enchère prolonge le compte à rebours. L'argent des enchères est bloqué, puis rendu aux perdants.</p>
+        <h2>🔨 Parcelles &amp; enchères</h2>
+        <p class="sub">À quoi ça sert : agrandir ton domaine en achetant la parcelle d'à côté, ou en gagnant son enchère contre les voisins.</p>
         <div class="card">
           <div class="row"><h3 class="grow">🏡 Ton domaine</h3><span class="tag gold" id="domain-size"></span></div>
           <p class="sub" id="domain-desc" style="margin:0"></p>
@@ -415,8 +530,8 @@
 
       <!-- DISCUSSION -->
       <div class="tabpage" id="tab-social">
-        <h2>Discussion du parc</h2>
-        <p class="sub">On se reconnaît à l'apparence : aucun prénom au-dessus des mims ni dans les bulles. Rapproche-toi d'un voisin, partagez des moments, et l'amitié peut devenir amour, fiançailles puis mariage — toujours par proposition et consentement des deux, refus libre et sans conséquence. En <b>proximité</b>, on n'entend que les voisins proches — le cercle de conversation est autour de la fontaine du parc central. Entre <b>amis</b>, on se parle de loin. La voix est pair à pair, sans enregistrement, micro coupé par défaut.</p>
+        <h2>💬 Discuter</h2>
+        <p class="sub">À quoi ça sert : parler aux mims proches de toi dans le parc — pour l'instant des <b>habitants d'exemple</b>, en attendant les vrais joueurs. Aucun prénom au-dessus des mims : on se reconnaît à l'apparence.</p>
         <div class="seg" style="margin-bottom:8px" role="tablist" aria-label="Canal de discussion">
           <button id="chan-prox" class="on">🗣️ Proximité</button>
           <button id="chan-amis">💛 Amis</button>
@@ -428,7 +543,7 @@
           <input id="chatinput" type="text" maxlength="140" placeholder="Parle aux voisins proches…" autocomplete="off">
           <button class="btn" type="submit">Envoyer</button>
         </form>
-        <div class="label">Voisins en ligne</div>
+        <div class="label">🧍 Habitants d'exemple — en attendant les vrais joueurs</div>
         <div class="card" id="neighbor-list" style="padding:4px 12px"></div>
         <div class="label">💞 Amour, fiançailles &amp; mariage</div>
         <div class="card romance-card" id="romance-card"></div>
@@ -437,7 +552,7 @@
       <!-- CLASSEMENTS -->
       <div class="tabpage" id="tab-ranks">
         <h2>Classements</h2>
-        <p class="sub">Ton objectif : la plus belle maison, l'intérieur le plus luxueux, le plus grand domaine. L'objectif collectif : la ville la mieux classée du serveur.</p>
+        <p class="sub">À quoi ça sert : voir où tu te places — plus belle maison, intérieur le plus luxueux, plus grand domaine — et faire monter Valfleur.</p>
         <div class="card">
           <div class="row"><h3 class="grow" id="city-growth-title">🌱 Croissance de Valfleur</h3><span class="tag gold" id="city-level-tag"></span></div>
           <div class="bigbar"><div class="fill" id="city-growth-fill"></div></div>
@@ -448,48 +563,77 @@
         <div id="house-ranks"></div>
         <div class="label">💍 Coupe du plus beau couple</div>
         <div id="couple-ranks"></div>
-        <div class="label">🏙️ Villes du serveur</div>
+        <div class="label">🏙️ Les villes — une seule ouverte au départ</div>
         <div id="city-ranks"></div>
         <div class="card">
-          <h3>🆕 De nouvelles villes ouvrent</h3>
+          <h3>🔒 Les prochaines villes</h3>
           <p class="sub" id="new-city-desc" style="margin:0"></p>
           <div class="bigbar"><div class="fill" id="new-city-fill"></div></div>
         </div>
       </div>
     </aside>
   </div>
+  <nav id="mode-nav" aria-label="Que veux-tu faire ?">
+    <button data-mode="explore" class="on"><span class="ic">🚶</span>Explorer</button>
+    <button data-mode="discuss"><span class="ic">💬</span>Discuter</button>
+    <button data-mode="build"><span class="ic">🏗️</span>Construire</button>
+    <button data-mode="city"><span class="ic">🏛️</span>Ville</button>
+  </nav>
 </div>
 
-<!-- Entrée : choix de ville + tutoriel -->
+<!-- Entrée : compte, ville unique ouverte, charte -->
 <div class="overlay open" id="entry">
   <div class="sheet">
     <h1>🌳 Bienvenue à MimsPark</h1>
-    <p class="sub" style="font-size:14px;margin-top:6px">Un parc social où l'on vient pour discuter, jouer et construire la plus belle maison du quartier. Aucune violence, aucun dégât : ici, on se bat à coups de beauté, de luxe et de jardins fleuris.</p>
+    <p class="sub" style="font-size:14px;margin-top:6px">Un parc social où l'on discute, où l'on construit la plus belle maison du quartier et où l'on fait grandir sa ville ensemble. Aucune violence : ici, on se bat à coups de beauté et de jardins fleuris.</p>
+
+    <h2>👤 1. Ton compte</h2>
+    <p class="sub">Choisis ton pseudo et l'apparence de ton mim. Aucun prénom ne s'affiche au-dessus des mims dans le parc : on se reconnaît à l'apparence.</p>
+    <div class="account-grid">
+      <div>
+        <canvas id="account-preview" width="190" height="200" aria-label="Aperçu de ton mim"></canvas>
+        <p class="sub" style="text-align:center;margin-top:6px">Ton mim, tel qu'on le verra dans le parc.</p>
+      </div>
+      <div>
+        <div class="label" style="margin-top:0">Ton pseudo</div>
+        <input class="field" id="account-pseudo" type="text" maxlength="16" placeholder="Ex. Léa, Hugo, Pixel…" autocomplete="off">
+        <div id="account-look"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn small sun" id="btn-profile-save">💾 Sauvegarder mon profil (fichier)</button>
+      <button class="btn small ghost" id="btn-profile-load">⬆️ Reprendre un profil sauvegardé</button>
+      <input type="file" id="profile-file" accept="application/json" hidden>
+      <span class="tag" id="profile-status">Nouveau profil : choisis un pseudo pour commencer.</span>
+    </div>
+
+    <h2>🏙️ 2. Ta ville</h2>
+    <p class="sub">Une seule ville est ouverte au départ. Les autres sont verrouillées et ouvriront quand il y aura assez de joueurs pour les peupler. En attendant les vrais joueurs, les voisins que tu croiseras sont des <b>habitants d'exemple</b>.</p>
+    <div class="cities" id="city-choice"></div>
+
+    <h2>🎮 3. Comment jouer</h2>
+    <div class="steps">
+      <div class="step"><span class="ic">🕹️</span><b>Se déplacer</b>Glisse le joystick en bas à gauche, ou clique sur le sol : ton mim marche jusque-là.</div>
+      <div class="step"><span class="ic">💬</span><b>Discuter</b>Bouton Discuter : parle aux mims proches, envoie des emotes, écris des lettres secrètes.</div>
+      <div class="step"><span class="ic">🏗️</span><b>Construire</b>Le gros bouton Construire ouvre le moteur de construction sur ta parcelle : murs, portes, fenêtres, sols, toit, meubles, étages.</div>
+      <div class="step"><span class="ic">🏛️</span><b>Ville</b>Bouton Ville : vote pour les bâtiments de tout le monde et choisis ton métier.</div>
+      <div class="step"><span class="ic">🔨</span><b>Enchères</b>La parcelle d'à côté s'achète ou se gagne aux enchères pour agrandir ton domaine.</div>
+      <div class="step"><span class="ic">🎯</span><b>Tutoriel en jeu</b>À l'entrée, un objectif en haut de l'écran te guide pas à pas. Tu peux le passer à tout moment.</div>
+    </div>
+
+    <h2>📜 4. La charte du jeu</h2>
     <div class="row"><button class="btn small sun" id="btn-read-charter">📜 Lire la charte avant d'entrer</button>
     <span class="tag" id="charter-gate-note">La charte se lit jusqu'au bout pour pouvoir l'accepter.</span></div>
-    <h2>🏙️ Choisis ta ville</h2>
-    <div class="cities" id="city-choice"></div>
-    <h2>🎮 Comment jouer</h2>
-    <div class="steps">
-      <div class="step"><span class="ic">🚶</span><b>Explore &amp; discute</b>Clique sur le sol pour te déplacer dans le parc, salue les voisins, envoie des emotes et invite-les chez toi.</div>
-      <div class="step"><span class="ic">🏗️</span><b>Construis chez toi</b>Dans ta parcelle, tu crées tout : murs, portes, fenêtres, sols, toit, étages, couleurs, meubles et jardin, comme dans Les Sims.</div>
-      <div class="step"><span class="ic">🔨</span><b>Agrandis ton domaine</b>La parcelle libre d'à côté s'achète ou se joue aux enchères contre tes voisins. Gagne-la et les deux parcelles fusionnent.</div>
-      <div class="step"><span class="ic">🏆</span><b>Fais grandir ta ville</b>Chaque embellissement fait monter le prestige de ta ville face aux autres villes du serveur.</div>
-      <div class="step"><span class="ic">💍</span><b>Aime &amp; marie-toi</b>Rapproche-toi d'un voisin, partagez des activités : amitié, amour, fiançailles, puis cérémonie à la fontaine avec les voisins invités. Consentement des deux, toujours.</div>
-      <div class="step"><span class="ic">🌱</span><b>Vis une vie entière</b>Enfance, école, adolescence, métier, famille et enfants, vieillesse et retraite, héritage et générations qui font grandir la cité.</div>
-      <div class="step"><span class="ic">✨</span><b>Le Maître du jeu veille sur la cité</b>IA bienveillante, pas un joueur : il fait vivre le ciel, accueille les nouveaux mims, écoute les demandes des habitants 💬 et récompense l'entraide.</div>
-    </div>
     <section class="charter" id="charter-entry" aria-label="Charte du jeu">
       <h2>📜 La charte de MimsPark</h2>
-      <p class="sub" style="margin:0">Les règles fondatrices de la cité. En entrant dans le parc, tu les acceptes. Tu pourras relire la charte à tout moment avec le bouton 📜 Charte, et le Maître du jeu te l'expliquera si tu le lui demandes.</p>
+      <p class="sub" style="margin:0">Les règles fondatrices de la cité. En entrant dans le parc, tu les acceptes. Tu pourras la relire à tout moment, et le Maître du jeu te l'expliquera si tu le lui demandes.</p>
       <div class="charter-articles" id="charter-articles-entry"></div>
       <p class="charter-oath">🌳 « Je construis avec les autres, je crée librement chez moi, je ne fais de mal à personne, et je fais grandir ma cité par la beauté et la bienveillance. »</p>
     </section>
     <div class="row entry-actions">
       <button class="btn coral" id="btn-enter" style="font-size:17px;padding:12px 28px">J'accepte la charte — entrer dans le parc 🌼</button>
-      <span class="tag">Prototype jouable — voisins et villes simulés</span>
+      <span class="tag">Valfleur ouverte · autres villes verrouillées · habitants d'exemple</span>
     </div>
-    <p class="fine">Astuce : en mode Construire, clique près du bord d'une case pour poser un mur, une porte ou une fenêtre sur ce bord précis. Glisse pour peindre sols, murs et toit en série.</p>
   </div>
 </div>
 
@@ -531,6 +675,9 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const fmt=n=>Math.round(n).toLocaleString("fr-FR");
 const now=()=>Date.now();
+/* Compte du joueur : pseudo + apparence du mim, créés à l'entrée */
+let ACCOUNT={pseudo:"",look:null,created:false,charterAccepted:false};
+const pseudo=()=>(ACCOUNT.pseudo||"").replace(/[<>&"'`\\]/g,"").slice(0,16)||"Mim";
 
 const W=36,H=27;
 const RECT={
@@ -582,9 +729,9 @@ const NEEDS=[
   {id:"culture",name:"Culture",icon:"🎭"}
 ];
 const CITIES=[
-  {id:"valfleur",name:"Valfleur",icon:"🌸",pop:342,prestige:1240,desc:"Ville fleurie, quartier du parc central. Idéale pour débuter.",open:true},
-  {id:"riveclaire",name:"Riveclaire",icon:"🌊",pop:518,prestige:1980,desc:"Plus grande, plus de voisins, la concurrence y est rude.",open:true},
-  {id:"montclair",name:"Montclair",icon:"⛰️",pop:0,prestige:0,desc:"Ouvre quand le serveur atteindra 1 200 joueurs (actuellement 842).",open:false}
+  {id:"valfleur",name:"Valfleur",icon:"🌸",pop:6,prestige:0,desc:"La première ville, ouverte : c'est ici que tout commence, autour du parc central.",open:true},
+  {id:"riveclaire",name:"Riveclaire",icon:"🌊",pop:0,prestige:0,desc:"Verrouillée : elle ouvrira quand il y aura assez de joueurs pour la peupler.",open:false},
+  {id:"montclair",name:"Montclair",icon:"⛰️",pop:0,prestige:0,desc:"Verrouillée : elle ouvrira plus tard, quand la population le permettra.",open:false}
 ];
 const CHAT_LINES=[
   "Quelqu'un a vu les fleurs près de la fontaine ? 🌸","Je refais mon salon, je vise le canapé le plus luxueux du quartier !",
@@ -636,11 +783,11 @@ function starterLevel(){
   return lv;
 }
 const NEIGHBOR_DEFS=[
-  {id:"lina",name:"Lina",parcel:"lina",house:{x:3,y:3,w:4,h:4},wall:"#fbe3ec",roof:"#d64550",floor:"#f3d9c8",color:"#e88ca0",hair:"#5a3a2a",beauty:86,luxe:64,skin:"#f2c9a4"},
-  {id:"noah",name:"Noah",parcel:"noah",house:{x:12,y:3,w:4,h:4},wall:"#dceefb",roof:"#4a6fa5",floor:"#d9e6f2",color:"#4a6fa5",hair:"#2b2b2b",beauty:74,luxe:88,skin:"#c98d64"},
-  {id:"chloe",name:"Chloé",parcel:"chloe",house:{x:21,y:3,w:4,h:4},wall:"#e9f6df",roof:"#2e9e5b",floor:"#e8c39a",color:"#2e9e5b",hair:"#b5651d",beauty:98,luxe:72,skin:"#f2c9a4"},
-  {id:"sam",name:"Sam",parcel:"sam",house:{x:29,y:3,w:4,h:4},wall:"#f3e8fd",roof:"#9b7ede",floor:"#e6dcf5",color:"#9b7ede",hair:"#3a2a5a",beauty:68,luxe:95,skin:"#8a5a3b"},
-  {id:"hugo",name:"Hugo",parcel:"hugo",house:{x:28,y:20,w:4,h:4},wall:"#fff3d6",roof:"#ee964b",floor:"#f0dfba",color:"#ee964b",hair:"#6b4423",beauty:79,luxe:58,skin:"#f2c9a4"}
+  {id:"lina",hairStyle:"long",name:"Lina",parcel:"lina",house:{x:3,y:3,w:4,h:4},wall:"#fbe3ec",roof:"#d64550",floor:"#f3d9c8",color:"#e88ca0",hair:"#5a3a2a",beauty:86,luxe:64,skin:"#f2c9a4"},
+  {id:"noah",hairStyle:"court",name:"Noah",parcel:"noah",house:{x:12,y:3,w:4,h:4},wall:"#dceefb",roof:"#4a6fa5",floor:"#d9e6f2",color:"#4a6fa5",hair:"#2b2b2b",beauty:74,luxe:88,skin:"#c98d64"},
+  {id:"chloe",hairStyle:"long",name:"Chloé",parcel:"chloe",house:{x:21,y:3,w:4,h:4},wall:"#e9f6df",roof:"#2e9e5b",floor:"#e8c39a",color:"#2e9e5b",hair:"#b5651d",beauty:98,luxe:72,skin:"#f2c9a4"},
+  {id:"sam",hairStyle:"court",name:"Sam",parcel:"sam",house:{x:29,y:3,w:4,h:4},wall:"#f3e8fd",roof:"#9b7ede",floor:"#e6dcf5",color:"#9b7ede",hair:"#3a2a5a",beauty:68,luxe:95,skin:"#8a5a3b"},
+  {id:"hugo",hairStyle:"court",name:"Hugo",parcel:"hugo",house:{x:28,y:20,w:4,h:4},wall:"#fff3d6",roof:"#ee964b",floor:"#f0dfba",color:"#ee964b",hair:"#6b4423",beauty:79,luxe:58,skin:"#f2c9a4"}
 ];
 function neighborLevel(d){
   const lv=emptyLevel();
@@ -684,12 +831,12 @@ function freshState(cityId){
     cityId:city.id, coins:3000, mode:"explore", tool:"select", color:"#f6e7c8", material:"standard",
     catalogSel:"canape", level:0, roofInEdit:false, bidStep:100, selection:null, visiting:null,
     ownedRects:[{...RECT.player}], levels:[starterLevel()],
-    player:{name:"Micael",x:12.5,y:16.5,tx:12.5,ty:16.5,color:"#ff7a59",hair:"#3a2a1a",skin:"#f2c9a4",bubble:"",bubbleUntil:0},
+    player:{name:""+pseudo()+"",x:12.5,y:16.5,tx:12.5,ty:16.5,color:"#ff7a59",hair:"#3a2a1a",skin:"#f2c9a4",bubble:"",bubbleUntil:0},
     neighbors, absent:{level:absentLevel(),gone:false},
     auctions:{
       libre:{id:"libre",rect:{...RECT.libre},title:"Parcelle libre voisine",desc:"Côte à côte avec ton domaine : gagne-la et les deux parcelles fusionnent, tu pourras construire à cheval sur les deux.",
         status:"open",buyPrice:1400,startBid:700,current:0,leader:null,endsAt:0,log:[],bidders:["hugo","chloe"],budgets:{}},
-      absent:{id:"absent",rect:{...RECT.absent},title:"Parcelle de Milo, joueur absent",desc:"Milo ne s'est pas connecté depuis 92 jours : après avertissements, sa parcelle est mise aux enchères. Elle touche aussi ton domaine.",
+      absent:{id:"absent",rect:{...RECT.absent},title:"Parcelle abandonnée voisine",desc:"Personne n'y habite : elle est mise aux enchères et touche aussi ton domaine. Quand un joueur partira pour de bon, sa parcelle sera revendue ainsi, après avertissements.",
         status:"open",buyPrice:null,startBid:550,current:0,leader:null,endsAt:0,log:[],bidders:["lina","noah"],budgets:{}}
     },
     lots:[
@@ -700,10 +847,7 @@ function freshState(cityId){
     ],
     needs:{sante:25,securite:30,nourriture:35,commerce:30,culture:20},
     pop:city.pop, popTrend:0, job:null, serviceReadyAt:0,
-    simCities:[
-      {name:"Bellevue",beauty:520,pop:410,needs:58},{name:"Portlumière",beauty:610,pop:465,needs:64},
-      {name:"Colline-aux-Pins",beauty:430,pop:356,needs:52},{name:"Riveclaire",beauty:690,pop:518,needs:66}
-    ].filter(c=>c.name!==city.name),
+    simCities:[], /* aucune autre ville peuplée : Riveclaire et Montclair sont verrouillées */
     activities:{arroser:0,guitare:0,aider:0},
     lastAmbient:now()+14000, lastBuildEvent:now()+50000, lastPopTick:now()+6000, lastCityTick:now()+9000,
     prestigeLevel:1
@@ -712,7 +856,7 @@ function freshState(cityId){
 S=freshState("valfleur");
 const city=()=>CITIES.find(c=>c.id===S.cityId);
 const personName=id=>{
-  if(id==="player")return "Micael";
+  if(id==="player")return ""+pseudo()+"";
   const n=S.neighbors.find(x=>x.id===id);
   if(!n)return id;
   if(S.life&&(S.life.friendship[id]||0)<15&&typeof appearanceDesc==="function")return appearanceDesc(n);
@@ -737,7 +881,7 @@ function playerScores(){
 function houseRankings(){
   const rows=S.neighbors.map(n=>({name:personName(n.id),color:n.color,beauty:n.beauty,luxe:n.luxe,size:64,total:n.beauty+n.luxe+64,me:false}));
   const p=playerScores();
-  rows.push({name:"Micael (toi)",color:"#ff7a59",...p,me:true});
+  rows.push({name:""+pseudo()+" (toi)",color:"#ff7a59",...p,me:true});
   return rows.sort((a,b)=>b.total-a.total);
 }
 const needsAvg=()=>NEEDS.reduce((a,n)=>a+S.needs[n.id],0)/NEEDS.length;
@@ -1014,49 +1158,106 @@ function drawAvatar(person,isPlayer){
   if(isPlayer&&S.life&&S.life.inside)return;
   if(!isPlayer&&person.inside)return;
   const requesting=person.requestingUntil&&now()<person.requestingUntil;
-  const moving=!requesting&&Math.hypot(person.tx-person.x,person.ty-person.y)>0.05;
-  const bob=requesting?Math.sin(now()/900+person.x)*0.8*cam.scale:moving?Math.abs(Math.sin(now()/130+person.x))*4*cam.scale:Math.sin(now()/700+person.x)*1.2*cam.scale;
+  const dxw=person.tx-person.x,dyw=person.ty-person.y;
+  const moving=!requesting&&Math.hypot(dxw,dyw)>0.05;
+  /* Direction du regard : 4 directions isométriques (SE, SO de face ; NE, NO de dos).
+     Le mim existant est gardé tel quel, proportions jamais déformées. */
+  if(moving){
+    const sx=dxw-dyw,sy=(dxw+dyw)*0.5,m=Math.hypot(sx,sy)||1;
+    person.face={x:sx/m,y:sy/m};
+  }
+  const face=person.face||{x:0.4,y:0.7};
+  const back=face.y<-0.22, side=face.x<-0.18?-1:face.x>0.18?1:0;
+  /* Phase de marche liée à la distance réellement parcourue : les pieds
+     alternent et restent ancrés au sol, sans glisser. Aucune ombre. */
+  if(person._lx==null){person._lx=person.x;person._ly=person.y;person._walk=0;}
+  person._walk+=Math.hypot(person.x-person._lx,person.y-person._ly);
+  person._lx=person.x;person._ly=person.y;
+  const phase=person._walk*6.2;
   const p=iso(person.x,person.y,0),u=cam.scale*(person.scale||1);
-  ctx.fillStyle="rgba(0,0,0,.2)";ctx.beginPath();ctx.ellipse(p[0],p[1],12*u,5*u,0,0,7);ctx.fill();
+  const pose=!moving&&person.pose&&now()<person.pose.until?person.pose.kind:null;
+  const bob=requesting?Math.sin(now()/900+person.x)*0.7*u
+    :pose==="danse"?Math.abs(Math.sin(now()/150))*4.2*u
+    :moving?Math.abs(Math.sin(phase))*1.7*u
+    :Math.sin(now()/700+person.x)*0.9*u;
   const bodyY=p[1]-bob;
-  ctx.fillStyle=shade(person.color,0.85);
-  ctx.beginPath();ctx.roundRect(p[0]-9*u,bodyY-30*u,18*u,30*u,8*u);ctx.fill();
-  ctx.fillStyle=person.color;ctx.beginPath();ctx.roundRect(p[0]-9*u,bodyY-30*u,18*u,13*u,8*u);ctx.fill();
-  ctx.fillStyle=person.skin;ctx.beginPath();ctx.arc(p[0],bodyY-40*u,10.5*u,0,7);ctx.fill();
   const look=isPlayer&&S.life?S.life.look:null;
+  const hairStyle=look?look.hairStyle:(person.hairStyle||"court");
+  const stride=moving?Math.sin(phase)*6*u:0;
+  /* jambes + pieds alternés, un pied toujours au sol */
+  const leg=(hipX,footX,footY)=>{
+    ctx.strokeStyle=shade(person.color,0.62);ctx.lineWidth=5.4*u;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(hipX,bodyY-12*u);ctx.lineTo(footX,footY-2*u);ctx.stroke();
+    ctx.fillStyle="#4a3826";ctx.beginPath();ctx.ellipse(footX+side*1.6*u,footY-1.4*u,4.4*u,2.4*u,0,0,7);ctx.fill();
+  };
+  const liftA=moving?Math.max(0,Math.cos(phase))*3.6*u:0;
+  const liftB=moving?Math.max(0,-Math.cos(phase))*3.6*u:0;
+  leg(p[0]-4.4*u,p[0]-4.4*u+face.x*stride,p[1]-liftA+face.y*stride*0.45);
+  leg(p[0]+4.4*u,p[0]+4.4*u-face.x*stride,p[1]-liftB-face.y*stride*0.45);
+  /* bras qui balancent en opposition des jambes */
+  if(pose==="danse"||pose==="salut"){
+    const sway=Math.sin(now()/150)*5*u;
+    ctx.strokeStyle=shade(person.color,0.92);ctx.lineWidth=4.6*u;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(p[0]-9*u,bodyY-25*u);
+    ctx.lineTo(p[0]-15*u+(pose==="danse"?sway:0),bodyY-(pose==="danse"?40:16)*u);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(p[0]+9*u,bodyY-25*u);
+    ctx.lineTo(p[0]+15*u+(pose==="danse"?-sway:Math.sin(now()/110)*4*u),bodyY-42*u);ctx.stroke();
+    ctx.fillStyle=person.skin;
+    ctx.beginPath();ctx.arc(p[0]-15*u+(pose==="danse"?sway:0),bodyY-(pose==="danse"?40:16)*u,2.7*u,0,7);
+    ctx.arc(p[0]+15*u+(pose==="danse"?-sway:Math.sin(now()/110)*4*u),bodyY-42*u,2.7*u,0,7);ctx.fill();
+  }else if(!requesting){
+    const arm=(shX,handX,handY)=>{
+      ctx.strokeStyle=shade(person.color,0.92);ctx.lineWidth=4.6*u;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(shX,bodyY-25*u);ctx.lineTo(handX,handY);ctx.stroke();
+      ctx.fillStyle=person.skin;ctx.beginPath();ctx.arc(handX,handY,2.7*u,0,7);ctx.fill();
+    };
+    arm(p[0]-9*u,p[0]-11*u-face.x*stride*0.75,bodyY-13*u+Math.abs(stride)*0.12);
+    arm(p[0]+9*u,p[0]+11*u+face.x*stride*0.75,bodyY-13*u+Math.abs(stride)*0.12);
+  }
+  /* torse (même mim, mêmes proportions) */
+  ctx.fillStyle=shade(person.color,0.85);
+  ctx.beginPath();ctx.roundRect(p[0]-9*u,bodyY-30*u,18*u,21*u,8*u);ctx.fill();
+  ctx.fillStyle=person.color;ctx.beginPath();ctx.roundRect(p[0]-9*u,bodyY-30*u,18*u,13*u,8*u);ctx.fill();
+  if(look&&look.outfit==="raye"&&!back){ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillRect(p[0]-9*u,bodyY-22*u,18*u,4*u);ctx.fillRect(p[0]-9*u,bodyY-14*u,18*u,3.4*u);}
+  if(look&&look.outfit==="etoile"&&!back){ctx.font=(12*u+3)+"px sans-serif";ctx.textAlign="center";ctx.fillText("⭐",p[0],bodyY-14*u);}
+  /* tête + coiffure, de face ou de dos selon la direction de marche */
+  const hx=p[0]+side*1.7*u;
+  if(hairStyle==="long"){
+    ctx.fillStyle=person.hair;
+    ctx.beginPath();ctx.roundRect(hx-12*u,bodyY-52*u,24*u,back?40*u:34*u,10*u);ctx.fill();
+  }
+  ctx.fillStyle=back?person.hair:person.skin;
+  ctx.beginPath();ctx.arc(hx,bodyY-40*u,10.5*u,0,7);ctx.fill();
   ctx.fillStyle=person.hair;
-  if(look&&look.hairStyle==="long"){
-    ctx.beginPath();ctx.roundRect(p[0]-12*u,bodyY-52*u,24*u,34*u,10*u);ctx.fill();
-    ctx.fillStyle=person.skin;ctx.beginPath();ctx.arc(p[0],bodyY-40*u,9.5*u,0,7);ctx.fill();
-    ctx.fillStyle=person.hair;ctx.beginPath();ctx.arc(p[0],bodyY-45*u,10*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();
-  }else if(look&&look.hairStyle==="crete"){
-    ctx.beginPath();ctx.moveTo(p[0]-4*u,bodyY-48*u);ctx.lineTo(p[0],bodyY-64*u);ctx.lineTo(p[0]+5*u,bodyY-48*u);ctx.closePath();ctx.fill();
-  }else if(look&&look.hairStyle==="chignon"){
-    ctx.beginPath();ctx.arc(p[0],bodyY-44*u,10.5*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();
-    ctx.beginPath();ctx.arc(p[0],bodyY-54*u,5.5*u,0,7);ctx.fill();
-  }else if(!(look&&look.hairStyle==="chauve")){
-    ctx.beginPath();ctx.arc(p[0],bodyY-44*u,10.5*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();
+  if(hairStyle==="crete"){
+    ctx.beginPath();ctx.moveTo(hx-4*u,bodyY-48*u);ctx.lineTo(hx+side*2*u,bodyY-64*u);ctx.lineTo(hx+5*u,bodyY-48*u);ctx.closePath();ctx.fill();
+  }else if(hairStyle==="chignon"){
+    if(!back){ctx.beginPath();ctx.arc(hx,bodyY-44*u,10.5*u,Math.PI*0.95,Math.PI*2.05);ctx.fill();}
+    ctx.beginPath();ctx.arc(hx-side*2*u,bodyY-54*u,5.5*u,0,7);ctx.fill();
+  }else if(hairStyle!=="chauve"&&hairStyle!=="aucun"&&!(look&&look.accessory==="chauve")){
+    ctx.beginPath();ctx.arc(hx,bodyY-(back?40:44)*u,10.5*u,back?0:Math.PI*0.95,back?7:Math.PI*2.05);ctx.fill();
+    if(!back&&hairStyle==="long"){ctx.fillStyle=person.skin;ctx.beginPath();ctx.arc(hx,bodyY-39*u,8.6*u,0,7);ctx.fill();
+      ctx.fillStyle=person.hair;ctx.beginPath();ctx.arc(hx,bodyY-44*u,9.4*u,Math.PI*1.02,Math.PI*1.98);ctx.fill();}
   }
   if(look&&look.accessory&&look.accessory!=="aucun"){
     ctx.font=(15*u+4)+"px sans-serif";ctx.textAlign="center";
     const acc={chapeau:"🎩",casquette:"🧢",lunettes:"🕶️",fleur:"🌸",couronne:"👑"}[look.accessory];
-    if(acc)ctx.fillText(acc,p[0]+(look.accessory==="fleur"?9*u:0),bodyY-(look.accessory==="lunettes"?36:52)*u);
+    if(acc&&!(back&&look.accessory==="lunettes"))ctx.fillText(acc,hx+(look.accessory==="fleur"?9*u:0),bodyY-(look.accessory==="lunettes"?36:52)*u);
     if(look.accessory==="echarpe"){ctx.fillStyle="#d64550";ctx.beginPath();ctx.roundRect(p[0]-10*u,bodyY-31*u,20*u,6*u,3*u);ctx.fill();}
   }
-  if(look&&look.outfit==="raye"){ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillRect(p[0]-9*u,bodyY-22*u,18*u,4*u);ctx.fillRect(p[0]-9*u,bodyY-13*u,18*u,4*u);}
-  if(look&&look.outfit==="etoile"){ctx.font=(12*u+3)+"px sans-serif";ctx.textAlign="center";ctx.fillText("⭐",p[0],bodyY-13*u);}
   ctx.fillStyle="#263238";
   if(requesting){
-    /* pose de demande : yeux fermés, mains jointes, lumière douce */
+    /* pose de demande (prier) : yeux fermés, mains jointes */
     ctx.strokeStyle="#263238";ctx.lineWidth=1.6*u;
-    ctx.beginPath();ctx.arc(p[0]-3.6*u,bodyY-40*u,2*u,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
-    ctx.beginPath();ctx.arc(p[0]+3.6*u,bodyY-40*u,2*u,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
-    ctx.beginPath();ctx.arc(p[0],bodyY-35.5*u,3*u,0.25,Math.PI-0.25);ctx.stroke();
+    ctx.beginPath();ctx.arc(hx-3.6*u,bodyY-40*u,2*u,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+    ctx.beginPath();ctx.arc(hx+3.6*u,bodyY-40*u,2*u,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+    ctx.beginPath();ctx.arc(hx,bodyY-35.5*u,3*u,0.25,Math.PI-0.25);ctx.stroke();
     ctx.font=(17*u+5)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText("💬",p[0],bodyY-17*u);
-  }else{
-    ctx.beginPath();ctx.arc(p[0]-3.6*u,bodyY-39*u,1.5*u,0,7);ctx.arc(p[0]+3.6*u,bodyY-39*u,1.5*u,0,7);ctx.fill();
-    ctx.strokeStyle="#263238";ctx.lineWidth=1.6*u;ctx.beginPath();ctx.arc(p[0],bodyY-35.5*u,3.6*u,0.25,Math.PI-0.25);ctx.stroke();
+  }else if(!back){
+    const ex=hx+side*1.6*u;
+    ctx.beginPath();ctx.arc(ex-3.6*u,bodyY-39*u,1.5*u,0,7);ctx.arc(ex+3.6*u,bodyY-39*u,1.5*u,0,7);ctx.fill();
+    ctx.strokeStyle="#263238";ctx.lineWidth=1.6*u;ctx.beginPath();ctx.arc(ex,bodyY-35.5*u,3.6*u,0.25,Math.PI-0.25);ctx.stroke();
   }
   if(isPlayer&&S.job){ctx.font=(15*u+4)+"px sans-serif";ctx.textAlign="center";
     ctx.fillText(BUILDINGS[S.job].jobIcon,p[0]+14*u,bodyY-30*u);}
@@ -1298,7 +1499,7 @@ function repTitle(){
 }
 function addRep(n,why){
   const before=repTitle();S.reputation+=n;
-  if(repTitle()!==before){toast("🤝 Réputation : tu deviens « "+repTitle()+" » !");chatSys("Micael devient « "+repTitle()+" » grâce à sa gentillesse envers le quartier.");}
+  if(repTitle()!==before){toast("🤝 Réputation : tu deviens « "+repTitle()+" » !");chatSys(""+pseudo()+" devient « "+repTitle()+" » grâce à sa gentillesse envers le quartier.");}
   renderCity();
 }
 function recomputeNeeds(){
@@ -1348,8 +1549,8 @@ $("#confirm-yes").onclick=()=>{$("#confirm").classList.remove("open");if(confirm
   nav.insertBefore(btn,nav.children[3]);
   const page=document.createElement("div");page.className="tabpage";page.id="tab-city";
   page.innerHTML=
-    '<h2>La cité ensemble</h2>'+
-    '<p class="sub">La compétition entre villes se joue sur la beauté et surtout l\'attractivité : plus la ville répond aux besoins, plus les habitants restent et la population grandit.</p>'+
+    '<h2>🏛️ Ville</h2>'+
+    '<p class="sub">À quoi ça sert : décider ensemble des bâtiments de tout le monde (hôpital, police, mairie…), voter, et exercer un métier.</p>'+
     '<div class="card" id="rep-card"></div>'+
     '<div class="card" id="event-card"></div>'+
     '<div class="card"><h3>🧭 Besoins de la ville</h3><div id="needs-list"></div>'+
@@ -1379,12 +1580,11 @@ function setMode(mode){
   if(mode==="build"){setTab("build");const r=S.ownedRects[0];focusOn(r.x+r.w/2+ (S.ownedRects.length>1?4:0),r.y+r.h/2,Math.max(cam.scale,0.78));}
   renderBuildPanel();
 }
-$("#mode-explore").onclick=()=>setMode("explore");
-$("#mode-build").onclick=()=>setMode("build");
+/* modes : voir la barre Explorer / Discuter / Construire / Ville plus bas */
 
 function updateHUD(){
   $("#hud-city").textContent=city().name;
-  $("#hud-city-sub").textContent=fmt(S.pop)+" habitants · attractivité "+attractiveness()+" %";
+  $("#hud-city-sub").textContent="1re ville · ouverte · attractivité "+attractiveness()+" %";
   $("#hud-coins").textContent=fmt(S.coins);
   const p=prestigeInfo();
   $("#hud-prestige").textContent="Niv. "+p.level;
@@ -1484,7 +1684,7 @@ $("#add-floor").onclick=()=>{
   if(!spend(cost))return;
   S.levels.push(emptyLevel());S.level=S.levels.length-1;
   toast("🏢 Nouvel étage créé ! Édite-le séparément, le toit monte tout seul.");
-  chatSys("🏢 Micael ajoute un étage à sa maison !");
+  chatSys("🏢 "+pseudo()+" ajoute un étage à sa maison !");
   afterBuild();
 };
 $("#toggle-roof").onclick=()=>{S.roofInEdit=!S.roofInEdit;renderBuildPanel();};
@@ -1601,7 +1801,7 @@ function playerBid(id){
     a.bidders.forEach(bid=>a.budgets[bid]=Math.round((id==="libre"?rnd(980,1320):rnd(820,1120))/10)*10);
   }
   placeBid(a,"player",amount);
-  chatSys("🔨 Micael enchérit "+fmt(amount)+" MC sur « "+a.title+" ».");
+  chatSys("🔨 "+pseudo()+" enchérit "+fmt(amount)+" MC sur « "+a.title+" ».");
   toast("🔨 Enchère posée : "+fmt(amount)+" MC bloqués. Les voisins vont réagir…");
 }
 function buyParcel(id){
@@ -1622,8 +1822,8 @@ function winParcel(a){
   if(a.id==="absent")S.absent.gone=true;
   burst(a.rect.x+a.rect.w/2,a.rect.y+a.rect.h/2);
   toast("🎉 Parcelle gagnée ! Ton domaine fusionne : l'éditeur couvre maintenant les deux parcelles.");
-  chatSys("🎉 Micael remporte « "+a.title+" » : son domaine s'agrandit !");
-  S.neighbors.forEach(n=>{if(Math.random()<0.7)setTimeout(()=>neighborSay(n,pick(["Bravo Micael ! 🎉","Quel beau domaine ça va faire !","Félicitations, voisin ! 🏡"])),rnd(600,2200));});
+  chatSys("🎉 "+pseudo()+" remporte « "+a.title+" » : son domaine s'agrandit !");
+  S.neighbors.forEach(n=>{if(Math.random()<0.7)setTimeout(()=>neighborSay(n,pick(["Bravo "+pseudo()+" ! 🎉","Quel beau domaine ça va faire !","Félicitations, voisin ! 🏡"])),rnd(600,2200));});
   addRep(3);focusOn(a.rect.x+a.rect.w/2,a.rect.y+a.rect.h/2,Math.max(cam.scale,0.72));
   renderAuctions();afterBuild();
 }
@@ -1698,8 +1898,7 @@ function renderCity(){
       '<b style="width:44px;text-align:right">'+v+' %</b></div>';
   }).join("");
   const attr=attractiveness();
-  $("#attract-desc").innerHTML="Attractivité de "+city().name+" : <b>"+attr+" %</b> (besoins couverts + beauté). Population : <b>"+fmt(S.pop)+" habitants</b> "+
-    (S.popTrend>0?"📈 elle grandit, les habitants restent !":S.popTrend<0?"📉 elle baisse : couvre plus de besoins pour les retenir.":"➡️ stable pour le moment.");
+  $("#attract-desc").innerHTML="Attractivité de "+city().name+" : <b>"+attr+" %</b> (besoins couverts + beauté). Présents pour l'instant : <b>toi et les habitants d'exemple</b> — plus la ville est attractive, plus les vrais joueurs resteront quand ils arriveront.";
   renderVoteCards();renderJobs();
   const e=S.entraide,n=S.neighbors.find(x=>x.id===e.neighborId);
   $("#entraide-card").innerHTML='<h3>💛 Entraide entre voisins</h3>'+
@@ -1708,7 +1907,7 @@ function renderCity(){
       :'<button class="btn small" id="btn-entraide">Accepter d\'aider (+35 MC, +4 réputation)</button>')+
     (e.done?'<p class="sub" style="margin:8px 0 0">Entraides accomplies : '+e.done+'</p>':"");
   const hb=$("#btn-entraide");
-  if(hb)hb.onclick=()=>{e.accepted=true;toast("💛 Rejoins "+personName(n.id)+" dans le parc pour l'aider.");bubble(n,"Merci Micael ! 💛");renderCity();};
+  if(hb)hb.onclick=()=>{e.accepted=true;toast("💛 Rejoins "+personName(n.id)+" dans le parc pour l'aider.");bubble(n,"Merci "+pseudo()+" ! 💛");renderCity();};
   const tb=$("#btn-tour");if(tb)tb.onclick=startTour;
 }
 function renderVoteCards(){
@@ -1735,7 +1934,7 @@ function renderVoteCards(){
           '<small>'+b.desc+'</small></button>').join("")+'</div>';
     }else if(lot.status==="proposal-vote"){
       const b=BUILDINGS[lot.type];
-      body='<p class="sub">Proposition de Micael : construire <b>'+b.icon+" "+b.name+'</b>. Les voisins votent…</p>'+
+      body='<p class="sub">Proposition de '+pseudo()+' : construire <b>'+b.icon+" "+b.name+'</b>. Les voisins votent…</p>'+
         '<div class="row"><span class="tag gold">👍 Pour : '+lot.yes+'</span><span class="tag">👎 Contre : '+lot.no+'</span>'+
         '<span class="tag">Clôture dans <span data-vote-cd="'+lot.id+'"></span></span></div>'+
         '<div class="row" style="margin-top:10px"><button class="btn small coral" data-close-vote="'+lot.id+'">Clore le vote</button></div>';
@@ -1746,7 +1945,7 @@ function renderVoteCards(){
         '<p class="sub" style="margin:0">'+Math.round(lot.progress*100)+' % — bientôt, des joueurs y exerceront le métier de '+b.job.toLowerCase()+'.</p>';
     }else if(lot.status==="built"){
       const b=BUILDINGS[lot.type];
-      const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>personName(n.id)).concat(S.job===lot.type?["Micael (toi)"]:[]);
+      const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>personName(n.id)).concat(S.job===lot.type?[""+pseudo()+" (toi)"]:[]);
       body='<p class="sub" style="margin:0">'+b.icon+' <b>'+b.name+'</b> — '+b.desc+'<br>En poste : '+(workers.length?workers.join(", "):"personne pour le moment")+'.</p>';
     }else{
       body='<p class="sub" style="margin:0">Cette parcelle communautaire ouvrira quand le premier bâtiment sera construit. La ville grandit pas à pas, ensemble.</p>';
@@ -1759,7 +1958,7 @@ function renderVoteCards(){
     const lot=S.lots.find(l=>l.id===lotId);
     lot.playerVote=type;lot.votes.player=type;
     toast("🗳️ Tu votes pour : "+BUILDINGS[type].icon+" "+BUILDINGS[type].name);
-    chatSys("🗳️ Micael vote pour "+BUILDINGS[type].name+" sur la parcelle communautaire.");
+    chatSys("🗳️ "+pseudo()+" vote pour "+BUILDINGS[type].name+" sur la parcelle communautaire.");
     renderVoteCards();
   });
   $$("[data-propose]").forEach(b=>b.onclick=()=>{
@@ -1768,7 +1967,7 @@ function renderVoteCards(){
     lot.type=type;lot.status="proposal-vote";lot.proposedBy="player";lot.yes=1;lot.no=0;
     lot.votedBy=[];lot.endsAt=now()+45000;lot.nextVoteAt=now()+2500;
     toast("💡 Proposition déposée : "+BUILDINGS[type].name+". Les voisins votent !");
-    chatSys("💡 Micael propose de construire "+BUILDINGS[type].icon+" "+BUILDINGS[type].name+" sur la parcelle communautaire B.");
+    chatSys("💡 "+pseudo()+" propose de construire "+BUILDINGS[type].icon+" "+BUILDINGS[type].name+" sur la parcelle communautaire B.");
     addRep(2);renderCity();
   });
   $$("[data-close-vote]").forEach(b=>b.onclick=()=>closeVote(S.lots.find(l=>l.id===b.dataset.closeVote)));
@@ -1803,7 +2002,7 @@ function finishConstruction(lot){
   recomputeNeeds();
   burst(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2);
   toast(b.icon+" "+b.name+" ouvre ses portes ! Les besoins de la ville montent.");
-  chatSys(b.icon+" "+b.name+" est terminé ! "+free.slice(0,2).map(n=>personName(n.id)).join(" et ")+" y travaillent comme "+b.job.toLowerCase()+"s. À toi de choisir ton métier dans l'onglet Ville.");
+  chatSys(b.icon+" "+b.name+" est terminé ! "+free.slice(0,2).map(n=>personName(n.id)).join(" et ")+" y travaillent comme "+b.job.toLowerCase()+"s. À toi de choisir ton métier avec le bouton Ville.");
   const other=S.lots.find(l=>l.status==="locked");
   if(other){other.status="propose";chatSys("🏛️ Une deuxième parcelle communautaire s'ouvre : propose le prochain bâtiment !");}
   renderCity();renderRanks();updateHUD();renderNeighbors();
@@ -1821,7 +2020,7 @@ function renderJobs(){
     const mine=S.job===lot.type;
     return '<div class="neighbor"><div class="avatar-dot" style="background:'+b.roof+'">'+b.jobIcon+'</div>'+
       '<div class="grow"><div class="nm">'+b.job+' · '+b.icon+" "+b.name+'</div>'+
-      '<div class="st">En poste : '+(workers||"—")+(mine?" · Micael (toi) ⭐":"")+'</div></div>'+
+      '<div class="st">En poste : '+(workers||"—")+(mine?" · "+pseudo()+" (toi) ⭐":"")+'</div></div>'+
       (mine?'<button class="btn small sun" id="btn-service">Faire un service · +60 MC</button>'
            :'<button class="btn small" data-job="'+lot.type+'">Choisir ce métier</button>')+'</div>';
   }).join("");
@@ -1829,7 +2028,7 @@ function renderJobs(){
     S.job=btn.dataset.job;recomputeNeeds();
     const b=BUILDINGS[S.job];
     toast(b.jobIcon+" Tu es maintenant "+b.job.toLowerCase()+" à "+b.name+" !");
-    chatSys(b.jobIcon+" Micael devient "+b.job.toLowerCase()+" : la cité vit grâce à ses habitants.");
+    chatSys(b.jobIcon+" "+pseudo()+" devient "+b.job.toLowerCase()+" : la cité vit grâce à ses habitants.");
     bubble(S.player,b.jobIcon+" "+b.job);
     renderCity();updateHUD();
   });
@@ -1849,10 +2048,10 @@ function doService(){
   const newLevel=simState.career.services>=15?4:simState.career.services>=8?3:simState.career.services>=3?2:1;
   if(newLevel>simState.career.level){simState.career.level=newLevel;
     toast("💼 Carrière : tu deviens "+["","débutant·e","confirmé·e","expert·e","mentor de la cité"][newLevel]+" comme "+b.job.toLowerCase()+" !");
-    chatSys("💼 Micael progresse dans sa carrière de "+b.job.toLowerCase()+".");}
+    chatSys("💼 "+pseudo()+" progresse dans sa carrière de "+b.job.toLowerCase()+".");}
   earn(60+(simState.career.level-1)*15,"service de "+b.job.toLowerCase()+" accompli");
   addRep(4);feel("💼","Service accompli comme "+b.job.toLowerCase(),5);
-  chatSys(b.jobIcon+" Micael termine son service de "+b.job.toLowerCase()+" : les habitants sont contents.");
+  chatSys(b.jobIcon+" "+pseudo()+" termine son service de "+b.job.toLowerCase()+" : les habitants sont contents.");
   renderCity();
 }
 function participateEvent(){
@@ -1862,19 +2061,19 @@ function participateEvent(){
   focusOn(17.5,12.5,Math.max(cam.scale,0.72));
   if(ev.type==="concours"){
     toast("🏆 Ta maison est inscrite au concours ! Verdict à la fin de l'événement.");
-    chatSys("🏆 Micael inscrit sa maison au concours de la plus belle maison !");
+    chatSys("🏆 "+pseudo()+" inscrit sa maison au concours de la plus belle maison !");
   }else{
     bubble(S.player,ev.type==="fete"?"🎉💃":"🧺😀",5000);
     earn(35,EVENT_TYPES[ev.type].name.toLowerCase());
     addRep(5);
-    chatSys(EVENT_TYPES[ev.type].icon+" Micael participe à : "+EVENT_TYPES[ev.type].name+".");
+    chatSys(EVENT_TYPES[ev.type].icon+" "+pseudo()+" participe à : "+EVENT_TYPES[ev.type].name+".");
   }
   renderCity();
 }
 function startTour(){
   const rows=houseRankings().slice().reverse();
   S.tour={active:true,idx:0,nextAt:0,stops:rows.map(r=>{
-    if(r.me)return {name:"Chez Micael (toi) ⭐",x:13,y:22,beauty:r.beauty};
+    if(r.me)return {name:"Chez "+pseudo()+" (toi) ⭐",x:13,y:22,beauty:r.beauty};
     const n=S.neighbors.find(x=>personName(x.id)===r.name)||S.neighbors[0];
     const rect=RECT[n.parcel];
     return {name:"Chez "+personName(n.id),x:rect.x+rect.w/2,y:rect.y+rect.h/2,beauty:r.beauty,neighbor:n};
@@ -1886,9 +2085,9 @@ function startTour(){
 
 /* ---------- Social ---------- */
 function neighborStatus(n){
-  if(now()<n.invitedUntil)return "en visite chez toi 💛";
-  if(n.job)return BUILDINGS[n.job].jobIcon+" "+BUILDINGS[n.job].job+" · en ligne";
-  return "au parc · en ligne";
+  if(now()<n.invitedUntil)return "en visite chez toi 💛 · habitant d'exemple";
+  if(n.job)return BUILDINGS[n.job].jobIcon+" "+BUILDINGS[n.job].job+" · habitant d'exemple";
+  return "au parc · habitant d'exemple";
 }
 function renderNeighbors(){
   $("#neighbor-list").innerHTML=S.neighbors.map(n=>
@@ -1902,7 +2101,7 @@ function renderNeighbors(){
 function inviteNeighbor(id){
   const n=S.neighbors.find(x=>x.id===id);if(!n)return;
   n.tx=13.6;n.ty=24.6;n.invitedUntil=now()+45000;n.repGiven=false;
-  addFriend(id,3);neighborSay(n,"J'arrive chez toi, Micael ! 🏡");
+  addFriend(id,3);neighborSay(n,"J'arrive chez toi, "+pseudo()+" ! 🏡");
   toast("💌 "+personName(n.id)+" vient te rendre visite chez toi.");
   setMode("explore");focusOn(13,23,Math.max(cam.scale,0.75));
   renderNeighbors();
@@ -1925,8 +2124,10 @@ $("#visit-back").onclick=()=>{
 };
 $$("#emotes button[data-emote]").forEach(b=>b.onclick=()=>{
   bubble(S.player,b.dataset.emote,3000);
+  if(b.dataset.emote==="💃"||b.dataset.emote==="🎵")S.player.pose={kind:"danse",until:now()+3200};
+  if(b.dataset.emote==="👋")S.player.pose={kind:"salut",until:now()+2400};
   if(b.dataset.emote==="❤️"){const near=nearbyNeighbors();if(near.length)addFriend(near[0].id,2);life().needs.social=clamp(life().needs.social+10,0,100);}
-  chatAdd("Micael",b.dataset.emote,"#ff7a59","me");
+  chatAdd(""+pseudo()+"",b.dataset.emote,"#ff7a59","me");
   const n=pick(S.neighbors);
   setTimeout(()=>bubble(n,pick(["😀","❤️","👋","🎵","💃"])),800);
 });
@@ -1968,22 +2169,27 @@ function renderRanks(){
   $("#city-growth-fill").style.width=Math.round(p.progress*100)+"%";
   $("#city-growth-desc").innerHTML="Score de la ville = <b>beauté des maisons + population + besoins couverts</b>. "+
     "Attractivité actuelle : <b>"+attr+" %</b>. Construis, embellissez ensemble, votez des bâtiments communautaires et exercez vos métiers pour monter.";
-  $("#city-pop-desc").innerHTML="👥 <b>"+fmt(S.pop)+" habitants</b> "+
-    (S.popTrend>0?"📈 en croissance : la ville répond aux besoins, les gens restent et d'autres arrivent."
-      :S.popTrend<0?"📉 en baisse : des habitants partent, couvre plus de besoins (santé, sécurité, nourriture, commerce, culture)."
-      :"➡️ population stable.")+
+  $("#city-pop-desc").innerHTML="👥 Pour l'instant : <b>toi et "+S.neighbors.length+" habitants d'exemple</b>, en attendant les vrais joueurs. "+
+    (S.popTrend>0?"📈 L'attractivité monte : quand les joueurs arriveront, ils auront envie de rester."
+      :S.popTrend<0?"📉 L'attractivité baisse : couvre plus de besoins (santé, sécurité, nourriture, commerce, culture) pour préparer l'arrivée des joueurs."
+      :"➡️ Attractivité stable.")+
     " Besoins couverts en moyenne : <b>"+Math.round(needsAvg())+" %</b>.";
   const medals=["🥇","🥈","🥉"];
   $("#house-ranks").innerHTML=houseRankings().map((r,i)=>
     '<div class="rankrow'+(r.me?" me":"")+'"><div class="pos">'+(medals[i]||(i+1))+'</div>'+
     '<div class="avatar-dot" style="background:'+r.color+'">'+r.name[0]+'</div>'+
-    '<div><div class="nm">'+r.name+'</div><div class="detail">Beauté '+r.beauty+' · Luxe intérieur '+r.luxe+' · Domaine '+r.size+' cases</div></div>'+
+    '<div><div class="nm">'+r.name+(r.me?"":" · habitant d'exemple")+'</div><div class="detail">Beauté '+r.beauty+' · Luxe intérieur '+r.luxe+' · Domaine '+r.size+' cases</div></div>'+
     '<div class="score">'+fmt(r.total)+'</div></div>').join("");
   $("#city-ranks").innerHTML=cityRankings().map((c,i)=>
     '<div class="rankrow'+(c.me?" me":"")+'"><div class="pos">'+(medals[i]||(i+1))+'</div>'+
     '<div><div class="nm">'+c.name+(c.me?" (ta ville) ⭐":"")+'</div>'+
-    '<div class="detail">Beauté '+fmt(c.beauty)+' · 👥 '+fmt(c.pop)+' hab. · Besoins '+Math.round(c.needs)+' %</div></div>'+
-    '<div class="score">'+fmt(c.score)+'</div></div>').join("");
+    '<div class="detail">Beauté '+fmt(c.beauty)+' · besoins couverts '+Math.round(c.needs)+' % · toi et les habitants d\'exemple</div></div>'+
+    '<div class="score">'+fmt(c.score)+'</div></div>').join("")+
+    CITIES.filter(c=>!c.open).map(c=>
+    '<div class="rankrow" style="opacity:.65"><div class="pos">🔒</div>'+
+    '<div><div class="nm">'+c.icon+" "+c.name+' · verrouillée</div>'+
+    '<div class="detail">Ouvrira quand il y aura assez de joueurs pour la peupler.</div></div>'+
+    '<div class="score">—</div></div>').join("");
   const coupleBox=$("#couple-ranks");
   if(coupleBox){
     const medalsC=["🥇","🥈","🥉"];
@@ -1993,9 +2199,8 @@ function renderRanks(){
       '<div class="score">'+fmt(c.score)+'</div></div>').join("")+
       (partnerOf()?"":'<p class="sub" style="margin:4px 0 0">💞 Pas encore en couple : rapproche-toi d\'un voisin dans l\'onglet Discussion, partagez des moments, puis amour, fiançailles et mariage à la fontaine.</p>');
   }
-  const serverPlayers=842+Math.max(0,S.pop-342);
-  $("#new-city-desc").innerHTML="Le serveur compte <b>"+fmt(serverPlayers)+" joueurs</b>. À <b>1 200 joueurs</b>, la ville de <b>⛰️ Montclair</b> ouvrira ses parcelles aux nouveaux habitants. Plus vos villes sont attractives, plus le serveur grandit !";
-  $("#new-city-fill").style.width=clamp(serverPlayers/1200*100,0,100)+"%";
+  $("#new-city-desc").innerHTML="🌸 <b>Valfleur</b> est la seule ville ouverte au départ. 🌊 <b>Riveclaire</b> et ⛰️ <b>Montclair</b> sont <b>verrouillées</b> : elles ouvriront quand il y aura assez de vrais joueurs pour les peupler. En attendant, les voisins que tu croises sont des <b>habitants d'exemple</b>.";
+  $("#new-city-fill").style.width=Math.round(attractiveness())+"%";
 }
 
 /* ---------- Éditeur : appliquer les outils ---------- */
@@ -2103,7 +2308,7 @@ canvas.addEventListener("pointerup",e=>{
       setTab("social");approachNeighbor(n.id);return;
     }
   }
-  if(S.lots.some(l=>inRect(tile.x,tile.y,l.rect))){setTab("city");toast("🏛️ Parcelle communautaire : vote, propose et choisis ton métier dans l'onglet Ville.");return;}
+  if(S.lots.some(l=>inRect(tile.x,tile.y,l.rect))){setTab("city");toast("🏛️ Parcelle communautaire : vote, propose et choisis ton métier avec le bouton Ville.");return;}
   if(["libre","absent"].some(id=>inRect(tile.x,tile.y,S.auctions[id].rect)&&(S.auctions[id].status==="open"||S.auctions[id].status==="bidding"))){
     setTab("parcels");toast("🔨 Cette parcelle est en vente : achète-la ou pose une enchère !");return;
   }
@@ -2130,7 +2335,7 @@ window.addEventListener("keydown",e=>{
 
 /* ---------- Sauvegarde structurée : export / import / réinitialiser ---------- */
 $("#btn-export").onclick=()=>{
-  const data={jeu:"MimsPark",version:1,ville:S.cityId,pieces:S.coins,reputation:S.reputation,
+  const data={jeu:"MimsPark",version:1,pseudo:pseudo(),ville:S.cityId,pieces:S.coins,reputation:S.reputation,
     domaine:S.ownedRects,etages:S.levels,sousSol:S.basement||null,metier:S.job,
     vie:S.life?{look:S.life.look,skills:S.life.skills,pet:S.life.pet,books:S.life.books,
       medals:S.life.medals,guestbook:S.life.guestbook,friendship:S.life.friendship,
@@ -2183,7 +2388,7 @@ $("#btn-reset").onclick=()=>confirmBox("Réinitialiser la démo ?",
     const cityId=S.cityId;
     S=freshState(cityId);ensureExtras();recomputeNeeds();S.entered=true;S.charterAccepted=true;
     $("#chatlog").innerHTML="";
-    welcomeChat();renderAll();fitWorld();setMode("explore");setTab("build");
+    welcomeChat();renderAll();fitWorld();setMode("explore");
     if(typeof gameMasterWelcome==="function")gameMasterWelcome();
     toast("↺ Nouvelle partie à "+city().name+" !");
   });
@@ -2206,12 +2411,11 @@ $("#btn-enter").onclick=()=>{
   const firstEntry=!S.charterAccepted;
   S.entered=true;S.charterAccepted=true;
   $("#entry").classList.remove("open");
-  toast("🌳 Bienvenue à "+city().name+", Micael !");
+  toast("🌳 Bienvenue à "+city().name+", "+pseudo()+" !");
   bubble(S.player,"Bonjour "+city().name+" ! 👋",4500);
   if(firstEntry&&typeof gameMasterWelcome==="function")setTimeout(gameMasterWelcome,700);
 };
-$("#btn-help").onclick=()=>{chosenCity=S.cityId;renderCityChoice();$("#entry").classList.add("open");};
-$("#btn-cities").onclick=()=>{chosenCity=S.cityId;renderCityChoice();$("#entry").classList.add("open");};
+/* aide et compte : voir le module HUD clair plus bas */
 
 /* ---------- Boucle de vie ---------- */
 function movePerson(p,dt,speed){
@@ -2265,7 +2469,7 @@ function frame(){
     if(n&&Math.hypot(S.player.x-n.x,S.player.y-n.y)<1.5){
       S.entraide.accepted=false;S.entraide.done++;
       earn(35,"entraide accomplie");addRep(4);addFriend(n.id,8);gainSkill("amitie",10);
-      neighborSay(n,"Merci mille fois, Micael ! 💛");
+      neighborSay(n,"Merci mille fois, "+pseudo()+" ! 💛");
       S.entraide.neighborId=pick(S.neighbors.filter(x=>x.id!==n.id)).id;
       S.entraide.text=pick(ENTRAIDE_TEXTS);
       renderCity();
@@ -2396,22 +2600,14 @@ function tick(){
   /* population & attractivité */
   if(t>S.lastPopTick){
     S.lastPopTick=t+6000;
-    const target=Math.round(170+attractiveness()*6.4);
-    const diff=target-S.pop;
-    const delta=clamp(Math.round(diff*0.06),-4,5);
-    if(delta!==0){
-      S.pop+=delta;S.popTrend=delta;
-      if(delta>0&&Math.random()<0.55)chatSys("👥 Une nouvelle famille s'installe à "+city().name+" : la ville est attractive ! ("+fmt(S.pop)+" habitants)");
-      if(delta<0&&Math.random()<0.55)chatSys("👥 Des habitants quittent "+city().name+" : il faut mieux couvrir les besoins pour les retenir. ("+fmt(S.pop)+" habitants)");
-    }else S.popTrend=0;
+    /* Population réelle pour l'instant : toi + les habitants d'exemple.
+       L'attractivité prépare l'arrivée des vrais joueurs, elle n'invente personne. */
+    S.pop=1+S.neighbors.length;
+    const attr=attractiveness();
+    S.popTrend=attr>(S.lastAttr==null?attr:S.lastAttr)?1:attr<(S.lastAttr==null?attr:S.lastAttr)?-1:0;
+    S.lastAttr=attr;
     updateHUD();renderRanks();
     if(Math.random()<0.5)renderCity();
-  }
-  /* autres villes */
-  if(t>S.lastCityTick){
-    S.lastCityTick=t+9000;
-    S.simCities.forEach(c=>{c.beauty+=Math.round(rnd(0,9));c.pop+=Math.round(rnd(-2,5));c.needs=clamp(c.needs+rnd(-1,1.6),30,96);});
-    renderRanks();
   }
   /* vie des voisins : discussions et constructions */
   if(t>S.lastAmbient){
@@ -2611,7 +2807,7 @@ function gainSkill(id,xp,silent){
   if(after>before){
     const sk=SKILLS.find(s=>s.id===id);
     toast(sk.icon+" Compétence "+sk.name+" : niveau "+after+" / 5 !");
-    chatSys(sk.icon+" Micael passe niveau "+after+" en "+sk.name.toLowerCase()+" — à force de pratiquer et d'apprendre des autres.");
+    chatSys(sk.icon+" "+pseudo()+" passe niveau "+after+" en "+sk.name.toLowerCase()+" — à force de pratiquer et d'apprendre des autres.");
     burst(S.player.x,S.player.y);
   }else if(!silent){
     const sk=SKILLS.find(s=>s.id===id);
@@ -2684,8 +2880,8 @@ function renderLife(){
   const sessionSec=Math.floor((now()-L.sessionStart)/1000);
   const look=L.look;
   page.innerHTML=
-  '<h2>La vie du mim 🌿</h2>'+
-  '<p class="sub">Une vie humaine complète, en douceur : enfance, école, adolescence, métier, amour et mariage, famille et enfants, vieillesse, retraite, héritage et générations — avec la vraie météo, les compétences, les compagnons, l\'exploration, les livres et le courrier secret. Sans violence et sans bots de service : ce sont les voisins joueurs qui font vivre la ville.</p>'+
+  '<h2>🌿 Ma vie de mim</h2>'+
+  '<p class="sub">À quoi ça sert : vivre ta vie de mim — apparence, besoins, compétences, courrier, compagnon et exploration.</p>'+ 
 
   '<div class="card" id="weather-detail">'+weatherDetailHTML()+'</div>'+
 
@@ -2702,7 +2898,7 @@ function renderLife(){
   '<div class="label">Cheveux</div><div class="palette" data-look="hair">'+
     ["#3a2a1a","#6b4423","#b5651d","#e8c39a","#d64550","#4a6fa5","#9b7ede","#2e9e5b","#f2f2f2"].map(c=>'<button data-val="'+c+'" style="background:'+c+'" class="'+(look.hair===c?"on":"")+'" aria-label="Cheveux '+c+'"></button>').join("")+"</div>"+
   '<div class="label">Coiffure</div><div class="choice-grid" data-look="hairStyle">'+
-    [["court","💇","Courts"],["long","💁","Longs"],["chignon","🪮","Chignon"],["crete","🦔","Crête"]].map(([v,ic,n])=>'<button data-val="'+v+'" class="'+(look.hairStyle===v?"on":"")+'"><span class="ic">'+ic+"</span>"+n+"</button>").join("")+"</div>"+
+    [["court","💇","Courts"],["long","💁","Longs"],["chignon","🪮","Chignon"],["crete","🦔","Crête"],["aucun","🥚","Aucun"]].map(([v,ic,n])=>'<button data-val="'+v+'" class="'+(look.hairStyle===v?"on":"")+'"><span class="ic">'+ic+"</span>"+n+"</button>").join("")+"</div>"+
   '<div class="label">Tenue</div><div class="palette" data-look="outfitColor">'+
     PALETTE.map(c=>'<button data-val="'+c+'" style="background:'+c+'" class="'+(look.outfitColor===c?"on":"")+'" aria-label="Tenue '+c+'"></button>').join("")+"</div>"+
   '<div class="choice-grid" data-look="outfit" style="margin-top:7px">'+
@@ -2828,7 +3024,7 @@ function renderLife(){
   '<div class="card"><h3>🏡 Entretien doux de la maison &amp; livre d\'or</h3>'+
   meterHTML("house","État de la maison","🏡",L.houseCondition,"#2e9e5b")+
   '<p class="sub" style="margin:6px 0">Une maison entretenue est plus belle au classement. '+
-  (S.basement?"Ton sous-sol est creusé : édite-le dans Construire (bouton Sous-sol), parfait pour un coffre, des tonneaux ou un atelier.":"Pas encore de sous-sol : creuse-en un depuis l'onglet Construire pour 600 MC.")+"</p>"+
+  (S.basement?"Ton sous-sol est creusé : édite-le dans Construire (bouton Sous-sol), parfait pour un coffre, des tonneaux ou un atelier.":"Pas encore de sous-sol : creuse-en un depuis le moteur de construction pour 600 MC.")+"</p>"+
   '<div class="row"><button class="btn small" data-upkeep="nettoyer">🧹 Nettoyer</button>'+
   '<button class="btn small" data-upkeep="reparer">🔨 Réparer</button>'+
   '<button class="btn small" data-upkeep="arroser">🌸 Arroser les plantes</button>'+
@@ -2918,7 +3114,7 @@ function awardsHTML(L){
   ];
   return '<p class="sub">Chaque semaine, la cité décerne ses coupes. Prochaine cérémonie : <b>dimanche dans '+toSunday+" jour(s)</b>. En tête pour l'instant :</p>"+
   cats.map(([name,r])=>'<div class="list-row"><span style="font-size:20px">'+name.split(" ")[0]+'</span><div class="grow"><b>'+name.slice(name.indexOf(" ")+1)+'</b>'+
-    '<div class="sub" style="margin:0">'+r.name+(r.me?" ⭐ c'est toi !":"")+"</div></div></div>").join("")+
+    '<div class="sub" style="margin:0">'+r.name+(r.me?" ⭐ c'est toi !":" · exemple, en attendant les vrais joueurs")+"</div></div></div>").join("")+
   '<div class="row" style="margin-top:10px"><button class="btn small sun" id="btn-ceremony">🎖️ Cérémonie de la semaine</button></div>'+
   (L.medals.length?'<div class="label">🎖️ Ton armoire à trophées</div>'+
     L.medals.slice().reverse().map(m=>'<div class="list-row"><span style="font-size:20px">'+m.icon+'</span><div class="grow"><b>'+escapeHTML(m.title)+'</b>'+
@@ -2939,7 +3135,6 @@ function drawPreview(){
   g.fillStyle="rgba(255,255,255,.8)";
   [[40,34],[170,26],[110,16]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,30,11,0,0,7);g.fill();});
   g.fillStyle="#7ed957";g.beginPath();g.ellipse(110,208,86,20,0,0,7);g.fill();
-  g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(110,202,34,9,0,0,7);g.fill();
   /* jambes + tenue */
   g.fillStyle=shade(look.outfitColor,0.72);
   g.beginPath();g.roundRect(88,158,17,42,7);g.roundRect(115,158,17,42,7);g.fill();
@@ -2956,7 +3151,7 @@ function drawPreview(){
   g.fillStyle=look.skin;g.beginPath();g.arc(110,66,36,0,7);g.fill();
   g.fillStyle=look.hair;
   if(look.hairStyle==="crete"){g.beginPath();g.moveTo(98,40);g.lineTo(112,4);g.lineTo(126,40);g.closePath();g.fill();}
-  else if(look.accessory!=="chauve"){
+  else if(look.accessory!=="chauve"&&look.hairStyle!=="aucun"){
     g.beginPath();g.arc(110,58,37,Math.PI*0.95,Math.PI*2.05);g.fill();
     if(look.hairStyle==="chignon"){g.beginPath();g.arc(110,24,15,0,7);g.fill();}
   }
@@ -3022,7 +3217,6 @@ function drawZoneScene(){
   if(zone==="montagne"){g.font="34px sans-serif";g.fillText("🚩",232,108);g.fillText("🦅",430,120);}
   /* ton mim dans le paysage */
   const look=L.look;
-  g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(320,352,30,8,0,0,7);g.fill();
   g.fillStyle=look.outfitColor;g.beginPath();g.roundRect(300,292,40,52,14);g.fill();
   g.fillStyle=look.skin;g.beginPath();g.arc(320,272,21,0,7);g.fill();
   g.fillStyle=look.hair;g.beginPath();g.arc(320,266,21,Math.PI*0.95,Math.PI*2.05);g.fill();
@@ -3330,7 +3524,7 @@ function bindLifeHandlers(){
   if(ann)ann.onclick=()=>{
     const text=$("#announce-text").value.trim();
     if(text.length<4){toast("📌 Écris une petite annonce pour le quartier.");return;}
-    L.announcements.push({who:"Micael",text,likes:0,at:now()});
+    L.announcements.push({who:""+pseudo()+"",text,likes:0,at:now()});
     $("#announce-text").value="";
     chatSys("📌 Nouvelle annonce communautaire épinglée au panneau du parc.");
     addRep(2);
@@ -3373,7 +3567,7 @@ function bindLifeHandlers(){
                 ["💍","Plus beau couple",coupleRankings()[0]]];
     let mine=0;
     cats.forEach(([icon,title,winner])=>{
-      chatSys(icon+" Coupe hebdomadaire « "+title+" » : "+winner.name+" !");
+      chatSys(icon+" Coupe hebdomadaire « "+title+" » : "+winner.name+(winner.me?"":" (exemple)")+" !");
       if(winner.me){mine++;L.medals.push({icon,title,detail:"Cérémonie hebdomadaire de "+city().name,at:now()});}
     });
     if(mine){earn(60*mine,"coupes hebdomadaires");addRep(6*mine);burst(13,22);
@@ -3544,7 +3738,7 @@ function approachNeighbor(id,quiet){
   setMode("explore");focusOn(n.x,n.y,Math.max(cam.scale,0.8));
   bubble(S.player,"👋💛",3000);
   if(!quiet){
-    neighborSay(n,pick(["Salut Micael ! 👋","Contente de te voir ! 😀","On fait quelque chose ensemble ? 🌳","Belle journée pour le parc, non ? ☀️"]));
+    neighborSay(n,pick(["Salut "+pseudo()+" ! 👋","Contente de te voir ! 😀","On fait quelque chose ensemble ? 🌳","Belle journée pour le parc, non ? ☀️"]));
     addFriend(id,1);
     toast("💞 Tu te rapproches de "+speakerLabel(n)+" : discutez, partagez un moment, l'amitié grandira.");
   }
@@ -3622,8 +3816,8 @@ function propose(id,kind){
       if(kind==="amour"){
         r.stage="amoureux";r.partnerId=id;r.since=now();
         bubble(n,"💞 Oui ! Moi aussi je t'aime !",5500);
-        chatAdd(n.name+" · proximité","Oui, Micael, je t'aime aussi ! 💞",n.color);
-        chatSys("💞 Un nouvel amour naît dans le quartier, entre Micael et "+n.name+".");
+        chatAdd(n.name+" · proximité","Oui, "+pseudo()+", je t'aime aussi ! 💞",n.color);
+        chatSys("💞 Un nouvel amour naît dans le quartier, entre "+pseudo()+" et "+n.name+".");
         feel("💞","Amoureux·se de "+n.name,14);
         burst(S.player.x,S.player.y,["#e88ca0","#f6c6d9","#d64550","#ffffff"]);
         toast("💞 "+n.name+" accepte : vous êtes amoureux ! Continuez les moments à deux, puis propose les fiançailles.");
@@ -3631,9 +3825,9 @@ function propose(id,kind){
         r.stage="fiance";r.partnerId=id;r.since=now();r.rings=true;
         bubble(n,"💍 Oui, je le veux !",5500);
         chatAdd(n.name+" · proximité","Oui ! Fiancés ! 💍💞",n.color);
-        chatSys("💍 Fiançailles dans le quartier : Micael et "+n.name+" se sont dit oui !");
-        announce("Micael & "+n.name,"💍 Nous sommes fiancés ! La cérémonie aura bientôt lieu au parc central, près de la fontaine. Tous les voisins sont invités !");
-        cityBookAdd("💍","Fiançailles de Micael et "+n.name,"Proposition et consentement des deux, bague offerte au parc de "+city().name+".");
+        chatSys("💍 Fiançailles dans le quartier : "+pseudo()+" et "+n.name+" se sont dit oui !");
+        announce(""+pseudo()+" & "+n.name,"💍 Nous sommes fiancés ! La cérémonie aura bientôt lieu au parc central, près de la fontaine. Tous les voisins sont invités !");
+        cityBookAdd("💍","Fiançailles de "+pseudo()+" et "+n.name,"Proposition et consentement des deux, bague offerte au parc de "+city().name+".");
         feel("💍","Fiancé·e à "+n.name,16);
         addRep(5);
         burst(S.player.x,S.player.y,["#e88ca0","#f4d35e","#ffffff"]);
@@ -3661,21 +3855,21 @@ function startCeremony(id){
     g.inside=false;g.tx=spot[0];g.ty=spot[1];g.wanderAt=now()+90000;g.invitedUntil=0;
     setTimeout(()=>bubble(g,pick(["💒","💐","👏💛","Que c'est beau !"])),1800+i*700);
   });
-  chatSys("💒 La cérémonie commence au parc central, près de la fontaine : Micael et "+n.name+", entourés de leurs voisins invités.");
+  chatSys("💒 La cérémonie commence au parc central, près de la fontaine : "+pseudo()+" et "+n.name+", entourés de leurs voisins invités.");
   toast("💒 Cérémonie au parc central : les voisins invités se rassemblent près de la fontaine…");
   const guard=()=>romance().ceremony&&romance().ceremony.partnerId===id;
   setTimeout(()=>{if(!guard())return;
     bubble(S.player,"💞 "+n.name+", veux-tu m'épouser ?",5500);
-    chatAdd("Micael · cérémonie",n.name+", veux-tu m'épouser, ici, devant nos voisins et notre fontaine ? 💞","#ff7a59","me");
+    chatAdd(""+pseudo()+" · cérémonie",n.name+", veux-tu m'épouser, ici, devant nos voisins et notre fontaine ? 💞","#ff7a59","me");
   },2600);
   setTimeout(()=>{if(!guard())return;
     bubble(n,"💍 Oui, je le veux !",5500);
-    chatAdd(n.name+" · cérémonie","Oui, Micael, je le veux ! 💍",n.color);
+    chatAdd(n.name+" · cérémonie","Oui, "+pseudo()+", je le veux ! 💍",n.color);
     bubble(S.player,"💍 Moi aussi, je le veux !",5500);
   },5600);
   setTimeout(()=>{if(!guard())return;
     r.stage="marie";r.partnerId=id;r.since=now();r.rings=true;r.ceremony.step=2;
-    chatSys("💍 Échange des alliances : Micael et "+n.name+" sont mariés !");
+    chatSys("💍 Échange des alliances : "+pseudo()+" et "+n.name+" sont mariés !");
     burst(17.5,13.5,["#e88ca0","#f4d35e","#ffffff","#f6c6d9"]);
     setTimeout(()=>burst(16,14.5,["#e88ca0","#ffffff"]),700);
     setTimeout(()=>burst(19,14.5,["#f4d35e","#f6c6d9"]),1300);
@@ -3690,13 +3884,13 @@ function startCeremony(id){
       "À votre amour, à vos enfants peut-être, à vos vieux jours ensemble. 🕊️"];
     guests.forEach((g,i)=>r.guestbook.push({who:g.name,text:wishes[i%wishes.length],at:now()}));
     r.guestbook.push({who:n.name,text:"Oui, pour toute la vie, ici à "+city().name+". 💍",at:now()});
-    announce("Micael & "+n.name,"💒 Nous sommes mariés ! Cérémonie à la fontaine du parc central, alliances échangées, livre d'or du mariage signé par les voisins. Merci à tout le quartier ! 💐");
-    cityBookAdd("💒","Mariage de Micael et "+n.name,"Cérémonie au parc central près de la fontaine, voisins invités, alliances échangées et livre d'or signé.");
+    announce(""+pseudo()+" & "+n.name,"💒 Nous sommes mariés ! Cérémonie à la fontaine du parc central, alliances échangées, livre d'or du mariage signé par les voisins. Merci à tout le quartier ! 💐");
+    cityBookAdd("💒","Mariage de "+pseudo()+" et "+n.name,"Cérémonie au parc central près de la fontaine, voisins invités, alliances échangées et livre d'or signé.");
     chatSys("📖 Les voisins signent le livre d'or du mariage. Annonce communautaire épinglée au panneau du parc.");
   },11600);
   setTimeout(()=>{if(!guard())return;
     r.ceremony=null;
-    toast("💒 Vous êtes mariés ! Maison commune, domaine familial, courrier et discussion entre époux, épingle toujours visible : tout s'ouvre dans l'onglet Discussion.");
+    toast("💒 Vous êtes mariés ! Maison commune, domaine familial, courrier et discussion entre époux, épingle toujours visible : tout s'ouvre avec le bouton Discuter.");
     chatSys("💐 Vive les mariés ! La fête continue au parc central.");
     renderNeighbors();renderRomance();renderLife();renderRanks();
   },14800);
@@ -3720,8 +3914,8 @@ function sharedHome(kind){
     }
     r.merged=true;r.sharedHome=true;
     toast("🏡💍 Parcelles fusionnées en domaine familial : tu peux construire sur les deux parcelles, pour votre famille qui grandit.");
-    chatSys("🏡 Un domaine familial naît dans le quartier : les parcelles de Micael et "+n.name+" fusionnent.");
-    cityBookAdd("🏡","Domaine familial","Les parcelles de Micael et "+n.name+" fusionnent en un seul domaine familial.");
+    chatSys("🏡 Un domaine familial naît dans le quartier : les parcelles de "+pseudo()+" et "+n.name+" fusionnent.");
+    cityBookAdd("🏡","Domaine familial","Les parcelles de "+pseudo()+" et "+n.name+" fusionnent en un seul domaine familial.");
     addRep(4);
     renderParcelsInfo();renderBuildPanel();renderRanks();
   }
@@ -3745,7 +3939,7 @@ function breakUp(){
       L.friendship[n.id]=Math.max(50,L.friendship[n.id]||0);
       bubble(n,"💛 Merci pour ces beaux moments.",5000);
       chatAdd(n.name+" · proximité","Merci pour tout ce qu'on a vécu. On reste de grands amis, d'accord ? 💛",n.color);
-      chatSys("🕊️ Micael et "+n.name+" se séparent en douceur et restent de bons voisins.");
+      chatSys("🕊️ "+pseudo()+" et "+n.name+" se séparent en douceur et restent de bons voisins.");
       feel("🕊️","Séparation douce, amitié préservée",-6);
       toast("🕊️ Rupture douce : votre amitié est préservée, sans conséquence.");
       renderNeighbors();renderRomance();renderLife();renderRanks();
@@ -3759,18 +3953,18 @@ function coupleScore(){
 }
 function coupleRankings(){
   const rows=[
-    {name:"Lina & Noah",score:118,me:false,detail:"Amoureux du parc, jardins fleuris"},
-    {name:"Chloé & Sam",score:132,me:false,detail:"Musique et belles maisons"},
-    {name:"Hugo & la voisine en vert",score:96,me:false,detail:"Foot et pique-niques"}
+    {name:"Lina & Noah",score:118,me:false,detail:"Amoureux du parc, jardins fleuris · couple d'exemple"},
+    {name:"Chloé & Sam",score:132,me:false,detail:"Musique et belles maisons · couple d'exemple"},
+    {name:"Hugo & la voisine en vert",score:96,me:false,detail:"Foot et pique-niques · couple d'exemple"}
   ];
   const n=partnerOf(),r=romance();
   if(n&&(r.stage==="fiance"||r.stage==="marie")){
-    rows.push({name:"Micael & "+n.name,score:coupleScore(),me:true,
+    rows.push({name:""+pseudo()+" & "+n.name,score:coupleScore(),me:true,
       detail:(r.stage==="marie"?"Mariés à la fontaine 💒":"Fiancés 💍")+" · "+r.coupleActs+" moments à deux · livre d'or : "+r.guestbook.length+" signatures"});
   }
   return rows.sort((a,b)=>b.score-a.score);
 }
-/* ---------- Panneau romance (onglet Discussion) ---------- */
+/* ---------- Panneau romance (bouton Discuter) ---------- */
 function loveProgressHTML(id){
   const L=life(),f=Math.round(L.friendship[id]||0),r=romance();
   const steps=[["🌱 Connaissance",0],["🤝 Amitié",32],["💞 Amour",55],["💍 Fiançailles",68],["💒 Mariage",76]];
@@ -3798,7 +3992,7 @@ function renderRomance(){
   }else if(partner){
     const f=Math.round(L.friendship[partner.id]||0);
     html+='<div class="row"><div class="avatar-dot" style="background:'+partner.color+'">'+partner.name[0]+'</div>'+
-      '<div class="grow"><h3 style="margin:0">Micael &amp; '+partner.name+"</h3>"+
+      '<div class="grow"><h3 style="margin:0">'+pseudo()+' &amp; '+partner.name+"</h3>"+
       '<p class="sub" style="margin:0">'+ROMANCE_STAGES[r.stage]+' <span class="heart">'+friendHearts(partner.id)+"</span> · "+f+" / 100"+
       (r.rings?" · alliances 💍":"")+(r.sharedHome?" · maison commune 🏡":"")+(r.merged?" · domaine familial 🏡💍":"")+"</p></div></div>"+
       loveProgressHTML(partner.id)+
@@ -3812,7 +4006,7 @@ function renderRomance(){
         '<button class="btn small ghost" data-rom-approach="'+partner.id+'">📍 Rejoindre mon époux·se (épingle toujours visible)</button>';
       if(!r.sharedHome)html+='<button class="btn small sun" data-rom-home="commune">🏡 Maison commune</button>';
       if(!r.merged)html+='<button class="btn small sun" data-rom-home="fusion">🏡💍 Fusionner nos parcelles en domaine familial</button>';
-      html+='<button class="btn small ghost" data-rom-family>👶 Fonder une famille (onglet Vie)</button>';
+      html+='<button class="btn small ghost" data-rom-family>👶 Fonder une famille (panneau Ma vie)</button>';
     }
     html+='<button class="btn small ghost" data-rom-break>🕊️ Se séparer en douceur</button></div>';
     if(r.stage==="marie"){
@@ -3855,7 +4049,7 @@ function bindRomanceHandlers(root){
   root.querySelectorAll("[data-rom-propose]").forEach(b=>b.onclick=()=>propose(b.dataset.romId,b.dataset.romPropose));
   root.querySelectorAll("[data-rom-home]").forEach(b=>b.onclick=()=>sharedHome(b.dataset.romHome));
   root.querySelectorAll("[data-rom-break]").forEach(b=>b.onclick=breakUp);
-  root.querySelectorAll("[data-rom-family]").forEach(b=>b.onclick=()=>{setTab("life");renderLife();toast("👶 Fonder une famille : tout est dans l'onglet Vie, carte Famille & enfants.");});
+  root.querySelectorAll("[data-rom-family]").forEach(b=>b.onclick=()=>{setTab("life");renderLife();toast("👶 Fonder une famille : tout est dans le panneau Ma vie, carte Famille & enfants.");});
   root.querySelectorAll("[data-rom-spouse-chat]").forEach(b=>b.onclick=()=>{setTab("social");setChannel("epoux");$("#chatinput").focus();});
   root.querySelectorAll("[data-rom-spouse-mail]").forEach(b=>b.onclick=()=>{
     const n=partnerOf();if(!n)return;
@@ -3874,12 +4068,12 @@ function bindRomanceHandlers(root){
 /* ================= Famille, enfants, éducation ================= */
 function schoolLot(){return S.lots.find(l=>l.status==="built"&&l.type==="ecole");}
 function teacherName(){
-  if(S.job==="ecole")return "Micael (toi)";
+  if(S.job==="ecole")return ""+pseudo()+" (toi)";
   const t=S.neighbors.find(n=>n.job==="ecole");
   return t?speakerLabel(t):null;
 }
 function doctorName(){
-  if(S.job==="hopital")return "Micael (toi)";
+  if(S.job==="hopital")return ""+pseudo()+" (toi)";
   const d=S.neighbors.find(n=>n.job==="hopital");
   return d?speakerLabel(d):null;
 }
@@ -3901,9 +4095,9 @@ function welcomeChild(){
       S.pop+=1;
       bubble(n,"👶 Bienvenue "+name+" !",6000);
       bubble(S.player,"👶💛 "+name,6000);
-      chatSys("👶 Naissance dans le quartier : Micael et "+n.name+" accueillent "+name+" ! La ville grandit.");
-      announce("Micael & "+n.name,"👶 Bienvenue à "+name+" dans notre famille et dans le quartier ! Merci pour vos messages doux. 💛");
-      cityBookAdd("👶","Naissance de "+name,"Enfant de Micael et "+n.name+", accueilli avec amour à "+city().name+".");
+      chatSys("👶 Naissance dans le quartier : "+pseudo()+" et "+n.name+" accueillent "+name+" ! La ville grandit.");
+      announce(""+pseudo()+" & "+n.name,"👶 Bienvenue à "+name+" dans notre famille et dans le quartier ! Merci pour vos messages doux. 💛");
+      cityBookAdd("👶","Naissance de "+name,"Enfant de "+pseudo()+" et "+n.name+", accueilli avec amour à "+city().name+".");
       feel("👶","Parent de "+name,18);
       addRep(6);burst(S.player.x,S.player.y,["#f6c6d9","#ffffff","#f4d35e"]);
       renderLife();renderRanks();updateHUD();
@@ -3934,7 +4128,7 @@ function childAction(childId,kind){
     const lot=schoolLot(),teacher=teacherName();
     if(child.age<3){toast("🧸 "+child.name+" entrera à l'école vers 3 ans. En attendant, la famille est son école.");return;}
     if(!lot){
-      toast("🏫 Pas encore d'école dans la cité : votez-en une sur une parcelle communautaire (onglet Ville), des enseignants joueurs y travailleront. En attendant, éducation à la maison.");
+      toast("🏫 Pas encore d'école dans la cité : votez-en une sur une parcelle communautaire (bouton Ville), des enseignants joueurs y travailleront. En attendant, éducation à la maison.");
       eduGain(6);setTab("city");return;
     }
     child.school=true;eduGain(16);child.happy=clamp(child.happy+6,0,100);
@@ -3986,10 +4180,10 @@ function advanceSim(days){
     addFriend(bdNeighbor.id,3);
     if(Math.floor(s.age)>s.lastBirthdayYear){
       s.lastBirthdayYear=Math.floor(s.age);
-      chatSys("🎂 Joyeux anniversaire Micael : "+Math.floor(s.age)+" ans, entouré·e de tes voisins"+(partnerOf()?" et de "+partnerOf().name:"")+" !");
+      chatSys("🎂 Joyeux anniversaire "+pseudo()+" : "+Math.floor(s.age)+" ans, entouré·e de tes voisins"+(partnerOf()?" et de "+partnerOf().name:"")+" !");
       feel("🎂","Anniversaire entouré·e des voisins",10);
       burst(S.player.x,S.player.y);
-      if(s.children.length)cityBookAdd("🎂","Anniversaire de Micael",Math.floor(s.age)+" ans, fêté en famille à "+city().name+".");
+      if(s.children.length)cityBookAdd("🎂","Anniversaire de "+pseudo()+"",Math.floor(s.age)+" ans, fêté en famille à "+city().name+".");
     }
   }
   if(s.career.retired&&days>=80){
@@ -3997,12 +4191,12 @@ function advanceSim(days){
     toast("🕊️ Retraite : pension de 180 MC versée. Le temps des jardins, des petits-enfants et des souvenirs.");
   }
   if(s.age>=65&&!s.career.retired&&S.job){
-    toast("🕊️ Tu entres dans la vieillesse : pense à la retraite douce, ton métier peut passer à la nouvelle génération (onglet Vie).");
+    toast("🕊️ Tu entres dans la vieillesse : pense à la retraite douce, ton métier peut passer à la nouvelle génération (panneau Ma vie).");
   }
   const afterStage=stageOfAge(s.age);
   if(afterStage.id!==beforeStage){
-    chatSys(afterStage.icon+" Nouvelle étape de vie pour Micael : "+afterStage.name.toLowerCase()+" ("+Math.floor(s.age)+" ans).");
-    cityBookAdd(afterStage.icon,"Micael entre en "+afterStage.name.toLowerCase(),Math.floor(s.age)+" ans à "+city().name+", entouré·e de sa famille et de ses voisins.");
+    chatSys(afterStage.icon+" Nouvelle étape de vie pour "+pseudo()+" : "+afterStage.name.toLowerCase()+" ("+Math.floor(s.age)+" ans).");
+    cityBookAdd(afterStage.icon,""+pseudo()+" entre en "+afterStage.name.toLowerCase(),Math.floor(s.age)+" ans à "+city().name+", entouré·e de sa famille et de ses voisins.");
     feel(afterStage.icon,"Nouvelle étape : "+afterStage.name.toLowerCase(),6);
     burst(S.player.x,S.player.y);
   }
@@ -4029,7 +4223,7 @@ function advanceSim(days){
     }
   });
   if(fest&&fest.days<=10&&fest.days>=-3){
-    toast(fest.icon+" "+fest.name+" "+(fest.days===0?"c'est aujourd'hui":fest.days<0?"vient d'avoir lieu, la fête de saison continue":"approche, dans "+fest.days+" jour(s)")+" : prépare la fête dans l'onglet Vie !");
+    toast(fest.icon+" "+fest.name+" "+(fest.days===0?"c'est aujourd'hui":fest.days<0?"vient d'avoir lieu, la fête de saison continue":"approche, dans "+fest.days+" jour(s)")+" : prépare la fête dans le panneau Ma vie !");
   }
   renderLife();renderNeighbors();renderRomance();renderRanks();updateHUD();
 }
@@ -4042,10 +4236,10 @@ function passGeneration(){
     "Héritage : la maison, le domaine, les MimsCoin et les biens passent à "+heirName+". Tu continues la vie de la famille, génération "+(s.generation+1)+", et la ville grandit.",
     ()=>{
       const oldAge=Math.floor(s.age);
-      cityBookAdd("🕊️","Souvenir de Micael (génération "+s.generation+")",
-        "Micael s'en est allé·e en douceur à "+oldAge+" ans, entouré·e de sa famille. Maison, domaine et biens transmis à "+heirName+" par héritage. Son jardin reste le plus beau souvenir du quartier.");
-      chatSys("🕊️ Le quartier rend hommage à Micael, puis accueille la génération "+(s.generation+1)+" de sa famille. La ville grandit, les générations se succèdent.");
-      announce("La famille de Micael","🕊️ Merci pour vos fleurs et vos mots doux. La maison reste dans la famille : bienvenue à la nouvelle génération ! 🌳");
+      cityBookAdd("🕊️","Souvenir de "+pseudo()+" (génération "+s.generation+")",
+        ""+pseudo()+" s'en est allé·e en douceur à "+oldAge+" ans, entouré·e de sa famille. Maison, domaine et biens transmis à "+heirName+" par héritage. Son jardin reste le plus beau souvenir du quartier.");
+      chatSys("🕊️ Le quartier rend hommage à "+pseudo()+", puis accueille la génération "+(s.generation+1)+" de sa famille. La ville grandit, les générations se succèdent.");
+      announce("La famille de "+pseudo()+"","🕊️ Merci pour vos fleurs et vos mots doux. La maison reste dans la famille : bienvenue à la nouvelle génération ! 🌳");
       s.ancestor={age:oldAge,generation:s.generation,partner:partner?partner.name:null};
       s.generation+=1;
       if(heirChild){
@@ -4110,10 +4304,10 @@ function simHTML(L){
   html+='<div class="card romance-card"><h3>👨‍👩‍👧 Famille &amp; enfants</h3>';
   if(r.stage!=="marie"||!partner){
     html+='<p class="sub">Après le mariage à la fontaine, les époux peuvent fonder une famille : enfants qui grandissent, école, éducation par les parents et les enseignants joueurs, puis nouvelle génération. '+
-      (partner?"Vous êtes "+ROMANCE_STAGES[r.stage].toLowerCase()+" : encore une étape !":"Rapproche-toi d'un voisin dans l'onglet Discussion.")+"</p>"+
+      (partner?"Vous êtes "+ROMANCE_STAGES[r.stage].toLowerCase()+" : encore une étape !":"Rapproche-toi d'un voisin avec le bouton Discuter.")+"</p>"+
       '<button class="btn small coral" data-sim-goto-romance>💞 Aller vers l\'amour (Discussion)</button>';
   }else{
-    html+='<p class="sub">Mariés : Micael &amp; '+partner.name+" 💒"+(r.sharedHome?" · maison commune 🏡":"")+(r.merged?" · domaine familial 🏡💍":"")+
+    html+='<p class="sub">Mariés : '+pseudo()+' &amp; '+partner.name+" 💒"+(r.sharedHome?" · maison commune 🏡":"")+(r.merged?" · domaine familial 🏡💍":"")+
       ". Épingle toujours visible entre époux, courrier et discussion entre époux ouverts.</p>"+
       '<div class="row"><input class="field grow" id="child-name" maxlength="20" placeholder="Prénom de l\'enfant… (ex. Lila)" style="width:auto;margin:0">'+
       '<button class="btn small coral" data-sim-child>👶 Accueillir un enfant (consentement des deux)</button></div>';
@@ -4138,14 +4332,14 @@ function simHTML(L){
   /* École, apprentissage, carrière, retraite */
   html+='<div class="card"><h3>🏫 École, apprentissage &amp; carrière</h3>'+
     '<p class="sub">'+(schoolLot()?"🏫 L'école de la cité est ouverte"+(teacher?" avec "+teacher+", enseignant·e joueur·se":"")+" : les enfants y apprennent, les adultes s'y forment."
-      :"🏫 Pas encore d'école : votez-en une sur une parcelle communautaire (onglet Ville) pour que des enseignants joueurs éduquent les enfants. En attendant, parents et mentors transmettent.")+"</p>"+
+      :"🏫 Pas encore d'école : votez-en une sur une parcelle communautaire (bouton Ville) pour que des enseignants joueurs éduquent les enfants. En attendant, parents et mentors transmettent.")+"</p>"+
     '<div class="list-row"><span style="font-size:20px">🎒</span><div class="grow"><b>'+(s.age<18?"Ton école":"Apprentissage tout au long de la vie")+"</b>"+
     '<div class="sub" style="margin:0">Niveau '+s.school.level+" · "+Math.round(s.school.xp)+" XP d'apprentissage"+(s.age<18?" · étape "+stage.name.toLowerCase():" · formation continue, mentorat entre voisins")+"</div></div>"+
     '<button class="btn small" data-sim-learn>'+(s.age<18?"🏫 Aller à l'école":"🎓 Se former")+"</button></div>"+
     '<div class="list-row"><span style="font-size:20px">💼</span><div class="grow"><b>Carrière</b>'+
     '<div class="sub" style="margin:0">'+(s.career.retired?"🕊️ Retraite douce · pension de 180 MC par saison · ancien métier : "+(s.career.jobName||"habitant·e de la cité")
       :S.job?BUILDINGS[S.job].jobIcon+" "+BUILDINGS[S.job].job+" · "+careerNames[s.career.level]+" · "+s.career.services+" service(s) accomplis"
-      :s.age<18?"Encore à l'école : le métier viendra à l'âge adulte.":"Choisis un métier dans l'onglet Ville (médecin, enseignant·e, policier·ère, caissier·ère…) et progresse en servant les habitants.")+"</div></div>"+
+      :s.age<18?"Encore à l'école : le métier viendra à l'âge adulte.":"Choisis un métier avec le bouton Ville (médecin, enseignant·e, policier·ère, caissier·ère…) et progresse en servant les habitants.")+"</div></div>"+
     (!s.career.retired&&S.job&&s.age>=55?'<button class="btn small sun" data-sim-retire>🕊️ Prendre ma retraite</button>':"")+"</div></div>";
   /* Saisons, fêtes, anniversaires */
   const upcomingBirthdays=S.neighbors.map(n=>{
@@ -4237,8 +4431,8 @@ function bindSimHandlers(){
       ()=>{
         s.career.retired=true;s.career.jobName=S.job?BUILDINGS[S.job].job:"habitant·e de la cité";
         S.job=null;recomputeNeeds();
-        chatSys("🕊️ Micael prend sa retraite en douceur, remercié·e par tout le quartier pour ses services.");
-        cityBookAdd("🕊️","Retraite de Micael","Après "+s.career.services+" services rendus à la cité, retraite douce entourée des siens.");
+        chatSys("🕊️ "+pseudo()+" prend sa retraite en douceur, remercié·e par tout le quartier pour ses services.");
+        cityBookAdd("🕊️","Retraite de "+pseudo()+"","Après "+s.career.services+" services rendus à la cité, retraite douce entourée des siens.");
         feel("🕊️","Retraite douce",10);addRep(6);
         renderLife();renderCity();
       });
@@ -4252,7 +4446,7 @@ function bindSimHandlers(){
     S.player.tx=17.5;S.player.ty=14.3;focusOn(17.5,12.5,Math.max(cam.scale,0.8));
     life().needs.social=100;life().needs.loisirs=100;
     feel("🎉","Fête du quartier",14);addRep(4);
-    announce("Micael","🎉 "+(fest?fest.icon+" "+fest.name:season.icon+" Fête de saison")+" au parc central, près de la fontaine : tous les voisins sont invités !");
+    announce(""+pseudo()+"","🎉 "+(fest?fest.icon+" "+fest.name:season.icon+" Fête de saison")+" au parc central, près de la fontaine : tous les voisins sont invités !");
     chatSys("🎉 Fête du quartier au parc central : musique, voisins et fontaine en fête.");
     burst(17.5,12.5);setTimeout(()=>burst(15,14),800);
     renderLife();renderNeighbors();
@@ -4268,7 +4462,7 @@ function bindSimHandlers(){
     const n=next.n;
     approachNeighbor(n.id,true);
     bubble(S.player,"🎂🎁",4500);
-    setTimeout(()=>bubble(n,"🎂 Merci Micael !",4500),800);
+    setTimeout(()=>bubble(n,"🎂 Merci "+pseudo()+" !",4500),800);
     addFriend(n.id,6);feel("🎂","Anniversaire de "+n.name,7);
     chatSys("🎂 Anniversaire dans le quartier : joyeux anniversaire "+speakerLabel(n)+" !");
     toast("🎂 Tu fêtes l'anniversaire de "+speakerLabel(n)+" avec un gâteau et des chansons : amitié grandissante.");
@@ -4279,8 +4473,8 @@ function bindSimHandlers(){
     const heir=sel?sel.value:"";
     if(!heir){toast("✒️ Choisis d'abord un héritier : époux·se, enfant ou famille.");return;}
     s.heir=heir;
-    s.testament="Testament de Micael : la maison, le domaine, les MimsCoin et les biens iront à "+heir+", pour que la famille continue de faire grandir "+city().name+".";
-    cityBookAdd("✒️","Testament de Micael","Héritage de la maison et des biens préparé pour "+heir+".");
+    s.testament="Testament de "+pseudo()+" : la maison, le domaine, les MimsCoin et les biens iront à "+heir+", pour que la famille continue de faire grandir "+city().name+".";
+    cityBookAdd("✒️","Testament de "+pseudo()+"","Héritage de la maison et des biens préparé pour "+heir+".");
     toast("✒️ Testament rédigé : héritage préparé pour "+heir+".");
     renderLife();
   });
@@ -4419,7 +4613,7 @@ function commHTML(L){
   [["moi","👀 Moi"],["ami","💛 Vue d'un ami"],["inconnu","🕶️ Vue d'un inconnu"]].map(([v,n])=>
     '<button class="btn small '+(L.viewAs===v?"":"ghost")+'" data-viewas="'+v+'">'+n+"</button>").join("")+"</div>"+
   '<div class="list-row"><span style="font-size:20px">👥</span><div class="grow"><b>Ton groupe</b>'+
-  '<div class="sub" style="margin:0">'+(L.group.length?L.group.map(id=>{const n=S.neighbors.find(x=>x.id===id);return n?speakerLabel(n):id;}).join(", "):"Personne pour l'instant — ajoute des voisins depuis l'onglet Discussion.")+"</div></div></div>"+
+  '<div class="sub" style="margin:0">'+(L.group.length?L.group.map(id=>{const n=S.neighbors.find(x=>x.id===id);return n?speakerLabel(n):id;}).join(", "):"Personne pour l'instant — ajoute des voisins depuis le bouton Discuter.")+"</div></div></div>"+
   '<div class="list-row"><span style="font-size:20px">📬</span><div class="grow"><b>Boîtes aux lettres</b>'+
   '<div class="sub" style="margin:0">Une boîte devant chaque parcelle occupée, sans nom dessus. Clique celle d\'un autre mim pour lui écrire, la tienne pour lire, répondre, supprimer.</div></div>'+
   '<button class="btn small" id="btn-my-mailbox2">Ouvrir la mienne</button></div>'+
@@ -4670,7 +4864,7 @@ function moneyHTML(L){
   '<div class="label">Ton prix de service (métier)</div>'+
   '<div class="row"><input class="field" id="service-price" type="number" min="5" max="500" value="'+L.servicePrice+'" style="width:110px" aria-label="Ton prix en MC"><span class="tag gold">MC</span>'+
   '<button class="btn small" id="btn-my-service">Proposer mon service à un voisin</button></div>'+
-  '<p class="sub" style="margin:4px 0 0">Prix fixé par toi, consentement du client, solde vérifié, échange journalisé.'+(S.job?" Ton métier : "+BUILDINGS[S.job].job+".":" Choisis d'abord un métier dans l'onglet Ville pour vendre tes services.")+"</p>"+
+  '<p class="sub" style="margin:4px 0 0">Prix fixé par toi, consentement du client, solde vérifié, échange journalisé.'+(S.job?" Ton métier : "+BUILDINGS[S.job].job+".":" Choisis d'abord un métier avec le bouton Ville pour vendre tes services.")+"</p>"+
   '<div class="label">Journal des échanges</div>'+
   (L.journal&&L.journal.length?L.journal.slice(-8).reverse().map(j=>
     '<div class="list-row"><span style="font-size:16px">'+(j.amount>=0?"🟢":"🔴")+'</span><div class="grow">'+escapeHTML(j.reason)+
@@ -4682,7 +4876,7 @@ function bindMoneyHandlers(){
   const btn=$("#btn-my-service");
   if(btn)btn.onclick=()=>{
     L.servicePrice=clamp(+($("#service-price").value)||50,5,500);
-    if(!S.job){toast("💼 Choisis d'abord un métier dans l'onglet Ville.");setTab("city");return;}
+    if(!S.job){toast("💼 Choisis d'abord un métier avec le bouton Ville.");setTab("city");return;}
     const client=pick(nearbyNeighbors().length?nearbyNeighbors():S.neighbors);
     const accept=L.servicePrice<=140||Math.random()<0.4;
     confirmBox("Proposer ton service ?",
@@ -4864,7 +5058,6 @@ function drawPet(){
   if(L.inside)return;
   const hop=L.pet.type==="lapin"?Math.abs(Math.sin(t*7))*7:L.pet.type==="oiseau"?26+Math.sin(t*6)*5:0;
   const p=iso(L.petPos.x,L.petPos.y,hop*cam.scale),u=cam.scale;
-  ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(p[0],p[1]+hop*cam.scale,11*u,4.5*u,0,0,7);ctx.fill();
   const c=PET_TYPES[L.pet.type].color;
   ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(p[0],p[1]-9*u,13*u,9*u,0,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(p[0]+11*u,p[1]-16*u,8*u,0,7);ctx.fill();
@@ -5119,11 +5312,11 @@ function tickLife(t){
     warn("soif",L.needs.soif,"💧 Tu as soif : la fontaine du parc central t'attend.");
     warn("fatigue",L.needs.fatigue,"😴 Tu es fatigué·e : un banc, un hamac ou ton lit te feront du bien.");
     warn("froid",L.needs.froid,"🧣 Tu as froid : rentre te réchauffer, mets une écharpe, allume la cheminée.");
-    warn("hygiene",L.needs.hygiene,"🛁 Une bonne douche te ferait du bien (onglet Vie).");
+    warn("hygiene",L.needs.hygiene,"🛁 Une bonne douche te ferait du bien (panneau Ma vie).");
     warn("social",L.needs.social,"💛 Tu manques de compagnie : rejoins les voisins au parc ou discute avec tes amis.");
     warn("loisirs",L.needs.loisirs,"🎵 Besoin de loisirs : musique, lecture, sport ou moment à deux au parc.");
   }
-  /* jauges en direct si l'onglet Vie est affiché */
+  /* jauges en direct si le panneau Ma vie est affiché */
   [["faim",L.needs.faim],["soif",L.needs.soif],["fatigue",L.needs.fatigue],["froid",L.needs.froid],["hygiene",L.needs.hygiene],["social",L.needs.social],["loisirs",L.needs.loisirs],["house",L.houseCondition],
    ["mood",L.sim?L.sim.mood:70],["sante",L.sim?L.sim.health:90]]
     .forEach(([id,val])=>{
@@ -5244,10 +5437,10 @@ const REQUEST_THEMES=[
   {id:"deuil",icon:"🕊️",name:"Deuil & souvenir"},{id:"charte",icon:"📜",name:"La charte"}
 ];
 const GAME_MASTER_QUESTS=[
-  {id:"entraide",icon:"🤝",title:"Épreuve douce : une main tendue",text:"Accomplis une entraide pour un voisin (onglet Ville). Le Maître du jeu récompense l'entraide, jamais la force.",reward:"Pot de miel du Maître du jeu 🍯"},
+  {id:"entraide",icon:"🤝",title:"Épreuve douce : une main tendue",text:"Accomplis une entraide pour un voisin (bouton Ville). Le Maître du jeu récompense l'entraide, jamais la force.",reward:"Pot de miel du Maître du jeu 🍯"},
   {id:"saluer",icon:"👋",title:"Quête de bienveillance : bonjour voisin",text:"Fais grandir tes amitiés : salue, discute en proximité, invite ou offre quelque chose à un voisin.",reward:"Fleur du Maître du jeu 🌸"},
   {id:"embellir",icon:"🌸",title:"Épreuve douce : embellir pour tous",text:"Embellis ta maison ou ton jardin (beauté +8) : une belle maison rend toute la rue plus attractive.",reward:"Pluie de fleurs sur ton jardin 🌸"},
-  {id:"voter",icon:"🗳️",title:"Quête de bienveillance : voix de la cité",text:"Vote pour un bâtiment communautaire (onglet Ville) : le commun se décide ensemble.",reward:"Coup de pouce pour la cité ✨"},
+  {id:"voter",icon:"🗳️",title:"Quête de bienveillance : voix de la cité",text:"Vote pour un bâtiment communautaire (bouton Ville) : le commun se décide ensemble.",reward:"Coup de pouce pour la cité ✨"},
   {id:"lettre",icon:"💌",title:"Quête de bienveillance : un mot secret",text:"Écris une lettre privée à un voisin depuis sa boîte aux lettres.",reward:"Lettre du Maître du jeu en retour ✨"},
   {id:"fete",icon:"🎉",title:"Épreuve douce : faire la fête ensemble",text:"Participe à un événement du parc central (fête, marché ou concours) avec les voisins.",reward:"Coup de pouce pour la fête 🎉"}
 ];
@@ -5276,7 +5469,7 @@ function ensureGameMaster(){
   gameMasterEvent(season.icon,"Le ciel de la cité",season.name+" à "+city().name+" — "+season.desc+" Jour et nuit suivent l'heure de France, la météo est réelle.",true);
   if(fest)gameMasterEvent(fest.icon,(fest.days<0?"Fête du moment : ":"Fête à venir : ")+fest.name,fest.text+" "+festivalWhen(fest),true);
   const openVote=S.lots.find(l=>l.status==="vote");
-  if(openVote)gameMasterEvent("🗳️","Un vote est ouvert","Le Maître du jeu annonce : la parcelle communautaire attend le choix des habitants (onglet Ville). Hôpital, école, supermarché… à vous de décider ensemble.",true);
+  if(openVote)gameMasterEvent("🗳️","Un vote est ouvert","Le Maître du jeu annonce : la parcelle communautaire attend le choix des habitants (bouton Ville). Hôpital, école, supermarché… à vous de décider ensemble.",true);
   return S.gameMaster;
 }
 function gameMasterEvent(icon,title,text,silent){
@@ -5308,9 +5501,9 @@ function gameMasterBoost(icon,title,text){
 function gameMasterWelcome(){
   const G=ensureGameMaster();if(G.welcomed)return;G.welcomed=true;
   const season=seasonOf();
-  gameMasterSpeak("Bienvenue à "+city().name+", Micael. J'ai créé ce monde et je veille sur la cité, mais je ne suis pas un joueur : à toi et à tes voisins de la construire. Tu as accepté la charte — crée librement chez toi, votez ensemble pour le commun, ne fais de mal à personne, et fais grandir la ville par sa beauté et son attractivité. Quand tu voudras me parler, fais-moi une demande 💬 (onglet ✨ Maître du jeu) : je t'écouterai, et je répondrai en ligne système ou par lettre dans ta boîte. "+season.icon+" Nous sommes en "+season.name.toLowerCase()+" : "+season.desc,
-    "Bienvenue à "+city().name+", Micael. Fais-moi une demande 💬 quand tu veux me parler.");
-  cityBookAdd("✨","Accueil du Maître du jeu","Le Maître du jeu accueille Micael à "+city().name+" et lui confie la charte : construire ensemble, sans violence, par la beauté et la bienveillance.");
+  gameMasterSpeak("Bienvenue à "+city().name+", "+pseudo()+". J'ai créé ce monde et je veille sur la cité, mais je ne suis pas un joueur : à toi et à tes voisins de la construire. Tu as accepté la charte — crée librement chez toi, votez ensemble pour le commun, ne fais de mal à personne, et fais grandir la ville par sa beauté et son attractivité. Quand tu voudras me parler, fais-moi une demande 💬 (panneau ✨ Maître du jeu, via le bouton Ville) : je t'écouterai, et je répondrai en ligne système ou par lettre dans ta boîte. "+season.icon+" Nous sommes en "+season.name.toLowerCase()+" : "+season.desc,
+    "Bienvenue à "+city().name+", "+pseudo()+". Fais-moi une demande 💬 quand tu veux me parler.");
+  cityBookAdd("✨","Accueil du Maître du jeu","Le Maître du jeu accueille "+pseudo()+" à "+city().name+" et lui confie la charte : construire ensemble, sans violence, par la beauté et la bienveillance.");
   if(!G.quest)proposeGameMasterQuest(true);
   renderGameMaster();
 }
@@ -5368,7 +5561,7 @@ function applyBoost(theme){
     case "deuil":
       feel("🕊️","Consolation du Maître du jeu",8);
       gameMasterBoost("🕊️","Consolation","Des fleurs de souvenir près de la fontaine, et un nom gardé dans le livre de la cité. Le deuil est doux ici : on se souvient ensemble, les générations se succèdent.");
-      cityBookAdd("🕊️","Souvenir consolé","Le Maître du jeu console Micael : fleurs à la fontaine et mémoire gardée pour les générations.");
+      cityBookAdd("🕊️","Souvenir consolé","Le Maître du jeu console "+pseudo()+" : fleurs à la fontaine et mémoire gardée pour les générations.");
       break;
     case "reconciliation": {
       const near=nearbyNeighbors()[0]||S.neighbors[0];
@@ -5393,25 +5586,25 @@ function gameMasterAnswerText(theme,text){
   const lowest=NEEDS.slice().sort((a,b)=>S.needs[a.id]-S.needs[b.id])[0];
   switch(theme){
     case "sante":return{short:"Prends soin de ton corps de mim : manger, boire, dormir, guérir en douceur.",
-      long:"Micael, ton corps de mim est une vraie vie à habiter : faim, soif, fatigue, froid, hygiène, santé."+heard+" Mange, bois, dors chez toi, réchauffe-toi près d'une cheminée, et consulte les médecins joueurs de l'hôpital quand un petit bobo dure. Je veille, mais ce sont les habitants qui soignent."};
+      long:""+pseudo()+", ton corps de mim est une vraie vie à habiter : faim, soif, fatigue, froid, hygiène, santé."+heard+" Mange, bois, dors chez toi, réchauffe-toi près d'une cheminée, et consulte les médecins joueurs de l'hôpital quand un petit bobo dure. Je veille, mais ce sont les habitants qui soignent."};
     case "amour":return{short:"L'amour grandit par les moments partagés et le consentement des deux.",
       long:"L'amour, ici, ne se force jamais."+heard+" Rapproche-toi d'un voisin, partagez promenades, pique-niques et danses : amitié, amour, fiançailles, puis mariage à la fontaine si vous dites oui tous les deux. Refus libre, sans conséquence — c'est la charte."};
     case "maison":return{short:"Crée librement chez toi : beauté, luxe et jardin font monter ta maison et ta ville.",
       long:"Ta parcelle est ton œuvre."+heard+" Murs, portes, fenêtres, sols, toit, étages, couleurs, intérieur luxueux, jardin fleuri : crée ce que tu veux, comme dans Les Sims, en donnée éditable. Agrandis ton domaine aux enchères si le cœur t'en dit. La plus belle maison se gagne par la beauté, jamais par les dégâts."};
     case "ville":return{short:"La ville grandit par l'attractivité : besoins couverts, habitants qui restent.",
-      long:city().name+" compte "+fmt(S.pop)+" habitants et "+attractiveness()+" % d'attractivité."+heard+" Le besoin le plus fragile est "+lowest.icon+" "+lowest.name.toLowerCase()+" ("+Math.round(S.needs[lowest.id])+" %). Votez les bâtiments communautaires, exercez vos métiers de vrais joueurs, embellissez vos maisons : plus la ville répond aux besoins, plus les gens restent et la population grandit."};
+      long:city().name+" est la première ville ouverte : pour l'instant, toi et les habitants d'exemple, en attendant les vrais joueurs. Attractivité : "+attractiveness()+" %."+heard+" Le besoin le plus fragile est "+lowest.icon+" "+lowest.name.toLowerCase()+" ("+Math.round(S.needs[lowest.id])+" %). Votez les bâtiments communautaires, exercez vos métiers de vrais joueurs, embellissez vos maisons : plus la ville répond aux besoins, plus les gens restent et la population grandit."};
     case "nature":return{short:season.icon+" "+season.name+", "+ph.name.toLowerCase()+" à l'heure de France : la nature vit.",
       long:"Je fais vivre le ciel de la cité."+heard+" "+season.icon+" "+season.name+" — "+season.desc+" "+ph.icon+" "+ph.name+" à l'heure de France, météo réelle au-dessus du parc, oiseaux et papillons selon la saison. Explore forêt, rivière, plage, montagne et plateau dans les nuages, en douceur."};
     case "deuil":return{short:"Je te console : les noms vivent dans le livre de la cité et des générations.",
-      long:"Je t'écoute, Micael, et je te console."+heard+" Ici le deuil est doux : fleurs près de la fontaine, souvenirs partagés entre voisins, héritage transmis à la famille, et chaque nom gardé dans le livre de la cité et des générations que je tiens. Ceux qui partent laissent une maison, une histoire, et des habitants qui continuent de faire grandir la ville."};
+      long:"Je t'écoute, "+pseudo()+", et je te console."+heard+" Ici le deuil est doux : fleurs près de la fontaine, souvenirs partagés entre voisins, héritage transmis à la famille, et chaque nom gardé dans le livre de la cité et des générations que je tiens. Ceux qui partent laissent une maison, une histoire, et des habitants qui continuent de faire grandir la ville."};
     case "charte":return{short:"La charte : construire ensemble, libre chez soi, aucun mal, beauté et bienveillance.",
       long:"La charte que tu as acceptée à l'entrée tient en une phrase : construire la cité ensemble, créer librement dans sa parcelle, voter le commun, des métiers incarnés par de vrais joueurs jamais de bots, aucune violence ni dégât entre mims, une compétition par la beauté, le luxe, la taille et l'attractivité, une communication de proximité, un courrier secret privé, un MimsCoin sans plafond gagné par la présence, des mariages par consentement, une vie humaine douce, une notoriété qui ne s'achète jamais, respect et bienveillance, et un Maître du jeu, IA bienveillante qui veille sur la cité sans jouer. Relis-la avec le bouton 📜 Charte, quand tu veux."};
     case "reconciliation":return{short:"La parole répare : un mot doux, une lettre, un moment partagé.",
       long:"Aucune violence ne réparera rien ici, et c'est notre force."+heard+" Va voir ton voisin, parle-lui en proximité, écris-lui une lettre secrète, offre-lui un cadeau ou propose une entraide. La réconciliation est une épreuve douce que j'encourage volontiers."};
     case "courage":return{short:"Courage doux : apprends, essaie, demande de l'aide aux voisins.",
-      long:"Tu n'es pas seul dans la cité."+heard+" Apprends auprès des mentors joueurs, pratique tes compétences, demande de l'aide : les épreuves de MimsPark sont douces, sans humiliation. Je peux aussi te proposer une quête de bienveillance dans l'onglet ✨ Maître du jeu."};
-    default:return{short:"Merci pour ta gratitude, Micael. La cité grandit par la bienveillance.",
-      long:"Merci, Micael."+heard+" "+(fest?(fest.days<0?"La fête du moment est ":"La prochaine fête est ")+fest.icon+" "+fest.name+" ("+festivalWhen(fest)+") : vis-la avec tes voisins. ":"")+"Continue d'accueillir, d'aider et d'embellir : c'est ainsi que "+city().name+" devient la ville la mieux classée, et que les habitants restent."};
+      long:"Tu n'es pas seul dans la cité."+heard+" Apprends auprès des mentors joueurs, pratique tes compétences, demande de l'aide : les épreuves de MimsPark sont douces, sans humiliation. Je peux aussi te proposer une quête de bienveillance dans le panneau ✨ Maître du jeu."};
+    default:return{short:"Merci pour ta gratitude, "+pseudo()+". La cité grandit par la bienveillance.",
+      long:"Merci, "+pseudo()+"."+heard+" "+(fest?(fest.days<0?"La fête du moment est ":"La prochaine fête est ")+fest.icon+" "+fest.name+" ("+festivalWhen(fest)+") : vis-la avec tes voisins. ":"")+"Continue d'accueillir, d'aider et d'embellir : c'est ainsi que "+city().name+" devient la ville la mieux classée, et que les habitants restent."};
   }
 }
 function askGameMaster(theme,text,mode){
@@ -5431,7 +5624,7 @@ function askGameMaster(theme,text,mode){
   setTimeout(()=>{
     const ans=gameMasterAnswerText(theme,text);
     const byLetter=mode==="lettre"||(mode==="auto"&&(theme==="deuil"||theme==="charte"));
-    if(byLetter)gameMasterLetter("Micael,\n\n"+ans.long+"\n\n— Le Maître du jeu, IA bienveillante, qui veille sur "+city().name+" sans jamais y jouer comme un mim. 💬✨");
+    if(byLetter)gameMasterLetter(""+pseudo()+",\n\n"+ans.long+"\n\n— Le Maître du jeu, IA bienveillante, qui veille sur "+city().name+" sans jamais y jouer comme un mim. 💬✨");
     else gameMasterSpeak(ans.long,ans.short);
     gameMasterEvent("💬","Demande écoutée","Le Maître du jeu a écouté une demande ("+(REQUEST_THEMES.find(t=>t.id===theme)||{name:theme}).name.toLowerCase()+") et répondu "+(byLetter?"par lettre dans ta boîte aux lettres.":"en ligne système, voix de la cité."),true);
     if(boosted)setTimeout(()=>applyBoost(theme),900);
@@ -5461,7 +5654,7 @@ function proposeGameMasterQuest(silent){
     (q.id!=="voter"||S.lots.some(l=>l.status==="vote"||l.status==="proposal-vote"||l.status==="propose")));
   const def=pick(available.length?available:GAME_MASTER_QUESTS);
   G.quest={...def,baseline:questBaseline(def.id),accepted:false,proposedAt:now(),endsAt:now()+240000};
-  if(!silent)gameMasterSpeak("Je te propose une épreuve douce, Micael : "+def.title+". "+def.text+" Aucune punition si tu refuses ou si le temps passe — seulement un coup de pouce du Maître du jeu si tu l'accomplis. Onglet ✨ Maître du jeu pour accepter.",
+  if(!silent)gameMasterSpeak("Je te propose une épreuve douce, "+pseudo()+" : "+def.title+". "+def.text+" Aucune punition si tu refuses ou si le temps passe — seulement un coup de pouce du Maître du jeu si tu l'accomplis. Onglet ✨ Maître du jeu pour accepter.",
     "Épreuve douce proposée : "+def.title);
   gameMasterEvent(def.icon,"Quête proposée par le Maître du jeu",def.title+" — "+def.text,true);
   renderGameMaster();
@@ -5471,13 +5664,13 @@ function completeGameMasterQuest(){
   G.quest=null;G.questDone++;
   feel("✨","Quête de bienveillance accomplie",12);
   addRep(3);
-  gameMasterSpeak("Épreuve douce accomplie, Micael : « "+q.title+" ». Voilà comment la cité grandit — par la bienveillance, pas par la force. Ta réputation grandit parce que tu l'as méritée ; elle ne s'achète jamais.",
+  gameMasterSpeak("Épreuve douce accomplie, "+pseudo()+" : « "+q.title+" ». Voilà comment la cité grandit — par la bienveillance, pas par la force. Ta réputation grandit parce que tu l'as méritée ; elle ne s'achète jamais.",
     "Quête accomplie : "+q.title);
   gameMasterBoost(q.icon,"Quête accomplie — "+q.reward,"Le Maître du jeu récompense la bienveillance : "+q.reward.toLowerCase()+", cœur léger et voisins reconnaissants.");
   if(q.id==="entraide"||q.id==="fete")addItem("miel");
   if(q.id==="saluer"||q.id==="embellir")addGardenFlower();
-  if(q.id==="lettre")setTimeout(()=>gameMasterLetter("Micael,\n\nMerci pour le mot secret que tu as écrit à ton voisin. Le courrier privé est un trésor de la charte : il rapproche sans exposer.\n\n— Le Maître du jeu ✨"),1200);
-  cityBookAdd(q.icon,"Quête de bienveillance","Micael accomplit « "+q.title+" » : la cité grandit par l'entraide.");
+  if(q.id==="lettre")setTimeout(()=>gameMasterLetter(""+pseudo()+",\n\nMerci pour le mot secret que tu as écrit à ton voisin. Le courrier privé est un trésor de la charte : il rapproche sans exposer.\n\n— Le Maître du jeu ✨"),1200);
+  cityBookAdd(q.icon,"Quête de bienveillance",""+pseudo()+" accomplit « "+q.title+" » : la cité grandit par l'entraide.");
   setTimeout(()=>{if(!ensureGameMaster().quest)proposeGameMasterQuest(false);},45000);
   renderGameMaster();renderLife();
 }
@@ -5490,7 +5683,7 @@ function gameMasterTick(){
     if(before!==lot.status){
       seen.lots[lot.id]=lot.status;
       if(lot.status==="vote"||lot.status==="proposal-vote")
-        gameMasterEvent("🗳️","Le Maître du jeu annonce un vote","La parcelle communautaire attend le choix des habitants (onglet Ville). Le commun se décide ensemble, jamais par décret du Maître du jeu.");
+        gameMasterEvent("🗳️","Le Maître du jeu annonce un vote","La parcelle communautaire attend le choix des habitants (bouton Ville). Le commun se décide ensemble, jamais par décret du Maître du jeu.");
       if(lot.status==="construction"&&lot.type)
         gameMasterEvent("🏗️","Le Maître du jeu annonce une construction",BUILDINGS[lot.type].icon+" "+BUILDINGS[lot.type].name+" va sortir de terre, choisi par le vote des habitants.");
       if(lot.status==="built"&&lot.type)
@@ -5501,7 +5694,7 @@ function gameMasterTick(){
   const evKey=S.event&&S.event.active?S.event.type+"-"+S.event.endsAt:"";
   if(evKey&&evKey!==seen.event){
     seen.event=evKey;const et=EVENT_TYPES[S.event.type];
-    gameMasterEvent(et.icon,"Le Maître du jeu annonce : "+et.name,et.desc+" Rejoins les voisins au parc central (onglet Ville).");
+    gameMasterEvent(et.icon,"Le Maître du jeu annonce : "+et.name,et.desc+" Rejoins les voisins au parc central (bouton Ville).");
   }
   const fest=nextFestival();
   if(fest&&fest.days>=0&&fest.days<=1){
@@ -5524,8 +5717,8 @@ function gameMasterTick(){
   /* population et attractivité */
   const band=Math.floor(S.pop/25);
   if(band>seen.popBand){seen.popBand=band;
-    gameMasterEvent("👥","La cité grandit",fmt(S.pop)+" habitants à "+city().name+" (attractivité "+attractiveness()+" %). Plus la ville est belle et répond aux besoins, plus les gens restent.");
-    cityBookAdd("👥","Population en croissance",city().name+" atteint "+fmt(S.pop)+" habitants grâce à son attractivité.");
+    gameMasterEvent("👥","La cité se prépare","Attractivité de "+city().name+" : "+attractiveness()+" %. Plus la ville est belle et répond aux besoins, plus les vrais joueurs resteront quand ils arriveront.");
+    cityBookAdd("👥","Attractivité en hausse",city().name+" devient plus attractive : elle se prépare à accueillir de vrais joueurs.");
   }else seen.popBand=band;
   if((S.prestigeLevel||1)>seen.prestige){seen.prestige=S.prestigeLevel;
     gameMasterEvent("⭐","Prestige de la cité",city().name+" passe au niveau de prestige "+seen.prestige+", par la beauté des maisons et la vie des habitants.");}
@@ -5550,7 +5743,7 @@ function gameMasterTick(){
   }
   if(s.generation>seen.generation){
     seen.generation=s.generation;
-    gameMasterLetter("Micael,\n\nJe te console et je t'accueille, nouvelle génération de ta famille. La maison, le domaine et les souvenirs se transmettent ; le nom de ceux qui partent reste dans le livre de la cité et des générations que je tiens.\n\nContinue de faire grandir "+city().name+" par la beauté et la bienveillance.\n\n— Le Maître du jeu 🕊️✨");
+    gameMasterLetter(""+pseudo()+",\n\nJe te console et je t'accueille, nouvelle génération de ta famille. La maison, le domaine et les souvenirs se transmettent ; le nom de ceux qui partent reste dans le livre de la cité et des générations que je tiens.\n\nContinue de faire grandir "+city().name+" par la beauté et la bienveillance.\n\n— Le Maître du jeu 🕊️✨");
     gameMasterEvent("🕊️","Nouvelle génération","Le Maître du jeu console la famille et accueille la génération "+s.generation+" : héritage, souvenir et cité qui continue.");
   }
   /* un voisin fait une demande près de la fontaine */
@@ -5618,13 +5811,13 @@ function renderGameMaster(){
   const q=G.quest;
   page.innerHTML=
   "<h2>✨ Maître du jeu</h2>"+
-  '<p class="sub">Le Maître du jeu est une IA bienveillante qui a créé le monde et veille sur la cité — pas un joueur, jamais un bot de service. Il fait vivre météo, saisons, jour et nuit, nature et animaux, accueille les nouveaux mims, explique la charte, annonce votes et fêtes, écoute les demandes des habitants, donne de rares coups de pouce, propose des quêtes de bienveillance, récompense l\'entraide, console dans le deuil et tient le livre de la cité et des générations.</p>'+
+  '<p class="sub">À quoi ça sert : demander de l\'aide au Maître du jeu, l\'IA bienveillante qui veille sur la cité — ce n\'est pas un joueur.</p>'+
   '<div class="card master-card"><div class="row"><h3 class="grow">'+season.icon+" Le ciel de "+escapeHTML(city().name)+'</h3><span class="tag gold">'+ph.icon+" "+ph.name+"</span></div>"+
   '<p class="sub" style="margin:0">'+season.name+" — "+season.desc+"<br>"+
   (w?w.icon+" Météo réelle : "+escapeHTML(w.label)+", "+w.temp+" °C · ":"Météo réelle en cours de relevé · ")+
-  "attractivité <b>"+attractiveness()+" %</b> · "+fmt(S.pop)+" habitants"+
+  "attractivité <b>"+attractiveness()+" %</b> · "+"toi et les habitants d'exemple"+
   (fest?"<br>"+fest.icon+(fest.days<0?" Fête du moment : <b>":" Prochaine fête : <b>")+fest.name+"</b> ("+festivalWhen(fest)+") — "+fest.text:"")+
-  "<br>🤝 Bienveillance de Micael : <b>"+kindnessScore()+"</b> (réputation, entraides, amitiés, quêtes) — la notoriété ne s'achète jamais.</p></div>"+
+  "<br>🤝 Bienveillance de "+pseudo()+" : <b>"+kindnessScore()+"</b> (réputation, entraides, amitiés, quêtes) — la notoriété ne s'achète jamais.</p></div>"+
   (G.lastAnswer?'<div class="master-voice"><span class="who">✨ MAÎTRE DU JEU · VOIX DE LA CITÉ</span>'+escapeHTML(G.lastAnswer)+"</div>":"")+
   '<div class="card master-card"><h3>💬 Demander au Maître du jeu</h3>'+
   '<p class="sub">Choisis un thème, écris ta demande au Maître du jeu si tu veux. Il répond en <b>ligne système</b> ou par <b>lettre privée</b> dans ta boîte aux lettres. Ses coups de pouce sont rares, doux, jamais arbitraires ni violents — la première demande reçoit toujours un coup de pouce.</p>'+
@@ -5744,15 +5937,453 @@ function openCharter(){
   setInterval(gameMasterTick,1000);
 })();
 
+/* ================= HUD clair : compte, 4 modes, joystick, tutoriel =================
+   Explorer / Discuter / Construire / Ville. Le gros bouton Construire ouvre
+   le moteur de construction en plein écran sur la parcelle. Une seule ville
+   ouverte (Valfleur), les autres verrouillées, voisins = habitants d'exemple. */
+const UI={mode:"explore",tab:null,preview:false,buildSeen:false};
+const PANEL_TITLES={build:"🏗️ Construire ta maison",parcels:"🔨 Parcelles & enchères",
+  social:"💬 Discuter",city:"🏛️ Ville",life:"🌿 Ma vie de mim",
+  ranks:"🏆 Classements",master:"✨ Maître du jeu"};
+const NAV_FOR_TAB={build:"build",social:"discuss",city:"city",parcels:"city",
+  ranks:"city",life:"city",master:"city"};
+function showTab(id){
+  UI.tab=id;
+  $$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+  $$(".tabpage").forEach(pg=>pg.classList.toggle("on",pg.id==="tab-"+id));
+  const t=$("#panel-title");if(t)t.textContent=PANEL_TITLES[id]||"Panneau";
+  $$("#panel-chips button").forEach(b=>b.classList.toggle("on",b.dataset.chip===id));
+  const nav=NAV_FOR_TAB[id];
+  $$("#mode-nav button").forEach(b=>b.classList.toggle("on",b.dataset.mode===nav));
+}
+function refreshStageSize(){requestAnimationFrame(()=>{resize();});}
+function setTab(id){
+  if(id==="build"){openBuild();return;}
+  if(S.mode==="build"){S.mode="explore";$("#app").classList.remove("build-open","build-preview");UI.preview=false;}
+  $("#app").classList.add("panel-open");
+  showTab(id);refreshStageSize();
+}
+function setMode(mode){
+  if(mode==="build")openBuild();else goMode("explore");
+}
+function goMode(m){
+  UI.mode=m;
+  if(m==="explore"){
+    S.mode="explore";
+    $("#app").classList.remove("panel-open","build-open","build-preview");UI.preview=false;
+    $$("#mode-nav button").forEach(b=>b.classList.toggle("on",b.dataset.mode==="explore"));
+    refreshStageSize();
+  }else if(m==="discuss"){
+    setTab("social");renderNeighbors();updateProxInfo();
+    setTimeout(()=>{const i=$("#chatinput");if(i&&window.innerWidth>760)i.focus();},60);
+  }else if(m==="build"){
+    openBuild();
+  }else if(m==="city"){
+    setTab("city");renderCity();
+  }
+}
+function openBuild(){
+  S.mode="build";UI.mode="build";
+  const app=$("#app");app.classList.add("panel-open","build-open");app.classList.remove("build-preview");
+  UI.preview=false;const pv=$("#btn-build-preview");if(pv)pv.textContent="👁️ Aperçu";
+  showTab("build");renderBuildPanel();refreshStageSize();
+  const r=S.ownedRects[0];
+  const cx=S.ownedRects.reduce((a,x)=>a+x.x+x.w/2,0)/S.ownedRects.length;
+  const cy=r.y+r.h/2;
+  requestAnimationFrame(()=>{
+    resize();
+    focusOn(cx,cy,Math.max(cam.scale,window.innerWidth>760?1.0:0.85));
+    if(window.innerWidth>760)cam.ox-=200;else cam.oy-=70;
+  });
+  if(!UI.buildSeen){UI.buildSeen=true;
+    toast("🏗️ Moteur de construction : choisis un outil (Mur, Porte, Fenêtre…), puis clique sur ta parcelle.");}
+}
+function toggleBuildPreview(){
+  UI.preview=!UI.preview;
+  $("#app").classList.toggle("build-preview",UI.preview);
+  S.roofInEdit=UI.preview;
+  $("#btn-build-preview").textContent=UI.preview?"✏️ Reprendre l'édition":"👁️ Aperçu";
+  renderBuildPanel();refreshStageSize();
+  if(UI.preview)toast("👁️ Aperçu de ta maison, toit en place. Reprendre l'édition pour continuer à construire.");
+}
+(function injectBuildPreviewCSS(){
+  const st=document.createElement("style");
+  st.textContent="#app.build-preview aside{display:none!important}";
+  document.head.appendChild(st);
+})();
+
+/* ---------- Villes : une ouverte, les autres verrouillées ---------- */
+function renderCityChoice(){
+  $("#city-choice").innerHTML=CITIES.map(c=>
+    '<button class="city-card'+(c.open?" on":" locked")+'" data-city="'+c.id+'" '+(c.open?"":"disabled")+'>'+
+    '<span class="ic">'+c.icon+'</span><span class="nm">'+c.name+'</span>'+
+    '<small>'+c.desc+'</small>'+
+    (c.open?'<span class="open-tag">✅ Ouverte — tu commences ici</span>'
+           :'<span class="lock">🔒 Verrouillée — ouvrira quand il y aura assez de joueurs</span>')+
+    '</button>').join("");
+}
+
+/* ---------- Compte : pseudo + apparence du mim ---------- */
+const LOOK_ROWS=[
+  {key:"skin",label:"Peau",type:"color",values:["#f7d7b5","#f2c9a4","#d9a06b","#a96b3f","#6e4423"]},
+  {key:"hair",label:"Couleur des cheveux",type:"color",values:["#3a2a1a","#6b4423","#b5651d","#e8c39a","#d64550","#4a6fa5","#9b7ede","#2e9e5b","#f2f2f2"]},
+  {key:"hairStyle",label:"Coiffure",type:"choice",values:[["court","💇","Courts"],["long","💁","Longs"],["chignon","🪮","Chignon"],["crete","🦔","Crête"],["aucun","🥚","Aucun"]]},
+  {key:"outfitColor",label:"Couleur de la tenue",type:"color",values:PALETTE},
+  {key:"accessory",label:"Accessoire",type:"choice",values:[["aucun","🚫","Aucun"],["chapeau","🎩","Chapeau"],["casquette","🧢","Casquette"],["lunettes","🕶️","Lunettes"],["fleur","🌸","Fleur"],["couronne","👑","Couronne"],["echarpe","🧣","Écharpe"],["chauve","🥚","Crâne lisse"]]}
+];
+function accountLook(){
+  if(!ACCOUNT.look){ensureLife();ACCOUNT.look={...S.life.look};}
+  return ACCOUNT.look;
+}
+function applyAccountLook(){
+  const look=accountLook();ensureLife();
+  S.life.look={...look};
+  S.player.color=look.outfitColor;S.player.skin=look.skin;S.player.hair=look.hair;
+}
+function drawAccountPreview(animT){
+  const c=$("#account-preview");if(!c)return;
+  const g=c.getContext("2d"),look=accountLook();
+  const t=animT==null?0:animT;
+  const walking=animT!=null;
+  const ph=t/150, stride=walking?Math.sin(ph)*7:0;
+  const liftL=walking?Math.max(0,Math.cos(ph))*6:0;
+  const liftR=walking?Math.max(0,-Math.cos(ph))*6:0;
+  const bob=walking?Math.abs(Math.sin(ph))*3:0;
+  const side=walking?Math.sin(t/1700):0;
+  g.clearRect(0,0,190,200);
+  g.fillStyle="rgba(255,255,255,.85)";
+  [[38,30],[150,24],[95,14]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,26,10,0,0,7);g.fill();});
+  g.fillStyle="#7ed957";g.beginPath();g.ellipse(95,182,76,17,0,0,7);g.fill();
+  /* jambes et pieds alternés ancrés au sol, aucune ombre, proportions du mim gardées */
+  g.fillStyle=shade(look.outfitColor,0.72);
+  g.beginPath();
+  g.roundRect(76+stride,138-bob-liftL*0.4,15,36,6);
+  g.roundRect(99-stride,138-bob-liftR*0.4,15,36,6);g.fill();
+  g.fillStyle="#4a3826";
+  g.beginPath();
+  g.roundRect(72+stride,168-liftL,21,9,4);
+  g.roundRect(97-stride,168-liftR,21,9,4);g.fill();
+  g.fillStyle=look.outfitColor;g.beginPath();g.roundRect(68,90-bob,54,56,17);g.fill();
+  if(look.outfit==="raye"){g.fillStyle="rgba(255,255,255,.8)";g.fillRect(68,108-bob,54,8);g.fillRect(68,124-bob,54,8);}
+  if(look.outfit==="etoile"){g.font="26px sans-serif";g.textAlign="center";g.fillText("⭐",95,128-bob);}
+  g.fillStyle=shade(look.outfitColor,0.88);
+  g.beginPath();
+  g.roundRect(51-stride*0.7,96-bob,15,44,7);
+  g.roundRect(124+stride*0.7,96-bob,15,44,7);g.fill();
+  g.fillStyle=look.skin;
+  g.beginPath();g.arc(58-stride*0.7,144-bob,8,0,7);g.arc(132+stride*0.7,144-bob,8,0,7);g.fill();
+  const hx=95+side*4;
+  if(look.hairStyle==="long"){g.fillStyle=look.hair;g.beginPath();g.roundRect(hx-33,26-bob,66,74,26);g.fill();}
+  g.fillStyle=look.skin;g.beginPath();g.arc(hx,58-bob,31,0,7);g.fill();
+  g.fillStyle=look.hair;
+  if(look.hairStyle==="crete"){g.beginPath();g.moveTo(hx-10,35-bob);g.lineTo(hx+2,4-bob);g.lineTo(hx+14,35-bob);g.closePath();g.fill();}
+  else if(look.accessory!=="chauve"&&look.hairStyle!=="aucun"){
+    g.beginPath();g.arc(hx,51-bob,32,Math.PI*0.95,Math.PI*2.05);g.fill();
+    if(look.hairStyle==="chignon"){g.beginPath();g.arc(hx,21-bob,13,0,7);g.fill();}
+  }
+  g.fillStyle="#263238";
+  g.beginPath();g.arc(hx-11+side*3,60-bob,3,0,7);g.arc(hx+11+side*3,60-bob,3,0,7);g.fill();
+  g.strokeStyle="#263238";g.lineWidth=2.6;g.beginPath();g.arc(hx+side*3,68-bob,9.5,0.25,Math.PI-0.25);g.stroke();
+  g.fillStyle="rgba(232,140,160,.55)";
+  g.beginPath();g.arc(hx-19,70-bob,6,0,7);g.arc(hx+19,70-bob,6,0,7);g.fill();
+  if(look.accessory==="echarpe"){g.fillStyle="#d64550";g.beginPath();g.roundRect(76,84-bob,38,13,6);g.fill();}
+  else if(look.accessory&&look.accessory!=="aucun"&&look.accessory!=="chauve"){
+    g.font="36px sans-serif";g.textAlign="center";
+    const acc={chapeau:"🎩",casquette:"🧢",lunettes:"🕶️",fleur:"🌸",couronne:"👑"}[look.accessory];
+    if(acc)g.fillText(acc,hx+(look.accessory==="fleur"?26:0),(look.accessory==="lunettes"?66:36)-bob);
+  }
+}
+let accountPreviewRAF=null;
+function animateAccountPreview(){
+  if(accountPreviewRAF)return;
+  const step=t=>{
+    if(!$("#entry").classList.contains("open")){accountPreviewRAF=null;return;}
+    drawAccountPreview(t);
+    accountPreviewRAF=requestAnimationFrame(step);
+  };
+  accountPreviewRAF=requestAnimationFrame(step);
+}
+function renderAccountLook(){
+  const look=accountLook(),box=$("#account-look");if(!box)return;
+  box.innerHTML=LOOK_ROWS.map(row=>{
+    const btns=row.type==="color"
+      ?row.values.map(v=>'<button data-look-key="'+row.key+'" data-look-val="'+v+'" style="background:'+v+'" class="'+(look[row.key]===v?"on":"")+'" aria-label="'+row.label+" "+v+'"></button>').join("")
+      :row.values.map(([v,ic,n])=>'<button data-look-key="'+row.key+'" data-look-val="'+v+'" class="'+(look[row.key]===v?"on":"")+'"><span class="ic">'+ic+"</span>"+n+"</button>").join("");
+    return '<div class="look-row"><div class="label">'+row.label+'</div><div class="'+(row.type==="color"?"palette":"choice-grid")+'">'+btns+"</div></div>";
+  }).join("");
+  $$("#account-look [data-look-key]").forEach(b=>b.onclick=()=>{
+    accountLook()[b.dataset.lookKey]=b.dataset.lookVal;
+    applyAccountLook();renderAccountLook();drawAccountPreview();
+  });
+  drawAccountPreview();
+}
+function syncAccountUI(){
+  const input=$("#account-pseudo");if(input&&input.value!==ACCOUNT.pseudo)input.value=ACCOUNT.pseudo;
+  const st=$("#profile-status");
+  if(st)st.textContent=ACCOUNT.created
+    ?"✅ Profil de "+pseudo()+" prêt : tu peux le reprendre, le modifier ou le sauvegarder."
+    :(ACCOUNT.pseudo?"Profil de "+ACCOUNT.pseudo+" en création : lis la charte, puis entre dans le parc."
+                    :"Nouveau profil : choisis un pseudo pour commencer.");
+  renderAccountLook();renderCityChoice();
+}
+const cleanPseudo=v=>String(v||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,16);
+function charterOkNow(){
+  const note=$("#charter-gate-note");
+  return !!(S.charterAccepted||ACCOUNT.charterAccepted||(note&&note.textContent.indexOf("✅")===0));
+}
+function refreshEnterGate(){
+  const btn=$("#btn-enter");if(!btn||!$("#entry").classList.contains("open"))return;
+  const pseudoOk=!!ACCOUNT.pseudo.trim(),charterOk=charterOkNow();
+  btn.disabled=!(pseudoOk&&charterOk);
+  btn.textContent=!pseudoOk?"✏️ Choisis un pseudo pour entrer"
+    :!charterOk?"📜 Lis la charte jusqu'au bout pour entrer"
+    :ACCOUNT.created?"Reprendre — retour au parc 🌳"
+    :"J'accepte la charte — entrer dans le parc 🌼";
+}
+function openAccount(){
+  syncAccountUI();$("#entry").classList.add("open");refreshEnterGate();animateAccountPreview();
+}
+function enterPark(){
+  const name=cleanPseudo(ACCOUNT.pseudo);
+  if(!name){toast("✏️ Choisis un pseudo pour créer ton compte.");$("#account-pseudo").focus();return;}
+  if(!charterOkNow()){toast("📜 Lis la charte jusqu'au bout pour pouvoir l'accepter.");return;}
+  ACCOUNT.pseudo=name;applyAccountLook();
+  const firstEntry=!ACCOUNT.created;
+  ACCOUNT.created=true;ACCOUNT.charterAccepted=true;
+  S.entered=true;S.charterAccepted=true;S.player.name=name;
+  $("#entry").classList.remove("open");
+  if(firstEntry){$("#chatlog").innerHTML="";welcomeChat();}
+  goMode("explore");fitWorld();
+  toast("🌳 Bienvenue à "+city().name+", "+name+" !");
+  bubble(S.player,"Bonjour "+city().name+" ! 👋",4500);
+  if(firstEntry&&typeof gameMasterWelcome==="function")setTimeout(gameMasterWelcome,700);
+  if(firstEntry)startTutorial();
+  updateHUD();renderNeighbors();
+}
+
+/* ---------- Plein écran ---------- */
+function toggleFullscreen(){
+  const doc=document;
+  if(doc.fullscreenElement){doc.exitFullscreen&&doc.exitFullscreen();}
+  else if(doc.documentElement.requestFullscreen){
+    const pr=doc.documentElement.requestFullscreen();
+    if(pr&&pr.catch)pr.catch(()=>toast("⛶ Plein écran refusé par le navigateur : essaie depuis le menu du navigateur."));
+  }else toast("⛶ Plein écran non disponible dans ce navigateur.");
+}
+document.addEventListener("fullscreenchange",()=>{
+  const b=$("#btn-fullscreen");
+  if(b)b.textContent=document.fullscreenElement?"⛶ Quitter le plein écran":"⛶ Plein écran";
+  refreshStageSize();
+});
+
+/* ---------- Joystick virtuel : déplacer son mim, caméra qui suit ---------- */
+const JOY={active:false,x:0,y:0,id:null};
+function joyLoop(){
+  if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"){
+    /* écran -> monde isométrique */
+    const wx=JOY.x*0.5+JOY.y, wy=JOY.y-JOY.x*0.5;
+    const m=Math.hypot(wx,wy)||1;
+    S.player.tx=clamp(S.player.x+wx/m*2.4,0.4,W-0.4);
+    S.player.ty=clamp(S.player.y+wy/m*2.4,0.4,H-0.4);
+    if(S.life)S.life.inside=null;
+    const px=cam.ox+(S.player.x-S.player.y)*tw()/2;
+    const py=cam.oy+(S.player.x+S.player.y)*th()/2;
+    cam.ox+=(CW/2-px)*0.07;cam.oy+=(CH/2-py)*0.07;
+  }
+  requestAnimationFrame(joyLoop);
+}
+function bindJoystick(){
+  const base=$("#joystick"),knob=$("#joy-knob");if(!base)return;
+  const setKnob=(dx,dy)=>{knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";};
+  const move=e=>{
+    const r=base.getBoundingClientRect();
+    let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    const max=r.width/2-14,d=Math.hypot(dx,dy);
+    if(d>max){dx=dx/d*max;dy=dy/d*max;}
+    JOY.x=dx/max;JOY.y=dy/max;setKnob(dx,dy);
+  };
+  const end=e=>{
+    if(JOY.id!==null&&e.pointerId!==JOY.id)return;
+    JOY.active=false;JOY.id=null;JOY.x=0;JOY.y=0;setKnob(0,0);
+    S.player.tx=S.player.x;S.player.ty=S.player.y;
+  };
+  base.addEventListener("pointerdown",e=>{
+    e.preventDefault();base.setPointerCapture(e.pointerId);
+    JOY.active=true;JOY.id=e.pointerId;move(e);
+  });
+  base.addEventListener("pointermove",e=>{if(JOY.active&&e.pointerId===JOY.id)move(e);});
+  base.addEventListener("pointerup",end);
+  base.addEventListener("pointercancel",end);
+  requestAnimationFrame(joyLoop);
+}
+
+/* ---------- Tutoriel pas à pas, objectif toujours visible ---------- */
+const TUT={step:-1,base:null,done:false};
+function buildCount(){
+  let n=0;
+  [...S.levels,...(S.basement?[S.basement]:[])].forEach(lv=>{
+    n+=Object.keys(lv.walls).length+Object.keys(lv.floors).length
+      +Object.keys(lv.roof).length+lv.objects.length;});
+  return n;
+}
+const TUT_STEPS=[
+  {icon:"🕹️",text:"Déplace ton mim : glisse le joystick en bas à gauche, ou clique sur le sol du parc.",
+   pulse:null,show:()=>goMode("explore"),
+   base:()=>({x:S.player.x,y:S.player.y}),
+   done:b=>Math.hypot(S.player.x-b.x,S.player.y-b.y)>1.6},
+  {icon:"💬",text:"Discute : appuie sur Discuter et envoie un message, ou touche une emote 👋 en bas à droite.",
+   pulse:"discuss",show:()=>goMode("discuss"),
+   base:()=>({n:$$("#chatlog .msg.me").length}),
+   done:b=>$$("#chatlog .msg.me").length>b.n},
+  {icon:"🏗️",text:"Construis : le gros bouton Construire ouvre le moteur de construction. Choisis un outil, puis clique sur ta parcelle pour poser quelque chose.",
+   pulse:"build",show:()=>{S.tool="wall";openBuild();},
+   base:()=>({n:buildCount()}),
+   done:b=>buildCount()!==b.n},
+  {icon:"🗳️",text:"Vote : bouton Ville, choisis le bâtiment communautaire à construire sur la parcelle de tout le monde.",
+   pulse:"city",show:()=>{goMode("city");
+     setTimeout(()=>{const v=document.querySelector("[data-vote]");if(v)v.scrollIntoView({behavior:"smooth",block:"center"});},120);},
+   base:()=>({}),
+   done:()=>S.lots.some(l=>l.playerVote)},
+  {icon:"🔨",text:"Enchéris : la parcelle libre à côté de chez toi est en vente. Achète-la ou pose une enchère pour agrandir ton domaine.",
+   pulse:"city",show:()=>{setTab("parcels");renderAuctions();},
+   base:()=>({}),
+   done:()=>Object.values(S.auctions).some(a=>a.leader==="player"||a.log.some(l=>l.who==="player"))||S.ownedRects.length>1}
+];
+function tutRender(){
+  const bar=$("#objective"),txt=$("#obj-txt");
+  $$("#mode-nav button").forEach(b=>b.classList.remove("tut-pulse"));
+  const joy=$("#joystick");if(joy)joy.classList.remove("tut-pulse");
+  if(TUT.step<0||TUT.done){bar.classList.remove("show");return;}
+  const st=TUT_STEPS[TUT.step];
+  txt.textContent="🎯 Objectif "+(TUT.step+1)+"/"+TUT_STEPS.length+" — "+st.icon+" "+st.text;
+  $("#obj-skip").textContent="Passer";
+  bar.classList.add("show");
+  if(st.pulse){const b=document.querySelector('#mode-nav button[data-mode="'+st.pulse+'"]');
+    if(b)b.classList.add("tut-pulse");}
+  else if(joy)joy.classList.add("tut-pulse");
+}
+function tutAdvance(){
+  TUT.step++;
+  if(TUT.step>=TUT_STEPS.length){
+    TUT.done=true;TUT.step=-1;tutRender();
+    toast("🎉 Tutoriel terminé ! À toi de faire de ta maison la plus belle et de faire grandir Valfleur.");
+    chatSys("🎉 "+pseudo()+" sait jouer : explorer, discuter, construire, voter, enchérir. La cité peut grandir !");
+    burst(S.player.x,S.player.y);
+    return;
+  }
+  TUT.base=TUT_STEPS[TUT.step].base();
+  tutRender();
+}
+function startTutorial(){
+  TUT.done=false;TUT.step=0;TUT.base=TUT_STEPS[0].base();tutRender();
+}
+setInterval(()=>{
+  if(TUT.step<0||TUT.done||!S.entered)return;
+  const st=TUT_STEPS[TUT.step];
+  if(st&&st.done(TUT.base||{})){
+    toast("✅ Objectif accompli ! "+(TUT.step+1<TUT_STEPS.length?"Voici le suivant.":""));
+    tutAdvance();
+  }
+},450);
+
+/* ---------- Branchements du HUD clair ---------- */
+(function bindClearHUD(){
+  ensureLife();accountLook();applyAccountLook();
+  /* raccourcis de panneaux (Ville est le hub) */
+  const chips=[["city","🏛️ Ville"],["parcels","🔨 Enchères"],["ranks","🏆 Classements"],
+    ["life","🌿 Ma vie"],["master","✨ Maître du jeu"]];
+  $("#panel-chips").innerHTML=chips.map(([id,label])=>
+    '<button data-chip="'+id+'">'+label+"</button>").join("")+
+    '<button data-chip="charter">📜 Charte</button>';
+  $$("#panel-chips button").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.chip;
+    if(id==="charter"){openCharter();return;}
+    setTab(id);
+    if(id==="city")renderCity();
+    if(id==="parcels")renderAuctions();
+    if(id==="ranks")renderRanks();
+    if(id==="life")renderLife();
+    if(id==="master")renderGameMaster();
+  });
+  $$("#mode-nav button").forEach(b=>b.onclick=()=>goMode(b.dataset.mode));
+  $("#panel-close").onclick=()=>goMode("explore");
+  $("#btn-build-back").onclick=()=>{goMode("explore");fitWorld();};
+  $("#btn-build-preview").onclick=toggleBuildPreview;
+  $("#btn-fullscreen").onclick=toggleFullscreen;
+  $("#btn-account").onclick=openAccount;
+  $("#btn-help").onclick=()=>{goMode("explore");startTutorial();
+    toast("🎯 Tutoriel relancé : suis l'objectif en haut de l'écran.");};
+  $("#obj-show").onclick=()=>{const st=TUT_STEPS[TUT.step];if(st)st.show();};
+  $("#obj-skip").onclick=()=>{if(TUT.step>=0)tutAdvance();};
+  /* compte */
+  const input=$("#account-pseudo");
+  input.addEventListener("input",()=>{
+    ACCOUNT.pseudo=cleanPseudo(input.value);
+    syncAccountUI();refreshEnterGate();
+  });
+  $("#btn-enter").onclick=enterPark;
+  $("#btn-profile-save").onclick=()=>{
+    const name=ACCOUNT.pseudo.trim();
+    if(!name){toast("✏️ Choisis d'abord un pseudo pour sauvegarder ton profil.");input.focus();return;}
+    const data={jeu:"MimsPark-profil",version:1,pseudo:name,look:accountLook(),
+      charterAccepted:charterOkNow(),ville:"valfleur"};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="mimspark-profil-"+name+".json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast("💾 Profil de "+name+" sauvegardé en fichier : reprends-le ici quand tu reviens.");
+  };
+  $("#btn-profile-load").onclick=()=>$("#profile-file").click();
+  $("#profile-file").onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    file.text().then(text=>{
+      try{
+        const data=JSON.parse(text);
+        const name=data.pseudo||(data.vie&&data.pseudo);
+        const look=data.look||(data.vie&&data.vie.look);
+        if(!name||!look)throw new Error("format");
+        ACCOUNT.pseudo=cleanPseudo(name);
+        if(!ACCOUNT.pseudo)throw new Error("format");
+        const hex=v=>/^#[0-9a-fA-F]{6}$/.test(v||"")?v:null;
+        const oneOf=(v,list)=>list.includes(v)?v:null;
+        ACCOUNT.look={...accountLook(),
+          skin:hex(look.skin)||accountLook().skin,
+          hair:hex(look.hair)||accountLook().hair,
+          outfitColor:hex(look.outfitColor)||accountLook().outfitColor,
+          hairStyle:oneOf(look.hairStyle,["court","long","chignon","crete","aucun"])||"court",
+          outfit:oneOf(look.outfit,["uni","raye","etoile"])||"uni",
+          accessory:oneOf(look.accessory,["aucun","chapeau","casquette","lunettes","fleur","couronne","echarpe","chauve"])||"aucun"};
+        if(data.charterAccepted)ACCOUNT.charterAccepted=true;
+        applyAccountLook();syncAccountUI();refreshEnterGate();
+        toast("⬆️ Profil de "+ACCOUNT.pseudo+" repris : vérifie ton mim, puis entre dans le parc.");
+      }catch(err){toast("⚠️ Ce fichier n'est pas un profil MimsPark valide.");}
+    });
+    e.target.value="";
+  };
+  setInterval(refreshEnterGate,350);
+  /* micro : dans Discuter, pas sur le parc */
+  const mic=$("#btn-mic"),form=$("#chatform");
+  if(mic&&form){mic.textContent="";mic.innerHTML='🎙️ Voix de proximité · <span id="mic-state">coupé</span>';
+    form.parentElement.insertBefore(mic,form.nextSibling);}
+  /* moteur de construction : les outils d'abord, visibles sans défiler */
+  const buildPage=$("#tab-build"),toolsBox=$("#tools");
+  if(buildPage&&toolsBox){
+    const toolsLabel=toolsBox.previousElementSibling;
+    const anchor=buildPage.querySelector(".sub").nextSibling;
+    if(toolsLabel)buildPage.insertBefore(toolsLabel,anchor);
+    buildPage.insertBefore(toolsBox,anchor);
+  }
+  bindJoystick();
+  syncAccountUI();refreshEnterGate();animateAccountPreview();
+  goMode("explore");
+})();
+
 /* ---------- Démarrage ---------- */
 function welcomeChat(){
-  chatSys("🌳 Bienvenue dans le parc de "+city().name+", Micael !");
+  chatSys("🌳 Bienvenue à "+city().name+", "+pseudo()+" ! C'est la première ville, la seule ouverte pour l'instant.");
+  chatSys("🧍 Les voisins que tu croises sont des habitants d'exemple, en attendant les vrais joueurs.");
   chatAdd("Mim en rose · proximité","Salut ! Ta parcelle est juste à côté de la parcelle libre 🏡","#e88ca0");
-  chatAdd("Mim en vert · proximité","On vote bientôt pour le premier bâtiment communautaire, onglet Ville 🗳️","#2e9e5b");
-  chatSys("🔨 La parcelle libre à côté de chez toi est en vente : achat direct ou enchères contre tes voisins, en toute amitié.");
-  chatSys("💞 Onglet Discussion : rapproche-toi d'un voisin, de l'amitié au mariage à la fontaine.");
-  chatSys("🌱 Onglet Vie : école, métier, famille, saisons, fêtes, héritage et générations.");
-  chatSys("📜 La charte acceptée à l'entrée se relit avec le bouton Charte ; onglet ✨ Maître du jeu : demandes, coups de pouce et événements du Maître du jeu.");
+  chatSys("🎯 Suis l'objectif en haut de l'écran.");
 }
 function renderAll(){
   ensureLife();
