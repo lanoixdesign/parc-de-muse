@@ -722,6 +722,161 @@
     #tab-social #chatlog{height:104px}
     #tab-social #emotes button{font-size:11px;padding:4px 8px}
   }
+
+  /* ===== Économie jouable, panneaux sans puces, menu discret ===== */
+  #panel-chips{display:none!important}
+  #btn-more{width:36px;height:36px;min-height:36px;border-radius:50%;background:transparent;
+    border:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:700;line-height:1;flex:none}
+  #btn-more:hover,#btn-more[aria-expanded="true"]{border-color:var(--green);background:var(--chip)}
+  #more-menu{position:fixed;top:52px;right:12px;z-index:70;width:min(272px,92vw);
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 18px 44px rgba(24,38,30,.30);padding:6px;display:none}
+  #more-menu.open{display:block}
+  #more-menu .menu-note{font-size:11.5px;color:var(--muted);line-height:1.4;padding:7px 10px 5px}
+  #more-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;
+    background:transparent;color:var(--ink);border-radius:9px;padding:10px;font-size:14px;
+    font-weight:600;text-align:left}
+  #more-menu button:hover,#more-menu button.on{background:var(--chip)}
+  #more-menu button small{color:var(--muted);font-weight:400;font-size:11.5px;text-align:right}
+  aside{width:356px}
+  #panel-head{padding:11px 16px 6px;border-bottom:1px solid var(--line)}
+  #panel-title{font-size:23px}
+  .tabpage{padding:13px 16px 20px}
+  #tab-social #chatlog{height:clamp(96px,20dvh,190px)}
+  #tab-social #emotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px}
+  #tab-social #emotes button{width:100%;text-align:center;padding:6px 4px}
+  #tab-city .card{padding:13px 14px;margin-bottom:10px}
+  #tab-city .catalog button{padding:9px 6px}
+  .mission-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .mission-row button{flex:1 1 150px}
+  @media (max-width:760px){
+    #main{flex-direction:column}
+    #stage{flex:1 1 auto;min-height:0}
+    aside{width:100%;max-width:none;flex:none;height:min(430px,44dvh);
+      border-left:0;border-top:1px solid var(--line)}
+    #app.build-open aside{height:auto}
+    #tab-social #chatlog{height:clamp(84px,16dvh,140px)}
+    #tab-social #emotes{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+    #tab-social #emotes button{font-size:11px;min-height:29px}
+    #more-menu{top:50px;right:8px}
+    header{gap:8px}
+  }
+
+  /* ===== Construction au doigt : dock bas, fantôme, annuler/refaire ===== */
+  #build-bar{padding:7px 8px 7px 13px;align-items:center}
+  #build-bar .bb-title{font-size:19px}
+  #build-bar .bb-sub{display:inline;font-size:12px;margin-left:8px}
+  #build-saved{color:#bfe6cb;font-size:13px;font-weight:700;min-width:18px;text-align:center}
+  #build-dock{width:min(98%,680px);padding:7px;gap:6px}
+  #build-dock #tools{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:0}
+  #build-dock #tools button{padding:7px 1px 5px;font-size:11px;line-height:1.15;border-radius:10px}
+  #build-dock #tools button .ic{display:block;width:23px;height:23px;margin:0 auto 2px}
+  #build-dock #tools button .ic svg{width:23px;height:23px;display:block}
+  #build-dock #tools button small{display:none}
+  .dock-actions{display:flex;gap:5px;align-items:stretch}
+  .dock-actions button{flex:1;background:transparent;border:1px solid var(--line);border-radius:9px;
+    padding:7px 2px;font-size:12.5px;font-weight:600;color:var(--ink);min-height:38px}
+  .dock-actions button.on{border-color:var(--green);background:var(--chip);color:var(--green-d)}
+  .dock-actions button:disabled{opacity:.35}
+  .dock-actions .dock-icon{flex:0 0 46px;font-size:17px}
+  #dock-color-dot{display:inline-block;width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(34,49,41,.3);vertical-align:-3px}
+  #build-strip{display:none}
+  #build-strip.open{display:block}
+  #strip-color{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 2px 4px}
+  #strip-catalog{display:none;max-height:32dvh;overflow-y:auto;padding:2px}
+  #build-strip[data-strip="color"] #strip-color{display:flex}
+  #build-strip[data-strip="catalog"] #strip-catalog{display:block}
+  #strip-color #palette{gap:5px}
+  #strip-color #palette button{width:30px;height:30px;min-height:30px}
+  #strip-color #materials{gap:5px}
+  #strip-color #materials button{padding:6px 10px;font-size:12px}
+  #strip-catalog #catalog{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  #strip-catalog #catalog button{padding:9px 4px;font-size:12px}
+  #strip-catalog #catalog button small{display:block;color:var(--muted);font-size:11px}
+  #app.build-open #objective{display:none!important}
+  @media (max-width:760px){
+    #build-dock{bottom:8px}
+    #build-dock #tools button{font-size:10px}
+    #build-bar .bb-sub{display:inline}
+    #build-bar{max-width:98%}
+  }
+
+  /* ===== Entrée en un écran, presque aucun texte ===== */
+  #entry .sheet{height:auto;max-height:calc(100dvh - 24px);overflow-y:auto;
+    max-width:520px;padding:18px 20px 16px}
+  .entry-one{display:flex;flex-direction:column;gap:10px}
+  .entry-one .entry-top{align-items:center}
+  .entry-one h1{font-size:34px}
+  .entry-city{color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+  #entry #account-preview{width:min(210px,58vw)}
+  #entry #account-pseudo{text-align:center}
+  #entry .look-row{margin-bottom:2px}
+  #entry .look-row .label{display:none}
+  #entry .look-row .palette{justify-content:center}
+  #entry .look-row .choice-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+  .charter-short{border:1px solid #e2d5ae;background:#faf6ea;border-radius:12px;
+    padding:10px 13px;font-size:13.5px;line-height:1.55;text-align:center}
+  @media (prefers-color-scheme: dark){.charter-short{background:#2c2c20;border-color:#57502e}}
+  .charter-short b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;margin-bottom:2px}
+  #btn-enter{width:100%;font-size:17px;padding:14px;border-radius:12px}
+  .entry-small{display:flex;gap:6px;justify-content:center;align-items:center}
+  .entry-small button{background:transparent;border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:12px;font-weight:600;color:var(--muted)}
+  #mc-float{display:none!important}
+  #sysline{display:none!important}
+  #objective{width:auto;max-width:min(94%,420px);padding:6px 6px 6px 13px;font-size:13px}
+  #obj-show{padding:5px 10px}
+  header #btn-fullscreen{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;
+    font-size:16px;text-align:center}
+
+  /* Panneaux : seulement quand on les demande, fermés d'un geste */
+  #panel-head{cursor:grab;touch-action:none}
+  #panel-head::before{content:"";display:block;width:42px;height:4px;border-radius:99px;
+    background:var(--line);margin:0 auto 6px}
+  #panel-head{flex-wrap:wrap}
+  #panel-title{flex:1}
+  #prox-info{display:none}
+  #tab-social .label{margin:10px 0 5px}
+  #more-menu button{justify-content:flex-start}
+  #more-menu .menu-note{display:none}
+
+  /* Entrée tient dans l'écran mobile, au-dessus de la barre du téléphone */
+  #entry{align-items:flex-start;overflow-y:auto;
+    padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #entry .sheet{margin:auto;max-height:none}
+  @media (max-width:640px){
+    #entry .sheet{padding:12px 16px 12px}
+    .entry-one{gap:7px}
+    .entry-one h1{font-size:27px}
+    #entry #account-preview{width:min(148px,42vw)}
+    #entry .look-row .choice-grid button{padding:6px 4px;font-size:12.5px}
+    .charter-short{padding:7px 10px;font-size:12.5px;line-height:1.45}
+    .charter-short b{font-size:16px}
+    #btn-enter{padding:11px;font-size:15.5px}
+  }
+
+  @media (max-width:760px){
+    aside{height:min(400px,46dvh)}
+    #tab-social #chatlog{height:58px}
+    #tab-social #emotes button{min-height:27px;padding:4px 2px}
+    .tabpage{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+
+  /* Joystick dynamique : aucun joystick fixe, il naît sous le pouce
+     dans la moitié gauche et disparaît au relâcher */
+  #joystick{left:0;bottom:auto;top:0;width:104px;height:104px;
+    transform:translate(-50%,-50%);opacity:0;pointer-events:none;
+    transition:opacity .16s ease;background:rgba(34,49,41,.30);
+    border:1.5px solid rgba(245,242,234,.65)}
+  #joystick.on{opacity:1}
+  #joy-knob{width:46px;height:46px}
+  @media (prefers-reduced-motion: reduce){#joystick{transition:none}}
+
+  /* Presque aucun texte : panneaux = actions courtes, pas d'explications */
+  aside .sub{display:none}
+  aside .tabpage>h2{display:none}
+  header #btn-account,header #btn-help{display:none}
 </style>
 </head>
 <body>
@@ -730,14 +885,16 @@
     <div class="city-badge"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14c-3.5 0-6-2.4-6-5.5C6 5 8.7 3 12 3s6 2 6 5.5c0 3.1-2.5 5.5-6 5.5Z"/><path d="M5 21h14"/></svg>
       <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">1re ville · ouverte</small></span>
     </div>
-    <div class="coins" title="MimsCoin : solde de départ 3 000 MC, puis 1 minute de présence réelle = 1 MC, sans plafond"><span id="hud-coins">3 000</span> <small>MC</small><span id="mc-float" role="status" aria-live="polite"></span></div>
+    <div class="coins" title="MC"><span id="hud-coins">3 000</span> <small>MC</small><span id="mc-float" role="status" aria-live="polite"></span></div>
     <div class="gauge" id="hud-weather" title="Météo réelle et heure de France — clique pour le détail" style="cursor:pointer"><span id="hud-weather-ic"></span><span id="hud-weather-txt">France · --:--</span></div>
     <div class="gauge" title="Prestige de la ville" style="display:none"><span></span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
     <div class="spacer"></div>
-    <button id="btn-fullscreen" title="Mettre le jeu en plein écran">Plein écran</button>
+    <button id="btn-fullscreen" title="Plein écran" aria-label="Plein écran">⛶</button>
     <button id="btn-account" title="Ton compte : pseudo et apparence de ton mim">Compte</button>
     <button id="btn-help" title="Revoir le tutoriel pas à pas">Aide</button>
+    <button id="btn-more" aria-haspopup="true" aria-expanded="false" aria-label="Menu : parcelles, classements, ma vie, maître du jeu, compte, aide, charte" title="Menu">•••</button>
   </header>
+  <nav id="more-menu" aria-label="Menu du jeu"></nav>
 
   <div id="main">
     <section id="stage">
@@ -765,10 +922,26 @@
         <button id="zoom-home" aria-label="Voir tout le quartier" style="font-size:15px">⌂</button>
       </div>
       <div id="sysline" role="status" aria-live="polite"></div>
-      <div id="objective" role="status"><span class="obj-txt" id="obj-txt"></span><button id="obj-show">Montrer</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
-      <div id="build-bar"><span class="bb-title" id="build-bar-title">Ta parcelle — touche la grille pour poser un mur<span class="bb-sub" id="build-bar-sub">Outil Mur actif · 20 MC par mur · glisse pour en poser plusieurs</span></span><button id="btn-build-preview">Aperçu</button><button id="btn-build-back">Retour au parc</button></div>
-      <div id="build-dock" aria-label="Outils de construction"><div class="dock-row"><button data-dock="palette">Couleurs &amp; matériaux</button><button data-dock="catalog">Catalogue</button><button data-dock="plus">Étages &amp; sauvegarde</button></div></div>
-      <div id="joystick" aria-label="Joystick : glisse pour déplacer ton mim"><div id="joy-knob"></div></div>
+      <div id="objective" role="status"><span class="obj-txt" id="obj-txt"></span><button id="obj-show" aria-label="Montrer">→</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
+      <div id="build-bar"><span class="bb-title" id="build-bar-title">Mur<span class="bb-sub" id="build-bar-sub">Gratuit · glisse en ligne</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span><button id="btn-build-preview" aria-label="Aperçu avec toit">Aperçu</button><button id="btn-build-back">Parc</button></div>
+      <div id="build-dock" aria-label="Outils de construction">
+        <div id="build-strip">
+          <div id="strip-color"><div class="palette" id="palette"></div><div class="mats" id="materials"></div></div>
+          <div id="strip-catalog"><div class="catalog" id="catalog"></div></div>
+        </div>
+        <div class="tools" id="tools"></div>
+        <div class="dock-actions">
+          <button class="dock-icon" id="btn-undo" aria-label="Annuler" title="Annuler">↩</button>
+          <button class="dock-icon" id="btn-redo" aria-label="Refaire" title="Refaire">↪</button>
+          <button id="dock-floor" aria-label="Étage en cours">RDC</button>
+          <button id="dock-add-floor" aria-label="Ajouter un étage, gratuit">Étage +</button>
+          <button id="dock-color" aria-label="Couleur et matériau"><span id="dock-color-dot"></span></button>
+          <button id="dock-catalog">Meubles</button>
+          <button class="dock-icon" id="dock-rotate" aria-label="Pivoter le meuble" title="Pivoter">↻</button>
+          <button class="dock-icon" id="dock-plus" aria-label="Plus : sous-sol, sauvegarde" title="Plus">•••</button>
+        </div>
+      </div>
+      <div id="joystick" aria-hidden="true"><div id="joy-knob"></div></div>
       <button id="btn-mic" aria-label="Voix de proximité, micro coupé par défaut" title="Voix de proximité pair à pair, sans enregistrement — micro coupé par défaut"><span id="mic-state">coupé</span></button>
       <button id="btn-actions" aria-haspopup="true" aria-expanded="false">Actions</button>
       <div id="context-bar" aria-label="Actions selon le lieu"></div>
@@ -777,52 +950,40 @@
 
     <aside>
       <div id="panel-head"><span id="panel-title">Panneau</span><button id="panel-close" aria-label="Fermer le panneau et revenir au parc">✕</button></div>
-      <div id="panel-chips" aria-label="Autres panneaux"></div>
-      <nav class="tabs" aria-label="Panneaux">
+            <nav class="tabs" aria-label="Panneaux">
         <button data-tab="build" class="on"><span class="ic"></span>Construire</button>
         <button data-tab="parcels"><span class="ic"></span>Parcelles</button>
         <button data-tab="social"><span class="ic"></span>Discussion</button>
         <button data-tab="ranks"><span class="ic"></span>Classements</button>
       </nav>
 
-      <!-- CONSTRUIRE -->
+      <!-- CONSTRUIRE : tiroir court, l'essentiel est dans le dock -->
       <div class="tabpage on" id="tab-build">
-        <h2>Construire ta maison</h2>
-        <p class="sub">Ta parcelle est vierge : la première maison de la cité sera la tienne. Murs, portes, fenêtres, sols, toit, meubles et jardin, case par case.</p>
         <div class="card">
-          <div class="row"><h3 class="grow">Étage à éditer</h3><span class="tag" id="domain-tag">Domaine : 1 parcelle</span></div>
+          <div class="row"><h3 class="grow">Maison</h3><span class="tag" id="domain-tag"></span></div>
           <div class="floors" id="floor-btns"></div>
           <div class="row" style="margin-top:9px">
-            <button class="btn small sun" id="add-floor"> Ajouter un étage</button>
-            <button class="btn small ghost" id="toggle-roof"> Toit : masqué en édition</button>
-            <button class="btn small ghost" id="add-basement"> Creuser un sous-sol (600 MC)</button>
+            <button class="btn small sun" id="add-floor">Étage +</button>
+            <button class="btn small ghost" id="add-basement">Sous-sol</button>
+            <button class="btn small ghost" id="toggle-roof">Toit</button>
           </div>
         </div>
-        <div class="label">Outils</div>
-        <div class="tools" id="tools"></div>
-        <div class="label">Couleur</div>
-        <div class="palette" id="palette"></div>
-        <div class="label">Matériau (murs &amp; sols)</div>
-        <div class="mats" id="materials"></div>
-        <div class="label">Catalogue — intérieur &amp; jardin</div>
-        <div class="catalog" id="catalog"></div>
-        <div class="card" id="selection-card" style="margin-top:12px;display:none">
-          <h3 id="selection-title">Sélection</h3>
+        <div class="card" id="selection-card" style="display:none">
+          <h3 id="selection-title"></h3>
           <p class="sub" id="selection-sub" style="margin-bottom:8px"></p>
           <div class="row">
-            <button class="btn small" id="sel-recolor"> Recolorer</button>
-            <button class="btn small ghost" id="sel-rotate"> Tourner</button>
-            <button class="btn small coral" id="sel-delete"> Supprimer</button>
+            <button class="btn small" id="sel-recolor">Couleur</button>
+            <button class="btn small ghost" id="sel-rotate">↻ Pivoter</button>
+            <button class="btn small coral" id="sel-delete">Effacer</button>
           </div>
         </div>
         <div class="card">
-          <h3>Ta construction</h3>
-          <p class="sub" style="margin-bottom:8px">Elle est enregistrée comme une donnée structurée éditable (parcelle, étages, murs, sols, objets, couleurs) — jamais comme une image figée.</p>
+          <h3>Fichier</h3>
           <div class="row">
-            <button class="btn small" id="btn-export">⬇ Sauvegarder (JSON)</button>
+            <button class="btn small" id="btn-export">⬇ Sauver</button>
             <button class="btn small ghost" id="btn-import">⬆ Charger</button>
             <input type="file" id="import-file" accept="application/json" hidden>
-            <button class="btn small ghost" id="btn-reset">↺ Réinitialiser</button>
+            <button class="btn small ghost" id="btn-reset">↺ Tout effacer</button>
           </div>
           <p class="sub" id="data-stats" style="margin:8px 0 0"></p>
         </div>
@@ -837,15 +998,15 @@
           <p class="sub" id="domain-desc" style="margin:0"></p>
           <div class="label">Pas d'enchère</div>
           <div class="mats" id="bid-steps">
+            <button data-step="10">+10 MC</button>
+            <button data-step="25" class="on">+25 MC</button>
             <button data-step="50">+50 MC</button>
-            <button data-step="100" class="on">+100 MC</button>
-            <button data-step="250">+250 MC</button>
           </div>
         </div>
         <div id="auction-cards"></div>
         <div class="card">
-          <h3>Gagner des MC au parc</h3>
-          <p class="sub" style="margin-bottom:8px">Entretenir le parc rapporte quelques MimsCoin. Rien ne presse : les enchères viendront avec les premiers voisins.</p>
+          <h3>Entraide et petits travaux</h3>
+          <p class="sub" style="margin-bottom:8px">Entretenir le parc et aider la cité rapportent des MimsCoin, en plus de la présence (1 MC par minute) et des métiers. De quoi continuer à construire sans jamais rester bloqué.</p>
           <div class="row" id="activities"></div>
         </div>
       </div>
@@ -854,7 +1015,7 @@
       <div class="tabpage" id="tab-social">
         <div id="chatlog" aria-label="Conversation"></div>
         <form id="chatform">
-          <input id="chatinput" type="text" maxlength="140" placeholder="Parle aux voisins proches…" autocomplete="off">
+          <input id="chatinput" type="text" maxlength="140" placeholder="Message…" autocomplete="off">
           <button class="btn" type="submit">Envoyer</button>
         </form>
         <div class="seg" role="tablist" aria-label="Canal de discussion">
@@ -865,7 +1026,7 @@
         <p class="sub" id="prox-info"></p>
         <div class="label">Habitants</div>
         <div class="card" id="neighbor-list" style="padding:4px 12px"></div>
-        <div class="label">Amour, fiançailles &amp; mariage</div>
+        <div class="label">Amour</div>
         <div class="card romance-card" id="romance-card"></div>
       </div>
 
@@ -901,87 +1062,29 @@
   </nav>
 </div>
 
-<!-- Entrée : quatre étapes courtes, une par écran -->
+<!-- Entrée : un écran, un geste -->
 <div class="overlay open" id="entry">
   <div class="sheet">
-    <div class="entry-top">
-      <h1>Bienvenue à MimsPark</h1>
-      <span id="entry-step-label">Étape 1 sur 4 · Compte</span>
-    </div>
-    <p class="entry-condition"><b>Pour entrer dans la cité :</b> avoir <b>25 ans ou plus</b>, choisir un pseudo, créer ton cube, puis lire et accepter la charte. MimsPark est un jeu de vie sociale pensé pour des adultes.</p>
-    <div class="entry-progress" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
-
-    <!-- Étape 1 : compte -->
-    <section class="entry-step on" id="entry-step-account" aria-label="Étape 1 : ton compte">
-      <h2>Ton compte</h2>
-      <p class="sub">D'abord, ton âge : la cité est réservée aux adultes de 25 ans et plus.</p>
-      <div class="age-row" role="group" aria-label="Vérification d'âge">
-        <button type="button" id="age-yes">J'ai 25 ans ou plus</button>
-        <button type="button" id="age-no">J'ai moins de 25 ans</button>
+    <div class="entry-one">
+      <div class="entry-top">
+        <h1>MimsPark</h1>
+        <span class="entry-city">Valfleur · 3 000 MC</span>
       </div>
-      <p class="sub" id="age-status">Choisis une réponse pour continuer.</p>
-      <div class="label">Ton pseudo</div>
-      <input class="field" id="account-pseudo" type="text" maxlength="16" placeholder="Ex. Léa, Hugo, Nadia…" autocomplete="off">
-      <p class="sub">Ton pseudo s'affiche dans ton compte, ta signature de discussion et tes lettres — jamais au-dessus de ton cube dans le parc, où l'on se reconnaît à l'apparence.</p>
-      <div class="card" style="margin-top:12px">
-        <h3>Sauvegarder et reprendre ton profil</h3>
-        <p class="sub" style="margin-bottom:8px">Ton profil n'est pas enregistré automatiquement : <b>« Sauvegarder mon profil » télécharge un fichier</b> avec ton pseudo, ton cube et l'acceptation de la charte. Quand tu reviens, <b>« Reprendre un profil »</b> te fait choisir ce fichier et tout est restauré. Sans ce fichier, tu repars avec un nouveau profil. Ta maison, elle, se sauvegarde en fichier JSON depuis Construire.</p>
-        <div class="row">
-          <button class="btn small sun" id="btn-profile-save">Sauvegarder mon profil (fichier)</button>
-          <button class="btn small ghost" id="btn-profile-load">Reprendre un profil sauvegardé</button>
-          <input type="file" id="profile-file" accept="application/json" hidden>
-        </div>
-        <p class="sub" id="profile-status" style="margin:8px 0 0">Nouveau profil : confirme ton âge et choisis un pseudo pour commencer.</p>
-      </div>
-    </section>
-
-    <!-- Étape 2 : le cube -->
-    <section class="entry-step" id="entry-step-cube" aria-label="Étape 2 : ton cube">
-      <h2>Ton cube</h2>
-      <p class="sub" style="text-align:center">C'est lui que les autres verront dans le parc, de face, avec son expression.</p>
-      <canvas id="account-preview" width="260" height="270" aria-label="Aperçu de ton mim cube"></canvas>
+      <canvas id="account-preview" width="260" height="270" aria-label="Ton cube"></canvas>
+      <input class="field" id="account-pseudo" type="text" maxlength="16" placeholder="Pseudo" autocomplete="off" aria-label="Pseudo">
       <div id="account-look"></div>
-    </section>
-
-    <!-- Étape 3 : la charte -->
-    <section class="entry-step" id="entry-step-charter" aria-label="Étape 3 : la charte">
-      <h2>La charte du jeu</h2>
-      <p class="sub">Lis-la jusqu'au bout dans le cadre ci-dessous : le bouton pour continuer s'activera à la fin.</p>
-      <div id="charter-scroll" tabindex="0" aria-label="Texte de la charte, à faire défiler">
-        <section class="charter" id="charter-entry" aria-label="Charte du jeu" style="margin-top:8px">
-          <h2>La charte de MimsPark</h2>
-          <p class="sub" style="margin:0">Les règles fondatrices de la cité. En entrant dans le parc, tu les acceptes. Tu pourras la relire à tout moment, et le Maître du jeu te l'expliquera si tu le lui demandes.</p>
-          <div class="charter-articles" id="charter-articles-entry"></div>
-          <p class="charter-oath">« Je construis avec les autres, je crée librement chez moi, je ne fais de mal à personne, et je fais grandir ma cité par la beauté et la bienveillance. »</p>
-        </section>
+      <div class="charter-short">
+        <b>Charte</b>
+        Construire ensemble · créer librement chez soi<br>
+        ne faire de mal à personne · bienveillance
       </div>
-      <div class="row" style="margin-top:8px">
-        <p class="sub grow" id="charter-gate-note" style="margin:0">Fais défiler la charte jusqu'au serment final pour pouvoir continuer.</p>
-        <button class="btn small ghost" id="btn-charter-end" type="button">Aller à la fin de la charte</button>
+      <button class="btn coral" id="btn-enter">J'ai 25 ans + · J'accepte · Jouer</button>
+      <div class="entry-small">
+        <button type="button" id="btn-profile-save">Profil ⬇</button>
+        <button type="button" id="btn-profile-load">Profil ⬆</button>
+        <input type="file" id="profile-file" accept="application/json" hidden>
+        <span id="entry-msg" role="status"></span>
       </div>
-    </section>
-
-    <!-- Étape 4 : entrer -->
-    <section class="entry-step" id="entry-step-enter" aria-label="Étape 4 : entrer dans la cité">
-      <h2>Entrer dans la cité</h2>
-      <p class="sub">Une seule ville est ouverte au départ, sur un terrain vierge : parc central, fontaine et parcelles libres. Les autres villes ouvriront quand il y aura assez de joueurs pour les peupler.</p>
-      <div class="cities" id="city-choice"></div>
-      <div class="entry-recap">
-        <div><b id="recap-pseudo">Ton pseudo</b><br>Ton cube te représentera dans le parc, sans prénom au-dessus de la tête.</div>
-        <div><b>Solde de départ : 3 000 MC</b><br>Pour ta première maison. Ensuite, 1 minute de présence réelle = 1 MC, sans plafond.</div>
-        <div><b id="recap-pop">Population : 0 habitant</b><br>Tu seras le premier habitant : la population passera à 1 dès ton entrée, et la première maison sera la tienne.</div>
-        <div><b>Première minute</b><br>Un objectif discret en haut de l'écran te guide : te déplacer, rejoindre la fontaine, dire bonjour, construire. Fermable à tout moment.</div>
-      </div>
-      <div class="row">
-        <button class="btn coral" id="btn-enter" style="font-size:16px;padding:12px 28px">J'accepte la charte — entrer dans la cité</button>
-        <span class="tag" id="entry-pop-tag">Valfleur ouverte · population : 0 · terrain vierge</span>
-      </div>
-    </section>
-
-    <div class="entry-nav">
-      <button class="btn ghost" id="entry-prev" style="display:none">Retour</button>
-      <span class="grow" id="entry-msg" role="status"></span>
-      <button class="btn" id="entry-next">Créer mon cube</button>
     </div>
   </div>
 </div>
@@ -1030,10 +1133,10 @@ const ENTRY_STATE={step:0,ageOk:false,charterRead:false};
 let buildToolsExpanded=false;
 const pseudo=()=>(ACCOUNT.pseudo||"").replace(/[<>&"'`\\]/g,"").slice(0,16)||"Mim";
 
-const W=36,H=27;
+const W=36,H=30; /* 1 tuile = 1 m */
 const RECT={
   lina:{x:1,y:1,w:8,h:8}, noah:{x:10,y:1,w:8,h:8}, chloe:{x:19,y:1,w:8,h:8}, sam:{x:27,y:1,w:8,h:8},
-  absent:{x:1,y:18,w:8,h:8}, player:{x:9,y:18,w:8,h:8}, libre:{x:17,y:18,w:8,h:8}, hugo:{x:26,y:18,w:8,h:8},
+  absent:{x:1,y:18,w:8,h:11}, player:{x:9,y:18,w:8,h:11}, libre:{x:17,y:18,w:8,h:11}, hugo:{x:26,y:18,w:8,h:11}, /* parcelles 8 x 11 m : vraie maison + jardin */
   commA:{x:1,y:10,w:7,h:6}, commB:{x:28,y:10,w:7,h:6}, park:{x:10,y:10,w:15,h:6}
 };
 const inRect=(x,y,r)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
@@ -1041,31 +1144,46 @@ const inRect=(x,y,r)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
 const CUBE_COLORS=[["#6d5c8d","Violet"],["#3f7f87","Turquoise"],["#bf6a44","Terracotta"],["#7a8b6f","Vert sauge"],
   ["#2e3d5c","Bleu nuit"],["#d9c6a5","Sable"],["#7a3049","Bordeaux"],["#c9cdd2","Gris perle"]];
 const PALETTE=["#f2ede0","#e3d5b8","#c9b18c","#bf6a44","#8a5a3b","#315c49","#5b8e7d","#3f7f87","#46617a","#6d5c8d","#b08a45","#9c4a3c","#d9c6a5","#7a8b6f","#4a4a52","#e8e2d2"];
+/* Économie proportionnée au gain de présence (1 MC par minute) :
+   un mur vaut 3 minutes, une fenêtre 5, un sol 1. Le solde de départ
+   (3 000 MC) couvre une maison complète avec étage et intérieur. */
 const MATERIALS={
-  standard:{name:"Standard",mult:1,luxe:0}, bois:{name:"Bois",mult:1.4,luxe:2},
+  standard:{name:"Standard",mult:1,luxe:0}, bois:{name:"Bois",mult:1.3,luxe:2},
   brique:{name:"Brique",mult:1.6,luxe:3}, pierre:{name:"Pierre",mult:2,luxe:5},
   marbre:{name:"Marbre ",mult:3,luxe:9}, verre:{name:"Verre",mult:2.2,luxe:6}
 };
 const CATALOG=[
-  {id:"canape",name:"Canapé",icon:"",cost:120,luxe:8},{id:"table",name:"Table",icon:"",cost:60,luxe:4},
-  {id:"chaise",name:"Chaise",icon:"",cost:35,luxe:2},{id:"lit",name:"Lit",icon:"",cost:140,luxe:8},
-  {id:"lampe",name:"Lampe",icon:"",cost:45,luxe:3},{id:"plante",name:"Plante",icon:"",cost:30,luxe:3},
-  {id:"biblio",name:"Bibliothèque",icon:"",cost:110,luxe:7},{id:"piano",name:"Piano",icon:"",cost:320,luxe:16},
-  {id:"baignoire",name:"Baignoire",icon:"",cost:160,luxe:9},{id:"cuisine",name:"Cuisine",icon:"",cost:200,luxe:11},
-  {id:"tv",name:"Écran cinéma",icon:"",cost:180,luxe:10},{id:"tapis",name:"Tapis",icon:"",cost:50,luxe:4},
-  {id:"arbre",name:"Arbre",icon:"",cost:40,luxe:4,garden:1},{id:"fleurs",name:"Fleurs",icon:"",cost:20,luxe:3,garden:1},
-  {id:"banc",name:"Banc",icon:"",cost:55,luxe:4,garden:1},{id:"piscine",name:"Piscine",icon:"",cost:380,luxe:18,garden:1},
-  {id:"fontaine",name:"Fontaine",icon:"",cost:240,luxe:13,garden:1},{id:"balançoire",name:"Balançoire",icon:"",cost:130,luxe:7,garden:1},
-  {id:"cheminee",name:"Cheminée",icon:"",cost:220,luxe:12},{id:"bureau",name:"Bureau d'écrivain",icon:"",cost:130,luxe:8},
-  {id:"coffre",name:"Coffre aux trésors",icon:"",cost:150,luxe:10},{id:"tonneau",name:"Tonneau de cave",icon:"",cost:70,luxe:5},
-  {id:"aquarium",name:"Aquarium",icon:"",cost:190,luxe:12},{id:"hamac",name:"Hamac",icon:"",cost:90,luxe:6,garden:1}
+  {id:"canape",name:"Canapé",icon:"",cost:25,luxe:8},{id:"table",name:"Table",icon:"",cost:12,luxe:4},
+  {id:"chaise",name:"Chaise",icon:"",cost:7,luxe:2},{id:"lit",name:"Lit",icon:"",cost:28,luxe:8},
+  {id:"lampe",name:"Lampe",icon:"",cost:9,luxe:3},{id:"plante",name:"Plante",icon:"",cost:6,luxe:3},
+  {id:"biblio",name:"Bibliothèque",icon:"",cost:22,luxe:7},{id:"piano",name:"Piano",icon:"",cost:65,luxe:16},
+  {id:"baignoire",name:"Baignoire",icon:"",cost:32,luxe:9},{id:"cuisine",name:"Cuisine",icon:"",cost:40,luxe:11},
+  {id:"tv",name:"Écran cinéma",icon:"",cost:36,luxe:10},{id:"tapis",name:"Tapis",icon:"",cost:10,luxe:4},
+  {id:"arbre",name:"Arbre",icon:"",cost:8,luxe:4,garden:1},{id:"fleurs",name:"Fleurs",icon:"",cost:4,luxe:3,garden:1},
+  {id:"banc",name:"Banc",icon:"",cost:11,luxe:4,garden:1},{id:"piscine",name:"Piscine",icon:"",cost:75,luxe:18,garden:1},
+  {id:"fontaine",name:"Fontaine",icon:"",cost:48,luxe:13,garden:1},{id:"balançoire",name:"Balançoire",icon:"",cost:26,luxe:7,garden:1},
+  {id:"cheminee",name:"Cheminée",icon:"",cost:44,luxe:12},{id:"bureau",name:"Bureau d'écrivain",icon:"",cost:26,luxe:8},
+  {id:"coffre",name:"Coffre aux trésors",icon:"",cost:30,luxe:10},{id:"tonneau",name:"Tonneau de cave",icon:"",cost:14,luxe:5},
+  {id:"aquarium",name:"Aquarium",icon:"",cost:38,luxe:12},{id:"hamac",name:"Hamac",icon:"",cost:18,luxe:6,garden:1}
 ];
 const CAT=id=>CATALOG.find(c=>c.id===id);
+/* Bâtir est gratuit : murs, portes, fenêtres, sols, toit, étages,
+   couleurs et matériaux ne coûtent aucun MC. Les MC servent aux
+   parcelles, enchères, services, livres et objets du catalogue. */
+const TOOL_ICONS={
+  wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V8l8-4 8 4v12"/><path d="M4 12h16M12 4v16"/></svg>',
+  door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>',
+  window:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16M4 12h16"/></svg>',
+  floor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 4 9 5-9 5-9-5z"/><path d="m3 14 9 5 9-5"/></svg>',
+  roof:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 13 9-8 9 8"/><path d="M6 11v9h12v-9"/></svg>',
+  object:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v5"/><path d="M4 13a2 2 0 0 1 4 0v2h8v-2a2 2 0 0 1 4 0v4H4z"/><path d="M6 20v1M18 20v1"/></svg>',
+  erase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 17.8"/><path d="M7 20h13"/></svg>'
+};
 const TOOLS=[
-  {id:"select",name:"Sélection",icon:""},{id:"wall",name:"Mur",icon:"",cost:20},
-  {id:"door",name:"Porte",icon:"",cost:45},{id:"window",name:"Fenêtre",icon:"",cost:35},
-  {id:"floor",name:"Sol",icon:"",cost:8},{id:"roof",name:"Toit",icon:"",cost:25},
-  {id:"object",name:"Objet",icon:""},{id:"erase",name:"Gomme",icon:""}
+  {id:"wall",name:"Mur",cost:0},{id:"door",name:"Porte",cost:0},
+  {id:"window",name:"Fenêtre",cost:0},{id:"floor",name:"Sol",cost:0},
+  {id:"roof",name:"Toit",cost:0},{id:"object",name:"Meuble"},
+  {id:"erase",name:"Gomme",cost:0}
 ];
 const BUILDINGS={
   hopital:{name:"Hôpital",icon:"",color:"#ffffff",roof:"#d64550",needs:{sante:38},job:"Médecin",jobIcon:"",desc:"Soigne les habitants, la santé grimpe."},
@@ -1103,8 +1221,8 @@ const REPLIES=[
 /* ---------- Donnée structurée d'une construction ---------- */
 const emptyLevel=()=>({walls:{},floors:{},objects:[],roof:{}});
 const wallKey=(x,y,side)=>x+","+y+","+side;
-function setWall(level,x,y,side,type,color,material){
-  level.walls[wallKey(x,y,side)]={x,y,side,type,color,material:material||"standard"};
+function setWall(level,x,y,side,type,color,material,cost){
+  level.walls[wallKey(x,y,side)]={x,y,side,type,color,material:material||"standard",cost:cost||0};
 }
 function genHouse(level,rect,o){
   for(let x=rect.x;x<rect.x+rect.w;x++)for(let y=rect.y;y<rect.y+rect.h;y++){
@@ -1156,16 +1274,16 @@ function freshState(cityId){
   const city=CITIES.find(c=>c.id===cityId)||CITIES[0];
   const neighbors=[]; /* aucun faux joueur dans le parc */
   return {
-    cityId:city.id, coins:3000, mode:"explore", tool:"wall", color:"#e3d5b8", material:"standard",
-    catalogSel:"canape", level:0, roofInEdit:false, bidStep:100, selection:null, visiting:null,
+    cityId:city.id, coins:3000, advance:0, mode:"explore", tool:"wall", color:"#e3d5b8", material:"standard",
+    catalogSel:"canape", level:0, roofInEdit:false, bidStep:25, selection:null, visiting:null,
     ownedRects:[{...RECT.player}], levels:[starterLevel()],
     player:{name:""+pseudo()+"",x:12.5,y:16.8,tx:12.5,ty:16.8,face:{x:0.35,y:0.85},color:"#315c49",hair:"#3a2a1a",skin:"#f2c9a4",bubble:"",bubbleUntil:0},
     neighbors, absent:{level:emptyLevel(),gone:true}, /* aucune maison préconstruite */
     auctions:{
       libre:{id:"libre",rect:{...RECT.libre},title:"Parcelle libre à côté de chez toi",desc:"Terrain vierge, côte à côte avec ton domaine. Réserve-la maintenant si tu veux un grand jardin ; plus tard, ces parcelles s'enchériront entre voisins.",
-        status:"open",buyPrice:1400,startBid:700,current:0,leader:null,endsAt:0,log:[],bidders:[],budgets:{}},
+        status:"open",buyPrice:420,startBid:200,current:0,leader:null,endsAt:0,log:[],bidders:[],budgets:{}},
       absent:{id:"absent",rect:{...RECT.absent},title:"Autre parcelle libre voisine",desc:"Terrain vierge de l'autre côté de ta parcelle. Quand un joueur partira pour de bon, sa parcelle sera revendue aux enchères entre voisins, après avertissements.",
-        status:"open",buyPrice:1200,startBid:550,current:0,leader:null,endsAt:0,log:[],bidders:[],budgets:{}}
+        status:"open",buyPrice:380,startBid:170,current:0,leader:null,endsAt:0,log:[],bidders:[],budgets:{}}
     },
     lots:[
       {id:"commA",rect:{...RECT.commA},name:"Parcelle communautaire A",status:"vote",type:null,level:null,
@@ -1176,7 +1294,7 @@ function freshState(cityId){
     needs:{sante:0,securite:0,nourriture:0,commerce:0,culture:0}, /* besoins à zéro : aucun bâtiment, aucun habitant */
     pop:0, popTrend:0, /* population à zéro, en attente des premiers habitants */ job:null, serviceReadyAt:0,
     simCities:[], /* aucune autre ville peuplée : Riveclaire et Montclair sont verrouillées */
-    activities:{arroser:0,guitare:0,aider:0},
+    activities:{arroser:0,allees:0,guitare:0,aider:0},
     lastAmbient:now()+86400000, lastBuildEvent:now()+86400000, /* aucune vie simulée */ lastPopTick:now()+6000, lastCityTick:now()+9000,
     prestigeLevel:1
   };
@@ -1243,8 +1361,11 @@ function prestigeInfo(){
 /* ---------- Rendu isométrique ---------- */
 const canvas=$("#game"), ctx=canvas.getContext("2d");
 let CW=800,CH=600,DPR=1;
-const cam={ox:400,oy:40,scale:0.62};
-const tw=()=>64*cam.scale, th=()=>32*cam.scale, wallH=()=>37*cam.scale;
+const cam={ox:400,oy:40,scale:0.34};
+/* Échelle unique : tuile isométrique 128 x 64 px = 1 x 1 m.
+   Verticale : 64 px = 1 m, donc mur de 2,6 m = 166 px (à l'échelle 1). */
+const tw=()=>128*cam.scale, th=()=>64*cam.scale, wallH=()=>166*cam.scale;
+const M=()=>64*cam.scale; /* 1 mètre vertical en pixels */
 const iso=(x,y,z=0)=>[cam.ox+(x-y)*tw()/2, cam.oy+(x+y)*th()/2-(z||0)];
 function shade(hex,f){
   const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
@@ -1296,7 +1417,7 @@ function drawBox(x,y,w,d,h,color,z){
   return c2;
 }
 function drawTree(x,y,z,color,s){
-  s=s||1;const p=iso(x,y,z),u=cam.scale*s;
+  s=s||1;const p=iso(x,y,z),u=cam.scale*s*3.4; /* arbre ≈ 4 m */
   /* ombre portée douce, décalée selon la lumière */
   ctx.fillStyle="rgba(28,44,34,.20)";ctx.beginPath();
   ctx.ellipse(p[0]+14*u,p[1]+4*u,20*u,7.5*u,-0.18,0,7);ctx.fill();
@@ -1319,7 +1440,7 @@ function drawTree(x,y,z,color,s){
     ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,r*u,0,7);ctx.fill();});
 }
 function drawObject(o,z){
-  const x=o.x+0.5,y=o.y+0.5,u=cam.scale,p=iso(x,y,z),c=o.color;
+  const x=o.x+0.5,y=o.y+0.5,u=2*cam.scale,p=iso(x,y,z),c=o.color; /* meubles à taille humaine */
   ctx.fillStyle="rgba(0,0,0,.14)";ctx.beginPath();ctx.ellipse(p[0],p[1]+2*u,15*u,6*u,0,0,7);ctx.fill();
   switch(o.type){
     case "arbre": drawTree(x,y,z,c,1.05);break;
@@ -1336,7 +1457,7 @@ function drawObject(o,z){
       poly([[q[0],q[1]-th()*0.4],[q[0]+tw()*0.4,q[1]],[q[0],q[1]+th()*0.4],[q[0]-tw()*0.4,q[1]]],"#38b6e3");
       ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2*u;ctx.beginPath();
       ctx.arc(q[0]-8*u,q[1],7*u,0.2,2.6);ctx.arc(q[0]+9*u,q[1]+3*u,7*u,0.2,2.6);ctx.stroke();}break;
-    case "fontaine": drawFountain(x,y,z,0.62);break;
+    case "fontaine": drawFountain(x,y,z,1.35);break;
     case "banc":
       drawBox(o.x+0.12,o.y+0.32,0.76,0.3,7*u,"#a9744f",z);
       drawBox(o.x+0.12,o.y+0.2,0.76,0.12,16*u,c,z);break;
@@ -1450,42 +1571,102 @@ function wallEndpoints(w,z){
   return [[c[0],c[1]-th()/2],[c[0]+tw()/2,c[1]]];
 }
 function drawWall(w,z,cutaway,alpha){
-  const [a,b]=wallEndpoints(w,z),h=cutaway?wallH()*0.42:wallH();
+  /* Mur de 2,6 m avec épaisseur (0,16 m). En construction, coupé à
+     environ 1 m : on voit l'intérieur par-dessus, comme une maquette. */
+  const [a,b]=wallEndpoints(w,z),h=cutaway?M()*1.0:wallH();
   const a2=[a[0],a[1]-h],b2=[b[0],b[1]-h];
+  const thick=w.side==="x0"?[tw()/2*0.16,th()/2*0.16]:[-tw()/2*0.16,th()/2*0.16];
+  const ai=[a[0]+thick[0],a[1]+thick[1]],bi=[b[0]+thick[0],b[1]+thick[1]];
+  const ai2=[ai[0],ai[1]-h],bi2=[bi[0],bi[1]-h];
   ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
-  const base=w.material==="verre"?"rgba(150,210,240,.75)":shade(w.color,w.side==="x0"?0.88:1.02);
-  poly([a,b,b2,a2],base,"rgba(60,40,20,.25)",1);
-  ctx.strokeStyle=shade(w.color,0.72);ctx.lineWidth=Math.max(2,3.4*cam.scale);
-  ctx.beginPath();ctx.moveTo(a2[0],a2[1]);ctx.lineTo(b2[0],b2[1]);ctx.stroke();
+  const glass=w.material==="verre";
+  const outer=glass?"rgba(150,210,240,.72)":shade(w.color,w.side==="x0"?0.90:1.03);
+  const inner=glass?"rgba(170,220,245,.55)":shade(w.color,w.side==="x0"?1.06:0.94);
+  poly([ai,bi,bi2,ai2],inner,"rgba(60,40,20,.18)",1);          /* face intérieure */
+  poly([a2,b2,bi2,ai2],glass?"rgba(190,230,250,.8)":shade(w.color,1.14),"rgba(60,40,20,.22)",1); /* dessus */
+  poly([a,b,b2,a2],outer,"rgba(60,40,20,.25)",1);              /* face extérieure */
   const lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
   if(w.material==="brique"||w.material==="bois"){
-    ctx.strokeStyle="rgba(90,50,25,.35)";ctx.lineWidth=1.2;
+    ctx.strokeStyle="rgba(90,50,25,.32)";ctx.lineWidth=1.2;
     for(let i=1;i<4;i++){const t=i/4;ctx.beginPath();
       const p1=lerp(a,b,t),p2=lerp(a2,b2,t);ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();}
+    for(let i=1;i<4;i++){const yy=h*i/4;ctx.beginPath();
+      ctx.moveTo(a[0],a[1]-yy);ctx.lineTo(b[0],b[1]-yy);ctx.stroke();}
   }
-  if(w.type==="door"&&!cutaway){
-    const d1=lerp(a,b,0.3),d2=lerp(a,b,0.72);
-    poly([d1,d2,[d2[0],d2[1]-h*0.8],[d1[0],d1[1]-h*0.8]],shade(w.color,1),"rgba(60,40,20,.5)",1.4);
-    const k=lerp(d1,d2,0.82);ctx.fillStyle="#f4d35e";ctx.beginPath();ctx.arc(k[0],k[1]-h*0.42,2.6*cam.scale+1,0,7);ctx.fill();
+  if(w.type==="door"){
+    /* porte franchissable : 0,9 m de large, 2,1 m de haut, seuil au sol */
+    const dh=cutaway?h:M()*2.1;
+    const d1=lerp(a,b,0.05),d2=lerp(a,b,0.95);
+    const leaf=shade(w.color==="#e3d5b8"?"#8a5a3b":w.color,0.82);
+    poly([d1,d2,[d2[0],d2[1]-dh],[d1[0],d1[1]-dh]],leaf,"rgba(60,40,20,.55)",1.6);
+    if(!cutaway){
+      const p1=lerp(a,b,0.16),p2=lerp(a,b,0.84);
+      poly([[p1[0],p1[1]-dh*0.52],[p2[0],p2[1]-dh*0.52],[p2[0],p2[1]-dh*0.92],[p1[0],p1[1]-dh*0.92]],
+        shade(leaf,1.12),"rgba(60,40,20,.35)",1.2);
+      poly([[p1[0],p1[1]-dh*0.08],[p2[0],p2[1]-dh*0.08],[p2[0],p2[1]-dh*0.42],[p1[0],p1[1]-dh*0.42]],
+        shade(leaf,1.06),"rgba(60,40,20,.35)",1.2);
+      const k=lerp(d1,d2,0.86);
+      ctx.fillStyle="#d9b45c";ctx.beginPath();ctx.arc(k[0],k[1]-M()*1.05,Math.max(2,4*cam.scale),0,7);ctx.fill();
+    }
+    ctx.strokeStyle="rgba(90,74,52,.7)";ctx.lineWidth=Math.max(2,4*cam.scale);
+    ctx.beginPath();ctx.moveTo(d1[0],d1[1]);ctx.lineTo(d2[0],d2[1]);ctx.stroke();
   }
   if(w.type==="window"){
-    const w1=lerp(a,b,0.24),w2=lerp(a,b,0.76),hh=cutaway?h*0.55:h;
-    const top=cutaway?h*0.9:h*0.78,bot=cutaway?h*0.2:h*0.34;
-    poly([[w1[0],w1[1]-bot],[w2[0],w2[1]-bot],[w2[0],w2[1]-top],[w1[0],w1[1]-top]],"rgba(165,220,250,.92)","#ffffff",2);
-    const m=lerp(w1,w2,0.5);ctx.strokeStyle="#ffffff";ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(m[0],m[1]-bot);ctx.lineTo(m[0],m[1]-top);ctx.stroke();
+    /* fenêtre lumineuse : 0,9 m de large, allège 0,9 m, hauteur 1,4 m */
+    const bot=cutaway?h*0.18:M()*0.9, top=cutaway?h*0.92:M()*2.3;
+    const w1=lerp(a,b,0.06),w2=lerp(a,b,0.94);
+    const grad=ctx.createLinearGradient(w1[0],w1[1]-top,w2[0],w2[1]-bot);
+    grad.addColorStop(0,"rgba(215,240,248,.96)");
+    grad.addColorStop(0.55,"rgba(150,205,230,.92)");
+    grad.addColorStop(1,"rgba(110,175,210,.92)");
+    poly([[w1[0],w1[1]-bot],[w2[0],w2[1]-bot],[w2[0],w2[1]-top],[w1[0],w1[1]-top]],grad,"#f5f2ea",2.4);
+    const m=lerp(w1,w2,0.5),mid=(bot+top)/2;
+    ctx.strokeStyle="#f5f2ea";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(m[0],m[1]-bot);ctx.lineTo(m[0],m[1]-top);
+    ctx.moveTo(w1[0],w1[1]-mid);ctx.lineTo(w2[0],w2[1]-mid);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=Math.max(1.4,3*cam.scale);
+    ctx.beginPath();
+    const r1=lerp(w1,w2,0.22),r2=lerp(w1,w2,0.48);
+    ctx.moveTo(r1[0],r1[1]-top+(top-bot)*0.16);ctx.lineTo(r2[0],r2[1]-bot-(top-bot)*0.30);ctx.stroke();
+    /* appui de fenêtre */
+    ctx.strokeStyle=shade(w.color,0.78);ctx.lineWidth=Math.max(2.4,5*cam.scale);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(w1[0],w1[1]-bot+2);ctx.lineTo(w2[0],w2[1]-bot+2);ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawRoofRect(r,z,color,alpha){
+  /* Toit en un bloc sur l'empreinte de la maison, débord de 0,3 m,
+     faîtage le long du grand côté. */
+  const ov=0.3;
+  const x0=r.x-ov,y0=r.y-ov,x1=r.x+r.w+ov,y1=r.y+r.h+ov;
+  const rh=clamp(Math.min(r.w,r.h)*0.34,0.8,2.1)*M();
+  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+  const A=iso(x0,y0,z),B=iso(x1,y0,z),C=iso(x1,y1,z),D=iso(x0,y1,z);
+  if(r.w>=r.h){
+    const cy=(y0+y1)/2;
+    const R1=iso(x0+Math.min(1.2,r.h/2),cy,z),R2=iso(x1-Math.min(1.2,r.h/2),cy,z);
+    const r1=[R1[0],R1[1]-rh],r2=[R2[0],R2[1]-rh];
+    poly([D,C,r2,r1],shade(color,0.82),"rgba(80,40,20,.25)",1);
+    poly([C,B,r2],shade(color,0.94),"rgba(80,40,20,.25)",1);
+    poly([B,A,r1,r2],shade(color,1.10),"rgba(80,40,20,.25)",1);
+    poly([A,D,r1],shade(color,1.0),"rgba(80,40,20,.25)",1);
+    ctx.strokeStyle=shade(color,0.66);ctx.lineWidth=Math.max(2,4*cam.scale);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(r1[0],r1[1]);ctx.lineTo(r2[0],r2[1]);ctx.stroke();
+  }else{
+    const cx=(x0+x1)/2;
+    const R1=iso(cx,y0+Math.min(1.2,r.w/2),z),R2=iso(cx,y1-Math.min(1.2,r.w/2),z);
+    const r1=[R1[0],R1[1]-rh],r2=[R2[0],R2[1]-rh];
+    poly([D,C,r2],shade(color,0.82),"rgba(80,40,20,.25)",1);
+    poly([C,B,r1,r2],shade(color,0.94),"rgba(80,40,20,.25)",1);
+    poly([B,A,r1],shade(color,1.10),"rgba(80,40,20,.25)",1);
+    poly([A,D,r2,r1],shade(color,1.0),"rgba(80,40,20,.25)",1);
+    ctx.strokeStyle=shade(color,0.66);ctx.lineWidth=Math.max(2,4*cam.scale);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(r1[0],r1[1]);ctx.lineTo(r2[0],r2[1]);ctx.stroke();
   }
   ctx.restore();
 }
 function drawRoofTile(r,z,alpha){
-  const c=iso(r.x+0.5,r.y+0.5,z),apex=[c[0],c[1]-wallH()*0.62];
-  const T=[c[0],c[1]-th()/2],R=[c[0]+tw()/2,c[1]],B=[c[0],c[1]+th()/2],L=[c[0]-tw()/2,c[1]];
-  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
-  poly([L,B,apex],shade(r.color,0.8));poly([B,R,apex],shade(r.color,0.95));
-  poly([R,T,apex],shade(r.color,1.1));poly([T,L,apex],shade(r.color,1.02));
-  ctx.strokeStyle="rgba(80,40,20,.28)";ctx.lineWidth=1;
-  [L,B,R,T].forEach(p=>{ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(apex[0],apex[1]);ctx.stroke();});
-  ctx.restore();
+  drawRoofRect({x:r.x,y:r.y,w:1,h:1},z,r.color,alpha);
 }
 function collectLevel(draws,level,levelIdx,opts){
   opts=opts||{};const z=levelIdx*wallH();
@@ -1499,7 +1680,17 @@ function collectLevel(draws,level,levelIdx,opts){
     draws.push({d:w.x+w.y+(w.side==="y0"?0.55:0.15)+levelIdx*0.02,fn:()=>drawWall(w,z,opts.cutaway,opts.wallAlpha)});
   });
   level.objects.forEach(o=>draws.push({d:o.x+o.y+0.45+levelIdx*0.02,fn:()=>drawObject(o,z)}));
-  if(opts.roof)Object.values(level.roof).forEach(r=>draws.push({d:200+r.x+r.y,fn:()=>drawRoofTile(r,opts.roofZ,opts.roofAlpha)}));
+  if(opts.roof){
+    const tiles=Object.values(level.roof);
+    if(tiles.length){
+      const xs=tiles.map(t=>t.x),ys=tiles.map(t=>t.y);
+      const rect={x:Math.min(...xs),y:Math.min(...ys),
+        w:Math.max(...xs)-Math.min(...xs)+1,h:Math.max(...ys)-Math.min(...ys)+1};
+      if(rect.w*rect.h===tiles.length){
+        draws.push({d:200+rect.x+rect.y,fn:()=>drawRoofRect(rect,opts.roofZ,tiles[0].color,opts.roofAlpha)});
+      }else tiles.forEach(r=>draws.push({d:200+r.x+r.y,fn:()=>drawRoofTile(r,opts.roofZ,opts.roofAlpha)}));
+    }
+  }
 }
 let signRects=[];
 /* Place une étiquette sans chevaucher celles déjà dessinées cette image :
@@ -1568,10 +1759,29 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
     g.fillStyle=fill;g.fill();
   };
+  /* silhouette aux arêtes douces, comme la planche validée */
+  const outline=[L,B,R,TR,TB,TL];
+  const roundedPath=(pts,r)=>{
+    g.beginPath();
+    pts.forEach((q,i)=>{
+      const prev=pts[(i+pts.length-1)%pts.length],next=pts[(i+1)%pts.length];
+      const d1=Math.hypot(q[0]-prev[0],q[1]-prev[1])||1,d2=Math.hypot(next[0]-q[0],next[1]-q[1])||1;
+      const r1=Math.min(r,d1/2),r2=Math.min(r,d2/2);
+      const a=[q[0]-(q[0]-prev[0])/d1*r1,q[1]-(q[1]-prev[1])/d1*r1];
+      const b=[q[0]+(next[0]-q[0])/d2*r2,q[1]+(next[1]-q[1])/d2*r2];
+      if(i===0)g.moveTo(a[0],a[1]);else g.lineTo(a[0],a[1]);
+      g.quadraticCurveTo(q[0],q[1],b[0],b[1]);
+    });
+    g.closePath();
+  };
+  g.save();roundedPath(outline,3.4*u);g.clip();
   /* faces ombrées : gauche plus sombre, droite éclairée, dessus lumineux */
   poly2([L,B,F,TL],shade(body,0.78));
   poly2([B,R,TR,F],shade(body,0.96));
   poly2([TL,F,TR,TB],shade(body,1.14));
+  /* reflet doux sur le dessus */
+  g.fillStyle="rgba(255,255,255,.16)";
+  g.beginPath();g.ellipse(-4*u,-H-D-1*u,9*u,2.6*u,-0.18,0,7);g.fill();
   /* arêtes douces */
   g.strokeStyle="rgba(28,40,34,.22)";g.lineWidth=2.2*u;g.lineJoin="round";g.lineCap="round";
   g.beginPath();
@@ -1625,20 +1835,26 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
       poly2([TL,[-W2,-H-D+20*u],[-W2+5*u,-H-D+23*u],[-W2+5*u,-H-D+3*u]],shade(hair,0.9));
       poly2([TR,[W2,-H-D+20*u],[W2-5*u,-H-D+23*u],[W2-5*u,-H-D+3*u]],shade(hair,0.98));
     }else{
-      /* calotte fine sur le dessus, frange sur la face avant */
-      poly2([TL,F,TR,TB],shade(hair,1.06));
+      /* calotte arrondie sur le dessus, frange douce */
+      const inset=(q,k)=>[q[0]*(1-k),q[1]+(-H-D-q[1])*k];
+      poly2([inset(TL,0.10),inset(F,0.06),inset(TR,0.10),inset(TB,0.16)],shade(hair,1.06));
+      g.fillStyle="rgba(255,255,255,.14)";
+      g.beginPath();g.ellipse(-4*u,-H-D-1.4*u,7.5*u,2*u,-0.18,0,7);g.fill();
       if(!back){
-        const f1=fpb(-0.92,0.985),f2=fpb(0,1.0),f3=fpb(0.92,0.985),f4=fpb(0.92,0.90),f5=fpb(0,0.915),f6=fpb(-0.92,0.90);
-        poly2([f1,f2,f3,f4,f5,f6],shade(hair,0.96));
+        const f1=fpb(-0.90,0.99),f3=fpb(0.90,0.99),f4=fpb(0.90,0.905),f6=fpb(-0.90,0.905);
+        g.fillStyle=shade(hair,0.96);g.beginPath();
+        g.moveTo(f1[0],f1[1]);g.lineTo(f3[0],f3[1]);g.lineTo(f4[0],f4[1]);
+        g.quadraticCurveTo(0,fpb(0,0.885)[1],f6[0],f6[1]);g.closePath();g.fill();
       }
       if(hairStyle==="chignon"){
         g.fillStyle=shade(hair,1.02);g.beginPath();
         g.arc(0,-H-2*D-3*u,6*u,0,7);g.fill();
       }
       if(hairStyle==="crete"){
-        g.fillStyle=shade(hair,1.05);g.beginPath();
-        g.moveTo(-3*u,-H-2*D+2*u);g.lineTo(0,-H-2*D-11*u);g.lineTo(4*u,-H-2*D+2*u);
-        g.closePath();g.fill();
+        /* ancienne finition : bande basse et arrondie, jamais de pointe */
+        g.fillStyle=shade(hair,1.05);
+        [-6,-2,2,6].forEach(dx=>{g.beginPath();
+          g.arc(dx*u,-H-2*D+1*u,3.4*u,Math.PI,0);g.fill();});
       }
     }
   }
@@ -1648,9 +1864,9 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
   }else{
     /* visage simple et élégant sur la face avant */
     const vpts=[fpb(-0.88,0.94),fpb(0,0.96),fpb(0.88,0.94),fpb(0.88,0.34),fpb(0,0.32),fpb(-0.88,0.34)];
-    poly2(vpts,skin);
+    roundedPath(vpts,3*u);g.fillStyle=skin;g.fill();
     g.strokeStyle="rgba(28,40,34,.14)";g.lineWidth=1.2*u;
-    g.beginPath();vpts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke();
+    roundedPath(vpts,3*u);g.stroke();
     /* arête centrale du cube, par-dessus le visage */
     g.strokeStyle="rgba(28,40,34,.10)";
     g.beginPath();const ca=fpb(0,0.96),cb=fpb(0,0.32);g.moveTo(ca[0],ca[1]);g.lineTo(cb[0],cb[1]);g.stroke();
@@ -1723,50 +1939,92 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     g.fillStyle="rgba(201,122,95,.28)";
     [-0.60,0.60].forEach(a=>{const c=fpb(a,0.57);g.beginPath();g.ellipse(c[0],c[1],3*u,1.9*u,0,0,7);g.fill();});
   }
-  /* accessoires */
+  g.restore(); /* fin du clip arrondi */
+  g.strokeStyle="rgba(28,40,34,.20)";g.lineWidth=1.6*u;g.lineJoin="round";
+  roundedPath(outline,3.4*u);g.stroke();
+  /* Accessoires de la planche validée : casquette, chapeau, bonnet,
+     casque audio, fleur, lunettes, lunettes de soleil, écharpe.
+     Aucun chapeau pointu, aucune couronne. */
   if(accessory==="echarpe"){
-    poly2([fpb(-0.94,0.32),fpb(0,0.34),fpb(0.94,0.32),fpb(0.94,0.18),fpb(0,0.16),fpb(-0.94,0.18)],"#9c4a3c");
-    const s1=fp(0.68,0.20),s2=fp(0.84,0.20),s3=fp(0.84,0.02),s4=fp(0.68,0.02);
+    poly2([fpb(-0.94,0.32),fpb(0,0.34),fpb(0.94,0.32),fpb(0.94,0.19),fpb(0,0.17),fpb(-0.94,0.19)],"#9c4a3c");
+    g.strokeStyle="rgba(245,242,234,.55)";g.lineWidth=1.6*u;
+    const e1=fpb(-0.94,0.255),e2=fpb(0,0.275),e3=fpb(0.94,0.255);
+    g.beginPath();g.moveTo(e1[0],e1[1]);g.lineTo(e2[0],e2[1]);g.lineTo(e3[0],e3[1]);g.stroke();
+    const s1=fp(0.62,0.20),s2=fp(0.82,0.20),s3=fp(0.82,0.03),s4=fp(0.62,0.03);
     poly2([s1,s2,s3,s4],"#8a4034");
+    g.strokeStyle="#8a4034";g.lineWidth=1.4*u;g.lineCap="round";
+    [0.66,0.72,0.78].forEach(a=>{const f=fp(a,0.03);
+      g.beginPath();g.moveTo(f[0],f[1]);g.lineTo(f[0],f[1]+2.6*u);g.stroke();});
   }
   if(accessory==="lunettes"&&!back){
     g.strokeStyle="#26332c";g.lineWidth=1.8*u;
     [-0.34,0.34].forEach(a=>{
       const e=fpb(a,0.72);
       g.beginPath();g.ellipse(e[0],e[1],4.6*u,4.2*u,0,0,7);g.stroke();
+      const t1=fpb(a+(a<0?-0.14:0.14),0.75),t2=fpb(a+(a<0?-0.52:0.52),0.78);
+      g.beginPath();g.moveTo(t1[0],t1[1]);g.lineTo(t2[0],t2[1]);g.stroke();
     });
-    const b1=fpb(-0.20,0.70),b2=fpb(0.20,0.70);
-    g.beginPath();g.moveTo(b1[0],b1[1]);g.lineTo(b2[0],b2[1]);g.stroke();
+    const b1=fpb(-0.20,0.72),b2=fpb(0.20,0.72);
+    g.beginPath();g.moveTo(b1[0],b1[1]);g.quadraticCurveTo(0,b1[1]-1.6*u,b2[0],b2[1]);g.stroke();
   }
   if(accessory==="chapeau"){
-    g.fillStyle="#4a3b2c";g.beginPath();g.ellipse(0,-H-2*D+3*u,18*u,5.5*u,0,0,7);g.fill();
-    g.fillStyle="#5d4a36";g.beginPath();g.roundRect(-11*u,-H-2*D-11*u,22*u,14*u,3*u);g.fill();
-    g.fillStyle="#b08a45";g.fillRect(-11*u,-H-2*D-1*u,22*u,3*u);
+    /* chapeau à bord plat, calotte basse arrondie, ruban doré */
+    g.fillStyle="#4a3b2c";g.beginPath();g.ellipse(0,-H-2*D+3*u,18.5*u,5.2*u,0,0,7);g.fill();
+    g.fillStyle="#5d4a36";g.beginPath();
+    g.moveTo(-11*u,-H-2*D+3*u);g.lineTo(-10*u,-H-2*D-8*u);
+    g.quadraticCurveTo(0,-H-2*D-12.5*u,10*u,-H-2*D-8*u);
+    g.lineTo(11*u,-H-2*D+3*u);g.closePath();g.fill();
+    g.fillStyle="rgba(255,250,230,.18)";g.beginPath();
+    g.ellipse(-3.5*u,-H-2*D-8*u,5.5*u,2.2*u,-0.2,0,7);g.fill();
+    g.fillStyle="#b08a45";g.fillRect(-10.6*u,-H-2*D-1.5*u,21.2*u,3.4*u);
   }
   if(accessory==="casquette"){
-    g.fillStyle=shade(body,0.72);g.beginPath();
-    g.ellipse(0,-H-2*D+3.5*u,14.5*u,5.5*u,0,Math.PI,0);g.fill();
+    /* casquette : calotte basse, bouton, visière devant */
+    g.fillStyle=shade(body,0.74);g.beginPath();
+    g.ellipse(0,-H-2*D+3.5*u,14.5*u,6.5*u,0,Math.PI,0);g.fill();
+    g.strokeStyle=shade(body,0.60);g.lineWidth=1.3*u;
+    [-7,0,7].forEach(dx=>{g.beginPath();
+      g.moveTo(dx*u,-H-2*D+3.2*u);
+      g.quadraticCurveTo(dx*0.55*u,-H-2*D-2.6*u,0,-H-2*D-3*u);g.stroke();});
+    g.fillStyle=shade(body,0.60);g.beginPath();g.arc(0,-H-2*D-3.2*u,2*u,0,7);g.fill();
     if(!back){
       const v=fp(0.5,1.0);
       g.fillStyle=shade(body,0.62);g.beginPath();
-      g.ellipse(v[0]+side*5*u,v[1]+1*u,10*u,3.4*u,side*0.18,0,7);g.fill();
+      g.ellipse(v[0]+side*5*u,v[1]+1.2*u,10.5*u,3.4*u,side*0.16,0,7);g.fill();
+      g.strokeStyle=shade(body,0.50);g.lineWidth=1.1*u;g.stroke();
     }
   }
   if(accessory==="bonnet"){
+    /* bonnet : calotte arrondie, revers côtelé, pompon */
     g.fillStyle="#7a3049";g.beginPath();
-    g.ellipse(0,-H-2*D+4*u,15.5*u,8.5*u,0,Math.PI,0);g.fill();
+    g.ellipse(0,-H-2*D+4*u,15.5*u,9*u,0,Math.PI,0);g.fill();
+    g.strokeStyle="rgba(245,242,234,.28)";g.lineWidth=1.2*u;
+    [-9,-4.5,0,4.5,9].forEach(dx=>{g.beginPath();
+      g.moveTo(dx*u,-H-2*D+3.6*u);
+      g.quadraticCurveTo(dx*0.8*u,-H-2*D-2*u,dx*0.45*u,-H-2*D-4.6*u);g.stroke();});
     g.fillStyle="#8f3d57";g.beginPath();
-    g.roundRect(-15.5*u,-H-2*D+1*u,31*u,6*u,3*u);g.fill();
-    g.fillStyle="#e9e2cf";g.beginPath();g.arc(0,-H-2*D-8*u,4.6*u,0,7);g.fill();
+    g.roundRect(-15.5*u,-H-2*D+0.5*u,31*u,6.5*u,3*u);g.fill();
+    g.strokeStyle="rgba(60,20,32,.35)";g.lineWidth=1.1*u;
+    for(let dx=-13;dx<=13;dx+=3.2){g.beginPath();
+      g.moveTo(dx*u,-H-2*D+1.2*u);g.lineTo(dx*u,-H-2*D+6.2*u);g.stroke();}
+    g.fillStyle="#e9e2cf";g.beginPath();g.arc(0,-H-2*D-6.5*u,4.6*u,0,7);g.fill();
+    g.strokeStyle="rgba(120,105,80,.4)";g.lineWidth=1*u;
+    [-2.5,0,2.5].forEach(dx=>{g.beginPath();
+      g.moveTo(dx*u,-H-2*D-10.4*u);g.lineTo(dx*1.4*u,-H-2*D-3*u);g.stroke();});
   }
   if(accessory==="casque"){
+    /* casque audio : arceau sur le dessus, coussinets sur les côtés */
     g.strokeStyle="#2e3d5c";g.lineWidth=4.4*u;g.lineCap="round";
     g.beginPath();g.arc(0,-H-2*D+7*u,15*u,Math.PI*1.08,Math.PI*1.92);g.stroke();
+    g.strokeStyle="rgba(233,226,207,.5)";g.lineWidth=1.4*u;
+    g.beginPath();g.arc(0,-H-2*D+7*u,15*u,Math.PI*1.35,Math.PI*1.65);g.stroke();
     [-15.5,15.5].forEach(dx=>{
       g.fillStyle="#2e3d5c";g.beginPath();
-      g.roundRect(dx*u-4.4*u,-H-D-4*u,8.8*u,15*u,4*u);g.fill();
+      g.roundRect(dx*u-4.6*u,-H-D-4.5*u,9.2*u,15.5*u,4.4*u);g.fill();
+      g.fillStyle="#3d5173";g.beginPath();
+      g.roundRect(dx*u-2.8*u,-H-D-2.4*u,5.6*u,11.4*u,2.8*u);g.fill();
       g.fillStyle="#b08a45";g.beginPath();
-      g.arc(dx*u,-H-D+3.5*u,2*u,0,7);g.fill();
+      g.arc(dx*u,-H-D+3.2*u,1.9*u,0,7);g.fill();
     });
   }
   if(accessory==="soleil"&&!back){
@@ -1776,23 +2034,25 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
       g.roundRect(e[0]-5*u,e[1]-3.6*u,10*u,7.2*u,3*u);g.fill();
       g.fillStyle="rgba(233,226,207,.5)";g.beginPath();
       g.ellipse(e[0]-1.6*u,e[1]-1.4*u,2.2*u,1.1*u,-0.5,0,7);g.fill();
+      g.strokeStyle="#1d2733";g.lineWidth=1.7*u;
+      const t1=fpb(a+(a<0?-0.14:0.14),0.75),t2=fpb(a+(a<0?-0.52:0.52),0.78);
+      g.beginPath();g.moveTo(t1[0],t1[1]);g.lineTo(t2[0],t2[1]);g.stroke();
     });
     g.strokeStyle="#1d2733";g.lineWidth=2*u;
-    const b1=fpb(-0.20,0.70),b2=fpb(0.20,0.70);
+    const b1=fpb(-0.20,0.72),b2=fpb(0.20,0.72);
     g.beginPath();g.moveTo(b1[0],b1[1]);g.lineTo(b2[0],b2[1]);g.stroke();
   }
-  if(accessory==="couronne"){
-    g.fillStyle="#b08a45";g.beginPath();
-    const cy=-H-2*D+2*u;
-    g.moveTo(-10*u,cy);g.lineTo(-10*u,cy-8*u);g.lineTo(-5*u,cy-3*u);g.lineTo(0,cy-11*u);
-    g.lineTo(5*u,cy-3*u);g.lineTo(10*u,cy-8*u);g.lineTo(10*u,cy);g.closePath();g.fill();
-  }
   if(accessory==="fleur"){
-    const c=[12*u,-H-2*D+4*u];
+    /* fleur posée sur le côté du dessus, pétales et cœur */
+    const c=[11.5*u,-H-2*D+3.5*u];
+    g.strokeStyle="#4d7d55";g.lineWidth=1.6*u;g.lineCap="round";
+    g.beginPath();g.moveTo(c[0]-2*u,c[1]+3*u);
+    g.quadraticCurveTo(c[0]-5*u,c[1]+4.5*u,c[0]-7.5*u,c[1]+3*u);g.stroke();
     g.fillStyle="#d9a7b8";
-    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
-      g.beginPath();g.arc(c[0]+Math.cos(a)*3.4*u,c[1]+Math.sin(a)*3.4*u,2.6*u,0,7);g.fill();}
-    g.fillStyle="#b08a45";g.beginPath();g.arc(c[0],c[1],2.2*u,0,7);g.fill();
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;
+      g.beginPath();g.ellipse(c[0]+Math.cos(a)*3.6*u,c[1]+Math.sin(a)*3.6*u,2.9*u,2.3*u,a,0,7);g.fill();}
+    g.fillStyle="#b08a45";g.beginPath();g.arc(c[0],c[1],2.3*u,0,7);g.fill();
+    g.fillStyle="#8a6a2f";g.beginPath();g.arc(c[0],c[1],1*u,0,7);g.fill();
   }
   /* saluer : petit bras levé qui oscille ; danser : bras alternés */
   if(pose==="salut"||pose==="danse"){
@@ -1855,7 +2115,7 @@ function drawAvatar(person,isPlayer){
   person._lx=person.x;person._ly=person.y;
   const phase=person._walk*5.4;
   const p=iso(person.x,person.y,0);
-  const u=cam.scale*(person.scale||1)*2.3;
+  const u=cam.scale*(person.scale||1)*3.52; /* cube ≈ 1,75 m */
   const pose=requesting?"demande":(!moving&&person.pose&&now()<person.pose.until?person.pose.kind:null);
   const bounce=moving?Math.abs(Math.sin(phase))*3.4*u
     :pose==="danse"?Math.abs(Math.sin(now()/150))*4.5*u
@@ -1869,7 +2129,7 @@ function drawAvatar(person,isPlayer){
     bounce:bounce,tilt:tilt,squash:squash});
   if(isPlayer&&S.job){
     ctx.fillStyle="#b08a45";ctx.beginPath();
-    ctx.arc(p[0]+19*u,p[1]-34*u,3.2*u,0,7);ctx.fill();
+    ctx.arc(p[0]+16*u,p[1]-30*u,2.6*u,0,7);ctx.fill();
   }
   /* aucun prénom au-dessus des mims : on se reconnaît à l'apparence */
   if(person.bubble&&now()<person.bubbleUntil&&String(person.bubble).trim()){
@@ -1891,7 +2151,7 @@ function drawAvatar(person,isPlayer){
 }
 /* Lampadaire élégant : parc, et devant une maison terminée */
 function drawLamp(x,y){
-  const p=iso(x,y,0),u=cam.scale;
+  const p=iso(x,y,0),u=cam.scale*3.4; /* lampadaire ≈ 3 m */
   ctx.fillStyle="rgba(28,44,34,.18)";ctx.beginPath();
   ctx.ellipse(p[0]+7*u,p[1]+2*u,10*u,3.6*u,-0.15,0,7);ctx.fill();
   ctx.strokeStyle="#33413a";ctx.lineWidth=3.2*u;ctx.lineCap="round";
@@ -1953,41 +2213,69 @@ function draw(){
   }
   /* sol : prairie étendue, parcelles vierges, parc et place pavée.
      Aucune route préconstruite : seulement de l'herbe et des allées du parc. */
+  /* Herbe verte soignée partout : parc, parcelles, prairie.
+     Les pavés de pierre ne couvrent que la place de la fontaine
+     et les allées du parc. Aucun damier gris, même en hiver :
+     la saison teinte l'herbe, elle ne la remplace pas. */
   const groundColors={
-    meadow:["#82ad72","#7aa56b"],lane:["#8cb47a","#84ac71"],
-    parcel:["#90b878","#88b06f"],comm:["#8ab2a0","#82a894"],
-    park:["#6fa464","#679c5c"],path:["#d8cfba","#d0c4a8"],plaza:["#ddd2ba","#d3c6ab"]};
+    meadow:["#7cab66","#78a562"],lane:["#82b06c","#7daa68"],
+    parcel:["#8ab874","#86b370"],comm:["#7fae7e","#7baa7a"],
+    park:["#639c58","#5f9854"],path:["#d8cfba","#d2c7ac"],plaza:["#ded3bb","#d6caaf"]};
   const season=seasonOf();
   for(let y=-12;y<H+12;y++)for(let x=-16;x<W+16;x++){
     const c=iso(x+0.5,y+0.5,0);
     if(c[0]<-90||c[0]>CW+90||c[1]<-70||c[1]>CH+70)continue;
     const k=groundKind(x,y);
+    const paved=(k==="plaza"||k==="path");
     let col=groundColors[k][(x+y)&1?1:0];
-    if(season.id==="automne"&&(k==="meadow"||k==="lane"||k==="park"))col=(x+y)&1?"#a8a06b":"#9c9a63";
-    if(season.id==="hiver"&&(k==="meadow"||k==="lane"||k==="park"||k==="parcel"))col=(x+y)&1?"#dfe6dd":"#d3ded4";
+    if(!paved&&season.id==="automne")col=(x+y)&1?"#8aa45e":"#84a05a";
+    if(!paved&&season.id==="hiver")col=(x+y)&1?"#6f9d72":"#6a986e";
     diamond(x,y,0,col);
-    if(k==="plaza"||k==="path"){
-      /* joints des pavés */
+    if(paved){
+      /* joints des pavés, seulement place et allées */
       diamond(x,y,0.6,null,"rgba(130,115,88,.35)");
-      if(tileHash(x,y)>0.72){const p2=iso(x+0.5,y+0.5,1);
-        ctx.fillStyle="rgba(120,105,80,.18)";ctx.beginPath();
+      const p2=iso(x+0.5,y+0.5,1);
+      ctx.strokeStyle="rgba(130,115,88,.28)";ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(p2[0]-tw()*0.25,p2[1]-th()*0.25);
+      ctx.lineTo(p2[0]+tw()*0.25,p2[1]+th()*0.25);ctx.stroke();
+      if(tileHash(x,y)>0.72){
+        ctx.fillStyle="rgba(120,105,80,.16)";ctx.beginPath();
         ctx.ellipse(p2[0],p2[1],tw()*0.16,th()*0.16,0,0,7);ctx.fill();}
-    }else if(cam.scale>0.5){
-      /* texture d'herbe discrète, déterministe */
-      const h1=tileHash(x,y);
-      if(h1>0.55){
-        ctx.strokeStyle=season.id==="hiver"?"rgba(255,255,255,.5)":"rgba(52,92,58,.35)";
-        ctx.lineWidth=1.3;ctx.lineCap="round";
-        const bx=c[0]+(h1-0.72)*tw()*0.5,by=c[1]+(tileHash(y,x)-0.5)*th()*0.5;
-        for(let i=-1;i<=1;i++){
-          ctx.beginPath();ctx.moveTo(bx+i*3,by);
-          ctx.quadraticCurveTo(bx+i*4,by-4.5,bx+i*5.5,by-7);ctx.stroke();
+    }else{
+      /* tonte en bandes douces sur le parc et les parcelles */
+      if((k==="park"||k==="parcel")&&Math.floor(x/2)%2===0)
+        diamond(x,y,0.4,"rgba(255,252,230,.055)");
+      if(cam.scale>0.45){
+        /* brins d'herbe et trèfle, déterministes */
+        const h1=tileHash(x,y),h2=tileHash(y,x);
+        ctx.lineCap="round";
+        if(h1>0.38){
+          ctx.strokeStyle=season.id==="hiver"?"rgba(235,245,235,.42)":"rgba(43,84,50,.38)";
+          ctx.lineWidth=1.3;
+          const bx=c[0]+(h1-0.68)*tw()*0.55,by=c[1]+(h2-0.5)*th()*0.55;
+          for(let i=-1;i<=1;i++){
+            ctx.beginPath();ctx.moveTo(bx+i*3,by);
+            ctx.quadraticCurveTo(bx+i*4,by-4.5,bx+i*5.5,by-7.5);ctx.stroke();
+          }
         }
-      }
-      if((k==="park"||k==="parcel"||k==="meadow")&&h1>0.93&&season.id!=="hiver"){
-        ctx.fillStyle=h1>0.97?"#e5c8d4":"#f0ead2";
-        ctx.beginPath();ctx.arc(c[0],c[1]-2,2,0,7);ctx.fill();
-        ctx.fillStyle="#b08a45";ctx.beginPath();ctx.arc(c[0],c[1]-2,0.9,0,7);ctx.fill();
+        if(h2>0.72){
+          ctx.strokeStyle="rgba(52,92,58,.30)";ctx.lineWidth=1.1;
+          const bx=c[0]+(h2-0.86)*tw()*0.6,by=c[1]+(h1-0.5)*th()*0.6;
+          for(let i=0;i<2;i++){
+            ctx.beginPath();ctx.moveTo(bx+i*5,by+i*2);
+            ctx.quadraticCurveTo(bx+i*5+1,by+i*2-4,bx+i*5+3,by+i*2-6);ctx.stroke();
+          }
+        }
+        if(season.id==="hiver"&&h1>0.86){
+          /* givre en touches légères, l'herbe reste verte */
+          ctx.fillStyle="rgba(240,247,242,.30)";ctx.beginPath();
+          ctx.ellipse(c[0],c[1],tw()*0.20,th()*0.20,0,0,7);ctx.fill();
+        }
+        if((k==="park"||k==="parcel"||k==="meadow")&&h1>0.93&&season.id!=="hiver"){
+          ctx.fillStyle=h1>0.97?"#e5c8d4":"#f0ead2";
+          ctx.beginPath();ctx.arc(c[0],c[1]-2,2,0,7);ctx.fill();
+          ctx.fillStyle="#b08a45";ctx.beginPath();ctx.arc(c[0],c[1]-2,0.9,0,7);ctx.fill();
+        }
       }
     }
   }
@@ -2017,14 +2305,7 @@ function draw(){
   if(S.mode==="build"){
     S.ownedRects.forEach(r=>{for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)
       diamond(x,y,3,null,"rgba(250,248,241,.55)");});
-    if(hover&&inOwned(hover.x,hover.y)){
-      diamond(hover.x,hover.y,4,"rgba(250,248,241,.38)","#faf8f1");
-      if(["wall","door","window"].includes(S.tool)&&hover.wall){
-        const [a,b]=wallEndpoints(hover.wall,Math.max(0,S.level)*wallH());
-        ctx.strokeStyle="#bf6a44";ctx.lineWidth=5;ctx.lineCap="round";
-        ctx.beginPath();ctx.moveTo(a[0],a[1]-wallH()*0.2);ctx.lineTo(b[0],b[1]-wallH()*0.2);ctx.stroke();
-      }
-    }
+    if(typeof drawBuildGhost==="function")drawBuildGhost();
   }
   /* entités triées par profondeur */
   const draws=[];
@@ -2045,7 +2326,7 @@ function draw(){
     }
   }}));
   PARK_BENCHES.forEach(([x,y])=>draws.push({d:x+y+0.45,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
-  draws.push({d:17+12.5+0.5,fn:()=>drawFountain(17.5,12.5,0,1.12)});
+  draws.push({d:17+12.5+0.5,fn:()=>drawFountain(17.5,12.5,0,2.4)});
   /* lampadaire devant la maison terminée */
   if(houseFinished()){
     const r=S.ownedRects[0];
@@ -2114,12 +2395,12 @@ function draw(){
       const d=Math.hypot(S.player.x-x,S.player.y-y);
       if(d<8)labels.push({x,y,text,bg,d});
     };
-    addLabel(17.5,10.1,"Parc central · fontaine");
-    addLabel(13,25.7,houseFinished()?"Ta maison":chantierEnCours()?"Ton chantier":"Ta parcelle","rgba(247,233,224,.97)");
+    addLabel(17.5,10.1,"Fontaine");
+    addLabel(13,28.7,houseFinished()?"Ta maison":chantierEnCours()?"Ton chantier":"Ta parcelle","rgba(247,233,224,.97)");
     ["libre","absent"].forEach(id=>{
       const a=S.auctions[id];
-      if(a.status==="open")addLabel(a.rect.x+a.rect.w/2,25.7,"Parcelle libre · "+fmt(a.buyPrice)+" MC","rgba(239,227,194,.97)");
-      else if(a.status==="bidding")addLabel(a.rect.x+a.rect.w/2,25.7,"Enchère · "+fmt(a.current)+" MC","rgba(239,227,194,.97)");
+      if(a.status==="open")addLabel(a.rect.x+a.rect.w/2,28.7,"Libre · "+fmt(a.buyPrice)+" MC","rgba(239,227,194,.97)");
+      else if(a.status==="bidding")addLabel(a.rect.x+a.rect.w/2,28.7,"Enchère · "+fmt(a.current)+" MC","rgba(239,227,194,.97)");
     });
     S.lots.forEach(lot=>{
       const cx=lot.rect.x+lot.rect.w/2,cy=lot.rect.y+lot.rect.h-0.2;
@@ -2147,7 +2428,7 @@ function resize(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
 }
 const CAM={follow:true};
-const defaultScale=()=>clamp(Math.min(CW,CH)/360,1.05,1.55);
+const defaultScale=()=>clamp(Math.min(CW,CH)/720,0.52,0.78);
 function centerOnPlayer(){
   const p=iso(S.player.x,S.player.y,0);
   cam.ox+=CW/2-p[0];cam.oy+=CH*0.54-p[1];
@@ -2159,7 +2440,7 @@ function fitWorld(){
   centerOnPlayer();
 }
 function focusOn(x,y,scale,keepFollow){
-  if(scale)cam.scale=clamp(scale,0.35,1.9);
+  if(scale)cam.scale=clamp(scale,0.2,0.98);
   const p=iso(x,y,0);cam.ox+=CW/2-p[0];cam.oy+=CH/2-p[1];
   if(!keepFollow)CAM.follow=false;
 }
@@ -2221,7 +2502,10 @@ function recomputeNeeds(){
 /* ---------- Interface : messages, discussion ---------- */
 let toastTimer=null;
 function toast(text){
-  const t=$("#toast");t.textContent=text;t.classList.add("show");
+  const t=$("#toast");
+  let short=String(text).split(". ")[0];
+  if(short.length>92)short=short.slice(0,90).trimEnd()+"…";
+  t.textContent=short;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3600);
 }
 function bubble(person,text,dur){person.bubble=text;person.bubbleUntil=now()+(dur||4200);}
@@ -2263,20 +2547,19 @@ $("#confirm-yes").onclick=()=>{$("#confirm").classList.remove("open");if(confirm
   nav.insertBefore(btn,nav.children[3]);
   const page=document.createElement("div");page.className="tabpage";page.id="tab-city";
   page.innerHTML=
-    '<h2>Ville</h2>'+
-    '<p class="sub">À quoi ça sert : décider ensemble des bâtiments de tout le monde (hôpital, police, mairie…), voter, et exercer un métier.</p>'+
+    '<p class="sub">Voter · métiers · entraide</p>'+
     '<div class="card" id="rep-card"></div>'+
     '<div class="card" id="event-card"></div>'+
-    '<div class="card"><h3>Besoins de la ville</h3><div id="needs-list"></div>'+
+    '<div class="card"><h3>Besoins</h3><div id="needs-list"></div>'+
     '<p class="sub" id="attract-desc" style="margin:8px 0 0"></p></div>'+
     '<div id="vote-cards"></div>'+
-    '<div class="card"><h3>Les métiers des joueurs</h3>'+
-    '<p class="sub" style="margin-bottom:8px">Dans chaque bâtiment communautaire, ce sont de vrais joueurs qui travaillent : médecins, policiers, restaurateurs, caissiers… Choisis ton métier et fais des services.</p>'+
+    '<div class="card"><h3>Métiers</h3>'+
+    '<p class="sub" style="margin-bottom:8px">De vrais joueurs, jamais des bots.</p>'+
     '<div id="jobs-list"></div></div>'+
     '<div class="card" id="entraide-card"></div>'+
-    '<div class="card"><h3>Visite guidée des belles maisons</h3>'+
-    '<p class="sub" style="margin-bottom:8px">Un tour du quartier, de la maison la plus modeste à la plus belle selon le classement.</p>'+
-    '<button class="btn small" id="btn-tour">Lancer la visite guidée</button></div>';
+    '<div class="card"><h3>Visite des maisons</h3>'+
+    ''+
+    '<button class="btn small" id="btn-tour">Visiter</button></div>';
   $("#tab-ranks").parentElement.insertBefore(page,$("#tab-ranks"));
 })();
 function setTab(id){
@@ -2291,12 +2574,14 @@ function setMode(mode){
   $("#hint").textContent=mode==="build"
     ?"Éditeur : clique près du bord d'une case pour un mur, une porte ou une fenêtre. Glisse pour peindre en série."
     :"Clique sur le sol pour te déplacer, discute avec les voisins, puis construis ta maison.";
-  if(mode==="build"){setTab("build");const r=S.ownedRects[0];focusOn(r.x+r.w/2+ (S.ownedRects.length>1?4:0),r.y+r.h/2,Math.max(cam.scale,0.78));}
+  if(mode==="build"){setTab("build");const r=S.ownedRects[0];focusOn(r.x+r.w/2+ (S.ownedRects.length>1?4:0),r.y+r.h/2,Math.max(cam.scale,0.44));}
   renderBuildPanel();
 }
 /* modes : voir la barre Explorer / Discuter / Construire / Ville plus bas */
 
 function updateHUD(){
+  const coinsEl=document.querySelector(".coins");
+  if(coinsEl)coinsEl.title="MC"+fmt(S.coins)+" MC"+(S.advance?" · avance chantier à rembourser : "+fmt(S.advance)+" MC (sans intérêt, remboursée sur tes gains)":"")+". Construction à bas prix (mur 3 MC, fenêtre 5 MC), présence 1 MC par minute, métiers et entraide rapportent aussi.";
   $("#hud-city").textContent=city().name;
   $("#hud-city-sub").textContent="1re ville · ouverte · attractivité "+attractiveness()+" %";
   $("#hud-coins").textContent=fmt(S.coins);
@@ -2313,56 +2598,136 @@ function updateHUD(){
   }
 }
 function spend(amount,reason){
-  if(S.coins<amount){toast("Solde insuffisant : il te faut "+fmt(amount)+" MC (solde vérifié : "+fmt(S.coins)+" MC).");return false;}
+  if(S.coins<amount){
+    toast("Il te faut "+fmt(amount)+" MC (solde : "+fmt(S.coins)+" MC). Solutions : un service de métier ou une entraide au parc (bouton Ville), ou la présence, 1 MC par minute.");
+    return false;
+  }
   S.coins-=amount;updateHUD();
   if(typeof journalMC==="function")journalMC(-amount,reason||"Dépense");
   return true;
 }
+/* Avance chantier : jamais bloqué en pleine construction. Si le solde ne
+   suffit pas pour un élément de construction, la caisse d'entraide de la
+   cité avance la différence, sans intérêt, jusqu'à 400 MC. Elle se
+   rembourse peu à peu sur les gains (métier, entraide, présence) et
+   intégralement quand la gomme rembourse un élément. */
+const ADVANCE_CAP=400;
+let advanceToastAt=0;
+function spendBuild(amount,reason){
+  if(amount<=0)return true;
+  if(S.coins>=amount)return spend(amount,reason||"Construction");
+  const missing=amount-S.coins;
+  if((S.advance||0)+missing>ADVANCE_CAP){
+    toast("Avance chantier au maximum ("+fmt(ADVANCE_CAP)+" MC). Gomme un élément pour être remboursé, ou gagne des MC : métier et entraide au parc (bouton Ville), présence 1 MC par minute.");
+    return false;
+  }
+  S.advance=(S.advance||0)+missing;
+  S.coins=0;updateHUD();
+  if(typeof journalMC==="function")journalMC(-amount,(reason||"Construction"));
+  if(now()-advanceToastAt>9000){
+    advanceToastAt=now();
+    
+  }
+  return true;
+}
+function refundBuild(amount,label){
+  if(!amount||amount<=0)return;
+  earn(amount,"remboursement : "+(label||"élément effacé"),{discreet:true,refund:true});
+}
 function showMcFloat(amount){
-  const el=$("#mc-float");if(!el)return;
-  el.textContent="+"+fmt(amount)+" MC";
-  el.classList.remove("show");void el.offsetWidth;el.classList.add("show");
-  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2300);
+  /* jamais d'affichage +MC : le solde monte en silence */
 }
 function earn(amount,why,opts){
-  S.coins+=amount;updateHUD();
-  if(typeof journalMC==="function")journalMC(amount,why||"Gain");
-  if(opts&&opts.discreet){showMcFloat(amount);return;}
-  if(why)toast("+"+fmt(amount)+" MC — "+why);
+  opts=opts||{};
+  let repaid=0;
+  if(S.advance>0&&amount>0){
+    repaid=Math.min(S.advance,opts.refund?amount:Math.max(1,Math.ceil(amount/2)));
+    S.advance-=repaid;
+  }
+  const net=amount-repaid;
+  S.coins+=net;updateHUD();
+  if(typeof journalMC==="function")journalMC(net,why||"Gain");
+  /* aucun affichage de gain : le solde monte en silence */
 }
 
-/* ---------- Panneau Construire ---------- */
+/* ---------- Construire au doigt ----------
+   Trois gestes : choisir un outil en bas, toucher ou glisser sur la
+   grille, relâcher pour poser. Fantôme clair avant de poser, annuler
+   et refaire toujours visibles, enregistrement automatique à chaque
+   geste. Bâtir est gratuit ; seuls les meubles du catalogue coûtent. */
+const BUILD={ghost:null,undo:[],redo:[],strip:null};
 const BUILD_GUIDE={
-  wall:["Ta parcelle — touche la grille pour poser un mur","Outil Mur actif · 20 MC par mur · glisse pour en poser plusieurs"],
-  door:["Ta parcelle — touche le bord d'une case pour poser une porte","Outil Porte actif · 45 MC par porte"],
-  window:["Ta parcelle — touche le bord d'une case pour poser une fenêtre","Outil Fenêtre actif · 35 MC par fenêtre"],
-  floor:["Ta parcelle — touche une case pour poser le sol","Outil Sol actif · 8 MC par case · glisse pour peindre"],
-  roof:["Ta parcelle — touche une case pour poser le toit","Outil Toit actif · 25 MC par case"],
-  object:["Ta parcelle — touche une case pour poser l'objet choisi","Choisis l'objet dans le Catalogue, puis touche la grille"],
-  erase:["Ta parcelle — touche un élément pour l'effacer","Outil Gomme actif · touche un mur, un sol ou un objet"],
-  select:["Ta parcelle — touche un élément pour le sélectionner","Sélection : recolorer, tourner ou supprimer l'élément touché"]
+  wall:["Mur","Gratuit · glisse en ligne"],
+  door:["Porte","Gratuit · touche un mur"],
+  window:["Fenêtre","Gratuit · touche un mur"],
+  floor:["Sol","Gratuit · glisse pour peindre"],
+  roof:["Toit","Gratuit · touche ta maison"],
+  object:["Meuble","Touche pour poser · retouche pour pivoter"],
+  erase:["Gomme","Glisse pour effacer"]
 };
+function buildSnapshot(){
+  return JSON.stringify({levels:S.levels,basement:S.basement||null,coins:S.coins,level:S.level});
+}
+function buildRestore(snap){
+  const d=JSON.parse(snap);
+  S.levels=d.levels;S.basement=d.basement||undefined;S.coins=d.coins;
+  S.level=clamp(d.level,-1,S.levels.length-1);S.selection=null;BUILD.ghost=null;
+  updateHUD();afterBuild();
+}
+function markSaved(){
+  const el=$("#build-saved");if(el)el.textContent="✓";
+}
+function buildCommit(fn){
+  const before=buildSnapshot();
+  const result=fn();
+  if(buildSnapshot()!==before){
+    BUILD.undo.push(before);if(BUILD.undo.length>60)BUILD.undo.shift();
+    BUILD.redo.length=0;markSaved();
+  }
+  afterBuild();
+  return result;
+}
+function buildUndo(){
+  if(!BUILD.undo.length)return;
+  BUILD.redo.push(buildSnapshot());
+  buildRestore(BUILD.undo.pop());markSaved();
+}
+function buildRedo(){
+  if(!BUILD.redo.length)return;
+  BUILD.undo.push(buildSnapshot());
+  buildRestore(BUILD.redo.pop());markSaved();
+}
+function setBuildStrip(name){
+  BUILD.strip=BUILD.strip===name?null:name;
+  const strip=$("#build-strip");
+  if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";}
+  const c=$("#dock-color"),k=$("#dock-catalog");
+  if(c)c.classList.toggle("on",BUILD.strip==="color");
+  if(k)k.classList.toggle("on",BUILD.strip==="catalog");
+}
 function renderBuildPanel(){
   const guide=BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall;
   const bt=$("#build-bar-title"),bs=$("#build-bar-sub");
-  if(bt&&bs){bt.firstChild.textContent=guide[0];bs.textContent=guide[1];}
-  $("#app").classList.toggle("tools-expanded",buildToolsExpanded);
+  if(bt&&bs){bt.firstChild.textContent=guide[0];
+    bs.textContent=S.tool==="object"&&CAT(S.catalogSel)
+      ?CAT(S.catalogSel).name+" · "+CAT(S.catalogSel).cost+" MC"
+      :guide[1];}
   const tb=$("#tools");tb.innerHTML="";
-  tb.className="tools "+(buildToolsExpanded?"expanded":"collapsed");
-  const primary=["wall","door","window","erase"];
-  const shown=buildToolsExpanded?TOOLS:TOOLS.filter(t=>primary.includes(t.id));
-  shown.forEach(t=>{
+  TOOLS.forEach(t=>{
     const b=document.createElement("button");
     b.className=S.tool===t.id?"on":"";
-    b.innerHTML='<span class="ic">'+t.icon+'</span>'+t.name+(t.cost?'<br><small>'+t.cost+' MC</small>':"");
-    b.onclick=()=>{S.tool=t.id;if(S.mode!=="build")setMode("build");renderBuildPanel();};
+    b.setAttribute("aria-label",t.name+(t.cost===0?", gratuit":""));
+    b.innerHTML='<span class="ic">'+(TOOL_ICONS[t.id]||"")+"</span>"+t.name;
+    b.onclick=()=>{
+      S.tool=t.id;
+      if(t.id==="roof")BUILD.strip="color";
+      if(t.id==="object")BUILD.strip="catalog";
+      const strip=$("#build-strip");
+      if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";}
+      if(S.mode!=="build")setMode("build");renderBuildPanel();
+    };
     tb.appendChild(b);
   });
-  const more=document.createElement("button");
-  more.textContent=buildToolsExpanded?"Moins d'outils":"Plus d'outils";
-  more.setAttribute("aria-expanded",buildToolsExpanded?"true":"false");
-  more.onclick=()=>{buildToolsExpanded=!buildToolsExpanded;renderBuildPanel();};
-  tb.appendChild(more);
   const pal=$("#palette");pal.innerHTML="";
   PALETTE.forEach(c=>{
     const b=document.createElement("button");
@@ -2370,11 +2735,12 @@ function renderBuildPanel(){
     b.onclick=()=>{S.color=c;renderBuildPanel();};
     pal.appendChild(b);
   });
+  const dot=$("#dock-color-dot");if(dot)dot.style.background=S.color;
   const mats=$("#materials");mats.innerHTML="";
   Object.entries(MATERIALS).forEach(([id,m])=>{
     const b=document.createElement("button");
     b.className=S.material===id?"on":"";
-    b.textContent=m.name+(m.mult>1?" ×"+m.mult:"")+(m.luxe?" · luxe +"+m.luxe:"");
+    b.textContent=m.name.trim();
     b.onclick=()=>{S.material=id;renderBuildPanel();};
     mats.appendChild(b);
   });
@@ -2382,69 +2748,74 @@ function renderBuildPanel(){
   CATALOG.forEach(item=>{
     const b=document.createElement("button");
     b.className=(S.tool==="object"&&S.catalogSel===item.id)?"on":"";
-    b.innerHTML='<span class="ic">'+item.icon+'</span>'+item.name+'<small>'+item.cost+' MC · luxe +'+item.luxe+(item.garden?" · jardin":"")+'</small>';
-    b.onclick=()=>{S.catalogSel=item.id;S.tool="object";if(S.mode!=="build")setMode("build");renderBuildPanel();};
+    b.innerHTML=item.name+"<small>"+item.cost+" MC</small>";
+    b.onclick=()=>{S.catalogSel=item.id;S.tool="object";BUILD.strip=null;
+      const strip=$("#build-strip");if(strip){strip.classList.remove("open");strip.dataset.strip="";}
+      if(S.mode!=="build")setMode("build");renderBuildPanel();};
     cat.appendChild(b);
   });
   const fb=$("#floor-btns");fb.innerHTML="";
-  if(S.basement){
-    const bb=document.createElement("button");
-    bb.className=S.level===-1?"on":"";bb.textContent=" Sous-sol";
-    bb.onclick=()=>{S.level=-1;S.selection=null;renderBuildPanel();};
-    fb.appendChild(bb);
-  }
+  const floorBtn=(label,level)=>{
+    const b=document.createElement("button");
+    b.className=S.level===level?"on":"";b.textContent=label;
+    b.onclick=()=>{S.level=level;S.selection=null;renderBuildPanel();};
+    fb.appendChild(b);
+  };
+  if(S.basement)floorBtn("Sous-sol",-1);
+  S.levels.forEach((lv,i)=>floorBtn(i===0?"RDC":"Étage "+i,i));
+  const df=$("#dock-floor");
+  if(df)df.textContent=S.level===-1?"Sous-sol":S.level===0?"RDC":"Étage "+S.level;
+  const daf=$("#dock-add-floor");
+  if(daf)daf.disabled=S.levels.length>=3;
   const ab=$("#add-basement");
   if(ab){ab.style.display=S.basement?"none":"";ab.onclick=buyBasement;}
-  S.levels.forEach((lv,i)=>{
-    const b=document.createElement("button");
-    b.className=S.level===i?"on":"";
-    b.textContent=i===0?"Rez-de-chaussée":"Étage "+i;
-    b.onclick=()=>{S.level=i;S.selection=null;renderBuildPanel();};
-    fb.appendChild(b);
-  });
-  const floorCost=S.levels.length===1?500:900;
-  $("#add-floor").textContent=S.levels.length>=3?" 3 étages maximum":" Ajouter un étage ("+floorCost+" MC)";
+  $("#add-floor").textContent=S.levels.length>=3?"3 étages max":"Étage +";
   $("#add-floor").disabled=S.levels.length>=3;
-  $("#toggle-roof").textContent=S.roofInEdit?" Toit : visible en édition":" Toit : masqué en édition";
-  $("#domain-tag").textContent="Domaine : "+S.ownedRects.length+" parcelle"+(S.ownedRects.length>1?"s fusionnées":"");
+  $("#toggle-roof").textContent=S.roofInEdit?"Toit : visible":"Toit : masqué";
+  $("#toggle-roof").classList.toggle("on",S.roofInEdit);
+  $("#domain-tag").textContent=S.ownedRects.length+" parcelle"+(S.ownedRects.length>1?"s":"");
+  const undo=$("#btn-undo"),redo=$("#btn-redo");
+  if(undo)undo.disabled=!BUILD.undo.length;
+  if(redo)redo.disabled=!BUILD.redo.length;
   const sc=$("#selection-card");
   if(S.selection){
     sc.style.display="block";
-    const s=S.selection;
-    $("#selection-title").textContent=s.kind==="object"?(CAT(s.obj.type).icon+" "+CAT(s.obj.type).name):" "+({wall:"Mur",door:"Porte",window:"Fenêtre"}[s.wall.type]);
-    $("#selection-sub").textContent="Recolore avec la couleur choisie ci-dessus, tourne ou supprime cet élément."+
-      (s.kind==="object"&&typeof objectValueIndex==="function"?" Examen — indice de valeur : "+objectValueIndex(s.obj)+" (rareté × ancienneté en jours).":"");
-    $("#sel-rotate").style.display=s.kind==="object"?"":"none";
+    const sel=S.selection;
+    $("#selection-title").textContent=sel.kind==="object"?CAT(sel.obj.type).name
+      :{wall:"Mur",door:"Porte",window:"Fenêtre"}[sel.wall.type];
+    $("#selection-sub").textContent=sel.kind==="object"?"Retouche le meuble pour le pivoter.":"";
+    $("#sel-rotate").style.display=sel.kind==="object"?"":"none";
   }else sc.style.display="none";
-  let walls=0,objs=0,roof=0;
-  [...S.levels,...(S.basement?[S.basement]:[])].forEach(lv=>{walls+=Object.keys(lv.walls).length;objs+=lv.objects.length;roof+=Object.keys(lv.roof).length;});
-  const p=playerScores();
-  $("#data-stats").textContent="Donnée actuelle : "+S.levels.length+" étage(s)"+(S.basement?" + sous-sol":"")+", "+walls+" murs/portes/fenêtres, "+objs+" objets, "+roof+" cases de toit · Beauté "+p.beauty+" · Luxe "+p.luxe+" · Taille "+p.size;
+  let walls=0,objs=0;
+  [...S.levels,...(S.basement?[S.basement]:[])].forEach(lv=>{walls+=Object.keys(lv.walls).length;objs+=lv.objects.length;});
+  $("#data-stats").textContent=S.levels.length+" étage(s) · "+walls+" murs · "+objs+" meubles · enregistré ✓";
 }
-$("#add-floor").onclick=()=>{
+function addFloorFree(){
   if(S.levels.length>=3)return;
-  const cost=S.levels.length===1?500:900;
-  if(!spend(cost))return;
-  S.levels.push(emptyLevel());S.level=S.levels.length-1;
-  toast("Nouvel étage créé ! Édite-le séparément, le toit monte tout seul.");
-  chatSys(""+pseudo()+" ajoute un étage à sa maison !");
-  afterBuild();
-};
+  buildCommit(()=>{
+    S.levels.push(emptyLevel());S.level=S.levels.length-1;
+  });
+  toast("Étage "+S.level+" · gratuit");
+}
+$("#add-floor").onclick=addFloorFree;
 $("#toggle-roof").onclick=()=>{S.roofInEdit=!S.roofInEdit;renderBuildPanel();};
 $("#sel-recolor").onclick=()=>{
-  const s=S.selection;if(!s)return;
-  if(s.kind==="object")s.obj.color=S.color;else s.wall.color=S.color;
-  toast("Recoloré !");afterBuild();
+  const sel=S.selection;if(!sel)return;
+  buildCommit(()=>{if(sel.kind==="object")sel.obj.color=S.color;else sel.wall.color=S.color;});
 };
 $("#sel-rotate").onclick=()=>{
-  const s=S.selection;if(s&&s.kind==="object"){s.obj.rot=((s.obj.rot||0)+1)%4;afterBuild();}
+  const sel=S.selection;if(sel&&sel.kind==="object")
+    buildCommit(()=>{sel.obj.rot=((sel.obj.rot||0)+1)%4;});
 };
 $("#sel-delete").onclick=()=>{
-  const s=S.selection;if(!s)return;
+  const sel=S.selection;if(!sel)return;
   const lv=S.level===-1?S.basement:S.levels[S.level];
-  if(s.kind==="object")lv.objects=lv.objects.filter(o=>o!==s.obj);
-  else delete lv.walls[wallKey(s.wall.x,s.wall.y,s.wall.side)];
-  S.selection=null;toast("Supprimé.");afterBuild();
+  buildCommit(()=>{
+    if(sel.kind==="object"){lv.objects=lv.objects.filter(o=>o!==sel.obj);
+      if(sel.obj.cost)refundBuild(sel.obj.cost,CAT(sel.obj.type).name);}
+    else delete lv.walls[wallKey(sel.wall.x,sel.wall.y,sel.wall.side)];
+    S.selection=null;
+  });
 };
 function afterBuild(){
   renderBuildPanel();renderRanks();updateHUD();renderParcelsInfo();
@@ -2565,7 +2936,7 @@ function winParcel(a){
   burst(a.rect.x+a.rect.w/2,a.rect.y+a.rect.h/2);
   toast("Parcelle gagnée ! Ton domaine fusionne : l'éditeur couvre maintenant les deux parcelles.");
   chatSys(""+pseudo()+" remporte « "+a.title+" » : son domaine s'agrandit !");
-  addRep(3);focusOn(a.rect.x+a.rect.w/2,a.rect.y+a.rect.h/2,Math.max(cam.scale,0.72));
+  addRep(3);focusOn(a.rect.x+a.rect.w/2,a.rect.y+a.rect.h/2,Math.max(cam.scale,0.44));
   renderAuctions();afterBuild();
 }
 function endAuction(a){
@@ -2573,32 +2944,47 @@ function endAuction(a){
   a.status="open";a.current=0;a.leader=null;a.log=[];
   renderAuctions();updateHUD();
 }
+/* Entraide et petits travaux pour la cité : disponibles dès le premier
+   jour, même sans voisin. Récompenses proportionnées à la présence
+   (1 MC/min) : un coup de main vaut quelques minutes de présence. */
 const ACTIVITIES=[
-  {id:"arroser",name:"Arroser les fleurs du parc",reward:25,cd:30000,text:"entretien du parc central"},
-  {id:"guitare",name:"Jouer de la guitare à la fontaine",reward:40,cd:60000,text:"musique au parc central"}
+  {id:"arroser",name:"Arroser les fleurs du parc",reward:8,cd:45000,text:"entretien du parc central"},
+  {id:"allees",name:"Entretenir les allées et la place",reward:10,cd:60000,text:"allées et place de la fontaine entretenues"},
+  {id:"guitare",name:"Jouer de la guitare à la fontaine",reward:12,cd:90000,text:"musique au parc central"}
 ];
-function renderActivities(){
-  const box=$("#activities");box.innerHTML="";
-  ACTIVITIES.forEach(act=>{
-    const b=document.createElement("button");
-    b.className="btn small ghost";b.id="act-"+act.id;b.textContent=act.name+" · +"+act.reward+" MC";
-    b.onclick=()=>{
-      if(now()<S.activities[act.id])return;
-      S.activities[act.id]=now()+act.cd;
-      earn(act.reward,act.text);
-      bubble(S.player,act.id==="guitare"?"Musique à la fontaine":"Les fleurs sont arrosées");
-      life().needs.loisirs=clamp(life().needs.loisirs+14,0,100);
-      renderActivities();
-    };
-    box.appendChild(b);
+function doActivity(act){
+  if(now()<S.activities[act.id])return;
+  S.activities[act.id]=now()+act.cd;
+  earn(act.reward,act.text);
+  bubble(S.player,act.id==="guitare"?"Musique à la fontaine":act.id==="arroser"?"Les fleurs sont arrosées":"La place est propre",3500);
+  if(typeof addRep==="function")addRep(1);
+  if(S.life)S.life.needs.loisirs=clamp(S.life.needs.loisirs+10,0,100);
+  renderActivities();
+  if(typeof renderCity==="function")renderCity();
+}
+function missionsHTML(){
+  return '<div class="mission-row">'+ACTIVITIES.map(act=>{
+    const left=S.activities[act.id]-now();
+    return '<button class="btn small ghost" data-mission="'+act.id+'"'+(left>0?" disabled":"")+'>'+
+      act.name+(left>0?" · "+Math.ceil(left/1000)+" s":" · +"+act.reward+" MC")+"</button>";
+  }).join("")+"</div>";
+}
+function bindMissions(root){
+  (root||document).querySelectorAll("[data-mission]").forEach(b=>b.onclick=()=>{
+    const act=ACTIVITIES.find(a=>a.id===b.dataset.mission);if(act)doActivity(act);
   });
+}
+function renderActivities(){
+  const box=$("#activities");if(!box)return;
+  box.innerHTML=missionsHTML();
+  bindMissions(box);
 }
 
 /* ---------- Ville : besoins, vote, métiers, événements ---------- */
 function renderCity(){
   if(!$("#needs-list"))return;
   $("#rep-card").innerHTML='<div class="row"><h3 class="grow">Réputation</h3><span class="tag gold">'+S.reputation+' pts</span></div>'+
-    '<p class="sub" style="margin:0">« <b>'+repTitle()+'</b> ». La réputation se gagne par la gentillesse et les services rendus — elle ne s\'achète jamais.</p>';
+    '<p class="sub" style="margin:0">« <b>'+repTitle()+'</b> » · gentillesse et services</p>';
   const ev=S.event;
   let evHTML;
   if(ev.active){
@@ -2608,8 +2994,7 @@ function renderCity(){
       (ev.participated?'<span class="tag">Tu participes</span>'
         :'<button class="btn coral small" id="btn-event">'+(ev.type==="concours"?"Inscrire ma maison":"Participer")+'</button>');
   }else{
-    evHTML='<h3>Événements de quartier</h3>'+
-      '<p class="sub" style="margin:0">Fête du parc, marché et concours de la plus belle maison commenceront <b>avec les premiers habitants</b>. En attendant, le parc central et sa fontaine sont à toi.</p>';
+    evHTML='<h3>Événements</h3><p class="sub" style="margin:0">Avec les premiers habitants.</p>';
   }
   $("#event-card").innerHTML=evHTML;
   const eb=$("#btn-event");if(eb)eb.onclick=participateEvent;
@@ -2625,19 +3010,22 @@ function renderCity(){
       :"Plus la ville répond aux besoins, plus les habitants resteront.");
   renderVoteCards();renderJobs();
   const e=S.entraide,n=S.neighbors.find(x=>x.id===e.neighborId);
-  $("#entraide-card").innerHTML='<h3>Entraide entre voisins</h3>'+
-    (n?'<p class="sub" style="margin-bottom:8px"><b>'+personName(n.id)+'</b> cherche quelqu\'un pour '+e.text+'</p>'+
+  $("#entraide-card").innerHTML='<h3>Entraide</h3>'+
+    '<p class="sub" style="margin-bottom:4px">Aider la cité rapporte des MC.</p>'+
+    missionsHTML()+
+    (n?'<p class="sub" style="margin:10px 0 8px"><b>'+personName(n.id)+'</b> cherche quelqu\'un pour '+e.text+'</p>'+
       (e.accepted?'<span class="tag gold">En cours : rejoins '+personName(n.id)+' dans le parc</span>'
-        :'<button class="btn small" id="btn-entraide">Accepter d\'aider (+35 MC, +4 réputation)</button>')
-     :'<p class="sub" style="margin:0">En attente des premiers habitants : les demandes d\'entraide viendront de vrais voisins.</p>')+
+        :'<button class="btn small" id="btn-entraide">Accepter d\'aider (+15 MC, +4 réputation)</button>')
+     :'<p class="sub" style="margin:10px 0 0">Demandes des voisins : +15 MC.</p>')+
     (e.done?'<p class="sub" style="margin:8px 0 0">Entraides accomplies : '+e.done+'</p>':"");
+  bindMissions($("#entraide-card"));
   const hb=$("#btn-entraide");
   if(hb&&n)hb.onclick=()=>{e.accepted=true;toast("Rejoins "+personName(n.id)+" dans le parc pour l'aider.");renderCity();};
   const tb=$("#btn-tour");
   if(tb){
     const houses=houseRankings().length;
     tb.disabled=!houses;
-    tb.textContent=houses?"Lancer la visite guidée":"Visite guidée — dès la première maison";
+    tb.textContent=houses?"Visiter":"Dès la première maison";
     tb.onclick=startTour;
   }
 }
@@ -2647,7 +3035,7 @@ function renderVoteCards(){
     let body="";
     if(lot.status==="vote"){
       const counts={};Object.values(lot.votes).forEach(v=>counts[v]=(counts[v]||0)+1);
-      body='<p class="sub">Cette parcelle appartient à tout le monde. En attendant les premiers habitants, ton vote lance le premier bâtiment commun ; ensuite, les votes se feront entre voisins.</p>'+
+      body='<p class="sub">À tout le monde. Ton vote lance le chantier.</p>'+
         '<div class="catalog" style="grid-template-columns:repeat(2,1fr)">'+
         Object.entries(BUILDINGS).map(([id,b])=>{
           const needTxt=Object.entries(b.needs).map(([k,v])=>NEEDS.find(n=>n.id===k).icon+" +"+v).join(" · ");
@@ -2659,7 +3047,7 @@ function renderVoteCards(){
         '<button class="btn small coral" data-close-vote="'+lot.id+'" '+(lot.playerVote?"":"disabled")+'>Clore le vote et construire</button></div>';
     }else if(lot.status==="propose"){
       const remaining=Object.entries(BUILDINGS).filter(([id])=>!S.lots.some(l=>l.status==="built"&&l.type===id));
-      body='<p class="sub">La première parcelle est construite, celle-ci s\'ouvre. <b>Propose le prochain bâtiment commun</b> ; quand des habitants arriveront, ils voteront avec toi.</p>'+
+      body='<p class="sub"><b>Propose le prochain bâtiment.</b></p>'+
         '<div class="catalog" style="grid-template-columns:repeat(2,1fr)">'+
         remaining.map(([id,b])=>'<button data-propose="'+lot.id+":"+id+'"><span class="ic">'+b.icon+'</span>Proposer : '+b.name+
           '<small>'+b.desc+'</small></button>').join("")+'</div>';
@@ -2679,7 +3067,7 @@ function renderVoteCards(){
       const workers=S.neighbors.filter(n=>n.job===lot.type).map(n=>personName(n.id)).concat(S.job===lot.type?[""+pseudo()+" (toi)"]:[]);
       body='<p class="sub" style="margin:0">'+b.icon+' <b>'+b.name+'</b> — '+b.desc+'<br>En poste : '+(workers.length?workers.join(", "):"personne pour le moment")+'.</p>';
     }else{
-      body='<p class="sub" style="margin:0">Cette parcelle communautaire ouvrira quand le premier bâtiment sera construit. La ville grandit pas à pas, ensemble.</p>';
+      body='<p class="sub" style="margin:0">Après le premier bâtiment.</p>';
     }
     return '<div class="card" style="border-color:#cdbcf0"><div class="row"><h3 class="grow">'+lot.name+'</h3>'+
       '<span class="tag">'+({vote:" Vote en cours",propose:" À proposer","proposal-vote":" Vote sur ta proposition",construction:" En construction",built:" Construit",locked:" Bientôt"}[lot.status])+'</span></div>'+body+'</div>';
@@ -2736,6 +3124,10 @@ function finishConstruction(lot){
   if(other){other.status="propose";chatSys("Une deuxième parcelle communautaire s'ouvre : propose le prochain bâtiment !");}
   renderCity();renderRanks();updateHUD();renderNeighbors();
 }
+function serviceReward(){
+  const lv=S.life&&S.life.sim&&S.life.sim.career?S.life.sim.career.level:1;
+  return 20+(lv-1)*5;
+}
 function renderJobs(){
   const box=$("#jobs-list");if(!box)return;
   const built=S.lots.filter(l=>l.status==="built");
@@ -2750,7 +3142,7 @@ function renderJobs(){
     return '<div class="neighbor"><div class="avatar-dot" style="background:'+b.roof+'">'+b.jobIcon+'</div>'+
       '<div class="grow"><div class="nm">'+b.job+' · '+b.icon+" "+b.name+'</div>'+
       '<div class="st">En poste : '+(workers||"—")+(mine?" · "+pseudo()+" (toi) ":"")+'</div></div>'+
-      (mine?'<button class="btn small sun" id="btn-service">Faire un service · +60 MC</button>'
+      (mine?'<button class="btn small sun" id="btn-service">Faire un service · +'+serviceReward()+' MC</button>'
            :'<button class="btn small" data-job="'+lot.type+'">Choisir ce métier</button>')+'</div>';
   }).join("");
   $$("[data-job]").forEach(btn=>btn.onclick=()=>{
@@ -2770,7 +3162,7 @@ function doService(){
   S.serviceReadyAt=now()+45000;
   const lot=S.lots.find(l=>l.type===S.job&&l.status==="built");
   if(lot){S.player.tx=lot.rect.x+lot.rect.w/2;S.player.ty=lot.rect.y+lot.rect.h+0.6;
-    focusOn(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2,Math.max(cam.scale,0.7));}
+    focusOn(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2,Math.max(cam.scale,0.44));}
   const b=BUILDINGS[S.job];
   bubble(S.player,b.jobIcon+" En service !",5000);
   const simState=sim();simState.career.services++;
@@ -2778,7 +3170,7 @@ function doService(){
   if(newLevel>simState.career.level){simState.career.level=newLevel;
     toast("Carrière : tu deviens "+["","débutant·e","confirmé·e","expert·e","mentor de la cité"][newLevel]+" comme "+b.job.toLowerCase()+" !");
     chatSys(""+pseudo()+" progresse dans sa carrière de "+b.job.toLowerCase()+".");}
-  earn(60+(simState.career.level-1)*15,"service de "+b.job.toLowerCase()+" accompli");
+  earn(serviceReward(),"service de "+b.job.toLowerCase()+" accompli");
   addRep(4);feel("","Service accompli comme "+b.job.toLowerCase(),5);
   chatSys(b.jobIcon+" "+pseudo()+" termine son service de "+b.job.toLowerCase()+" : les habitants sont contents.");
   renderCity();
@@ -2787,13 +3179,13 @@ function participateEvent(){
   const ev=S.event;if(!ev.active||ev.participated)return;
   ev.participated=true;
   S.player.tx=17.5;S.player.ty=14.5;
-  focusOn(17.5,12.5,Math.max(cam.scale,0.72));
+  focusOn(17.5,12.5,Math.max(cam.scale,0.44));
   if(ev.type==="concours"){
     toast("Ta maison est inscrite au concours ! Verdict à la fin de l'événement.");
     chatSys(""+pseudo()+" inscrit sa maison au concours de la plus belle maison !");
   }else{
     bubble(S.player,ev.type==="fete"?"":"",5000);
-    earn(35,EVENT_TYPES[ev.type].name.toLowerCase());
+    earn(12,EVENT_TYPES[ev.type].name.toLowerCase());
     addRep(5);
     chatSys(EVENT_TYPES[ev.type].icon+" "+pseudo()+" participe à : "+EVENT_TYPES[ev.type].name+".");
   }
@@ -2830,17 +3222,17 @@ function renderNeighbors(){
 }
 function inviteNeighbor(id){
   const n=S.neighbors.find(x=>x.id===id);if(!n)return;
-  n.tx=13.6;n.ty=24.6;n.invitedUntil=now()+45000;n.repGiven=false;
+  n.tx=13.6;n.ty=27.6;n.invitedUntil=now()+45000;n.repGiven=false;
   addFriend(id,3);neighborSay(n,"J'arrive chez toi, "+pseudo()+" ! ");
   toast(""+personName(n.id)+" vient te rendre visite chez toi.");
-  setMode("explore");focusOn(13,23,Math.max(cam.scale,0.75));
+  setMode("explore");focusOn(13,23,Math.max(cam.scale,0.44));
   renderNeighbors();
 }
 function visitNeighbor(id){
   const n=S.neighbors.find(x=>x.id===id);if(!n)return;
   S.visiting=id;setMode("explore");
   const r=RECT[n.parcel];
-  focusOn(r.x+r.w/2,r.y+r.h/2,Math.max(cam.scale,0.85));
+  focusOn(r.x+r.w/2,r.y+r.h/2,Math.max(cam.scale,0.44));
   S.player.tx=r.x+r.w/2;S.player.ty=r.y+r.h+0.7;
   $("#visit-text").textContent=" Tu visites la maison de "+personName(n.id)+" (toit retiré pour voir l'intérieur)";
   $("#visit-banner").style.display="flex";
@@ -2849,7 +3241,7 @@ function visitNeighbor(id){
 }
 $("#visit-back").onclick=()=>{
   S.visiting=null;$("#visit-banner").style.display="none";
-  focusOn(17.5,12.5,Math.max(cam.scale,0.7));
+  focusOn(17.5,12.5,Math.max(cam.scale,0.44));
   S.player.tx=17.5;S.player.ty=14.5;
 };
 const EMOTE_LABELS={salut:"Bonjour",sourire:"Sourire",rire:"Rire",clin:"Clin d'œil",etonne:"Étonné",concentre:"Concentré",fatigue:"Fatigué",triste:"Triste",amoureux:"Amoureux",fier:"Fier",endormi:"Endormi",musique:"Musique à la fontaine",danse:"Danse"};
@@ -2940,102 +3332,236 @@ function renderRanks(){
   $("#new-city-fill").style.width=Math.round(attractiveness())+"%";
 }
 
-/* ---------- Éditeur : appliquer les outils ---------- */
+/* ---------- Éditeur au doigt : fantôme, glisser, relâcher ---------- */
 function wallOwned(w){
   if(w.side==="x0")return inOwned(w.x,w.y)||inOwned(w.x-1,w.y);
   return inOwned(w.x,w.y)||inOwned(w.x,w.y-1);
 }
-function applyTool(tile,isDrag){
-  const lv=S.level===-1?S.basement:S.levels[S.level],tool=S.tool;
-  if(!lv)return;
-  if(tool==="select"){
-    if(isDrag)return;
-    const obj=[...lv.objects].reverse().find(o=>o.x===tile.x&&o.y===tile.y);
-    if(obj){S.selection={kind:"object",obj};renderBuildPanel();return;}
-    const wk=wallKey(tile.wall.x,tile.wall.y,tile.wall.side);
-    if(lv.walls[wk]){S.selection={kind:"wall",wall:lv.walls[wk]};renderBuildPanel();return;}
-    S.selection=null;renderBuildPanel();return;
+const buildLevel=()=>S.level===-1?S.basement:S.levels[S.level];
+function wallSegmentVertices(w){
+  return w.side==="x0"?[[w.x,w.y],[w.x,w.y+1]]:[[w.x,w.y],[w.x+1,w.y]];
+}
+function wallPathGhost(startTile,endTile){
+  const verts=wallSegmentVertices(startTile.wall);
+  const dist=v=>Math.hypot(v[0]-startTile.fx,v[1]-startTile.fy);
+  const from=dist(verts[0])<=dist(verts[1])?verts[0]:verts[1];
+  const to=[Math.round(endTile.fx),Math.round(endTile.fy)];
+  const pts=[from];
+  const horizFirst=Math.abs(to[0]-from[0])>=Math.abs(to[1]-from[1]);
+  const stepTo=(target,axis)=>{
+    let cur=pts[pts.length-1].slice();
+    while(cur[axis]!==target){
+      cur=cur.slice();cur[axis]+=Math.sign(target-cur[axis]);pts.push(cur);
+    }
+  };
+  if(horizFirst){stepTo(to[0],0);stepTo(to[1],1);}
+  else{stepTo(to[1],1);stepTo(to[0],0);}
+  const segs=[];
+  for(let i=0;i<pts.length-1;i++){
+    const [x1,y1]=pts[i],[x2,y2]=pts[i+1];
+    segs.push(x1===x2?{x:x1,y:Math.min(y1,y2),side:"x0"}:{x:Math.min(x1,x2),y:y1,side:"y0"});
   }
-  if(tool==="wall"||tool==="door"||tool==="window"){
+  if(!segs.length)segs.push({...startTile.wall});
+  return segs;
+}
+function tileLineGhost(fromTile,toTile,existing){
+  const tiles=existing?existing.slice():[];
+  const seen=new Set(tiles.map(t=>t.x+","+t.y));
+  const steps=Math.max(Math.abs(toTile.x-fromTile.x),Math.abs(toTile.y-fromTile.y),1);
+  for(let i=0;i<=steps;i++){
+    const x=Math.round(fromTile.x+(toTile.x-fromTile.x)*i/steps);
+    const y=Math.round(fromTile.y+(toTile.y-fromTile.y)*i/steps);
+    if(!seen.has(x+","+y)){seen.add(x+","+y);tiles.push({x,y});}
+  }
+  return tiles;
+}
+function roofFootprint(lv){
+  const cells=[...Object.values(lv.floors),...Object.values(lv.walls)]
+    .filter(c=>inOwned(c.x,c.y));
+  if(!cells.length)return null;
+  const xs=cells.map(c=>c.x),ys=cells.map(c=>c.y);
+  const rect={x:Math.min(...xs),y:Math.min(...ys),
+    w:Math.max(...xs)-Math.min(...xs)+1,h:Math.max(...ys)-Math.min(...ys)+1};
+  const tiles=[];
+  for(let x=rect.x;x<rect.x+rect.w;x++)for(let y=rect.y;y<rect.y+rect.h;y++)
+    if(inOwned(x,y))tiles.push({x,y});
+  return tiles.length?tiles:null;
+}
+function makeGhost(tile,fromTile,existingTiles){
+  const lv=buildLevel(),tool=S.tool;
+  if(!lv)return null;
+  if(tool==="wall"){
+    const segs=wallPathGhost(fromTile||tile,tile);
+    return {kind:"walls",items:segs,valid:segs.every(wallOwned)};
+  }
+  if(tool==="door"||tool==="window"){
     const w=tile.wall;
-    if(!wallOwned(w)){if(!isDrag)toast("Tu ne peux construire que dans ton domaine.");return;}
-    const wk=wallKey(w.x,w.y,w.side),existing=lv.walls[wk];
-    if(existing&&existing.type===tool&&existing.color===S.color&&existing.material===S.material)return;
-    const base=TOOLS.find(t=>t.id===tool).cost;
-    if(!spend(Math.round(base*MATERIALS[S.material].mult)))return;
-    setWall(lv,w.x,w.y,w.side,tool,S.color,S.material);
-    afterBuild();return;
+    return {kind:"walls",items:[w],valid:wallOwned(w)&&!!lv.walls[wallKey(w.x,w.y,w.side)]};
   }
-  if(!inOwned(tile.x,tile.y)){if(!isDrag)toast("Tu ne peux construire que dans ton domaine.");return;}
-  const key=tile.x+","+tile.y;
-  if(tool==="floor"){
-    const ex=lv.floors[key];
-    if(ex&&ex.color===S.color&&ex.material===S.material)return;
-    if(!spend(Math.round(8*MATERIALS[S.material].mult)))return;
-    lv.floors[key]={x:tile.x,y:tile.y,color:S.color,material:S.material};
-    afterBuild();return;
+  if(tool==="floor"||tool==="erase"){
+    const tiles=tileLineGhost(fromTile||tile,tile,existingTiles);
+    return {kind:"tiles",items:tiles,valid:tiles.some(t=>inOwned(t.x,t.y))};
   }
   if(tool==="roof"){
-    const ex=lv.roof[key];
-    if(ex&&ex.color===S.color)return;
-    if(!spend(25))return;
-    lv.roof[key]={x:tile.x,y:tile.y,color:S.color};
-    afterBuild();return;
+    const tiles=roofFootprint(lv);
+    return {kind:"tiles",items:tiles||[{x:tile.x,y:tile.y}],valid:!!tiles};
   }
   if(tool==="object"){
-    if(isDrag)return;
     const item=CAT(S.catalogSel);
-    if(item.garden&&S.level!==0){toast("Les éléments de jardin se posent au rez-de-chaussée.");return;}
     const occupied=lv.objects.some(o=>o.x===tile.x&&o.y===tile.y&&o.type!=="tapis"&&item.id!=="tapis");
-    if(occupied){toast("Cette case est déjà occupée. Gomme-la ou choisis une autre case.");return;}
-    if(!spend(item.cost))return;
-    const obj={id:Math.random().toString(36).slice(2),type:item.id,x:tile.x,y:tile.y,rot:0,color:S.color,icon:item.icon,placedAt:now()};
-    lv.objects.push(obj);S.selection={kind:"object",obj};
-    toast(item.icon+" "+item.name+" posé ! Luxe +"+item.luxe);
-    afterBuild();return;
+    return {kind:"object",items:[{x:tile.x,y:tile.y}],valid:inOwned(tile.x,tile.y)&&!occupied&&!(item.garden&&S.level!==0)};
   }
-  if(tool==="erase"){
-    const obj=[...lv.objects].reverse().find(o=>o.x===tile.x&&o.y===tile.y);
-    if(obj){lv.objects=lv.objects.filter(o=>o!==obj);if(S.selection&&S.selection.obj===obj)S.selection=null;afterBuild();return;}
-    const wk=wallKey(tile.wall.x,tile.wall.y,tile.wall.side);
-    if(lv.walls[wk]){delete lv.walls[wk];afterBuild();return;}
-    if(lv.roof[key]){delete lv.roof[key];afterBuild();return;}
-    if(lv.floors[key]){delete lv.floors[key];afterBuild();return;}
+  return null;
+}
+function commitGhost(ghost){
+  if(!ghost)return;
+  const lv=buildLevel(),tool=S.tool;
+  if(!ghost.valid){
+    if(tool==="door"||tool==="window")toast("Touche un mur");
+    else if(tool==="roof")toast("D'abord des murs ou un sol");
+    else if(tool==="object")toast("Case occupée");
+    else toast("Ta parcelle seulement");
+    return;
   }
+  buildCommit(()=>{
+    if(tool==="wall"){
+      ghost.items.forEach(w=>{
+        if(wallOwned(w))setWall(lv,w.x,w.y,w.side,"wall",S.color,S.material,0);
+      });
+    }else if(tool==="door"||tool==="window"){
+      const w=ghost.items[0],ex=lv.walls[wallKey(w.x,w.y,w.side)];
+      if(ex)setWall(lv,w.x,w.y,w.side,tool,S.color,ex.material||S.material,0);
+    }else if(tool==="floor"){
+      ghost.items.forEach(t=>{if(inOwned(t.x,t.y))
+        lv.floors[t.x+","+t.y]={x:t.x,y:t.y,color:S.color,material:S.material,cost:0};});
+    }else if(tool==="roof"){
+      ghost.items.forEach(t=>{lv.roof[t.x+","+t.y]={x:t.x,y:t.y,color:S.color,cost:0};});
+      S.roofInEdit=true;
+    }else if(tool==="object"){
+      const item=CAT(S.catalogSel),t=ghost.items[0];
+      if(S.coins<item.cost){toast("Pas assez de MC · métier ou entraide (Ville)");return;}
+      S.coins-=item.cost;updateHUD();
+      if(typeof journalMC==="function")journalMC(-item.cost,item.name);
+      const obj={id:Math.random().toString(36).slice(2),type:item.id,x:t.x,y:t.y,rot:0,
+        color:S.color,icon:item.icon,placedAt:now(),cost:item.cost};
+      lv.objects.push(obj);S.selection={kind:"object",obj};
+    }else if(tool==="erase"){
+      ghost.items.forEach(t=>{
+        if(!inOwned(t.x,t.y))return;
+        const key=t.x+","+t.y;
+        const obj=[...lv.objects].reverse().find(o=>o.x===t.x&&o.y===t.y);
+        if(obj){lv.objects=lv.objects.filter(o=>o!==obj);
+          if(S.selection&&S.selection.obj===obj)S.selection=null;
+          if(obj.cost)refundBuild(obj.cost,CAT(obj.type)?CAT(obj.type).name:"meuble");}
+        [[t.x,t.y,"x0"],[t.x+1,t.y,"x0"],[t.x,t.y,"y0"],[t.x,t.y+1,"y0"]].forEach(([x,y,side])=>{
+          const wk=wallKey(x,y,side);
+          if(lv.walls[wk])delete lv.walls[wk];
+        });
+        if(lv.roof[key])delete lv.roof[key];
+        if(lv.floors[key])delete lv.floors[key];
+      });
+    }
+  });
+}
+function applyTool(tile){
+  /* toucher simple = fantôme + pose, même chemin que le glisser */
+  commitGhost(makeGhost(tile,tile,null));
+}
+function drawBuildGhost(){
+  const ghost=BUILD.ghost;
+  if(!ghost||S.mode!=="build")return;
+  const z=Math.max(0,S.level)*wallH();
+  const ok=ghost.valid;
+  ctx.save();
+  if(ghost.kind==="walls"){
+    ghost.items.forEach(w=>{
+      const [a,b]=wallEndpoints(w,z),h=M()*1.0;
+      ctx.globalAlpha=0.55;
+      poly([a,b,[b[0],b[1]-h],[a[0],a[1]-h]],ok?"#7fb069":"#c0392b");
+      ctx.globalAlpha=1;
+      ctx.strokeStyle=ok?"#315c49":"#922b21";ctx.lineWidth=3;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(a[0],a[1]-h);ctx.lineTo(b[0],b[1]-h);ctx.stroke();
+    });
+  }else if(ghost.kind==="tiles"){
+    ghost.items.forEach(t=>{
+      diamond(t.x,t.y,z+3,ok?"rgba(127,176,105,.45)":"rgba(192,57,43,.40)",
+        ok?"#315c49":"#922b21");
+    });
+  }else if(ghost.kind==="object"){
+    const t=ghost.items[0],item=CAT(S.catalogSel);
+    diamond(t.x,t.y,z+3,ok?"rgba(127,176,105,.35)":"rgba(192,57,43,.35)",
+      ok?"#315c49":"#922b21");
+    if(item){ctx.globalAlpha=0.6;
+      drawObject({type:item.id,x:t.x,y:t.y,rot:0,color:S.color},z);
+      ctx.globalAlpha=1;}
+  }
+  ctx.restore();
 }
 
-/* ---------- Entrées : pointeur, clavier, zoom ---------- */
+/* ---------- Entrées : trois gestes ----------
+   Joystick pour bouger, toucher/glisser pour construire,
+   toucher pour parler. Pincer pour zoomer, glisser hors parcelle
+   pour déplacer la vue en construction. */
 let pointer=null;
 canvas.addEventListener("pointerdown",e=>{
   canvas.setPointerCapture(e.pointerId);
   const r=canvas.getBoundingClientRect();
-  pointer={x:e.clientX-r.left,y:e.clientY-r.top,startX:e.clientX-r.left,startY:e.clientY-r.top,moved:false,painted:false};
-  const tile=pickTile(pointer.x,pointer.y);
-  if(S.mode==="build"&&S.tool!=="select"){applyTool(tile,false);pointer.painted=true;}
+  const x=e.clientX-r.left,y=e.clientY-r.top;
+  pointer={x,y,startX:x,startY:y,moved:false,buildDrag:false,pan:false,joy:false,lastTile:null,startTile:null};
+  if(S.mode==="explore"&&e.pointerType!=="mouse"&&x<r.width/2){
+    pointer.joy=true;joyStart(e);return;
+  }
+  const tile=pickTile(x,y);
+  if(S.mode==="build"){
+    pointer.startTile=tile;pointer.lastTile=tile;
+    if(inOwned(tile.x,tile.y)||wallOwned(tile.wall)){
+      pointer.buildDrag=true;
+      BUILD.ghost=makeGhost(tile,tile,null);
+    }else pointer.pan=true;
+  }
 });
 canvas.addEventListener("pointermove",e=>{
   const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   hover=pickTile(x,y);
-  if(!pointer)return;
+  if(!pointer){
+    if(S.mode==="build")BUILD.ghost=makeGhost(hover,hover,null);
+    return;
+  }
   const dx=x-pointer.x,dy=y-pointer.y;
   if(Math.hypot(x-pointer.startX,y-pointer.startY)>7)pointer.moved=true;
-  if(S.mode==="build"&&["wall","door","window","floor","roof","erase"].includes(S.tool)){
-    applyTool(hover,true);
-  }else if(pointer.moved){
+  if(pointer.joy){joyMove(e);pointer.x=x;pointer.y=y;return;}
+  if(S.mode==="build"&&pointer.buildDrag){
+    const existing=(S.tool==="floor"||S.tool==="erase")&&BUILD.ghost?BUILD.ghost.items:null;
+    BUILD.ghost=makeGhost(hover,pointer.startTile,existing);
+    pointer.lastTile=hover;
+  }else if(pointer.moved&&(S.mode!=="build"||pointer.pan)){
     CAM.follow=false;
     cam.ox+=dx;cam.oy+=dy;
   }
   pointer.x=x;pointer.y=y;
 });
-canvas.addEventListener("pointerup",e=>{
+function endPointer(e,cancelled){
   if(!pointer)return;
-  const wasClick=!pointer.moved&&!pointer.painted;
-  const x=pointer.x,y=pointer.y;pointer=null;
-  if(!wasClick)return;
+  if(pointer.joy){pointer=null;joyEnd();return;}
+  const wasClick=!pointer.moved;
+  const x=pointer.x,y=pointer.y;
+  const buildDrag=pointer.buildDrag;
+  pointer=null;
+  if(S.mode==="build"){
+    if(cancelled){BUILD.ghost=null;return;}
+    const tile=pickTile(x,y);
+    const lv=buildLevel();
+    /* retoucher un meuble posé = pivoter */
+    if(S.tool==="object"&&wasClick&&lv){
+      const obj=[...lv.objects].reverse().find(o=>o.x===tile.x&&o.y===tile.y);
+      if(obj){BUILD.ghost=null;S.selection={kind:"object",obj};
+        buildCommit(()=>{obj.rot=((obj.rot||0)+1)%4;});return;}
+    }
+    if(buildDrag){const ghost=BUILD.ghost;BUILD.ghost=null;commitGhost(ghost);}
+    return;
+  }
+  if(cancelled||!wasClick)return;
   const tile=pickTile(x,y);
-  if(S.mode==="build"){applyTool(tile,false);return;}
-  /* Explorer : toucher le sol déplace toujours le mim.
-     Seule exception : ta boîte aux lettres, quand tu es juste à côté. */
   if(typeof mailboxAt==="function"){
     const mb=mailboxAt(x,y);
     if(mb){openMailbox(mb);return;}
@@ -3045,13 +3571,14 @@ canvas.addEventListener("pointerup",e=>{
   if(S.life)S.life.inside=null;
   CAM.follow=true;
   S.player.tx=clamp(tile.fx,0.4,W-0.4);S.player.ty=clamp(tile.fy,0.4,H-0.4);
-});
+}
+canvas.addEventListener("pointerup",e=>endPointer(e,false));
+canvas.addEventListener("pointercancel",e=>endPointer(e,true));
 canvas.addEventListener("wheel",e=>{
   e.preventDefault();
-  cam.scale=clamp(cam.scale*(e.deltaY<0?1.1:0.9),0.45,1.9);
+  cam.scale=clamp(cam.scale*(e.deltaY<0?1.1:0.9),0.22,0.98);
   if(CAM.follow)centerOnPlayer();
 },{passive:false});
-/* pincement à deux doigts pour zoomer */
 const pinchPts=new Map();let pinchDist=0;
 canvas.addEventListener("pointerdown",e=>{pinchPts.set(e.pointerId,[e.clientX,e.clientY]);});
 canvas.addEventListener("pointermove",e=>{
@@ -3061,10 +3588,10 @@ canvas.addEventListener("pointermove",e=>{
     const pts=[...pinchPts.values()];
     const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
     if(pinchDist>0){
-      cam.scale=clamp(cam.scale*d/pinchDist,0.45,1.9);
+      cam.scale=clamp(cam.scale*d/pinchDist,0.22,0.98);
       if(CAM.follow)centerOnPlayer();
     }
-    pinchDist=d;pointer=null;
+    pinchDist=d;pointer=null;BUILD.ghost=null;joyEnd();
   }
 });
 ["pointerup","pointercancel"].forEach(ev=>canvas.addEventListener(ev,e=>{
@@ -3072,8 +3599,10 @@ canvas.addEventListener("pointermove",e=>{
 }));
 window.addEventListener("keydown",e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||""))return;
-  if(e.key==="+"||e.key==="="){cam.scale=clamp(cam.scale*1.15,0.45,1.9);if(CAM.follow)centerOnPlayer();return;}
-  if(e.key==="-"){cam.scale=clamp(cam.scale*0.87,0.45,1.9);if(CAM.follow)centerOnPlayer();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();buildUndo();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();buildRedo();return;}
+  if(e.key==="+"||e.key==="="){cam.scale=clamp(cam.scale*1.15,0.22,0.98);if(CAM.follow)centerOnPlayer();return;}
+  if(e.key==="-"){cam.scale=clamp(cam.scale*0.87,0.22,0.98);if(CAM.follow)centerOnPlayer();return;}
   const step=1.6;CAM.follow=true;
   if(e.key==="ArrowUp"||e.key==="z"){S.player.ty=clamp(S.player.ty-step,0.4,H-0.4);S.player.tx=clamp(S.player.tx-step,0.4,W-0.4);}
   if(e.key==="ArrowDown"||e.key==="s"){S.player.ty=clamp(S.player.ty+step,0.4,H-0.4);S.player.tx=clamp(S.player.tx+step,0.4,W-0.4);}
@@ -3084,7 +3613,7 @@ window.addEventListener("keydown",e=>{
 
 /* ---------- Sauvegarde structurée : export / import / réinitialiser ---------- */
 $("#btn-export").onclick=()=>{
-  const data={jeu:"MimsPark",version:1,pseudo:pseudo(),ville:S.cityId,pieces:S.coins,reputation:S.reputation,
+  const data={jeu:"MimsPark",version:1,pseudo:pseudo(),ville:S.cityId,pieces:S.coins,avanceChantier:S.advance||0,reputation:S.reputation,
     domaine:S.ownedRects,etages:S.levels,sousSol:S.basement||null,metier:S.job,
     vie:S.life?{look:S.life.look,skills:S.life.skills,pet:S.life.pet,books:S.life.books,
       medals:S.life.medals,guestbook:S.life.guestbook,friendship:S.life.friendship,
@@ -3109,6 +3638,7 @@ $("#import-file").onchange=e=>{
       if(data.vie&&S.life){Object.assign(S.life,data.vie);ensureSim();}
       if(Array.isArray(data.domaine)&&data.domaine.length)S.ownedRects=data.domaine;
       if(typeof data.pieces==="number")S.coins=data.pieces;
+      if(typeof data.avanceChantier==="number")S.advance=clamp(data.avanceChantier,0,400);
       if(typeof data.reputation==="number")S.reputation=data.reputation;
       if(data.metier&&BUILDINGS[data.metier])S.job=data.metier;
       if(Array.isArray(data.communautaire))data.communautaire.forEach(saved=>{
@@ -3145,7 +3675,7 @@ $("#btn-reset").onclick=()=>confirmBox("Réinitialiser la démo ?",
 /* ---------- Entrée : choix de ville ---------- */
 let chosenCity="valfleur";
 function renderCityChoice(){
-  $("#city-choice").innerHTML=CITIES.map(c=>
+  const ccEl=$("#city-choice");if(!ccEl)return;ccEl.innerHTML=CITIES.map(c=>
     '<button class="city-card'+(chosenCity===c.id?" on":"")+'" data-city="'+c.id+'" '+(c.open?"":"disabled")+'>'+
     '<span class="ic">'+c.icon+'</span><span class="nm">'+c.name+'</span>'+
     '<small>'+c.desc+'</small>'+
@@ -3193,8 +3723,8 @@ function frame(){
     if(t>n.wanderAt){
       n.wanderAt=t+rnd(6000,15000);
       if(S.life&&S.life.romance&&S.life.romance.ceremony){/* invités de la cérémonie : ils restent près de la fontaine */}
-      else if(isPartner(n.id)&&romance().sharedHome&&Math.random()<0.6){n.tx=13.6+rnd(-1.4,1.4);n.ty=24.6+rnd(-0.7,0.7);}
-      else if(t<n.invitedUntil){n.tx=13.6+rnd(-1,1);n.ty=24.6+rnd(-0.6,0.6);}
+      else if(isPartner(n.id)&&romance().sharedHome&&Math.random()<0.6){n.tx=13.6+rnd(-1.4,1.4);n.ty=27.6+rnd(-0.7,0.7);}
+      else if(t<n.invitedUntil){n.tx=13.6+rnd(-1,1);n.ty=27.6+rnd(-0.6,0.6);}
       else if(S.event.active){const p=pick(WANDER_POINTS);n.tx=p[0]+rnd(-1,1);n.ty=p[1]+rnd(-0.7,0.7);
         if(Math.random()<0.5)bubble(n,pick(["","","","",""]));}
       else if(Math.random()<0.3){const r=RECT[n.parcel];n.tx=r.x+rnd(1,r.w-1);n.ty=r.y+r.h-0.6;}
@@ -3222,20 +3752,20 @@ function frame(){
     const n=S.neighbors.find(x=>x.id===S.entraide.neighborId);
     if(n&&Math.hypot(S.player.x-n.x,S.player.y-n.y)<1.5){
       S.entraide.accepted=false;S.entraide.done++;S.entraide.neighborId=null;
-      earn(35,"entraide accomplie");addRep(4);addFriend(n.id,8);gainSkill("amitie",10);
+      earn(15,"entraide accomplie");addRep(4);addFriend(n.id,8);gainSkill("amitie",10);
       renderCity();
     }
   }
   /* visite guidée */
   if(S.tour.active&&t>S.tour.nextAt){
     if(S.tour.idx>=S.tour.stops.length){
-      S.tour.active=false;focusOn(17.5,12.5,Math.max(cam.scale,0.7));
+      S.tour.active=false;focusOn(17.5,12.5,Math.max(cam.scale,0.44));
       toast("Fin de la visite guidée. À toi de faire de ta maison la plus belle du quartier !");
       chatSys("Fin de la visite guidée des belles maisons.");
       addRep(3);
     }else{
       const stop=S.tour.stops[S.tour.idx++];
-      focusOn(stop.x,stop.y,Math.max(cam.scale,0.85));
+      focusOn(stop.x,stop.y,Math.max(cam.scale,0.44));
       $("#hint").textContent=" Visite guidée — "+stop.name+" · beauté "+stop.beauty;
       if(stop.neighbor)bubble(stop.neighbor,"Bienvenue chez moi ! ");
       chatSys("Visite guidée : "+stop.name+" (beauté "+stop.beauty+").");
@@ -3290,7 +3820,7 @@ function tick(){
       if(rows.length){
         ev.lastContest=rows[0].name+" remporte le concours";
         chatSys("Concours de la plus belle maison : "+rows[0].name+" gagne.");
-        if(rows[0].me&&ev.participated){earn(220,"prix de la plus belle maison");addRep(10);burst(13,22);}
+        if(rows[0].me&&ev.participated){earn(80,"prix de la plus belle maison");addRep(10);burst(13,23);}
       }
     }else{
       chatSys(et.name+" se termine. Merci à tous les voisins.");
@@ -3309,16 +3839,17 @@ function tick(){
     updateHUD();renderRanks();
   }
   ACTIVITIES.forEach(act=>{
-    const b=$("#act-"+act.id);if(!b)return;
     const left=S.activities[act.id]-t;
-    b.disabled=left>0;
-    b.textContent=act.name+(left>0?" · "+Math.ceil(left/1000)+" s":" · +"+act.reward+" MC");
+    $$('[data-mission="'+act.id+'"]').forEach(b=>{
+      b.disabled=left>0;
+      b.textContent=act.name+(left>0?" · "+Math.ceil(left/1000)+" s":" · +"+act.reward+" MC");
+    });
   });
   const sb=$("#btn-service");
   if(sb){
     const left=S.serviceReadyAt-t;
     sb.disabled=left>0;
-    sb.textContent=left>0?"Prochain service dans "+Math.ceil(left/1000)+" s":"Faire un service · +60 MC";
+    sb.textContent=left>0?"Prochain service dans "+Math.ceil(left/1000)+" s":"Faire un service · +"+serviceReward()+" MC";
   }
   tickLife(t);
 }
@@ -3384,7 +3915,7 @@ function ensureLife(){
     medals:[],customVote:null,customSeq:0,
     weather:null,weatherAt:0,lastNeedTick:now(),lastContext:"",lastMailAt:now()+150000,lastBookTick:now()+40000
   };
-  Object.assign(S.life,{channel:"prox",group:[],journal:[],servicePrice:50,inside:null,viewAs:"moi",
+  Object.assign(S.life,{channel:"prox",group:[],journal:[],servicePrice:15,inside:null,viewAs:"moi",
     pilotUntil:0,petPos:{x:12,y:15.5},speaking:false,micOn:false,lastCeremony:0,cityFund:0});
   S.life.inventory.forEach((it,i)=>{it.acquiredAt=now()-(i+2)*86400000;});
   SKILLS.forEach(sk=>S.life.skills[sk.id]=0);
@@ -3518,7 +4049,7 @@ function useItem(id){
   if(it.use==="manger"){L.needs.faim=clamp(L.needs.faim+34,0,100);bubble(S.player,""+it.icon);toast(it.icon+" Tu manges : faim apaisée.");}
   else if(it.use==="boire"){L.needs.soif=clamp(L.needs.soif+38,0,100);bubble(S.player,"");toast(it.icon+" Tu bois : soif apaisée.");}
   else if(it.use==="lire"){gainSkill("ecriture",5);bubble(S.player,"");toast("Un moment de lecture au calme.");}
-  else if(id==="tresor"){earn(90,"trésor vendu au marché du quartier");addRep(2);}
+  else if(id==="tresor"){earn(30,"trésor vendu au marché du quartier");addRep(2);}
   else toast(it.icon+" "+it.name+" utilisé.");
   renderLife();
 }
@@ -3559,7 +4090,7 @@ function renderLife(){
 
   '<div class="card" id="weather-detail">'+weatherDetailHTML()+'</div>'+
 
-  '<div class="card"><div class="row"><h3 class="grow">MC MimsCoin de présence</h3><span class="tag gold" id="presence-tag">+1 MC dans …</span></div>'+
+  '<div class="card"><div class="row"><h3 class="grow">MC MimsCoin de présence</h3><span class="tag gold" id="presence-tag">en silence</span></div>'+
   '<p class="sub" style="margin:0">1 minute de vie connectée en présence réelle = <b>1 MC</b>, <b>sans plafond</b>. Aucun cumul hors ligne, et les onglets parallèles ne multiplient rien : un seul onglet actif crédite, seulement quand il est visible. '+
   'Session : <b id="presence-session">'+Math.floor(sessionSec/60)+" min "+String(sessionSec%60).padStart(2,"0")+' s</b> · gagnés par la présence cette session : <b>'+fmt(L.presenceCoins)+' MC</b>.</p></div>'+
 
@@ -3578,7 +4109,7 @@ function renderLife(){
   '<div class="label">Dessus / cheveux</div><div class="palette" data-look="hair">'+
     [["#3a2a1a","Brun"],["#6b4423","Châtain"],["#b5651d","Roux"],["#d9c6a5","Blond"],["#9c4a3c","Auburn"],["#46617a","Bleu"],["#6d5c8d","Violet"],["#7a8b6f","Sauge"],["#e8e2d2","Perle"]].map(([c,n])=>'<button data-val="'+c+'" style="background:'+c+'" class="'+(look.hair===c?"on":"")+'" aria-label="Dessus '+n+'" title="'+n+'"></button>').join("")+"</div>"+
   '<div class="label">Finition du dessus</div><div class="choice-grid" data-look="hairStyle">'+
-    [["court","Courts"],["long","Longs"],["chignon","Chignon"],["crete","Crête"],["aucun","Aucune"]].map(([v,n])=>'<button data-val="'+v+'" class="'+(look.hairStyle===v?"on":"")+'">'+n+"</button>").join("")+"</div>"+
+    [["court","Courts"],["long","Longs"],["chignon","Chignon"],["aucun","Aucune"]].map(([v,n])=>'<button data-val="'+v+'" class="'+(look.hairStyle===v?"on":"")+'">'+n+"</button>").join("")+"</div>"+
   '<div class="label">Accessoire</div><div class="choice-grid" data-look="accessory">'+
     [["aucun","Aucun"],["casquette","Casquette"],["chapeau","Chapeau"],["bonnet","Bonnet"],["casque","Casque audio"],["fleur","Fleur"],["lunettes","Lunettes"],["soleil","Lunettes de soleil"],["echarpe","Écharpe"]].map(([v,n])=>'<button data-val="'+v+'" class="'+(look.accessory===v?"on":"")+'">'+n+"</button>").join("")+"</div>"+
   '<p class="sub" style="margin:8px 0 0">Cube aux arêtes douces, sans ombre au sol. L\'aperçu et ton mim dans le parc se mettent à jour en direct.</p></div>'+
@@ -3626,7 +4157,7 @@ function renderLife(){
       '<button class="btn small ghost" data-gift="'+it.id+'">Offrir</button>'+
       '<button class="btn small ghost" data-drop="'+it.id+'">Déposer</button></div>';
   }).join(""):'<p class="sub">Sac vide : explore les alentours, cueille, pêche, fouille la plage…</p>')+
-  (L.backpack?"":'<button class="btn small sun" id="btn-backpack" style="margin-top:8px"> Grand sac à dos (16 kg) · 250 MC</button>')+
+  (L.backpack?"":'<button class="btn small sun" id="btn-backpack" style="margin-top:8px"> Grand sac à dos (16 kg) · 80 MC</button>')+
   '<p class="sub" style="margin:8px 0 0"> La lampe de poche éclaire vraiment la nuit dans le parc. Offrir un objet fait grandir l\'amitié.</p></div>'+
 
   '<div class="card"><h3>Compagnon animal</h3>'+petHTML(L)+"</div>"+
@@ -3641,7 +4172,7 @@ function renderLife(){
     '<button class="btn small ghost" id="btn-zone-treasure"> Chercher un trésor</button>'+
     '<button class="btn small ghost" id="btn-zone-home"> Rentrer à la cité</button></div>'+
         '<p class="sub" style="margin:8px 0 0">'+(L.pilotUntil&&now()<L.pilotUntil?" Pilote qualifié engagé : montagne et plateau dans les nuages accessibles.":" Montagne et plateau dans les nuages : il faut un pilote qualifié (prix fixé par le pilote, consentement avant paiement).")+
-        ' <button class="btn small ghost" id="btn-pilot">Engager le pilote · 80 MC</button></p>'
+        ' <button class="btn small ghost" id="btn-pilot">Engager le pilote · 25 MC</button></p>'
     :'<p class="sub" style="margin:8px 0 0">'+L.zoneLog+"</p>")+"</div>"+
 
   '<div class="card"><h3>Sports entre voisins</h3>'+sportHTML(L)+
@@ -3655,7 +4186,7 @@ function renderLife(){
   '<input class="field" id="book-title" maxlength="60" placeholder="Titre de ton livre…">'+
   '<div class="row"><select class="field grow" id="book-genre" style="width:auto">'+
   ["Conte","Poésie","Aventure","Jardinage","Cuisine","Histoire de la cité","Humour"].map(g=>"<option>"+g+"</option>").join("")+"</select>"+
-  '<input class="field" id="book-price" type="number" min="5" max="300" value="40" style="width:110px" aria-label="Prix en MimsCoin"><span class="tag gold">MC prix</span></div>'+
+  '<input class="field" id="book-price" type="number" min="2" max="80" value="12" style="width:110px" aria-label="Prix en MimsCoin"><span class="tag gold">MC prix</span></div>'+
   '<textarea class="field" id="book-text" maxlength="1200" placeholder="Écris ton histoire ici… (quelques lignes suffisent pour commencer)"></textarea>'+
   '<button class="btn small" id="btn-publish"> Publier mon livre</button>'+
   (L.books.length?'<div class="label">Tes livres en vente · '+L.bookSales+" vente(s)</div>"+
@@ -3703,7 +4234,7 @@ function renderLife(){
   '<div class="card"><h3>Entretien doux de la maison &amp; livre d\'or</h3>'+
   meterHTML("house","État de la maison","",L.houseCondition,"#2e9e5b")+
   '<p class="sub" style="margin:6px 0">Une maison entretenue est plus belle au classement. '+
-  (S.basement?"Ton sous-sol est creusé : édite-le dans Construire (bouton Sous-sol), parfait pour un coffre, des tonneaux ou un atelier.":"Pas encore de sous-sol : creuse-en un depuis le moteur de construction pour 600 MC.")+"</p>"+
+  (S.basement?"Sous-sol : dans Construire.":"Pas encore de sous-sol : gratuit, dans Construire.")+"</p>"+
   '<div class="row"><button class="btn small" data-upkeep="nettoyer"> Nettoyer</button>'+
   '<button class="btn small" data-upkeep="reparer"> Réparer</button>'+
   '<button class="btn small" data-upkeep="arroser"> Arroser les plantes</button>'+
@@ -3729,8 +4260,8 @@ function renderLife(){
   '<div class="row"><select class="field grow" id="custom-icon" style="width:auto">'+
   ["","","","","","","","","","","","","","","",""].map(e=>'<option value="'+e+'">'+e+"</option>").join("")+"</select>"+
   '<select class="field grow" id="custom-size" style="width:auto">'+
-  '<option value="petit">Petit · 60 MC · sans vote</option><option value="moyen">Moyen · 140 MC · sans vote</option>'+
-  '<option value="grand">Grand · 320 MC · vote de la communauté</option><option value="lourd">Lourd · 450 MC · vote de la communauté</option></select></div>'+
+  '<option value="petit">Petit · 20 MC · sans vote</option><option value="moyen">Moyen · 45 MC · sans vote</option>'+
+  '<option value="grand">Grand · 100 MC · vote de la communauté</option><option value="lourd">Lourd · 140 MC · vote de la communauté</option></select></div>'+
   '<input class="field" id="custom-desc" maxlength="120" placeholder="À quoi ça sert ? (pour convaincre les voisins si vote)">'+
   '<button class="btn small coral" id="btn-custom"> Créer mon objet</button>'+
   (L.customVote?customVoteHTML(L):"")+
@@ -3763,7 +4294,7 @@ function petHTML(L){
     '<button class="btn small" data-pet="nourrir"> Nourrir (du sac)</button>'+
     '<button class="btn small" data-pet="jouer"> Jouer</button>'+
     '<button class="btn small ghost" data-pet="promener"> Promener au parc</button>'+
-        '<button class="btn small sun" data-pet="dresser"> Dresser (compagnon dressé) · 60 MC</button></div>'+
+        '<button class="btn small sun" data-pet="dresser"> Dresser (compagnon dressé) · 20 MC</button></div>'+
     '<p class="sub" style="margin:8px 0 0">'+escapeHTML(L.pet.name)+" te suit partout dans la cité. Un compagnon heureux rend les voisins plus amicaux.</p>";
 }
 function sportHTML(L){
@@ -3884,22 +4415,18 @@ function drawZoneScene(){
 
 /* ---------- Actions de la vie du mim ---------- */
 function buyBasement(){
-  if(S.basement)return;
-  confirmBox("Creuser un sous-sol ?","600 MC pour un sous-sol sous ta maison : cave, atelier, coffre aux trésors… Il s'édite comme un étage, en donnée structurée.",()=>{
-    if(!spend(600,"Creusement du sous-sol"))return;
+  if(S.basement){S.level=-1;renderBuildPanel();return;}
+  buildCommit(()=>{
     const lv=emptyLevel();
     const r=S.ownedRects[0];
     for(let x=r.x+1;x<r.x+r.w-1;x++)for(let y=r.y+1;y<r.y+r.h-1;y++)
-      lv.floors[x+","+y]={x,y,color:"#8d99a6",material:"pierre"};
-    for(let y=r.y+1;y<r.y+r.h-1;y++){setWall(lv,r.x+1,y,"x0","wall","#9db8a4","pierre");setWall(lv,r.x+r.w-1,y,"x0","wall","#9db8a4","pierre");}
-    for(let x=r.x+1;x<r.x+r.w-1;x++){setWall(lv,x,r.y+1,"y0","wall","#9db8a4","pierre");setWall(lv,x,r.y+r.h-1,"y0","wall","#9db8a4","pierre");}
-    lv.objects.push({id:"basement-coffre",type:"coffre",x:r.x+2,y:r.y+2,rot:0,color:"#8a5a3b",icon:"",placedAt:now()},
-      {id:"basement-tonneau",type:"tonneau",x:r.x+r.w-3,y:r.y+2,rot:0,color:"#a9744f",icon:"",placedAt:now()});
-    S.basement=lv;S.level=-1;setMode("build");
-    toast("Sous-sol creusé ! Édite-le ici, le rez-de-chaussée reste intact au-dessus.");
-    chatSys("Une nouvelle cave voit le jour sous une maison du quartier.");
-    afterBuild();renderLife();
+      lv.floors[x+","+y]={x,y,color:"#8d99a6",material:"pierre",cost:0};
+    for(let y=r.y+1;y<r.y+r.h-1;y++){setWall(lv,r.x+1,y,"x0","wall","#9db8a4","pierre",0);setWall(lv,r.x+r.w-1,y,"x0","wall","#9db8a4","pierre",0);}
+    for(let x=r.x+1;x<r.x+r.w-1;x++){setWall(lv,x,r.y+1,"y0","wall","#9db8a4","pierre",0);setWall(lv,x,r.y+r.h-1,"y0","wall","#9db8a4","pierre",0);}
+    S.basement=lv;S.level=-1;
   });
+  toast("Sous-sol · gratuit");
+  if(typeof renderLife==="function")renderLife();
 }
 function bindLifeHandlers(){
   const L=life();
@@ -3970,8 +4497,8 @@ function bindLifeHandlers(){
     const mentor=S.neighbors.find(n=>n.id===sk.mentor);
     if(now()<L.mentorCd){toast("Laisse le temps d'assimiler la dernière leçon.");return;}
     confirmBox("Apprendre auprès de "+speakerLabel(mentor)+" ?",
-      speakerLabel(mentor)+" fixe son prix de service : 15 MC pour une leçon de "+sk.name.toLowerCase()+". Tu consens avant de payer, le solde est vérifié et l'échange journalisé.",()=>{
-      if(!spend(15,"Leçon de "+sk.name+" auprès d'un voisin"))return;
+      speakerLabel(mentor)+" fixe son prix de service : 5 MC pour une leçon de "+sk.name.toLowerCase()+". Tu consens avant de payer, le solde est vérifié et l'échange journalisé.",()=>{
+      if(!spend(5,"Leçon de "+sk.name+" auprès d'un voisin"))return;
       L.mentorCd=now()+60000;
       S.player.tx=mentor.x+0.8;S.player.ty=mentor.y+0.8;
       bubble(mentor,sk.icon+" Regarde, c'est comme ça…",4500);
@@ -4000,13 +4527,13 @@ function bindLifeHandlers(){
     if(removeItem(b.dataset.drop)){toast("Déposé : ton sac respire.");renderLife();}
   });
   const bp=$("#btn-backpack");
-  if(bp)bp.onclick=()=>{if(spend(250,"Grand sac à dos")){L.backpack=true;toast("Grand sac à dos : 16 kg de capacité !");renderLife();}};
+  if(bp)bp.onclick=()=>{if(spend(80,"Grand sac à dos")){L.backpack=true;toast("Grand sac à dos : 16 kg de capacité !");renderLife();}};
   $$("[data-adopt]").forEach(b=>b.onclick=()=>{
     const type=b.dataset.adopt;
     const name=($("#pet-name")&&$("#pet-name").value.trim())||pick(["Pixel","Miette","Bulle","Noisette","Praline"]);
     confirmBox("Adopter ce "+PET_TYPES[type].name.toLowerCase()+" ?",
-      name+" te suivra partout. Adoption au refuge : 40 MC de frais, reversés au refuge du quartier.",()=>{
-      if(!spend(40,"Adoption d'un compagnon au refuge"))return;
+      name+" te suivra partout. Adoption au refuge : 15 MC de frais, reversés au refuge du quartier.",()=>{
+      if(!spend(15,"Adoption d'un compagnon au refuge"))return;
       L.pet={type,name,happy:85,hunger:80,trained:0};
       L.petPos={x:S.player.x+1,y:S.player.y+1};
       bubble(S.player,PET_TYPES[type].icon+" Bienvenue "+name+" !",4500);
@@ -4026,12 +4553,12 @@ function bindLifeHandlers(){
     }
     if(a==="jouer"){L.pet.happy=clamp(L.pet.happy+16,0,100);L.needs.fatigue=clamp(L.needs.fatigue-3,0,100);bubble(S.player,"");}
     if(a==="promener"){
-      L.zone=null;S.player.tx=17.5;S.player.ty=14.5;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.72));
+      L.zone=null;S.player.tx=17.5;S.player.ty=14.5;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.44));
       L.pet.happy=clamp(L.pet.happy+10,0,100);toast("Promenade au parc central avec "+L.pet.name+".");
     }
     if(a==="dresser"){
-      confirmBox("Dresser "+L.pet.name+" ?","Un voisin dresseur fixe son prix : 60 MC la séance. Consentement, solde vérifié, échange journalisé. Un compagnon dressé rapporte parfois des trouvailles.",()=>{
-        if(!spend(60,"Dressage de compagnon"))return;
+      confirmBox("Dresser "+L.pet.name+" ?","Un voisin dresseur fixe son prix : 20 MC la séance. Consentement, solde vérifié, échange journalisé. Un compagnon dressé rapporte parfois des trouvailles.",()=>{
+        if(!spend(20,"Dressage de compagnon"))return;
         L.pet.trained=(L.pet.trained||0)+1;L.pet.happy=clamp(L.pet.happy+10,0,100);
         toast(""+L.pet.name+" apprend un tour (niveau de dressage "+L.pet.trained+") !");
         if(Math.random()<0.6&&addItem(pick(["fleur","coquillage","baies"])))toast(PET_TYPES[L.pet.type].icon+" "+L.pet.name+" te rapporte une trouvaille !");
@@ -4044,7 +4571,7 @@ function bindLifeHandlers(){
   $$("[data-zone]").forEach(b=>b.onclick=()=>{
     const id=b.dataset.zone;
     if((id==="montagne"||id==="nuages")&&!(L.pilotUntil&&now()<L.pilotUntil)){
-      toast("Il faut un pilote qualifié pour la montagne et le plateau dans les nuages : engage-le ci-dessous (80 MC, prix fixé par le pilote).");
+      toast("Il faut un pilote qualifié pour la montagne et le plateau dans les nuages : engage-le ci-dessous (25 MC, prix fixé par le pilote).");
       L.zone=id;L.zoneLog="Le pilote qualifié t'attend : engage-le pour décoller vers "+ZONES[id].name+".";
       renderLife();return;
     }
@@ -4058,8 +4585,8 @@ function bindLifeHandlers(){
   });
   const pilotBtn=$("#btn-pilot");
   if(pilotBtn)pilotBtn.onclick=()=>{
-    confirmBox("Engager le pilote qualifié ?","Le pilote qualifié du quartier (mim en orange) fixe son prix : 80 MC pour la journée (montagne + plateau dans les nuages). Tu consens avant de payer.",()=>{
-      if(!spend(80,"Pilote qualifié (montagne et nuages)"))return;
+    confirmBox("Engager le pilote qualifié ?","Le pilote qualifié du quartier (mim en orange) fixe son prix : 25 MC pour la journée (montagne + plateau dans les nuages). Tu consens avant de payer.",()=>{
+      if(!spend(25,"Pilote qualifié (montagne et nuages)"))return;
       L.pilotUntil=now()+30*60000;addFriend("hugo",4);
       toast("Pilote engagé : à toi la montagne et le plateau dans les nuages !");
       renderLife();
@@ -4085,7 +4612,7 @@ function bindLifeHandlers(){
     gainSkill("nature",11);
     if(Math.random()<(L.treasureBoost?0.92:0.45)){
       L.treasureBoost=false;
-      const total=Math.round(rnd(120,260));
+      const total=Math.round(rnd(40,85));
       const companions=(L.pet?1:0)+nearbyNeighbors().length;
       const share=Math.round(total/(1+companions*0.5));
       earn(share,"récompense de trésor partagée ("+total+" MC au total, partagée avec tes compagnons)");
@@ -4101,7 +4628,7 @@ function bindLifeHandlers(){
   const foot=$("#btn-foot");
   if(foot)foot.onclick=()=>{
     L.sport={us:0,them:0,shots:0,phase:"jeu",log:"À toi de tirer : choisis un côté, le gardien voisin plonge au hasard. Score discret, bonne humeur obligatoire."};
-    S.player.tx=17.5;S.player.ty=13.5;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.72));
+    S.player.tx=17.5;S.player.ty=13.5;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.44));
     renderLife();
   };
   $$("[data-shot]").forEach(b=>b.onclick=()=>{
@@ -4116,7 +4643,7 @@ function bindLifeHandlers(){
       s.phase="pret";
       const win=s.us>s.them,draw=s.us===s.them;
       s.log="Fin du match amical : Toi "+s.us+" · "+s.them+" Voisins. "+(win?"Victoire tout en douceur, les voisins applaudissent !":draw?"Match nul, tout le monde est content.":"Les voisins gagnent cette fois, revanche quand tu veux !");
-      if(win)earn(45,"match de foot amical gagné");
+      if(win)earn(15,"match de foot amical gagné");
       /* amitiés seulement avec de vrais habitants */
       addRep(3);
       chatSys("Match de foot entre voisins terminé dans la bonne humeur.");
@@ -4138,7 +4665,7 @@ function bindLifeHandlers(){
   const pub=$("#btn-publish");
   if(pub)pub.onclick=()=>{
     const title=$("#book-title").value.trim(),text=$("#book-text").value.trim();
-    const genre=$("#book-genre").value,price=clamp(+$("#book-price").value||40,5,300);
+    const genre=$("#book-genre").value,price=clamp(+$("#book-price").value||12,2,80);
     if(title.length<3||text.length<20){toast("Donne un titre et écris au moins quelques lignes pour publier.");return;}
     L.books.push({title,genre,price,text,sales:0,at:now()});
     gainSkill("ecriture",18);
@@ -4194,7 +4721,7 @@ function bindLifeHandlers(){
   });
   $$("[data-upkeep]").forEach(b=>b.onclick=()=>{
     const a=b.dataset.upkeep;
-    if(a==="reparer"&&!spend(25,"Entretien de la maison"))return;
+    if(a==="reparer"&&!spend(8,"Entretien de la maison"))return;
     L.houseCondition=clamp(L.houseCondition+(a==="reparer"?16:11),0,100);
     L.needs.fatigue=clamp(L.needs.fatigue-4,0,100);
     gainSkill(a==="arroser"?"jardin":"bricolage",7);
@@ -4228,7 +4755,7 @@ function bindLifeHandlers(){
       chatSys(icon+" Coupe hebdomadaire « "+title+" » : "+winner.name+(winner.me?"":" (exemple)")+" !");
       if(winner.me){mine++;L.medals.push({icon,title,detail:"Cérémonie hebdomadaire de "+city().name,at:now()});}
     });
-    if(mine){earn(60*mine,"coupes hebdomadaires");addRep(6*mine);burst(13,22);
+    if(mine){earn(20*mine,"coupes hebdomadaires");addRep(6*mine);burst(13,23);
       toast("Tu remportes "+mine+" coupe(s) cette semaine ! Elles rejoignent ton armoire à trophées.");}
     else toast("Cérémonie terminée : embellie ta maison et ton intérieur pour la semaine prochaine.");
     renderLife();renderRanks();
@@ -4238,7 +4765,7 @@ function bindLifeHandlers(){
     const name=$("#custom-name").value.trim(),icon=$("#custom-icon").value,size=$("#custom-size").value,desc=$("#custom-desc").value.trim();
     if(name.length<3){toast("Donne un nom à ton objet.");return;}
     if(L.customVote){toast("Un vote de création est déjà en cours.");return;}
-    const costs={petit:60,moyen:140,grand:320,lourd:450};
+    const costs={petit:20,moyen:45,grand:100,lourd:140};
     if(size==="petit"||size==="moyen"){
       if(!spend(costs[size],"Création libre d'objet"))return;
       addCustomObject(name,icon,size,desc);
@@ -4393,7 +4920,7 @@ function approachNeighbor(id,quiet){
   if(n.inside){n.inside=false;const rc=RECT[n.parcel];n.x=rc.x+rc.w/2;n.y=rc.y+rc.h+0.6;}
   n.wanderAt=now()+25000;n.tx=n.x;n.ty=n.y;
   S.player.tx=clamp(n.x+0.9,0.5,W-0.5);S.player.ty=clamp(n.y+0.7,0.5,H-0.5);
-  setMode("explore");focusOn(n.x,n.y,Math.max(cam.scale,0.8));
+  setMode("explore");focusOn(n.x,n.y,Math.max(cam.scale,0.44));
   bubble(S.player,"",3000);
   if(!quiet){
     neighborSay(n,pick(["Salut "+pseudo()+" ! ","Contente de te voir ! ","On fait quelque chose ensemble ? ","Belle journée pour le parc, non ? "]));
@@ -4412,7 +4939,7 @@ function sharedActivity(id,kindId){
   if(n.inside)n.inside=false;
   S.player.tx=act.x;S.player.ty=act.y;
   n.tx=act.x+1.1;n.ty=act.y+0.4;n.wanderAt=now()+30000;n.invitedUntil=0;
-  focusOn(act.x,act.y,Math.max(cam.scale,0.78));
+  focusOn(act.x,act.y,Math.max(cam.scale,0.44));
   bubble(S.player,act.bubble,4500);
   setTimeout(()=>bubble(n,pick(["","","C'est doux, ces moments.","On recommence quand tu veux !"])),900);
   r.shared[id]=(r.shared[id]||0)+1;r.sharedTotal++;
@@ -4443,13 +4970,13 @@ function propose(id,kind){
   if(kind==="amour"&&r.stage!=="celibataire"){toast("Tu es déjà en couple : une rupture douce est possible si ton cœur a changé.");return;}
   if(kind==="fiance"&&!(r.stage==="amoureux"&&r.partnerId===id)){toast("Les fiançailles viennent après l'amour partagé : déclare d'abord ta flamme, et laisse-la grandir.");return;}
   if(kind==="mariage"&&!(r.stage==="fiance"&&r.partnerId===id)){toast("Le mariage vient après les fiançailles : propose d'abord les fiançailles.");return;}
-  const costs={amour:0,fiance:120,mariage:200};
+  const costs={amour:0,fiance:40,mariage:70};
   const titles={amour:"Déclarer ton amour à "+n.name+" ?",
     fiance:"Proposer les fiançailles à "+n.name+" ?",
     mariage:"Proposer le mariage à "+n.name+" ?"};
   const texts={amour:"Tu lui ouvres ton cœur. "+n.name+" peut accepter ou refuser librement, selon vos sentiments (amitié "+Math.round(f)+" / 100). Un refus ne change rien à votre amitié : aucune conséquence.",
-    fiance:"Une bague de fiançailles (120 MC, seulement si "+n.name+" accepte). Consentement des deux, refus libre et sans conséquence. Amitié actuelle : "+Math.round(f)+" / 100.",
-    mariage:"La cérémonie aura lieu au parc central, près de la fontaine, voisins invités, alliances et livre d'or du mariage (fête : 200 MC, seulement si "+n.name+" accepte). Refus libre et sans conséquence. Amitié actuelle : "+Math.round(f)+" / 100."};
+    fiance:"Une bague de fiançailles (40 MC, seulement si "+n.name+" accepte). Consentement des deux, refus libre et sans conséquence. Amitié actuelle : "+Math.round(f)+" / 100.",
+    mariage:"La cérémonie aura lieu au parc central, près de la fontaine, voisins invités, alliances et livre d'or du mariage (fête : 70 MC, seulement si "+n.name+" accepte). Refus libre et sans conséquence. Amitié actuelle : "+Math.round(f)+" / 100."};
   if(costs[kind]>S.coins){toast("Il te faut "+costs[kind]+" MC pour "+(kind==="fiance"?"la bague":"la fête de mariage")+" (solde : "+fmt(S.coins)+" MC). Gagne des MC par ta présence, ton métier ou les activités du parc.");return;}
   approachNeighbor(id,true);
   confirmBox(titles[kind],texts[kind],()=>{
@@ -4503,7 +5030,7 @@ function startCeremony(id){
   const r=romance(),L=life();
   r.ceremony={partnerId:id,step:0,at:now()};
   L.zone=null;L.inside=null;setMode("explore");setTab("social");
-  focusOn(17.5,12.5,Math.max(cam.scale,0.85));
+  focusOn(17.5,12.5,Math.max(cam.scale,0.44));
   S.player.tx=16.5;S.player.ty=14.3;
   n.inside=false;n.tx=18.5;n.ty=14.3;n.wanderAt=now()+90000;n.invitedUntil=0;
   const guestSpots=[[13.5,15],[15,15.4],[20,15.4],[21.5,15],[12.5,13.5],[22.5,13.5],[14,11],[21,11]];
@@ -4560,7 +5087,7 @@ function sharedHome(kind){
   const r=romance();
   if(kind==="commune"){
     r.sharedHome=true;
-    n.tx=13.6;n.ty=24.6;n.invitedUntil=now()+120000;n.wanderAt=now()+60000;
+    n.tx=13.6;n.ty=27.6;n.invitedUntil=now()+120000;n.wanderAt=now()+60000;
     toast("Maison commune : "+n.name+" s'installe chez toi. Vous vous retrouvez à la maison, au parc, partout.");
     chatAdd(n.name+" · époux","Je me sens déjà chez moi, avec toi. ",n.color);
     feel("","Maison commune avec "+n.name,10);
@@ -4801,7 +5328,7 @@ function childAction(childId,kind){
     const doc=doctorName();
     if(child.health>88&&!s.illness){toast(""+child.name+" va très bien : visite de contrôle rassurante"+(doc?" chez "+doc:"")+".");child.health=100;}
     else{
-      if(S.job!=="hopital"&&!spend(25,"Soin de l'enfant (médecin joueur)"))return;
+      if(S.job!=="hopital"&&!spend(7,"Soin de l'enfant (médecin joueur)"))return;
       child.health=clamp(child.health+35,0,100);child.happy=clamp(child.happy+5,0,100);
       toast(""+child.name+" est soigné·e en douceur"+(doc?" par "+doc+", médecin joueur·se":"")+" : santé "+Math.round(child.health)+" %.");
     }
@@ -4847,8 +5374,8 @@ function advanceSim(days){
     }
   }
   if(s.career.retired&&days>=80){
-    earn(180,"retraite douce versée par la cité");
-    toast("Retraite : pension de 180 MC versée. Le temps des jardins, des petits-enfants et des souvenirs.");
+    earn(60,"retraite douce versée par la cité");
+    toast("Retraite : pension de 60 MC versée. Le temps des jardins, des petits-enfants et des souvenirs.");
   }
   if(s.age>=65&&!s.career.retired&&S.job){
     toast("Tu entres dans la vieillesse : pense à la retraite douce, ton métier peut passer à la nouvelle génération (panneau Ma vie).");
@@ -4997,7 +5524,7 @@ function simHTML(L){
     '<div class="sub" style="margin:0">Niveau '+s.school.level+" · "+Math.round(s.school.xp)+" XP d'apprentissage"+(s.age<18?" · étape "+stage.name.toLowerCase():" · formation continue, mentorat entre voisins")+"</div></div>"+
     '<button class="btn small" data-sim-learn>'+(s.age<18?" Aller à l'école":" Se former")+"</button></div>"+
     '<div class="list-row"><span style="font-size:20px"></span><div class="grow"><b>Carrière</b>'+
-    '<div class="sub" style="margin:0">'+(s.career.retired?" Retraite douce · pension de 180 MC par saison · ancien métier : "+(s.career.jobName||"habitant·e de la cité")
+    '<div class="sub" style="margin:0">'+(s.career.retired?" Retraite douce · pension de 60 MC par saison · ancien métier : "+(s.career.jobName||"habitant·e de la cité")
       :S.job?BUILDINGS[S.job].jobIcon+" "+BUILDINGS[S.job].job+" · "+careerNames[s.career.level]+" · "+s.career.services+" service(s) accomplis"
       :s.age<18?"Encore à l'école : le métier viendra à l'âge adulte.":"Choisis un métier avec le bouton Ville (médecin, enseignant·e, policier·ère, caissier·ère…) et progresse en servant les habitants.")+"</div></div>"+
     (!s.career.retired&&S.job&&s.age>=55?'<button class="btn small sun" data-sim-retire> Prendre ma retraite</button>':"")+"</div></div>";
@@ -5041,7 +5568,7 @@ function bindSimHandlers(){
     const s=sim(),doc=doctorName();
     if(S.job==="hopital"){toast("Tu es médecin joueur·se : tu soignes les voisins, et tu te reposes quand il faut.");s.health=clamp(s.health+8,0,100);renderLife();return;}
     if(!s.illness&&s.health>88){toast("Visite de contrôle : tout va bien"+(doc?" chez "+doc:"")+". Continue les bons repas, le sommeil et les moments doux.");return;}
-    if(!spend(30,"Consultation chez un médecin joueur"))return;
+    if(!spend(8,"Consultation chez un médecin joueur"))return;
     s.illness=null;s.health=clamp(s.health+32,0,100);
     feel("","Soigné·e en douceur",8);
     toast("Consulté"+(doc?" par "+doc+", médecin joueur·se":"")+" : santé "+Math.round(s.health)+" %, petit bobo envolé.");
@@ -5077,7 +5604,7 @@ function bindSimHandlers(){
     const s=sim(),teacher=teacherName(),lot=schoolLot();
     s.school.xp+=18;s.school.level=1+Math.floor(s.school.xp/60);
     gainSkill(pick(["ecriture","amitie","nature","musique"]),8,true);
-    if(lot){S.player.tx=lot.rect.x+lot.rect.w/2;S.player.ty=lot.rect.y+lot.rect.h+0.7;focusOn(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2,Math.max(cam.scale,0.75));}
+    if(lot){S.player.tx=lot.rect.x+lot.rect.w/2;S.player.ty=lot.rect.y+lot.rect.h+0.7;focusOn(lot.rect.x+lot.rect.w/2,lot.rect.y+lot.rect.h/2,Math.max(cam.scale,0.44));}
     bubble(S.player,"",4000);
     feel("","Apprendre, à tout âge",5);
     toast(s.age<18?" Journée d'école"+(teacher?" avec "+teacher+", enseignant·e joueur·se":"")+" : niveau d'apprentissage "+s.school.level+"."
@@ -5087,7 +5614,7 @@ function bindSimHandlers(){
   $$("[data-sim-retire]").forEach(b=>b.onclick=()=>{
     const s=sim();
     confirmBox("Prendre ta retraite en douceur ?",
-      "Ton métier passe à la nouvelle génération. Pension de 180 MC par saison, temps pour la famille, le jardin et les souvenirs. Tu pourras toujours aider les voisins.",
+      "Ton métier passe à la nouvelle génération. Pension de 60 MC par saison, temps pour la famille, le jardin et les souvenirs. Tu pourras toujours aider les voisins.",
       ()=>{
         s.career.retired=true;s.career.jobName=S.job?BUILDINGS[S.job].job:"habitant·e de la cité";
         S.job=null;recomputeNeeds();
@@ -5103,7 +5630,7 @@ function bindSimHandlers(){
     if(s.festivalDone===key){toast("La fête vient d'avoir lieu : laisse le quartier souffler, la prochaine arrive.");return;}
     s.festivalDone=key;
     S.neighbors.forEach((n,i)=>{n.inside=false;n.tx=13+i*2;n.ty=14.8;n.wanderAt=now()+60000;addFriend(n.id,2);});
-    S.player.tx=17.5;S.player.ty=14.3;focusOn(17.5,12.5,Math.max(cam.scale,0.8));
+    S.player.tx=17.5;S.player.ty=14.3;focusOn(17.5,12.5,Math.max(cam.scale,0.44));
     life().needs.social=100;life().needs.loisirs=100;
     feel("","Fête du quartier",14);addRep(4);
     announce(""+pseudo()+""," "+(fest?fest.icon+" "+fest.name:season.icon+" Fête de saison")+" au parc central, près de la fontaine : tous les voisins sont invités !");
@@ -5139,7 +5666,7 @@ function bindSimHandlers(){
     renderLife();
   });
   $$("[data-sim-souvenir]").forEach(b=>b.onclick=()=>{
-    S.player.tx=17.5;S.player.ty=14.3;focusOn(17.5,12.5,Math.max(cam.scale,0.8));
+    S.player.tx=17.5;S.player.ty=14.3;focusOn(17.5,12.5,Math.max(cam.scale,0.44));
     bubble(S.player,"",5000);
     cityBookAdd("","Souvenir à la fontaine","Des fleurs déposées près de la fontaine, en mémoire des anciens du quartier.");
     chatSys("Un moment de souvenir près de la fontaine, en douceur, entre voisins.");
@@ -5151,6 +5678,7 @@ function bindSimHandlers(){
 /* ---------- Communication : proximité, amis, voix, épingle, profil ---------- */
 let syslineTimer=null;
 function showSysline(text){
+  return; /* le monde d'abord : rien par-dessus */
   const el=$("#sysline");if(!el||(!S.entered&&!/plein écran/i.test(text)))return; /* rien derrière l'accueil, sauf le plein écran */
   el.textContent=text;el.classList.add("show");
   clearTimeout(syslineTimer);
@@ -5270,7 +5798,7 @@ function commHTML(L){
 function bindCommHandlers(){
   const L=life();
   const go=$("#btn-go-circle");
-  if(go)go.onclick=()=>{L.zone=null;L.inside=null;S.player.tx=17.5;S.player.ty=14.2;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.75));toast("Tu rejoins le cercle de conversation de la fontaine.");};
+  if(go)go.onclick=()=>{L.zone=null;L.inside=null;S.player.tx=17.5;S.player.ty=14.2;setMode("explore");focusOn(17.5,12.5,Math.max(cam.scale,0.44));toast("Tu rejoins le cercle de conversation de la fontaine.");};
   const mic2=$("#btn-mic2");if(mic2)mic2.onclick=toggleMic;
   $$("[data-viewas]").forEach(b=>b.onclick=()=>{
     L.viewAs=b.dataset.viewas;
@@ -5506,11 +6034,11 @@ function objectValueIndex(obj){
   return (Math.round(rarity*age*10)/10)+" (rareté "+rarity+" × "+age.toFixed(1)+" jour(s))";
 }
 function moneyHTML(L){
-  return '<p class="sub" style="margin-bottom:8px"> Solde : <b>'+fmt(S.coins)+' MC</b> · 1 minute de présence réelle = 1 MC, <b>sans plafond</b>, aucun cumul hors ligne, onglets parallèles sans multiplication. La notoriété ne s\'achète jamais : réputation et amitié se gagnent en échangeant.</p>'+
+  return '<p class="sub" style="margin-bottom:8px">Solde : <b>'+fmt(S.coins)+' MC</b> · construction gratuite · présence, métiers, entraide rapportent.</p>'+
   '<div class="label">Usages du MC dans la cité</div>'+
-  '<p class="sub" style="margin:0">Services des métiers · livres écrits par les joueurs · compagnons dressés · objets et création libre · pilote qualifié · enchères et rachat taxé (5 % reversés à la cité) · récompenses de trésor partagées · achat de parcelles et construction.</p>'+
+  '<p class="sub" style="margin:0">Services des métiers · livres écrits par les joueurs · compagnons dressés · objets et création libre · pilote qualifié · enchères et rachat taxé (5 % reversés à la cité) · récompenses de trésor partagées · achat de parcelles. Construire est gratuit.</p>'+
   '<div class="label">Ton prix de service (métier)</div>'+
-  '<div class="row"><input class="field" id="service-price" type="number" min="5" max="500" value="'+L.servicePrice+'" style="width:110px" aria-label="Ton prix en MC"><span class="tag gold">MC</span>'+
+  '<div class="row"><input class="field" id="service-price" type="number" min="2" max="120" value="'+L.servicePrice+'" style="width:110px" aria-label="Ton prix en MC"><span class="tag gold">MC</span>'+
   '<button class="btn small" id="btn-my-service">Proposer mon service à un voisin</button></div>'+
   '<p class="sub" style="margin:4px 0 0">Prix fixé par toi, consentement du client, solde vérifié, échange journalisé.'+(S.job?" Ton métier : "+BUILDINGS[S.job].job+".":" Choisis d'abord un métier avec le bouton Ville pour vendre tes services.")+"</p>"+
   '<div class="label">Journal des échanges</div>'+
@@ -5523,11 +6051,11 @@ function bindMoneyHandlers(){
   const L=life();
   const btn=$("#btn-my-service");
   if(btn)btn.onclick=()=>{
-    L.servicePrice=clamp(+($("#service-price").value)||50,5,500);
+    L.servicePrice=clamp(+($("#service-price").value)||15,2,120);
     if(!S.job){toast("Choisis d'abord un métier avec le bouton Ville.");setTab("city");return;}
     const client=nearbyNeighbors()[0]||S.neighbors[0];
     if(!client){toast("Aucun client pour l'instant : les services commenceront avec les premiers habitants.");return;}
-    const accept=L.servicePrice<=140||Math.random()<0.4;
+    const accept=L.servicePrice<=40||Math.random()<0.4;
     confirmBox("Proposer ton service ?",
       "Tu proposes ton service de "+BUILDINGS[S.job].job.toLowerCase()+" à "+L.servicePrice+" MC (ton prix). Le client consent ou refuse avant tout paiement.",()=>{
       if(!accept){neighborSay(client,"C'est un peu cher pour moi, désolé·e !");toast("Le client refuse le prix : rien n'est prélevé.");return;}
@@ -5590,9 +6118,9 @@ function contextActions(){
       acts.push(["enter-building:"+lot.type,b.icon+" Entrer : "+b.name]);
       if(lot.type==="bibliotheque")acts.push(["read"," Lire un livre"]);
       if(lot.type==="ecole")acts.push(["learn-school"," Apprendre / enseigner"]);
-      if(lot.type==="supermarche")acts.push(["shop"," Acheter du pain · 12 MC"]);
-      if(lot.type==="restaurant")acts.push(["eat-out"," Manger au restaurant · 35 MC"]);
-      if(lot.type==="hopital")acts.push(["care"," Se faire soigner · 30 MC"]);
+      if(lot.type==="supermarche")acts.push(["shop"," Acheter du pain · 3 MC"]);
+      if(lot.type==="restaurant")acts.push(["eat-out"," Manger au restaurant · 10 MC"]);
+      if(lot.type==="hopital")acts.push(["care"," Se faire soigner · 8 MC"]);
     }
   });
   const near=nearbyNeighbors();
@@ -5626,15 +6154,15 @@ function runContextAction(id){
       toast("Tu cuisines un bon plat maison : faim apaisée.");break;}
     case "drink-fountain":L.needs.soif=100;bubble(S.player,"",3500);toast("Eau fraîche de la fontaine : soif apaisée.");break;
     case "sit":L.needs.fatigue=clamp(L.needs.fatigue+16,0,100);S.player.pose={kind:"assis",until:now()+5000};bubble(S.player,"Un moment au calme.",3500);toast("Un moment sur un banc du parc, à regarder la cité vivre.");break;
-    case "circle":S.player.tx=17.5;S.player.ty=14.2;focusOn(17.5,12.5,Math.max(cam.scale,0.75));toast("Cercle de conversation : les voisins proches t'entendent.");break;
+    case "circle":S.player.tx=17.5;S.player.ty=14.2;focusOn(17.5,12.5,Math.max(cam.scale,0.44));toast("Cercle de conversation : les voisins proches t'entendent.");break;
     case "play-pet":if(L.pet){L.pet.happy=clamp(L.pet.happy+14,0,100);bubble(S.player,""+PET_TYPES[L.pet.type].icon,3500);}break;
     case "mailbox":openMailbox("player");break;
     case "ask":if(typeof startRequestPose==="function")startRequestPose(true);break;
     case "basement":S.level=-1;setMode("build");toast("Sous-sol : édite ta cave.");break;
     case "read":gainSkill("ecriture",8);bubble(S.player,"",4000);toast("Lecture au calme à la bibliothèque.");break;
-    case "shop":if(spend(12,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("Pain frais dans ton sac, merci au caissier joueur !");}break;
-    case "eat-out":if(spend(35,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);toast("Repas chez le restaurateur joueur : délicieux.");}break;
-    case "care":if(spend(30,"Soin à l'hôpital (médecin joueur)")){L.needs.fatigue=clamp(L.needs.fatigue+25,0,100);L.needs.froid=clamp(L.needs.froid+25,0,100);toast("Soigné par un médecin joueur : tu te sens mieux.");}break;
+    case "shop":if(spend(3,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("Pain frais dans ton sac, merci au caissier joueur !");}break;
+    case "eat-out":if(spend(10,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);toast("Repas chez le restaurateur joueur : délicieux.");}break;
+    case "care":if(spend(8,"Soin à l'hôpital (médecin joueur)")){L.needs.fatigue=clamp(L.needs.fatigue+25,0,100);L.needs.froid=clamp(L.needs.froid+25,0,100);toast("Soigné par un médecin joueur : tu te sens mieux.");}break;
     case "greet":{const n=nearbyNeighbors()[0];if(n){addFriend(n.id,2);L.needs.social=clamp(L.needs.social+12,0,100);bubble(S.player,"",3000);neighborSay(n,pick(["Salut ! ","Belle journée, non ? ","Tu as vu comme la cité grandit ? "]));}break;}
     case "moment":sharedActivity(arg,pick(SHARED_ACTS).id);break;
     case "spouse-chat":setTab("social");setChannel("epoux");break;
@@ -5646,7 +6174,7 @@ function runContextAction(id){
       if(!it||!n){toast("Rien à offrir dans ton sac.");break;}
       removeItem(it.id);addFriend(n.id,7);neighborSay(n,"Oh, merci pour ce cadeau ! ");break;}
     case "flashlight":useItem("lampe");break;
-    case "go-park":S.player.tx=17.5;S.player.ty=14.5;focusOn(17.5,12.5,Math.max(cam.scale,0.72));break;
+    case "go-park":S.player.tx=17.5;S.player.ty=14.5;focusOn(17.5,12.5,Math.max(cam.scale,0.44));break;
   }
   renderLife();
 }
@@ -5890,7 +6418,7 @@ function tickPresence(t){
     const intoMin=Math.floor(L.presenceVisibleSec%60);
     tag.textContent=document.visibilityState!=="visible"?"en pause (onglet masqué)"
       :!isPresenceLeader()?"autre onglet actif : pas de double crédit"
-      :"+1 MC dans "+(60-intoMin)+" s";
+      :"Présence · "+(60-intoMin)+" s";
   }
   const sess=$("#presence-session");
   if(sess){
@@ -5972,7 +6500,7 @@ function tickLife(t){
   if(S.neighbors.length&&t>L.lastBookTick){
     L.lastBookTick=t+rnd(35000,60000);
     L.books.forEach(book=>{
-      const chance=clamp(0.75-book.price/320,0.12,0.7);
+      const chance=clamp(0.75-book.price/110,0.12,0.7);
       if(Math.random()<chance){
         book.sales++;L.bookSales++;
         const buyer=pick(S.neighbors);
@@ -6041,7 +6569,7 @@ const CHARTER=[
   {icon:"",title:"6 · La compétition de la beauté",text:"On se mesure à la beauté, au luxe, à la taille du domaine et surtout à l'attractivité : plus une ville est belle et répond aux besoins, plus les habitants restent et la population grandit. La ville la mieux classée gagne — d'autres villes ouvrent selon le nombre de joueurs."},
   {icon:"",title:"7 · Communication de proximité",text:"Bulles de parole sans prénom au-dessus des mims — on se reconnaît à l'apparence. On n'entend que les voisins proches, le cercle de conversation est autour de la fontaine, les amis se parlent de loin. Voix pair à pair sans enregistrement, micro coupé par défaut. Dans un bâtiment ou un véhicule, l'épingle n'est visible que par les amis et le groupe."},
   {icon:"",title:"8 · Courrier secret privé",text:"Une boîte aux lettres sans nom devant chaque parcelle occupée. Les lettres sont strictement privées, réservées au destinataire, jamais publiques. Signature au choix."},
-  {icon:"",title:"9 · MimsCoin de présence",text:"1 minute de présence réelle = 1 MimsCoin, sans plafond. Aucun cumul hors ligne. Les MC paient construction, parcelles, enchères, services des métiers et livres, aux prix fixés par les joueurs, avec consentement avant paiement."},
+  {icon:"",title:"9 · MimsCoin de présence",text:"1 minute de présence réelle = 1 MimsCoin, sans plafond. Aucun cumul hors ligne. Construire sa maison est gratuit. Les MC paient parcelles, enchères, services des métiers, livres et objets spéciaux, avec consentement avant paiement."},
   {icon:"",title:"10 · Amour et mariages consentis",text:"Amitié, amour, fiançailles, mariage : toujours par proposition et consentement des deux. Refus libre, sans conséquence. Cérémonie au parc central, maison commune et domaine familial pour ceux qui le souhaitent."},
   {icon:"",title:"11 · Une vie humaine, en douceur",text:"Simulation de vie humaine douce et physique humaine : enfance, école, métier, famille et enfants, vieillesse, retraite, héritage et générations ; marcher, danser, nager, porter, se fatiguer, avoir faim, dormir, guérir. Saisons, fêtes et anniversaires rythment la cité."},
   {icon:"",title:"12 · La notoriété ne s'achète jamais",text:"La réputation se gagne par la gentillesse, l'entraide et les services rendus. Aucun MimsCoin, aucun coup de pouce ne peut l'acheter."},
@@ -6481,7 +7009,7 @@ function renderGameMaster(){
     G.draft="";askGameMaster(G.theme,text,$("#ask-mode")?$("#ask-mode").value:"auto");
   };
   const pose=$("#btn-ask-pose");if(pose)pose.onclick=()=>{setMode("explore");startRequestPose(false);
-    S.player.tx=17.5;S.player.ty=14.6;focusOn(17.5,12.5,Math.max(cam.scale,0.78));
+    S.player.tx=17.5;S.player.ty=14.6;focusOn(17.5,12.5,Math.max(cam.scale,0.44));
     toast("Tu rejoins la fontaine en pose de demande, comme les voisins.");};
   const gc=$("#btn-master-charter");if(gc)gc.onclick=openCharter;
   const gm=$("#btn-master-mailbox");if(gm)gm.onclick=()=>openMailbox("player");
@@ -6577,7 +7105,7 @@ function showTab(id){
   $$("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
   $$(".tabpage").forEach(pg=>pg.classList.toggle("on",pg.id==="tab-"+id));
   const t=$("#panel-title");if(t)t.textContent=PANEL_TITLES[id]||"Panneau";
-  $$("#panel-chips button").forEach(b=>b.classList.toggle("on",b.dataset.chip===id));
+  $$("#more-menu button").forEach(b=>b.classList.toggle("on",b.dataset.chip===id));
   syncModeNav();
 }
 function refreshStageSize(){requestAnimationFrame(()=>{resize();});}
@@ -6600,16 +7128,19 @@ function goMode(m){
     CAM.follow=true;
     refreshStageSize();
   }else if(m==="discuss"){
+    if($("#app").classList.contains("panel-open")&&UI.tab==="social"){goMode("explore");return;}
     setTab("social");renderNeighbors();renderRomance();updateProxInfo();
   }else if(m==="build"){
+    if($("#app").classList.contains("build-open")){goMode("explore");fitWorld();return;}
     openBuild();
   }else if(m==="city"){
+    if($("#app").classList.contains("panel-open")&&UI.tab==="city"&&!$("#app").classList.contains("build-open")){goMode("explore");return;}
     setTab("city");renderCity();
   }
 }
 function openBuild(){
   S.mode="build";UI.mode="build";CAM.follow=false;
-  if(buildCount()===0&&S.tool==="select")S.tool="wall"; /* premier geste : poser un mur */
+  if(!TOOLS.some(t=>t.id===S.tool))S.tool="wall"; /* premier geste : poser un mur */
   const app=$("#app");app.classList.add("panel-open","build-open");
   app.classList.remove("build-preview","drawer-open");
   UI.preview=false;const pv=$("#btn-build-preview");if(pv)pv.textContent="Aperçu";
@@ -6619,9 +7150,12 @@ function openBuild(){
   const cy=r.y+r.h/2;
   requestAnimationFrame(()=>{
     resize();
-    /* grille facile à viser : parcelle centrée, au-dessus du dock d'outils */
-    focusOn(cx,cy,window.innerWidth>760?1.12:1.02);
-    cam.oy-=window.innerWidth>760?46:74;
+    /* parcelle entière dans l'écran, au-dessus du dock */
+    const wTiles=S.ownedRects.reduce((a,x)=>a+x.w,0);
+    const fitW=(CW-16)/((wTiles+r.h)*64);
+    const fitH=(CH-210)/((wTiles+r.h)*32+166);
+    focusOn(cx,cy,clamp(Math.min(fitW,fitH),0.24,0.62));
+    cam.oy-=64;
   });
   if(!UI.buildSeen){UI.buildSeen=true;
     /* la barre Construire explique déjà : rien par-dessus la grille */}
@@ -6631,9 +7165,9 @@ function toggleBuildPreview(){
   $("#app").classList.toggle("build-preview",UI.preview);
   if(UI.preview)$("#app").classList.remove("drawer-open");
   S.roofInEdit=UI.preview;
-  $("#btn-build-preview").textContent=UI.preview?"Reprendre l'édition":"Aperçu";
+  $("#btn-build-preview").textContent=UI.preview?"Éditer":"Aperçu";
   renderBuildPanel();refreshStageSize();
-  if(UI.preview)toast("Aperçu de ta maison, toit en place. Reprends l'édition pour continuer.");
+  
 }
 (function injectBuildPreviewCSS(){
   const st=document.createElement("style");
@@ -6643,7 +7177,7 @@ function toggleBuildPreview(){
 
 /* ---------- Villes : une ouverte, les autres verrouillées ---------- */
 function renderCityChoice(){
-  $("#city-choice").innerHTML=CITIES.map(c=>
+  const ccEl=$("#city-choice");if(!ccEl)return;ccEl.innerHTML=CITIES.map(c=>
     '<button class="city-card'+(c.open?" on":" locked")+'" data-city="'+c.id+'" '+(c.open?"":"disabled")+'>'+
     '<span class="ic">'+c.icon+'</span><span class="nm">'+c.name+'</span>'+
     '<small>'+c.desc+'</small>'+
@@ -6659,8 +7193,8 @@ const LOOK_ROWS=[
   {key:"skin",label:"Visage",type:"color",values:[["#f7d7b5","Clair"],["#e8c39a","Sable"],["#d9a06b","Doré"],["#a96b3f","Cuivre"],["#6e4423","Ébène"]]},
   {key:"expression",label:"Expression de base",type:"choice",values:[["neutre","","Neutre"],["sourire","","Sourire"],["rire","","Rire"],["clin","","Clin d'œil"],["etonne","","Étonné"],["concentre","","Concentré"],["fier","","Fier"]]},
   {key:"hair",label:"Dessus / cheveux",type:"color",values:[["#3a2a1a","Brun"],["#6b4423","Châtain"],["#b5651d","Roux"],["#d9c6a5","Blond"],["#9c4a3c","Auburn"],["#46617a","Bleu"],["#6d5c8d","Violet"],["#7a8b6f","Sauge"],["#e8e2d2","Perle"]]},
-  {key:"hairStyle",label:"Finition du dessus",type:"choice",values:[["court","","Courts"],["long","","Longs"],["chignon","","Chignon"],["crete","","Crête"],["aucun","","Aucune"]]},
-  {key:"accessory",label:"Accessoire",type:"choice",values:[["aucun","","Aucun"],["casquette","","Casquette"],["chapeau","","Chapeau"],["bonnet","","Bonnet"],["casque","","Casque audio"],["fleur","","Fleur"],["lunettes","","Lunettes"],["soleil","","Lunettes de soleil"],["echarpe","","Écharpe"]]}
+  {key:"hairStyle",label:"Finition du dessus",type:"choice",values:[["court","","Courts"],["long","","Longs"],["chignon","","Chignon"],["aucun","","Aucune"]]},
+  {key:"accessory",label:"Accessoire",type:"choice",values:[["aucun","","Aucun"],["casquette","","Casquette"],["chapeau","","Chapeau"],["bonnet","","Bonnet"],["casque","","Casque"],["fleur","","Fleur"],["lunettes","","Lunettes"],["soleil","","Soleil"],["echarpe","","Écharpe"]]}
 ];
 function accountLook(){
   if(!ACCOUNT.look){ensureLife();ACCOUNT.look={...S.life.look};}
@@ -6705,7 +7239,7 @@ function animateAccountPreview(){
 }
 function renderAccountLook(){
   const look=accountLook(),box=$("#account-look");if(!box)return;
-  box.innerHTML=LOOK_ROWS.map(row=>{
+  box.innerHTML=LOOK_ROWS.filter(row=>row.key==="outfitColor"||row.key==="accessory").map(row=>{
     const btns=row.type==="color"
       ?row.values.map(([v,n])=>'<button data-look-key="'+row.key+'" data-look-val="'+v+'" style="background:'+v+'" class="'+(look[row.key]===v?"on":"")+'" aria-label="'+row.label+" : "+n+'" title="'+n+'"></button>').join("")
       :row.values.map(([v,ic,n])=>'<button data-look-key="'+row.key+'" data-look-val="'+v+'" class="'+(look[row.key]===v?"on":"")+'"><span class="ic">'+ic+"</span>"+n+"</button>").join("");
@@ -6719,114 +7253,41 @@ function renderAccountLook(){
 }
 function syncAccountUI(){
   const input=$("#account-pseudo");if(input&&input.value!==ACCOUNT.pseudo)input.value=ACCOUNT.pseudo;
-  const st=$("#profile-status");
-  if(st)st.textContent=ACCOUNT.created
-    ?"Profil de "+pseudo()+" prêt. Pense à le sauvegarder en fichier pour le reprendre lors d'une prochaine visite."
-    :(ACCOUNT.pseudo?"Profil de "+ACCOUNT.pseudo+" en création. Solde de départ : 3 000 MC. Sauvegarde-le en fichier pour pouvoir le reprendre."
-                    :"Nouveau profil : confirme ton âge et choisis un pseudo. Tu commenceras avec 3 000 MC pour ta première maison.");
-  renderAccountLook();renderCityChoice();
+  renderAccountLook();
 }
 const cleanPseudo=v=>String(v||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,16);
 function charterOkNow(){
   return !!(ENTRY_STATE.charterRead||S.charterAccepted||ACCOUNT.charterAccepted);
 }
 function ageOkNow(){return !!(ENTRY_STATE.ageOk||ACCOUNT.ageConfirmed);}
-const ENTRY_STEPS=[
-  {id:"entry-step-account",label:"Compte",next:"Créer mon cube"},
-  {id:"entry-step-cube",label:"Ton cube",next:"Lire la charte"},
-  {id:"entry-step-charter",label:"Charte",next:"Charte lue — continuer"},
-  {id:"entry-step-enter",label:"Entrer",next:""}
-];
-function entryStepProblem(step){
-  if(step===0){
-    if(!ageOkNow())return ENTRY_STATE.ageRefused
-      ?"MimsPark est réservé aux adultes de 25 ans et plus : tu ne peux pas entrer pour l'instant."
-      :"Confirme d'abord que tu as 25 ans ou plus.";
-    if(!ACCOUNT.pseudo.trim())return "Choisis un pseudo pour continuer.";
-  }
-  if(step===2&&!charterOkNow())return "Fais défiler la charte jusqu'au bout pour continuer.";
-  return "";
-}
+function entryStepProblem(){return "";}
 function updateEntryUI(){
-  const step=clamp(ENTRY_STATE.step,0,3);
-  ENTRY_STATE.step=step;
-  $("#entry").dataset.step=String(step);
-  ENTRY_STEPS.forEach((st,i)=>{
-    const el=document.getElementById(st.id);
-    if(el)el.classList.toggle("on",i===step);
-  });
-  $$(".entry-progress span").forEach((el,i)=>el.classList.toggle("on",i<=step));
-  const label=$("#entry-step-label");
-  if(label)label.textContent="Étape "+(step+1)+" sur 4 · "+ENTRY_STEPS[step].label;
-  const prev=$("#entry-prev"),next=$("#entry-next"),msg=$("#entry-msg");
-  if(prev)prev.style.display=step===0?"none":"";
-  if(next){
-    next.style.display=step===3?"none":"";
-    next.textContent=ENTRY_STEPS[step].next;
-    next.disabled=!!entryStepProblem(step);
-  }
-  if(msg)msg.textContent=step===3?"":entryStepProblem(step);
-  const ageYes=$("#age-yes"),ageNo=$("#age-no"),ageStatus=$("#age-status");
-  if(ageYes)ageYes.classList.toggle("on",ageOkNow());
-  if(ageNo)ageNo.classList.toggle("on",!!ENTRY_STATE.ageRefused&&!ageOkNow());
-  if(ageStatus)ageStatus.textContent=ageOkNow()
-    ?"Âge confirmé : bienvenue parmi les adultes de la cité."
-    :ENTRY_STATE.ageRefused
-      ?"MimsPark est pensé pour des adultes de 25 ans : reviens nous voir plus tard."
-      :"Choisis une réponse pour continuer.";
-  const gate=$("#charter-gate-note");
-  if(gate)gate.textContent=charterOkNow()
-    ?"Charte lue jusqu'au bout : tu peux continuer, puis l'accepter à l'entrée."
-    :"Fais défiler la charte jusqu'au serment final pour pouvoir continuer.";
-  const pop=populationCount();
-  const recapPseudo=$("#recap-pseudo");
-  if(recapPseudo)recapPseudo.textContent=ACCOUNT.pseudo.trim()?ACCOUNT.pseudo.trim()+", ton compte est prêt":"Ton compte";
-  const recapPop=$("#recap-pop");
-  if(recapPop)recapPop.textContent="Population : "+pop+" habitant"+(pop>1?"s":"");
-  const popTag=$("#entry-pop-tag");
-  if(popTag)popTag.textContent="Valfleur ouverte · population : "+pop+" · terrain vierge";
   const btn=$("#btn-enter");
-  if(btn){
-    const ok=ageOkNow()&&!!ACCOUNT.pseudo.trim()&&charterOkNow();
-    btn.disabled=!ok;
-    btn.textContent=!ageOkNow()?"Réservé aux 25 ans et plus"
-      :!ACCOUNT.pseudo.trim()?"Choisis un pseudo pour entrer"
-      :!charterOkNow()?"Lis la charte jusqu'au bout pour entrer"
-      :ACCOUNT.created?"Reprendre — retour à la cité"
-      :"J'accepte la charte — entrer dans la cité";
-  }
-  if(step===1)drawAccountPreview();
+  if(btn)btn.textContent=ACCOUNT.created?"Jouer":"J'ai 25 ans + · J'accepte · Jouer";
+  drawAccountPreview();
 }
-function setEntryStep(step){
-  ENTRY_STATE.step=clamp(step,0,3);
-  updateEntryUI();
-  const el=document.getElementById(ENTRY_STEPS[ENTRY_STATE.step].id);
-  if(el)el.scrollTop=0;
-}
+function setEntryStep(){updateEntryUI();}
 function refreshEnterGate(){updateEntryUI();}
 function openAccount(){
   syncAccountUI();
   $("#entry").classList.add("open");
-  /* retour d'un profil connu : directement à l'écran Entrer */
-  setEntryStep(ACCOUNT.created&&ageOkNow()&&charterOkNow()?3:0);
+  updateEntryUI();
   animateAccountPreview();
 }
 function enterPark(){
-  const name=cleanPseudo(ACCOUNT.pseudo);
-  if(!ageOkNow()){setEntryStep(0);return;}
-  if(!name){setEntryStep(0);$("#account-pseudo").focus();return;}
-  if(!charterOkNow()){setEntryStep(2);return;}
-  ACCOUNT.pseudo=name;ACCOUNT.ageConfirmed=true;applyAccountLook();
+  /* un geste : 25 ans +, charte acceptée, on joue. Pseudo facultatif. */
+  const name=cleanPseudo(ACCOUNT.pseudo)||"Mim";
+  ACCOUNT.pseudo=name;ACCOUNT.ageConfirmed=true;ENTRY_STATE.ageOk=true;
+  ENTRY_STATE.charterRead=true;applyAccountLook();
   const firstEntry=!ACCOUNT.created;
   ACCOUNT.created=true;ACCOUNT.charterAccepted=true;
   S.entered=true;S.charterAccepted=true;S.player.name=name;
-  S.player.face={x:0.35,y:0.85}; /* de face à l'arrivée : on voit ton cube */
+  S.player.face={x:0.35,y:0.85};
   S.pop=populationCount();
   $("#entry").classList.remove("open");
   if(firstEntry){$("#chatlog").innerHTML="";lastChatKey="";welcomeChat();}
   goMode("explore");
   requestAnimationFrame(()=>{resize();fitWorld();});
-  if(firstEntry&&typeof gameMasterWelcome==="function")setTimeout(gameMasterWelcome,900);
   if(firstEntry)startTutorial();
   updateHUD();renderNeighbors();renderRanks();
 }
@@ -6837,12 +7298,12 @@ function toggleFullscreen(){
   if(doc.fullscreenElement){doc.exitFullscreen&&doc.exitFullscreen();}
   else if(doc.documentElement.requestFullscreen){
     const pr=doc.documentElement.requestFullscreen();
-    if(pr&&pr.catch)pr.catch(()=>toast("Plein écran refusé par le navigateur. Tu peux l'activer depuis le menu du navigateur ; le jeu reste entièrement jouable ainsi."));
-  }else toast("Plein écran non disponible dans ce navigateur. Le jeu reste entièrement jouable ainsi.");
+    if(pr&&pr.catch)pr.catch(()=>toast("Plein écran refusé"));
+  }else toast("Plein écran indisponible");
 }
 document.addEventListener("fullscreenchange",()=>{
   const b=$("#btn-fullscreen");
-  if(b)b.textContent=document.fullscreenElement?"Quitter le plein écran":"Plein écran";
+  if(b)b.textContent="⛶";b.title=document.fullscreenElement?"Quitter le plein écran":"Plein écran";
   refreshStageSize();
   setTimeout(()=>{resize();if(CAM.follow&&S.mode==="explore")centerOnPlayer();},80);
 });
@@ -6861,28 +7322,37 @@ function joyLoop(){
   }
   requestAnimationFrame(joyLoop);
 }
+function joyEls(){return {base:$("#joystick"),knob:$("#joy-knob")};}
+function joySetKnob(dx,dy){
+  const {knob}=joyEls();if(!knob)return;
+  knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
+}
+function joyStart(e){
+  const {base}=joyEls();if(!base)return;
+  const stage=$("#stage"),sr=stage.getBoundingClientRect();
+  const cx=clamp(e.clientX-sr.left,54,sr.width-54);
+  const cy=clamp(e.clientY-sr.top,54,sr.height-54);
+  JOY.active=true;JOY.id=e.pointerId;JOY.x=0;JOY.y=0;
+  JOY.cx=sr.left+cx;JOY.cy=sr.top+cy;
+  base.style.left=cx+"px";base.style.top=cy+"px";
+  base.classList.add("on");joySetKnob(0,0);
+}
+function joyMove(e){
+  if(!JOY.active||e.pointerId!==JOY.id)return;
+  let dx=e.clientX-JOY.cx,dy=e.clientY-JOY.cy;
+  const max=42,d=Math.hypot(dx,dy);
+  if(d>max){dx=dx/d*max;dy=dy/d*max;}
+  if(d<8){JOY.x=0;JOY.y=0;}else{JOY.x=dx/max;JOY.y=dy/max;}
+  joySetKnob(dx,dy);
+}
+function joyEnd(){
+  const {base}=joyEls();
+  JOY.active=false;JOY.id=null;JOY.x=0;JOY.y=0;
+  if(base)base.classList.remove("on");
+  joySetKnob(0,0);
+  S.player.tx=S.player.x;S.player.ty=S.player.y;
+}
 function bindJoystick(){
-  const base=$("#joystick"),knob=$("#joy-knob");if(!base)return;
-  const setKnob=(dx,dy)=>{knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";};
-  const move=e=>{
-    const r=base.getBoundingClientRect();
-    let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
-    const max=r.width/2-10,d=Math.hypot(dx,dy);
-    if(d>max){dx=dx/d*max;dy=dy/d*max;}
-    JOY.x=dx/max;JOY.y=dy/max;setKnob(dx,dy);
-  };
-  const end=e=>{
-    if(JOY.id!==null&&e.pointerId!==JOY.id)return;
-    JOY.active=false;JOY.id=null;JOY.x=0;JOY.y=0;setKnob(0,0);
-    S.player.tx=S.player.x;S.player.ty=S.player.y;
-  };
-  base.addEventListener("pointerdown",e=>{
-    e.preventDefault();base.setPointerCapture(e.pointerId);
-    JOY.active=true;JOY.id=e.pointerId;move(e);
-  });
-  base.addEventListener("pointermove",e=>{if(JOY.active&&e.pointerId===JOY.id)move(e);});
-  base.addEventListener("pointerup",end);
-  base.addEventListener("pointercancel",end);
   requestAnimationFrame(joyLoop);
 }
 
@@ -6900,20 +7370,20 @@ function buildCount(){
 let tutHello=false;
 function tutHelloDone(){tutHello=true;}
 const TUT_STEPS=[
-  {text:"Bienvenue à Valfleur. Déplace ton mim avec le joystick, en bas à gauche.",
+  {text:"Pouce gauche : bouge",
    pulse:null,show:()=>goMode("explore"),
    base:()=>({x:S.player.x,y:S.player.y}),
    done:b=>Math.hypot(S.player.x-b.x,S.player.y-b.y)>1.2},
-  {text:"Rejoins la fontaine du parc central, droit devant toi.",
+  {text:"Va à la fontaine",
    pulse:null,show:()=>{goMode("explore");CAM.follow=true;
      S.player.tx=17.5;S.player.ty=15.2;},
    base:()=>({}),
    done:()=>Math.hypot(S.player.x-17.5,S.player.y-12.5)<3.4},
-  {text:"Dis bonjour : bouton Discuter, un mot ou le geste Saluer.",
+  {text:"Dis bonjour",
    pulse:"discuss",show:()=>goMode("discuss"),
    base:()=>{tutHello=false;return{};},
    done:()=>tutHello},
-  {text:"Construire : touche la grille de ta parcelle pour poser ton premier mur.",
+  {text:"Construire : touche la grille",
    pulse:"build",show:()=>{S.tool="wall";openBuild();},
    base:()=>({n:buildCount()}),
    done:b=>buildCount()>b.n}
@@ -6934,7 +7404,7 @@ function tutAdvance(){
   TUT.step++;
   if(TUT.step>=TUT_STEPS.length){
     TUT.done=true;TUT.step=-1;tutRender();
-    toast("Ta maison commence. Quand tu voudras : Ville pour voter le premier bâtiment commun, Discuter pour la vie sociale.");
+    toast("À toi de construire");
     chatSys(pseudo()+" a posé la première pierre de "+city().name+". La cité peut grandir.");
     burst(S.player.x,S.player.y);
     return;
@@ -6959,19 +7429,33 @@ setInterval(()=>{
 /* ---------- Branchements du HUD clair ---------- */
 (function bindClearHUD(){
   ensureLife();accountLook();applyAccountLook();
-  /* raccourcis de panneaux (Ville est le hub) */
-  const chips=[["city","Ville"],["parcels","Parcelles libres"],["ranks","Classements"],
-    ["life","Ma vie"],["master","Maître du jeu"],["account","Compte"],["help","Aide"],["charter","Charte"]];
-  $("#panel-chips").innerHTML=chips.map(([id,label])=>
-    '<button data-chip="'+id+'">'+label+"</button>").join("");
-  $$("#panel-chips button").forEach(b=>b.onclick=()=>{
+  /* Navigation simple : les 4 modes en bas, et ce menu discret pour le
+     reste. Aucune rangée de puces dans Discuter ni dans Ville. */
+  const menuItems=[["parcels","Parcelles"],["ranks","Classements"],
+    ["life","Ma vie"],["master","Maître du jeu"],["account","Compte"],
+    ["help","Aide"],["charter","Charte"]];
+  const moreMenu=$("#more-menu"),moreBtn=$("#btn-more");
+  const closeMenu=()=>{moreMenu.classList.remove("open");
+    moreBtn.setAttribute("aria-expanded","false");};
+  moreMenu.innerHTML=menuItems.map(([id,label])=>
+      '<button data-chip="'+id+'">'+label+"</button>").join("");
+  moreBtn.onclick=e=>{
+    e.stopPropagation();
+    const open=moreMenu.classList.toggle("open");
+    moreBtn.setAttribute("aria-expanded",open?"true":"false");
+  };
+  document.addEventListener("click",e=>{
+    if(moreMenu.classList.contains("open")&&!moreMenu.contains(e.target))closeMenu();
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+  $$("#more-menu button").forEach(b=>b.onclick=()=>{
     const id=b.dataset.chip;
+    closeMenu();
     if(id==="charter"){openCharter();return;}
     if(id==="account"){openAccount();return;}
     if(id==="help"){goMode("explore");startTutorial();
-      toast("Première minute relancée : suis l'objectif en haut de l'écran.");return;}
+      toast("Suis l'objectif en haut");return;}
     setTab(id);
-    if(id==="city")renderCity();
     if(id==="parcels")renderAuctions();
     if(id==="ranks")renderRanks();
     if(id==="life")renderLife();
@@ -6982,29 +7466,49 @@ setInterval(()=>{
     if(S.mode==="build"){$("#app").classList.remove("drawer-open");return;}
     goMode("explore");
   };
+  const panelHead=$("#panel-head");
+  if(panelHead){
+    let headY=null;
+    panelHead.addEventListener("pointerdown",e=>{headY=e.clientY;});
+    panelHead.addEventListener("pointermove",e=>{
+      if(headY!==null&&e.clientY-headY>56){
+        headY=null;
+        if(S.mode==="build")$("#app").classList.remove("drawer-open");
+        else goMode("explore");
+      }
+    });
+    panelHead.addEventListener("pointerup",()=>{headY=null;});
+    panelHead.addEventListener("pointercancel",()=>{headY=null;});
+  }
   $("#btn-build-back").onclick=()=>{goMode("explore");fitWorld();};
   const actBtn=$("#btn-actions");
   if(actBtn)actBtn.onclick=()=>{
     contextOpen=!contextOpen;life().lastContext="";updateContextBar();
   };
-  /* dock Construire : couleurs, catalogue, étages en tiroir à la demande */
-  $$("#build-dock [data-dock]").forEach(b=>b.onclick=()=>{
-    const app=$("#app");
-    const was=app.classList.contains("drawer-open")&&b.classList.contains("on");
-    $$("#build-dock [data-dock]").forEach(x=>x.classList.remove("on"));
-    if(was){app.classList.remove("drawer-open");return;}
-    b.classList.add("on");app.classList.add("drawer-open");
-    const page=$("#tab-build");
-    const target=b.dataset.dock==="palette"?$("#palette")
-      :b.dataset.dock==="catalog"?$("#catalog"):$("#floor-btns");
-    setTimeout(()=>{if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
-      else if(page)page.scrollTop=0;},60);
-  });
+  /* dock Construire : annuler, refaire, étages, couleur, meubles */
+  $("#btn-undo").onclick=buildUndo;
+  $("#btn-redo").onclick=buildRedo;
+  $("#dock-add-floor").onclick=addFloorFree;
+  $("#dock-floor").onclick=()=>{
+    const levels=[...(S.basement?[-1]:[]),...S.levels.map((_,i)=>i)];
+    const next=levels[(levels.indexOf(S.level)+1)%levels.length];
+    S.level=next;S.selection=null;renderBuildPanel();
+  };
+  $("#dock-color").onclick=()=>setBuildStrip("color");
+  $("#dock-catalog").onclick=()=>{S.tool="object";setBuildStrip("catalog");renderBuildPanel();};
+  $("#dock-rotate").onclick=()=>{
+    const sel=S.selection;
+    if(sel&&sel.kind==="object")buildCommit(()=>{sel.obj.rot=((sel.obj.rot||0)+1)%4;});
+    else toast("Touche un meuble posé");
+  };
+  $("#dock-plus").onclick=()=>{
+    $("#app").classList.toggle("drawer-open");
+  };
   $("#btn-build-preview").onclick=toggleBuildPreview;
   $("#btn-fullscreen").onclick=toggleFullscreen;
   $("#btn-account").onclick=openAccount;
   $("#btn-help").onclick=()=>{goMode("explore");startTutorial();
-    toast("Première minute relancée : suis l'objectif en haut de l'écran.");};
+    toast("Suis l'objectif en haut");};
   $("#obj-show").onclick=()=>{const st=TUT_STEPS[TUT.step];if(st)st.show();};
   $("#obj-skip").onclick=()=>tutClose();
   /* compte */
@@ -7013,34 +7517,17 @@ setInterval(()=>{
     ACCOUNT.pseudo=cleanPseudo(input.value);
     syncAccountUI();updateEntryUI();
   });
-  $("#age-yes").onclick=()=>{
-    ENTRY_STATE.ageOk=true;ENTRY_STATE.ageRefused=false;ACCOUNT.ageConfirmed=true;
-    updateEntryUI();
-  };
-  $("#age-no").onclick=()=>{
-    ENTRY_STATE.ageOk=false;ENTRY_STATE.ageRefused=true;ACCOUNT.ageConfirmed=false;
-    updateEntryUI();
-  };
-  $("#btn-charter-end").onclick=()=>{
-    const sc=$("#charter-scroll");
-    if(sc)sc.scrollTo({top:sc.scrollHeight,behavior:"smooth"});
-  };
-  $("#entry-prev").onclick=()=>setEntryStep(ENTRY_STATE.step-1);
-  $("#entry-next").onclick=()=>{
-    if(entryStepProblem(ENTRY_STATE.step)){updateEntryUI();return;}
-    setEntryStep(ENTRY_STATE.step+1);
-  };
   $("#btn-enter").onclick=enterPark;
   $("#btn-profile-save").onclick=()=>{
     const name=ACCOUNT.pseudo.trim();
-    if(!name){toast("Choisis d'abord un pseudo pour sauvegarder ton profil.");input.focus();return;}
+    if(!name){toast("Pseudo d'abord");input.focus();return;}
     const data={jeu:"MimsPark-profil",version:1,pseudo:name,look:accountLook(),
       charterAccepted:charterOkNow(),ageConfirmed:ageOkNow(),ville:"valfleur"};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob);a.download="mimspark-profil-"+name+".json";a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-    toast("Profil de "+name+" sauvegardé en fichier. Pour revenir : « Reprendre un profil sauvegardé », puis choisis ce fichier.");
+    toast("Profil sauvé ✓");
   };
   $("#btn-profile-load").onclick=()=>$("#profile-file").click();
   $("#profile-file").onchange=e=>{
@@ -7059,15 +7546,15 @@ setInterval(()=>{
           skin:hex(look.skin)||accountLook().skin,
           hair:hex(look.hair)||accountLook().hair,
           outfitColor:hex(look.outfitColor)||accountLook().outfitColor,
-          hairStyle:oneOf(look.hairStyle,["court","long","chignon","crete","aucun"])||"court",
+          hairStyle:oneOf(look.hairStyle,["court","long","chignon","aucun"])||"court",
           outfit:oneOf(look.outfit,["uni","raye","etoile","veste","carreaux"])||"uni",
           expression:oneOf(look.expression,["neutre","sourire","rire","clin","etonne","concentre","fatigue","triste","amoureux","fier","endormi","saluer"])||"sourire",
-          accessory:oneOf(look.accessory,["aucun","chapeau","casquette","bonnet","casque","lunettes","soleil","fleur","couronne","echarpe","chauve"])||"aucun"};
+          accessory:oneOf(look.accessory,["aucun","chapeau","casquette","bonnet","casque","lunettes","soleil","fleur","echarpe"])||"aucun"};
         if(data.charterAccepted){ACCOUNT.charterAccepted=true;ENTRY_STATE.charterRead=true;}
         if(data.ageConfirmed){ACCOUNT.ageConfirmed=true;ENTRY_STATE.ageOk=true;ENTRY_STATE.ageRefused=false;}
         applyAccountLook();syncAccountUI();updateEntryUI();
-        toast("Profil de "+ACCOUNT.pseudo+" repris : pseudo, cube et charte restaurés. Vérifie ton cube, puis entre dans la cité.");
-      }catch(err){toast("Ce fichier n'est pas un profil MimsPark valide.");}
+        toast("Profil repris ✓");
+      }catch(err){toast("Fichier invalide");}
     });
     e.target.value="";
   };
@@ -7076,9 +7563,6 @@ setInterval(()=>{
   const mic=$("#btn-mic"),form=$("#chatform");
   if(mic&&form){mic.textContent="";mic.innerHTML=' Voix de proximité · <span id="mic-state">coupé</span>';
     form.parentElement.insertBefore(mic,form.nextSibling);}
-  /* moteur plein écran : les outils vivent dans le dock, rien par-dessus la grille */
-  const dock=$("#build-dock"),toolsBox=$("#tools");
-  if(dock&&toolsBox)dock.insertBefore(toolsBox,dock.firstChild);
   /* gestes et expressions dans Discuter, jamais sur le parc */
   const emotes=$("#emotes"),chatForm=$("#chatform");
   if(emotes&&chatForm)chatForm.parentElement.insertBefore(emotes,chatForm);
@@ -7089,7 +7573,7 @@ setInterval(()=>{
 
 /* ---------- Démarrage ---------- */
 function welcomeChat(){
-  chatAdd(null,"Journal de proximité : personne d'autre dans la cité pour l'instant. Tes mots et tes gestes restent ici en attendant les premiers habitants.",null,"sys");
+  chatAdd(null,"Personne d'autre pour l'instant.",null,"sys");
 }
 function renderAll(){
   ensureLife();
