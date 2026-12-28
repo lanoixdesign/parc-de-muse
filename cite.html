@@ -146,6 +146,22 @@
   .rankrow .score{margin-left:auto;font-family:"Baloo 2";font-weight:800;font-size:17px;text-align:right}
   .bigbar{height:16px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:8px 0 4px}
   .bigbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#7ed957,var(--sun));transition:width .8s}
+  .rankrow>div{min-width:0}
+  .rankrow .detail{overflow-wrap:break-word}
+  /* Discussion et Ville : les lignes tiennent dans le panneau ou passent à la ligne */
+  #tab-social,#tab-city{overflow-x:hidden}
+  #tab-social *,#tab-city *{min-width:0}
+  #tab-social .msg{max-width:100%;overflow-wrap:anywhere}
+  #tab-social .msg.them,#tab-social .msg.me{max-width:88%}
+  #tab-social .neighbor,#tab-city .neighbor{flex-wrap:wrap}
+  #tab-social .neighbor .grow,#tab-city .neighbor .grow{flex:1 1 120px}
+  #tab-social .nm,#tab-social .st,#tab-city .nm,#tab-city .st,
+  #tab-social .sub,#tab-city .sub,#tab-social h2,#tab-city h2,#tab-city h3{overflow-wrap:break-word}
+  #tab-social .tag,#tab-city .tag{white-space:normal;overflow-wrap:break-word}
+  #tab-social .btn,#tab-city .btn{white-space:normal;overflow-wrap:break-word}
+  #tab-city .catalog button{overflow-wrap:break-word}
+  #tab-city #needs-list .row{flex-wrap:nowrap}
+  #tab-city #needs-list .row>span{flex:0 1 118px;overflow-wrap:break-word}
   /* Toast + modales */
   #toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translate(-50%,80px);background:#173d2a;color:#eafff0;border-radius:16px;padding:12px 20px;
@@ -799,15 +815,48 @@ function collectLevel(draws,level,levelIdx,opts){
   level.objects.forEach(o=>draws.push({d:o.x+o.y+0.45+levelIdx*0.02,fn:()=>drawObject(o,z)}));
   if(opts.roof)Object.values(level.roof).forEach(r=>draws.push({d:200+r.x+r.y,fn:()=>drawRoofTile(r,opts.roofZ,opts.roofAlpha)}));
 }
+let signRects=[];
+/* Place une étiquette sans chevaucher celles déjà dessinées cette image :
+   plus petit décalage vertical qui libère la place, toujours dans l'écran. */
+function placeLabel(cx,w,h,base){
+  const clashAt=t=>signRects.some(r=>cx-w/2<r.x+r.w+3&&cx+w/2>r.x-3&&t<r.y+r.h+3&&t+h>r.y-3);
+  let top=clamp(base,4,Math.max(4,CH-h-4));
+  if(clashAt(top)){
+    const cands=new Set();
+    signRects.forEach(r=>{cands.add(r.y-h-3);cands.add(r.y+r.h+3);});
+    for(let d=23;d<=CH;d+=23){cands.add(base-d);cands.add(base+d);}
+    const found=[...cands].filter(c=>c>=4&&c<=CH-h-4)
+      .sort((a,b)=>Math.abs(a-base)-Math.abs(b-base)).find(c=>!clashAt(c));
+    if(found!==undefined)top=found;
+  }
+  signRects.push({x:cx-w/2,y:top,w:w,h:h});
+  return top;
+}
 function drawSign(x,y,text,bg){
   const p=iso(x,y,26*cam.scale);
-  ctx.font="800 "+Math.max(10,12*cam.scale+3)+"px Nunito,sans-serif";
-  const w=ctx.measureText(text).width+16;
-  ctx.fillStyle="rgba(90,60,35,.9)";ctx.fillRect(p[0]-1.5,p[1],3,16*cam.scale);
+  /* Parcelle hors écran (zoom) : pas d'étiquette, plutôt qu'un empilement au bord */
+  if(p[0]<-40||p[0]>CW+40||p[1]<-30||p[1]>CH+30)return;
+  let fs=Math.max(10,12*cam.scale+3);
+  ctx.font="800 "+fs+"px Nunito,sans-serif";
+  let w=ctx.measureText(text).width+16;
+  while(w>CW-8&&fs>8){ /* très étroit : on réduit la police pour tenir dans l'écran */
+    fs-=0.5;ctx.font="800 "+fs+"px Nunito,sans-serif";
+    w=ctx.measureText(text).width+16;
+  }
+  w=Math.min(w,CW-8);
+  /* Garder l'étiquette entièrement dans l'écran, même collée au bord */
+  const cx=clamp(p[0],w/2+4,CW-w/2-4);
+  const top=placeLabel(cx,w,20,p[1]-20);
+  if(cx===p[0]&&top===p[1]-20){
+    ctx.fillStyle="rgba(90,60,35,.9)";ctx.fillRect(p[0]-1.5,p[1],3,16*cam.scale);
+  }else{ /* étiquette décalée : un trait la relie à sa parcelle */
+    ctx.strokeStyle="rgba(90,60,35,.75)";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(cx,top+20);ctx.lineTo(p[0],p[1]+6);ctx.stroke();
+  }
   ctx.fillStyle=bg||"rgba(255,255,255,.94)";
-  ctx.beginPath();ctx.roundRect(p[0]-w/2,p[1]-20,w,20,9);ctx.fill();
+  ctx.beginPath();ctx.roundRect(cx-w/2,top,w,20,9);ctx.fill();
   ctx.strokeStyle="rgba(23,61,42,.25)";ctx.stroke();
-  ctx.fillStyle="#173d2a";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,p[0],p[1]-9.5);
+  ctx.fillStyle="#173d2a";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,cx,top+10.5);
 }
 function drawAvatar(person,isPlayer){
   const moving=Math.hypot(person.tx-person.x,person.ty-person.y)>0.05;
@@ -831,10 +880,12 @@ function drawAvatar(person,isPlayer){
   ctx.font="900 "+Math.max(9.5,11*u+2)+"px Nunito,sans-serif";
   const label=isPlayer?"⭐ "+person.name:person.name;
   const w=ctx.measureText(label).width+13;
+  const lx=clamp(p[0],w/2+4,CW-w/2-4);
+  const lt=placeLabel(lx,w,17,bodyY-70*u-8);
   ctx.fillStyle=isPlayer?"rgba(255,122,89,.95)":"rgba(255,255,255,.92)";
-  ctx.beginPath();ctx.roundRect(p[0]-w/2,bodyY-70*u-8,w,17,8);ctx.fill();
+  ctx.beginPath();ctx.roundRect(lx-w/2,lt,w,17,8);ctx.fill();
   ctx.fillStyle=isPlayer?"#fff":"#173d2a";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(label,p[0],bodyY-70*u+0.5);
+  ctx.fillText(label,lx,lt+8.5);
   /* bulle de discussion */
   if(person.bubble&&now()<person.bubbleUntil){
     const text=person.bubble;
@@ -842,8 +893,9 @@ function drawAvatar(person,isPlayer){
     const words=text.split(" "),lines=[];let line="";
     words.forEach(wd=>{if((line+" "+wd).trim().length>24){lines.push(line.trim());line=wd;}else line+=" "+wd;});
     if(line.trim())lines.push(line.trim());
-    const bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+18,bh=lines.length*16+12;
-    const bx=clamp(p[0]-bw/2,6,CW-bw-6),by=bodyY-78*u-bh;
+    const bw=Math.min(Math.max(...lines.map(l=>ctx.measureText(l).width))+18,CW-12),bh=lines.length*16+12;
+    const bx=clamp(p[0]-bw/2,6,Math.max(6,CW-bw-6));
+    const by=placeLabel(bx+bw/2,bw,bh,bodyY-78*u-bh);
     ctx.fillStyle="rgba(255,255,255,.97)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,12);ctx.fill();
     ctx.strokeStyle="rgba(23,61,42,.2)";ctx.stroke();
     ctx.beginPath();ctx.moveTo(p[0]-6,by+bh-1);ctx.lineTo(p[0]+6,by+bh-1);ctx.lineTo(p[0],by+bh+8);ctx.closePath();
@@ -852,6 +904,7 @@ function drawAvatar(person,isPlayer){
   }
 }
 function draw(){
+  signRects=[];
   /* ciel */
   const g=ctx.createLinearGradient(0,0,0,CH);
   g.addColorStop(0,"#aee3f7");g.addColorStop(0.45,"#d8f3e2");g.addColorStop(1,"#8fd694");
@@ -934,8 +987,10 @@ function draw(){
         const c=iso(r.x+r.w/2,r.y+r.h/2,hgt+14*cam.scale);
         ctx.font="800 "+Math.max(11,13*cam.scale+3)+"px Nunito";ctx.textAlign="center";
         ctx.fillStyle="rgba(255,255,255,.94)";const t="🏗️ "+BUILDINGS[lot.type].name+" "+Math.round(lot.progress*100)+" %";
-        const w=ctx.measureText(t).width+16;ctx.beginPath();ctx.roundRect(c[0]-w/2,c[1]-11,w,22,11);ctx.fill();
-        ctx.fillStyle="#173d2a";ctx.fillText(t,c[0],c[1]+1);
+        const w=Math.min(ctx.measureText(t).width+16,CW-8),cx=clamp(c[0],w/2+4,CW-w/2-4);
+        const top=placeLabel(cx,w,22,c[1]-11);
+        ctx.beginPath();ctx.roundRect(cx-w/2,top,w,22,11);ctx.fill();
+        ctx.fillStyle="#173d2a";ctx.fillText(t,cx,top+12);
       }});
     }
   });
@@ -969,13 +1024,13 @@ function draw(){
   }
   /* panneaux */
   if(S.mode==="explore"){
-    S.neighbors.forEach(n=>drawSign(RECT[n.parcel].x+RECT[n.parcel].w/2,RECT[n.parcel].y+RECT[n.parcel].h-0.4,"🏡 "+n.name));
-    drawSign(13,25.6,"⭐ Chez Micael","rgba(255,227,218,.96)");
+    /* Les grandes étiquettes d'abord : les noms des voisins s'ajustent autour d'elles */
     const la=S.auctions.libre,aa=S.auctions.absent;
-    if(la.status==="open")drawSign(21,25.6,"🏷️ Libre · "+fmt(la.buyPrice)+" 🪙","rgba(255,243,214,.97)");
-    if(la.status==="bidding")drawSign(21,25.6,"🔨 "+fmt(la.current)+" 🪙 · "+personName(la.leader),"rgba(255,243,214,.97)");
     if(aa.status==="open")drawSign(5,25.6,"🔨 Enchères · dès "+fmt(aa.startBid)+" 🪙","rgba(255,243,214,.97)");
     if(aa.status==="bidding")drawSign(5,25.6,"🔨 "+fmt(aa.current)+" 🪙 · "+personName(aa.leader),"rgba(255,243,214,.97)");
+    if(la.status==="open")drawSign(21,25.6,"🏷️ Libre · "+fmt(la.buyPrice)+" 🪙","rgba(255,243,214,.97)");
+    if(la.status==="bidding")drawSign(21,25.6,"🔨 "+fmt(la.current)+" 🪙 · "+personName(la.leader),"rgba(255,243,214,.97)");
+    drawSign(13,25.6,"⭐ Chez Micael","rgba(255,227,218,.96)");
     S.lots.forEach(lot=>{
       const cx=lot.rect.x+lot.rect.w/2,cy=lot.rect.y+lot.rect.h-0.3;
       if(lot.status==="vote")drawSign(cx,cy,"🗳️ À vous de voter !","rgba(239,231,251,.97)");
@@ -984,6 +1039,7 @@ function draw(){
       else if(lot.status==="built")drawSign(cx,cy,BUILDINGS[lot.type].icon+" "+BUILDINGS[lot.type].name,"rgba(239,231,251,.97)");
     });
     drawSign(17.5,10.2,"🌳 Parc central");
+    S.neighbors.forEach(n=>drawSign(RECT[n.parcel].x+RECT[n.parcel].w/2,RECT[n.parcel].y+RECT[n.parcel].h-0.4,"🏡 "+n.name));
     (S.extraHouses||[]).forEach(h=>drawSign(h.rect.x+h.rect.w/2,h.rect.y+h.rect.h-0.4,"🏡 "+h.name));
     if(S.entraide&&S.entraide.accepted){
       const n=S.neighbors.find(x=>x.id===S.entraide.neighborId);
@@ -1700,7 +1756,7 @@ function renderRanks(){
   $("#city-ranks").innerHTML=cityRankings().map((c,i)=>
     '<div class="rankrow'+(c.me?" me":"")+'"><div class="pos">'+(medals[i]||(i+1))+'</div>'+
     '<div><div class="nm">'+c.name+(c.me?" (ta ville) ⭐":"")+'</div>'+
-    '<div class="detail">Beauté '+fmt(c.beauty)+' · 👥 '+fmt(c.pop)+' hab. · Besoins '+c.needs+' %</div></div>'+
+    '<div class="detail">Beauté '+fmt(c.beauty)+' · 👥 '+fmt(c.pop)+' hab. · Besoins '+Math.round(c.needs)+' %</div></div>'+
     '<div class="score">'+fmt(c.score)+'</div></div>').join("");
   const serverPlayers=842+Math.max(0,S.pop-342);
   $("#new-city-desc").innerHTML="Le serveur compte <b>"+fmt(serverPlayers)+" joueurs</b>. À <b>1 200 joueurs</b>, la ville de <b>⛰️ Montclair</b> ouvrira ses parcelles aux nouveaux habitants. Plus vos villes sont attractives, plus le serveur grandit !";
