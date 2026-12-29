@@ -506,7 +506,15 @@
     border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:600;
     padding:6px 13px;box-shadow:none}
   #tab-social #emotes button:hover{border-color:var(--green)}
-  #zoomctl{display:none!important}
+  /* Zoom + / − discret sur le côté, toujours là (le pincement reste) */
+  #zoomctl{display:flex!important;right:10px;top:50%;bottom:auto;
+    transform:translateY(-50%);z-index:22;gap:8px}
+  #zoomctl button{width:44px;height:44px;font-size:22px;line-height:1;
+    background:rgba(255,251,242,.88);border:1px solid rgba(34,49,41,.18);
+    backdrop-filter:blur(6px);touch-action:none;user-select:none;
+    -webkit-user-select:none}
+  #zoomctl button:active{background:var(--accent);color:#fff}
+  #app.panel-open #zoomctl{display:none!important}
   #hint{display:none!important}
   #visit-banner{top:64px;border:1px solid var(--line);border-radius:999px;font-weight:600}
   /* --- Panneaux sobres et espacés --- */
@@ -864,7 +872,7 @@
   }
 
   /* Joystick dynamique : aucun joystick fixe, il naît sous le pouce
-     dans la moitié gauche et disparaît au relâcher */
+     dans la moitié basse de l'écran et disparaît au relâcher */
   #joystick{left:0;bottom:auto;top:0;width:104px;height:104px;
     transform:translate(-50%,-50%);opacity:0;pointer-events:none;
     transition:opacity .16s ease;background:rgba(34,49,41,.30);
@@ -1145,6 +1153,116 @@
     .glade-swatches button{width:24px;height:24px;min-height:24px}
     #app.glade-on #build-dock #tools button{font-size:12px}
   }
+
+  /* ===== Retours test : Tiny Glade, étages, immeuble, messagerie compacte ===== */
+  :root{--wa-alpha:.94}
+  #build-dock #tools{grid-template-columns:repeat(4,1fr)}
+  #app.glade-on #dock-floor,#app.glade-on #dock-down,#app.glade-on #dock-up,
+  #app.glade-on #dock-basement,#app.glade-on #dock-house-rotate,#app.glade-on #dock-rotate{display:block}
+  .dock-actions{display:grid;grid-template-columns:32px 1.2fr .95fr 1.2fr 1.2fr 32px 32px 32px;gap:5px}
+  .dock-actions button{min-width:0;padding:7px 0;font-size:10.5px;white-space:nowrap;overflow:hidden}
+  .dock-actions .dock-icon{flex:none;font-size:16px}
+  #dock-floor{font-weight:800;background:var(--chip);border-color:var(--green)}
+  #strip-inside{display:none;padding:3px 2px 5px}
+  #build-strip[data-strip="inside"] #strip-inside{display:block}
+  .inside-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px}
+  .inside-row button,.inside-actions button{background:var(--panel2);border:1px solid var(--line);
+    border-radius:9px;padding:8px 2px;font-size:12px;font-weight:700;color:var(--ink)}
+  .inside-row button.on{border-color:var(--green);background:var(--chip);color:var(--green-d)}
+  .inside-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+  .glade-orient{display:flex;align-items:center;gap:8px;margin:4px 0}
+  .glade-orient button{background:var(--chip);border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;font-size:12.5px;font-weight:800;color:var(--ink)}
+  .floor-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+  .floor-nav button{min-height:42px}
+  .apt-row{border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-top:8px;background:var(--panel)}
+  .apt-row b{font-size:13.5px}
+  .apt-row .apt-meta{font-size:12px;color:var(--muted);line-height:1.45;margin:2px 0 7px}
+  .apt-row .row{gap:5px}
+  .apt-row input{flex:1 1 118px;min-width:0;border:1px solid var(--line);border-radius:8px;
+    padding:7px 9px;font:inherit;font-size:12.5px;background:#fffdf7;color:var(--ink)}
+  @media (prefers-color-scheme:dark){.apt-row input{background:#24332b}}
+  @media (max-width:760px){
+    .dock-actions{grid-template-columns:36px 1fr 1.3fr 1fr 1fr 36px 36px 36px;gap:4px}
+    .dock-actions button{font-size:11px;padding:7px 1px}
+    #build-dock{bottom:6px;padding:6px}
+  }
+  /* Messagerie compacte façon WhatsApp, jeu visible derrière */
+  #app[data-tab="social"] aside{background:rgba(245,242,234,var(--wa-alpha));backdrop-filter:blur(3px)}
+  @media (prefers-color-scheme:dark){#app[data-tab="social"] aside{background:rgba(30,42,36,var(--wa-alpha))}}
+  #app.panel-open:not(.build-open)[data-tab="social"] #panel-scrim{opacity:.12}
+  #wa-opacity-row{display:flex;align-items:center;gap:8px;padding:2px 14px 6px;font-size:11.5px;
+    font-weight:700;color:var(--muted)}
+  #wa-opacity{flex:1;min-width:0;accent-color:var(--green);height:24px}
+  .wa-thread{min-height:56px;padding:7px 4px;gap:10px}
+  .wa-ava{width:40px;height:40px;font-size:16px}
+  .wa-ava svg{width:20px;height:20px}
+  .wa-thread .wa-name{font-size:14.5px}
+  .wa-thread .wa-sub{font-size:12px}
+  #wa-list-view{padding:2px 12px 12px}
+  #wa-conv-head{padding:4px 8px;min-height:50px}
+  #wa-back{width:38px;height:38px;min-height:38px;font-size:23px}
+  #wa-conv-head .wa-ava{width:34px;height:34px}
+  #wa-conv-name{font-size:14.5px}
+  #wa-conv-sub{font-size:11px}
+  #tab-social #chatlog{padding:9px 9px 6px;gap:2px;background:rgba(233,226,208,.55)}
+  @media (prefers-color-scheme:dark){#tab-social #chatlog{background:rgba(20,32,26,.45)}}
+  .wa-bubble{font-size:13.5px;padding:6px 9px 5px;border-radius:10px;max-width:84%}
+  .wa-reply-btn{width:28px;height:28px;min-height:28px;font-size:13px}
+  #chatform{gap:5px;padding:6px 8px;padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #wa-emoji{width:38px;height:38px;min-height:38px;font-size:20px}
+  #chatinput{padding:9px 13px;font-size:14px}
+  #wa-send{width:42px;height:42px;min-height:42px}
+  #tab-social #emote-row{padding:5px 9px 1px}
+  #tab-social #emote-row #emotes button{font-size:11px;padding:4px 8px;min-height:28px}
+  @media (max-width:760px){
+    #app.panel-open:not(.build-open) aside{height:min(560px,64dvh)}
+    #app.panel-open:not(.build-open)[data-tab="social"] aside{height:min(520px,60dvh)}
+    #panel-head{padding:7px 12px}
+    #panel-title{font-size:20px}
+    #panel-close{height:40px;min-height:40px;padding:0 14px;font-size:13.5px}
+  }
+  /* Bouton T : barré = transcription inactive, net = elle écoute */
+  .t-btn{position:relative;width:42px;height:42px;min-height:42px;flex:none;border-radius:50%;
+    background:var(--panel2);border:1.5px solid var(--line);color:var(--muted);
+    font-size:17px;font-weight:900;padding:0;display:grid;place-items:center}
+  .t-btn::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2.5px;
+    background:var(--danger);transform:rotate(-38deg);border-radius:2px}
+  .t-btn.on{background:#25a35a;border-color:#25a35a;color:#fff;box-shadow:0 5px 14px rgba(37,163,90,.4)}
+  .t-btn.on::after{display:none}
+  #wa-conv-head .t-btn{width:38px;height:38px;min-height:38px;background:transparent;
+    border-color:rgba(245,242,234,.6);color:#f5f2ea;font-size:15px}
+  #wa-conv-head .t-btn.on{background:#f5f2ea;color:var(--green-d);border-color:#f5f2ea}
+  #wa-rec-bar{background:rgba(245,242,234,.92)}
+  .info-btn{width:26px;height:26px;min-height:26px;flex:none;border-radius:50%;
+    border:1.5px solid var(--muted);background:transparent;color:var(--muted);
+    font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:14px;
+    padding:0;display:grid;place-items:center}
+  #info-pop{position:relative;margin:0 14px 8px;background:var(--chip);
+    border:1px solid var(--line);border-radius:12px;padding:11px 36px 11px 13px;
+    font-size:13px;line-height:1.55}
+  #info-pop[hidden]{display:none!important}
+  #info-pop-close{position:absolute;top:5px;right:5px;width:30px;height:30px;min-height:30px;
+    border-radius:50%;background:transparent;color:var(--muted);font-size:13px}
+  #wa-tools-row{display:flex;align-items:center;gap:8px;padding:6px 14px 4px}
+  #wa-settings-btn{background:transparent;border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--ink)}
+  #wa-settings{margin:4px 14px 8px;border:1px solid var(--line);border-radius:12px;
+    padding:9px 12px;background:rgba(250,248,241,.65)}
+  @media (prefers-color-scheme:dark){#wa-settings{background:rgba(36,51,43,.65)}}
+  #wa-settings[hidden]{display:none!important}
+  .wa-set-row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;padding:5px 0}
+  .wa-set-row>span:first-child{flex:0 0 118px}
+  .wa-set-row input[type=range]{flex:1;min-width:0;accent-color:var(--green);height:26px}
+  .wa-set-btns{display:flex;gap:5px}
+  .wa-set-btns button{border:1px solid var(--line);background:transparent;border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--ink)}
+  .wa-set-btns button.on{border-color:var(--green);background:var(--chip)}
+  #tab-social.wa-text-normal .wa-bubble{font-size:15.5px}
+  #tab-social.wa-text-normal .wa-thread .wa-name{font-size:16px}
+  #tab-social.wa-text-normal .wa-thread .wa-sub{font-size:13.5px}
+  .empty-state.compact{padding:10px 12px;font-size:12.5px}
+  .empty-state.compact b{font-size:16px}
 </style>
 </head>
 <body>
@@ -1191,7 +1309,7 @@
       </div>
       <div id="sysline" role="status" aria-live="polite"></div>
       <div id="objective" role="status"><span class="obj-txt" id="obj-txt"></span><button id="obj-show" aria-label="Montrer">→</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
-      <div id="build-bar"><span class="bb-title" id="build-bar-title">Mur<span class="bb-sub" id="build-bar-sub">Gratuit · glisse en ligne</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span><button id="btn-build-preview" aria-label="Aperçu avec toit">Aperçu</button><button id="btn-build-back">Parc</button></div>
+      <div id="build-bar"><span class="bb-title" id="build-bar-title">Dessiner<span class="bb-sub" id="build-bar-sub">Glisse ton doigt, la maison pousse · gratuit</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span><button id="btn-build-preview" aria-label="Aperçu avec toit">Aperçu</button><button id="btn-build-back">Parc</button></div>
       <div id="build-dock" aria-label="Outils de construction">
         <div id="build-strip">
           <div id="strip-models">
@@ -1201,7 +1319,7 @@
               <button data-house="familiale">Familiale<small>6 × 5</small></button>
               <button data-house="grande">Grande<small>7 × 6</small></button>
             </div>
-            <div class="models-label">Pièces prêtes à poser</div>
+            <div class="models-label">Pièces prêtes à poser · intérieur · gratuit</div>
             <div class="models-row rooms" id="room-models">
               <button data-room="salon">Salon<small>3 × 3</small></button>
               <button data-room="cuisine">Cuisine<small>3 × 2</small></button>
@@ -1211,24 +1329,39 @@
             </div>
           </div>
           <div id="strip-glade">
-            <div class="glade-row"><span class="glade-lab">Hauteur</span><input type="range" id="glade-height" min="80" max="160" step="1" value="100" aria-label="Hauteur de la maison"><button id="glade-clear" aria-label="Effacer la maison et recommencer">Effacer</button></div>
+            <div class="glade-orient"><span class="glade-lab">Entrée</span><button id="glade-rotate" aria-label="Pivoter la maison et déplacer l'entrée">⟳ Pivoter</button><span id="glade-orient-label" style="font-size:12px;color:var(--muted);font-weight:700"></span></div>
+            <div class="glade-row"><span class="glade-lab">Hauteur</span><input type="range" id="glade-height" min="90" max="115" step="1" value="100" aria-label="Hauteur des étages"><button id="glade-clear" aria-label="Effacer la maison et recommencer">Effacer</button></div>
             <div class="glade-row"><span class="glade-lab">Toit</span><div class="glade-swatches" id="glade-roof-colors"></div></div>
             <div class="glade-row"><span class="glade-lab">Murs</span><div class="glade-swatches" id="glade-wall-colors"></div></div>
+            <div class="glade-orient"><span class="glade-lab">Bordure</span><button data-boundary="haie">Haie</button><button data-boundary="cloture">Clôture</button><button data-boundary="muret">Muret</button></div>
+          </div>
+          <div id="strip-inside">
+            <div class="inside-row" id="inside-tools" style="grid-template-columns:repeat(5,1fr)">
+              <button data-inside-tool="rooms">Pièces</button>
+              <button data-inside-tool="wall">Cloison</button>
+              <button data-inside-tool="door">Porte</button>
+              <button data-inside-tool="floor">Sol</button>
+              <button data-inside-tool="erase">Gomme</button>
+            </div>
+            <div class="inside-actions">
+              <button id="inside-prefab">Pièces préfabriquées</button>
+              <button id="inside-rotate-rooms">⟳ Tourner les pièces</button>
+              <button id="inside-rotate">⟳ Pivoter l'élément</button>
+            </div>
           </div>
           <div id="strip-color"><div class="palette" id="palette"></div><div class="mats" id="materials"></div></div>
           <div id="strip-catalog"><div class="catalog" id="catalog"></div></div>
         </div>
         <div class="tools" id="tools"></div>
         <div class="dock-actions">
-          <button class="dock-icon" id="btn-undo" aria-label="Annuler" title="Annuler">↩</button>
-          <button class="dock-icon" id="btn-redo" aria-label="Refaire" title="Refaire">↪</button>
+          <button class="dock-icon" id="btn-undo" aria-label="Revenir en arrière" title="Revenir en arrière">↩</button>
+          <button id="dock-down" aria-label="Descendre d'un étage">↓ Étage</button>
           <button id="dock-floor" aria-label="Étage en cours">RDC</button>
-          <button id="dock-add-floor" aria-label="Ajouter un étage, gratuit">Étage +</button>
-          <button id="dock-color" aria-label="Couleur et matériau"><span id="dock-color-dot"></span></button>
-          <button id="dock-catalog">Meubles</button>
-          <button id="dock-models">Modèles</button>
-          <button class="dock-icon" id="dock-rotate" aria-label="Pivoter le meuble" title="Pivoter">↻</button>
-          <button class="dock-icon" id="dock-plus" aria-label="Plus : sous-sol, sauvegarde" title="Plus">•••</button>
+          <button id="dock-up" aria-label="Monter d'un étage">↑ Étage</button>
+          <button id="dock-basement" aria-label="Aller au sous-sol">Sous-sol</button>
+          <button class="dock-icon" id="dock-house-rotate" aria-label="Pivoter la maison" title="Pivoter la maison">⟳</button>
+          <button class="dock-icon" id="dock-rotate" aria-label="Pivoter l'élément" title="Pivoter l'élément">↻</button>
+          <button class="dock-icon" id="dock-plus" aria-label="Plus : immeuble, sauvegarde" title="Plus">•••</button>
         </div>
       </div>
       <div id="joystick" aria-hidden="true"><div id="joy-knob"></div></div>
@@ -1239,7 +1372,8 @@
 
     <div id="panel-scrim" aria-hidden="true"></div>
     <aside id="panel">
-      <div id="panel-head"><span id="panel-title">Panneau</span><button id="panel-back-world" aria-label="Revenir au parc">Parc</button><button id="panel-close" aria-label="Fermer le panneau et revenir au parc">✕ Fermer</button></div>
+      <div id="panel-head"><span id="panel-title">Panneau</span><button id="panel-info" class="info-btn" aria-label="Aide">i</button><button id="panel-back-world" aria-label="Revenir au parc">Parc</button><button id="panel-close" aria-label="Fermer le panneau et revenir au parc">✕ Fermer</button></div>
+      <div id="info-pop" hidden><div id="info-pop-txt"></div><button id="info-pop-close" aria-label="Fermer l'aide">✕</button></div>
             <nav class="tabs" aria-label="Panneaux">
         <button data-tab="build" class="on"><span class="ic"></span>Construire</button>
         <button data-tab="parcels"><span class="ic"></span>Parcelles</button>
@@ -1250,13 +1384,19 @@
       <!-- CONSTRUIRE : tiroir court, l'essentiel est dans le dock -->
       <div class="tabpage on" id="tab-build">
         <div class="card">
-          <div class="row"><h3 class="grow">Maison</h3><span class="tag" id="domain-tag"></span></div>
+          <div class="row"><h3 class="grow" id="house-kind">Maison</h3><span class="tag" id="domain-tag"></span></div>
           <div class="floors" id="floor-btns"></div>
-          <div class="row" style="margin-top:9px">
-            <button class="btn small sun" id="add-floor">Étage +</button>
+          <div class="floor-nav">
+            <button class="btn small ghost" id="build-down">↓ Descendre</button>
+            <button class="btn small sun" id="add-floor">↑ Monter</button>
             <button class="btn small ghost" id="add-basement">Sous-sol</button>
-            <button class="btn small ghost" id="toggle-roof">Toit</button>
+            <button class="btn small ghost" id="build-undo">↩ Retour</button>
           </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn small ghost" id="build-rotate-house">⟳ Pivoter la maison</button>
+            <button class="btn small ghost" id="toggle-roof" style="display:none">Toit</button>
+          </div>
+          <div id="apartment-card"></div>
         </div>
         <div class="card" id="selection-card" style="display:none">
           <h3 id="selection-title"></h3>
@@ -1304,6 +1444,15 @@
       <!-- DISCUSSION : messagerie façon WhatsApp -->
       <div class="tabpage" id="tab-social">
         <div id="wa">
+          <div id="wa-tools-row">
+            <button id="wa-settings-btn" aria-label="Paramètres de la messagerie" aria-expanded="false">⚙ Paramètres</button>
+            <button class="info-btn" data-info="social" aria-label="Aide Discuter">i</button>
+          </div>
+          <div id="wa-settings" hidden>
+            <label class="wa-set-row"><span>Transparence</span><input type="range" id="wa-opacity" min="35" max="100" step="1" value="94" aria-label="Transparence de la messagerie"></label>
+            <div class="wa-set-row"><span>Transcription (T)</span><button type="button" id="wa-set-t" class="t-btn" aria-label="Transcription inactive" aria-pressed="false">T</button></div>
+            <div class="wa-set-row"><span>Texte</span><span class="wa-set-btns"><button type="button" data-wa-text="compact" class="on">Compact</button><button type="button" data-wa-text="normal">Normal</button></span></div>
+          </div>
           <div id="wa-list-view">
             <div id="wa-threads" aria-label="Conversations"></div>
             <div class="label">Habitants</div>
@@ -1316,16 +1465,16 @@
               <button id="wa-back" aria-label="Retour aux conversations">‹</button>
               <div class="wa-ava" id="wa-conv-ava" aria-hidden="true"></div>
               <div id="wa-conv-mid"><div id="wa-conv-name"></div><div id="wa-conv-sub"></div></div>
-              <button id="btn-mic" aria-label="Voix de proximité, micro coupé par défaut" title="Voix de proximité, sans enregistrement — micro coupé par défaut">Voix · <span id="mic-state">coupé</span></button>
+              <button id="btn-mic" class="t-btn" aria-label="Transcription inactive, toucher pour activer" aria-pressed="false" title="Transcription : ce que tu dis s'affiche en texte">T</button>
             </div>
             <div id="chatlog" aria-label="Conversation"></div>
             <div id="wa-reply-bar" hidden><div id="wa-reply-txt"></div><button id="wa-reply-cancel" aria-label="Annuler la réponse">✕</button></div>
-            <div id="wa-rec-bar" hidden><span id="wa-rec-dot" aria-hidden="true"></span><span id="wa-rec-time">0:00</span><span id="wa-rec-txt">Je t'écoute…</span><button id="wa-rec-cancel" aria-label="Annuler le message vocal">✕</button><button id="wa-rec-send">Envoyer</button></div>
+            <div id="wa-rec-bar" hidden><span id="wa-rec-dot" aria-hidden="true"></span><span id="wa-rec-time">T</span><span id="wa-rec-txt">Je t'écoute… parle, ça s'écrit.</span><button id="wa-rec-cancel" aria-label="Arrêter la transcription">✕</button><button id="wa-rec-send">Envoyer</button></div>
             <div id="emote-row" aria-label="Gestes et expressions"></div>
             <form id="chatform">
               <button type="button" id="wa-emoji" aria-label="Gestes et expressions">☺</button>
               <input id="chatinput" type="text" maxlength="500" placeholder="Message" autocomplete="off" aria-label="Message">
-              <button type="button" id="wa-mic" aria-label="Message vocal : toucher pour enregistrer, toucher pour envoyer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+              <button type="button" id="wa-mic" class="t-btn" aria-label="Transcription inactive, toucher pour activer" aria-pressed="false" title="Transcription : ce que tu dis s'affiche en texte">T</button>
               <button type="submit" id="wa-send" aria-label="Envoyer" hidden>➤</button>
             </form>
           </div>
@@ -1444,27 +1593,27 @@ const inRect=(x,y,r)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
 const CUBE_COLORS=[["#6d5c8d","Violet"],["#3f7f87","Turquoise"],["#bf6a44","Terracotta"],["#7a8b6f","Vert sauge"],
   ["#2e3d5c","Bleu nuit"],["#d9c6a5","Sable"],["#7a3049","Bordeaux"],["#c9cdd2","Gris perle"]];
 const PALETTE=["#f2ede0","#e3d5b8","#c9b18c","#bf6a44","#8a5a3b","#315c49","#5b8e7d","#3f7f87","#46617a","#6d5c8d","#b08a45","#9c4a3c","#d9c6a5","#7a8b6f","#4a4a52","#e8e2d2"];
-/* Économie proportionnée au gain de présence (1 MC par minute) :
-   un mur vaut 3 minutes, une fenêtre 5, un sol 1. Le solde de départ
-   (3 000 MC) couvre une maison complète avec étage et intérieur. */
+/* Pour le moment tout est gratuit : maison, étages jusqu'au 3e,
+   sous-sol, pièces et meubles. Seul l'étage d'appartement (à partir
+   du 4e) se paie, parce qu'il peut être loué ou vendu. */
 const MATERIALS={
   standard:{name:"Standard",mult:1,luxe:0}, bois:{name:"Bois",mult:1.3,luxe:2},
   brique:{name:"Brique",mult:1.6,luxe:3}, pierre:{name:"Pierre",mult:2,luxe:5},
   marbre:{name:"Marbre ",mult:3,luxe:9}, verre:{name:"Verre",mult:2.2,luxe:6}
 };
 const CATALOG=[
-  {id:"canape",name:"Canapé",icon:"",cost:25,luxe:8},{id:"table",name:"Table",icon:"",cost:12,luxe:4},
-  {id:"chaise",name:"Chaise",icon:"",cost:7,luxe:2},{id:"lit",name:"Lit",icon:"",cost:28,luxe:8},
-  {id:"lampe",name:"Lampe",icon:"",cost:9,luxe:3},{id:"plante",name:"Plante",icon:"",cost:6,luxe:3},
-  {id:"biblio",name:"Bibliothèque",icon:"",cost:22,luxe:7},{id:"piano",name:"Piano",icon:"",cost:65,luxe:16},
-  {id:"baignoire",name:"Baignoire",icon:"",cost:32,luxe:9},{id:"cuisine",name:"Cuisine",icon:"",cost:40,luxe:11},
-  {id:"tv",name:"Écran cinéma",icon:"",cost:36,luxe:10},{id:"tapis",name:"Tapis",icon:"",cost:10,luxe:4},
-  {id:"arbre",name:"Arbre",icon:"",cost:8,luxe:4,garden:1},{id:"fleurs",name:"Fleurs",icon:"",cost:4,luxe:3,garden:1},
-  {id:"banc",name:"Banc",icon:"",cost:11,luxe:4,garden:1},{id:"piscine",name:"Piscine",icon:"",cost:75,luxe:18,garden:1},
-  {id:"fontaine",name:"Fontaine",icon:"",cost:48,luxe:13,garden:1},{id:"balançoire",name:"Balançoire",icon:"",cost:26,luxe:7,garden:1},
-  {id:"cheminee",name:"Cheminée",icon:"",cost:44,luxe:12},{id:"bureau",name:"Bureau d'écrivain",icon:"",cost:26,luxe:8},
-  {id:"coffre",name:"Coffre aux trésors",icon:"",cost:30,luxe:10},{id:"tonneau",name:"Tonneau de cave",icon:"",cost:14,luxe:5},
-  {id:"aquarium",name:"Aquarium",icon:"",cost:38,luxe:12},{id:"hamac",name:"Hamac",icon:"",cost:18,luxe:6,garden:1}
+  {id:"canape",name:"Canapé",icon:"",cost:0,luxe:8},{id:"table",name:"Table",icon:"",cost:0,luxe:4},
+  {id:"chaise",name:"Chaise",icon:"",cost:0,luxe:2},{id:"lit",name:"Lit",icon:"",cost:0,luxe:8},
+  {id:"lampe",name:"Lampe",icon:"",cost:0,luxe:3},{id:"plante",name:"Plante",icon:"",cost:0,luxe:3},
+  {id:"biblio",name:"Bibliothèque",icon:"",cost:0,luxe:7},{id:"piano",name:"Piano",icon:"",cost:0,luxe:16},
+  {id:"baignoire",name:"Baignoire",icon:"",cost:0,luxe:9},{id:"cuisine",name:"Cuisine",icon:"",cost:0,luxe:11},
+  {id:"tv",name:"Écran cinéma",icon:"",cost:0,luxe:10},{id:"tapis",name:"Tapis",icon:"",cost:0,luxe:4},
+  {id:"arbre",name:"Arbre",icon:"",cost:0,luxe:4,garden:1},{id:"fleurs",name:"Fleurs",icon:"",cost:0,luxe:3,garden:1},
+  {id:"banc",name:"Banc",icon:"",cost:0,luxe:4,garden:1},{id:"piscine",name:"Piscine",icon:"",cost:0,luxe:18,garden:1},
+  {id:"fontaine",name:"Fontaine",icon:"",cost:0,luxe:13,garden:1},{id:"balançoire",name:"Balançoire",icon:"",cost:26,luxe:7,garden:1},
+  {id:"cheminee",name:"Cheminée",icon:"",cost:0,luxe:12},{id:"bureau",name:"Bureau d'écrivain",icon:"",cost:0,luxe:8},
+  {id:"coffre",name:"Coffre aux trésors",icon:"",cost:0,luxe:10},{id:"tonneau",name:"Tonneau de cave",icon:"",cost:0,luxe:5},
+  {id:"aquarium",name:"Aquarium",icon:"",cost:0,luxe:12},{id:"hamac",name:"Hamac",icon:"",cost:0,luxe:6,garden:1}
 ];
 const CAT=id=>CATALOG.find(c=>c.id===id);
 /* Une case au sol = un meuble. Deux exceptions seulement :
@@ -1499,9 +1648,9 @@ function sanitizeObjects(lv){
   });
   lv.objects=kept;
 }
-/* Bâtir est gratuit : murs, portes, fenêtres, sols, toit, étages,
-   couleurs et matériaux ne coûtent aucun MC. Les MC servent aux
-   parcelles, enchères, services, livres et objets du catalogue. */
+/* Bâtir est gratuit, meubles compris. L'extérieur ne se construit
+   jamais à la main : dessin doux ou modèle. La construction libre
+   (cloisons, portes, sols, meubles) n'existe qu'à l'intérieur. */
 const TOOL_ICONS={
   wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V8l8-4 8 4v12"/><path d="M4 12h16M12 4v16"/></svg>',
   door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>',
@@ -1511,12 +1660,17 @@ const TOOL_ICONS={
   object:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v5"/><path d="M4 13a2 2 0 0 1 4 0v2h8v-2a2 2 0 0 1 4 0v4H4z"/><path d="M6 20v1M18 20v1"/></svg>',
   erase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 17.8"/><path d="M7 20h13"/></svg>'
 };
+/* Outils intérieurs seulement : aucune construction manuelle extérieure. */
 const TOOLS=[
-  {id:"wall",name:"Mur",cost:0},{id:"door",name:"Porte",cost:0},
-  {id:"window",name:"Fenêtre",cost:0},{id:"floor",name:"Sol",cost:0},
-  {id:"roof",name:"Toit",cost:0},{id:"object",name:"Meuble"},
+  {id:"wall",name:"Cloison",cost:0},{id:"door",name:"Porte",cost:0},
+  {id:"floor",name:"Sol",cost:0},{id:"object",name:"Meuble",cost:0},
   {id:"erase",name:"Gomme",cost:0}
 ];
+const MAX_FLOORS=10, HOUSE_FLOORS=3;
+/* Prix validés : 4e étage 2 000 MC, +1 000 MC par étage suivant.
+   n = index d'étage (3 = 4e étage). Loyer libre, prix conseillé. */
+const apartmentPrice=n=>2000+(n-3)*1000;
+const apartmentRent=n=>120+(n-3)*40; /* loyer conseillé */
 const BUILDINGS={
   hopital:{name:"Hôpital",icon:"",color:"#ffffff",roof:"#d64550",needs:{sante:38},job:"Médecin",jobIcon:"",desc:"Soigne les habitants, la santé grimpe."},
   police:{name:"Commissariat",icon:"",color:"#dbeafe",roof:"#4a6fa5",needs:{securite:38},job:"Policier·ère",jobIcon:"",desc:"Des policiers joueurs veillent sur le quartier."},
@@ -1607,7 +1761,8 @@ function freshState(cityId){
   const neighbors=[]; /* aucun faux joueur dans le parc */
   return {
     cityId:city.id, coins:3000, advance:0, mode:"explore", tool:"glade", color:"#e3d5b8", material:"standard",
-    glade:{rect:null,wall:"#f2e7d3",roof:"#9c4a3c",height:1,seed:7,bornAt:0},
+    glade:{rect:null,wall:"#f2e7d3",roof:"#9c4a3c",height:1,seed:7,bornAt:0,orient:0,boundary:"cloture"},
+    apartments:{},playerFloor:0,rentAt:0,
     catalogSel:"canape", level:0, roofInEdit:false, bidStep:25, selection:null, visiting:null,
     ownedRects:[{...RECT.player}], levels:[starterLevel()],
     player:{name:""+pseudo()+"",x:12.5,y:16.8,tx:12.5,ty:16.8,face:{x:0.35,y:0.85},color:"#315c49",hair:"#3a2a1a",skin:"#f2c9a4",bubble:"",bubbleUntil:0},
@@ -1699,7 +1854,17 @@ const cam={ox:400,oy:40,scale:0.34};
    Verticale : 64 px = 1 m, donc mur de 2,6 m = 166 px (à l'échelle 1). */
 const tw=()=>128*cam.scale, th=()=>64*cam.scale, wallH=()=>166*cam.scale;
 const M=()=>64*cam.scale; /* 1 mètre vertical en pixels */
-const iso=(x,y,z=0)=>[cam.ox+(x-y)*tw()/2, cam.oy+(x+y)*th()/2-(z||0)];
+let OBJ_ROT=null; /* rotation de l'élément dessiné : 0..3, autour de sa case */
+const iso=(x,y,z=0)=>{
+  if(OBJ_ROT&&OBJ_ROT.rot){
+    let dx=x-OBJ_ROT.cx,dy=y-OBJ_ROT.cy;
+    if(OBJ_ROT.rot===1){const t=dx;dx=-dy;dy=t;}
+    else if(OBJ_ROT.rot===2){dx=-dx;dy=-dy;}
+    else{const t=dx;dx=dy;dy=-t;}
+    x=OBJ_ROT.cx+dx;y=OBJ_ROT.cy+dy;
+  }
+  return[cam.ox+(x-y)*tw()/2, cam.oy+(x+y)*th()/2-(z||0)];
+};
 function shade(hex,f){
   const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
   r=clamp(Math.round(r*f),0,255);g=clamp(Math.round(g*f),0,255);b=clamp(Math.round(b*f),0,255);
@@ -1775,10 +1940,22 @@ function drawTree(x,y,z,color,s){
 }
 function drawObject(o,z){
   const x=o.x+0.5,y=o.y+0.5,c=o.color; /* meubles à taille humaine */
+  const prevRot=OBJ_ROT;
+  OBJ_ROT=o.rot?{cx:x,cy:y,rot:o.rot%4}:null;
+  try{drawObjectBody(o,z,x,y,c);}finally{OBJ_ROT=prevRot;}
+}
+function drawObjectBody(o,z,x,y,c){
   const u=2*cam.scale*(o.layer==="surface"?0.6:1); /* petit objet sur une surface */
   const p=iso(x,y,z);
   ctx.fillStyle="rgba(0,0,0,.14)";ctx.beginPath();ctx.ellipse(p[0],p[1]+2*u,15*u,6*u,0,0,7);ctx.fill();
   switch(o.type){
+    case "escalier":
+      for(let i=0;i<5;i++)
+        drawBox(o.x+0.08,o.y+0.08+i*0.17,0.84,0.17,(6+i*7)*u,"#a9744f",z);
+      ctx.strokeStyle="#6d4c33";ctx.lineWidth=3*u;ctx.lineCap="round";
+      {const a=iso(o.x+0.12,o.y+0.1,z),b=iso(o.x+0.12,o.y+0.92,z);
+       ctx.beginPath();ctx.moveTo(a[0],a[1]-16*u);ctx.lineTo(b[0],b[1]-46*u);ctx.stroke();}
+      break;
     case "arbre": drawTree(x,y,z,c,1.05);break;
     case "fleurs":
       for(let i=0;i<9;i++){const a=i*2.4,dx=Math.cos(a)*13*u,dy=Math.sin(a)*6*u;
@@ -2027,6 +2204,38 @@ function collectLevel(draws,level,levelIdx,opts){
     const d=o.x+o.y+1+(o.layer==="surface"?0.03:TALL_OBJ[o.type]?0.35:0)+levelIdx*0.02;
     draws.push({d,fn:()=>drawObject(o,z+raise)});
   });
+  if(opts.rooms&&level.rooms){
+    level.rooms.forEach(room=>{
+      draws.push({d:60+room.x+room.y,fn:()=>{
+        const c=iso(room.x+room.w/2,room.y+room.h/2,z+4);
+        ctx.font="700 "+Math.max(10,12.5*cam.scale+4)+"px 'Source Sans 3',sans-serif";
+        const w=ctx.measureText(room.name).width+16;
+        ctx.fillStyle="rgba(250,248,241,.88)";
+        ctx.beginPath();ctx.roundRect(c[0]-w/2,c[1]-10,w,20,7);ctx.fill();
+        ctx.fillStyle="#4a5a4e";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.fillText(room.name,c[0],c[1]+1);ctx.textBaseline="alphabetic";
+      }});
+    });
+    if(level.stairs)draws.push({d:level.stairs.x+level.stairs.y+0.9,
+      fn:()=>drawObject({type:"escalier",x:level.stairs.x,y:level.stairs.y,
+        color:"#8a6a4a",rot:0},z)});
+    if(levelIdx===-1||level.garage){
+      const r=gladeRect();
+      if(r&&level.garage){
+        const d=doorInfo(r);
+        draws.push({d:61,fn:()=>{
+          const c=iso(d.cx-d.ox*0.6,d.cy-d.oy*0.6,z+4);
+          ctx.font="700 11px 'Source Sans 3',sans-serif";ctx.textAlign="center";
+          ctx.fillStyle="rgba(250,248,241,.9)";
+          const t=level.garage===2?"Garage double":"Garage";
+          const w=ctx.measureText(t).width+14;
+          ctx.beginPath();ctx.roundRect(c[0]-w/2,c[1]-10,w,20,7);ctx.fill();
+          ctx.fillStyle="#4a5a4e";ctx.textBaseline="middle";
+          ctx.fillText(t,c[0],c[1]+1);ctx.textBaseline="alphabetic";
+        }});
+      }
+    }
+  }
   if(opts.roof){
     const tiles=Object.values(level.roof);
     if(tiles.length){
@@ -2046,9 +2255,14 @@ function collectLevel(draws,level,levelIdx,opts){
    et jardin autour. Aucun quadrillage, impossible de rater. */
 const GLADE_ROOFS=["#9c4a3c","#46617a","#315c49","#7a3049","#4a4a52","#b08a45","#5b8e7d","#6d5c8d"];
 const GLADE_WALLS=["#f2e7d3","#e3d5b8","#faf6ea","#e8cdb8","#cfd8c2","#c3d2d8","#d9c6a5","#dfb49a"];
-const gladeDefault=()=>({rect:null,wall:"#f2e7d3",roof:"#9c4a3c",height:1,seed:7,bornAt:0});
+const gladeDefault=()=>({rect:null,wall:"#f2e7d3",roof:"#9c4a3c",height:1,seed:7,bornAt:0,orient:0,boundary:"cloture"});
 function ensureGlade(){
   if(!S.glade)S.glade=gladeDefault();
+  if(S.glade.orient==null)S.glade.orient=0;
+  S.glade.orient=((S.glade.orient%4)+4)%4;
+  if(!S.apartments)S.apartments={};
+  if(S.playerFloor==null)S.playerFloor=0;
+  if(S.levels&&S.levels.length>MAX_FLOORS)S.levels.length=MAX_FLOORS;
   if(!S.glade.rect&&S.levels&&S.levels[0]){
     const lv=S.levels[0],fl=Object.values(lv.floors);
     if(fl.length>=4){
@@ -2065,6 +2279,59 @@ function ensureGlade(){
 }
 const gladeRect=()=>{ensureGlade();return S.glade.rect;};
 const gladeDoorX=r=>r.x+Math.floor((r.w-1)/2);
+const ORIENT_NAMES=["sud","est","nord","ouest"];
+const houseOrient=()=>{ensureGlade();return S.glade.orient||0;};
+const isApartment=()=>S.levels.length>HOUSE_FLOORS;
+const houseKindName=()=>isApartment()?"Immeuble":"Maison";
+const floorLabel=i=>i===-1?"Sous-sol":i===0?"RDC":"Étage "+i;
+/* Porte d'entrée selon l'orientation : centre du côté choisi. */
+function doorInfo(r){
+  const o=houseOrient();
+  if(o===1)return{side:"east",cx:r.x+r.w,cy:r.y+r.h/2,ox:1,oy:0,
+    tile:{x:Math.round(r.x+r.w),y:Math.round(r.y+(r.h-1)/2),side:"x0"}};
+  if(o===2)return{side:"north",cx:r.x+r.w/2,cy:r.y,ox:0,oy:-1,
+    tile:{x:Math.round(r.x+(r.w-1)/2),y:Math.round(r.y),side:"y0"}};
+  if(o===3)return{side:"west",cx:r.x,cy:r.y+r.h/2,ox:-1,oy:0,
+    tile:{x:Math.round(r.x),y:Math.round(r.y+(r.h-1)/2),side:"x0"}};
+  return{side:"south",cx:gladeDoorX(r)+0.5,cy:r.y+r.h,ox:0,oy:1,
+    tile:{x:gladeDoorX(r),y:Math.round(r.y+r.h),side:"y0"}};
+}
+/* Portail dans la clôture, aligné sur l'entrée. */
+function gateInfo(r){
+  const p=gladeParcel(r),d=doorInfo(r),inset=0.32;
+  if(d.side==="east")return{side:"east",x:p.x+p.w-inset,y:clamp(d.cy,p.y+1,p.y+p.h-1),ox:1,oy:0};
+  if(d.side==="north")return{side:"north",x:clamp(d.cx,p.x+1,p.x+p.w-1),y:p.y+inset,ox:0,oy:-1};
+  if(d.side==="west")return{side:"west",x:p.x+inset,y:clamp(d.cy,p.y+1,p.y+p.h-1),ox:-1,oy:0};
+  return{side:"south",x:clamp(d.cx,p.x+1,p.x+p.w-1),y:p.y+p.h-inset,ox:0,oy:1};
+}
+function garageSize(r){
+  if(!r)return 0;
+  const area=r.w*r.h;
+  return area>=30?2:area>=17?1:0; /* 0, simple ou double selon la maison */
+}
+/* Accès par étage : propriétaire ou locataire d'un étage n'accède
+   qu'à son étage. Les autres restent privés, sauf invitation. */
+function canAccessFloor(i){
+  if(i<HOUSE_FLOORS)return true; /* maison de base : RDC au 3e */
+  const a=S.apartments&&S.apartments[i];
+  if(!a)return true;
+  const me=pseudo();
+  return a.owner===me||a.coOwner===me||a.tenant===me||
+    (Array.isArray(a.invited)&&a.invited.includes(me));
+}
+function accessibleFloors(){
+  const list=[];
+  if(S.basement)list.push(-1);
+  for(let i=0;i<S.levels.length;i++)if(canAccessFloor(i))list.push(i);
+  return list;
+}
+function ensureApartment(n){
+  ensureGlade();
+  if(!S.apartments[n])S.apartments[n]={owner:pseudo(),coOwner:"",tenant:"",
+    status:"libre",rent:apartmentRent(n),price:apartmentPrice(n),invited:[]};
+  if(!Array.isArray(S.apartments[n].invited))S.apartments[n].invited=[];
+  return S.apartments[n];
+}
 function mulberry(seed){
   let a=seed>>>0||1;
   return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
@@ -2077,13 +2344,17 @@ function gladeGrow(){
   /* la maison naît déjà debout, puis finit de pousser en douceur */
   return 0.72+0.28*(1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2));
 }
-const gladeWallH=()=>wallH()*(S.glade?S.glade.height||1:1)*
-  Math.max(0.05,gladeGrow())+Math.max(0,S.levels.length-1)*wallH();
+const floorHeightM=()=>2.75*clamp(S.glade?S.glade.height||1:1,0.9,1.15);
+const gladeWallH=()=>S.levels.length*floorHeightM()*M()*Math.max(0.05,gladeGrow());
 /* Point sur une face visible : u le long du mur (m), v hauteur (m) */
 function facePt(r,face,u,v){
-  const b=face==="front"?iso(r.x+u,r.y+r.h,0):iso(r.x+r.w,r.y+u,0);
+  const b=face==="front"?iso(r.x+u,r.y+r.h,0)
+    :face==="side"?iso(r.x+r.w,r.y+u,0)
+    :face==="back"?iso(r.x+u,r.y,0):iso(r.x,r.y+u,0);
   return [b[0],b[1]-v*M()];
 }
+const doorFace=()=>["front","side","back","west"][houseOrient()];
+const doorUOnFace=r=>houseOrient()%2===0?doorInfo(r).cx-r.x:doorInfo(r).cy-r.y;
 function faceQuad(r,face,u0,u1,v0,v1,fill,stroke,lw){
   poly([facePt(r,face,u0,v0),facePt(r,face,u1,v0),
         facePt(r,face,u1,v1),facePt(r,face,u0,v1)],fill,stroke,lw);
@@ -2182,46 +2453,120 @@ function drawGladeHouse(r,opts){
     }
   });
   if(opts.cutaway){ctx.restore();return;}
-  const doorU=gladeDoorX(r)-r.x+0.5;
-  const rows=Hm>3.9?[1.0,2.85]:[clamp(Hm-1.55,0.55,1.0)];
-  /* fenêtres devant, jamais sur la porte */
-  rows.forEach((vBase,ri)=>{
+  const apt=isApartment();
+  const dFace=doorFace(),doorU=doorUOnFace(r);
+  const fh=floorHeightM();
+  /* bandes entre étages : on lit le nombre d'étages d'un coup d'œil */
+  for(let i=1;i<S.levels.length;i++){
+    faceQuad(r,"front",0,r.w,i*fh-0.09,i*fh+0.03,"#b8ab90");
+    faceQuad(r,"side",0,r.h,i*fh-0.09,i*fh+0.03,"#a89a7e");
+  }
+  /* une rangée de fenêtres par étage, troisième étage compris */
+  for(let i=0;i<S.levels.length;i++){
+    const vBase=i*fh+0.92;
     for(let u=0.95;u<r.w-0.55;u+=1.55){
-      if(ri===0&&Math.abs(u-doorU)<1.05)continue;
-      drawGladeWindow(r,"front",u,vBase,rand,ri===0&&rand()>0.35);
+      if(i===0&&dFace==="front"&&Math.abs(u-doorU)<1.05)continue;
+      drawGladeWindow(r,"front",u,vBase,rand,!apt&&i===0&&rand()>0.35);
     }
-    for(let u=0.95;u<r.h-0.55;u+=1.65)
-      drawGladeWindow(r,"side",u,vBase,rand,ri===0&&rand()>0.5);
-  });
-  drawGladeIvy(r,"front",r.w,Hm,rand);
-  drawGladeIvy(r,"side",r.h,Hm,rand);
-  /* porte cintrée, lanterne et pots de fleurs */
-  const doorTop=Math.min(2.12,Math.max(1.5,Hm-0.18));
-  archedShape(r,"front",doorU,1.06,0,doorTop+0.10);ctx.fillStyle="#f7f1e2";ctx.fill();
-  archedShape(r,"front",doorU,0.92,0,doorTop);
-  ctx.fillStyle=shade(g.roof,0.92);ctx.fill();
-  ctx.strokeStyle="rgba(60,40,20,.35)";ctx.lineWidth=1.4;
-  [-0.22,0.22].forEach(du=>{
-    const a=facePt(r,"front",doorU+du,0.08),b=facePt(r,"front",doorU+du,1.95);
-    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-  });
-  const knob=facePt(r,"front",doorU+0.30,1.02);
-  ctx.fillStyle="#d9b45c";ctx.beginPath();ctx.arc(knob[0],knob[1],Math.max(2,4*cam.scale),0,7);ctx.fill();
-  const lan=facePt(r,"front",doorU+0.78,2.05);
-  ctx.fillStyle="rgba(246,205,120,.35)";ctx.beginPath();
-  ctx.arc(lan[0],lan[1],Math.max(7,17*cam.scale),0,7);ctx.fill();
-  ctx.fillStyle="#f6cd78";ctx.beginPath();
-  ctx.arc(lan[0],lan[1],Math.max(2.4,5*cam.scale),0,7);ctx.fill();
-  [-0.72,0.72].forEach(du=>{
-    const p=facePt(r,"front",doorU+du,0);
-    ctx.fillStyle="#b06a4a";ctx.beginPath();
-    ctx.ellipse(p[0],p[1]-4*cam.scale,9*cam.scale,6*cam.scale,0,0,7);ctx.fill();
-    for(let i=0;i<6;i++){
-      ctx.fillStyle=i%2?"#5d8a5e":["#d98ca6","#e9e2cf"][i%2];
-      ctx.beginPath();ctx.arc(p[0]+(rand()-0.5)*15*cam.scale,
-        p[1]-(9+rand()*7)*cam.scale,Math.max(1.8,4.4*cam.scale),0,7);ctx.fill();
+    for(let u=0.95;u<r.h-0.55;u+=1.65){
+      if(i===0&&dFace==="side"&&Math.abs(u-doorU)<1.05)continue;
+      drawGladeWindow(r,"side",u,vBase,rand,!apt&&i===0&&rand()>0.5);
     }
-  });
+    if(apt&&i>0){
+      /* balcons d'appartement, simples et légers */
+      [["front",r.w],["side",r.h]].forEach(([face,len])=>{
+        faceQuad(r,face,0.45,len-0.45,i*fh+0.78,i*fh+0.88,"#8a7c5f");
+        ctx.strokeStyle="rgba(60,50,38,.65)";ctx.lineWidth=Math.max(1.2,2.4*cam.scale);
+        for(let u=0.55;u<len-0.5;u+=0.42){
+          const a=facePt(r,face,u,i*fh+0.88),b=facePt(r,face,u,i*fh+1.28);
+          ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+        }
+        const a=facePt(r,face,0.45,i*fh+1.28),b=facePt(r,face,len-0.45,i*fh+1.28);
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      });
+    }
+  }
+  if(!apt){
+    drawGladeIvy(r,"front",r.w,Math.min(Hm,fh*2.2),rand);
+    drawGladeIvy(r,"side",r.h,Math.min(Hm,fh*2.2),rand);
+  }
+  /* porte d'entrée sur le côté choisi par la rotation */
+  if(dFace==="front"||dFace==="side"){
+    const doorTop=2.12;
+    archedShape(r,dFace,doorU,1.06,0,doorTop+0.10);ctx.fillStyle="#f7f1e2";ctx.fill();
+    archedShape(r,dFace,doorU,0.92,0,doorTop);
+    ctx.fillStyle=shade(g.roof,0.92);ctx.fill();
+    ctx.strokeStyle="rgba(60,40,20,.35)";ctx.lineWidth=1.4;
+    [-0.22,0.22].forEach(du=>{
+      const a=facePt(r,dFace,doorU+du,0.08),b=facePt(r,dFace,doorU+du,1.95);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    });
+    const knob=facePt(r,dFace,doorU+0.30,1.02);
+    ctx.fillStyle="#d9b45c";ctx.beginPath();ctx.arc(knob[0],knob[1],Math.max(2,4*cam.scale),0,7);ctx.fill();
+    const lan=facePt(r,dFace,doorU+0.78,2.05);
+    ctx.fillStyle="rgba(246,205,120,.35)";ctx.beginPath();
+    ctx.arc(lan[0],lan[1],Math.max(7,17*cam.scale),0,7);ctx.fill();
+    ctx.fillStyle="#f6cd78";ctx.beginPath();
+    ctx.arc(lan[0],lan[1],Math.max(2.4,5*cam.scale),0,7);ctx.fill();
+    if(apt){
+      /* auvent d'immeuble + interphone */
+      faceQuad(r,dFace,doorU-0.85,doorU+0.85,2.28,2.42,"#5d6a5e");
+      const ip=facePt(r,dFace,doorU+0.68,1.35);
+      ctx.fillStyle="#33413a";ctx.fillRect(ip[0]-3,ip[1]-6,6,12);
+      ctx.fillStyle="#f6cd78";ctx.beginPath();ctx.arc(ip[0],ip[1]-2,1.6,0,7);ctx.fill();
+    }
+    [-0.72,0.72].forEach(du=>{
+      const p=facePt(r,dFace,doorU+du,0);
+      ctx.fillStyle="#b06a4a";ctx.beginPath();
+      ctx.ellipse(p[0],p[1]-4*cam.scale,9*cam.scale,6*cam.scale,0,0,7);ctx.fill();
+      for(let i=0;i<6;i++){
+        ctx.fillStyle=i%2?"#5d8a5e":["#d98ca6","#e9e2cf"][i%2];
+        ctx.beginPath();ctx.arc(p[0]+(rand()-0.5)*15*cam.scale,
+          p[1]-(9+rand()*7)*cam.scale,Math.max(1.8,4.4*cam.scale),0,7);ctx.fill();
+      }
+    });
+    /* porte de garage du sous-sol, selon la grosseur de la maison */
+    const gs=S.basement?garageSize(r):0;
+    if(gs){
+      const faceLen=dFace==="front"?r.w:r.h;
+      const gw=gs===2?2.3:1.45;
+      let gu=doorU+(doorU<faceLen/2?1:-1)*(0.85+gw/2);
+      gu=clamp(gu,gw/2+0.25,faceLen-gw/2-0.25);
+      if(Math.abs(gu-doorU)>0.8+gw/2-0.2){
+        faceQuad(r,dFace,gu-gw/2-0.08,gu+gw/2+0.08,0,2.02,"#f7f1e2");
+        faceQuad(r,dFace,gu-gw/2,gu+gw/2,0,1.92,shade(g.roof,1.12));
+        ctx.strokeStyle="rgba(60,40,20,.4)";ctx.lineWidth=Math.max(1.2,2.4*cam.scale);
+        [0.48,0.96,1.44].forEach(v=>{
+          const a=facePt(r,dFace,gu-gw/2,v),b=facePt(r,dFace,gu+gw/2,v);
+          ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+        });
+        if(gs===2){
+          const a=facePt(r,dFace,gu,0),b=facePt(r,dFace,gu,1.92);
+          ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+        }
+      }
+    }
+  }
+  if(apt){
+    /* allure d'appartement : toit-terrasse, acrotère, plantes */
+    const ov2=0.30;
+    rectPoly({x:r.x-ov2,y:r.y-ov2,w:r.w+ov2*2,h:r.h+ov2*2},Hpx,shade(g.roof,0.92));
+    rectPoly({x:r.x+0.25,y:r.y+0.25,w:r.w-0.5,h:r.h-0.5},Hpx+2,shade(g.wall,0.96));
+    ctx.strokeStyle="#5d6a5e";ctx.lineWidth=Math.max(2,4*cam.scale);ctx.lineCap="round";
+    const corners=[[r.x-ov2,r.y-ov2],[r.x+r.w+ov2,r.y-ov2],[r.x+r.w+ov2,r.y+r.h+ov2],[r.x-ov2,r.y+r.h+ov2]];
+    ctx.beginPath();
+    corners.forEach(([x,y],i)=>{
+      const p=iso(x,y,Hpx+0.42*M());
+      if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+    });
+    ctx.closePath();ctx.stroke();
+    for(let i=0;i<7;i++){
+      const p=iso(r.x+0.7+rand()*(r.w-1.4),r.y+0.7+rand()*(r.h-1.4),Hpx+4);
+      ctx.fillStyle=i%2?"#5d8a5e":"#d98ca6";
+      ctx.beginPath();ctx.arc(p[0],p[1]-4*cam.scale,Math.max(2.4,6*cam.scale),0,7);ctx.fill();
+    }
+    ctx.restore();return;
+  }
   /* toit en croupe, débord généreux, tuiles suggérées */
   const ov=0.46,x0=r.x-ov,y0=r.y-ov,x1=r.x+r.w+ov,y1=r.y+r.h+ov;
   const rh=clamp(Math.min(r.w,r.h)*0.36,0.85,2.2)*M()*Math.max(0.4,gladeGrow());
@@ -2261,7 +2606,7 @@ function drawGladeHouse(r,opts){
   ctx.beginPath();ctx.moveTo(ridge[0][0],ridge[0][1]);ctx.lineTo(ridge[1][0],ridge[1][1]);ctx.stroke();
   /* lucarne sur le pan avant, quand la maison est assez large */
   if(r.w>=5&&r.h>=3.5){
-    const du=clamp(doorU+(rand()>0.5?1.7:-1.7),1.1,r.w-1.1);
+    const du=clamp((dFace==="front"?doorU:r.w/2)+(rand()>0.5?1.7:-1.7),1.1,r.w-1.1);
     const eave=iso(r.x+du,y1,Hpx);
     const cxp=eave[0],cyp=eave[1]-rh*0.42;
     const dw=Math.max(24,52*cam.scale),dh=Math.max(30,66*cam.scale);
@@ -2301,18 +2646,26 @@ function gladeParcel(r){
 }
 function drawGladeGardenGround(r){
   const g=S.glade,rand=mulberry((g.seed||7)*104729+31);
-  const p=gladeParcel(r),doorCx=gladeDoorX(r)+0.5;
-  /* chemin de pierres de la porte à la clôture */
-  const yStart=r.y+r.h+0.25,yEnd=p.y+p.h-0.25;
-  for(let y=yStart,i=0;y<yEnd;y+=0.52,i++){
-    const c=iso(doorCx+(i%2?0.13:-0.13),y,2);
+  const p=gladeParcel(r),d=doorInfo(r),gate=gateInfo(r);
+  /* chemin de pierres de la porte au portail, selon l'orientation.
+     Aucune route : on reste en mode Tiny Glade. */
+  const from={x:d.cx+d.ox*0.3,y:d.cy+d.oy*0.3};
+  const to={x:gate.x-gate.ox*0.15,y:gate.y-gate.oy*0.15};
+  const dist=Math.hypot(to.x-from.x,to.y-from.y);
+  const steps=Math.max(2,Math.round(dist/0.52));
+  for(let i=0;i<=steps;i++){
+    const t=i/steps;
+    const x=from.x+(to.x-from.x)*t+(i%2?0.10:-0.10)*(d.oy?1:0);
+    const y=from.y+(to.y-from.y)*t+(i%2?0.10:-0.10)*(d.ox?1:0);
+    const c=iso(x,y,2);
     ctx.fillStyle=i%2?"#d8cfba":"#cfc3a8";
     ctx.strokeStyle="rgba(120,105,80,.4)";ctx.lineWidth=1;
     ctx.beginPath();ctx.ellipse(c[0],c[1],tw()*0.30,th()*0.30,0,0,7);
     ctx.fill();ctx.stroke();
   }
-  /* massifs fleuris au pied des murs */
+  /* massifs fleuris au pied des murs visibles */
   const bed=(bx,by,bw,bh)=>{
+    if(bw<0.3||bh<0.3)return;
     rectPoly({x:bx,y:by,w:bw,h:bh},2,"rgba(93,70,48,.55)");
     const n=Math.round(bw*bh*16);
     for(let i=0;i<n;i++){
@@ -2322,14 +2675,11 @@ function drawGladeGardenGround(r){
         Math.max(1.7,4.6*cam.scale)*(0.7+rand()*0.6),0,7);ctx.fill();
     }
   };
-  bed(r.x+0.15,r.y+r.h+0.10,Math.max(0.4,gladeDoorX(r)-r.x-0.35),0.5);
-  bed(gladeDoorX(r)+1.35,r.y+r.h+0.10,Math.max(0.4,r.x+r.w-gladeDoorX(r)-1.6),0.5);
+  bed(r.x+0.15,r.y+r.h+0.10,r.w-0.3,0.5);
   bed(r.x+r.w+0.10,r.y+0.3,0.5,Math.max(0.4,r.h-0.8));
-  /* fleurs et touffes éparses dans le jardin */
-  for(let i=0;i<46;i++){
+  for(let i=0;i<40;i++){
     const x=p.x+0.4+rand()*(p.w-0.8),y=p.y+0.4+rand()*(p.h-0.8);
     if(x>r.x-0.5&&x<r.x+r.w+0.7&&y>r.y-0.5&&y<r.y+r.h+0.8)continue;
-    if(Math.abs(x-doorCx)<0.55&&y>r.y+r.h)continue;
     const c=iso(x,y,2);
     if(rand()>0.45){
       ctx.strokeStyle="rgba(63,109,73,.7)";ctx.lineWidth=1.4;ctx.lineCap="round";
@@ -2341,40 +2691,92 @@ function drawGladeGardenGround(r){
     }
   }
 }
+/* Bordure de parcelle au choix : haie, clôture blanche ou muret.
+   Dans les trois cas elle est solide, on n'entre que par le portail. */
+const boundaryKind=()=>S.glade&&S.glade.boundary||"cloture";
 function drawGladeFenceSide(p,side,r){
-  const inset=0.32,doorCx=gladeDoorX(r)+0.5;
+  const inset=0.32,gate=gateInfo(r),kind=boundaryKind();
   const x0=p.x+inset,x1=p.x+p.w-inset,y0=p.y+inset,y1=p.y+p.h-inset;
   const pts=side==="south"?[[x0,y1],[x1,y1]]:side==="north"?[[x0,y0],[x1,y0]]
     :side==="west"?[[x0,y0],[x0,y1]]:[[x1,y0],[x1,y1]];
   const len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]);
-  const col=side==="south"||side==="east"?"#ece2cb":"#ddd0b2";
+  const gateAt=side===gate.side?(side==="south"||side==="north"?gate.x:gate.y):null;
+  const nearGate=(x,y)=>gateAt!==null&&
+    Math.abs((side==="south"||side==="north"?x:y)-gateAt)<0.66;
   ctx.lineCap="round";
-  [0.30,0.55].forEach(v=>{
-    ctx.strokeStyle=shade(col,0.92);ctx.lineWidth=Math.max(2,4.4*cam.scale);
-    ctx.beginPath();
-    const a=iso(pts[0][0],pts[0][1],v*M()),b=iso(pts[1][0],pts[1][1],v*M());
-    if(side==="south"){
-      const g1=iso(doorCx-0.62,y1,v*M()),g2=iso(doorCx+0.62,y1,v*M());
-      ctx.moveTo(a[0],a[1]);ctx.lineTo(g1[0],g1[1]);
-      ctx.moveTo(g2[0],g2[1]);ctx.lineTo(b[0],b[1]);
-    }else{ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
-    ctx.stroke();
-  });
-  ctx.strokeStyle=col;ctx.lineWidth=Math.max(2.6,6*cam.scale);
-  for(let d=0;d<=len;d+=0.54){
-    const t=d/len,x=pts[0][0]+(pts[1][0]-pts[0][0])*t,
-          y=pts[0][1]+(pts[1][1]-pts[0][1])*t;
-    if(side==="south"&&Math.abs(x-doorCx)<0.62)continue;
-    const a=iso(x,y,0),b=iso(x,y,0.74*M());
-    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  if(kind==="haie"){
+    const rand=mulberry((S.glade.seed||7)*31+side.length*7);
+    for(let d2=0;d2<=len;d2+=0.34){
+      const t=d2/len,x=pts[0][0]+(pts[1][0]-pts[0][0])*t,
+            y=pts[0][1]+(pts[1][1]-pts[0][1])*t;
+      if(nearGate(x,y))continue;
+      const c=iso(x,y,0.42*M());
+      ctx.fillStyle=["#4d7d55","#5d8a5e","#3f6d49"][Math.floor(rand()*3)];
+      ctx.beginPath();
+      ctx.ellipse(c[0],c[1],Math.max(7,17*cam.scale),Math.max(6,14*cam.scale),0,0,7);
+      ctx.fill();
+      if(rand()>0.72){
+        ctx.fillStyle=["#d98ca6","#e9e2cf"][Math.floor(rand()*2)];
+        ctx.beginPath();ctx.arc(c[0]+(rand()-0.5)*12*cam.scale,
+          c[1]-6*cam.scale,Math.max(1.6,3.6*cam.scale),0,7);ctx.fill();
+      }
+    }
+  }else if(kind==="muret"){
+    const hgt=0.52*M();
+    const seg=(a,b)=>{
+      const A=iso(a[0],a[1],0),B=iso(b[0],b[1],0);
+      poly([A,B,[B[0],B[1]-hgt],[A[0],A[1]-hgt]],"#b8ab90","rgba(90,78,58,.45)",1);
+      ctx.strokeStyle="#d8cfba";ctx.lineWidth=Math.max(2.4,5*cam.scale);
+      ctx.beginPath();ctx.moveTo(A[0],A[1]-hgt);ctx.lineTo(B[0],B[1]-hgt);ctx.stroke();
+      ctx.strokeStyle="rgba(90,78,58,.4)";ctx.lineWidth=1.2;
+      const n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/0.7));
+      for(let i=1;i<n;i++){
+        const t=i/n,x=A[0]+(B[0]-A[0])*t,y=A[1]+(B[1]-A[1])*t;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-hgt);ctx.stroke();
+      }
+    };
+    if(gateAt===null)seg(pts[0],pts[1]);
+    else{
+      const horiz=side==="south"||side==="north";
+      const gA=horiz?[gateAt-0.66,pts[0][1]]:[pts[0][0],gateAt-0.66];
+      const gB=horiz?[gateAt+0.66,pts[0][1]]:[pts[0][0],gateAt+0.66];
+      seg(pts[0],gA);seg(gB,pts[1]);
+    }
+  }else{
+    const col=side==="south"||side==="east"?"#f4efe2":"#e6dcc4";
+    [0.30,0.55].forEach(v=>{
+      ctx.strokeStyle=shade(col,0.92);ctx.lineWidth=Math.max(2,4.4*cam.scale);
+      ctx.beginPath();
+      const a=iso(pts[0][0],pts[0][1],v*M()),b=iso(pts[1][0],pts[1][1],v*M());
+      if(gateAt!==null){
+        const horiz=side==="south"||side==="north";
+        const g1=horiz?iso(gateAt-0.66,pts[0][1],v*M()):iso(pts[0][0],gateAt-0.66,v*M());
+        const g2=horiz?iso(gateAt+0.66,pts[0][1],v*M()):iso(pts[0][0],gateAt+0.66,v*M());
+        ctx.moveTo(a[0],a[1]);ctx.lineTo(g1[0],g1[1]);
+        ctx.moveTo(g2[0],g2[1]);ctx.lineTo(b[0],b[1]);
+      }else{ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
+      ctx.stroke();
+    });
+    ctx.strokeStyle=col;ctx.lineWidth=Math.max(2.6,6*cam.scale);
+    for(let d2=0;d2<=len;d2+=0.54){
+      const t=d2/len,x=pts[0][0]+(pts[1][0]-pts[0][0])*t,
+            y=pts[0][1]+(pts[1][1]-pts[0][1])*t;
+      if(nearGate(x,y))continue;
+      const a=iso(x,y,0),b=iso(x,y,0.74*M());
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    }
   }
-  if(side==="south")[-0.68,0.68].forEach(dx=>{
-    const a=iso(doorCx+dx,y1,0),b=iso(doorCx+dx,y1,0.95*M());
-    ctx.strokeStyle="#c9b18c";ctx.lineWidth=Math.max(4,9*cam.scale);
-    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
-    ctx.fillStyle="#f6cd78";ctx.beginPath();
-    ctx.arc(b[0],b[1]-4*cam.scale,Math.max(2.4,5*cam.scale),0,7);ctx.fill();
-  });
+  if(gateAt!==null){
+    const horiz=side==="south"||side==="north";
+    [-0.72,0.72].forEach(off=>{
+      const gx=horiz?gateAt+off:pts[0][0],gy=horiz?pts[0][1]:gateAt+off;
+      const a=iso(gx,gy,0),b=iso(gx,gy,0.95*M());
+      ctx.strokeStyle="#c9b18c";ctx.lineWidth=Math.max(4,9*cam.scale);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      ctx.fillStyle="#f6cd78";ctx.beginPath();
+      ctx.arc(b[0],b[1]-4*cam.scale,Math.max(2.4,5*cam.scale),0,7);ctx.fill();
+    });
+  }
 }
 let signRects=[];
 /* Place une étiquette sans chevaucher celles déjà dessinées cette image :
@@ -2780,7 +3182,7 @@ function lifeExpression(pose){
   return (L.look&&L.look.expression)||"sourire";
 }
 function drawAvatar(person,isPlayer){
-  if(isPlayer&&S.life&&S.life.inside)return;
+  if(isPlayer&&S.life&&S.life.inside&&S.life.inside!=="maison")return;
   if(!isPlayer&&person.inside)return;
   const requesting=person.requestingUntil&&now()<person.requestingUntil;
   const dxw=person.tx-person.x,dyw=person.ty-person.y;
@@ -2866,15 +3268,7 @@ function drawFrontage(rect,finished,chantier){
     }
     return;
   }
-  /* route devant la maison terminée */
-  const road={x:rect.x-0.4,y:front+0.95,w:rect.w+0.8,h:0.95};
-  rectPoly(road,1,"#6d7472");
-  rectPoly({x:road.x,y:road.y,w:road.w,h:0.12},1.5,"#d8cfba");
-  rectPoly({x:road.x,y:road.y+road.h-0.12,w:road.w,h:0.12},1.5,"#d8cfba");
-  ctx.strokeStyle="rgba(245,242,234,.75)";ctx.lineWidth=2;ctx.setLineDash([10,9]);
-  const a=iso(road.x,road.y+road.h/2,2),b=iso(road.x+road.w,road.y+road.h/2,2);
-  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
-  /* allée pavée de la porte à la route */
+  /* aucun accès route : chemin de pierres dans l'herbe, mode Tiny Glade */
   for(let i=0;i<3;i++){
     const y0=front+i*0.32;
     poly([iso(cx-0.45,y0,2),iso(cx+0.45,y0,2),iso(cx+0.45,y0+0.28,2),iso(cx-0.45,y0+0.28,2)],
@@ -2882,19 +3276,21 @@ function drawFrontage(rect,finished,chantier){
   }
 }
 function draw(){
+  /* taille réelle du canvas vérifiée à chaque image : le panneau qui
+     s'ouvre ou se ferme ne peut plus étirer le terrain (bug violet) */
+  const stageR=canvas.parentElement.getBoundingClientRect();
+  if(Math.abs(stageR.width-CW)>1||Math.abs(stageR.height-CH)>1)resize();
+  if(!isFinite(cam.ox)||!isFinite(cam.oy)||!isFinite(cam.scale))fitWorld();
+  cam.scale=clamp(cam.scale,0.2,0.98);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.globalAlpha=1;ctx.setLineDash([]);
   signRects=[];
   const ph=dayPhase();
-  /* ciel doux, seulement au-delà de la prairie */
-  const g=ctx.createLinearGradient(0,0,0,CH);
-  if(ph.id==="nuit"){g.addColorStop(0,"#1d2a3d");g.addColorStop(0.5,"#2c3d47");g.addColorStop(1,"#33473c");}
-  else if(ph.id==="aube"||ph.id==="crepuscule"){g.addColorStop(0,"#e6d9c4");g.addColorStop(0.5,"#dfe0cd");g.addColorStop(1,"#a9bf97");}
-  else{g.addColorStop(0,"#cfdfd8");g.addColorStop(0.45,"#e3e4cf");g.addColorStop(1,"#a9bf97");}
-  ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);
-  if(ph.id!=="nuit"){
-    ctx.fillStyle="rgba(255,252,244,.55)";
-    for(let i=0;i<4;i++){const cx2=((now()/140+i*360)%(CW+280))-140,cy2=30+i*26;
-      ctx.beginPath();ctx.ellipse(cx2,cy2,52,13,0,0,7);ctx.ellipse(cx2+34,cy2+5,36,10,0,0,7);ctx.fill();}
-  }
+  const season0=seasonOf();
+  /* prairie infinie : le fond est de l'herbe, jamais un bord étiré */
+  ctx.fillStyle=ph.id==="nuit"?"#2c4638"
+    :season0.id==="automne"?"#8aa45e":season0.id==="hiver"?"#6f9d72":"#7cab66";
+  ctx.fillRect(0,0,CW,CH);
   /* sol : prairie étendue, parcelles vierges, parc et place pavée.
      Aucune route préconstruite : seulement de l'herbe et des allées du parc. */
   /* Herbe verte soignée partout : parc, parcelles, prairie.
@@ -2907,7 +3303,16 @@ function draw(){
     parcel:["#8ab874","#8ab874"],comm:["#7fae7e","#7fae7e"],
     park:["#639c58","#639c58"],path:["#d8cfba","#d5cbb4"],plaza:["#ded3bb","#dbd0b6"]};
   const season=seasonOf();
-  for(let y=-12;y<H+12;y++)for(let x=-16;x<W+16;x++){
+  /* seulement les tuiles visibles : rendu léger, même avec beaucoup
+     de joueurs et des immeubles de 10 étages */
+  const inv=(sx,sy)=>{const a=(sx-cam.ox)/(tw()/2),b=(sy-cam.oy)/(th()/2);
+    return[(a+b)/2,(b-a)/2];};
+  const corners=[inv(-80,-60),inv(CW+80,-60),inv(-80,CH+60),inv(CW+80,CH+60)];
+  const gx0=Math.floor(Math.min(...corners.map(c=>c[0])))-1;
+  const gx1=Math.ceil(Math.max(...corners.map(c=>c[0])))+1;
+  const gy0=Math.floor(Math.min(...corners.map(c=>c[1])))-1;
+  const gy1=Math.ceil(Math.max(...corners.map(c=>c[1])))+1;
+  for(let y=gy0;y<=gy1;y++)for(let x=gx0;x<=gx1;x++){
     const c=iso(x+0.5,y+0.5,0);
     if(c[0]<-90||c[0]>CW+90||c[1]<-70||c[1]>CH+70)continue;
     const k=groundKind(x,y);
@@ -2977,13 +3382,13 @@ function draw(){
   };
   const softBorders=S.mode==="build"&&typeof BUILD!=="undefined"&&BUILD.mode==="glade";
   if(!softBorders){
-    ["lina","noah","chloe","sam","hugo"].forEach(k=>parcelBorder(RECT[k],"rgba(109,92,141,.50)",1.6,[7,6]));
+    ["lina","noah","chloe","sam","hugo"].forEach(k=>parcelBorder(RECT[k],"rgba(96,116,96,.45)",1.6,[7,6]));
     ["libre","absent"].forEach(id=>{
       const a=S.auctions[id];
       if(a.status==="open"||a.status==="bidding")parcelBorder(a.rect,"rgba(176,138,69,.85)",2,[8,5]);
-      else if(a.status!=="won")parcelBorder(a.rect,"rgba(109,92,141,.50)",1.6,[7,6]);
+      else if(a.status!=="won")parcelBorder(a.rect,"rgba(96,116,96,.45)",1.6,[7,6]);
     });
-    S.lots.forEach(lot=>parcelBorder(lot.rect,"rgba(109,92,141,.75)",2,lot.status==="built"?null:[8,5]));
+    S.lots.forEach(lot=>parcelBorder(lot.rect,"rgba(96,116,96,.65)",2,lot.status==="built"?null:[8,5]));
   }
   const gladeModeBuild=S.mode==="build"&&typeof BUILD!=="undefined"&&BUILD.mode==="glade";
   S.ownedRects.forEach(r=>parcelBorder(r,gladeModeBuild?"rgba(245,242,234,.45)":
@@ -3072,7 +3477,9 @@ function draw(){
     const ghosting=typeof BUILD!=="undefined"&&!!BUILD.gladeGhost;
     const inside=S.player.x>gRect.x&&S.player.x<gRect.x+gRect.w&&
                  S.player.y>gRect.y&&S.player.y<gRect.y+gRect.h;
-    const cut=(S.mode==="build"&&S.tool==="object")||(S.mode!=="build"&&inside);
+    const inBasement=S.mode!=="build"&&inside&&S.playerFloor===-1&&S.basement;
+    const cut=!inBasement&&((S.mode==="build"&&(S.tool==="object"||BUILD.strip==="inside"||S.level>0))||
+      (S.mode!=="build"&&inside));
     const parcel=gladeParcel(gRect);
     draws.push({d:-45,fn:()=>drawGladeGardenGround(gRect)});
     ["north","west","east","south"].forEach(side=>{
@@ -3087,18 +3494,29 @@ function draw(){
                    Math.hypot(a[0]-gRect.x-gRect.w/2,a[1]-gRect.y-gRect.h/2))[0];
     if(Math.hypot(corners[0]-gRect.x-gRect.w/2,corners[1]-gRect.y-gRect.h/2)>3.4)
       draws.push({d:corners[0]+corners[1]+1.2,fn:()=>drawTree(corners[0],corners[1],0,"#4d7d55",1.02)});
-    if(cut&&!ghosting){
-      S.levels.forEach((lv,i)=>collectLevel(draws,lv,i,{cutaway:true,noWalls:true,roof:false}));
+    if(inBasement){
+      collectLevel(draws,S.basement,0,{cutaway:true,roof:false,rooms:true});
+    }else if(cut&&!ghosting){
+      const cur=S.mode==="build"?clamp(S.level,0,S.levels.length-1)
+        :clamp(S.playerFloor||0,0,S.levels.length-1);
+      const lv=S.levels[cur];
+      if(lv)collectLevel(draws,lv,0,{cutaway:true,roof:false,rooms:true});
       draws.push({d:gRect.x+gRect.w+gRect.y+gRect.h-0.1,
         fn:()=>drawGladeHouse(gRect,{cutaway:true})});
     }else{
-      if(S.mode==="build"&&S.tool==="object")
-        S.levels.forEach((lv,i)=>collectLevel(draws,lv,i,{cutaway:true,noWalls:true,roof:false}));
       draws.push({d:gRect.x+gRect.y+gRect.w/2+gRect.h/2+0.8,
         fn:()=>drawGladeHouse(gRect,{alpha:ghosting?0.88:1})});
     }
   }else if(S.mode==="build"&&S.level===-1&&S.basement){
-    collectLevel(draws,S.basement,0,{cutaway:true,roof:false});
+    const parcel2=S.ownedRects[0];
+    if(gladeRect()){
+      draws.push({d:-45,fn:()=>drawGladeGardenGround(gladeRect())});
+      ["north","west","east","south"].forEach(side=>{
+        draws.push({d:parcel2.x+parcel2.y+0.15,
+          fn:()=>drawGladeFenceSide(parcel2,side,gladeRect())});
+      });
+    }
+    collectLevel(draws,S.basement,0,{cutaway:true,roof:false,rooms:true});
   }else if(S.mode==="build"){
     S.levels.forEach((lv,i)=>{
       if(i<S.level)collectLevel(draws,lv,i,{cutaway:true,wallAlpha:0.4,roof:false});
@@ -3130,7 +3548,7 @@ function draw(){
       if(d<8)labels.push({x,y,text,bg,d});
     };
     addLabel(17.5,10.1,"Fontaine");
-    addLabel(13,28.7,houseFinished()?"Ta maison":chantierEnCours()?"Ton chantier":"Ta parcelle","rgba(247,233,224,.97)");
+    addLabel(13,28.7,houseFinished()?(isApartment()?"Ton immeuble":"Ta maison"):chantierEnCours()?"Ton chantier":"Ta parcelle","rgba(247,233,224,.97)");
     ["libre","absent"].forEach(id=>{
       const a=S.auctions[id];
       if(a.status==="open")addLabel(a.rect.x+a.rect.w/2,28.7,"Libre · "+fmt(a.buyPrice)+" MC","rgba(239,227,194,.97)");
@@ -3138,10 +3556,10 @@ function draw(){
     });
     S.lots.forEach(lot=>{
       const cx=lot.rect.x+lot.rect.w/2,cy=lot.rect.y+lot.rect.h-0.2;
-      if(lot.status==="vote")addLabel(cx,cy,"Parcelle commune · à voter","rgba(233,228,240,.97)");
-      else if(lot.status==="propose")addLabel(cx,cy,"Parcelle commune · à proposer","rgba(233,228,240,.97)");
-      else if(lot.status==="built")addLabel(cx,cy,BUILDINGS[lot.type].name,"rgba(233,228,240,.97)");
-      else if(lot.status==="locked")addLabel(cx,cy,"Parcelle commune","rgba(233,228,240,.92)");
+      if(lot.status==="vote")addLabel(cx,cy,"Parcelle commune · à voter","rgba(240,236,220,.97)");
+      else if(lot.status==="propose")addLabel(cx,cy,"Parcelle commune · à proposer","rgba(240,236,220,.97)");
+      else if(lot.status==="built")addLabel(cx,cy,BUILDINGS[lot.type].name,"rgba(240,236,220,.97)");
+      else if(lot.status==="locked")addLabel(cx,cy,"Parcelle commune","rgba(240,236,220,.92)");
     });
     labels.sort((a,b)=>a.d-b.d).slice(0,3).forEach(l=>drawSign(l.x,l.y,l.text,l.bg));
   }
@@ -3290,7 +3708,7 @@ function waMsgs(id){if(!WA.store[id])WA.store[id]=[];return WA.store[id];}
 function waPreview(m){
   if(!m)return "";
   if(m.sys)return m.text;
-  const body=m.voice?("Message vocal · "+waDur(m.voice.dur)):m.text;
+  const body=m.text||"";
   return (m.me?"Toi : ":(m.who?m.who+" : ":""))+body;
 }
 function waIsOpen(id){
@@ -3360,19 +3778,7 @@ function waBubbleHTML(m,thread){
     escapeHTML(m.who)+"</span>";
   if(m.reply)inner+='<div class="wa-quote"><b>'+escapeHTML(m.reply.who)+"</b>"+
     escapeHTML(m.reply.text)+"</div>";
-  if(m.voice){
-    const bars=Array.from({length:26},(_,i)=>{
-      const h=6+Math.round(20*Math.abs(Math.sin((m.id*7+i*3.1)*1.7)));
-      return '<i style="height:'+h+'px"></i>';}).join("");
-    inner+='<div class="wa-voice"><button class="wa-play" data-wa-play="'+m.id+
-      '" aria-label="Écouter le message vocal">▶</button>'+
-      '<span class="wa-wave" data-wa-wave="'+m.id+'">'+bars+"</span>"+
-      '<span class="wa-dur">'+waDur(m.voice.dur)+"</span></div>";
-    if(m.voice.transcript)
-      inner+='<div class="wa-transcript" data-wa-tr="'+m.id+'">'+
-        '<span class="wa-tr-lab">Transcription</span>'+escapeHTML(m.voice.transcript)+"</div>"+
-        '<button class="wa-tr-toggle" data-wa-tr-toggle="'+m.id+'">Masquer la transcription</button>';
-  }else inner+=escapeHTML(m.text);
+  inner+=escapeHTML(m.text||"");
   inner+='<span class="wa-meta">'+waTime(m.at)+
     (m.me?' <span class="wa-ticks">✓✓</span>':"")+"</span>";
   return '<div class="wa-row '+(m.me?"me":"them")+'">'+
@@ -3387,20 +3793,12 @@ function renderWaConv(scroll){
     (arr.length?arr.map(m=>waBubbleHTML(m,t)).join("")
       :'<div class="wa-sys">'+escapeHTML(WA.current==="prox"
         ?"Parle ici : ton mot s'affichera en bulle au-dessus de ton cube."
-        :"Aucun message pour l'instant. Écris le premier, ou envoie un vocal avec le micro.")+"</div>");
+        :"Aucun message pour l'instant.")+"</div>");
   log.querySelectorAll("[data-wa-reply]").forEach(b=>b.onclick=()=>{
     const m=arr.find(x=>x.id===+b.dataset.waReply);if(!m)return;
     WA.replyTo={who:m.me?"Toi":(m.who||t.name),
-      text:m.voice?(m.voice.transcript||"Message vocal · "+waDur(m.voice.dur)):m.text};
+      text:m.text||""};
     renderWaReplyBar();$("#chatinput").focus();
-  });
-  log.querySelectorAll("[data-wa-play]").forEach(b=>b.onclick=()=>{
-    const m=arr.find(x=>x.id===+b.dataset.waPlay);if(m)waPlayVoice(m,b);});
-  log.querySelectorAll("[data-wa-tr-toggle]").forEach(b=>b.onclick=()=>{
-    const tr=log.querySelector('[data-wa-tr="'+b.dataset.waTrToggle+'"]');
-    if(!tr)return;const hide=tr.style.display!=="none";
-    tr.style.display=hide?"none":"";
-    b.textContent=hide?"Afficher la transcription":"Masquer la transcription";
   });
   if(scroll!==false||true)log.scrollTop=log.scrollHeight;
 }
@@ -3411,31 +3809,13 @@ function renderWaReplyBar(){
   $("#wa-reply-txt").innerHTML="<b>Réponse à "+escapeHTML(WA.replyTo.who)+"</b>"+
     escapeHTML(WA.replyTo.text);
 }
-/* Lecture d'un vocal : l'audio vit en mémoire, le temps de la session */
-let waAudio=null,waAudioBtn=null;
-function waPlayVoice(m,btn){
-  if(!m.voice||!m.voice.url){toast("Audio non conservé sur cet appareil");return;}
-  if(waAudio&&waAudioBtn===btn&&!waAudio.paused){waAudio.pause();btn.textContent="▶";return;}
-  if(waAudio){waAudio.pause();if(waAudioBtn)waAudioBtn.textContent="▶";}
-  waAudio=new Audio(m.voice.url);waAudioBtn=btn;btn.textContent="❚❚";
-  const wave=document.querySelector('[data-wa-wave="'+m.id+'"]');
-  waAudio.ontimeupdate=()=>{
-    if(!wave||!waAudio.duration)return;
-    const ratio=waAudio.currentTime/waAudio.duration;
-    [...wave.children].forEach((bar,i)=>
-      bar.classList.toggle("played",i/wave.children.length<=ratio));
-  };
-  waAudio.onended=()=>{btn.textContent="▶";
-    if(wave)[...wave.children].forEach(bar=>bar.classList.remove("played"));};
-  waAudio.play().catch(()=>{btn.textContent="▶";toast("Lecture impossible ici");});
-}
-/* Envoi (texte ou vocal) + réponses des vrais habitants présents */
-function waSend(text,voice){
+/* Envoi texte seulement (tapé ou transcrit) + réponses des habitants */
+function waSend(text){
   const threadId=WA.current||"prox";
   const reply=WA.replyTo;WA.replyTo=null;renderWaReplyBar();
   const msg=waPush(threadId,{who:pseudo(),text:text||"",color:"#bf6a44",me:true,
-    voice:voice||null,reply:reply||null});
-  const spoken=voice?(voice.transcript||"Message vocal"):text;
+    reply:reply||null});
+  const spoken=text||"";
   if(threadId==="prox"){
     bubble(S.player,spoken.length>90?spoken.slice(0,88)+"…":spoken,5200);
     if(typeof tutHelloDone==="function")tutHelloDone();
@@ -3635,24 +4015,24 @@ function earn(amount,why,opts){
    grille, relâcher pour poser. Fantôme clair avant de poser, annuler
    et refaire toujours visibles, enregistrement automatique à chaque
    geste. Bâtir est gratuit ; seuls les meubles du catalogue coûtent. */
-const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null};
+const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0};
 const BUILD_GUIDE={
-  glade:["Dessine ta maison","Glisse ton doigt sur la parcelle"],
-  wall:["Mur","Gratuit · glisse en ligne"],
-  door:["Porte","Gratuit · touche un mur"],
-  window:["Fenêtre","Gratuit · touche un mur"],
-  floor:["Sol","Gratuit · glisse pour peindre"],
-  roof:["Toit","Gratuit · touche ta maison"],
-  object:["Meuble","Touche pour poser · touche un meuble pour le déplacer"],
-  erase:["Gomme","Glisse pour effacer"]
+  glade:["Dessine ta maison","Glisse ton doigt sur la parcelle · gratuit"],
+  wall:["Cloison","Intérieur seulement · glisse en ligne"],
+  door:["Porte","Intérieur · touche une cloison"],
+  floor:["Sol","Intérieur · glisse pour peindre"],
+  object:["Meubles","Gratuits · touche pour poser, retouche pour pivoter"],
+  erase:["Gomme","Intérieur · glisse pour effacer"],
+  rooms:["Pièces","Glisse une pièce sur une autre pour les échanger"]
 };
 function buildSnapshot(){
-  return JSON.stringify({levels:S.levels,basement:S.basement||null,coins:S.coins,level:S.level,glade:S.glade||null});
+  return JSON.stringify({levels:S.levels,basement:S.basement||null,coins:S.coins,level:S.level,glade:S.glade||null,apartments:S.apartments||{}});
 }
 function buildRestore(snap){
   const d=JSON.parse(snap);
   S.levels=d.levels;S.basement=d.basement||undefined;S.coins=d.coins;
   if(d.glade)S.glade=d.glade;
+  S.apartments=d.apartments||{};
   S.level=clamp(d.level,-1,S.levels.length-1);S.selection=null;BUILD.ghost=null;BUILD.moving=null;
   updateHUD();afterBuild();
 }
@@ -3682,37 +4062,83 @@ function buildRedo(){
 function syncBuildStrip(){
   const strip=$("#build-strip");
   if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";}
-  const c=$("#dock-color"),k=$("#dock-catalog"),m=$("#dock-models");
-  if(c)c.classList.toggle("on",BUILD.strip==="color");
-  if(k)k.classList.toggle("on",BUILD.strip==="catalog");
-  if(m)m.classList.toggle("on",BUILD.strip==="models");
+  $$("#inside-tools [data-inside-tool]").forEach(b=>
+    b.classList.toggle("on",S.tool===b.dataset.insideTool));
 }
 function setBuildStrip(name){
   BUILD.strip=BUILD.strip===name?null:name;
   syncBuildStrip();
 }
 function setBuildMode(mode){
-  BUILD.mode=mode;BUILD.moving=null;BUILD.ghost=null;BUILD.gladeGhost=null;
-  if(mode==="glade"){S.tool="glade";BUILD.strip=gladeRect()?"glade":null;}
-  else{S.tool="wall";BUILD.strip=null;}
+  /* un seul mode extérieur : le dessin doux. L'intérieur est un outil. */
+  BUILD.mode="glade";BUILD.moving=null;BUILD.ghost=null;BUILD.gladeGhost=null;
+  S.tool="glade";BUILD.strip=gladeRect()?"glade":null;
+  syncBuildStrip();renderBuildPanel();
+}
+
+/* Pièces déplaçables : glisser une pièce sur une autre les échange,
+   meubles et portes suivent l'ensemble. Les meubles se déplacent
+   aussi un par un, avec l'outil Meubles. */
+function roomAt(lv,x,y){
+  if(!lv||!lv.rooms)return null;
+  return lv.rooms.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)||null;
+}
+function swapRooms(lv,a,b){
+  if(!a||!b||a===b)return false;
+  const nameA=a.name,nameB=b.name;
+  const inRoom=(o,r)=>o.x>=r.x&&o.x<r.x+r.w&&o.y>=r.y&&o.y<r.y+r.h;
+  const objsA=lv.objects.filter(o=>inRoom(o,a));
+  const objsB=lv.objects.filter(o=>inRoom(o,b));
+  objsA.forEach(o=>{
+    o.x=b.x+clamp(o.x-a.x,0,b.w-1);o.y=b.y+clamp(o.y-a.y,0,b.h-1);
+  });
+  objsB.forEach(o=>{
+    o.x=a.x+clamp(o.x-b.x,0,a.w-1);o.y=a.y+clamp(o.y-b.y,0,a.h-1);
+  });
+  if(lv.stairs&&inRoom(lv.stairs,a))
+    lv.stairs={x:b.x+clamp(lv.stairs.x-a.x,0,b.w-1),
+               y:b.y+clamp(lv.stairs.y-a.y,0,b.h-1)};
+  else if(lv.stairs&&inRoom(lv.stairs,b))
+    lv.stairs={x:a.x+clamp(lv.stairs.x-b.x,0,a.w-1),
+               y:a.y+clamp(lv.stairs.y-b.y,0,a.h-1)};
+  a.name=nameB;b.name=nameA;
+  [a,b].forEach(room=>{
+    for(let x=room.x;x<room.x+room.w;x++)
+      for(let y=room.y;y<room.y+room.h;y++){
+        const f=lv.floors[x+","+y];
+        if(f){f.room=room.name;f.color=ROOM_COLORS[room.name]||f.color;}
+      }
+  });
+  return true;
+}
+function rotateRooms(){
+  const lv=buildLevel();
+  if(!lv||!lv.rooms||lv.rooms.length<2){toast("Dessine d'abord ta maison");return;}
+  buildCommit(()=>{
+    const rooms=lv.rooms;
+    for(let i=rooms.length-1;i>0;i--)swapRooms(lv,rooms[0],rooms[i]);
+  });
+  toast("Pièces tournées · portes et meubles ont suivi");
+}
+function setInsideTool(tool){
+  if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
+  S.tool=tool;BUILD.moving=null;BUILD.strip="inside";
   syncBuildStrip();renderBuildPanel();
 }
 function renderBuildPanel(){
   $("#app").classList.toggle("glade-on",BUILD.mode==="glade");
-  const guide=BUILD.mode==="glade"
-    ?(BUILD.strip==="models"?["Modèles","Touche un modèle · gratuit"]
-      :S.tool==="object"?["Meubles","Touche pour poser"]
-      :gladeRect()?["Ta maison","Glisse pour la redessiner"]
-      :["Dessine ta maison","Glisse ton doigt sur la parcelle"])
-    :BUILD.strip==="models"
-    ?["Maison","Touche un modèle · gratuit"]
-    :(BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall);
+  const guide=BUILD.strip==="models"?["Modèles","Touche un modèle · gratuit"]
+    :BUILD.strip==="inside"?(BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall)
+    :S.tool==="object"?BUILD_GUIDE.object
+    :gladeRect()?[houseKindName()+" · "+floorLabel(S.level),
+        S.levels.length+" étage(s) · glisse pour redessiner"]
+    :BUILD_GUIDE.glade;
   const bt=$("#build-bar-title"),bs=$("#build-bar-sub");
   if(bt&&bs){bt.firstChild.textContent=guide[0];
-    bs.textContent=BUILD.strip==="models"||BUILD.mode==="glade"&&S.tool!=="object"?guide[1]:BUILD.moving
-      ?(CAT(BUILD.moving.type)?CAT(BUILD.moving.type).name:"Meuble")+" · touche sa nouvelle place"
+    bs.textContent=BUILD.moving
+      ?(CAT(BUILD.moving.type)?CAT(BUILD.moving.type).name:"Meuble")+" · touche sa place · ↻ pivote"
       :S.tool==="object"&&CAT(S.catalogSel)
-      ?CAT(S.catalogSel).name+" · "+CAT(S.catalogSel).cost+" MC · touche un meuble pour le déplacer"
+      ?CAT(S.catalogSel).name+" · gratuit · ↻ pivote avant de poser"
       :guide[1];}
   const tb=$("#tools");tb.innerHTML="";
   const toolBtn=(label,icon,on,fn,aria)=>{
@@ -3722,34 +4148,24 @@ function renderBuildPanel(){
     b.onclick=fn;tb.appendChild(b);return b;
   };
   const pencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 12-9 14-14l-3-3C10 5 5 13 4 20Z"/><path d="m13.5 6.5 3 3"/></svg>';
-  if(BUILD.mode==="glade"){
-    /* le dessin doux d'abord ; modèles et construction libre restent */
-    toolBtn("Dessiner",pencil,S.tool==="glade"&&BUILD.strip!=="models",()=>{
-      S.tool="glade";BUILD.moving=null;
-      BUILD.strip=gladeRect()?"glade":null;syncBuildStrip();renderBuildPanel();
-    },"Dessiner ta maison au doigt");
-    toolBtn("Meubles",TOOL_ICONS.object,S.tool==="object",()=>{
-      S.tool="object";BUILD.moving=null;BUILD.strip="catalog";
-      syncBuildStrip();renderBuildPanel();
-    });
-    toolBtn("Modèles",TOOL_ICONS.roof,BUILD.strip==="models",()=>{
-      BUILD.strip=BUILD.strip==="models"?(gladeRect()?"glade":null):"models";
-      syncBuildStrip();renderBuildPanel();
-    },"Maison en un geste : modèles et pièces");
-    toolBtn("Libre",TOOL_ICONS.wall,false,()=>setBuildMode("free"),
-      "Construction libre, mur par mur");
-  }else{
-    toolBtn("Doux",pencil,false,()=>setBuildMode("glade"),
-      "Retour au dessin doux");
-    TOOLS.forEach(t=>{
-      toolBtn(t.name,TOOL_ICONS[t.id]||"",S.tool===t.id,()=>{
-        S.tool=t.id;BUILD.moving=null;
-        BUILD.strip=t.id==="roof"?"color":t.id==="object"?"catalog":null;
-        syncBuildStrip();
-        if(S.mode!=="build")setMode("build");renderBuildPanel();
-      },t.name+(t.cost===0?", gratuit":""));
-    });
-  }
+  toolBtn("Dessiner",pencil,S.tool==="glade"&&BUILD.strip!=="models",()=>{
+    S.tool="glade";BUILD.moving=null;
+    BUILD.strip=gladeRect()?"glade":null;syncBuildStrip();renderBuildPanel();
+  },"Dessiner ta maison au doigt");
+  toolBtn("Modèles",TOOL_ICONS.roof,BUILD.strip==="models",()=>{
+    BUILD.strip=BUILD.strip==="models"?(gladeRect()?"glade":null):"models";
+    syncBuildStrip();renderBuildPanel();
+  },"Maison en un geste : modèles et pièces");
+  toolBtn("Intérieur",TOOL_ICONS.wall,BUILD.strip==="inside",()=>{
+    if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
+    if(S.tool==="glade"||S.tool==="object")S.tool="wall";
+    BUILD.strip=BUILD.strip==="inside"?null:"inside";
+    syncBuildStrip();renderBuildPanel();
+  },"Construction libre à l'intérieur seulement");
+  toolBtn("Meubles",TOOL_ICONS.object,S.tool==="object",()=>{
+    S.tool="object";BUILD.moving=null;BUILD.strip="catalog";
+    syncBuildStrip();renderBuildPanel();
+  },"Meubles gratuits");
   if(typeof syncGladeControls==="function")syncGladeControls();
   const pal=$("#palette");pal.innerHTML="";
   PALETTE.forEach(c=>{
@@ -3771,7 +4187,7 @@ function renderBuildPanel(){
   CATALOG.forEach(item=>{
     const b=document.createElement("button");
     b.className=(S.tool==="object"&&S.catalogSel===item.id)?"on":"";
-    b.innerHTML=item.name+"<small>"+item.cost+" MC</small>";
+    b.innerHTML=item.name+"<small>gratuit</small>";
     b.onclick=()=>{S.catalogSel=item.id;S.tool="object";BUILD.moving=null;BUILD.strip=null;
       syncBuildStrip();
       if(S.mode!=="build")setMode("build");renderBuildPanel();};
@@ -3787,13 +4203,32 @@ function renderBuildPanel(){
   if(S.basement)floorBtn("Sous-sol",-1);
   S.levels.forEach((lv,i)=>floorBtn(i===0?"RDC":"Étage "+i,i));
   const df=$("#dock-floor");
-  if(df)df.textContent=S.level===-1?"Sous-sol":S.level===0?"RDC":"Étage "+S.level;
-  const daf=$("#dock-add-floor");
-  if(daf)daf.disabled=S.levels.length>=3;
+  if(df)df.textContent=floorLabel(S.level);
+  const up=$("#dock-up");
+  if(up){
+    const atTop=S.level>=S.levels.length-1;
+    const total=S.levels.length+1;
+    up.textContent=!atTop?"↑ Étage":total>MAX_FLOORS?"10 max"
+      :total>HOUSE_FLOORS?"↑ Appart.":"↑ Étage +";
+    up.disabled=atTop&&total>MAX_FLOORS;
+  }
+  const down=$("#dock-down");
+  if(down)down.disabled=S.level===-1||(S.level===0&&!S.basement);
+  const db=$("#dock-basement");
+  if(db)db.classList.toggle("on",S.level===-1);
   const ab=$("#add-basement");
-  if(ab){ab.style.display=S.basement?"none":"";ab.onclick=buyBasement;}
-  $("#add-floor").textContent=S.levels.length>=3?"3 étages max":"Étage +";
-  $("#add-floor").disabled=S.levels.length>=3;
+  if(ab)ab.onclick=goBasement;
+  const hk=$("#house-kind");
+  if(hk)hk.textContent=houseKindName()+" · "+S.levels.length+" étage(s)";
+  const af=$("#add-floor");
+  if(af){
+    const atTop=S.level>=S.levels.length-1,total=S.levels.length+1;
+    af.textContent=!atTop?"↑ Monter":total>MAX_FLOORS?"10 étages max"
+      :total>HOUSE_FLOORS?"↑ Appartement · "+fmt(apartmentPrice(total-1))+" MC"
+      :"↑ Ajouter un étage · gratuit";
+    af.disabled=atTop&&total>MAX_FLOORS;
+  }
+  renderApartments();
   $("#toggle-roof").textContent=S.roofInEdit?"Toit : visible":"Toit : masqué";
   $("#toggle-roof").classList.toggle("on",S.roofInEdit);
   $("#domain-tag").textContent=S.ownedRects.length+" parcelle"+(S.ownedRects.length>1?"s":"");
@@ -3810,16 +4245,86 @@ function renderBuildPanel(){
       ?(BUILD.moving===sel.obj?"Touche sa nouvelle place. Retouche-le pour le pivoter."
         :"Touche-le dans la maison pour le déplacer, retouche-le pour le pivoter."):"";
     $("#sel-rotate").style.display=sel.kind==="object"?"":"none";
+    $("#sel-delete").style.display=sel.kind==="object"||sel.wall.interior?"":"none";
   }else sc.style.display="none";
   let walls=0,objs=0;
   [...S.levels,...(S.basement?[S.basement]:[])].forEach(lv=>{walls+=Object.keys(lv.walls).length;objs+=lv.objects.length;});
-  $("#data-stats").textContent=S.levels.length+" étage(s) · "+walls+" murs · "+objs+" meubles · enregistré ✓";
+  $("#data-stats").textContent=houseKindName()+" · "+S.levels.length+" étage(s)"+
+    (S.basement?" + sous-sol":"")+" · "+objs+" meubles · enregistré ✓";
+}
+
+function renderApartments(){
+  const box=$("#apartment-card");if(!box)return;
+  if(S.levels.length<=HOUSE_FLOORS){
+    box.innerHTML="";
+    return;
+  }
+  let html='<div class="label" style="margin-top:12px">Immeuble · appartements</div>';
+  for(let n=HOUSE_FLOORS;n<S.levels.length;n++){
+    const a=ensureApartment(n);
+    const status=a.tenant?"Loué à "+a.tenant+" · loyer "+fmt(a.rent)+" MC"
+      :a.status==="location"?"À louer · loyer "+fmt(a.rent)+" MC (conseillé "+fmt(apartmentRent(n))+")"
+      :a.status==="vente"?"À vendre définitivement · "+fmt(a.price)+" MC":"Libre";
+    html+='<div class="apt-row" data-apt="'+n+'"><b>Appartement · étage '+n+'</b>'+
+      '<div class="apt-meta">'+status+'<br>Propriétaire : '+escapeHTML(a.owner)+
+      (a.coOwner?" · co-propriétaire : "+escapeHTML(a.coOwner):"")+
+      '</div><div class="row">'+
+      '<button class="btn small ghost" data-apt-act="location">À louer</button>'+
+      '<button class="btn small ghost" data-apt-act="vente">À vendre</button>'+
+      '<button class="btn small ghost" data-apt-act="libre">Libre</button></div>'+
+      '<div class="row" style="margin-top:6px"><label style="font-size:12px;font-weight:700">Loyer <input data-apt-rent type="number" min="1" max="9999" value="'+a.rent+'" style="flex:none;width:82px"> MC</label>'+
+      '<label style="font-size:12px;font-weight:700">Vente <input data-apt-price type="number" min="1" max="99999" value="'+a.price+'" style="flex:none;width:92px"> MC</label>'+
+      '<button class="btn small ghost" data-apt-act="prix">Fixer les prix</button></div>'+
+      '<div class="row" style="margin-top:6px"><input data-apt-name placeholder="Pseudo : locataire ou acheteur" maxlength="16">'+
+      '<button class="btn small" data-apt-act="louer">Louer</button>'+
+      '<button class="btn small" data-apt-act="vendre">Vendre</button>'+
+      '<button class="btn small ghost" data-apt-act="co">2e proprio</button>'+
+      '<button class="btn small ghost" data-apt-act="invite">Inviter</button></div>'+
+      (a.invited&&a.invited.length?'<div class="apt-meta">Invités : '+a.invited.map(escapeHTML).join(", ")+'</div>':"")+
+      '</div>';
+  }
+  box.innerHTML=html;
+  box.querySelectorAll("[data-apt-act]").forEach(b=>b.onclick=()=>{
+    const row=b.closest("[data-apt]"),n=+row.dataset.apt,a=ensureApartment(n);
+    const name=(row.querySelector("[data-apt-name]").value||"").trim().slice(0,16);
+    const act=b.dataset.aptAct;
+    if(act==="prix"){
+      const rent=clamp(Math.round(+row.querySelector("[data-apt-rent]").value)||a.rent,1,9999);
+      const price=clamp(Math.round(+row.querySelector("[data-apt-price]").value)||a.price,1,99999);
+      a.rent=rent;a.price=price;
+      toast("Loyer "+fmt(rent)+" MC · vente "+fmt(price)+" MC");
+    }else if(act==="location"||act==="vente"||act==="libre"){
+      a.status=act;if(act!=="location")a.tenant="";
+      toast(act==="location"?"Appartement étage "+n+" à louer · "+fmt(a.rent)+" MC"
+        :act==="vente"?"Appartement étage "+n+" à vendre · "+fmt(a.price)+" MC"
+        :"Appartement étage "+n+" libre");
+    }else if(!name){toast("Écris le pseudo d'abord");return;}
+    else if(act==="louer"){
+      a.tenant=name;a.status="location";S.rentAt=now()+300000;
+      toast("Loué à "+name+" · loyer "+fmt(a.rent)+" MC pour le propriétaire");
+    }else if(act==="vendre"){
+      a.owner=name;a.tenant="";a.status="libre";
+      earn(a.price,"vente appartement étage "+n);
+      toast("Vendu à "+name+" · "+fmt(a.price)+" MC");
+    }else if(act==="invite"){
+      if(!a.invited.includes(name))a.invited.push(name);
+      toast(name+" peut entrer à l'étage "+n+" sur invitation");
+    }else if(act==="co"){
+      a.coOwner=name;
+      toast(name+" devient co-propriétaire de l'étage "+n+" · loyers partagés");
+    }
+    renderBuildPanel();updateHUD();
+  });
 }
 /* Curseurs simples du dessin doux : hauteur, toit, murs */
 function syncGladeControls(){
   ensureGlade();
   const h=$("#glade-height");
-  if(h&&document.activeElement!==h)h.value=Math.round((S.glade.height||1)*100);
+  if(h&&document.activeElement!==h)h.value=Math.round(clamp(S.glade.height||1,0.9,1.15)*100);
+  $$("[data-boundary]").forEach(b=>
+    b.style.outline=boundaryKind()===b.dataset.boundary?"2px solid var(--green)":"");
+  const ol=$("#glade-orient-label");
+  if(ol)ol.textContent=gladeRect()?"entrée côté "+ORIENT_NAMES[houseOrient()]:"";
   $$("#glade-roof-colors button").forEach(b=>
     b.classList.toggle("on",b.dataset.color===S.glade.roof));
   $$("#glade-wall-colors button").forEach(b=>
@@ -3860,36 +4365,213 @@ function setGladeColor(kind,color){
       before=null;renderBuildPanel();
     });
   }
+  const rot=$("#glade-rotate");
+  if(rot)rot.onclick=rotateHouse;
+  $$("[data-boundary]").forEach(b=>b.onclick=()=>{
+    buildCommit(()=>{ensureGlade();S.glade.boundary=b.dataset.boundary;});
+    toast({haie:"Haie autour de la parcelle",cloture:"Clôture blanche",
+      muret:"Muret de pierre"}[b.dataset.boundary]);
+    syncGladeControls();
+  });
   const clear=$("#glade-clear");
   if(clear)clear.onclick=()=>{
     if(!gladeRect())return;
     buildCommit(()=>{
       S.glade.rect=null;
-      const lv=S.levels[0];lv.walls={};lv.floors={};lv.roof={};
+      S.levels=[emptyLevel()];S.basement=undefined;S.apartments={};
+      S.level=0;S.playerFloor=0;
       S.selection=null;BUILD.moving=null;
     });
     BUILD.strip=null;syncBuildStrip();renderBuildPanel();
     toast("Parcelle vierge · glisse pour dessiner");
   };
 })();
+
+/* ===== Intérieur façonné en même temps que l'extérieur =====
+   Dès qu'on dessine ou qu'on pose un modèle, chaque étage et le
+   sous-sol reçoivent des pièces préfabriquées selon la grandeur :
+   cloisons avec portes, sols colorés par pièce, escalier. Ensuite
+   seulement, la construction libre intérieure permet d'ajuster. */
+const ROOM_COLORS={"Séjour":"#d9c6a5","Cuisine":"#cfd8c2","Chambre":"#c9b8a6",
+  "Chambre 2":"#b8c4c9","Salle de bain":"#c3d2d8","Salle d'eau":"#c3d2d8",
+  "Bureau":"#d5c6a8","Palier":"#e3d5b8","Garage":"#a8a49a","Cave":"#9a8f7d",
+  "Atelier":"#c2b49a","Buanderie":"#bcc8bd"};
+function roomLayout(r,idx){
+  const ix=Math.round(r.x),iy=Math.round(r.y);
+  const iw=Math.max(3,Math.round(r.w)),ih=Math.max(3,Math.round(r.h));
+  const big=iw>=5&&ih>=5, mid=iw>=4||ih>=4;
+  const vx=ix+clamp(Math.round(iw*0.58),2,iw-2);
+  const hy=iy+clamp(Math.round(ih*0.55),2,ih-2);
+  let names;
+  if(idx===-1)names=big?["Garage","Cave","Atelier","Buanderie"]
+    :mid?["Garage","Cave","Atelier"]:["Cave","Atelier","Cave"];
+  else if(idx===0)names=big?["Chambre","Salle de bain","Séjour","Cuisine"]
+    :mid?["Chambre","Salle d'eau","Séjour","Cuisine"]:["Séjour","Salle d'eau","Séjour"];
+  else names=big?["Chambre","Salle de bain","Palier","Chambre 2"]
+    :mid?["Chambre","Salle d'eau","Palier","Bureau"]:["Chambre","Salle d'eau","Palier"];
+  /* quadrants : haut-gauche, haut-droite, bas-gauche, bas-droite */
+  const quads=[
+    {x:ix,y:iy,w:vx-ix,h:hy-iy},{x:vx,y:iy,w:ix+iw-vx,h:hy-iy},
+    {x:ix,y:hy,w:vx-ix,h:iy+ih-hy},{x:vx,y:hy,w:ix+iw-vx,h:iy+ih-hy}];
+  if(!mid)return[{name:names[0],x:ix,y:iy,w:iw,h:ih-1},
+    {name:names[1],x:ix,y:iy+ih-1,w:iw,h:1}];
+  return quads.map((q,i)=>({name:names[i],...q}));
+}
+function generateInterior(lv,r,idx){
+  const ix=Math.round(r.x),iy=Math.round(r.y);
+  const iw=Math.max(3,Math.round(r.w)),ih=Math.max(3,Math.round(r.h));
+  const rooms=roomLayout(r,idx);
+  lv.rooms=rooms;
+  rooms.forEach(room=>{
+    for(let x=room.x;x<room.x+room.w;x++)for(let y=room.y;y<room.y+room.h;y++)
+      lv.floors[x+","+y]={x,y,color:ROOM_COLORS[room.name]||"#d9c6a5",
+        material:idx===-1?"pierre":"bois",room:room.name,cost:0};
+  });
+  /* cloisons préfabriquées, avec une porte par cloison */
+  const vx=ix+clamp(Math.round(iw*0.58),2,iw-2);
+  const hy=iy+clamp(Math.round(ih*0.55),2,ih-2);
+  const wallCol=idx===-1?"#9db8a4":(S.glade?S.glade.wall:"#f2e7d3");
+  if(iw>=4)for(let y=iy;y<iy+ih;y++)
+    setWall(lv,vx,y,"x0",y===hy?"door":"wall",wallCol,"standard",0);
+  if(ih>=4)for(let x=ix;x<ix+iw;x++)
+    setWall(lv,x,hy,"y0",x===vx-1?"door":"wall",wallCol,"standard",0);
+  Object.values(lv.walls).forEach(w=>{
+    const perim=(w.side==="x0"&&(w.x===ix||w.x===ix+iw))||
+                (w.side==="y0"&&(w.y===iy||w.y===iy+ih));
+    w.interior=!perim;
+  });
+  /* escalier dans un coin du séjour / palier / garage */
+  lv.stairs={x:ix+iw-1,y:iy};
+  if(idx===-1)lv.garage=garageSize(r);
+  return lv;
+}
+/* Coque d'un étage : périmètre, fenêtres à chaque étage, intérieur. */
+function generateFloorShell(lv,r,idx,isTop){
+  const ix=Math.round(r.x),iy=Math.round(r.y);
+  const iw=Math.max(3,Math.round(r.w)),ih=Math.max(3,Math.round(r.h));
+  const objs=lv.objects||[];
+  lv.walls={};lv.floors={};lv.roof={};
+  const windows=[];
+  for(let x=ix;x<ix+iw;x+=2){windows.push([x,iy+ih,"y0"],[x,iy,"y0"]);}
+  for(let y=iy;y<iy+ih;y+=2){windows.push([ix+iw,y,"x0"],[ix,y,"x0"]);}
+  const d=doorInfo(r);
+  genHouse(lv,{x:ix,y:iy,w:iw,h:ih},
+    {wall:S.glade.wall,roof:S.glade.roof,floor:"#d9c6a5",door:"#8a5a3b",
+     doorX:idx===0?d.tile.x:ix-99,windows,objects:[]});
+  if(idx===0&&d.tile.side==="x0")
+    setWall(lv,d.tile.x,d.tile.y,"x0","door","#8a5a3b","bois",0);
+  if(idx!==0){
+    /* pas de porte extérieure aux étages : la fenêtre reprend sa place */
+    const k=wallKey(d.tile.x,d.tile.y,d.tile.side);
+    if(lv.walls[k]&&lv.walls[k].type==="door")lv.walls[k].type="window";
+  }
+  if(!isTop)lv.roof={};
+  lv.objects=objs.filter(o=>o.x>=ix&&o.x<ix+iw&&o.y>=iy&&o.y<iy+ih||o.garden);
+  generateInterior(lv,r,idx);
+  return lv;
+}
+function regenerateHouseInteriors(){
+  const r=gladeRect();if(!r)return;
+  S.levels.forEach((lv,i)=>generateFloorShell(lv,r,i,i===S.levels.length-1));
+  if(S.basement){
+    const objs=S.basement.objects||[];
+    S.basement.walls={};S.basement.floors={};S.basement.roof={};
+    const ix=Math.round(r.x),iy=Math.round(r.y);
+    const iw=Math.max(3,Math.round(r.w)),ih=Math.max(3,Math.round(r.h));
+    for(let y=iy;y<iy+ih;y++){setWall(S.basement,ix,y,"x0","wall","#9db8a4","pierre",0);
+      setWall(S.basement,ix+iw,y,"x0","wall","#9db8a4","pierre",0);}
+    for(let x=ix;x<ix+iw;x++){setWall(S.basement,x,iy,"y0","wall","#9db8a4","pierre",0);
+      setWall(S.basement,x,iy+ih,"y0","wall","#9db8a4","pierre",0);}
+    S.basement.objects=objs.filter(o=>o.x>=ix&&o.x<ix+iw&&o.y>=iy&&o.y<iy+ih);
+    generateInterior(S.basement,r,-1);
+  }
+  Object.keys(S.apartments||{}).forEach(n=>{
+    if(+n>=S.levels.length)delete S.apartments[n];});
+}
 /* Le rectangle dessiné devient une vraie maison éditable :
    murs, porte, fenêtres, sols et toit dans la donnée, les
    meubles déjà posés restent en place. */
 function applyGladeRect(r){
   ensureGlade();
   S.glade.rect={...r};S.glade.bornAt=now();
-  const lv=S.levels[0],objs=lv.objects;
-  lv.walls={};lv.floors={};lv.roof={};
-  const ix=Math.round(r.x),iy=Math.round(r.y);
-  const iw=Math.max(3,Math.round(r.w)),ih=Math.max(3,Math.round(r.h));
-  const doorX=gladeDoorX(r);
-  const windows=[];
-  for(let x=ix+1;x<ix+iw-0;x+=2)if(x!==doorX)windows.push([x,iy+ih,"y0"]);
-  windows.push([ix+iw,iy+1,"x0"],[ix,iy+ih-2,"x0"],[ix+1,iy,"y0"]);
-  genHouse(lv,{x:ix,y:iy,w:iw,h:ih},
-    {wall:S.glade.wall,roof:S.glade.roof,floor:"#d9c6a5",door:"#8a5a3b",doorX,windows,objects:[]});
-  lv.objects=objs;
+  regenerateHouseInteriors();
   S.level=0;S.roofInEdit=false;S.selection=null;BUILD.moving=null;
+  /* si le cube se retrouve dans un mur, il ressort devant la porte */
+  const d=doorInfo(r);
+  if(S.player.x>r.x&&S.player.x<r.x+r.w&&S.player.y>r.y&&S.player.y<r.y+r.h){
+    S.player.x=d.cx+d.ox*0.9;S.player.y=d.cy+d.oy*0.9;
+    S.player.tx=S.player.x;S.player.ty=S.player.y;S.playerFloor=0;
+    if(S.life)S.life.inside=null;
+  }
+}
+
+/* ===== Rotation de la maison =====
+   Un toucher pivote la maison de 90° : l'entrée change de côté,
+   le chemin et le portail suivent, l'intérieur pivote avec elle. */
+function rotateHouse(){
+  const r=gladeRect();
+  if(!r){toast("Dessine d'abord ta maison");return;}
+  buildCommit(()=>{
+    const parcel=gladeParcel(r);
+    const iw=Math.round(r.w),ih=Math.round(r.h);
+    const nw=ih,nh=iw;
+    const cx=r.x+r.w/2,cy=r.y+r.h/2;
+    const nx=clamp(cx-nw/2,parcel.x+0.5,parcel.x+parcel.w-0.5-nw);
+    const ny=clamp(cy-nh/2,parcel.y+0.5,parcel.y+parcel.h-1.2-nh);
+    const ix=Math.round(r.x),iy=Math.round(r.y);
+    const nix=Math.round(nx),niy=Math.round(ny);
+    const rotPt=(x,y)=>[nix+(y-iy),niy+(iw-(x-ix))];
+    const rotTile=(x,y)=>[nix+(y-iy),niy+(iw-1-(x-ix))];
+    const levels=[...S.levels,...(S.basement?[S.basement]:[])];
+    levels.forEach(lv=>{
+      const walls={};
+      Object.values(lv.walls).forEach(w=>{
+        const a=w.side==="x0"?[w.x,w.y]:[w.x,w.y];
+        const b=w.side==="x0"?[w.x,w.y+1]:[w.x+1,w.y];
+        const a2=rotPt(a[0],a[1]),b2=rotPt(b[0],b[1]);
+        let nw2;
+        if(a2[0]===b2[0])nw2={x:a2[0],y:Math.min(a2[1],b2[1]),side:"x0"};
+        else nw2={x:Math.min(a2[0],b2[0]),y:a2[1],side:"y0"};
+        walls[wallKey(nw2.x,nw2.y,nw2.side)]={...w,...nw2};
+      });
+      lv.walls=walls;
+      const floors={};
+      Object.values(lv.floors).forEach(f=>{
+        const t=rotTile(f.x,f.y);
+        floors[t[0]+","+t[1]]={...f,x:t[0],y:t[1]};
+      });
+      lv.floors=floors;
+      const roof={};
+      Object.values(lv.roof).forEach(f=>{
+        const t=rotTile(f.x,f.y);
+        roof[t[0]+","+t[1]]={...f,x:t[0],y:t[1]};
+      });
+      lv.roof=roof;
+      lv.objects.forEach(o=>{
+        if(o.x>=ix&&o.x<ix+iw&&o.y>=iy&&o.y<iy+ih){
+          const t=rotTile(o.x,o.y);o.x=t[0];o.y=t[1];
+          o.rot=((o.rot||0)+1)%4;
+        }
+      });
+      if(lv.rooms)lv.rooms=lv.rooms.map(room=>{
+        const t=rotTile(room.x,room.y+room.h-1);
+        return{...room,x:t[0],y:t[1],w:room.h,h:room.w};
+      });
+      if(lv.stairs){const t=rotTile(lv.stairs.x,lv.stairs.y);
+        lv.stairs={x:t[0],y:t[1]};}
+    });
+    S.glade.rect={x:nx,y:ny,w:nw,h:nh};
+    S.glade.orient=((S.glade.orient||0)+1)%4;
+    S.glade.bornAt=now();
+    /* le cube dedans pivote avec la maison */
+    if(S.player.x>r.x&&S.player.x<r.x+r.w&&S.player.y>r.y&&S.player.y<r.y+r.h){
+      const t=rotPt(S.player.x,S.player.y);
+      S.player.x=t[0];S.player.y=t[1];S.player.tx=t[0];S.player.ty=t[1];
+    }
+    S.selection=null;BUILD.moving=null;
+  });
+  toast("Entrée côté "+ORIENT_NAMES[houseOrient()]);
+  renderBuildPanel();
 }
 function gladeRectFrom(a,b){
   const p=S.ownedRects.find(r=>a.fx>=r.x-0.5&&a.fx<r.x+r.w+0.5&&
@@ -3904,14 +4586,50 @@ function gladeRectFrom(a,b){
   const y=clamp(y0,p.y+0.5,p.y+p.h-1.2-h);
   return {x,y,w,h};
 }
-function addFloorFree(){
-  if(S.levels.length>=3)return;
-  buildCommit(()=>{
-    S.levels.push(emptyLevel());S.level=S.levels.length-1;
-  });
-  toast("Étage "+S.level+" · gratuit");
+function goFloor(i){
+  if(i>=HOUSE_FLOORS&&!canAccessFloor(i)){
+    toast("Étage privé · invitation du propriétaire ou du locataire requise");
+    return;
+  }
+  const min=S.basement?-1:0;
+  S.level=clamp(i,min,S.levels.length-1);
+  S.selection=null;BUILD.moving=null;renderBuildPanel();
+  toast(floorLabel(S.level)+(S.level>=HOUSE_FLOORS?" · appartement":""));
 }
-$("#add-floor").onclick=addFloorFree;
+function floorDown(){
+  if(S.level>0)goFloor(S.level-1);
+  else if(S.level===0&&S.basement)goFloor(-1);
+  else toast("Tu es déjà au plus bas");
+}
+function floorUp(){
+  if(S.level<S.levels.length-1){goFloor(S.level+1);return;}
+  addFloorFree();
+}
+function addFloorFree(){
+  if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
+  if(S.levels.length>=MAX_FLOORS){toast("10 étages maximum");return;}
+  const n=S.levels.length; /* numéro du nouvel étage : 1..9, total n+1 */
+  const total=n+1, paid=total>HOUSE_FLOORS, price=paid?apartmentPrice(total-1):0;
+  if(paid&&S.coins<price){
+    toast("Étage d'appartement : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");
+    return;
+  }
+  buildCommit(()=>{
+    if(paid){S.coins-=price;updateHUD();
+      if(typeof journalMC==="function")journalMC(-price,"étage d'appartement "+n);}
+    S.levels.push(emptyLevel());
+    regenerateHouseInteriors();
+    if(paid)ensureApartment(n);
+    S.level=n;
+  });
+  toast(paid?("Immeuble · appartement étage "+n+" · "+fmt(price)+" MC, à louer ou vendre")
+    :("Étage "+n+" · gratuit · pièces préfabriquées"));
+}
+function goBasement(){
+  if(S.basement){goFloor(-1);return;}
+  buyBasement();
+}
+$("#add-floor").onclick=floorUp;
 $("#toggle-roof").onclick=()=>{S.roofInEdit=!S.roofInEdit;renderBuildPanel();};
 $("#sel-recolor").onclick=()=>{
   const sel=S.selection;if(!sel)return;
@@ -3929,7 +4647,7 @@ $("#sel-delete").onclick=()=>{
       dropSurfaceItems(lv,sel.obj);
       if(BUILD.moving===sel.obj)BUILD.moving=null;
       if(sel.obj.cost)refundBuild(sel.obj.cost,CAT(sel.obj.type)?CAT(sel.obj.type).name:"meuble");}
-    else delete lv.walls[wallKey(sel.wall.x,sel.wall.y,sel.wall.side)];
+    else if(sel.wall.interior)delete lv.walls[wallKey(sel.wall.x,sel.wall.y,sel.wall.side)];
     S.selection=null;
   });
 };
@@ -4503,24 +5221,37 @@ function moveObjectTo(lv,obj,x,y,placement){
   riders.forEach(o=>{o.x=x;o.y=y;});
 }
 const playerTile=()=>({x:Math.floor(S.player.x),y:Math.floor(S.player.y)});
+function insideHouseTile(x,y){
+  const r=gladeRect();if(!r)return false;
+  return x>=Math.round(r.x)&&x<Math.round(r.x)+Math.round(r.w)&&
+         y>=Math.round(r.y)&&y<Math.round(r.y)+Math.round(r.h);
+}
+function interiorSegment(w){
+  const r=gladeRect();if(!r)return false;
+  const ix=Math.round(r.x),iy=Math.round(r.y);
+  const iw=Math.round(r.w),ih=Math.round(r.h);
+  if(w.side==="x0")return w.x>ix&&w.x<ix+iw&&w.y>=iy&&w.y<iy+ih;
+  return w.y>iy&&w.y<iy+ih&&w.x>=ix&&w.x<ix+iw;
+}
 function makeGhost(tile,fromTile,existingTiles){
   const lv=buildLevel(),tool=S.tool;
-  if(!lv||tool==="glade")return null;
+  if(!lv||tool==="glade"||tool==="rooms")return null;
   if(tool==="wall"){
     const segs=wallPathGhost(fromTile||tile,tile);
-    return {kind:"walls",items:segs,valid:segs.every(wallOwned)};
+    return {kind:"walls",items:segs,valid:segs.every(interiorSegment),
+      reason:"Cloisons à l'intérieur seulement"};
   }
-  if(tool==="door"||tool==="window"){
-    const w=tile.wall;
-    return {kind:"walls",items:[w],valid:wallOwned(w)&&!!lv.walls[wallKey(w.x,w.y,w.side)]};
+  if(tool==="door"){
+    const w=tile.wall,ex=lv.walls[wallKey(w.x,w.y,w.side)];
+    return {kind:"walls",items:[w],
+      valid:interiorSegment(w)&&!!ex&&ex.interior,
+      reason:"Touche une cloison intérieure"};
   }
   if(tool==="floor"||tool==="erase"){
     const tiles=tileLineGhost(fromTile||tile,tile,existingTiles);
-    return {kind:"tiles",items:tiles,valid:tiles.some(t=>inOwned(t.x,t.y))};
-  }
-  if(tool==="roof"){
-    const tiles=roofFootprint(lv);
-    return {kind:"tiles",items:tiles||[{x:tile.x,y:tile.y}],valid:!!tiles};
+    return {kind:"tiles",items:tiles,
+      valid:tiles.some(t=>insideHouseTile(t.x,t.y)),
+      reason:"À l'intérieur seulement"};
   }
   if(tool==="object"){
     const moving=BUILD.moving;
@@ -4532,6 +5263,8 @@ function makeGhost(tile,fromTile,existingTiles){
     let reason=null;
     if(!inOwned(tile.x,tile.y))reason="Ta parcelle seulement";
     else if(item.garden&&S.level!==0)reason="Dehors, au rez-de-chaussée";
+    else if(item.garden&&insideHouseTile(tile.x,tile.y))reason="Le jardin, dehors";
+    else if(!item.garden&&!insideHouseTile(tile.x,tile.y))reason="Les meubles vont à l'intérieur";
     else if(onCube)reason="Ton cube est là";
     else if(!placement)reason="Case occupée · un meuble par case";
     return {kind:"object",items:[{x:tile.x,y:tile.y}],valid:!reason,reason,
@@ -4542,27 +5275,24 @@ function makeGhost(tile,fromTile,existingTiles){
 function commitGhost(ghost){
   if(!ghost)return;
   const lv=buildLevel(),tool=S.tool;
-  if(!ghost.valid){
-    if(tool==="door"||tool==="window")toast("Touche un mur");
-    else if(tool==="roof")toast("D'abord des murs ou un sol");
-    else if(tool==="object")toast(ghost.reason||"Case occupée");
-    else toast("Ta parcelle seulement");
-    return;
-  }
+  if(!ghost.valid){toast(ghost.reason||"À l'intérieur seulement");return;}
   buildCommit(()=>{
     if(tool==="wall"){
       ghost.items.forEach(w=>{
-        if(wallOwned(w))setWall(lv,w.x,w.y,w.side,"wall",S.color,S.material,0);
+        if(interiorSegment(w)){
+          setWall(lv,w.x,w.y,w.side,"wall",S.color,S.material,0);
+          lv.walls[wallKey(w.x,w.y,w.side)].interior=true;
+        }
       });
-    }else if(tool==="door"||tool==="window"){
+    }else if(tool==="door"){
       const w=ghost.items[0],ex=lv.walls[wallKey(w.x,w.y,w.side)];
-      if(ex)setWall(lv,w.x,w.y,w.side,tool,S.color,ex.material||S.material,0);
+      if(ex&&ex.interior){
+        setWall(lv,w.x,w.y,w.side,"door",S.color,ex.material||S.material,0);
+        lv.walls[wallKey(w.x,w.y,w.side)].interior=true;
+      }
     }else if(tool==="floor"){
-      ghost.items.forEach(t=>{if(inOwned(t.x,t.y))
+      ghost.items.forEach(t=>{if(insideHouseTile(t.x,t.y))
         lv.floors[t.x+","+t.y]={x:t.x,y:t.y,color:S.color,material:S.material,cost:0};});
-    }else if(tool==="roof"){
-      ghost.items.forEach(t=>{lv.roof[t.x+","+t.y]={x:t.x,y:t.y,color:S.color,cost:0};});
-      S.roofInEdit=true;
     }else if(tool==="object"){
       const t=ghost.items[0];
       if(ghost.moving){
@@ -4573,11 +5303,9 @@ function commitGhost(ghost){
         return;
       }
       const item=ghost.item||CAT(S.catalogSel);
-      if(S.coins<item.cost){toast("Pas assez de MC · métier ou entraide (Ville)");return;}
-      S.coins-=item.cost;updateHUD();
-      if(typeof journalMC==="function")journalMC(-item.cost,item.name);
-      const obj={id:Math.random().toString(36).slice(2),type:item.id,x:t.x,y:t.y,rot:0,
-        color:S.color,icon:item.icon,placedAt:now(),cost:item.cost,
+      const obj={id:Math.random().toString(36).slice(2),type:item.id,x:t.x,y:t.y,
+        rot:BUILD.ghostRot||0,
+        color:S.color,icon:item.icon,placedAt:now(),cost:0,
         layer:ghost.placement.layer};
       if(ghost.placement.layer==="surface"){
         obj.supportType=ghost.placement.supportType;
@@ -4586,7 +5314,7 @@ function commitGhost(ghost){
       lv.objects.push(obj);S.selection={kind:"object",obj};
     }else if(tool==="erase"){
       ghost.items.forEach(t=>{
-        if(!inOwned(t.x,t.y))return;
+        if(!insideHouseTile(t.x,t.y))return;
         const key=t.x+","+t.y;
         const rank=o=>o.layer==="surface"?3:o.type==="tapis"?1:2;
         const obj=lv.objects.filter(o=>o.x===t.x&&o.y===t.y)
@@ -4594,14 +5322,11 @@ function commitGhost(ghost){
         if(obj){lv.objects=lv.objects.filter(o=>o!==obj);
           dropSurfaceItems(lv,obj);
           if(S.selection&&S.selection.obj===obj)S.selection=null;
-          if(BUILD.moving===obj)BUILD.moving=null;
-          if(obj.cost)refundBuild(obj.cost,CAT(obj.type)?CAT(obj.type).name:"meuble");}
+          if(BUILD.moving===obj)BUILD.moving=null;}
         [[t.x,t.y,"x0"],[t.x+1,t.y,"x0"],[t.x,t.y,"y0"],[t.x,t.y+1,"y0"]].forEach(([x,y,side])=>{
           const wk=wallKey(x,y,side);
-          if(lv.walls[wk])delete lv.walls[wk];
+          if(lv.walls[wk]&&lv.walls[wk].interior)delete lv.walls[wk];
         });
-        if(lv.roof[key])delete lv.roof[key];
-        if(lv.floors[key])delete lv.floors[key];
       });
     }
   });
@@ -4647,7 +5372,7 @@ function drawBuildGhost(){
     if(item){ctx.globalAlpha=0.6;
       const pl=ghost.placement||{layer:"ground"};
       const raise=pl.layer==="surface"?(SUPPORT_H[pl.supportType]||36)*cam.scale:0;
-      drawObject({type:item.id,x:t.x,y:t.y,rot:ghost.moving?(ghost.moving.rot||0):0,
+      drawObject({type:item.id,x:t.x,y:t.y,rot:ghost.moving?(ghost.moving.rot||0):(BUILD.ghostRot||0),
         color:ghost.moving?ghost.moving.color:S.color,
         layer:pl.layer,supportType:pl.supportType},z+raise);
       ctx.globalAlpha=1;}
@@ -4659,7 +5384,7 @@ function drawBuildGhost(){
    Toucher un modèle pose la maison entière sur la parcelle :
    murs, porte, fenêtres, toit, sols. Gratuit, comme bâtir.
    Ensuite on personnalise : couleurs, étage, pièces, meubles.
-   La construction libre mur par mur reste là pour qui la veut. */
+   Aucune construction manuelle extérieure. */
 const HOUSE_MODELS={
   petite:{name:"Petite",w:4,h:4,wall:"#e3d5b8",roof:"#9c4a3c",floor:"#c9b18c",door:"#8a5a3b"},
   familiale:{name:"Familiale",w:6,h:5,wall:"#f2ede0",roof:"#315c49",floor:"#d9c6a5",door:"#315c49"},
@@ -4737,10 +5462,11 @@ function applyHouse(m,spot){
       setWall(lv,x,py,"y0",x===rx+2?"door":"wall",m.wall,"standard",0);
   }
   S.level=0;S.roofInEdit=false;S.selection=null;BUILD.moving=null;
-  /* le modèle posé devient une maison du dessin doux */
+  /* le modèle posé devient une maison du dessin doux, intérieur compris */
   ensureGlade();
   S.glade.rect={x:rx,y:ry,w:m.w,h:m.h};
   S.glade.wall=m.wall;S.glade.roof=m.roof;S.glade.bornAt=now();
+  regenerateHouseInteriors();
   BUILD.mode="glade";S.tool="glade";BUILD.strip="glade";syncBuildStrip();
 }
 function placeHouseModel(id){
@@ -4748,7 +5474,7 @@ function placeHouseModel(id){
   if(S.mode!=="build")setMode("build");
   const spot=houseSpot(m);
   const done=s=>{
-    toast("Maison "+m.name.toLowerCase()+" posée · ajoute une pièce");
+    toast("Maison "+m.name.toLowerCase()+" posée · intérieur préfabriqué, gratuit");
     focusOn(s.x+m.w/2,s.y+m.h/2,Math.max(cam.scale,0.42));
   };
   if(spot){
@@ -4757,15 +5483,12 @@ function placeHouseModel(id){
   }
   confirmBox("Remplacer ta maison ?",
     "Ta construction actuelle sera effacée pour poser le modèle "+m.name+
-    ", meubles remboursés. Annuler (↩) pourra la ramener.",()=>{
+    ". Annuler (↩) pourra la ramener.",()=>{
     const r=S.ownedRects[0];
     const s={x:r.x+Math.max(0,Math.round((r.w-m.w)/2)),y:r.y+1};
     buildCommit(()=>{
-      let refund=0;
-      S.levels.forEach(lv=>lv.objects.forEach(o=>{refund+=o.cost||0;}));
       S.levels=[emptyLevel()];
       applyHouse(m,s);
-      if(refund)earn(refund,"meubles de l'ancienne maison",{refund:true});
     });
     done(s);
   });
@@ -4780,6 +5503,10 @@ function roomSpot(room){
       for(let x=r.x;x+room.w<=r.x+r.w;x++)cands.push({x,y});
   const scored=cands.map(c=>{
     let floored=0,valid=true;
+    for(let x=c.x;x<c.x+room.w&&valid;x++)
+      for(let y=c.y;y<c.y+room.h;y++)
+        if(room.garden?insideHouseTile(x,y):!insideHouseTile(x,y))valid=false;
+    if(!valid)return null;
     for(let x=c.x;x<c.x+room.w&&valid;x++)
       for(let y=c.y;y<c.y+room.h;y++){
         if(!inOwned(x,y))valid=false;
@@ -4814,7 +5541,7 @@ function placeRoomModel(id){
   if(S.mode!=="build")setMode("build");
   if(room.garden&&S.level!==0){S.level=0;renderBuildPanel();}
   const spot=roomSpot(room);
-  if(!spot){toast("Pas de place libre pour "+room.name.toLowerCase());return;}
+  if(!spot){toast(room.garden?"Pas de place libre au jardin":"Pas de place libre à l'intérieur");return;}
   const lv=room.garden?S.levels[0]:buildLevel();
   buildCommit(()=>{
     if(!room.garden)
@@ -4832,7 +5559,7 @@ function placeRoomModel(id){
     });
     S.selection=null;BUILD.moving=null;
   });
-  toast(room.name+" en place · touche un meuble pour le déplacer");
+  toast(room.name+" en place · gratuit · touche un meuble pour le déplacer");
 }
 $$("#house-models [data-house]").forEach(b=>
   b.onclick=()=>placeHouseModel(b.dataset.house));
@@ -4849,7 +5576,7 @@ canvas.addEventListener("pointerdown",e=>{
   const r=canvas.getBoundingClientRect();
   const x=e.clientX-r.left,y=e.clientY-r.top;
   pointer={x,y,startX:x,startY:y,moved:false,buildDrag:false,pan:false,joy:false,lastTile:null,startTile:null};
-  if(S.mode==="explore"&&e.pointerType!=="mouse"&&x<r.width/2){
+  if(S.mode==="explore"&&e.pointerType!=="mouse"&&y>r.height/2){
     pointer.joy=true;joyStart(e);return;
   }
   const tile=pickTile(x,y);
@@ -4868,7 +5595,13 @@ canvas.addEventListener("pointerdown",e=>{
       const lv=buildLevel();
       if(lv)pointer.startObj=topObjectAt(lv,tile.x,tile.y);
     }
-    if(inOwned(tile.x,tile.y)||wallOwned(tile.wall)){
+    if(S.tool==="rooms"){
+      const lv=buildLevel();
+      pointer.startRoom=lv?roomAt(lv,tile.x,tile.y):null;
+      pointer.pan=!pointer.startRoom;
+      return;
+    }
+    if(insideHouseTile(tile.x,tile.y)||S.tool==="object"&&inOwned(tile.x,tile.y)){
       pointer.buildDrag=true;
       BUILD.ghost=makeGhost(tile,tile,null);
     }else pointer.pan=true;
@@ -4905,6 +5638,7 @@ function endPointer(e,cancelled){
   const buildDrag=pointer.buildDrag;
   const gladeDraw=pointer.gladeDraw;
   const startObj=pointer.startObj||null;
+  const startRoom=pointer.startRoom||null;
   const startTile=pointer.startTile;
   pointer=null;
   if(S.mode==="build"){
@@ -4923,6 +5657,14 @@ function endPointer(e,cancelled){
     }
     const tile=pickTile(x,y);
     const lv=buildLevel();
+    if(S.tool==="rooms"&&lv){
+      const target=roomAt(lv,tile.x,tile.y);
+      if(startRoom&&target&&target!==startRoom){
+        buildCommit(()=>swapRooms(lv,startRoom,target));
+        toast(startRoom.name+" ⇄ "+target.name+" · meubles et portes ont suivi");
+      }else if(startRoom)toast(startRoom.name+" · glisse-la sur une autre pièce");
+      return;
+    }
     if(S.tool==="object"&&lv){
       const obj=topObjectAt(lv,tile.x,tile.y);
       if(wasClick){
@@ -4980,10 +5722,40 @@ function endPointer(e,cancelled){
   if(S.visiting){S.visiting=null;$("#visit-banner").style.display="none";}
   if(S.life)S.life.inside=null;
   CAM.follow=true;
-  S.player.tx=clamp(tile.fx,0.4,W-0.4);S.player.ty=clamp(tile.fy,0.4,H-0.4);
+  routeTo(clamp(tile.fx,0.4,W-0.4),clamp(tile.fy,0.4,H-0.4));
 }
 canvas.addEventListener("pointerup",e=>endPointer(e,false));
 canvas.addEventListener("pointercancel",e=>endPointer(e,true));
+/* Boutons zoom + / − : appui = pas doux, maintien = zoom fluide.
+   Le pincement à deux doigts reste actif en plus. */
+let zoomTarget=null,zoomHold=null;
+function zoomStep(f){
+  zoomTarget=clamp((zoomTarget||cam.scale)*f,0.22,0.98);
+  const anim=()=>{
+    const d=zoomTarget-cam.scale;
+    if(Math.abs(d)<0.002){cam.scale=zoomTarget;zoomTarget=null;
+      if(CAM.follow)centerOnPlayer();return;}
+    cam.scale+=d*0.18;
+    if(CAM.follow)centerOnPlayer();
+    requestAnimationFrame(anim);
+  };
+  requestAnimationFrame(anim);
+}
+function wireZoom(id,f){
+  const b=$(id);if(!b)return;
+  const start=e=>{e.preventDefault();e.stopPropagation();
+    zoomStep(f);
+    clearInterval(zoomHold);
+    zoomHold=setInterval(()=>zoomStep(f),90);};
+  const stop=()=>{clearInterval(zoomHold);zoomHold=null;};
+  b.addEventListener("pointerdown",start);
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>
+    b.addEventListener(ev,stop));
+  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});
+}
+wireZoom("#zoom-in",1.12);
+wireZoom("#zoom-out",0.89);
+{const zh=$("#zoom-home");if(zh)zh.onclick=()=>{zoomTarget=null;fitWorld();};}
 canvas.addEventListener("wheel",e=>{
   e.preventDefault();
   cam.scale=clamp(cam.scale*(e.deltaY<0?1.1:0.9),0.22,0.98);
@@ -5024,7 +5796,7 @@ window.addEventListener("keydown",e=>{
 /* ---------- Sauvegarde structurée : export / import / réinitialiser ---------- */
 $("#btn-export").onclick=()=>{
   const data={jeu:"MimsPark",version:1,pseudo:pseudo(),ville:S.cityId,pieces:S.coins,avanceChantier:S.advance||0,reputation:S.reputation,
-    domaine:S.ownedRects,etages:S.levels,sousSol:S.basement||null,metier:S.job,glade:S.glade||null,
+    domaine:S.ownedRects,etages:S.levels,sousSol:S.basement||null,metier:S.job,glade:S.glade||null,appartements:S.apartments||{},
     vie:S.life?{look:S.life.look,skills:S.life.skills,pet:S.life.pet,books:S.life.books,
       medals:S.life.medals,guestbook:S.life.guestbook,friendship:S.life.friendship,
       inventory:S.life.inventory,backpack:S.life.backpack,presenceCoins:S.life.presenceCoins,
@@ -5045,6 +5817,10 @@ $("#import-file").onchange=e=>{
       if(data.jeu!=="MimsPark"||!Array.isArray(data.etages))throw new Error("format");
       S.levels=data.etages;S.level=0;S.selection=null;BUILD.moving=null;
       if(data.glade&&typeof data.glade==="object")S.glade=data.glade;
+      if(data.appartements&&typeof data.appartements==="object")S.apartments=data.appartements;
+      ensureGlade();
+      if(S.levels.length>MAX_FLOORS)S.levels.length=MAX_FLOORS;
+      if(gladeRect()&&!S.levels[0].rooms)regenerateHouseInteriors();
       S.levels.forEach(sanitizeObjects);
       if(data.sousSol){S.basement=data.sousSol;sanitizeObjects(S.basement);}
       if(data.vie&&S.life){Object.assign(S.life,data.vie);ensureSim();}
@@ -5109,11 +5885,134 @@ $("#btn-enter").onclick=()=>{
 /* aide et compte : voir le module HUD clair plus bas */
 
 /* ---------- Boucle de vie ---------- */
+
+/* ===== Collisions solides =====
+   Murs de la maison, cloisons, haie / clôture / muret : infranchissables.
+   On n'entre que par la porte, on ne sort de la parcelle que par le portail. */
+function segDist(px,py,a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  const t=clamp(((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy||1),0,1);
+  return Math.hypot(px-(a[0]+dx*t),py-(a[1]+dy*t));
+}
+function solidSegments(isPlayer){
+  const segs=[],r=gladeRect();
+  if(r){
+    const d=doorInfo(r),gap=0.52;
+    const sides=[
+      [[r.x,r.y+r.h],[r.x+r.w,r.y+r.h],"south"],
+      [[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],"east"],
+      [[r.x,r.y],[r.x+r.w,r.y],"north"],
+      [[r.x,r.y],[r.x,r.y+r.h],"west"]];
+    sides.forEach(([a,b,side])=>{
+      if(side!==d.side){segs.push([a,b]);return;}
+      const horiz=side==="south"||side==="north";
+      const c=horiz?d.cx:d.cy;
+      const g1=horiz?[c-gap,a[1]]:[a[0],c-gap];
+      const g2=horiz?[c+gap,a[1]]:[a[0],c+gap];
+      segs.push([a,g1],[g2,b]);
+    });
+    /* cloisons de l'étage où se trouve le cube */
+    const fl=isPlayer?clamp(S.playerFloor||0,-1,S.levels.length-1):0;
+    const lv=fl===-1?S.basement:S.levels[fl];
+    if(lv)Object.values(lv.walls).forEach(w=>{
+      if(!w.interior||w.type==="door")return;
+      segs.push(w.side==="x0"?[[w.x,w.y],[w.x,w.y+1]]:[[w.x,w.y],[w.x+1,w.y]]);
+    });
+    /* bordure de la parcelle, portail seul passage */
+    const parcel=gladeParcel(r),gate=gateInfo(r),inset=0.32,gg=0.66;
+    const x0=parcel.x+inset,x1=parcel.x+parcel.w-inset;
+    const y0=parcel.y+inset,y1=parcel.y+parcel.h-inset;
+    const bs=[[[x0,y1],[x1,y1],"south"],[[x1,y0],[x1,y1],"east"],
+              [[x0,y0],[x1,y0],"north"],[[x0,y0],[x0,y1],"west"]];
+    bs.forEach(([a,b,side])=>{
+      if(side!==gate.side){segs.push([a,b]);return;}
+      const horiz=side==="south"||side==="north";
+      const c=horiz?gate.x:gate.y;
+      const g1=horiz?[c-gg,a[1]]:[a[0],c-gg];
+      const g2=horiz?[c+gg,a[1]]:[a[0],c+gg];
+      segs.push([a,g1],[g2,b]);
+    });
+  }
+  return segs;
+}
+function solidCircles(isPlayer){
+  const circles=[[17.5,12.5,1.55]];
+  PARK_TREES.forEach(([x,y])=>circles.push([x+0.5,y+0.5,0.34]));
+  const r=gladeRect();
+  if(r){
+    const fl=isPlayer?clamp(S.playerFloor||0,-1,S.levels.length-1):0;
+    const lv=fl===-1?S.basement:S.levels[fl];
+    if(lv)lv.objects.forEach(o=>{
+      if(o.type==="tapis"||o.layer==="surface"||o.type==="fleurs")return;
+      if(fl!==0&&!insideHouseTile(o.x,o.y))return;
+      circles.push([o.x+0.5,o.y+0.5,0.34]);
+    });
+    if(fl===0&&S.levels[0])S.levels[0].objects.forEach(o=>{
+      if(o.type==="arbre")circles.push([o.x+0.5,o.y+0.5,0.34]);
+    });
+  }
+  return circles;
+}
+function canStand(x,y,isPlayer){
+  if(x<0.35||y<0.35||x>W-0.35||y>H-0.35)return false;
+  const rad=0.27;
+  for(const [a,b] of solidSegments(isPlayer))
+    if(segDist(x,y,a,b)<rad)return false;
+  for(const [cx,cy,cr] of solidCircles(isPlayer))
+    if(Math.hypot(x-cx,y-cy)<cr+rad*0.7)return false;
+  return true;
+}
+/* Itinéraire simple : portail puis porte, jamais à travers un mur */
+function routeTo(x,y){
+  const r=gladeRect(),pts=[];
+  const px=S.player.x,py=S.player.y;
+  const zone=(X,Y)=>{
+    if(r&&X>r.x&&X<r.x+r.w&&Y>r.y&&Y<r.y+r.h)return 2;
+    const parcel=r?gladeParcel(r):S.ownedRects[0];
+    if(parcel&&X>parcel.x&&X<parcel.x+parcel.w&&Y>parcel.y&&Y<parcel.y+parcel.h)return 1;
+    return 0;
+  };
+  if(r){
+    const d=doorInfo(r),gate=gateInfo(r);
+    const doorOut={x:d.cx+d.ox*0.85,y:d.cy+d.oy*0.85};
+    const doorIn={x:d.cx-d.ox*0.85,y:d.cy-d.oy*0.85};
+    const gateOut={x:gate.x+gate.ox*0.85,y:gate.y+gate.oy*0.85};
+    const gateIn={x:gate.x-gate.ox*0.85,y:gate.y-gate.oy*0.85};
+    const z0=zone(px,py),z1=zone(x,y);
+    if(z0<z1){
+      if(z0===0)pts.push(gateOut,gateIn);
+      if(z1===2)pts.push(doorOut,doorIn);
+    }else if(z0>z1){
+      if(z0===2)pts.push(doorIn,doorOut);
+      if(z1===0)pts.push(gateIn,gateOut);
+    }
+  }
+  pts.push({x,y});
+  S.player.path=pts;
+  const first=pts[0];
+  S.player.tx=first.x;S.player.ty=first.y;
+}
 function movePerson(p,dt,speed){
+  const isPlayer=p===S.player;
+  if(isPlayer&&p.path&&p.path.length){
+    const t=p.path[0];
+    if(Math.hypot(t.x-p.x,t.y-p.y)<0.16){
+      p.path.shift();
+      if(p.path.length){p.tx=p.path[0].x;p.ty=p.path[0].y;}
+    }
+  }
   const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy);
   if(dist<0.04)return true;
   const step=Math.min(dist,speed*dt);
-  p.x+=dx/dist*step;p.y+=dy/dist*step;
+  const nx=p.x+dx/dist*step,ny=p.y+dy/dist*step;
+  if(canStand(nx,ny,isPlayer)){p.x=nx;p.y=ny;}
+  else if(canStand(nx,p.y,isPlayer)){p.x=nx;}
+  else if(canStand(p.x,ny,isPlayer)){p.y=ny;}
+  else{
+    /* bloqué par un mur : on s'arrête net, sans traverser */
+    if(isPlayer&&(!p.path||!p.path.length)){p.tx=p.x;p.ty=p.y;}
+    return true;
+  }
   return dist-step<0.05;
 }
 const WANDER_POINTS=[[13,11],[21,11],[13,14],[21,14],[17.5,14.5],[12,16.5],[23,16.5],[17.5,9.5],[15,12.5],[20,12.5]];
@@ -5121,6 +6020,13 @@ let lastFrame=now();
 function frame(){
   const t=now(),dt=Math.min(0.05,(t-lastFrame)/1000);lastFrame=t;
   movePerson(S.player,dt,3.4*(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1));
+  if(S.life&&S.life.inside!=="vehicule"&&S.life.inside!=="batiment"){
+    const hr2=gladeRect();
+    const inH=hr2&&S.player.x>hr2.x&&S.player.x<hr2.x+hr2.w&&
+      S.player.y>hr2.y&&S.player.y<hr2.y+hr2.h;
+    S.life.inside=inH?"maison":null;
+    if(!inH)S.playerFloor=0;
+  }
   if(CAM.follow&&S.mode==="explore"){
     const pp=iso(S.player.x,S.player.y,0);
     const k=Math.min(1,dt*4.5);
@@ -5262,6 +6168,15 @@ function tick(){
     const left=S.serviceReadyAt-t;
     sb.disabled=left>0;
     sb.textContent=left>0?"Prochain service dans "+Math.ceil(left/1000)+" s":"Faire un service · +"+serviceReward()+" MC";
+  }
+  /* loyers des appartements loués, pour le propriétaire */
+  if(S.apartments&&t>(S.rentAt||0)){
+    let due=0;
+    Object.values(S.apartments).forEach(a=>{
+      if(a.tenant&&a.owner===pseudo())due+=a.rent||0;
+    });
+    if(due>0){earn(due,"loyers des appartements");S.rentAt=t+300000;}
+    else S.rentAt=t+60000;
   }
   tickLife(t);
 }
@@ -5828,16 +6743,15 @@ function drawZoneScene(){
 /* ---------- Actions de la vie du mim ---------- */
 function buyBasement(){
   if(S.basement){S.level=-1;renderBuildPanel();return;}
+  if(!gladeRect()){toast("Dessine d'abord ta maison, le sous-sol ira dessous");return;}
   buildCommit(()=>{
-    const lv=emptyLevel();
-    const r=S.ownedRects[0];
-    for(let x=r.x+1;x<r.x+r.w-1;x++)for(let y=r.y+1;y<r.y+r.h-1;y++)
-      lv.floors[x+","+y]={x,y,color:"#8d99a6",material:"pierre",cost:0};
-    for(let y=r.y+1;y<r.y+r.h-1;y++){setWall(lv,r.x+1,y,"x0","wall","#9db8a4","pierre",0);setWall(lv,r.x+r.w-1,y,"x0","wall","#9db8a4","pierre",0);}
-    for(let x=r.x+1;x<r.x+r.w-1;x++){setWall(lv,x,r.y+1,"y0","wall","#9db8a4","pierre",0);setWall(lv,x,r.y+r.h-1,"y0","wall","#9db8a4","pierre",0);}
-    S.basement=lv;S.level=-1;
+    S.basement=emptyLevel();
+    regenerateHouseInteriors();
+    S.level=-1;
   });
-  toast("Sous-sol · gratuit");
+  const g=garageSize(gladeRect());
+  toast("Sous-sol gratuit · pièces préfabriquées"+
+    (g===2?" · garage double":g===1?" · garage":" · cave"));
   if(typeof renderLife==="function")renderLife();
 }
 function bindLifeHandlers(){
@@ -7136,8 +8050,7 @@ function renderNeighbors(){
   const L=life();
   const box=$("#neighbor-list");
   if(!S.neighbors.length){
-    box.innerHTML='<div class="empty-state"><b>En attente des premiers habitants</b>'+
-      'Personne d\'autre dans la cité pour l\'instant. Dès que des joueurs arriveront : discussion de proximité autour de la fontaine, canal Amis, voix sans enregistrement, lettres privées dans les boîtes aux lettres, épingles visibles seulement par les amis et le groupe.</div>';
+    box.innerHTML='<div class="empty-state compact"><b>En attente des premiers habitants</b></div>';
     return;
   }
   box.innerHTML=S.neighbors.map(n=>{
@@ -7189,9 +8102,9 @@ function commHTML(L){
   '<button class="btn small" id="btn-go-circle">Rejoindre le cercle</button></div>'+
   '<div class="list-row"><span style="font-size:20px"></span><div class="grow"><b>Discussion entre amis</b>'+
   '<div class="sub" style="margin:0">Canal Amis dans l\'onglet Discussion, ouvert dès 32/100 d\'amitié, même de loin.</div></div></div>'+
-  '<div class="list-row"><span style="font-size:20px"></span><div class="grow"><b>Voix de proximité pair à pair</b>'+
-  '<div class="sub" style="margin:0">Sans enregistrement, rien n\'est stocké. Micro <b>coupé par défaut</b> ; un indicateur s\'allume quand tu parles, seuls les voisins proches t\'entendent.</div></div>'+
-  '<button class="btn small '+(L.micOn?"coral":"ghost")+'" id="btn-mic2">'+(L.micOn?"Couper le micro":"Activer le micro")+"</button></div>"+
+  '<div class="list-row"><span style="font-size:20px"></span><div class="grow"><b>Transcription T</b>'+
+  '<div class="sub" style="margin:0">Pas de messages vocaux : ce que tu dis s\'affiche en texte dans la bulle. <b>Désactivée par défaut</b>, bouton T barré quand elle est inactive.</div></div>'+
+  '<button class="btn small '+(L.micOn?"coral":"ghost")+'" id="btn-mic2">'+(L.micOn?"Arrêter la transcription":"Transcription T")+"</button></div>"+
   '<div class="list-row"><span style="font-size:20px"></span><div class="grow"><b>Épingle avatar</b>'+
   '<div class="sub" style="margin:0">Dans un bâtiment, un appartement ou un véhicule, ton épingle n\'est visible que par tes amis et ton groupe — et <b>toujours par ton époux·se</b> après le mariage. Les inconnus ne voient que le bâtiment ou le véhicule, sans identité.</div></div></div>'+
   '<div class="row"><span class="sub" style="margin:0">Aperçu confidentialité :</span>'+
@@ -7217,46 +8130,7 @@ function bindCommHandlers(){
   });
   const mb=$("#btn-my-mailbox2");if(mb)mb.onclick=()=>openMailbox("player");
 }
-/* Voix de proximité : micro coupé par défaut, aucun enregistrement */
-let micStream=null,micAnalyser=null,micRAF=null;
-function toggleMic(){
-  const L=life();
-  if(L.micOn){stopMic();toast("Micro coupé.");renderLife();return;}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    toast("Micro indisponible dans ce navigateur : la voix de proximité reste coupée.");return;
-  }
-  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
-    micStream=stream;L.micOn=true;
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(AC){
-      const ac=new AC(),src=ac.createMediaStreamSource(stream);
-      micAnalyser=ac.createAnalyser();micAnalyser.fftSize=512;src.connect(micAnalyser);
-      const data=new Uint8Array(micAnalyser.frequencyBinCount);
-      const loop=()=>{
-        if(!L.micOn)return;
-        micAnalyser.getByteTimeDomainData(data);
-        let sum=0;for(let i=0;i<data.length;i++){const v=(data[i]-128)/128;sum+=v*v;}
-        L.speaking=Math.sqrt(sum/data.length)>0.045;
-        const btn=$("#btn-mic");
-        if(btn){btn.classList.toggle("speaking",L.speaking);
-          $("#mic-state").textContent=L.speaking?"tu parles":"ouvert";}
-        micRAF=requestAnimationFrame(loop);
-      };
-      loop();
-    }
-    const btn=$("#btn-mic");if(btn){btn.classList.add("on");$("#mic-state").textContent="ouvert";}
-    const near=nearbyNeighbors();
-    toast("Voix de proximité ouverte, sans enregistrement. "+(near.length?near.length+" voisin(s) proche(s) peuvent t'entendre.":"Personne d'assez proche pour t'entendre."));
-    renderLife();
-  }).catch(()=>toast("Micro refusé ou indisponible : il reste coupé, comme par défaut."));
-}
-function stopMic(){
-  const L=life();L.micOn=false;L.speaking=false;
-  if(micStream)micStream.getTracks().forEach(t=>t.stop());
-  micStream=null;micAnalyser=null;
-  if(micRAF)cancelAnimationFrame(micRAF);
-  const btn=$("#btn-mic");if(btn){btn.classList.remove("on","speaking");$("#mic-state").textContent="coupé";}
-}
+/* Transcription seulement : voir toggleTranscription plus bas. */
 /* Profil débloqué progressivement par l'amitié */
 function openProfile(id){
   const L=life(),n=S.neighbors.find(x=>x.id===id);if(!n)return;
@@ -7505,6 +8379,16 @@ function contextActions(){
     return acts;
   }
   if(L.inside==="vehicule"){acts.push(["exit-vehicle"," Descendre du véhicule"]);return acts;}
+  const hr=gladeRect();
+  const inHouse=hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h;
+  if(inHouse){
+    acts.push(["floor-up","↑ Monter"]);
+    acts.push(["floor-down","↓ Descendre"]);
+    if(S.basement&&S.playerFloor!==-1)acts.push(["floor-basement","Sous-sol"]);
+    acts.push(["exit-inside","Sortir par la porte"]);
+    acts.push(["sleep","Dormir"]);
+    return acts;
+  }
   if(L.inside){acts.push(["exit-inside","Sortir"]);acts.push(["sleep","Dormir"]);acts.push(["cook","Cuisiner"]);return acts;}
   const nearFountain=Math.hypot(px-17.5,py-12.5)<3.2;
   if(inRect(px,py,RECT.park)||nearFountain){
@@ -7514,10 +8398,7 @@ function contextActions(){
     if(L.pet)acts.push(["play-pet"," Jouer avec "+L.pet.name]);
   }
   if(inOwned(Math.floor(px),Math.floor(py))&&houseFinished()){
-    acts.push(["enter-home","Entrer chez moi"]);
-    acts.push(["sleep","Dormir"]);
-    acts.push(["cook","Cuisiner"]);
-    if(S.basement)acts.push(["basement","Descendre au sous-sol"]);
+    acts.push(["enter-home","Entrer par la porte"]);
   }
   const mb=mailboxPositions().find(m=>Math.hypot(px-m.x,py-m.y)<1.3);
   if(mb)acts.push(["mailbox","Ma boîte aux lettres"]);
@@ -7554,8 +8435,36 @@ function runContextAction(id){
     case "zone-home":{const b=$("#btn-zone-home");if(b)b.click();L.zone=null;break;}
     case "exit-vehicle":toggleVehicle();break;
     case "vehicle":toggleVehicle();break;
-    case "exit-inside":L.inside=null;S.player.ty+=1.6;toast("Tu ressors dans la rue.");break;
-    case "enter-home":L.inside="maison";toast("Tu es chez toi : épingle visible seulement par tes amis et ton groupe.");break;
+    case "exit-inside":{
+      const r=gladeRect();
+      if(r&&S.player.x>r.x&&S.player.x<r.x+r.w&&S.player.y>r.y&&S.player.y<r.y+r.h){
+        const d=doorInfo(r);
+        S.playerFloor=0;
+        routeTo(d.cx+d.ox*1.4,d.cy+d.oy*1.4);
+      }else{L.inside=null;S.player.ty+=1.6;}
+      break;}
+    case "enter-home":{
+      const r=gladeRect();if(!r)break;
+      const d=doorInfo(r);
+      /* porte de l'immeuble, puis accès direct à son étage seulement */
+      const mine=accessibleFloors().filter(i=>i>=HOUSE_FLOORS);
+      S.playerFloor=mine.length&&!canAccessFloor(0)?mine[0]:0;
+      routeTo(d.cx-d.ox*1.3,d.cy-d.oy*1.3);
+      toast(mine.length?"Par la porte, direct à ton étage":"Par la porte, comme il se doit");
+      break;}
+    case "floor-up":{
+      const next=accessibleFloors().find(i=>i>(S.playerFloor||0));
+      if(next!==undefined){S.playerFloor=next;toast(floorLabel(next));}
+      else toast("Aucun autre étage à toi · les autres sont privés");
+      break;}
+    case "floor-down":{
+      const prev=accessibleFloors().filter(i=>i<(S.playerFloor||0)).pop();
+      if(prev!==undefined){S.playerFloor=prev;toast(floorLabel(prev));}
+      else toast("Tu es à ton étage le plus bas");
+      break;}
+    case "floor-basement":
+      if(S.basement){S.playerFloor=-1;toast("Sous-sol");}
+      break;
     case "enter-building":L.inside="batiment";toast(BUILDINGS[arg].icon+" Tu entres dans "+BUILDINGS[arg].name+" : les inconnus ne voient que le bâtiment, sans identité.");break;
     case "sleep":L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+20,0,100);bubble(S.player,"",4000);toast("Repos réparateur.");break;
     case "cook":{
@@ -7567,7 +8476,7 @@ function runContextAction(id){
     case "play-pet":if(L.pet){L.pet.happy=clamp(L.pet.happy+14,0,100);bubble(S.player,""+PET_TYPES[L.pet.type].icon,3500);}break;
     case "mailbox":openMailbox("player");break;
     case "ask":if(typeof startRequestPose==="function")startRequestPose(true);break;
-    case "basement":S.level=-1;setMode("build");toast("Sous-sol : édite ta cave.");break;
+    case "basement":S.playerFloor=-1;toast("Sous-sol");break;
     case "read":gainSkill("ecriture",8);bubble(S.player,"",4000);toast("Lecture au calme à la bibliothèque.");break;
     case "shop":if(spend(3,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("Pain frais dans ton sac, merci au caissier joueur !");}break;
     case "eat-out":if(spend(10,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);toast("Repas chez le restaurateur joueur : délicieux.");}break;
@@ -8552,7 +9461,7 @@ function goMode(m){
 function openBuild(){
   S.mode="build";UI.mode="build";CAM.follow=false;
   /* le dessin doux est le mode principal de Construire */
-  BUILD.mode="glade";S.tool="glade";BUILD.moving=null;BUILD.gladeGhost=null;
+  BUILD.mode="glade";S.tool="glade";BUILD.moving=null;BUILD.gladeGhost=null;BUILD.ghost=null;
   ensureGlade();
   const app=$("#app");app.classList.add("panel-open","build-open");
   app.classList.remove("build-preview","drawer-open");
@@ -8577,6 +9486,7 @@ function openBuild(){
 }
 function toggleBuildPreview(){
   UI.preview=!UI.preview;
+  if(UI.preview){S.tool="glade";BUILD.strip=gladeRect()?"glade":null;syncBuildStrip();}
   $("#app").classList.toggle("build-preview",UI.preview);
   if(UI.preview)$("#app").classList.remove("drawer-open");
   S.roofInEdit=UI.preview;
@@ -8734,9 +9644,9 @@ function joyLoop(){
     const wx=JOY.x*0.5+JOY.y, wy=JOY.y-JOY.x*0.5;
     const m=Math.hypot(wx,wy)||1;
     const speed=2.4*Math.min(1,Math.hypot(JOY.x,JOY.y)+0.25);
+    S.player.path=null;
     S.player.tx=clamp(S.player.x+wx/m*speed,0.4,W-0.4);
     S.player.ty=clamp(S.player.y+wy/m*speed,0.4,H-0.4);
-    if(S.life)S.life.inside=null;
   }
   requestAnimationFrame(joyLoop);
 }
@@ -8788,7 +9698,7 @@ function buildCount(){
 let tutHello=false;
 function tutHelloDone(){tutHello=true;}
 const TUT_STEPS=[
-  {text:"Pouce gauche : bouge",
+  {text:"Pouce en bas : bouge",
    pulse:null,show:()=>goMode("explore"),
    base:()=>({x:S.player.x,y:S.player.y}),
    done:b=>Math.hypot(S.player.x-b.x,S.player.y-b.y)>1.2},
@@ -8844,107 +9754,153 @@ setInterval(()=>{
   if(st&&st.done(TUT.base||{}))tutAdvance();
 },350);
 
-/* ---------- Messagerie : composer, vocal + transcription ---------- */
+/* ---------- Messagerie : transcription seulement, bouton T ----------
+   Pas de messages vocaux. T barré = transcription inactive (par
+   défaut). T net = elle écoute : tout ce que le joueur dit s'affiche
+   en texte dans la bulle au-dessus du cube, puis part en message. */
+const TRANSCRIPT={on:false,sr:null,final:"",interim:"",restart:false};
+function syncTButtons(){
+  ["#wa-mic","#btn-mic","#wa-set-t"].forEach(sel=>{
+    const b=$(sel);if(!b)return;
+    b.classList.toggle("on",TRANSCRIPT.on);
+    b.setAttribute("aria-pressed",TRANSCRIPT.on?"true":"false");
+    b.setAttribute("aria-label",TRANSCRIPT.on
+      ?"Transcription active, toucher pour arrêter"
+      :"Transcription inactive, toucher pour activer");
+  });
+  const bar=$("#wa-rec-bar");
+  if(bar)bar.hidden=!TRANSCRIPT.on;
+  const L=S.life;if(L)L.micOn=TRANSCRIPT.on;
+}
 function syncWaComposer(){
-  const input=$("#chatinput"),mic=$("#wa-mic"),send=$("#wa-send");
-  if(!input||!mic||!send)return;
-  const has=input.value.trim().length>0;
-  mic.hidden=has;send.hidden=!has;
+  const input=$("#chatinput"),send=$("#wa-send");
+  if(!input||!send)return;
+  send.hidden=!input.value.trim().length;
 }
-let waRec=null,waRecPending=false;
-function waRecUI(on){
-  $("#wa-rec-bar").hidden=!on;
-  $("#wa-mic").classList.toggle("recording",on);
-  if(on){$("#wa-rec-time").textContent="0:00";
-    $("#wa-rec-txt").textContent="Je t'écoute…";}
+function stopTranscription(){
+  TRANSCRIPT.on=false;TRANSCRIPT.restart=false;
+  if(TRANSCRIPT.sr){try{TRANSCRIPT.sr.stop();}catch(e){}}
+  TRANSCRIPT.sr=null;TRANSCRIPT.final="";TRANSCRIPT.interim="";
+  syncTButtons();
 }
-function waStartRec(){
-  if(waRec){waStopRec(true);return;}
-  if(waRecPending)return;
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    waPush(WA.current||"prox",{sys:true,
-      text:"Micro indisponible dans ce navigateur : impossible d'envoyer un vocal ici."});
-    return;}
-  waRecPending=true;
-  waRecUI(true);$("#wa-rec-txt").textContent="Autorise le micro…";
-  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
-    waRecPending=false;
-    const rec={stream:stream,chunks:[],start:now(),final:"",interim:"",
-      recorder:null,recognition:null,timer:null,done:false};
-    waRec=rec;
-    if(window.MediaRecorder){
-      try{
-        rec.recorder=new MediaRecorder(stream);
-        rec.recorder.ondataavailable=e=>{if(e.data&&e.data.size)rec.chunks.push(e.data);};
-        rec.recorder.start();
-      }catch(e){rec.recorder=null;}
+function toggleTranscription(){
+  if(TRANSCRIPT.on){stopTranscription();toast("Transcription arrêtée");return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    toast("Transcription indisponible sur cet appareil");
+    return;
+  }
+  TRANSCRIPT.on=true;TRANSCRIPT.restart=true;
+  TRANSCRIPT.final="";TRANSCRIPT.interim="";
+  syncTButtons();
+  const txt=$("#wa-rec-txt");
+  if(txt)txt.textContent="Je t'écoute… parle, ça s'écrit.";
+  const start=()=>{
+    if(!TRANSCRIPT.on)return;
+    try{
+      const sr=new SR();
+      sr.lang="fr-FR";sr.continuous=true;sr.interimResults=true;
+      sr.onresult=e=>{
+        let interim="";
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          const r=e.results[i];
+          if(r.isFinal){
+            const said=r[0].transcript.trim();
+            if(said){
+              bubble(S.player,said.length>90?said.slice(0,88)+"…":said,5200);
+              waSend(said);
+            }
+          }else interim+=r[0].transcript;
+        }
+        TRANSCRIPT.interim=interim;
+        const live=interim.trim();
+        if(live){
+          bubble(S.player,live.length>90?live.slice(0,88)+"…":live,2600);
+          const bar=$("#wa-rec-txt");if(bar)bar.textContent=live;
+          const input=$("#chatinput");
+          if(input&&document.activeElement!==input)input.value=live;
+        }
+      };
+      sr.onerror=e=>{
+        if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+          stopTranscription();
+          toast("Micro refusé : la transcription reste inactive");
+        }
+      };
+      sr.onend=()=>{
+        if(TRANSCRIPT.on&&TRANSCRIPT.restart)
+          setTimeout(start,350);
+      };
+      TRANSCRIPT.sr=sr;
+      sr.start();
+    }catch(e){
+      stopTranscription();
+      toast("Transcription indisponible ici");
     }
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    rec.hasSR=!!SR;
-    if(SR){
-      try{
-        const sr=new SR();sr.lang="fr-FR";sr.continuous=true;sr.interimResults=true;
-        sr.onresult=e=>{
-          let interim="";
-          for(let i=e.resultIndex;i<e.results.length;i++){
-            const r=e.results[i];
-            if(r.isFinal)rec.final+=r[0].transcript;
-            else interim+=r[0].transcript;
-          }
-          rec.interim=interim;
-          const txt=(rec.final+" "+interim).trim();
-          if(txt)$("#wa-rec-txt").textContent=txt;
-        };
-        sr.onerror=()=>{};
-        sr.start();rec.recognition=sr;
-      }catch(e){rec.hasSR=false;}
-    }
-    waRecUI(true);
-    rec.timer=setInterval(()=>{
-      const sec=(now()-rec.start)/1000;
-      $("#wa-rec-time").textContent=waDur(sec);
-      if(sec>=120)waStopRec(true);
-    },250);
-  }).catch(()=>{waRecPending=false;waRecUI(false);
-    waPush(WA.current||"prox",{sys:true,
-      text:"Micro refusé : autorise-le dans ton navigateur pour envoyer un vocal."});});
-}
-function waStopRec(send){
-  const rec=waRec;if(!rec||rec.done)return;rec.done=true;waRec=null;
-  clearInterval(rec.timer);waRecUI(false);
-  const dur=Math.max(1,(now()-rec.start)/1000);
-  const finish=url=>{
-    rec.stream.getTracks().forEach(t=>t.stop());
-    if(!send)return;
-    const transcript=(rec.final+" "+rec.interim).trim()||
-      (rec.hasSR?"Transcription : (rien entendu)"
-              :"Transcription indisponible sur cet appareil.");
-    waSend("",{dur:dur,url:url,transcript:transcript});
   };
-  if(rec.recognition){try{rec.recognition.stop();}catch(e){}}
-  if(rec.recorder&&rec.recorder.state!=="inactive"){
-    rec.recorder.onstop=()=>{
-      const blob=new Blob(rec.chunks,{type:rec.recorder.mimeType||"audio/webm"});
-      /* petite attente : laisser la transcription livrer ses derniers mots */
-      setTimeout(()=>finish(URL.createObjectURL(blob)),380);
-    };
-    try{rec.recorder.stop();}catch(e){finish(null);}
-  }else setTimeout(()=>finish(null),380);
+  start();
+  toast("Transcription active · parle, ça s'écrit en bulle");
 }
+function toggleMic(){toggleTranscription();}
+function stopMic(){stopTranscription();}
 function bindWaComposer(){
   const input=$("#chatinput");
   if(input)input.addEventListener("input",syncWaComposer);
-  syncWaComposer();
+  syncWaComposer();syncTButtons();
   const emoji=$("#wa-emoji");
   if(emoji)emoji.onclick=()=>$("#emote-row").classList.toggle("open");
   const back=$("#wa-back");if(back)back.onclick=closeWaThread;
   const rc=$("#wa-reply-cancel");
   if(rc)rc.onclick=()=>{WA.replyTo=null;renderWaReplyBar();};
-  const micBtn=$("#wa-mic");if(micBtn)micBtn.onclick=waStartRec;
-  const recSend=$("#wa-rec-send");if(recSend)recSend.onclick=()=>waStopRec(true);
-  const recCancel=$("#wa-rec-cancel");if(recCancel)recCancel.onclick=()=>waStopRec(false);
-  const proxMic=$("#btn-mic");
-  if(proxMic)proxMic.onclick=()=>toggleMic();
+  ["#wa-mic","#btn-mic","#wa-set-t"].forEach(sel=>{
+    const b=$(sel);if(b)b.onclick=toggleTranscription;
+  });
+  const recSend=$("#wa-rec-send");
+  if(recSend)recSend.onclick=()=>{
+    const input2=$("#chatinput");
+    const text=input2?input2.value.trim():"";
+    if(text){waSend(text);input2.value="";syncWaComposer();}
+  };
+  const recCancel=$("#wa-rec-cancel");
+  if(recCancel)recCancel.onclick=stopTranscription;
+  /* paramètres : transparence, transcription, taille du texte */
+  const setBtn=$("#wa-settings-btn"),setBox=$("#wa-settings");
+  if(setBtn&&setBox)setBtn.onclick=()=>{
+    setBox.hidden=!setBox.hidden;
+    setBtn.setAttribute("aria-expanded",setBox.hidden?"false":"true");
+  };
+  const op=$("#wa-opacity");
+  if(op)op.addEventListener("input",()=>{
+    document.documentElement.style.setProperty("--wa-alpha",op.value/100);
+  });
+  $$("[data-wa-text]").forEach(b=>b.onclick=()=>{
+    $$("[data-wa-text]").forEach(x=>x.classList.toggle("on",x===b));
+    $("#tab-social").classList.toggle("wa-text-normal",b.dataset.waText==="normal");
+  });
+}
+/* Aide derrière un i dans un rond : le texte ne s'affiche qu'à la demande */
+const INFO_TEXT={
+  build:"Dessine ta maison au doigt ou pose un modèle : l'extérieur se fait tout seul. L'intérieur est préfabriqué à chaque étage et au sous-sol ; glisse une pièce sur une autre pour les échanger, les meubles se déplacent et pivotent. Tout est gratuit jusqu'à 3 étages. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement.",
+  social:"Proximité : on t'entend près de ton cube, en bulle. Ville, amis et groupe : fils de discussion. Pas de messages vocaux : le bouton T transcrit ce que tu dis en texte, dans la bulle. Il est désactivé par défaut. La transparence se règle dans Paramètres.",
+  city:"Les parcelles communautaires se votent : hôpital, police, hôtel de ville, supermarché… À l'intérieur, ce sont de vrais joueurs qui exercent les métiers. Plus la ville répond aux besoins, plus les habitants restent.",
+  parcels:"Ta parcelle est à toi. Celle d'à côté peut s'acheter, puis s'enchérir entre voisins pour agrandir ton domaine. Un joueur parti pour de bon voit sa parcelle revendue aux enchères, après avertissements.",
+  ranks:"Beauté, luxe et taille de ta maison, population et attractivité de la ville. La compétition se joue sur la beauté : aucune violence.",
+  life:"Besoins, compétences, inventaire, compagnon, livres, courrier. La présence rapporte 1 MC par minute, en silence.",
+  master:"Le Maître du jeu veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne."
+};
+function showInfo(key){
+  const pop=$("#info-pop"),txt=$("#info-pop-txt");
+  if(!pop||!txt)return;
+  const text=INFO_TEXT[key]||INFO_TEXT.build;
+  if(!pop.hidden&&txt.textContent===text){pop.hidden=true;return;}
+  txt.textContent=text;pop.hidden=false;
+}
+function bindInfoButtons(){
+  const head=$("#panel-info");
+  if(head)head.onclick=()=>showInfo(UI.tab||"build");
+  $$("[data-info]").forEach(b=>b.onclick=()=>showInfo(b.dataset.info));
+  const close=$("#info-pop-close");
+  if(close)close.onclick=()=>{$("#info-pop").hidden=true;};
 }
 
 /* ---------- Fermeture des panneaux : jamais bloqué ----------
@@ -9086,21 +10042,31 @@ function bindPanelClosing(){
   };
   /* dock Construire : annuler, refaire, étages, couleur, meubles */
   $("#btn-undo").onclick=buildUndo;
-  $("#btn-redo").onclick=buildRedo;
-  $("#dock-add-floor").onclick=addFloorFree;
-  $("#dock-floor").onclick=()=>{
-    const levels=[...(S.basement?[-1]:[]),...S.levels.map((_,i)=>i)];
-    const next=levels[(levels.indexOf(S.level)+1)%levels.length];
-    S.level=next;S.selection=null;renderBuildPanel();
+  {const rb=$("#btn-redo");if(rb)rb.onclick=buildRedo;}
+  $("#dock-up").onclick=floorUp;
+  $("#dock-down").onclick=floorDown;
+  $("#dock-basement").onclick=goBasement;
+  $("#dock-house-rotate").onclick=rotateHouse;
+  $("#build-down").onclick=floorDown;
+  $("#build-undo").onclick=buildUndo;
+  $("#build-rotate-house").onclick=rotateHouse;
+  $$("#inside-tools [data-inside-tool]").forEach(b=>
+    b.onclick=()=>setInsideTool(b.dataset.insideTool));
+  $("#inside-prefab").onclick=()=>{
+    if(!gladeRect())return;
+    buildCommit(()=>regenerateHouseInteriors());
+    toast("Pièces préfabriquées · "+floorLabel(S.level));
   };
-  $("#dock-color").onclick=()=>setBuildStrip("color");
-  $("#dock-catalog").onclick=()=>{S.tool="object";setBuildStrip("catalog");renderBuildPanel();};
-  $("#dock-models").onclick=()=>{setBuildStrip("models");renderBuildPanel();};
-  $("#dock-rotate").onclick=()=>{
+  const rotateElement=()=>{
     const sel=S.selection;
-    if(sel&&sel.kind==="object")buildCommit(()=>{sel.obj.rot=((sel.obj.rot||0)+1)%4;});
-    else toast("Touche un meuble posé");
+    if(BUILD.moving)buildCommit(()=>{BUILD.moving.rot=((BUILD.moving.rot||0)+1)%4;});
+    else if(sel&&sel.kind==="object")buildCommit(()=>{sel.obj.rot=((sel.obj.rot||0)+1)%4;});
+    else{BUILD.ghostRot=((BUILD.ghostRot||0)+1)%4;
+      toast("Élément pivoté · touche pour poser");}
   };
+  $("#dock-rotate").onclick=rotateElement;
+  $("#inside-rotate").onclick=rotateElement;
+  $("#inside-rotate-rooms").onclick=rotateRooms;
   $("#dock-plus").onclick=()=>{
     $("#app").classList.toggle("drawer-open");
   };
@@ -9165,6 +10131,7 @@ function bindPanelClosing(){
   const emotes=$("#emotes"),emoteRow=$("#emote-row");
   if(emotes&&emoteRow)emoteRow.appendChild(emotes);
   bindWaComposer();
+  bindInfoButtons();
   bindPanelClosing();
   renderWaThreads();renderWaBadge();
   bindJoystick();
@@ -9182,6 +10149,7 @@ function renderAll(){
   if(typeof renderGameMaster==="function")renderGameMaster();
 }
 window.addEventListener("resize",resize);
+if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(canvas.parentElement);
 resize();fitWorld();recomputeNeeds();renderCityChoice();welcomeChat();renderAll();
 requestAnimationFrame(frame);
 setInterval(tick,400);
