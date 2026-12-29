@@ -1117,6 +1117,34 @@
   #build-bar .bb-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #build-bar button{flex:none}
   @media (max-width:480px){#build-bar .bb-sub{display:none}}
+
+  /* ===== Dessin doux : le mode principal de Construire =====
+     On dessine, la maison pousse toute seule. Quatre gestes dans le
+     dock, trois curseurs simples, aucun quadrillage. */
+  #strip-glade{display:none;padding:3px 2px 5px}
+  #build-strip[data-strip="glade"] #strip-glade{display:block}
+  .glade-row{display:flex;align-items:center;gap:9px;margin:4px 0}
+  .glade-lab{flex:0 0 54px;font-size:12px;font-weight:700;color:var(--muted)}
+  #glade-height{flex:1;min-width:0;accent-color:var(--green);height:30px;cursor:pointer}
+  .glade-swatches{display:flex;gap:6px;flex-wrap:wrap}
+  .glade-swatches button{width:27px;height:27px;min-height:27px;border-radius:50%;
+    border:2px solid rgba(34,49,41,.22);padding:0}
+  .glade-swatches button.on{border-color:var(--ink);transform:scale(1.16)}
+  #glade-clear{margin-left:auto;flex:none;background:transparent;border:1px solid var(--line);
+    border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;color:var(--muted)}
+  #build-dock #tools{grid-template-columns:repeat(8,1fr)}
+  #app.glade-on #build-dock #tools{grid-template-columns:repeat(4,1fr)}
+  #app.glade-on #build-dock #tools button{font-size:12.5px;padding:8px 1px 6px}
+  #app.glade-on #dock-floor,#app.glade-on #dock-add-floor,#app.glade-on #dock-color,
+  #app.glade-on #dock-catalog,#app.glade-on #dock-models,#app.glade-on #dock-rotate{display:none}
+  #app.glade-on #dock-plus{flex:1}
+  #app.glade-on #btn-build-preview{display:none}
+  @media (max-width:760px){
+    .glade-lab{flex-basis:47px}
+    .glade-swatches{gap:5px}
+    .glade-swatches button{width:24px;height:24px;min-height:24px}
+    #app.glade-on #build-dock #tools button{font-size:12px}
+  }
 </style>
 </head>
 <body>
@@ -1181,6 +1209,11 @@
               <button data-room="bain">Salle de bain<small>2 × 2</small></button>
               <button data-room="jardin">Jardin<small>3 × 3</small></button>
             </div>
+          </div>
+          <div id="strip-glade">
+            <div class="glade-row"><span class="glade-lab">Hauteur</span><input type="range" id="glade-height" min="80" max="160" step="1" value="100" aria-label="Hauteur de la maison"><button id="glade-clear" aria-label="Effacer la maison et recommencer">Effacer</button></div>
+            <div class="glade-row"><span class="glade-lab">Toit</span><div class="glade-swatches" id="glade-roof-colors"></div></div>
+            <div class="glade-row"><span class="glade-lab">Murs</span><div class="glade-swatches" id="glade-wall-colors"></div></div>
           </div>
           <div id="strip-color"><div class="palette" id="palette"></div><div class="mats" id="materials"></div></div>
           <div id="strip-catalog"><div class="catalog" id="catalog"></div></div>
@@ -1573,7 +1606,8 @@ function freshState(cityId){
   const city=CITIES.find(c=>c.id===cityId)||CITIES[0];
   const neighbors=[]; /* aucun faux joueur dans le parc */
   return {
-    cityId:city.id, coins:3000, advance:0, mode:"explore", tool:"wall", color:"#e3d5b8", material:"standard",
+    cityId:city.id, coins:3000, advance:0, mode:"explore", tool:"glade", color:"#e3d5b8", material:"standard",
+    glade:{rect:null,wall:"#f2e7d3",roof:"#9c4a3c",height:1,seed:7,bornAt:0},
     catalogSel:"canape", level:0, roofInEdit:false, bidStep:25, selection:null, visiting:null,
     ownedRects:[{...RECT.player}], levels:[starterLevel()],
     player:{name:""+pseudo()+"",x:12.5,y:16.8,tx:12.5,ty:16.8,face:{x:0.35,y:0.85},color:"#315c49",hair:"#3a2a1a",skin:"#f2c9a4",bubble:"",bubbleUntil:0},
@@ -1697,6 +1731,7 @@ function groundKind(x,y){
 }
 const tileHash=(x,y)=>{let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return ((h^(h>>16))>>>0)/4294967295;};
 function houseFinished(){
+  if(S.glade&&S.glade.rect)return true;
   const lv=S.levels&&S.levels[0];if(!lv)return false;
   const walls=Object.values(lv.walls);
   return walls.some(w=>w.type==="door")&&walls.length>=8&&Object.keys(lv.roof).length>=4;
@@ -1980,7 +2015,7 @@ function collectLevel(draws,level,levelIdx,opts){
     if(f.material==="bois"){const c=iso(f.x+0.5,f.y+0.5,z+1);ctx.strokeStyle="rgba(120,80,40,.3)";ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(c[0]-tw()*0.3,c[1]-th()*0.1);ctx.lineTo(c[0]+tw()*0.3,c[1]+th()*0.2);ctx.stroke();}
   }}));
-  Object.values(level.walls).forEach(w=>{
+  if(!opts.noWalls)Object.values(level.walls).forEach(w=>{
     draws.push({d:w.x+w.y+0.5+(w.side==="y0"?0.05:0)+levelIdx*0.02,fn:()=>drawWall(w,z,opts.cutaway,opts.wallAlpha)});
   });
   level.objects.forEach(o=>{
@@ -2003,6 +2038,343 @@ function collectLevel(draws,level,levelIdx,opts){
       }else tiles.forEach(r=>draws.push({d:200+r.x+r.y,fn:()=>drawRoofTile(r,opts.roofZ,opts.roofAlpha)}));
     }
   }
+}
+/* ===== Dessin doux : la maison pousse toute seule =====
+   On dessine un rectangle au doigt, tout le reste se génère :
+   toit, porte et fenêtres au bon endroit, cheminée qui fume,
+   lierre et fleurs sur les murs, chemin de pierres, clôture
+   et jardin autour. Aucun quadrillage, impossible de rater. */
+const GLADE_ROOFS=["#9c4a3c","#46617a","#315c49","#7a3049","#4a4a52","#b08a45","#5b8e7d","#6d5c8d"];
+const GLADE_WALLS=["#f2e7d3","#e3d5b8","#faf6ea","#e8cdb8","#cfd8c2","#c3d2d8","#d9c6a5","#dfb49a"];
+const gladeDefault=()=>({rect:null,wall:"#f2e7d3",roof:"#9c4a3c",height:1,seed:7,bornAt:0});
+function ensureGlade(){
+  if(!S.glade)S.glade=gladeDefault();
+  if(!S.glade.rect&&S.levels&&S.levels[0]){
+    const lv=S.levels[0],fl=Object.values(lv.floors);
+    if(fl.length>=4){
+      const xs=fl.map(f=>f.x),ys=fl.map(f=>f.y);
+      S.glade.rect={x:Math.min(...xs),y:Math.min(...ys),
+        w:Math.max(...xs)-Math.min(...xs)+1,h:Math.max(...ys)-Math.min(...ys)+1};
+      const w0=Object.values(lv.walls).find(w=>w.type!=="door");
+      if(w0)S.glade.wall=w0.color;
+      const r0=Object.values(lv.roof)[0];
+      if(r0)S.glade.roof=r0.color;
+    }
+  }
+  return S.glade;
+}
+const gladeRect=()=>{ensureGlade();return S.glade.rect;};
+const gladeDoorX=r=>r.x+Math.floor((r.w-1)/2);
+function mulberry(seed){
+  let a=seed>>>0||1;
+  return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+}
+function gladeGrow(){
+  if(!S.glade||!S.glade.bornAt)return 1;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return 1;
+  const t=clamp((now()-S.glade.bornAt)/680,0,1);
+  /* la maison naît déjà debout, puis finit de pousser en douceur */
+  return 0.72+0.28*(1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2));
+}
+const gladeWallH=()=>wallH()*(S.glade?S.glade.height||1:1)*
+  Math.max(0.05,gladeGrow())+Math.max(0,S.levels.length-1)*wallH();
+/* Point sur une face visible : u le long du mur (m), v hauteur (m) */
+function facePt(r,face,u,v){
+  const b=face==="front"?iso(r.x+u,r.y+r.h,0):iso(r.x+r.w,r.y+u,0);
+  return [b[0],b[1]-v*M()];
+}
+function faceQuad(r,face,u0,u1,v0,v1,fill,stroke,lw){
+  poly([facePt(r,face,u0,v0),facePt(r,face,u1,v0),
+        facePt(r,face,u1,v1),facePt(r,face,u0,v1)],fill,stroke,lw);
+}
+function archedShape(r,face,uc,w,v0,v1){
+  const a=facePt(r,face,uc-w/2,v0),b=facePt(r,face,uc+w/2,v0);
+  const c=facePt(r,face,uc+w/2,v1-w*0.32),d=facePt(r,face,uc-w/2,v1-w*0.32);
+  const top=facePt(r,face,uc,v1);
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);
+  ctx.quadraticCurveTo(top[0],top[1],d[0],d[1]);ctx.closePath();
+}
+function drawGladeWindow(r,face,uc,vBase,rand,flowerBox){
+  const w=0.82,v0=vBase,v1=vBase+1.28;
+  /* volets doux */
+  faceQuad(r,face,uc-w/2-0.30,uc-w/2-0.04,v0+0.06,v1-0.10,shade(S.glade.roof,1.06));
+  faceQuad(r,face,uc+w/2+0.04,uc+w/2+0.30,v0+0.06,v1-0.10,shade(S.glade.roof,1.06));
+  archedShape(r,face,uc,w+0.14,v0-0.07,v1+0.07);
+  ctx.fillStyle="#f7f1e2";ctx.fill();
+  archedShape(r,face,uc,w,v0,v1);
+  const p0=facePt(r,face,uc,v0),p1=facePt(r,face,uc,v1);
+  const g=ctx.createLinearGradient(p0[0],p1[1],p0[0],p0[1]);
+  g.addColorStop(0,"#cfe6ee");g.addColorStop(0.55,"#f6e3b4");g.addColorStop(1,"#eebd7a");
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle="rgba(247,241,226,.95)";ctx.lineWidth=Math.max(1.6,3.4*cam.scale);
+  const m0=facePt(r,face,uc,v0),m1=facePt(r,face,uc,v1-0.12);
+  ctx.beginPath();ctx.moveTo(m0[0],m0[1]);ctx.lineTo(m1[0],m1[1]);
+  const h0=facePt(r,face,uc-w/2,(v0+v1)/2),h1=facePt(r,face,uc+w/2,(v0+v1)/2);
+  ctx.moveTo(h0[0],h0[1]);ctx.lineTo(h1[0],h1[1]);ctx.stroke();
+  if(flowerBox){
+    faceQuad(r,face,uc-w/2-0.06,uc+w/2+0.06,v0-0.24,v0-0.05,"#7a5a3d");
+    for(let i=0;i<9;i++){
+      const u=uc-w/2+rand()*w,p=facePt(r,face,u,v0-0.02+rand()*0.10);
+      ctx.fillStyle=i%3?"#5d8a5e":["#d98ca6","#e9e2cf","#c96f4a"][i%3];
+      ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.8,4.6*cam.scale),0,7);ctx.fill();
+    }
+  }
+}
+function drawGladeIvy(r,face,len,Hm,rand){
+  /* lierre qui grimpe depuis les coins, fleurs par endroits */
+  const greens=["#4d7d55","#5d8a5e","#6f9d72","#3f6d49"];
+  const climbs=[0.18,len-0.18];
+  if(len>4.6)climbs.push(len*(0.3+rand()*0.4));
+  climbs.forEach((u0,ci)=>{
+    const top=Hm*(0.45+rand()*0.5);
+    ctx.strokeStyle="rgba(63,93,66,.75)";ctx.lineWidth=Math.max(1.4,2.6*cam.scale);
+    ctx.lineCap="round";ctx.beginPath();
+    let p=facePt(r,face,u0,0.05);ctx.moveTo(p[0],p[1]);
+    for(let v=0.3;v<=top;v+=0.3){
+      p=facePt(r,face,u0+Math.sin(v*2.1+ci*2)*0.16,v);ctx.lineTo(p[0],p[1]);
+    }
+    ctx.stroke();
+    const leaves=Math.round(top*16);
+    for(let i=0;i<leaves;i++){
+      const v=Math.pow(rand(),0.8)*top;
+      const u=u0+Math.sin(v*2.1+ci*2)*0.16+(rand()-0.5)*0.55*(1-v/(top+0.6));
+      if(u<0.05||u>len-0.05)continue;
+      const q=facePt(r,face,u,v);
+      ctx.fillStyle=greens[Math.floor(rand()*greens.length)];
+      ctx.beginPath();
+      ctx.ellipse(q[0],q[1],Math.max(2,6.5*cam.scale)*(0.7+rand()*0.7),
+        Math.max(1.6,5*cam.scale)*(0.7+rand()*0.7),rand()*3,0,7);ctx.fill();
+      if(rand()>0.86){
+        ctx.fillStyle=["#e5b7c8","#f0ead2","#d98ca6"][Math.floor(rand()*3)];
+        ctx.beginPath();ctx.arc(q[0],q[1],Math.max(1.4,3.2*cam.scale),0,7);ctx.fill();
+      }
+    }
+  });
+}
+function drawGladeHouse(r,opts){
+  opts=opts||{};
+  const g=S.glade,rand=mulberry((g.seed||7)*7919+Math.round(r.w*10)*131+Math.round(r.h*10)*17);
+  const Hpx=opts.cutaway?M()*0.95:gladeWallH(),Hm=Hpx/M();
+  ctx.save();if(opts.alpha!=null)ctx.globalAlpha=opts.alpha;
+  /* ombre douce */
+  ctx.save();ctx.translate(15*cam.scale,8*cam.scale);
+  rectPoly(r,1,"rgba(28,44,34,.20)");ctx.restore();
+  const wall=g.wall,front=shade(wall,1.0),side=shade(wall,0.88);
+  const gradF=ctx.createLinearGradient(0,iso(r.x,r.y+r.h,0)[1]-Hpx,0,iso(r.x,r.y+r.h,0)[1]);
+  gradF.addColorStop(0,shade(wall,1.07));gradF.addColorStop(1,shade(wall,0.94));
+  const gradS=ctx.createLinearGradient(0,iso(r.x+r.w,r.y,0)[1]-Hpx,0,iso(r.x+r.w,r.y,0)[1]);
+  gradS.addColorStop(0,shade(wall,0.95));gradS.addColorStop(1,shade(wall,0.83));
+  /* faces visibles : devant (+y) et côté (+x) */
+  poly([facePt(r,"front",0,0),facePt(r,"front",r.w,0),
+        facePt(r,"front",r.w,Hm),facePt(r,"front",0,Hm)],gradF);
+  poly([facePt(r,"side",0,0),facePt(r,"side",r.h,0),
+        facePt(r,"side",r.h,Hm),facePt(r,"side",0,Hm)],gradS);
+  /* soubassement de pierre + frise bois sous l'avant-toit */
+  ["front","side"].forEach(face=>{
+    const len=face==="front"?r.w:r.h;
+    faceQuad(r,face,0,len,0,0.38,face==="front"?"#b8ab90":"#a89a7e");
+    faceQuad(r,face,0,len,Hm-0.20,Hm,"#8a6a4a");
+    for(let u=0.3;u<len;u+=0.62){
+      const p=facePt(r,face,u,0.19);
+      ctx.fillStyle="rgba(90,78,58,.35)";
+      ctx.beginPath();ctx.ellipse(p[0],p[1],5.5*cam.scale,3*cam.scale,0,0,7);ctx.fill();
+    }
+  });
+  if(opts.cutaway){ctx.restore();return;}
+  const doorU=gladeDoorX(r)-r.x+0.5;
+  const rows=Hm>3.9?[1.0,2.85]:[clamp(Hm-1.55,0.55,1.0)];
+  /* fenêtres devant, jamais sur la porte */
+  rows.forEach((vBase,ri)=>{
+    for(let u=0.95;u<r.w-0.55;u+=1.55){
+      if(ri===0&&Math.abs(u-doorU)<1.05)continue;
+      drawGladeWindow(r,"front",u,vBase,rand,ri===0&&rand()>0.35);
+    }
+    for(let u=0.95;u<r.h-0.55;u+=1.65)
+      drawGladeWindow(r,"side",u,vBase,rand,ri===0&&rand()>0.5);
+  });
+  drawGladeIvy(r,"front",r.w,Hm,rand);
+  drawGladeIvy(r,"side",r.h,Hm,rand);
+  /* porte cintrée, lanterne et pots de fleurs */
+  const doorTop=Math.min(2.12,Math.max(1.5,Hm-0.18));
+  archedShape(r,"front",doorU,1.06,0,doorTop+0.10);ctx.fillStyle="#f7f1e2";ctx.fill();
+  archedShape(r,"front",doorU,0.92,0,doorTop);
+  ctx.fillStyle=shade(g.roof,0.92);ctx.fill();
+  ctx.strokeStyle="rgba(60,40,20,.35)";ctx.lineWidth=1.4;
+  [-0.22,0.22].forEach(du=>{
+    const a=facePt(r,"front",doorU+du,0.08),b=facePt(r,"front",doorU+du,1.95);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  });
+  const knob=facePt(r,"front",doorU+0.30,1.02);
+  ctx.fillStyle="#d9b45c";ctx.beginPath();ctx.arc(knob[0],knob[1],Math.max(2,4*cam.scale),0,7);ctx.fill();
+  const lan=facePt(r,"front",doorU+0.78,2.05);
+  ctx.fillStyle="rgba(246,205,120,.35)";ctx.beginPath();
+  ctx.arc(lan[0],lan[1],Math.max(7,17*cam.scale),0,7);ctx.fill();
+  ctx.fillStyle="#f6cd78";ctx.beginPath();
+  ctx.arc(lan[0],lan[1],Math.max(2.4,5*cam.scale),0,7);ctx.fill();
+  [-0.72,0.72].forEach(du=>{
+    const p=facePt(r,"front",doorU+du,0);
+    ctx.fillStyle="#b06a4a";ctx.beginPath();
+    ctx.ellipse(p[0],p[1]-4*cam.scale,9*cam.scale,6*cam.scale,0,0,7);ctx.fill();
+    for(let i=0;i<6;i++){
+      ctx.fillStyle=i%2?"#5d8a5e":["#d98ca6","#e9e2cf"][i%2];
+      ctx.beginPath();ctx.arc(p[0]+(rand()-0.5)*15*cam.scale,
+        p[1]-(9+rand()*7)*cam.scale,Math.max(1.8,4.4*cam.scale),0,7);ctx.fill();
+    }
+  });
+  /* toit en croupe, débord généreux, tuiles suggérées */
+  const ov=0.46,x0=r.x-ov,y0=r.y-ov,x1=r.x+r.w+ov,y1=r.y+r.h+ov;
+  const rh=clamp(Math.min(r.w,r.h)*0.36,0.85,2.2)*M()*Math.max(0.4,gladeGrow());
+  const A=iso(x0,y0,Hpx),B=iso(x1,y0,Hpx),C=iso(x1,y1,Hpx),D=iso(x0,y1,Hpx);
+  const roof=g.roof;let ridge;
+  ctx.lineCap="round";
+  if(r.w>=r.h){
+    const cy=(y0+y1)/2,inset=Math.min(1.25,r.h/2);
+    const R1=iso(x0+inset,cy,Hpx),R2=iso(x1-inset,cy,Hpx);
+    ridge=[[R1[0],R1[1]-rh],[R2[0],R2[1]-rh]];
+    poly([D,C,ridge[1],ridge[0]],shade(roof,0.86));
+    poly([C,B,ridge[1]],shade(roof,0.96));
+    poly([B,A,ridge[0],ridge[1]],shade(roof,1.10));
+    poly([A,D,ridge[0]],shade(roof,1.0));
+    [0.3,0.55,0.8].forEach(t=>{
+      ctx.strokeStyle="rgba(60,30,20,.16)";ctx.lineWidth=Math.max(1.2,2.4*cam.scale);
+      ctx.beginPath();
+      ctx.moveTo(D[0]+(ridge[0][0]-D[0])*t,D[1]+(ridge[0][1]-D[1])*t);
+      ctx.lineTo(C[0]+(ridge[1][0]-C[0])*t,C[1]+(ridge[1][1]-C[1])*t);ctx.stroke();
+    });
+  }else{
+    const cx=(x0+x1)/2,inset=Math.min(1.25,r.w/2);
+    const R1=iso(cx,y0+inset,Hpx),R2=iso(cx,y1-inset,Hpx);
+    ridge=[[R1[0],R1[1]-rh],[R2[0],R2[1]-rh]];
+    poly([D,C,ridge[1]],shade(roof,0.86));
+    poly([C,B,ridge[0],ridge[1]],shade(roof,0.96));
+    poly([B,A,ridge[0]],shade(roof,1.10));
+    poly([A,D,ridge[1],ridge[0]],shade(roof,1.0));
+    [0.3,0.55,0.8].forEach(t=>{
+      ctx.strokeStyle="rgba(60,30,20,.16)";ctx.lineWidth=Math.max(1.2,2.4*cam.scale);
+      ctx.beginPath();
+      ctx.moveTo(D[0]+(ridge[1][0]-D[0])*t,D[1]+(ridge[1][1]-D[1])*t);
+      ctx.lineTo(A[0]+(ridge[0][0]-A[0])*t,A[1]+(ridge[0][1]-A[1])*t);ctx.stroke();
+    });
+  }
+  ctx.strokeStyle=shade(roof,0.68);ctx.lineWidth=Math.max(3,7*cam.scale);
+  ctx.beginPath();ctx.moveTo(ridge[0][0],ridge[0][1]);ctx.lineTo(ridge[1][0],ridge[1][1]);ctx.stroke();
+  /* lucarne sur le pan avant, quand la maison est assez large */
+  if(r.w>=5&&r.h>=3.5){
+    const du=clamp(doorU+(rand()>0.5?1.7:-1.7),1.1,r.w-1.1);
+    const eave=iso(r.x+du,y1,Hpx);
+    const cxp=eave[0],cyp=eave[1]-rh*0.42;
+    const dw=Math.max(24,52*cam.scale),dh=Math.max(30,66*cam.scale);
+    ctx.fillStyle=shade(wall,1.02);
+    ctx.beginPath();ctx.roundRect(cxp-dw/2,cyp-dh/2,dw,dh,5);ctx.fill();
+    ctx.fillStyle=shade(roof,0.9);
+    ctx.beginPath();ctx.moveTo(cxp-dw/2-5,cyp-dh/2+2);
+    ctx.lineTo(cxp,cyp-dh/2-dh*0.42);ctx.lineTo(cxp+dw/2+5,cyp-dh/2+2);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#f2d492";
+    ctx.beginPath();ctx.roundRect(cxp-dw*0.26,cyp-dh*0.30,dw*0.52,dh*0.58,4);ctx.fill();
+    ctx.strokeStyle="#f7f1e2";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(cxp,cyp-dh*0.30);ctx.lineTo(cxp,cyp+dh*0.28);ctx.stroke();
+  }
+  /* cheminée de pierre et fumée douce */
+  const chimT=0.76;
+  const chimBase=[ridge[0][0]+(ridge[1][0]-ridge[0][0])*chimT,
+                  ridge[0][1]+(ridge[1][1]-ridge[0][1])*chimT];
+  const cw2=Math.max(11,26*cam.scale),ch2=Math.max(20,52*cam.scale);
+  ctx.fillStyle="#a89a7e";
+  ctx.beginPath();ctx.roundRect(chimBase[0]-cw2/2,chimBase[1]-ch2,cw2,ch2+6,3);ctx.fill();
+  ctx.fillStyle="#8f8268";
+  ctx.beginPath();ctx.roundRect(chimBase[0]-cw2/2-3,chimBase[1]-ch2-5,cw2+6,7,3);ctx.fill();
+  for(let i=0;i<5;i++){
+    const ph=((now()/2600)+i/5)%1;
+    ctx.fillStyle="rgba(245,242,234,"+(0.34*(1-ph)).toFixed(3)+")";
+    ctx.beginPath();
+    ctx.arc(chimBase[0]+Math.sin(ph*5+i)*7*cam.scale+ph*16*cam.scale,
+      chimBase[1]-ch2-10-ph*74*cam.scale,
+      (5+ph*15)*cam.scale+2,0,7);ctx.fill();
+  }
+  ctx.restore();
+}
+function gladeParcel(r){
+  const cx=r.x+r.w/2,cy=r.y+r.h/2;
+  return S.ownedRects.find(p=>cx>=p.x&&cx<p.x+p.w&&cy>=p.y&&cy<p.y+p.h)||S.ownedRects[0];
+}
+function drawGladeGardenGround(r){
+  const g=S.glade,rand=mulberry((g.seed||7)*104729+31);
+  const p=gladeParcel(r),doorCx=gladeDoorX(r)+0.5;
+  /* chemin de pierres de la porte à la clôture */
+  const yStart=r.y+r.h+0.25,yEnd=p.y+p.h-0.25;
+  for(let y=yStart,i=0;y<yEnd;y+=0.52,i++){
+    const c=iso(doorCx+(i%2?0.13:-0.13),y,2);
+    ctx.fillStyle=i%2?"#d8cfba":"#cfc3a8";
+    ctx.strokeStyle="rgba(120,105,80,.4)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.ellipse(c[0],c[1],tw()*0.30,th()*0.30,0,0,7);
+    ctx.fill();ctx.stroke();
+  }
+  /* massifs fleuris au pied des murs */
+  const bed=(bx,by,bw,bh)=>{
+    rectPoly({x:bx,y:by,w:bw,h:bh},2,"rgba(93,70,48,.55)");
+    const n=Math.round(bw*bh*16);
+    for(let i=0;i<n;i++){
+      const c=iso(bx+rand()*bw,by+rand()*bh,3);
+      ctx.fillStyle=i%3?"#5d8a5e":["#d98ca6","#e9e2cf","#b08a45","#9a86b8"][i%4];
+      ctx.beginPath();ctx.arc(c[0],c[1]-2.5*cam.scale,
+        Math.max(1.7,4.6*cam.scale)*(0.7+rand()*0.6),0,7);ctx.fill();
+    }
+  };
+  bed(r.x+0.15,r.y+r.h+0.10,Math.max(0.4,gladeDoorX(r)-r.x-0.35),0.5);
+  bed(gladeDoorX(r)+1.35,r.y+r.h+0.10,Math.max(0.4,r.x+r.w-gladeDoorX(r)-1.6),0.5);
+  bed(r.x+r.w+0.10,r.y+0.3,0.5,Math.max(0.4,r.h-0.8));
+  /* fleurs et touffes éparses dans le jardin */
+  for(let i=0;i<46;i++){
+    const x=p.x+0.4+rand()*(p.w-0.8),y=p.y+0.4+rand()*(p.h-0.8);
+    if(x>r.x-0.5&&x<r.x+r.w+0.7&&y>r.y-0.5&&y<r.y+r.h+0.8)continue;
+    if(Math.abs(x-doorCx)<0.55&&y>r.y+r.h)continue;
+    const c=iso(x,y,2);
+    if(rand()>0.45){
+      ctx.strokeStyle="rgba(63,109,73,.7)";ctx.lineWidth=1.4;ctx.lineCap="round";
+      for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(c[0]+k*3,c[1]);
+        ctx.quadraticCurveTo(c[0]+k*4,c[1]-5*cam.scale,c[0]+k*6,c[1]-8*cam.scale);ctx.stroke();}
+    }else{
+      ctx.fillStyle=["#e5b7c8","#f0ead2","#d9a7b8","#e9d28a"][i%4];
+      ctx.beginPath();ctx.arc(c[0],c[1]-3*cam.scale,Math.max(1.6,3.6*cam.scale),0,7);ctx.fill();
+    }
+  }
+}
+function drawGladeFenceSide(p,side,r){
+  const inset=0.32,doorCx=gladeDoorX(r)+0.5;
+  const x0=p.x+inset,x1=p.x+p.w-inset,y0=p.y+inset,y1=p.y+p.h-inset;
+  const pts=side==="south"?[[x0,y1],[x1,y1]]:side==="north"?[[x0,y0],[x1,y0]]
+    :side==="west"?[[x0,y0],[x0,y1]]:[[x1,y0],[x1,y1]];
+  const len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]);
+  const col=side==="south"||side==="east"?"#ece2cb":"#ddd0b2";
+  ctx.lineCap="round";
+  [0.30,0.55].forEach(v=>{
+    ctx.strokeStyle=shade(col,0.92);ctx.lineWidth=Math.max(2,4.4*cam.scale);
+    ctx.beginPath();
+    const a=iso(pts[0][0],pts[0][1],v*M()),b=iso(pts[1][0],pts[1][1],v*M());
+    if(side==="south"){
+      const g1=iso(doorCx-0.62,y1,v*M()),g2=iso(doorCx+0.62,y1,v*M());
+      ctx.moveTo(a[0],a[1]);ctx.lineTo(g1[0],g1[1]);
+      ctx.moveTo(g2[0],g2[1]);ctx.lineTo(b[0],b[1]);
+    }else{ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
+    ctx.stroke();
+  });
+  ctx.strokeStyle=col;ctx.lineWidth=Math.max(2.6,6*cam.scale);
+  for(let d=0;d<=len;d+=0.54){
+    const t=d/len,x=pts[0][0]+(pts[1][0]-pts[0][0])*t,
+          y=pts[0][1]+(pts[1][1]-pts[0][1])*t;
+    if(side==="south"&&Math.abs(x-doorCx)<0.62)continue;
+    const a=iso(x,y,0),b=iso(x,y,0.74*M());
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  }
+  if(side==="south")[-0.68,0.68].forEach(dx=>{
+    const a=iso(doorCx+dx,y1,0),b=iso(doorCx+dx,y1,0.95*M());
+    ctx.strokeStyle="#c9b18c";ctx.lineWidth=Math.max(4,9*cam.scale);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    ctx.fillStyle="#f6cd78";ctx.beginPath();
+    ctx.arc(b[0],b[1]-4*cam.scale,Math.max(2.4,5*cam.scale),0,7);ctx.fill();
+  });
 }
 let signRects=[];
 /* Place une étiquette sans chevaucher celles déjà dessinées cette image :
@@ -2529,10 +2901,11 @@ function draw(){
      Les pavés de pierre ne couvrent que la place de la fontaine
      et les allées du parc. Aucun damier gris, même en hiver :
      la saison teinte l'herbe, elle ne la remplace pas. */
+  /* tons presque identiques : une prairie douce, aucun damier */
   const groundColors={
-    meadow:["#7cab66","#78a562"],lane:["#82b06c","#7daa68"],
-    parcel:["#8ab874","#86b370"],comm:["#7fae7e","#7baa7a"],
-    park:["#639c58","#5f9854"],path:["#d8cfba","#d2c7ac"],plaza:["#ded3bb","#d6caaf"]};
+    meadow:["#7cab66","#7cab66"],lane:["#82b06c","#82b06c"],
+    parcel:["#8ab874","#8ab874"],comm:["#7fae7e","#7fae7e"],
+    park:["#639c58","#639c58"],path:["#d8cfba","#d5cbb4"],plaza:["#ded3bb","#dbd0b6"]};
   const season=seasonOf();
   for(let y=-12;y<H+12;y++)for(let x=-16;x<W+16;x++){
     const c=iso(x+0.5,y+0.5,0);
@@ -2540,8 +2913,8 @@ function draw(){
     const k=groundKind(x,y);
     const paved=(k==="plaza"||k==="path");
     let col=groundColors[k][(x+y)&1?1:0];
-    if(!paved&&season.id==="automne")col=(x+y)&1?"#8aa45e":"#84a05a";
-    if(!paved&&season.id==="hiver")col=(x+y)&1?"#6f9d72":"#6a986e";
+    if(!paved&&season.id==="automne")col="#8aa45e";
+    if(!paved&&season.id==="hiver")col="#6f9d72";
     diamond(x,y,0,col);
     if(paved){
       /* joints des pavés, seulement place et allées */
@@ -2602,21 +2975,29 @@ function draw(){
       ctx.beginPath();ctx.roundRect(p[0]-3,p[1]-7,6,8,2);ctx.fill();ctx.stroke();
     });
   };
-  ["lina","noah","chloe","sam","hugo"].forEach(k=>parcelBorder(RECT[k],"rgba(109,92,141,.50)",1.6,[7,6]));
-  ["libre","absent"].forEach(id=>{
-    const a=S.auctions[id];
-    if(a.status==="open"||a.status==="bidding")parcelBorder(a.rect,"rgba(176,138,69,.85)",2,[8,5]);
-    else if(a.status!=="won")parcelBorder(a.rect,"rgba(109,92,141,.50)",1.6,[7,6]);
-  });
-  S.lots.forEach(lot=>parcelBorder(lot.rect,"rgba(109,92,141,.75)",2,lot.status==="built"?null:[8,5]));
-  S.ownedRects.forEach(r=>parcelBorder(r,S.mode==="build"?"rgba(245,242,234,.95)":"rgba(191,106,68,.9)",S.mode==="build"?2.6:2.2,null));
-  /* allées / routes selon l'état des maisons */
-  drawFrontage(S.ownedRects[0],houseFinished(),chantierEnCours());
+  const softBorders=S.mode==="build"&&typeof BUILD!=="undefined"&&BUILD.mode==="glade";
+  if(!softBorders){
+    ["lina","noah","chloe","sam","hugo"].forEach(k=>parcelBorder(RECT[k],"rgba(109,92,141,.50)",1.6,[7,6]));
+    ["libre","absent"].forEach(id=>{
+      const a=S.auctions[id];
+      if(a.status==="open"||a.status==="bidding")parcelBorder(a.rect,"rgba(176,138,69,.85)",2,[8,5]);
+      else if(a.status!=="won")parcelBorder(a.rect,"rgba(109,92,141,.50)",1.6,[7,6]);
+    });
+    S.lots.forEach(lot=>parcelBorder(lot.rect,"rgba(109,92,141,.75)",2,lot.status==="built"?null:[8,5]));
+  }
+  const gladeModeBuild=S.mode==="build"&&typeof BUILD!=="undefined"&&BUILD.mode==="glade";
+  S.ownedRects.forEach(r=>parcelBorder(r,gladeModeBuild?"rgba(245,242,234,.45)":
+    S.mode==="build"?"rgba(245,242,234,.95)":"rgba(191,106,68,.9)",
+    gladeModeBuild?1.6:S.mode==="build"?2.6:2.2,gladeModeBuild?[3,9]:null));
+  /* allées / routes selon l'état des maisons (le dessin doux a son chemin de pierres) */
+  if(!gladeRect())drawFrontage(S.ownedRects[0],houseFinished(),chantierEnCours());
   S.lots.forEach(lot=>{if(lot.status==="built")drawFrontage(lot.rect,true,false);
     else if(lot.status==="construction")drawFrontage(lot.rect,false,true);});
   if(S.mode==="build"){
-    S.ownedRects.forEach(r=>{for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)
-      diamond(x,y,3,null,"rgba(250,248,241,.55)");});
+    /* aucun quadrillage en dessin doux : la parcelle reste un jardin */
+    if(!gladeModeBuild)
+      S.ownedRects.forEach(r=>{for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)
+        diamond(x,y,3,null,"rgba(250,248,241,.55)");});
     if(typeof drawBuildGhost==="function")drawBuildGhost();
   }
   /* entités triées par profondeur */
@@ -2684,7 +3065,39 @@ function draw(){
       }});
     }
   });
-  if(S.mode==="build"&&S.level===-1&&S.basement){
+  const gRect=(typeof BUILD!=="undefined"&&BUILD.gladeGhost)||gladeRect();
+  if(gRect&&!(S.mode==="build"&&typeof BUILD!=="undefined"&&BUILD.mode!=="glade")&&
+     !(S.mode==="build"&&S.level===-1&&S.basement)){
+    /* dessin doux : maison générée, jardin, clôture, chemin de pierres */
+    const ghosting=typeof BUILD!=="undefined"&&!!BUILD.gladeGhost;
+    const inside=S.player.x>gRect.x&&S.player.x<gRect.x+gRect.w&&
+                 S.player.y>gRect.y&&S.player.y<gRect.y+gRect.h;
+    const cut=(S.mode==="build"&&S.tool==="object")||(S.mode!=="build"&&inside);
+    const parcel=gladeParcel(gRect);
+    draws.push({d:-45,fn:()=>drawGladeGardenGround(gRect)});
+    ["north","west","east","south"].forEach(side=>{
+      const mx=side==="west"?parcel.x:side==="east"?parcel.x+parcel.w:parcel.x+parcel.w/2;
+      const my=side==="north"?parcel.y:side==="south"?parcel.y+parcel.h:parcel.y+parcel.h/2;
+      draws.push({d:mx+my+0.15,fn:()=>drawGladeFenceSide(parcel,side,gRect)});
+    });
+    /* un arbre de jardin, au coin le plus libre */
+    const corners=[[parcel.x+1,parcel.y+1],[parcel.x+parcel.w-1,parcel.y+1],
+      [parcel.x+1,parcel.y+parcel.h-1],[parcel.x+parcel.w-1,parcel.y+parcel.h-1]]
+      .sort((a,b)=>Math.hypot(b[0]-gRect.x-gRect.w/2,b[1]-gRect.y-gRect.h/2)-
+                   Math.hypot(a[0]-gRect.x-gRect.w/2,a[1]-gRect.y-gRect.h/2))[0];
+    if(Math.hypot(corners[0]-gRect.x-gRect.w/2,corners[1]-gRect.y-gRect.h/2)>3.4)
+      draws.push({d:corners[0]+corners[1]+1.2,fn:()=>drawTree(corners[0],corners[1],0,"#4d7d55",1.02)});
+    if(cut&&!ghosting){
+      S.levels.forEach((lv,i)=>collectLevel(draws,lv,i,{cutaway:true,noWalls:true,roof:false}));
+      draws.push({d:gRect.x+gRect.w+gRect.y+gRect.h-0.1,
+        fn:()=>drawGladeHouse(gRect,{cutaway:true})});
+    }else{
+      if(S.mode==="build"&&S.tool==="object")
+        S.levels.forEach((lv,i)=>collectLevel(draws,lv,i,{cutaway:true,noWalls:true,roof:false}));
+      draws.push({d:gRect.x+gRect.y+gRect.w/2+gRect.h/2+0.8,
+        fn:()=>drawGladeHouse(gRect,{alpha:ghosting?0.88:1})});
+    }
+  }else if(S.mode==="build"&&S.level===-1&&S.basement){
     collectLevel(draws,S.basement,0,{cutaway:true,roof:false});
   }else if(S.mode==="build"){
     S.levels.forEach((lv,i)=>{
@@ -3222,8 +3635,9 @@ function earn(amount,why,opts){
    grille, relâcher pour poser. Fantôme clair avant de poser, annuler
    et refaire toujours visibles, enregistrement automatique à chaque
    geste. Bâtir est gratuit ; seuls les meubles du catalogue coûtent. */
-const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null};
+const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null};
 const BUILD_GUIDE={
+  glade:["Dessine ta maison","Glisse ton doigt sur la parcelle"],
   wall:["Mur","Gratuit · glisse en ligne"],
   door:["Porte","Gratuit · touche un mur"],
   window:["Fenêtre","Gratuit · touche un mur"],
@@ -3233,11 +3647,12 @@ const BUILD_GUIDE={
   erase:["Gomme","Glisse pour effacer"]
 };
 function buildSnapshot(){
-  return JSON.stringify({levels:S.levels,basement:S.basement||null,coins:S.coins,level:S.level});
+  return JSON.stringify({levels:S.levels,basement:S.basement||null,coins:S.coins,level:S.level,glade:S.glade||null});
 }
 function buildRestore(snap){
   const d=JSON.parse(snap);
   S.levels=d.levels;S.basement=d.basement||undefined;S.coins=d.coins;
+  if(d.glade)S.glade=d.glade;
   S.level=clamp(d.level,-1,S.levels.length-1);S.selection=null;BUILD.ghost=null;BUILD.moving=null;
   updateHUD();afterBuild();
 }
@@ -3276,31 +3691,66 @@ function setBuildStrip(name){
   BUILD.strip=BUILD.strip===name?null:name;
   syncBuildStrip();
 }
+function setBuildMode(mode){
+  BUILD.mode=mode;BUILD.moving=null;BUILD.ghost=null;BUILD.gladeGhost=null;
+  if(mode==="glade"){S.tool="glade";BUILD.strip=gladeRect()?"glade":null;}
+  else{S.tool="wall";BUILD.strip=null;}
+  syncBuildStrip();renderBuildPanel();
+}
 function renderBuildPanel(){
-  const guide=BUILD.strip==="models"
+  $("#app").classList.toggle("glade-on",BUILD.mode==="glade");
+  const guide=BUILD.mode==="glade"
+    ?(BUILD.strip==="models"?["Modèles","Touche un modèle · gratuit"]
+      :S.tool==="object"?["Meubles","Touche pour poser"]
+      :gladeRect()?["Ta maison","Glisse pour la redessiner"]
+      :["Dessine ta maison","Glisse ton doigt sur la parcelle"])
+    :BUILD.strip==="models"
     ?["Maison","Touche un modèle · gratuit"]
     :(BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall);
   const bt=$("#build-bar-title"),bs=$("#build-bar-sub");
   if(bt&&bs){bt.firstChild.textContent=guide[0];
-    bs.textContent=BUILD.strip==="models"?guide[1]:BUILD.moving
+    bs.textContent=BUILD.strip==="models"||BUILD.mode==="glade"&&S.tool!=="object"?guide[1]:BUILD.moving
       ?(CAT(BUILD.moving.type)?CAT(BUILD.moving.type).name:"Meuble")+" · touche sa nouvelle place"
       :S.tool==="object"&&CAT(S.catalogSel)
       ?CAT(S.catalogSel).name+" · "+CAT(S.catalogSel).cost+" MC · touche un meuble pour le déplacer"
       :guide[1];}
   const tb=$("#tools");tb.innerHTML="";
-  TOOLS.forEach(t=>{
+  const toolBtn=(label,icon,on,fn,aria)=>{
     const b=document.createElement("button");
-    b.className=S.tool===t.id?"on":"";
-    b.setAttribute("aria-label",t.name+(t.cost===0?", gratuit":""));
-    b.innerHTML='<span class="ic">'+(TOOL_ICONS[t.id]||"")+"</span>"+t.name;
-    b.onclick=()=>{
-      S.tool=t.id;BUILD.moving=null;
-      BUILD.strip=t.id==="roof"?"color":t.id==="object"?"catalog":null;
-      syncBuildStrip();
-      if(S.mode!=="build")setMode("build");renderBuildPanel();
-    };
-    tb.appendChild(b);
-  });
+    b.className=on?"on":"";b.setAttribute("aria-label",aria||label);
+    b.innerHTML='<span class="ic">'+icon+"</span>"+label;
+    b.onclick=fn;tb.appendChild(b);return b;
+  };
+  const pencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 12-9 14-14l-3-3C10 5 5 13 4 20Z"/><path d="m13.5 6.5 3 3"/></svg>';
+  if(BUILD.mode==="glade"){
+    /* le dessin doux d'abord ; modèles et construction libre restent */
+    toolBtn("Dessiner",pencil,S.tool==="glade"&&BUILD.strip!=="models",()=>{
+      S.tool="glade";BUILD.moving=null;
+      BUILD.strip=gladeRect()?"glade":null;syncBuildStrip();renderBuildPanel();
+    },"Dessiner ta maison au doigt");
+    toolBtn("Meubles",TOOL_ICONS.object,S.tool==="object",()=>{
+      S.tool="object";BUILD.moving=null;BUILD.strip="catalog";
+      syncBuildStrip();renderBuildPanel();
+    });
+    toolBtn("Modèles",TOOL_ICONS.roof,BUILD.strip==="models",()=>{
+      BUILD.strip=BUILD.strip==="models"?(gladeRect()?"glade":null):"models";
+      syncBuildStrip();renderBuildPanel();
+    },"Maison en un geste : modèles et pièces");
+    toolBtn("Libre",TOOL_ICONS.wall,false,()=>setBuildMode("free"),
+      "Construction libre, mur par mur");
+  }else{
+    toolBtn("Doux",pencil,false,()=>setBuildMode("glade"),
+      "Retour au dessin doux");
+    TOOLS.forEach(t=>{
+      toolBtn(t.name,TOOL_ICONS[t.id]||"",S.tool===t.id,()=>{
+        S.tool=t.id;BUILD.moving=null;
+        BUILD.strip=t.id==="roof"?"color":t.id==="object"?"catalog":null;
+        syncBuildStrip();
+        if(S.mode!=="build")setMode("build");renderBuildPanel();
+      },t.name+(t.cost===0?", gratuit":""));
+    });
+  }
+  if(typeof syncGladeControls==="function")syncGladeControls();
   const pal=$("#palette");pal.innerHTML="";
   PALETTE.forEach(c=>{
     const b=document.createElement("button");
@@ -3364,6 +3814,95 @@ function renderBuildPanel(){
   let walls=0,objs=0;
   [...S.levels,...(S.basement?[S.basement]:[])].forEach(lv=>{walls+=Object.keys(lv.walls).length;objs+=lv.objects.length;});
   $("#data-stats").textContent=S.levels.length+" étage(s) · "+walls+" murs · "+objs+" meubles · enregistré ✓";
+}
+/* Curseurs simples du dessin doux : hauteur, toit, murs */
+function syncGladeControls(){
+  ensureGlade();
+  const h=$("#glade-height");
+  if(h&&document.activeElement!==h)h.value=Math.round((S.glade.height||1)*100);
+  $$("#glade-roof-colors button").forEach(b=>
+    b.classList.toggle("on",b.dataset.color===S.glade.roof));
+  $$("#glade-wall-colors button").forEach(b=>
+    b.classList.toggle("on",b.dataset.color===S.glade.wall));
+}
+function setGladeColor(kind,color){
+  buildCommit(()=>{
+    ensureGlade();S.glade[kind]=color;S.color=color;
+    const lv=S.levels[0];
+    if(kind==="roof")Object.values(lv.roof).forEach(t=>t.color=color);
+    else Object.values(lv.walls).forEach(w=>{if(w.type!=="door")w.color=color;});
+  });
+}
+(function bindGladeControls(){
+  const mk=(sel,colors,kind)=>{
+    const box=$(sel);if(!box)return;
+    colors.forEach(c=>{
+      const b=document.createElement("button");
+      b.style.background=c;b.dataset.color=c;
+      b.setAttribute("aria-label",(kind==="roof"?"Toit ":"Murs ")+c);
+      b.onclick=()=>setGladeColor(kind,c);
+      box.appendChild(b);
+    });
+  };
+  mk("#glade-roof-colors",GLADE_ROOFS,"roof");
+  mk("#glade-wall-colors",GLADE_WALLS,"wall");
+  const h=$("#glade-height");let before=null;
+  if(h){
+    const capture=()=>{before=buildSnapshot();};
+    h.addEventListener("pointerdown",capture);
+    h.addEventListener("focus",capture);
+    h.addEventListener("input",()=>{ensureGlade();S.glade.height=h.value/100;});
+    h.addEventListener("change",()=>{
+      if(before&&before!==buildSnapshot()){
+        BUILD.undo.push(before);if(BUILD.undo.length>60)BUILD.undo.shift();
+        BUILD.redo.length=0;markSaved();
+      }
+      before=null;renderBuildPanel();
+    });
+  }
+  const clear=$("#glade-clear");
+  if(clear)clear.onclick=()=>{
+    if(!gladeRect())return;
+    buildCommit(()=>{
+      S.glade.rect=null;
+      const lv=S.levels[0];lv.walls={};lv.floors={};lv.roof={};
+      S.selection=null;BUILD.moving=null;
+    });
+    BUILD.strip=null;syncBuildStrip();renderBuildPanel();
+    toast("Parcelle vierge · glisse pour dessiner");
+  };
+})();
+/* Le rectangle dessiné devient une vraie maison éditable :
+   murs, porte, fenêtres, sols et toit dans la donnée, les
+   meubles déjà posés restent en place. */
+function applyGladeRect(r){
+  ensureGlade();
+  S.glade.rect={...r};S.glade.bornAt=now();
+  const lv=S.levels[0],objs=lv.objects;
+  lv.walls={};lv.floors={};lv.roof={};
+  const ix=Math.round(r.x),iy=Math.round(r.y);
+  const iw=Math.max(3,Math.round(r.w)),ih=Math.max(3,Math.round(r.h));
+  const doorX=gladeDoorX(r);
+  const windows=[];
+  for(let x=ix+1;x<ix+iw-0;x+=2)if(x!==doorX)windows.push([x,iy+ih,"y0"]);
+  windows.push([ix+iw,iy+1,"x0"],[ix,iy+ih-2,"x0"],[ix+1,iy,"y0"]);
+  genHouse(lv,{x:ix,y:iy,w:iw,h:ih},
+    {wall:S.glade.wall,roof:S.glade.roof,floor:"#d9c6a5",door:"#8a5a3b",doorX,windows,objects:[]});
+  lv.objects=objs;
+  S.level=0;S.roofInEdit=false;S.selection=null;BUILD.moving=null;
+}
+function gladeRectFrom(a,b){
+  const p=S.ownedRects.find(r=>a.fx>=r.x-0.5&&a.fx<r.x+r.w+0.5&&
+                               a.fy>=r.y-0.5&&a.fy<r.y+r.h+0.5)||S.ownedRects[0];
+  const snap=v=>Math.round(v*2)/2;
+  let x0=snap(Math.min(a.fx,b.fx)),x1=snap(Math.max(a.fx,b.fx));
+  let y0=snap(Math.min(a.fy,b.fy)),y1=snap(Math.max(a.fy,b.fy));
+  let w=clamp(x1-x0,3,Math.min(7,p.w-1)),h=clamp(y1-y0,3,Math.min(9,p.h-1.5));
+  if(x1-x0<3)x0=(a.fx+b.fx)/2-w/2;
+  if(y1-y0<3)y0=(a.fy+b.fy)/2-h/2;
+  const x=clamp(x0,p.x+0.5,p.x+p.w-0.5-w);
+  const y=clamp(y0,p.y+0.5,p.y+p.h-1.2-h);
+  return {x,y,w,h};
 }
 function addFloorFree(){
   if(S.levels.length>=3)return;
@@ -3966,7 +4505,7 @@ function moveObjectTo(lv,obj,x,y,placement){
 const playerTile=()=>({x:Math.floor(S.player.x),y:Math.floor(S.player.y)});
 function makeGhost(tile,fromTile,existingTiles){
   const lv=buildLevel(),tool=S.tool;
-  if(!lv)return null;
+  if(!lv||tool==="glade")return null;
   if(tool==="wall"){
     const segs=wallPathGhost(fromTile||tile,tile);
     return {kind:"walls",items:segs,valid:segs.every(wallOwned)};
@@ -4072,6 +4611,12 @@ function applyTool(tile){
   commitGhost(makeGhost(tile,tile,null));
 }
 function drawBuildGhost(){
+  if(BUILD.gladeGhost&&S.mode==="build"){
+    /* contour doux au sol pendant qu'on dessine */
+    ctx.save();ctx.setLineDash([2,7]);ctx.lineCap="round";
+    rectPoly(BUILD.gladeGhost,3,null,"rgba(250,248,241,.9)",3);
+    ctx.restore();return;
+  }
   const ghost=BUILD.ghost;
   if(!ghost||S.mode!=="build")return;
   const z=Math.max(0,S.level)*wallH();
@@ -4093,7 +4638,11 @@ function drawBuildGhost(){
     });
   }else if(ghost.kind==="object"){
     const t=ghost.items[0],item=ghost.item||CAT(S.catalogSel);
-    diamond(t.x,t.y,z+3,ok?"rgba(127,176,105,.35)":"rgba(192,57,43,.35)",
+    if(BUILD.mode==="glade"){
+      const c=iso(t.x+0.5,t.y+0.5,z+3);
+      ctx.fillStyle=ok?"rgba(127,176,105,.4)":"rgba(192,57,43,.35)";
+      ctx.beginPath();ctx.ellipse(c[0],c[1],tw()*0.42,th()*0.42,0,0,7);ctx.fill();
+    }else diamond(t.x,t.y,z+3,ok?"rgba(127,176,105,.35)":"rgba(192,57,43,.35)",
       ok?"#315c49":"#922b21");
     if(item){ctx.globalAlpha=0.6;
       const pl=ghost.placement||{layer:"ground"};
@@ -4188,6 +4737,11 @@ function applyHouse(m,spot){
       setWall(lv,x,py,"y0",x===rx+2?"door":"wall",m.wall,"standard",0);
   }
   S.level=0;S.roofInEdit=false;S.selection=null;BUILD.moving=null;
+  /* le modèle posé devient une maison du dessin doux */
+  ensureGlade();
+  S.glade.rect={x:rx,y:ry,w:m.w,h:m.h};
+  S.glade.wall=m.wall;S.glade.roof=m.roof;S.glade.bornAt=now();
+  BUILD.mode="glade";S.tool="glade";BUILD.strip="glade";syncBuildStrip();
 }
 function placeHouseModel(id){
   const m=HOUSE_MODELS[id];if(!m)return;
@@ -4301,6 +4855,15 @@ canvas.addEventListener("pointerdown",e=>{
   const tile=pickTile(x,y);
   if(S.mode==="build"){
     pointer.startTile=tile;pointer.lastTile=tile;
+    if(BUILD.mode==="glade"&&S.tool==="glade"){
+      /* dessiner sa maison au doigt, sur sa parcelle */
+      if(S.ownedRects.some(r=>tile.fx>=r.x-0.5&&tile.fx<r.x+r.w+0.5&&
+                              tile.fy>=r.y-0.5&&tile.fy<r.y+r.h+0.5)){
+        pointer.gladeDraw=true;
+        BUILD.gladeGhost=gladeRectFrom(tile,tile);
+      }else pointer.pan=true;
+      return;
+    }
     if(S.tool==="object"){
       const lv=buildLevel();
       if(lv)pointer.startObj=topObjectAt(lv,tile.x,tile.y);
@@ -4321,7 +4884,10 @@ canvas.addEventListener("pointermove",e=>{
   const dx=x-pointer.x,dy=y-pointer.y;
   if(Math.hypot(x-pointer.startX,y-pointer.startY)>7)pointer.moved=true;
   if(pointer.joy){joyMove(e);pointer.x=x;pointer.y=y;return;}
-  if(S.mode==="build"&&pointer.buildDrag){
+  if(S.mode==="build"&&pointer.gladeDraw){
+    BUILD.gladeGhost=gladeRectFrom(pointer.startTile,hover);
+    pointer.lastTile=hover;
+  }else if(S.mode==="build"&&pointer.buildDrag){
     const existing=(S.tool==="floor"||S.tool==="erase")&&BUILD.ghost?BUILD.ghost.items:null;
     BUILD.ghost=makeGhost(hover,pointer.startTile,existing);
     pointer.lastTile=hover;
@@ -4337,11 +4903,24 @@ function endPointer(e,cancelled){
   const wasClick=!pointer.moved;
   const x=pointer.x,y=pointer.y;
   const buildDrag=pointer.buildDrag;
+  const gladeDraw=pointer.gladeDraw;
   const startObj=pointer.startObj||null;
   const startTile=pointer.startTile;
   pointer=null;
   if(S.mode==="build"){
-    if(cancelled){BUILD.ghost=null;return;}
+    if(cancelled){BUILD.ghost=null;BUILD.gladeGhost=null;return;}
+    if(gladeDraw){
+      const rect=BUILD.gladeGhost;BUILD.gladeGhost=null;
+      if(rect){
+        const first=!gladeRect();
+        buildCommit(()=>applyGladeRect(rect));
+        BUILD.strip="glade";syncBuildStrip();renderBuildPanel();
+        burst(rect.x+rect.w/2,rect.y+rect.h/2,
+          ["#d98ca6","#e9e2cf","#7fb069","#f6cd78"]);
+        if(first)toast("Ta maison a poussé · ajuste-la dessous");
+      }
+      return;
+    }
     const tile=pickTile(x,y);
     const lv=buildLevel();
     if(S.tool==="object"&&lv){
@@ -4422,7 +5001,7 @@ canvas.addEventListener("pointermove",e=>{
       cam.scale=clamp(cam.scale*d/pinchDist,0.22,0.98);
       if(CAM.follow)centerOnPlayer();
     }
-    pinchDist=d;pointer=null;BUILD.ghost=null;joyEnd();
+    pinchDist=d;pointer=null;BUILD.ghost=null;BUILD.gladeGhost=null;joyEnd();
   }
 });
 ["pointerup","pointercancel"].forEach(ev=>canvas.addEventListener(ev,e=>{
@@ -4445,7 +5024,7 @@ window.addEventListener("keydown",e=>{
 /* ---------- Sauvegarde structurée : export / import / réinitialiser ---------- */
 $("#btn-export").onclick=()=>{
   const data={jeu:"MimsPark",version:1,pseudo:pseudo(),ville:S.cityId,pieces:S.coins,avanceChantier:S.advance||0,reputation:S.reputation,
-    domaine:S.ownedRects,etages:S.levels,sousSol:S.basement||null,metier:S.job,
+    domaine:S.ownedRects,etages:S.levels,sousSol:S.basement||null,metier:S.job,glade:S.glade||null,
     vie:S.life?{look:S.life.look,skills:S.life.skills,pet:S.life.pet,books:S.life.books,
       medals:S.life.medals,guestbook:S.life.guestbook,friendship:S.life.friendship,
       inventory:S.life.inventory,backpack:S.life.backpack,presenceCoins:S.life.presenceCoins,
@@ -4465,6 +5044,7 @@ $("#import-file").onchange=e=>{
       const data=JSON.parse(text);
       if(data.jeu!=="MimsPark"||!Array.isArray(data.etages))throw new Error("format");
       S.levels=data.etages;S.level=0;S.selection=null;BUILD.moving=null;
+      if(data.glade&&typeof data.glade==="object")S.glade=data.glade;
       S.levels.forEach(sanitizeObjects);
       if(data.sousSol){S.basement=data.sousSol;sanitizeObjects(S.basement);}
       if(data.vie&&S.life){Object.assign(S.life,data.vie);ensureSim();}
@@ -7971,12 +8551,13 @@ function goMode(m){
 }
 function openBuild(){
   S.mode="build";UI.mode="build";CAM.follow=false;
-  if(!TOOLS.some(t=>t.id===S.tool))S.tool="wall"; /* premier geste : poser un mur */
+  /* le dessin doux est le mode principal de Construire */
+  BUILD.mode="glade";S.tool="glade";BUILD.moving=null;BUILD.gladeGhost=null;
+  ensureGlade();
   const app=$("#app");app.classList.add("panel-open","build-open");
   app.classList.remove("build-preview","drawer-open");
   UI.preview=false;const pv=$("#btn-build-preview");if(pv)pv.textContent="Aperçu";
-  /* d'abord la maison en un geste, la construction libre ensuite */
-  BUILD.strip="models";syncBuildStrip();
+  BUILD.strip=gladeRect()?"glade":null;syncBuildStrip();
   showTab("build");renderBuildPanel();refreshStageSize();
   const r=S.ownedRects[0];
   const cx=S.ownedRects.reduce((a,x)=>a+x.x+x.w/2,0)/S.ownedRects.length;
@@ -7984,11 +8565,12 @@ function openBuild(){
   requestAnimationFrame(()=>{
     resize();
     /* parcelle entière dans l'écran, au-dessus du dock */
+    const dockH=($("#build-dock")||{}).offsetHeight||190;
     const wTiles=S.ownedRects.reduce((a,x)=>a+x.w,0);
     const fitW=(CW-16)/((wTiles+r.h)*64);
-    const fitH=(CH-210)/((wTiles+r.h)*32+166);
+    const fitH=(CH-dockH-96)/((wTiles+r.h)*32+166);
     focusOn(cx,cy,clamp(Math.min(fitW,fitH),0.24,0.62));
-    cam.oy-=64;
+    cam.oy-=Math.max(40,dockH/2-24);
   });
   if(!UI.buildSeen){UI.buildSeen=true;
     /* la barre Construire explique déjà : rien par-dessus la grille */}
@@ -8219,7 +8801,7 @@ const TUT_STEPS=[
    pulse:"discuss",show:()=>goMode("discuss"),
    base:()=>{tutHello=false;return{};},
    done:()=>tutHello},
-  {text:"Construire : touche un modèle de maison",
+  {text:"Construire : dessine ta maison au doigt",
    pulse:"build",show:()=>{openBuild();},
    base:()=>({n:buildCount()}),
    done:b=>buildCount()>b.n}
