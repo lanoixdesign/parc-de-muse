@@ -6,6 +6,12 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="pwa/icon-192.png" />
 <link rel="apple-touch-icon" href="pwa/apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#315c49" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="MimsPark" />
 <title>MimsPark — Parc social et éditeur de parcelle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2125,6 +2131,23 @@
   @media (max-width:760px){
     #app[data-home2d="1"] #objective.show{top:54px}
     .cat-tabs button{font-size:9px;min-height:50px}}
+  /* ===== Application installable : version, installation, mise à jour ===== */
+  #pwa-banner{position:fixed;left:50%;transform:translate(-50%,140%);z-index:55;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:none;align-items:center;gap:10px;width:min(94vw,520px);
+    background:rgba(34,49,41,.96);color:#f0ecdf;border:1px solid rgba(245,242,234,.28);
+    border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 14px 36px rgba(24,38,30,.4);
+    font-size:13.5px;font-weight:600;line-height:1.35;transition:transform .35s,visibility .35s;
+    visibility:hidden;pointer-events:none}
+  #pwa-banner.show{display:flex;transform:translate(-50%,0);visibility:visible;pointer-events:auto}
+  #pwa-banner-txt{flex:1;min-width:0}
+  #pwa-banner-act{background:#e9dcbc;color:#5c4a1e;border-radius:9px;padding:8px 14px;
+    font-weight:700;font-size:13px;white-space:nowrap}
+  #pwa-banner-close{background:transparent;color:#c9d4c6;border-radius:9px;padding:8px 9px;
+    font-size:14px;font-weight:700}
+  @media (prefers-reduced-motion:reduce){#pwa-banner{transition:none}}
+  .app-version{font-variant-numeric:tabular-nums}
+  #btn-install-app[hidden],#btn-update-app[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -2581,6 +2604,15 @@
     <div class="set-row"><span>Volume</span>
       <input type="range" id="set-volume" min="0" max="100" step="1" value="35" aria-label="Volume des sons doux">
       <b id="set-volume-val" style="width:44px;text-align:right">35 %</b></div>
+    <div class="label">Application</div>
+    <div class="set-row"><span>Version</span>
+      <b class="app-version" id="app-version">mimspark-v150</b>
+      <span class="tag" id="app-version-state">Web</span></div>
+    <p class="sub" id="app-install-note" style="margin:8px 0 0">Installe MimsPark sur ton ordinateur ou ton téléphone pour l'ouvrir comme une application. Versions APK et iPhone : plus tard, quand ce sera stable.</p>
+    <div class="creator-actions">
+      <button class="btn" id="btn-install-app" hidden>Installer MimsPark</button>
+      <button class="btn sun" id="btn-update-app" hidden>Mettre à jour</button>
+    </div>
     <div class="creator-actions">
       <button class="btn ghost" id="set-sound-test">Écouter</button>
       <button class="btn" id="settings-ok">Fermer</button>
@@ -2622,6 +2654,11 @@
     <div id="travel-caption">Valfleur → Riveclaire</div>
     <button id="travel-skip">Passer →</button>
   </div>
+</div>
+<div id="pwa-banner" role="status" aria-live="polite">
+  <span id="pwa-banner-txt"></span>
+  <button id="pwa-banner-act" type="button"></button>
+  <button id="pwa-banner-close" type="button" aria-label="Fermer">✕</button>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -17283,6 +17320,151 @@ if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(canvas.parentE
 resize();fitWorld();recomputeNeeds();renderCityChoice();welcomeChat();renderAll();
 requestAnimationFrame(frame);
 setInterval(tick,400);
+</script>
+<script>
+"use strict";
+/* ===== MimsPark installable : service worker versionné, installation, mise à jour =====
+   Le dépôt sert sw.js (cache mimspark-v150) et manifest.webmanifest à côté de cette page.
+   Ici on branche seulement : enregistrement, version affichée, bouton Installer quand
+   le navigateur le permet, et avis « nouvelle version prête » avec Mettre à jour.
+   APK et iPhone natif : plus tard, quand ce sera stable. */
+(function(){
+  var APP_VERSION="mimspark-v150";
+  var versionEl=document.getElementById("app-version");
+  var stateEl=document.getElementById("app-version-state");
+  var noteEl=document.getElementById("app-install-note");
+  var installBtn=document.getElementById("btn-install-app");
+  var updateBtn=document.getElementById("btn-update-app");
+  var banner=document.getElementById("pwa-banner");
+  var bannerTxt=document.getElementById("pwa-banner-txt");
+  var bannerAct=document.getElementById("pwa-banner-act");
+  var bannerClose=document.getElementById("pwa-banner-close");
+  if(versionEl)versionEl.textContent=APP_VERSION;
+
+  var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)
+    ||window.navigator.standalone===true;
+  var deferredPrompt=null, waitingWorker=null, bannerMode=null, installDismissed=false, reloading=false;
+
+  function setState(txt){if(stateEl)stateEl.textContent=txt;}
+  if(standalone)setState("Installée");
+
+  function showBanner(mode,text,actionLabel){
+    bannerMode=mode;
+    bannerTxt.textContent=text;
+    bannerAct.textContent=actionLabel;
+    banner.classList.add("show");
+  }
+  function hideBanner(){banner.classList.remove("show");bannerMode=null;}
+  bannerClose.addEventListener("click",function(){
+    if(bannerMode==="install")installDismissed=true;
+    hideBanner();
+  });
+
+  /* --- Installation (ordinateur et téléphone, quand le navigateur le propose) --- */
+  function refreshInstallUI(){
+    var canInstall=!!deferredPrompt&&!standalone;
+    installBtn.hidden=!canInstall;
+    if(canInstall&&!installDismissed&&bannerMode!=="update")
+      showBanner("install","Installer MimsPark sur cet appareil ?","Installer");
+  }
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();
+    deferredPrompt=e;
+    refreshInstallUI();
+  });
+  function doInstall(){
+    if(!deferredPrompt)return;
+    var promptEvent=deferredPrompt;
+    deferredPrompt=null;
+    hideBanner();
+    installBtn.hidden=true;
+    var showInstallPrompt=promptEvent.prompt.bind(promptEvent);
+    showInstallPrompt();
+    if(promptEvent.userChoice)promptEvent.userChoice.then(function(choice){
+      if(choice&&choice.outcome==="accepted")setState("Installée");
+      else refreshInstallUI();
+    }).catch(function(){});
+  }
+  installBtn.addEventListener("click",doInstall);
+  window.addEventListener("appinstalled",function(){
+    deferredPrompt=null;standalone=true;
+    installBtn.hidden=true;hideBanner();setState("Installée");
+  });
+  /* iPhone/iPad : pas d'invite automatique, on explique le geste dans les Paramètres */
+  var ua=window.navigator.userAgent||"";
+  var isIOS=/iPhone|iPad|iPod/.test(ua)
+    ||(/Macintosh/.test(ua)&&window.navigator.maxTouchPoints>1);
+  if(isIOS&&!standalone&&noteEl)
+    noteEl.textContent="Sur iPhone ou iPad : touche Partager, puis « Sur l'écran d'accueil » pour installer MimsPark. Version iPhone native : plus tard, quand ce sera stable.";
+
+  /* --- Mise à jour : nouvelle version prête, on prévient, l'utilisateur décide --- */
+  function onUpdateReady(worker){
+    waitingWorker=worker||waitingWorker;
+    updateBtn.hidden=false;
+    setState("Mise à jour prête");
+    showBanner("update","Une nouvelle version de MimsPark est prête.","Mettre à jour");
+  }
+  function doUpdate(){
+    hideBanner();
+    if(waitingWorker){
+      try{waitingWorker.postMessage({type:"SKIP_WAITING"});}catch(e){}
+      try{waitingWorker.postMessage("skipWaiting");}catch(e){}
+      /* Si le service worker ne prend pas la main tout seul, on recharge quand même */
+      setTimeout(function(){if(!reloading){reloading=true;window.location.reload();}},1600);
+    }else{
+      window.location.reload();
+    }
+  }
+  updateBtn.addEventListener("click",doUpdate);
+  bannerAct.addEventListener("click",function(){
+    if(bannerMode==="update")doUpdate();
+    else if(bannerMode==="install")doInstall();
+  });
+
+  /* --- Enregistrement du service worker existant (sw.js, versionné par son cache) --- */
+  if(!("serviceWorker" in navigator)||!window.isSecureContext)return;
+  var hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!hadController||reloading)return; /* première installation : pas de rechargement */
+    reloading=true;
+    window.location.reload();
+  });
+  function askVersion(worker){
+    if(!worker||typeof MessageChannel==="undefined")return;
+    try{
+      var channel=new MessageChannel();
+      var done=false;
+      channel.port1.onmessage=function(e){
+        done=true;
+        var v=e&&e.data&&(e.data.version||e.data);
+        if(typeof v==="string"&&v&&versionEl)versionEl.textContent=v;
+      };
+      worker.postMessage({type:"GET_VERSION"},[channel.port2]);
+      setTimeout(function(){if(!done)channel.port1.close();},1200);
+    }catch(e){}
+  }
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      if(reg.waiting&&navigator.serviceWorker.controller)onUpdateReady(reg.waiting);
+      reg.addEventListener("updatefound",function(){
+        var installing=reg.installing;
+        if(!installing)return;
+        installing.addEventListener("statechange",function(){
+          if(installing.state==="installed"&&navigator.serviceWorker.controller)
+            onUpdateReady(installing);
+        });
+      });
+      askVersion(reg.active||navigator.serviceWorker.controller);
+      /* Vérifier une nouvelle version de temps en temps, et au retour sur l'onglet */
+      setInterval(function(){reg.update().catch(function(){});},30*60*1000);
+      document.addEventListener("visibilitychange",function(){
+        if(document.visibilityState==="visible")reg.update().catch(function(){});
+      });
+    }).catch(function(){
+      /* sw.js absent ou contexte non sécurisé : le jeu continue en version web */
+    });
+  });
+})();
 </script>
 </body>
 </html>
