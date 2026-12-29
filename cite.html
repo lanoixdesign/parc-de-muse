@@ -499,7 +499,7 @@
     box-shadow:0 8px 22px rgba(24,38,30,.35)}
   #btn-actions.show{display:block}
   #btn-actions.open{background:var(--green)}
-  #context-bar{left:auto;right:14px;transform:none;bottom:62px;z-index:19;display:none;
+  #context-bar{left:auto;right:14px;transform:none;bottom:72px;z-index:19;display:none;
     flex-direction:column;align-items:stretch;gap:6px;max-width:min(86vw,320px)}
   #context-bar.open{display:flex}
   #context-bar button{background:rgba(245,242,234,.97);color:#223129;border:1px solid #d9d2c2;
@@ -643,7 +643,7 @@
     #mode-nav button{font-size:10.5px}
     #joystick{width:74px;height:74px;left:12px;bottom:12px}
     #btn-actions{right:12px;bottom:12px;padding:9px 16px}
-    #context-bar{right:12px;bottom:60px}
+    #context-bar{right:12px;bottom:70px}
     #objective{font-size:13px;top:8px}
     #stage:has(#objective.show) #sysline{top:70px}
     aside{width:100%;max-width:none}
@@ -2047,9 +2047,6 @@
   #more-menu .menu-close{width:38px!important;height:38px;min-height:38px;flex:none;
     padding:0!important;border-radius:50%;background:#ffe4e6;color:#be123c;
     font-size:15px;font-weight:900;display:grid;place-items:center}
-  #context-bar .ctx-close{flex:none;width:44px;padding:11px 0!important;
-    background:#ffe4e6!important;color:#be123c!important;border-color:#fecdd3!important;
-    font-weight:900}
   @media (max-width:760px){
     /* Sous-menu à gauche, sous les étapes : la maison reste visible à droite */
     #build-strip{left:8px;top:150px;width:min(284px,76vw);
@@ -2106,6 +2103,7 @@
   #context-bar button{display:flex;align-items:center;gap:9px;text-align:left}
   #context-bar button svg{width:27px;height:27px;flex:none}
   #context-bar button .ctx-label{font-size:13px;font-weight:700;line-height:1.15}
+  #context-bar button.on{background:var(--violet-deep);color:#fff;border-color:var(--violet-deep)}
   .value-big{font-size:26px;font-weight:900;color:#92400e;line-height:1.1}
   .value-rows{display:grid;grid-template-columns:1fr auto;gap:2px 12px;
     font-size:12.5px;color:var(--muted);margin-top:6px}
@@ -2403,7 +2401,7 @@
         <div class="tools" id="tools"></div>
       </div>
       <div id="joystick" aria-hidden="true"><div id="joy-knob"></div></div>
-      <button id="btn-actions" aria-haspopup="true" aria-expanded="false">Actions</button>
+      <button id="btn-actions" aria-haspopup="true" aria-expanded="false">Action</button>
       <div id="context-bar" aria-label="Actions selon le lieu"></div>
       <div id="hint">Explorer</div>
     </section>
@@ -13296,6 +13294,7 @@ const CTX_ICON_PATHS={
   block:'<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>',
   ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.7"/><circle cx="12" cy="16" r=".6" fill="currentColor"/>',
   circle:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+  action:'<path d="M3.5 9.5L20 6l1 3.8L4.5 13.3z"/><path d="M4.5 13.3h16V20h-16z"/><path d="M8 8.6l1.8 3.4M12.5 7.7l1.8 3.4M17 6.8l1.8 3.4"/>',
   "go-park":'<path d="M12 21V12M12 12a5 5 0 1 1 5-5M12 12a5 5 0 1 0-5-5"/>'
 };
 function ctxIcon(id){
@@ -13407,8 +13406,6 @@ function contextActions(){
   const front=typeof parcelInFront==="function"?parcelInFront():null;
   if(front)acts.unshift(["offer-buy:"+front.key,
     "Achat"]);
-  if(dayPhase().dark>0.15)
-    acts.push(["flashlight","Torche"]);
   if(!acts.length&&typeof biomeAction==="function"){
     const ba=biomeAction(px,py);
     if(ba)acts.push([ba[0],ba[1]]);
@@ -13522,31 +13519,40 @@ let contextOpen=false;
 function updateContextBar(){
   const bar=$("#context-bar"),btn=$("#btn-actions");
   if(!bar||!btn)return;
-  const acts=((S.entered&&S.mode==="explore")?contextActions():[]).slice(0,5);
+  /* Un seul bouton en bas a droite : Action. Il ne se transforme
+     jamais en torche ni en autre action : il ouvre le menu des
+     actions du lieu, cinq pictogrammes maximum, torche comprise. */
+  const inWorld=S.entered&&S.mode==="explore";
+  let acts=inWorld?contextActions().filter(a=>a[0]!=="flashlight"):[];
+  if(acts.length>4){
+    const keep=acts.slice(0,4);
+    const essential=acts.slice(4).find(a=>
+      ["exit-inside","zone-home","exit-vehicle","enter-home"]
+        .includes(a[0].split(":")[0]));
+    if(essential)keep[3]=essential;
+    acts=keep;
+  }
+  if(inWorld)acts.push(["flashlight","Torche"]);
   btn.classList.toggle("show",acts.length>0);
-  btn.classList.toggle("open",contextOpen&&acts.length>1);
-  btn.setAttribute("aria-expanded",contextOpen&&acts.length>1?"true":"false");
-  if(acts.length<=1)contextOpen=false;
-  bar.classList.toggle("open",contextOpen&&acts.length>1);
-  if(acts.length===1){
-    btn.innerHTML=ctxIcon(acts[0][0])+'<span class="ctx-label"></span>';
-    btn.querySelector(".ctx-label").textContent=acts[0][0]==="flashlight"?"":acts[0][1];
-    btn.setAttribute("aria-label",acts[0][1]);btn.title=acts[0][1];
-  }else{btn.textContent="Actions";btn.removeAttribute("aria-label");btn.removeAttribute("title");}
-  btn.dataset.single=acts.length===1?acts[0][0]:"";
-  const sig=acts.map(a=>a[0]+a[1]).join("|");
+  btn.classList.toggle("open",contextOpen&&acts.length>0);
+  btn.setAttribute("aria-expanded",contextOpen&&acts.length>0?"true":"false");
+  if(!acts.length)contextOpen=false;
+  bar.classList.toggle("open",contextOpen&&acts.length>0);
+  if(btn.dataset.mode!=="action"){
+    btn.dataset.mode="action";
+    btn.innerHTML=ctxIcon("action")+'<span class="ctx-label">Action</span>';
+    btn.removeAttribute("aria-label");btn.removeAttribute("title");
+  }
+  btn.dataset.single="";
+  const sig=acts.map(a=>a[0]+a[1]).join("|")+"|"+(life().flashlight?"1":"0");
   if(sig===life().lastContext)return;
   life().lastContext=sig;
   bar.innerHTML="";
-  const ctxClose=document.createElement("button");
-  ctxClose.className="ctx-close";ctxClose.textContent="✕";
-  ctxClose.setAttribute("aria-label","Fermer les actions");
-  ctxClose.onclick=()=>{contextOpen=false;life().lastContext="";updateContextBar();};
-  bar.appendChild(ctxClose);
   acts.forEach(([id,label])=>{
     const b=document.createElement("button");
     b.innerHTML=ctxIcon(id)+'<span class="ctx-label"></span>';
-    b.querySelector(".ctx-label").textContent=id==="flashlight"?"":label;
+    b.querySelector(".ctx-label").textContent=label;
+    if(id==="flashlight"&&life().flashlight)b.classList.add("on");
     b.setAttribute("aria-label",label);b.title=label;
     b.onclick=()=>{contextOpen=false;life().lastContext="";runContextAction(id);updateContextBar();};
     bar.appendChild(b);
@@ -15224,9 +15230,9 @@ const INFO_TEXT={
   city:"Villes\nValfleur et Riveclaire ouvertes dès le départ : beauté, population et attractivité les départagent. Voyage en montgolfière depuis la fontaine. Chez toi tout est gratuit ; dans l'autre ville, tout se paie en MC. Pour déménager, vends d'abord ton titre de propriété, en vente directe ou aux enchères : la nouvelle ville devient ton origine, gratuite.\n\nCité\nParcelles communautaires votées par tous, métiers exercés par de vrais joueurs (médecin, policier, restaurateur, caissier…), besoins, réputation, entraide et événements. Plus la ville est belle et répond aux besoins, plus les habitants restent et la population grandit.",
   founder:"Fondateurs\nLes 100 premiers habitants de chaque ville sont Fondateurs : parcelle près de la fontaine, badge doré sur le cube et nom gravé dans le livre de la cité, au parc.",
   contest:"Plus belle maison\nChaque semaine, inscris ta maison, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
-  parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Actions → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.",
+  parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
-  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLe pictogramme torche, dans Actions la nuit ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
+  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne.Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
@@ -16961,10 +16967,6 @@ bindCreatorUI();
   {const sh=$("#drawer-share");if(sh)sh.onclick=()=>$("#btn-build-share").click();}
   const actBtn=$("#btn-actions");
   if(actBtn)actBtn.onclick=()=>{
-    if(actBtn.dataset.single){
-      const id=actBtn.dataset.single;
-      life().lastContext="";runContextAction(id);updateContextBar();return;
-    }
     contextOpen=!contextOpen;life().lastContext="";updateContextBar();
   };
   /* dock Construire : annuler, refaire, étages, couleur, meubles */
