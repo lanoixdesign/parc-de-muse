@@ -2497,6 +2497,11 @@ const SURFACE_OBJ={lampe:1,plante:1};
 const SUPPORT_OBJ={table:1,bureau:1,cuisine:1,coffre:1};
 const SUPPORT_H={table:42,bureau:36,cuisine:48,coffre:36}; /* hauteur du dessus, × cam.scale */
 const TALL_OBJ={biblio:1,lampe:1,tv:1,arbre:1,fontaine:1,"balançoire":1,aquarium:1,cheminee:1,hamac:1,plante:1};
+/* Petits meubles qu'on contourne sans y penser : une chaise, une
+   plante ou une lampe ne doivent jamais coincer le cube dans une
+   pièce. Les gros meubles restent solides, mais assez étroits
+   pour se faufiler entre deux d'entre eux. */
+const PASSABLE_OBJ={chaise:1,plante:1,lampe:1,tapis:1,fleurs:1};
 function objectPlacement(objects,type,x,y,ignore){
   const at=objects.filter(o=>o.x===x&&o.y===y&&o!==ignore);
   if(type==="tapis")
@@ -5292,7 +5297,7 @@ function home2dEnter(){
   HOME2D.stairCooldown=now()+900;
   HOME2D.lx=S.player.x;HOME2D.ly=S.player.y;
   if(typeof ensureDefaultPacksAll==="function")ensureDefaultPacksAll();
-  toast("Chez toi en 2D · joystick ou touche une case pour marcher · Transformer pour redessiner");
+  toast("Chez toi en 2D · entrées et escalier dégagés · joystick ou touche une case, le cube contourne les meubles");
 }
 function home2dExit(){
   HOME2D.inside=false;HOME2D.fade=1;HOME2D.target=null;
@@ -5325,6 +5330,9 @@ function home2dTakeStairs(){
   HOME2D.stairDir=st.dir;
   S.playerFloor=st.target;
   HOME2D.fade=1;HOME2D.stairCooldown=now()+1500;HOME2D.target=null;
+  /* arrivée d'escalier libre, aucun meuble en travers */
+  if(typeof clearCirculation==="function")
+    clearCirculation(home2dLevel(),st.target);
   /* on arrive à côté de l'escalier, sans le redéclencher */
   const nl=home2dLevel(),r=gladeRect();
   const sx=(nl&&nl.stairs?nl.stairs.x:lv.stairs.x)+0.5;
@@ -5422,14 +5430,30 @@ function handleHomeTap(sx,sy){
   if(w.x>r.x-0.25&&w.x<r.x+r.w+0.25&&w.y>r.y-0.25&&w.y<r.y+r.h+0.25){
     const tx=clamp(w.x,r.x+0.45,r.x+r.w-0.45);
     const ty=clamp(w.y,r.y+0.45,r.y+r.h-0.45);
-    S.player.path=null;S.player.tx=tx;S.player.ty=ty;
-    HOME2D.target={x:tx,y:ty};
+    /* itinéraire autour des meubles et par les portes, jamais
+       en ligne droite contre un canapé ou une cloison */
+    const path=typeof homePathTo==="function"?homePathTo(tx,ty):null;
+    if(path&&path.length){
+      S.player.path=path;
+      S.player.tx=path[0].x;S.player.ty=path[0].y;
+      HOME2D.target=path[path.length-1];
+    }else{
+      S.player.path=null;S.player.tx=tx;S.player.ty=ty;
+      HOME2D.target={x:tx,y:ty};
+    }
   }else{
-    /* toucher dehors : sortir par la porte, retour au parc */
+    /* toucher dehors : sortir par la porte, retour au parc,
+       en contournant les meubles jusqu'à l'entrée */
     HOME2D.target=null;
     if(S.playerFloor!==0)S.playerFloor=0;
     const d=doorInfo(r);
-    routeTo(d.cx+d.ox*1.6,d.cy+d.oy*1.6);
+    const path=typeof homePathTo==="function"
+      ?homePathTo(d.cx-d.ox*0.85,d.cy-d.oy*0.85,S.levels[0],0):null;
+    if(path&&path.length){
+      path.push({x:d.cx+d.ox*1.6,y:d.cy+d.oy*1.6});
+      S.player.path=path;
+      S.player.tx=path[0].x;S.player.ty=path[0].y;
+    }else routeTo(d.cx+d.ox*1.6,d.cy+d.oy*1.6);
   }
   return true;
 }
@@ -6309,6 +6333,8 @@ function rotateRooms(){
   buildCommit(()=>{
     const rooms=lv.rooms;
     for(let i=rooms.length-1;i>0;i--)swapRooms(lv,rooms[0],rooms[i]);
+    /* les meubles ont suivi les pièces, les entrées restent libres */
+    clearCirculation(lv);
   });
   toast("Pièces tournées · portes et meubles ont suivi");
 }
@@ -6790,8 +6816,12 @@ function generateInterior(lv,r,idx){
   const vx=ix+clamp(Math.round(iw*0.58),2,iw-2);
   const hy=iy+clamp(Math.round(ih*0.55),2,ih-2);
   const wallCol=idx===-1?"#9db8a4":(S.glade?S.glade.wall:"#f2e7d3");
+  /* une porte par pièce : en haut et en bas de la cloison
+     verticale, plus celle de la cloison horizontale. Avant, la
+     pièce du haut à droite (salle d'eau, escalier) n'avait
+     aucune porte et restait scellée. */
   if(iw>=4)for(let y=iy;y<iy+ih;y++)
-    setWall(lv,vx,y,"x0",y===hy?"door":"wall",wallCol,"standard",0);
+    setWall(lv,vx,y,"x0",(y===iy||y===hy)?"door":"wall",wallCol,"standard",0);
   if(ih>=4)for(let x=ix;x<ix+iw;x++)
     setWall(lv,x,hy,"y0",x===vx-1?"door":"wall",wallCol,"standard",0);
   Object.values(lv.walls).forEach(w=>{
@@ -6925,6 +6955,8 @@ function rotateHouse(){
     S.glade.rect={x:nx,y:ny,w:nw,h:nh};
     S.glade.orient=((S.glade.orient||0)+1)%4;
     S.glade.bornAt=now();
+    /* l'entrée a changé de côté : rien ne doit la boucher */
+    levels.forEach(lv=>clearCirculation(lv));
     /* le cube dedans pivote avec la maison */
     if(S.player.x>r.x&&S.player.x<r.x+r.w&&S.player.y>r.y&&S.player.y<r.y+r.h){
       const t=rotPt(S.player.x,S.player.y);
@@ -7658,6 +7690,9 @@ function makeGhost(tile,fromTile,existingTiles){
     else if(item.garden&&S.level!==0)reason="Dehors, au rez-de-chaussée";
     else if(item.garden&&insideHouseTile(tile.x,tile.y))reason="Le jardin, dehors";
     else if(!item.garden&&!insideHouseTile(tile.x,tile.y))reason="Les meubles vont à l'intérieur";
+    else if(!item.garden&&item.id!=="tapis"&&
+      circulationTiles(lv,S.level).has(tile.x+","+tile.y))
+      reason="Entrée dégagée · pas de meuble devant une porte ou l'escalier";
     else if(onCube)reason="Ton cube est là";
     else if(!placement)reason="Case occupée · un meuble par case";
     return {kind:"object",items:[{x:tile.x,y:tile.y}],valid:!reason,reason,
@@ -8000,6 +8035,7 @@ function placeRoomModel(id){
       if(p.layer==="surface"){obj.supportType=p.supportType;obj.supportId=p.supportId;}
       lv.objects.push(obj);
     });
+    if(!room.garden)clearCirculation(lv);
     S.selection=null;BUILD.moving=null;
   });
   if(typeof confirmForeignRoom==="function"&&confirmForeignRoom(room,()=>{
@@ -8015,6 +8051,323 @@ $$("#house-models [data-house]").forEach(b=>
   b.onclick=()=>placeHouseModel(b.dataset.house));
 $$("#room-models [data-room]").forEach(b=>
   b.onclick=()=>placeRoomModel(b.dataset.room));
+/* ===== Circulation intérieure : entrées toujours dégagées =====
+   Le retour qui compte : le cube restait coincé par les meubles,
+   et des meubles tombaient devant les entrées. Trois règles, en
+   permanence, pour les packs comme pour les meubles posés à la
+   main ou les maisons déjà construites :
+   1. rien devant la porte d'entrée, les portes intérieures ni
+      l'escalier (le meuble gênant est déplacé contre un mur) ;
+   2. chaque pièce et l'escalier restent joignables à pied, sans
+      traverser un meuble ;
+   3. toucher une case fait marcher le cube autour des meubles,
+      par les portes, jamais en ligne droite contre un obstacle. */
+function levelIndexOf(lv){
+  if(S.basement&&lv===S.basement)return -1;
+  const i=(S.levels||[]).indexOf(lv);
+  return i<0?0:i;
+}
+const stairsMatter=idx=>idx!==0||S.levels.length>1||!!S.basement;
+function circulationStartTile(lv,idx){
+  const r=gladeRect();if(!r)return null;
+  if(idx===0){
+    const d=doorInfo(r);
+    return{x:Math.floor(d.cx-d.ox*0.5),y:Math.floor(d.cy-d.oy*0.5)};
+  }
+  if(lv&&lv.stairs)return{x:lv.stairs.x,y:lv.stairs.y};
+  return{x:Math.round(r.x),y:Math.round(r.y)};
+}
+/* Cases qui doivent rester libres : seuil d'entrée et case
+   suivante, les deux côtés de chaque porte intérieure, escalier
+   et sa case d'approche. */
+function circulationTiles(lv,idx){
+  const set=new Set(),r=gladeRect();
+  if(!r||!lv)return set;
+  idx=idx==null?levelIndexOf(lv):idx;
+  const add=(x,y)=>{if(insideHouseTile(x,y))set.add(x+","+y);};
+  if(idx===0){
+    const st=circulationStartTile(lv,0),d=doorInfo(r);
+    add(st.x,st.y);add(st.x-d.ox,st.y-d.oy);
+  }
+  Object.values(lv.walls||{}).forEach(w=>{
+    if(!interiorSegment(w)||w.type!=="door")return;
+    if(w.side==="x0"){add(w.x-1,w.y);add(w.x,w.y);}
+    else{add(w.x,w.y-1);add(w.x,w.y);}
+  });
+  if(lv.stairs&&stairsMatter(idx)){
+    const sx=lv.stairs.x,sy=lv.stairs.y;
+    const ix=Math.round(r.x),iy=Math.round(r.y);
+    const iw=Math.round(r.w),ih=Math.round(r.h);
+    add(sx,sy);
+    let ax=sx,ay=sy;
+    if(sy<=iy)ay=sy+1;
+    else if(sy>=iy+ih-1)ay=sy-1;
+    else if(sx<=ix)ax=sx+1;
+    else if(sx>=ix+iw-1)ax=sx-1;
+    else ay=sy+1;
+    add(ax,ay);
+  }
+  return set;
+}
+function wallBetweenTiles(lv,x,y,nx,ny){
+  let key=null;
+  if(nx===x+1)key=wallKey(x+1,y,"x0");
+  else if(nx===x-1)key=wallKey(x,y,"x0");
+  else if(ny===y+1)key=wallKey(x,y+1,"y0");
+  else if(ny===y-1)key=wallKey(x,y,"y0");
+  return key?(lv.walls||{})[key]||null:null;
+}
+const wallBlocksTiles=(lv,x,y,nx,ny)=>{
+  const w=wallBetweenTiles(lv,x,y,nx,ny);
+  return !!(w&&interiorSegment(w)&&w.type!=="door");
+};
+function tileBlockedByFurniture(lv,x,y){
+  return (lv.objects||[]).some(o=>o.x===x&&o.y===y&&
+    o.layer!=="surface"&&!PASSABLE_OBJ[o.type]);
+}
+function reachableHouseTiles(lv,idx,ignoreFurniture){
+  const seen=new Set(),r=gladeRect();
+  if(!r||!lv)return seen;
+  const start=circulationStartTile(lv,idx);
+  if(!start)return seen;
+  const queue=[start];
+  seen.add(start.x+","+start.y);
+  while(queue.length){
+    const cur=queue.shift();
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{
+      const nx=cur.x+dx,ny=cur.y+dy,key=nx+","+ny;
+      if(seen.has(key)||!insideHouseTile(nx,ny))return;
+      if(wallBlocksTiles(lv,cur.x,cur.y,nx,ny))return;
+      if(!ignoreFurniture&&tileBlockedByFurniture(lv,nx,ny))return;
+      seen.add(key);queue.push({x:nx,y:ny});
+    });
+  }
+  return seen;
+}
+function roomReachable(room,seen){
+  for(let x=room.x;x<room.x+room.w;x++)
+    for(let y=room.y;y<room.y+room.h;y++)
+      if(seen.has(x+","+y))return true;
+  return false;
+}
+/* Maison déjà construite avec une pièce scellée : si l'escalier
+   est injoignable depuis l'entrée (ou si un étage a des pièces
+   coupées de l'escalier), on ouvre une porte dans la cloison.
+   Une pièce fermée volontairement au RDC, sans escalier dedans,
+   reste telle que le joueur l'a dessinée. */
+function ensureRoomDoors(lv,idx){
+  let added=0;
+  for(let guard=0;guard<4;guard++){
+    const seen=reachableHouseTiles(lv,idx,true);
+    const stairsOk=!lv.stairs||!stairsMatter(idx)||
+      seen.has(lv.stairs.x+","+lv.stairs.y);
+    const sealed=(lv.rooms||[]).filter(room=>!roomReachable(room,seen));
+    const needDoor=idx!==0?sealed.length>0:(stairsMatter(idx)&&!stairsOk);
+    if(!needDoor)break;
+    const r=gladeRect(),cx=r.x+r.w/2,cy=r.y+r.h/2;
+    const flanks=w=>w.side==="x0"
+      ?[[w.x-1,w.y],[w.x,w.y]]:[[w.x,w.y-1],[w.x,w.y]];
+    const cands=Object.values(lv.walls||{}).filter(w=>{
+      if(!interiorSegment(w)||w.type==="door")return false;
+      const [a,b]=flanks(w);
+      return seen.has(a[0]+","+a[1])!==seen.has(b[0]+","+b[1]);
+    }).sort((p,q)=>{
+      const score=w=>{
+        const [a,b]=flanks(w);
+        const anchor=[a,b].some(([x,y])=>lv.objects.some(o=>
+          o.x===x&&o.y===y&&o.anchor))?10:0;
+        const furn=[a,b].filter(([x,y])=>
+          tileBlockedByFurniture(lv,x,y)).length*3;
+        return anchor+furn+Math.hypot(w.x-cx,w.y-cy)*0.1;
+      };
+      return score(p)-score(q);
+    });
+    if(!cands.length)break;
+    cands[0].type="door";cands[0].interior=true;added++;
+  }
+  return added;
+}
+/* Nouvelle place pour un meuble gênant : même pièce d'abord,
+   contre un mur de préférence, jamais sur une case de passage. */
+function findFurnitureSpot(lv,obj,protectedTiles,avoidTile){
+  const r=gladeRect();if(!r)return null;
+  const ix=Math.round(r.x),iy=Math.round(r.y);
+  const iw=Math.round(r.w),ih=Math.round(r.h);
+  const room=typeof roomAt==="function"?roomAt(lv,obj.x,obj.y):null;
+  const idx=levelIndexOf(lv);
+  let best=null,bestScore=1e9;
+  for(let x=ix;x<ix+iw;x++)for(let y=iy;y<iy+ih;y++){
+    if(x===obj.x&&y===obj.y)continue;
+    if(avoidTile&&x===avoidTile.x&&y===avoidTile.y)continue;
+    if(protectedTiles.has(x+","+y))continue;
+    if(lv.stairs&&stairsMatter(idx)&&x===lv.stairs.x&&y===lv.stairs.y)continue;
+    const p=objectPlacement(lv.objects,obj.type,x,y,obj);
+    if(!p||p.layer!=="ground")continue;
+    const inRoom=room&&x>=room.x&&x<room.x+room.w&&
+      y>=room.y&&y<room.y+room.h;
+    const edge=(x===ix||x===ix+iw-1||y===iy||y===iy+ih-1)?0:4;
+    const nearDoor=[...protectedTiles].some(k=>{
+      const [px,py]=k.split(",").map(Number);
+      return Math.abs(px-x)+Math.abs(py-y)===1;
+    })?2:0;
+    const onPlayer=idx===(S.playerFloor||0)&&
+      Math.floor(S.player.x)===x&&Math.floor(S.player.y)===y?20:0;
+    const score=(inRoom?0:60)+Math.hypot(x-obj.x,y-obj.y)*2+
+      edge+nearDoor+onPlayer;
+    if(score<bestScore){bestScore=score;best={x,y};}
+  }
+  return best;
+}
+function relocateFurniture(lv,obj,protectedTiles){
+  const room=typeof roomAt==="function"?roomAt(lv,obj.x,obj.y):null;
+  const inRoom=t=>room&&t.x>=room.x&&t.x<room.x+room.w&&
+    t.y>=room.y&&t.y<room.y+room.h;
+  const moveTo=(o,t)=>{
+    const p=objectPlacement(lv.objects,o.type,t.x,t.y,o);
+    if(typeof moveObjectTo==="function")moveObjectTo(lv,o,t.x,t.y,p);
+    else{o.x=t.x;o.y=t.y;}
+  };
+  const spot=findFurnitureSpot(lv,obj,protectedTiles);
+  if(spot&&(inRoom(spot)||!room)){moveTo(obj,spot);return;}
+  /* le lit et la cuisinière restent dans leur pièce : si elle
+     est pleine, un meuble ordinaire déménage à leur place */
+  if(obj.anchor&&room){
+    const occupants=lv.objects.filter(o=>o!==obj&&!o.anchor&&
+      o.layer!=="surface"&&o.type!=="tapis"&&inRoom(o)&&
+      !protectedTiles.has(o.x+","+o.y))
+      .sort((a,b)=>(PASSABLE_OBJ[a.type]?0:1)-(PASSABLE_OBJ[b.type]?0:1));
+    for(const occ of occupants){
+      const occSpot=findFurnitureSpot(lv,occ,protectedTiles,obj);
+      if(!occSpot)continue;
+      const target={x:occ.x,y:occ.y};
+      moveTo(occ,occSpot);
+      moveTo(obj,target);
+      return;
+    }
+  }
+  if(spot){moveTo(obj,spot);return;}
+  /* aucune place libre : mieux vaut retirer le meuble (et ce qui
+     est posé dessus) que laisser une entrée bouchée */
+  const ids=new Set([obj.id,...lv.objects
+    .filter(o=>o.layer==="surface"&&o.supportId===obj.id)
+    .map(o=>o.id)]);
+  lv.objects=lv.objects.filter(o=>!ids.has(o.id));
+}
+function clearCirculation(lv,idx){
+  const r=gladeRect();
+  if(!r||!lv||!Array.isArray(lv.objects))return 0;
+  idx=idx==null?levelIndexOf(lv):idx;
+  let changed=ensureRoomDoors(lv,idx);
+  const protectedTiles=circulationTiles(lv,idx);
+  /* 1. rien devant les entrées, même une chaise : visuellement
+        aussi, la porte doit se voir et s'ouvrir */
+  lv.objects.slice()
+    .sort((a,b)=>(a.anchor?1:0)-(b.anchor?1:0))
+    .forEach(o=>{
+      if(!lv.objects.includes(o))return;
+      if(o.type==="tapis"||o.layer==="surface")return;
+      if(!insideHouseTile(o.x,o.y))return;
+      if(!protectedTiles.has(o.x+","+o.y))return;
+      relocateFurniture(lv,o,protectedTiles);changed++;
+    });
+  /* 2. chaque pièce et l'escalier joignables à pied : si un
+        meuble coupe le passage, il déménage contre un mur */
+  for(let guard=0;guard<14;guard++){
+    const seen=reachableHouseTiles(lv,idx,false);
+    const stairsOk=!lv.stairs||!stairsMatter(idx)||
+      seen.has(lv.stairs.x+","+lv.stairs.y);
+    const lost=(lv.rooms||[]).filter(room=>!roomReachable(room,seen));
+    if(stairsOk&&!lost.length)break;
+    const blockers=lv.objects.filter(o=>{
+      if(o.layer==="surface"||PASSABLE_OBJ[o.type]||
+         !insideHouseTile(o.x,o.y))return false;
+      const nearSeen=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{
+        const nx=o.x+dx,ny=o.y+dy;
+        return seen.has(nx+","+ny)&&
+          !wallBlocksTiles(lv,o.x,o.y,nx,ny);
+      });
+      if(!nearSeen)return false;
+      return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{
+        const nx=o.x+dx,ny=o.y+dy;
+        if(!insideHouseTile(nx,ny)||seen.has(nx+","+ny))return false;
+        if(wallBlocksTiles(lv,o.x,o.y,nx,ny))return false;
+        return !tileBlockedByFurniture(lv,nx,ny)||
+          (lv.stairs&&nx===lv.stairs.x&&ny===lv.stairs.y)||
+          lost.some(room=>nx>=room.x&&nx<room.x+room.w&&
+            ny>=room.y&&ny<room.y+room.h);
+      });
+    }).sort((a,b)=>(a.anchor?1:0)-(b.anchor?1:0));
+    if(!blockers.length)break;
+    relocateFurniture(lv,blockers[0],protectedTiles);changed++;
+  }
+  return changed;
+}
+/* Itinéraire intérieur, case par case : autour des meubles, par
+   les portes. Toucher une case meublée vise la case libre la
+   plus proche, le cube s'arrête à côté du meuble. */
+function homePathTo(tx,ty,lv,idx,from){
+  const r=gladeRect();if(!r)return null;
+  lv=lv||home2dLevel();
+  idx=idx==null?levelIndexOf(lv):idx;
+  const ix=Math.round(r.x),iy=Math.round(r.y);
+  const iw=Math.round(r.w),ih=Math.round(r.h);
+  const start=from?{x:from.x,y:from.y}
+    :{x:Math.floor(S.player.x),y:Math.floor(S.player.y)};
+  if(!insideHouseTile(start.x,start.y))return null;
+  const walkable=(x,y)=>insideHouseTile(x,y)&&
+    !tileBlockedByFurniture(lv,x,y);
+  let target={x:clamp(Math.floor(tx),ix,ix+iw-1),
+              y:clamp(Math.floor(ty),iy,iy+ih-1)};
+  const exactTile=target.x===Math.floor(tx)&&target.y===Math.floor(ty)&&
+    walkable(target.x,target.y);
+  if(!walkable(target.x,target.y)){
+    let best=null,bd=1e9;
+    for(let x=ix;x<ix+iw;x++)for(let y=iy;y<iy+ih;y++){
+      if(!walkable(x,y))continue;
+      const d=Math.hypot(x+0.5-tx,y+0.5-ty);
+      if(d<bd){bd=d;best={x,y};}
+    }
+    if(!best)return null;
+    target=best;
+  }
+  const prev=new Map(),seen=new Set([start.x+","+start.y]);
+  const queue=[start];
+  while(queue.length){
+    const cur=queue.shift();
+    if(cur.x===target.x&&cur.y===target.y)break;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{
+      const nx=cur.x+dx,ny=cur.y+dy,key=nx+","+ny;
+      if(seen.has(key)||!walkable(nx,ny))return;
+      if(wallBlocksTiles(lv,cur.x,cur.y,nx,ny))return;
+      seen.add(key);prev.set(key,cur);queue.push({x:nx,y:ny});
+    });
+  }
+  if(!seen.has(target.x+","+target.y))return null;
+  const tiles=[target];
+  let cur=target;
+  while(!(cur.x===start.x&&cur.y===start.y)){
+    cur=prev.get(cur.x+","+cur.y);
+    if(!cur)return null;
+    tiles.unshift(cur);
+  }
+  const pts=[];
+  /* recentrer d'abord si le cube est collé à un mur ou un meuble,
+     pour ne pas couper les coins en diagonale */
+  if(!from&&Math.hypot(S.player.x-(start.x+0.5),
+      S.player.y-(start.y+0.5))>0.22&&
+     typeof canStand==="function"&&
+     canStand(start.x+0.5,start.y+0.5,true))
+    pts.push({x:start.x+0.5,y:start.y+0.5});
+  tiles.slice(1).forEach(t=>pts.push({x:t.x+0.5,y:t.y+0.5}));
+  if(exactTile&&idx===(S.playerFloor||0)&&
+     typeof canStand==="function"&&canStand(tx,ty,true)){
+    if(pts.length)pts[pts.length-1]={x:tx,y:ty};
+    else pts.push({x:tx,y:ty});
+  }
+  if(!pts.length)pts.push({x:target.x+0.5,y:target.y+0.5});
+  return pts;
+}
+
 /* ===== Packs préfabriqués par pièce, sur le plan 2D =====
    On appuie sur Cuisine : tout le pack arrive d'un coup dans la
    pièce choisie du plan — meuble cuisine, table, chaises. Pareil
@@ -8036,11 +8389,12 @@ const PACKS={
       const it=[];
       for(let x=0;x<w;x++)it.push(["cuisine",x,0,c.unit,x===0]);
       if(w>=3)it.push(["plante",w-1,0,c.accent]);
+      /* la table au bout, une chaise à côté : le reste de la
+         rangée reste un passage, la cuisine ne se remplit plus
+         de meubles d'un mur à l'autre */
       if(h>=2){
-        if(w>=3){it.push(["chaise",0,1,c.chair],["table",1,1,c.table],
-          ["chaise",w-1,1,c.chair]);}
-        else if(w===2)it.push(["table",0,1,c.table],["chaise",1,1,c.chair]);
-        else it.push(["table",0,1,c.table]);
+        if(w>=2)it.push(["table",w-1,1,c.table],["chaise",w-2,1,c.chair]);
+        else it.push(["chaise",0,1,c.chair]);
       }
       return it;
     }},
@@ -8082,7 +8436,10 @@ const PACKS={
     layout:(w,h,c)=>{
       const cx=Math.floor(w/2),cy=Math.floor(h/2),it=[];
       it.push(["tv",cx,0,"#46617a"]);
-      if(w>=3)it.push(["plante",0,0,"#7fb069"],["biblio",w-1,0,c.wood]);
+      if(w>=3)it.push(["plante",0,0,"#7fb069"]);
+      /* bibliothèque seulement si la pièce a la profondeur :
+         en 3 × 2, elle fermait le séjour d'un mur à l'autre */
+      if(w>=3&&h>=3)it.push(["biblio",w-1,0,c.wood]);
       if(h>=3){
         it.push(["tapis",cx,cy,c.accent],["table",cx,cy,c.wood],
           ["lampe",cx,cy,"#f4d35e"],["canape",cx,h-1,c.sofa]);
@@ -8102,9 +8459,11 @@ const PACKS={
     layout:(w,h,c)=>{
       const it=[["baignoire",0,0,"#ffffff"]];
       if(w>=2)it.push(["coffre",w-1,0,c.wood],["plante",w-1,0,"#7fb069"]);
-      if(w>=3)it.push(["biblio",1,0,c.wood]);
+      /* pas de meuble au milieu de la petite salle d'eau :
+         c'est là que passe l'escalier et son approche */
+      if(w>=3&&h>=3)it.push(["biblio",1,0,c.wood]);
       if(h>=2)it.push(["tapis",0,1,c.accent]);
-      if(h>=2&&w>=3)it.push(["chaise",w-1,1,c.wood]);
+      if(h>=3&&w>=3)it.push(["chaise",w-1,1,c.wood]);
       if(h>=3)it.push(["lampe",0,h-1,"#f4d35e"]);
       return it;
     }},
@@ -8230,7 +8589,7 @@ function packLayoutFor(kind,room,variantIdx,rot){
 }
 /* Pose les objets d'un pack dans une pièce (sans toucher au reste).
    Sert au pack choisi comme au pack par défaut installé d'office. */
-function installPackObjects(lv,room,kind,variantIdx,rot){
+function installPackObjects(lv,room,kind,variantIdx,rot,deferClear){
   const {pack,variant,items,pw,ph}=packLayoutFor(kind,room,variantIdx,rot||0);
   if(pw>room.w||ph>room.h)return 0;
   if(wallCrossesRect(lv,room.x,room.y,pw,ph))return 0;
@@ -8258,6 +8617,9 @@ function installPackObjects(lv,room,kind,variantIdx,rot){
   });
   if(!lv.packDefaults)lv.packDefaults={};
   lv.packDefaults[pack.room]=true;
+  /* le pack posé ne bouche ni une porte ni l'escalier : le
+     meuble qui tomberait devant déménage contre un mur */
+  if(!deferClear)clearCirculation(lv);
   return placed;
 }
 /* Zéro frein : dès la maison créée, chaque pièce reçoit son pack
@@ -8266,7 +8628,8 @@ function installPackObjects(lv,room,kind,variantIdx,rot){
    veut, plus tard, ou jamais. Une pièce déjà meublée ou déjà
    servie n'est jamais retouchée. */
 function installDefaultPacks(lv){
-  if(!lv||!lv.rooms)return 0;
+  if(!lv)return 0;
+  if(!lv.rooms){clearCirculation(lv);return 0;}
   if(!lv.packDefaults)lv.packDefaults={};
   let placed=0;
   lv.rooms.forEach(room=>{
@@ -8276,7 +8639,7 @@ function installDefaultPacks(lv){
     lv.packDefaults[room.name]=true;
     if(hasObjects)return;
     const kind=packKindForRoom(room.name);
-    if(kind){placed+=installPackObjects(lv,room,kind,0,0);return;}
+    if(kind){placed+=installPackObjects(lv,room,kind,0,0,true);return;}
     if(room.name==="Palier"){
       const cx=room.x+Math.floor(room.w/2),cy=room.y+Math.floor(room.h/2);
       if(!(lv.stairs&&lv.stairs.x===cx&&lv.stairs.y===cy)){
@@ -8287,6 +8650,10 @@ function installDefaultPacks(lv){
       }
     }
   });
+  /* tous les packs posés, on dégage les entrées d'un coup :
+     vaut aussi pour les maisons déjà meublées, réparées à
+     l'entrée sans que le joueur ait à déplacer quoi que ce soit */
+  clearCirculation(lv);
   return placed;
 }
 function ensureDefaultPacksAll(){
@@ -8390,6 +8757,8 @@ function rotatePack(){
         q.layer!=="surface"&&q.type!=="tapis");
       if(support){o.supportType=support.type;o.supportId=support.id;}
     });
+    /* pivoté, le pack ne doit pas retomber devant une porte */
+    clearCirculation(lv);
     S.selection=null;BUILD.moving=null;
   });
   if(typeof asmrPlay==="function")asmrPlay("wood");
@@ -8418,8 +8787,10 @@ function renderPacksStrip(){
     '<span class="packs-room">'+escapeHTML(room.name)+' · '+room.w+' × '+room.h+
     '</span></div>'+
     '<div class="packs-hint">Déjà installé par défaut dans chaque pièce : '+
-    'rien à choisir pour profiter de ta maison. Touche une pièce puis un '+
-    'pack seulement si tu veux changer ; un meuble se change seul au doigt.</div>'+
+    'rien à choisir pour profiter de ta maison. Les packs laissent '+
+    'toujours un passage : rien devant les portes ni l\u2019escalier. '+
+    'Touche une pièce puis un pack seulement si tu veux changer ; '+
+    'un meuble se change seul au doigt.</div>'+
     '<div class="packs-grid">';
   PACK_ORDER.forEach(kind=>{
     const pack=PACKS[kind];
@@ -9047,9 +9418,16 @@ function solidCircles(isPlayer){
     const fl=isPlayer?clamp(S.playerFloor||0,-1,S.levels.length-1):0;
     const lv=fl===-1?S.basement:S.levels[fl];
     if(lv)lv.objects.forEach(o=>{
-      if(o.type==="tapis"||o.layer==="surface"||o.type==="fleurs")return;
+      /* chaise, plante, lampe, tapis, fleurs : on passe */
+      if(o.layer==="surface"||PASSABLE_OBJ[o.type])return;
       if(fl!==0&&!insideHouseTile(o.x,o.y))return;
-      circles.push([o.x+0.5,o.y+0.5,0.34]);
+      /* gros meuble intérieur : solide, mais assez étroit pour
+         se faufiler entre deux meubles voisins. Avant, les
+         cercles se chevauchaient et une rangée de meubles
+         formait un mur infranchissable. */
+      const rad=insideHouseTile(o.x,o.y)?0.23
+        :(o.type==="piscine"||o.type==="fontaine")?0.42:0.34;
+      circles.push([o.x+0.5,o.y+0.5,rad]);
     });
     if(fl===0&&S.levels[0])S.levels[0].objects.forEach(o=>{
       if(o.type==="arbre")circles.push([o.x+0.5,o.y+0.5,0.34]);
@@ -9084,6 +9462,36 @@ function routeTo(x,y){
     const gateOut={x:gate.x+gate.ox*0.85,y:gate.y+gate.oy*0.85};
     const gateIn={x:gate.x-gate.ox*0.85,y:gate.y-gate.oy*0.85};
     const z0=zone(px,py),z1=zone(x,y);
+    /* dedans, on contourne meubles et cloisons case par case :
+       entrer, sortir ou changer de pièce ne fonce plus en ligne
+       droite contre le premier meuble venu */
+    if((S.playerFloor||0)===0&&typeof homePathTo==="function"&&
+       (z0===2||z1===2)){
+      if(z0===2&&z1===2){
+        const path=homePathTo(x,y,S.levels[0],0);
+        if(path&&path.length)pts.push(...path);
+        else pts.push({x,y});
+      }else if(z0===2){
+        const path=homePathTo(doorIn.x,doorIn.y,S.levels[0],0);
+        pts.push(...(path&&path.length?path:[doorIn]),doorOut);
+        if(z1===0)pts.push(gateIn,gateOut);
+        if(typeof worldWaypoints==="function")
+          pts.push(...worldWaypoints(px,py,x,y));
+        pts.push({x,y});
+      }else{
+        if(typeof worldWaypoints==="function")
+          pts.push(...worldWaypoints(px,py,x,y));
+        if(z0===0)pts.push(gateOut,gateIn);
+        pts.push(doorOut);
+        const doorTile={x:Math.floor(d.cx-d.ox*0.5),
+                        y:Math.floor(d.cy-d.oy*0.5)};
+        const path=homePathTo(x,y,S.levels[0],0,doorTile);
+        pts.push(...(path&&path.length?path:[doorIn,{x,y}]));
+      }
+      S.player.path=pts;
+      S.player.tx=pts[0].x;S.player.ty=pts[0].y;
+      return;
+    }
     if(z0>z1||z0===2&&z1<2){pts.push(doorIn,doorOut);}
     if(z0>=1&&z1===0){pts.push(gateIn,gateOut);}
     if(typeof worldWaypoints==="function")pts.push(...worldWaypoints(px,py,x,y));
@@ -9113,6 +9521,19 @@ function movePerson(p,dt,speed){
   if(canStand(nx,ny,isPlayer)){p.x=nx;p.y=ny;}
   else if(canStand(nx,p.y,isPlayer)){p.x=nx;}
   else if(canStand(p.x,ny,isPlayer)){p.y=ny;}
+  else if(isPlayer&&dist<1.6&&
+      solidCircles(true).some(([cx,cy,cr])=>
+        Math.hypot(nx-cx,ny-cy)<cr+0.25)&&
+      /* collé à un meuble : on glisse le long, on ne reste
+         pas planté devant en poussant au joystick */
+      [[p.x-dy/dist*step*0.85,p.y+dx/dist*step*0.85],
+       [p.x+dy/dist*step*0.85,p.y-dx/dist*step*0.85]]
+        .some(([sx,sy])=>{
+          if(!canStand(sx,sy,true))return false;
+          p.x=sx;p.y=sy;return true;
+        })){
+    /* glissement le long du meuble */
+  }
   else{
     /* bloqué par un mur : on s'arrête net, sans traverser */
     if(isPlayer&&(!p.path||!p.path.length)){p.tx=p.x;p.ty=p.y;}
