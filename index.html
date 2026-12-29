@@ -2055,6 +2055,76 @@
     #app.panel-open:not(.build-open)[data-tab="social"] aside{height:auto}
     #panel-head::before{display:none}
   }
+
+  /* ===== Meubles en icones, categories visuelles ===== */
+  .cat-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 0 8px}
+  .cat-tabs button{border:1.5px solid transparent;border-radius:13px;background:#f3f0fb;
+    color:#4c1d95;padding:6px 1px 5px;font-size:9.5px;font-weight:900;line-height:1.1;
+    min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .cat-tabs button .fic svg{width:23px;height:23px;display:block}
+  .cat-tabs button.on{border-color:#ea580c;background:#fff3e8;color:#9a3412}
+  .cat-tabs button:active{transform:scale(.95)}
+  #strip-catalog #catalog{display:block}
+  #strip-catalog #catalog .catalog{grid-template-columns:repeat(3,1fr)}
+  #strip-catalog #catalog button{min-height:76px;border-radius:15px;padding:8px 2px 6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:#261c40}
+  #strip-catalog #catalog button .fic svg{width:36px;height:36px;display:block}
+  #strip-catalog #catalog button small{font-size:10px;font-weight:800;color:#6f6788;
+    line-height:1.1}
+  #strip-catalog #catalog button.on{border-color:#ea580c;background:#fff3e8;color:#9a3412}
+  #strip-catalog #catalog button.on small{color:#c2410c}
+  .packs-grid button{display:flex;flex-direction:column;align-items:center;gap:2px;
+    justify-content:center;min-height:70px}
+  .packs-grid button .fic svg{width:30px;height:30px;display:block}
+  .packs-grid button b{font-size:11.5px;line-height:1.1}
+  #garden-empty{background:#dcfce7;color:#166534}
+  #garden-rotate{width:100%;margin-top:9px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-size:13px;font-weight:900;padding:12px 10px;min-height:48px}
+  .wa-ephemeral-note{display:flex;align-items:center;gap:8px;margin:4px 0 10px;
+    padding:9px 12px;border-radius:14px;background:#efeafd;color:#4c1d95;
+    font-size:12px;font-weight:700;line-height:1.4}
+  .wa-ephemeral-note span{flex:1}
+  @media (prefers-color-scheme:dark){
+    .wa-ephemeral-note{background:#2a1f4a;color:#e9e2ff}}
+  #btn-actions{display:none;align-items:center;gap:9px}
+  #btn-actions.show{display:flex}
+  #btn-actions svg{width:27px;height:27px;flex:none}
+  .wa-report-btn{flex:none;width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--line);background:var(--panel);color:#b91c1c;
+    display:grid;place-items:center;cursor:pointer;padding:0}
+  .wa-report-btn svg{width:19px;height:19px}
+  #context-bar button{display:flex;align-items:center;gap:9px;text-align:left}
+  #context-bar button svg{width:27px;height:27px;flex:none}
+  #context-bar button .ctx-label{font-size:13px;font-weight:700;line-height:1.15}
+  .value-big{font-size:26px;font-weight:900;color:#92400e;line-height:1.1}
+  .value-rows{display:grid;grid-template-columns:1fr auto;gap:2px 12px;
+    font-size:12.5px;color:var(--muted);margin-top:6px}
+  .value-rows b{color:var(--ink);text-align:right}
+  @media (prefers-color-scheme:dark){.value-big{color:#fbbf24}}
+  .packs-cat{font-size:11px;font-weight:900;letter-spacing:.04em;color:#8a7fae;
+    margin:10px 2px 5px;text-transform:uppercase}
+  .packs-actions button .fic svg{width:18px;height:18px;vertical-align:-4px}
+  @media (prefers-color-scheme:dark){
+    .cat-tabs button{background:#2a1f4a;color:#e9e2ff}
+    .cat-tabs button.on{background:#4a2410;color:#fdba74;border-color:#ea580c}
+    #strip-catalog #catalog button{color:#f6f3ff}
+    #strip-catalog #catalog button small{color:#c6bde4}
+    #strip-catalog #catalog button.on{background:#4a2410;color:#fdba74}
+    .packs-cat{color:#a99bd6}}
+  @media (prefers-reduced-motion:reduce){
+    .cat-tabs button:active{transform:none}}
+  /* Tutoriel de creation : visible aussi dedans et sur le plan,
+     au-dessus du dock, jamais derriere les outils */
+  #objective{width:min(94%,540px)}
+  #app[data-home2d="1"] #objective.show{display:flex!important;top:58px}
+  #app.build-open #objective.show{display:flex!important;top:auto;left:50%;right:auto;
+    transform:translateX(-50%);width:min(94%,540px);z-index:40;
+    bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #obj-step{flex:none;background:#7c3aed;color:#fff;border-radius:999px;
+    padding:3px 9px;font-size:11px;font-weight:900;white-space:nowrap}
+  @media (max-width:760px){
+    #app[data-home2d="1"] #objective.show{top:54px}
+    .cat-tabs button{font-size:9px;min-height:50px}}
 </style>
 </head>
 <body>
@@ -2111,7 +2181,7 @@
         <button id="btn-view-xray" aria-label="Transparence des bâtiments" title="Transparence des bâtiments" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5" opacity=".55"/></svg></button>
       </div>
       <div id="sysline" role="status" aria-live="polite"></div>
-      <div id="objective" role="status"><span class="obj-txt" id="obj-txt"></span><button id="obj-show" aria-label="Montrer">→</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
+      <div id="objective" role="status"><span id="obj-step"></span><span class="obj-txt" id="obj-txt"></span><button id="obj-show" aria-label="Montrer">→</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
       <div id="build-top">
         <div class="bt-cluster">
           <button class="bt-round" id="btn-build-back" aria-label="Retour au parc" title="Retour au parc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 13 9-8 9 8"/><path d="M6 11v9h12v-9"/></svg>Parc</button>
@@ -2192,6 +2262,7 @@
       <div class="tabpage on" id="tab-build">
         <div class="card">
           <div class="row"><h3 class="grow" id="house-kind">Maison</h3><span class="tag" id="domain-tag"></span></div>
+          <p class="sub" id="build-house-value" style="margin:4px 0 0"></p>
           <div class="floors" id="floor-btns"></div>
           <div class="floor-nav">
             <button class="btn small ghost" id="build-down">↓ Descendre</button>
@@ -2235,6 +2306,7 @@
         <div class="card">
           <div class="row"><h3 class="grow">Ton domaine</h3><span class="tag gold" id="domain-size"></span></div>
           <p class="sub" id="domain-desc" style="margin:0"></p>
+          <div id="house-value" aria-live="polite"></div>
           <div class="label">Pas d'enchère</div>
           <div class="mats" id="bid-steps">
             <button data-step="10">+10 MC</button>
@@ -2243,6 +2315,8 @@
           </div>
         </div>
         <div id="auction-cards"></div>
+        <div class="label">Parcelles du quartier · valeur estimée</div>
+        <div id="parcel-values"></div>
         <div class="card">
           <h3>Entraide et petits travaux</h3>
           <p class="sub" style="margin-bottom:8px">Entretenir le parc et aider la cité rapportent des MimsCoin, en plus de la présence (1 MC par minute, multiplié par l'attractivité de la ville) et des métiers. De quoi continuer à construire sans jamais rester bloqué.</p>
@@ -2263,6 +2337,10 @@
             <div class="wa-set-row"><span>Texte</span><span class="wa-set-btns"><button type="button" data-wa-text="compact" class="on">Compact</button><button type="button" data-wa-text="normal">Normal</button></span></div>
           </div>
           <div id="wa-list-view">
+            <div class="wa-ephemeral-note">
+              <span>Discussion éphémère et protégée : insultes et propositions bizarres masquées automatiquement, drapeau pour signaler, blocage possible. Messages effacés après une minute, aucun historique conservé. Dans une maison, les bulles restent à l'intérieur, invisibles dehors.</span>
+              <button class="info-btn" data-info="social" aria-label="Confidentialité des conversations">i</button>
+            </div>
             <div id="wa-threads" aria-label="Conversations"></div>
             <div class="label">Habitants</div>
             <div class="card" id="neighbor-list" style="padding:4px 12px"></div>
@@ -2396,6 +2474,47 @@
 </div>
 
 <!-- Confirmation -->
+<div class="overlay" id="mimsnet-overlay">
+  <div class="sheet" style="max-width:560px">
+    <div class="row"><h2 class="grow" style="margin-top:0">Ordinateur · internet du jeu</h2>
+      <button id="mimsnet-close" aria-label="Fermer l'ordinateur">✕ Fermer</button></div>
+    <p class="sub" style="margin:0 0 10px">Le réseau de MimsPark relie toutes les villes :
+      une annonce postée ici se lit sur l'ordinateur de chaque maison, partout.
+      Annonces simples et publiques, aucun historique de discussion privée.</p>
+    <div class="row" id="mimsnet-filters" role="tablist" aria-label="Type d'annonce"></div>
+    <div id="mimsnet-list" style="margin-top:10px"></div>
+    <div class="label">Poster une annonce</div>
+    <div class="row">
+      <select id="mimsnet-type" class="field" style="flex:1;min-width:130px" aria-label="Type d'annonce">
+        <option value="vente">Vente d'un objet</option>
+        <option value="recherche">Recherche</option>
+        <option value="evenement">Événement</option>
+      </select>
+      <input id="mimsnet-price" class="field" type="number" min="0" step="5" inputmode="numeric"
+        placeholder="Prix MC" aria-label="Prix en MC, si vente" style="width:110px">
+    </div>
+    <input id="mimsnet-text" class="field" maxlength="160" style="margin-top:8px"
+      placeholder="Ex. Vélo presque neuf, ou fête samedi à la fontaine…" aria-label="Texte de l'annonce">
+    <div class="row" style="justify-content:flex-end;margin-top:10px">
+      <button class="btn coral" id="mimsnet-send">Publier dans toutes les villes</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="offer-overlay">
+  <div class="sheet" style="max-width:420px">
+    <div class="row"><h2 id="offer-title" class="grow" style="margin-top:0">Proposer un achat</h2>
+      <button id="offer-close" aria-label="Fermer sans proposer">✕ Fermer</button></div>
+    <p class="sub" id="offer-desc" style="font-size:14px"></p>
+    <label class="label" for="offer-amount">Ton offre, en MC</label>
+    <input id="offer-amount" type="number" min="1" step="10" inputmode="numeric"
+      style="width:100%;font-size:20px;font-weight:900;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:var(--ink)">
+    <p class="sub" id="offer-balance" style="margin:8px 0 0"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button class="btn ghost" id="offer-cancel">Annuler</button>
+      <button class="btn coral" id="offer-send">Envoyer l'offre</button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="confirm">
   <div class="sheet" style="max-width:420px">
     <div class="row"><h2 id="confirm-title" class="grow" style="margin-top:0"></h2>
@@ -2557,17 +2676,75 @@ const CATALOG=[
   {id:"fontaine",name:"Fontaine",icon:"",cost:0,luxe:13,garden:1},{id:"balançoire",name:"Balançoire",icon:"",cost:26,luxe:7,garden:1},
   {id:"cheminee",name:"Cheminée",icon:"",cost:0,luxe:12},{id:"bureau",name:"Bureau d'écrivain",icon:"",cost:0,luxe:8},
   {id:"coffre",name:"Coffre aux trésors",icon:"",cost:0,luxe:10},{id:"tonneau",name:"Tonneau de cave",icon:"",cost:0,luxe:5},
-  {id:"aquarium",name:"Aquarium",icon:"",cost:0,luxe:12},{id:"hamac",name:"Hamac",icon:"",cost:0,luxe:6,garden:1}
+  {id:"aquarium",name:"Aquarium",icon:"",cost:0,luxe:12},{id:"hamac",name:"Hamac",icon:"",cost:0,luxe:6,garden:1},
+  {id:"casiervin",name:"Casier à vin",icon:"",cost:0,luxe:9},{id:"etabli",name:"Établi",icon:"",cost:0,luxe:6},
+  {id:"velo",name:"Vélo",icon:"",cost:0,luxe:7},{id:"etagere",name:"Étagère",icon:"",cost:0,luxe:5}
 ];
 const CAT=id=>CATALOG.find(c=>c.id===id);
+/* Menu meubles visuel : categories et icones dessinees, le nom
+   reste en petit sous l'icone et en entier pour les lecteurs. */
+const FURN_CATS=[
+  {id:"sejour",name:"Séjour",items:["canape","tv","piano","cheminee","aquarium"]},
+  {id:"cuisine",name:"Cuisine",items:["cuisine","table","chaise"]},
+  {id:"chambre",name:"Chambre",items:["lit","tapis"]},
+  {id:"bain",name:"Bain",items:["baignoire"]},
+  {id:"bureau",name:"Bureau",items:["bureau","biblio","etagere"]},
+  {id:"deco",name:"Déco",items:["lampe","plante","coffre"]},
+  {id:"cave",name:"Cave·Garage",items:["casiervin","tonneau","etabli","velo"]},
+  {id:"jardin",name:"Jardin",items:["arbre","fleurs","banc","piscine","fontaine","balançoire","hamac"]}
+];
+const furnCatOf=id=>{
+  const c=FURN_CATS.find(c=>c.items.includes(id));
+  return c?c.id:"deco";};
+const FURN_ICONS={
+  canape:'<path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v4H3z"/><path d="M6 20v1M18 20v1"/>',
+  table:'<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M12 11v7M8 21h8M12 18l-3 3M12 18l3 3"/>',
+  chaise:'<path d="M7 3v9h10"/><path d="M7 12h11v3H7zM8 15v6M17 15v6M7 8h7"/>',
+  lit:'<path d="M3 18v-8M3 14h18v4M3 16h18"/><path d="M6 14v-2a2 2 0 0 1 2-2h4v4"/><path d="M13 14v-1h8"/>',
+  lampe:'<path d="M9 3h6l3 7H6z"/><path d="M12 10v8M8 21h8M12 18v3"/>',
+  plante:'<path d="M7 13h10l-1.5 8h-7z"/><path d="M12 13V8"/><path d="M12 8C12 5 10 3.5 7 3c0 3.5 2 5 5 5zM12 8c0-3 2-4.5 5-5 0 3.5-2 5-5 5z"/>',
+  biblio:'<rect x="4" y="3" width="16" height="18"/><path d="M4 9h16M4 15h16M8 3v6M13 9v6M9 15v6M16 3v6"/>',
+  piano:'<path d="M4 5h16v6c0 5-4 7-8 7H4z"/><path d="M4 11h13M7 11v4M11 11v4M15 11v4M6 21l1-3M17 21l-1-3"/>',
+  baignoire:'<path d="M3 12h18v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M5 12V6a3 3 0 0 1 6 0"/><path d="M7 20l-1 1M17 20l1 1"/>',
+  cuisine:'<rect x="4" y="4" width="16" height="17"/><path d="M4 10h16"/><circle cx="9" cy="15" r="2.4"/><circle cx="16" cy="7" r=".8" fill="currentColor"/><circle cx="12.5" cy="7" r=".8" fill="currentColor"/>',
+  tv:'<rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M9 21h6M12 17v4"/>',
+  tapis:'<rect x="3" y="6" width="18" height="12" rx="2"/><rect x="6.5" y="9" width="11" height="6" rx="1.5"/>',
+  arbre:'<path d="M12 21v-6"/><circle cx="12" cy="9" r="6"/><circle cx="8" cy="12" r="3.5"/><circle cx="16" cy="12" r="3.5"/>',
+  fleurs:'<path d="M5 21v-5M12 21v-7M19 21v-5"/><circle cx="5" cy="13" r="2.6"/><circle cx="12" cy="11" r="2.8"/><circle cx="19" cy="13" r="2.6"/>',
+  banc:'<path d="M4 10h16M4 14h16M6 10V6M18 10V6M6 14v6M18 14v6M4 6h16"/>',
+  piscine:'<path d="M3 15c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/><path d="M3 19c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/><path d="M8 12V5a2 2 0 0 1 4 0M14 12V5a2 2 0 0 1 4 0"/>',
+  fontaine:'<path d="M12 4v7"/><path d="M7 8c1.5-2 3-3 5-3s3.5 1 5 3M5 12c2-2.4 4.5-3.5 7-3.5S17 9.6 19 12"/><path d="M3 17h18l-2 4H5z"/>',
+  "balançoire":'<path d="M5 21 9 4h6l4 17M9 4h6"/><path d="M10 4v9M14 4v9M8 13h8v2.5H8z"/>',
+  cheminee:'<path d="M4 21V5h16v16M4 21h16"/><path d="M8 21v-6a4 4 0 0 1 8 0v6"/><path d="M12 18c-1.4-1.2-1.4-2.8 0-4.5 1.4 1.7 1.4 3.3 0 4.5z"/>',
+  bureau:'<path d="M3 9h18M5 9v11M19 9v11M5 14h6v6M14 5h7v4h-7z"/>',
+  coffre:'<path d="M4 10a8 5 0 0 1 16 0v9H4z"/><path d="M4 13h16"/><rect x="10.5" y="12" width="3" height="4" rx="1"/>',
+  tonneau:'<path d="M7 4h10M7 20h10"/><path d="M7 4c-1.6 5-1.6 11 0 16M17 4c1.6 5 1.6 11 0 16M5.6 9h12.8M5.6 15h12.8"/>',
+  aquarium:'<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7 12c2-2 4.5-2 6.5 0-2 2-4.5 2-6.5 0z"/><circle cx="10" cy="11.4" r=".7" fill="currentColor"/><path d="M13.5 12l3-2v4zM6 21h12"/>',
+  hamac:'<path d="M4 5v13M20 5v13"/><path d="M4 8c5 5 11 5 16 0-5 2.4-11 2.4-16 0z"/>',
+  casiervin:'<rect x="4" y="3" width="16" height="18"/><path d="M4 9h16M4 15h16M9.3 3v18M14.6 3v18"/><circle cx="6.6" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="17.3" cy="18" r="1.3"/>',
+  etabli:'<path d="M3 10h18M5 10v10M19 10v10M5 16h14"/><path d="M8 10V6h6v4M14 6l4-2"/>',
+  velo:'<circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17 10 8h5l3 9M10 8 8.5 5H6M15 8l-1.5-3H11M10 8l4 9"/>',
+  etagere:'<path d="M5 3v18M19 3v18M5 8h14M5 14h14M5 20h14"/><path d="M8 8V5h4v3M13 14v-3h4v3"/>'
+};
+const furnIcon=id=>'<span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" '+
+  'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+
+  (FURN_ICONS[id]||FURN_ICONS.coffre)+'</svg></span>';
+const CAT_ICONS={
+  sejour:FURN_ICONS.canape,cuisine:FURN_ICONS.cuisine,chambre:FURN_ICONS.lit,
+  bain:FURN_ICONS.baignoire,bureau:FURN_ICONS.bureau,deco:FURN_ICONS.lampe,
+  cave:FURN_ICONS.casiervin,jardin:FURN_ICONS.arbre};
+const catIcon=id=>'<span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" '+
+  'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+
+  (CAT_ICONS[id]||FURN_ICONS.coffre)+'</svg></span>';
+
 /* Une case au sol = un meuble. Deux exceptions seulement :
    le tapis, plat au sol, sous un meuble ; et les petits objets
    prévus pour une surface (lampe, plante) posés sur un meuble
    qui a un dessus (table, bureau, cuisine, coffre). */
 const SURFACE_OBJ={lampe:1,plante:1};
-const SUPPORT_OBJ={table:1,bureau:1,cuisine:1,coffre:1};
-const SUPPORT_H={table:42,bureau:36,cuisine:48,coffre:36}; /* hauteur du dessus, × cam.scale */
-const TALL_OBJ={biblio:1,lampe:1,tv:1,arbre:1,fontaine:1,"balançoire":1,aquarium:1,cheminee:1,hamac:1,plante:1};
+const SUPPORT_OBJ={table:1,bureau:1,cuisine:1,coffre:1,etabli:1};
+const SUPPORT_H={table:42,bureau:36,cuisine:48,coffre:36,etabli:40}; /* hauteur du dessus, × cam.scale */
+const TALL_OBJ={biblio:1,lampe:1,tv:1,arbre:1,fontaine:1,"balançoire":1,aquarium:1,cheminee:1,hamac:1,plante:1,casiervin:1,etagere:1};
 /* Petits meubles qu'on contourne sans y penser : une chaise, une
    plante ou une lampe ne doivent jamais coincer le cube dans une
    pièce. Les gros meubles restent solides, mais assez étroits
@@ -2832,7 +3009,7 @@ let tappedLabel=null; /* une seule étiquette, celle qu'on touche */
 /* Multijoueur du serveur Node existant (même origine) : état réseau.
    Hors ligne = mode local, jamais bloqué. Détail en fin de fichier. */
 const NET={online:false,started:false,players:new Map(),chatSeen:new Set(),
-  chatPrimed:false,seq:0,lastChat:0,meteo:null,joueursTotal:0,fails:0,
+  chatPrimed:false,seq:0,lastChat:0,annonces:[],meteo:null,joueursTotal:0,fails:0,
   offlineNoted:false,source:null,pollTimer:null,presenceTimer:null,
   mondeTimer:null,retryTimer:null};
 /* Vue de la ville : rotation en 4 orientations isométriques,
@@ -3002,6 +3179,7 @@ function drawTree(x,y,z,color,s){
     ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,r*u,0,7);ctx.fill();});
   ctx.restore();
 }
+const ink2=c=>shade(c,0.55);
 function drawObject(o,z){
   const x=o.x+0.5,y=o.y+0.5,c=o.color; /* meubles à taille humaine */
   const prevRot=OBJ_ROT;
@@ -3091,6 +3269,42 @@ function drawObjectBody(o,z,x,y,c){
       ctx.fillStyle=c;ctx.fillRect(p[0]-21*u,p[1]-43*u,42*u,24*u);
       ctx.fillStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.arc(p[0]-8*u,p[1]-34*u,5*u,0,7);ctx.fill();
       ctx.fillStyle="#2e9e5b";ctx.beginPath();ctx.moveTo(p[0]-21*u,p[1]-19*u);ctx.lineTo(p[0]-4*u,p[1]-30*u);ctx.lineTo(p[0]+8*u,p[1]-19*u);ctx.closePath();ctx.fill();break;
+    case "casiervin":
+      drawBox(o.x+0.08,o.y+0.16,0.84,0.4,40*u,c,z);
+      for(let r2=0;r2<3;r2++)for(let i=0;i<4;i++){
+        ctx.fillStyle="#3d2b33";ctx.beginPath();
+        ctx.arc(p[0]+(-15+i*10)*u,p[1]+(-34+r2*12)*u,3.4*u,0,7);ctx.fill();}
+      break;
+    case "etagere":
+      drawBox(o.x+0.08,o.y+0.18,0.84,0.36,38*u,c,z);
+      for(let r2=0;r2<3;r2++){ctx.fillStyle=PALETTE[(r2*3)%PALETTE.length];
+        ctx.fillRect(p[0]-14*u,p[1]+(-34+r2*12)*u,9*u,8*u);
+        ctx.fillStyle=PALETTE[(r2*3+2)%PALETTE.length];
+        ctx.fillRect(p[0]+2*u,p[1]+(-34+r2*12)*u,9*u,8*u);}
+      break;
+    case "etabli":
+      drawBox(o.x+0.06,o.y+0.2,0.88,0.56,8*u,c,z+16*u);
+      [[0.12,0.26],[0.8,0.26],[0.12,0.62],[0.8,0.62]].forEach(([dx,dy])=>
+        drawBox(o.x+dx,o.y+dy,0.09,0.09,16*u,shade(c,0.8),z));
+      ctx.fillStyle="#e2703a";ctx.fillRect(p[0]+4*u,p[1]-30*u,10*u,6*u);break;
+    case "velo":
+      ctx.strokeStyle=ink2(c);ctx.lineWidth=2.6*u;
+      [[-16],[16]].forEach(([dx])=>{ctx.beginPath();
+        ctx.arc(p[0]+dx*u,p[1]-10*u,10*u,0,7);ctx.stroke();});
+      ctx.strokeStyle=c;ctx.lineWidth=3*u;ctx.beginPath();
+      ctx.moveTo(p[0]-16*u,p[1]-10*u);ctx.lineTo(p[0]-4*u,p[1]-26*u);
+      ctx.lineTo(p[0]+10*u,p[1]-26*u);ctx.lineTo(p[0]+16*u,p[1]-10*u);
+      ctx.moveTo(p[0]-4*u,p[1]-26*u);ctx.lineTo(p[0]+2*u,p[1]-10*u);ctx.stroke();
+      break;
+    case "tonneau":
+      drawBox(o.x+0.2,o.y+0.2,0.6,0.6,26*u,c,z);
+      ctx.strokeStyle=shade(c,0.7);ctx.lineWidth=2.4*u;
+      ctx.beginPath();ctx.ellipse(p[0],p[1]-18*u,13*u,5*u,0,0,7);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(p[0],p[1]-6*u,13*u,5*u,0,0,7);ctx.stroke();break;
+    case "coffre":
+      drawBox(o.x+0.1,o.y+0.18,0.8,0.6,18*u,c,z);
+      drawBox(o.x+0.1,o.y+0.18,0.8,0.6,6*u,shade(c,1.12),z+18*u);
+      ctx.fillStyle="#d9b45c";ctx.fillRect(p[0]-3*u,p[1]-22*u,6*u,8*u);break;
     default: drawBox(o.x+0.2,o.y+0.2,0.6,0.6,18*u,c,z);
       ctx.fillStyle="#b08a45";ctx.beginPath();
       ctx.moveTo(p[0],p[1]-30*u);ctx.lineTo(p[0]+6*u,p[1]-21*u);
@@ -4428,9 +4642,39 @@ function lifeExpression(pose){
   if(s.mood!=null&&s.mood<46)return "neutre";
   return (L.look&&L.look.expression)||"sourire";
 }
+
+/* ===== Confidentialite des conversations =====
+   Dans une maison, un batiment ou un vehicule, les bulles restent
+   a l'interieur : invisibles depuis l'exterieur, comme l'epingle
+   avatar (amis et groupe seulement). Aucun historique de messages
+   n'est garde cote client : les bulles s'effacent, la discussion
+   de proximite et dans les maisons est ephemere et purgee. */
+function personInHouse(person){
+  if(!person)return false;
+  if(person.inside)return true;
+  const r=typeof gladeRect==="function"?gladeRect():null;
+  return !!(r&&person.x>r.x&&person.x<r.x+r.w&&person.y>r.y&&person.y<r.y+r.h);
+}
+function selfInHouse(){
+  if(S.life&&S.life.inside)return true;
+  if(typeof home2dActive==="function"&&home2dActive())return true;
+  return personInHouse(S.player);
+}
+function bubbleVisibleFromHere(person,isPlayer){
+  if(isPlayer)return true;
+  if(!personInHouse(person))return true;
+  /* dedans : visible seulement si on est dedans avec lui, dans la
+     meme maison (position reelle dans le rectangle). Un joueur
+     distant signale "interieur" reste invisible dehors comme
+     dedans : seule son epingle peut paraitre, pour amis/groupe. */
+  if(person.remote&&person.inside)return false;
+  return selfInHouse()&&personInHouse(person);
+}
 function drawAvatar(person,isPlayer){
+  if(!isPlayer&&typeof isBlocked==="function"&&isBlocked(person.name))return;
   if(isPlayer&&S.life&&S.life.inside&&S.life.inside!=="maison")return;
-  if(!isPlayer&&person.inside)return;
+  /* dedans, invisible dehors : ni cube, ni nom, ni bulle */
+  if(!bubbleVisibleFromHere(person,isPlayer))return;
   const requesting=person.requestingUntil&&now()<person.requestingUntil;
   const dxw=person.tx-person.x,dyw=person.ty-person.y;
   const moving=!requesting&&Math.hypot(dxw,dyw)>0.05;
@@ -4820,6 +5064,7 @@ function draw(){
   /* pseudo des autres joueurs : en bulle seulement de près */
   if(NET.online&&cam.scale>=0.5&&!(typeof SHARE_RENDER!=="undefined"&&SHARE_RENDER)){
     NET.players.forEach(n=>{
+      if(!bubbleVisibleFromHere(n,false))return;
       if(Math.hypot(n.x-S.player.x,n.y-S.player.y)>7)return;
       const p=iso(n.x,n.y,0),u=cam.scale;
       ctx.font="700 12px 'Source Sans 3',sans-serif";
@@ -4916,9 +5161,19 @@ function planRect(){
   return {x:Math.round(r.x),y:Math.round(r.y),
     w:Math.max(1,Math.round(r.w)),h:Math.max(1,Math.round(r.h))};
 }
+function planViewRect(){
+  const r=planRect();if(!r)return null;
+  if(S.level!==0)return r;
+  /* RDC : la parcelle entiere, maison et jardin sur le meme plan */
+  const parcel=typeof gladeParcel==="function"?gladeParcel(gladeRect()):null;
+  if(!parcel)return r;
+  const x=Math.min(r.x,parcel.x),y=Math.min(r.y,parcel.y);
+  return {x,y,w:Math.max(r.x+r.w,parcel.x+parcel.w)-x,
+    h:Math.max(r.y+r.h,parcel.y+parcel.h)-y};
+}
 function fitPlan(force){
-  const r=planRect();if(!r)return;
-  const key=[r.x,r.y,r.w,r.h,CW,CH].join(",");
+  const r=planViewRect();if(!r)return;
+  const key=[r.x,r.y,r.w,r.h,CW,CH,S.level].join(",");
   if(!force&&PLAN.fitted===key)return;
   if(!force&&PLAN.user&&PLAN.fitted)return;
   const topFree=CW<760?196:128,bottomFree=CH-158;
@@ -5109,6 +5364,32 @@ function drawPlanObject(o){
     case "fontaine":
       circ(0,0,0.44,"#9fd4e2",ink);circ(0,0,0.28,null,"rgba(255,255,255,.75)");
       circ(0,0,0.11,"#e8e2d2",ink);break;
+    case "casiervin":
+      rr(-0.44,-0.44,0.88,0.88,0.04,col,ink);
+      for(let i=0;i<3;i++)for(let j=0;j<3;j++)
+        circ(-0.28+i*0.28,-0.28+j*0.28,0.10,"#3d2b33","rgba(255,255,255,.5)");
+      break;
+    case "etagere":
+      rr(-0.46,-0.30,0.92,0.60,0.03,col,ink);
+      line(-0.46,0,0.46,0,ink,2);
+      [[-0.32,-0.15],[-0.05,-0.15],[0.22,-0.15],[-0.18,0.15],[0.10,0.15]]
+        .forEach(([x,y],i)=>rr(x-0.09,y-0.10,0.18,0.20,0.02,
+          ["#9c4a3c","#46617a","#b08a45","#315c49","#e8e2d2"][i],ink));
+      break;
+    case "etabli":
+      rr(-0.47,-0.32,0.94,0.64,0.04,col,ink);
+      rr(-0.40,-0.25,0.55,0.50,0.03,shade(col,1.18),ink);
+      line(0.24,-0.20,0.40,0.05,"#5a5a72",3);
+      circ(0.32,0.18,0.07,"#e2703a",ink);break;
+    case "velo":
+      circ(-0.28,0.18,0.20,null,ink);circ(0.28,0.18,0.20,null,ink);
+      line(-0.28,0.18,-0.05,-0.22,col,3);line(-0.05,-0.22,0.20,-0.22,col,3);
+      line(0.20,-0.22,0.28,0.18,col,3);line(-0.05,-0.22,0.02,0.18,col,3);
+      line(-0.16,-0.30,0.02,-0.30,ink,3);break;
+    case "balançoire":
+      line(-0.42,-0.38,-0.30,0.40,ink,3);line(0.42,-0.38,0.30,0.40,ink,3);
+      line(-0.42,-0.38,0.42,-0.38,ink,3);
+      rr(-0.20,0.02,0.40,0.16,0.04,col,ink);break;
     case "hamac":
       ctx.beginPath();ctx.moveTo(-0.44*s,-0.30*s);
       ctx.quadraticCurveTo(0,0.42*s,0.44*s,-0.30*s);
@@ -5149,7 +5430,45 @@ function drawPlan2D(){
   for(let gx=18;gx<CW;gx+=26)for(let gy=18;gy<CH;gy+=26){
     ctx.beginPath();ctx.arc(gx,gy,1.3,0,7);ctx.fill();}
   const parcel=typeof gladeParcel==="function"?gladeParcel(gladeRect()):null;
-  if(parcel){
+  if(parcel&&S.level===0){
+    /* le jardin, a plat : pelouse en damier doux, grille legere,
+       allee de pierres de la porte au portail */
+    for(let x=parcel.x;x<parcel.x+parcel.w;x++)
+      for(let y=parcel.y;y<parcel.y+parcel.h;y++){
+        if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)continue;
+        const [tx,ty]=planPt(x,y);
+        ctx.fillStyle=(x+y)%2?"#a8c69a":"#9dbb8d";
+        ctx.fillRect(tx,ty,s,s);
+        ctx.strokeStyle="rgba(49,92,73,.16)";ctx.lineWidth=1;
+        ctx.strokeRect(tx+0.5,ty+0.5,s-1,s-1);
+      }
+    const d0=doorInfo(gladeRect());
+    ctx.save();ctx.fillStyle="rgba(240,232,214,.95)";
+    for(let i=1;i<=6;i++){
+      const gx=d0.cx+d0.ox*(0.4+i*0.85),gy=d0.cy+d0.oy*(0.4+i*0.85);
+      if(gx<parcel.x||gx>parcel.x+parcel.w||gy<parcel.y||gy>parcel.y+parcel.h)break;
+      const [sx2,sy2]=planPt(gx,gy);
+      ctx.beginPath();ctx.ellipse(sx2,sy2,s*0.30,s*0.20,0,0,7);ctx.fill();
+    }
+    ctx.restore();
+    const [px0,py0]=planPt(parcel.x,parcel.y);
+    ctx.save();ctx.strokeStyle="rgba(49,92,73,.65)";ctx.lineWidth=2.4;
+    ctx.strokeRect(px0,py0,parcel.w*s,parcel.h*s);
+    /* etiquette Jardin dans un coin libre de la parcelle */
+    const corners=[[parcel.x,parcel.y],[parcel.x+parcel.w-1,parcel.y],
+      [parcel.x,parcel.y+parcel.h-1],[parcel.x+parcel.w-1,parcel.y+parcel.h-1]];
+    const free=corners.find(([cx,cy])=>!(cx>=r.x&&cx<r.x+r.w&&cy>=r.y&&cy<r.y+r.h));
+    if(free&&s>=26){
+      const [lx,ly]=planPt(free[0]+0.5,free[1]+0.5);
+      ctx.font="800 11px 'Source Sans 3',sans-serif";
+      const tw3=ctx.measureText("Jardin").width+16;
+      ctx.fillStyle="rgba(22,101,52,.92)";
+      ctx.beginPath();ctx.roundRect(lx-tw3/2,ly-11,tw3,22,11);ctx.fill();
+      ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("Jardin",lx,ly+0.5);
+    }
+    ctx.restore();
+  }else if(parcel){
     const [px0,py0]=planPt(parcel.x,parcel.y);
     ctx.save();ctx.setLineDash([7,6]);
     ctx.strokeStyle="rgba(49,92,73,.55)";ctx.lineWidth=2;
@@ -5938,7 +6257,17 @@ function toast(text){
   t.textContent=short;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3600);
 }
-function bubble(person,text,dur){person.bubble=text;person.bubbleUntil=now()+(dur||4200);}
+function bubble(person,text,dur){
+  if(text&&typeof moderateText==="function"){
+    const mod=moderateText(text);
+    text=mod.severe?"•••":mod.text;
+  }
+  person.bubble=text;person.bubbleUntil=now()+(dur||4200);
+  /* la bulle s'efface vraiment, texte compris, pas seulement a l'ecran */
+  const until=person.bubbleUntil;
+  setTimeout(()=>{if(person.bubbleUntil===until){person.bubble="";person.bubbleUntil=0;}},
+    (dur||4200)+60);
+}
 /* ---------- Messagerie façon WhatsApp (Discuter) ----------
    Fils par personne et par groupe, bulles, réponses citées, messages
    vocaux avec transcription sous la bulle. La proximité reste en plus
@@ -5995,10 +6324,112 @@ function waIsOpen(id){
   return app.classList.contains("panel-open")&&app.dataset.tab==="social"&&
     WA.current===id&&!$("#wa-conv-view").hidden;
 }
+const WA_EPHEMERAL_MS=60000;      /* proximite et maison : 1 minute */
+const WA_SESSION_MS=90000;        /* autres fils : rien ne s'accumule */
+function waPurgeEphemeral(){
+  const t=now();let changed=false;
+  Object.keys(WA.store).forEach(id=>{
+    const before=WA.store[id].length;
+    WA.store[id]=WA.store[id].filter(m=>!m.expiresAt||m.expiresAt>t);
+    if(WA.store[id].length!==before)changed=true;
+  });
+  if(WA.replyTo&&WA.replyTo.expiresAt&&WA.replyTo.expiresAt<=t){
+    WA.replyTo=null;renderWaReplyBar();changed=true;}
+  if(changed){renderWaThreads();renderWaBadge();
+    if(WA.current)renderWaConv(false);}
+}
+setInterval(waPurgeEphemeral,5000);
+let waWasInHouse=false;
+setInterval(()=>{
+  const inside=typeof selfInHouse==="function"&&selfInHouse();
+  if(waWasInHouse&&!inside)waClearEphemeral(false); /* sortir efface */
+  waWasInHouse=inside;
+},1200);
+function waClearEphemeral(onlyProx){
+  Object.keys(WA.store).forEach(id=>{
+    if(onlyProx&&id!=="prox")return;
+    WA.store[id]=WA.store[id].filter(m=>!m.ephemeral);
+    if(onlyProx)WA.store[id]=[];
+  });
+  WA.replyTo=null;renderWaReplyBar();
+  renderWaThreads();renderWaBadge();
+  if(WA.current)renderWaConv(false);
+}
+
+/* ===== Securite du chat : protection de toutes et tous =====
+   Insultes, harcelement, propositions sexuelles ou dangereuses
+   masques automatiquement. Signaler en pictogramme sur chaque
+   message et chaque joueur proche, bloquer, Maitre du jeu
+   prevenu. Aucun historique de discussion privee conserve :
+   un signalement envoie un pseudo et une categorie, pas le texte. */
+const MOD_PATTERNS=[
+  {cat:"insulte",re:/\b(connard|salope|pute|encul[eé]|b[aâ]tard|cr[eé]tin|d[eé]bile|ta gueule|fils de pute|nique ta|trou du cul|fuck|bitch|asshole|motherfucker)\b/gi},
+  {cat:"sexuel",re:/(envoie[^.]{0,24}(photo|nude|nu)|photo nue|nudes?|tu veux coucher|coucher avec moi|sexe avec moi|cam ?sexe|d[eé]shabille|montre ton corps|seins nus|branle|p[eé]nis|vagin)/gi},
+  {cat:"dangereux",re:/(je vais te tuer|tue[- ]toi|suicide[- ]toi|fabriquer une bombe|vendre de la (drogue|coca[iï]ne|h[eé]ro[iï]ne)|je sais o[uù] tu habites|retrouve[- ]moi en vrai)/gi},
+  {cat:"personnel",re:/(\b[\w.+-]+@[\w-]+\.[\w.]+\b|\b(?:\+33|0)[1-9](?:[ .\-]?\d{2}){4}\b)/g}
+];
+function moderateText(text){
+  let out=String(text||""),cats=[];
+  MOD_PATTERNS.forEach(({cat,re})=>{
+    re.lastIndex=0;
+    if(re.test(out)){cats.push(cat);re.lastIndex=0;
+      out=out.replace(re,"•••");}
+  });
+  return {text:out,cats,severe:cats.includes("sexuel")||cats.includes("dangereux")};
+}
+function blockedList(){
+  const L=life();L.blocked=L.blocked||[];return L.blocked;
+}
+const isBlocked=name=>!!name&&blockedList().includes(name);
+let lastReportAt=0;
+function reportPlayer(name,cat){
+  if(now()-lastReportAt<10000){toast("Signalement déjà envoyé : le Maître du jeu veille");return;}
+  if(!name||name===pseudo())return;
+  confirmBox("Signaler au Maître du jeu",
+    "Signaler "+name+" ("+(cat||"comportement")+") ? Le Maître du jeu est prévenu. "+
+    "Aucun historique de discussion privée n'est conservé ni envoyé : seulement le pseudo et la catégorie.",
+    ()=>{
+      lastReportAt=now();
+      if(typeof netSendChat==="function"&&NET.online)
+        netSendChat("[signalement] "+encodeURIComponent(name)+" "+(cat||"comportement"),true).catch(()=>{});
+      if(typeof gameMasterEvent==="function")
+        gameMasterEvent("","Signalement reçu",
+          "Merci. Le Maître du jeu veille sur "+name+" et te protège. Tu peux aussi bloquer ce joueur.",true);
+      toast("Signalement envoyé au Maître du jeu · merci");
+    },{yes:"Signaler",no:"Annuler"});
+}
+function blockPlayer(name){
+  if(!name||name===pseudo())return;
+  const list=blockedList();
+  if(list.includes(name)){toast(name+" est déjà bloqué");return;}
+  confirmBox("Bloquer "+name+" ?",
+    "Tu ne verras plus ses messages ni sa bulle. Le Maître du jeu est prévenu du blocage.",
+    ()=>{
+      list.push(name);
+      if(typeof netSendChat==="function"&&NET.online)
+        netSendChat("[signalement] "+encodeURIComponent(name)+" blocage",true).catch(()=>{});
+      toast(name+" bloqué · ses messages sont masqués");
+      if(typeof updateContextBar==="function"){life().lastContext="";updateContextBar();}
+    },{yes:"Bloquer",no:"Annuler"});
+}
+const FLAG_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>';
+const BLOCK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg>';
 function waPush(threadId,msg){
+  if(!msg.me&&!msg.sys&&typeof isBlocked==="function"&&isBlocked(msg.who))
+    return msg;
+  if(!msg.sys&&msg.text&&typeof moderateText==="function"){
+    const mod=moderateText(msg.text);
+    msg.text=mod.severe&&!msg.me
+      ?"Message masqué par la protection du parc":mod.text;
+    if(mod.cats.length)msg.moderated=mod.cats;
+  }
   msg.id=++WA.seq;msg.at=msg.at||now();
+  /* aucun historique garde en memoire cote client, systeme compris */
+  msg.ephemeral=!msg.sys&&(threadId==="prox"||selfInHouse());
+  msg.expiresAt=msg.at+(msg.ephemeral?WA_EPHEMERAL_MS:WA_SESSION_MS);
+  setTimeout(waPurgeEphemeral,(msg.expiresAt-now())+80);
   const arr=waMsgs(threadId);arr.push(msg);
-  while(arr.length>120)arr.shift();
+  while(arr.length>40)arr.shift();
   if(!msg.me&&!msg.sys&&!waIsOpen(threadId))
     WA.unread[threadId]=(WA.unread[threadId]||0)+1;
   renderWaThreads();renderWaBadge();
@@ -6045,7 +6476,10 @@ function openWaThread(id){
   renderWaThreads();renderWaBadge();renderWaConv(false);
 }
 function closeWaThread(){
+  const wasProx=WA.current==="prox";
   WA.current=null;WA.replyTo=null;renderWaReplyBar();
+  /* fermer la proximite efface la discussion : aucun historique */
+  if(wasProx&&typeof waClearEphemeral==="function")waClearEphemeral(true);
   $("#wa-conv-view").hidden=true;$("#wa-list-view").hidden=false;
   renderWaThreads();renderWaBadge();
 }
@@ -6063,7 +6497,10 @@ function waBubbleHTML(m,thread){
   return '<div class="wa-row '+(m.me?"me":"them")+'">'+
     '<div class="wa-bubble">'+inner+"</div>"+
     '<button class="wa-reply-btn" data-wa-reply="'+m.id+
-    '" aria-label="Répondre à ce message" title="Répondre">↩</button></div>';
+    '" aria-label="Répondre à ce message" title="Répondre">↩</button>'+
+    (!m.me?'<button class="wa-report-btn" data-wa-report="'+m.id+
+      '" aria-label="Signaler ce message au Maître du jeu" title="Signaler">'+
+      FLAG_ICON+'</button>':"")+'</div>';
 }
 function renderWaConv(scroll){
   const log=$("#chatlog");if(!log||!WA.current)return;
@@ -6071,12 +6508,16 @@ function renderWaConv(scroll){
   log.innerHTML='<div class="wa-day">Aujourd\'hui</div>'+
     (arr.length?arr.map(m=>waBubbleHTML(m,t)).join("")
       :'<div class="wa-sys">'+escapeHTML(WA.current==="prox"
-        ?"Parle ici : ton mot s'affichera en bulle au-dessus de ton cube."
+        ?"Parle ici : bulle au-dessus de ton cube, puis tout s'efface. Aucun historique gardé."
         :"Aucun message pour l'instant.")+"</div>");
+  log.querySelectorAll("[data-wa-report]").forEach(b=>b.onclick=()=>{
+    const m=arr.find(x=>x.id===+b.dataset.waReport);if(!m)return;
+    reportPlayer(m.who,(m.moderated&&m.moderated[0])||"message");
+  });
   log.querySelectorAll("[data-wa-reply]").forEach(b=>b.onclick=()=>{
     const m=arr.find(x=>x.id===+b.dataset.waReply);if(!m)return;
     WA.replyTo={who:m.me?"Toi":(m.who||t.name),
-      text:m.text||""};
+      text:m.text||"",expiresAt:m.expiresAt||0};
     renderWaReplyBar();$("#chatinput").focus();
   });
   if(scroll!==false||true)log.scrollTop=log.scrollHeight;
@@ -6089,7 +6530,18 @@ function renderWaReplyBar(){
     escapeHTML(WA.replyTo.text);
 }
 /* Envoi texte seulement (tapé ou transcrit) + réponses des habitants */
+let lastWaSendAt=0;
 function waSend(text){
+  text=String(text||"").slice(0,240);
+  if(now()-lastWaSendAt<700){toast("Doucement : laisse respirer la discussion");return null;}
+  lastWaSendAt=now();
+  const mod=typeof moderateText==="function"?moderateText(text):{text,cats:[],severe:false};
+  if(mod.severe){
+    toast("Message non envoyé : ce type de proposition n'a pas sa place à MimsPark. Reformule en douceur");
+    return null;
+  }
+  if(mod.cats.length)toast("Mot masqué automatiquement : on se parle en douceur ici");
+  text=mod.text;
   const threadId=WA.current||"prox";
   const reply=WA.replyTo;WA.replyTo=null;renderWaReplyBar();
   const msg=waPush(threadId,{who:pseudo(),text:text||"",color:"#bf6a44",me:true,
@@ -6177,12 +6629,23 @@ function neighborSay(n,text){
   bubble(n,text);
 }
 let confirmCb=null;
-function confirmBox(title,text,cb){
+let confirmNoCb=null;
+function confirmBox(title,text,cb,opts){
+  opts=opts||{};
   $("#confirm-title").textContent=title;$("#confirm-text").textContent=text;
-  $("#confirm").classList.add("open");confirmCb=cb;
+  $("#confirm-yes").textContent=opts.yes||"Confirmer";
+  $("#confirm-no").textContent=opts.no||"Annuler";
+  $("#confirm").classList.add("open");confirmCb=cb;confirmNoCb=opts.onNo||null;
 }
-$("#confirm-no").onclick=()=>{$("#confirm").classList.remove("open");confirmCb=null;};
-$("#confirm-yes").onclick=()=>{$("#confirm").classList.remove("open");if(confirmCb)confirmCb();confirmCb=null;};
+$("#confirm-no").onclick=()=>{$("#confirm").classList.remove("open");
+  const f=confirmNoCb;confirmCb=null;confirmNoCb=null;if(f)f();};
+$("#confirm-yes").onclick=()=>{$("#confirm").classList.remove("open");
+  const f=confirmCb;confirmCb=null;confirmNoCb=null;if(f)f();};
+$("#mimsnet-close").onclick=()=>$("#mimsnet-overlay").classList.remove("open");
+$("#mimsnet-send").onclick=publishAnnonce;
+$("#offer-close").onclick=closeOffer;
+$("#offer-cancel").onclick=closeOffer;
+$("#offer-send").onclick=sendOffer;
 
 /* ---------- Onglet Ville (besoins, vote, métiers, événements) ---------- */
 (function injectCityTab(){
@@ -6301,7 +6764,7 @@ function earn(amount,why,opts){
    grille, relâcher pour poser. Fantôme clair avant de poser, annuler
    et refaire toujours visibles, enregistrement automatique à chaque
    geste. Bâtir est gratuit ; seuls les meubles du catalogue coûtent. */
-const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0,step:1,packRoomIdx:null};
+const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0,step:1,packRoomIdx:null,catSel:"sejour"};
 const BUILD_GUIDE={
   glade:["Maison","Glisse sur les carrés, relâche"],
   couleurs:["Couleurs","Toit, murs, bordure"],
@@ -6311,7 +6774,7 @@ const BUILD_GUIDE={
   object:["Meubles","Touche un carré du plan pour poser"],
   erase:["Supprimer","Touche un objet pour le supprimer · glisse pour plusieurs"],
   rooms:["Pièces","Glisse une pièce sur l'autre, à plat"],
-  packs:["Packs","Déjà installés · touche une pièce pour changer, si tu veux"]
+  packs:["Packs","Touche une pièce, puis une icône · jardin dehors, sur le plan"]
 };
 function buildSnapshot(){
   return JSON.stringify({levels:S.levels,basement:S.basement||null,coins:S.coins,level:S.level,glade:S.glade||null,apartments:S.apartments||{}});
@@ -6331,6 +6794,7 @@ function buildCommit(fn){
   const before=buildSnapshot();
   const result=fn();
   if(buildSnapshot()!==before){
+    if(S.glade)S.glade.buildEdits=(S.glade.buildEdits||0)+1;
     BUILD.undo.push(before);if(BUILD.undo.length>60)BUILD.undo.shift();
     BUILD.redo.length=0;markSaved();
   }
@@ -6348,7 +6812,7 @@ function buildRedo(){
   buildRestore(BUILD.redo.pop());markSaved();
 }
 const STRIP_TITLES={glade:"Couleurs · extérieur",inside:"Couleurs · plan 2D",
-  packs:"Packs par pièce",catalog:"Meubles",color:"Couleurs",models:"Modèles"};
+  packs:"Packs · pièces, sous-sol, jardin",catalog:"Meubles · catégories en icônes",color:"Couleurs",models:"Modèles"};
 function syncBuildStrip(){
   const strip=$("#build-strip");
   if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";
@@ -6499,7 +6963,7 @@ function renderBuildPanel(){
   const inPlan=typeof planActive==="function"&&planActive();
   $("#app").dataset.plan=inPlan?"1":"0";
   const pb=$("#plan-badge-txt");
-  if(pb&&inPlan)pb.textContent="Plan 2D · "+floorLabel(S.level)+" · vue du dessus";
+  if(pb&&inPlan)pb.textContent="Plan 2D · "+floorLabel(S.level)+(S.level===0?" · maison + jardin":"")+" · vue du dessus";
   /* pastilles d'étapes : en cours, validées, verrouillées */
   const stepMax=typeof buildStepMax==="function"?buildStepMax():1;
   $$("#build-steps button").forEach(b=>{
@@ -6564,7 +7028,7 @@ function renderBuildPanel(){
     toolBtn("Gomme",TOOL_ICONS.erase,S.tool==="erase",()=>setInsideTool("erase"),
       "Gomme : glisse pour effacer","tool-gomme");
     toolBtn("Packs",packsIc,S.tool==="packs",setPackTool,
-      "Packs préfabriqués par pièce : cuisine, salle à manger, chambre, salon, salle de bain","tool-packs");
+      "Packs : pièces de vie, garage, cave, cave à vin, grenier, jardin sur le plan","tool-packs");
     toolBtn("Couleurs",paletteIc,BUILD.strip==="inside",()=>{
       BUILD.strip=BUILD.strip==="inside"?null:"inside";
       syncBuildStrip();renderBuildPanel();
@@ -6613,20 +7077,48 @@ function renderBuildPanel(){
     mats.appendChild(b);
   });
   const cat=$("#catalog");cat.innerHTML="";
-  CATALOG.forEach(item=>{
-    const b=document.createElement("button");
+  /* Categories en icones, meubles en icones : visuel d'abord */
+  if(!BUILD.catSel)BUILD.catSel=furnCatOf(S.catalogSel);
+  const tabs=document.createElement("div");tabs.className="cat-tabs";
+  tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Catégories de meubles");
+  FURN_CATS.forEach(c=>{
+    const t=document.createElement("button");t.type="button";
+    t.className=BUILD.catSel===c.id?"on":"";
+    t.setAttribute("role","tab");
+    t.setAttribute("aria-selected",BUILD.catSel===c.id?"true":"false");
+    t.setAttribute("aria-label","Catégorie "+c.name);
+    t.title=c.name;
+    t.innerHTML=catIcon(c.id)+"<span>"+c.name+"</span>";
+    t.onclick=()=>{BUILD.catSel=c.id;renderBuildPanel();};
+    tabs.appendChild(t);
+  });
+  cat.appendChild(tabs);
+  const grid=document.createElement("div");grid.className="catalog";
+  grid.style.display="grid";
+  CATALOG.filter(item=>furnCatOf(item.id)===BUILD.catSel).forEach(item=>{
+    const b=document.createElement("button");b.type="button";
     b.className=(S.tool==="object"&&S.catalogSel===item.id)?"on":"";
-    b.textContent=item.name;
+    b.setAttribute("aria-label",item.name+(item.garden?" · au jardin, dehors":""));
+    b.setAttribute("aria-pressed",b.className==="on"?"true":"false");
+    b.title=item.name;
+    b.innerHTML=furnIcon(item.id)+"<small>"+item.name+"</small>";
     b.onclick=()=>{S.catalogSel=item.id;S.tool="object";BUILD.moving=null;BUILD.strip=null;
       syncBuildStrip();
-      if(S.mode!=="build")setMode("build");renderBuildPanel();};
-    cat.appendChild(b);
+      if(S.mode!=="build")setMode("build");
+      if(item.garden&&S.level!==0){S.level=0;
+        if(typeof fitPlan==="function")fitPlan(true);}
+      renderBuildPanel();
+      toast(item.name+(item.garden?" · touche une case du jardin, sur le plan"
+        :" · touche une case du plan pour poser"));};
+    grid.appendChild(b);
   });
+  cat.appendChild(grid);
   const fb=$("#floor-btns");fb.innerHTML="";
   const floorBtn=(label,level)=>{
     const b=document.createElement("button");
     b.className=S.level===level?"on":"";b.textContent=label;
-    b.onclick=()=>{S.level=level;S.selection=null;renderBuildPanel();};
+    b.onclick=()=>{S.level=level;S.selection=null;
+      if(typeof fitPlan==="function")fitPlan(true);renderBuildPanel();};
     fb.appendChild(b);
   };
   if(S.basement)floorBtn("Sous-sol",-1);
@@ -6867,7 +7359,7 @@ function setGladeColor(kind,color){
 const ROOM_COLORS={"Séjour":"#d9c6a5","Cuisine":"#cfd8c2","Chambre":"#c9b8a6",
   "Chambre 2":"#b8c4c9","Salle de bain":"#c3d2d8","Salle d'eau":"#c3d2d8",
   "Bureau":"#d5c6a8","Palier":"#e3d5b8","Garage":"#a8a49a","Cave":"#9a8f7d",
-  "Atelier":"#c2b49a","Buanderie":"#bcc8bd"};
+  "Atelier":"#c2b49a","Buanderie":"#bcc8bd","Cave à vin":"#8d7d74","Grenier":"#cbb894"};
 function roomLayout(r,idx){
   const ix=Math.round(r.x),iy=Math.round(r.y);
   const iw=Math.max(3,Math.round(r.w)),ih=Math.max(3,Math.round(r.h));
@@ -6942,7 +7434,7 @@ function generateFloorShell(lv,r,idx,isTop){
     if(lv.walls[k]&&lv.walls[k].type==="door")lv.walls[k].type="window";
   }
   if(!isTop)lv.roof={};
-  lv.objects=objs.filter(o=>o.x>=ix&&o.x<ix+iw&&o.y>=iy&&o.y<iy+ih||o.garden);
+  lv.objects=objs.filter(o=>o.x>=ix&&o.x<ix+iw&&o.y>=iy&&o.y<iy+ih||o.garden||(CAT(o.type)&&CAT(o.type).garden));
   generateInterior(lv,r,idx);
   return lv;
 }
@@ -6973,6 +7465,7 @@ function regenerateHouseInteriors(){
 function applyGladeRect(r){
   ensureGlade();
   S.glade.rect={...r};S.glade.bornAt=now();
+  if(!S.glade.createdAt)S.glade.createdAt=now();
   regenerateHouseInteriors();
   S.level=0;S.roofInEdit=false;S.selection=null;BUILD.moving=null;
   /* si le cube se retrouve dans un mur, il ressort devant la porte */
@@ -7168,7 +7661,375 @@ function afterBuild(){
 }
 
 /* ---------- Parcelles & enchères ---------- */
+
+/* ===== Valeur d'une maison, en MC, simplement =====
+   Terrain + maison (surface, etages, pieces) + elements qui y
+   paraissent (meubles, jardin, luxe) + temps passe a construire
+   + anciennete en jours. Plus on construit, plus ca monte. */
+function ensureHouseMeta(){
+  ensureGlade();
+  if(S.glade.rect&&!S.glade.createdAt)
+    S.glade.createdAt=S.glade.bornAt||now();
+  if(!Number.isFinite(S.glade.buildMs))S.glade.buildMs=0;
+  if(!Number.isFinite(S.glade.buildEdits))S.glade.buildEdits=0;
+  return S.glade;
+}
+setInterval(()=>{
+  if(S&&S.entered&&S.mode==="build"&&typeof gladeRect==="function"&&gladeRect()){
+    ensureHouseMeta();S.glade.buildMs+=1000;
+  }
+},1000);
+function houseCharacteristics(){
+  const r=gladeRect();
+  let rooms=0,objects=0,garden=0,luxe=0;
+  [...S.levels,...(S.basement?[S.basement]:[])].forEach(lv=>{
+    rooms+=(lv.rooms||[]).length;
+    (lv.objects||[]).forEach(o=>{
+      const c=CAT(o.type);
+      if(c&&c.garden)garden++;else objects++;
+      luxe+=c?c.luxe:0;
+    });
+  });
+  const g=ensureHouseMeta();
+  const days=g.createdAt?Math.max(0,Math.floor((now()-g.createdAt)/86400000)):0;
+  return {rect:r,terrain:ownedTiles(),parcels:S.ownedRects.length,
+    surface:r?Math.round(r.w)*Math.round(r.h):0,
+    floors:S.levels.length,basement:!!S.basement,rooms,objects,garden,luxe,
+    buildMinutes:Math.floor((g.buildMs||0)/60000),
+    buildEdits:g.buildEdits||0,days};
+}
+function houseValue(){
+  const c=houseCharacteristics();
+  const terrain=c.parcels*400+c.terrain*2;
+  const maison=c.rect?c.surface*c.floors*18+(c.floors-1)*180+(c.basement?220:0)+c.rooms*35:0;
+  const elements=c.objects*12+c.garden*18+Math.round(c.luxe)*4;
+  const temps=c.buildMinutes*8+Math.min(400,c.buildEdits*2);
+  const anciennete=Math.min(365,c.days)*25;
+  const total=terrain+maison+elements+temps+anciennete;
+  return {...c,terrainMC:terrain,maisonMC:maison,elementsMC:elements,
+    tempsMC:temps,ancienneteMC:anciennete,total};
+}
+function parcelValue(rect,stats){
+  stats=stats||{};
+  const terrain=400+rect.w*rect.h*2;
+  const maison=stats.house?300+Math.round((stats.beauty||0)*2+(stats.luxe||0)*4):0;
+  return {terrain,maison,total:terrain+maison,
+    surface:rect.w*rect.h};
+}
+function houseValueHTML(){
+  const v=houseValue();
+  if(!v.rect)
+    return '<div class="label">Valeur de ta parcelle</div>'+
+      '<div class="value-big">'+fmt(v.total)+' MC</div>'+
+      '<div class="value-rows"><span>Terrain · '+v.terrain+' m² · '+
+      v.parcels+' parcelle'+(v.parcels>1?"s":"")+'</span><b>'+fmt(v.terrainMC)+' MC</b>'+
+      '<span>Dessine ta maison : sa valeur grandira avec elle</span><b></b></div>';
+  return '<div class="label">Valeur de ta maison</div>'+
+    '<div class="value-big">'+fmt(v.total)+' MC</div>'+
+    '<div class="value-rows">'+
+    '<span>Terrain · '+v.terrain+' m²</span><b>'+fmt(v.terrainMC)+' MC</b>'+
+    '<span>Maison · '+v.surface+' m² · '+v.floors+' étage'+(v.floors>1?"s":"")+
+      (v.basement?" + sous-sol":"")+' · '+v.rooms+' pièces</span><b>'+fmt(v.maisonMC)+' MC</b>'+
+    '<span>Éléments · '+v.objects+' meubles · '+v.garden+' au jardin</span><b>'+fmt(v.elementsMC)+' MC</b>'+
+    '<span>Temps à construire · '+v.buildMinutes+' min · '+v.buildEdits+' gestes</span><b>'+fmt(v.tempsMC)+' MC</b>'+
+    '<span>Ancienneté · '+v.days+' jour'+(v.days>1?"s":"")+'</span><b>'+fmt(v.ancienneteMC)+' MC</b>'+
+    '</div>';
+}
+
+/* ===== Proposer un achat, devant la maison d'un autre joueur =====
+   Bouton contextuel devant sa parcelle, montant en MC libre,
+   le proprietaire accepte ou refuse. Si accepte : vente directe
+   du titre de propriete, la parcelle fusionne a ton domaine. */
+const PARCEL_KEYS=["lina","noah","chloe","sam","absent","libre","hugo"];
+function parcelOwner(key,rect){
+  const n=S.neighbors.find(x=>x.id===key);
+  if(n)return {name:n.name,neighbor:n,beauty:n.beauty,luxe:n.luxe,house:true};
+  if(typeof NET!=="undefined"&&NET.online){
+    for(const rp of NET.players.values()){
+      const dx=Math.max(rect.x-rp.x,0,rp.x-(rect.x+rect.w));
+      const dy=Math.max(rect.y-rp.y,0,rp.y-(rect.y+rect.h));
+      if(Math.hypot(dx,dy)<=2.2)
+        return {name:rp.name,remote:rp,house:true};
+    }
+  }
+  return null;
+}
+function parcelInFront(){
+  const px=S.player.x,py=S.player.y;
+  let best=null;
+  PARCEL_KEYS.forEach(key=>{
+    const rect=RECT[key];
+    if(S.ownedRects.some(r=>r.x===rect.x&&r.y===rect.y))return;
+    const dx=Math.max(rect.x-px,0,px-(rect.x+rect.w));
+    const dy=Math.max(rect.y-py,0,py-(rect.y+rect.h));
+    const d=Math.hypot(dx,dy);
+    if(d>2.6)return;
+    const owner=parcelOwner(key,rect);
+    if(!owner)return; /* libre : achat immediat ou encheres, deja la */
+    if(!best||d<best.d)best={key,rect,owner,d};
+  });
+  return best;
+}
+function parcelValuesHTML(){
+  return PARCEL_KEYS.map(key=>{
+    const rect=RECT[key];
+    const owned=S.ownedRects.some(r=>r.x===rect.x&&r.y===rect.y);
+    const owner=owned?null:parcelOwner(key,rect);
+    const v=parcelValue(rect,owner||{});
+    const who=owned?"À toi":owner?"Maison de "+escapeHTML(owner.name)
+      :(S.auctions[key]?"Libre · en vente":"Libre");
+    return '<div class="card" style="padding:10px 14px"><div class="row">'+
+      '<h3 class="grow" style="margin:0">Parcelle '+key+'</h3>'+
+      '<span class="tag gold">'+fmt(v.total)+' MC</span></div>'+
+      '<p class="sub" style="margin:4px 0 0">'+who+' · terrain '+v.surface+' m²'+
+      (owner?' · devant sa maison, bouton Actions → Proposer un achat':"")+'</p></div>';
+  }).join("");
+}
+let offerTarget=null;
+const pendingOffers=new Map();
+function openOffer(key){
+  const rect=RECT[key];if(!rect)return;
+  const owner=parcelOwner(key,rect);
+  if(!owner){toast("Personne à qui proposer ici : cette parcelle est libre, achat ou enchères dans Parcelles");return;}
+  const v=parcelValue(rect,owner);
+  offerTarget={key,rect,owner,value:v.total};
+  $("#offer-title").textContent="Proposer un achat";
+  $("#offer-desc").textContent="Maison de "+owner.name+" · terrain "+v.surface+
+    " m² · valeur estimée "+fmt(v.total)+" MC. "+
+    owner.name+" acceptera ou refusera ; si oui, vente directe du titre de propriété.";
+  const input=$("#offer-amount");input.value=v.total;
+  $("#offer-balance").textContent="Ton solde : "+fmt(S.coins)+" MC · bloqués pendant l'attente, remboursés si refus.";
+  $("#offer-overlay").classList.add("open");
+  setTimeout(()=>{input.focus();input.select();},60);
+}
+function closeOffer(){$("#offer-overlay").classList.remove("open");offerTarget=null;}
+let lastOfferAt=0;
+function sendOffer(){
+  if(now()-lastOfferAt<10000){toast("Une offre à la fois : laisse le temps de répondre");return;}
+  if(!offerTarget)return;
+  const amount=Math.round(Number($("#offer-amount").value)||0);
+  const {key,owner}=offerTarget;
+  if(amount<=0){toast("Choisis un montant en MC");return;}
+  if(amount>S.coins){toast("Offre de "+fmt(amount)+" MC, solde "+fmt(S.coins)+" MC : pas assez");return;}
+  closeOffer();lastOfferAt=now();
+  if(!spend(amount,"offre d'achat en attente, maison de "+owner.name))return;
+  pendingOffers.set(key,{amount,owner:owner.name,at:now(),escrow:true});
+  setTimeout(()=>{
+    const pending=pendingOffers.get(key);
+    if(pending&&pending.escrow){
+      pendingOffers.delete(key);
+      earn(amount,"offre sans réponse, remboursement",{refund:true});
+      toast("Offre sans réponse : "+fmt(amount)+" MC remboursés");
+    }
+  },5*60000);
+  if(owner.remote&&typeof netSendChat==="function"&&NET.online){
+    netSendChat("[offre-achat] "+encodeURIComponent(owner.name)+" "+amount+" "+key,true)
+      .then(()=>toast("Offre envoyée à "+owner.name+" · "+fmt(amount)+" MC bloqués · en attente de sa réponse"))
+      .catch(()=>{
+        pendingOffers.delete(key);
+        earn(amount,"offre non envoyée, remboursement",{refund:true});
+        toast("Offre non envoyée : serveur injoignable, MC remboursés");
+      });
+    return;
+  }
+  /* habitant sur place : il repond librement, sans pression */
+  const v=parcelValue(RECT[key],owner);
+  setTimeout(()=>{
+    if(amount>=v.total*0.9)completePurchase(key,amount,owner.name);
+    else{pendingOffers.delete(key);
+      earn(amount,"offre refusée, remboursement",{refund:true});
+      toast(owner.name+" refuse "+fmt(amount)+" MC pour sa maison (valeur estimée "+fmt(v.total)+" MC). Sans conséquence.");
+      if(owner.neighbor)bubble(owner.neighbor,"Merci, mais je reste chez moi.",4200);}
+  },900);
+}
+function completePurchase(key,amount,ownerName){
+  const rect=RECT[key];if(!rect)return;
+  if(S.ownedRects.some(r=>r.x===rect.x&&r.y===rect.y)){
+    toast("Cette parcelle est déjà à toi");pendingOffers.delete(key);return;}
+  const pending=pendingOffers.get(key);
+  if(!(pending&&pending.escrow&&pending.amount===amount))
+    if(!spend(amount,"achat direct de la maison de "+ownerName))return;
+  pendingOffers.delete(key);
+  S.ownedRects.push({...rect});
+  if(S.auctions[key]){S.auctions[key].status="won";
+    S.auctions[key].current=amount;S.auctions[key].leader="player";}
+  burst(rect.x+rect.w/2,rect.y+rect.h/2);
+  toast("Vente directe acceptée : titre de propriété transféré, parcelle de "+
+    ownerName+" à toi pour "+fmt(amount)+" MC");
+  chatSys(pseudo()+" achète la maison de "+ownerName+" pour "+fmt(amount)+" MC : vente directe du titre.");
+  renderAuctions();afterBuild();
+}
+/* Protocole d'offre dans le chat serveur : jamais affiche brut,
+   jamais garde en historique (voir confidentialite). */
+function netHandleOffer(m){
+  const match=/^\[offre-(achat|acceptee|refusee)\]\s+(\S+)\s+(\d+)\s+(\w+)$/
+    .exec(String(m.message||"").trim());
+  if(!match)return false;
+  const [,kind,targetRaw,amountRaw,key]=match;
+  let target=targetRaw;try{target=decodeURIComponent(targetRaw);}catch(e){}
+  const amount=Number(amountRaw);
+  if(!PARCEL_KEYS.includes(key)||!Number.isFinite(amount)||amount<=0||amount>100000)
+    return true;
+  if(m.pseudo===pseudo())return true;
+  if(kind==="achat"&&target===pseudo()){
+    if(amount>houseValue().total*2)return true; /* offre hors valeur : ignoree */
+    confirmBox("Proposition d'achat",
+      m.pseudo+" te propose "+fmt(amount)+" MC pour ta maison et ta parcelle. "+
+      "Si tu acceptes, vente directe du titre de propriété : tu reçois les MC, "+
+      "la parcelle devient la sienne. Tu peux refuser, sans conséquence.",
+      ()=>{
+        earn(amount,"vente directe de ta maison à "+m.pseudo);
+        if(typeof netSendChat==="function")
+          netSendChat("[offre-acceptee] "+encodeURIComponent(m.pseudo)+" "+amount+" "+key,true).catch(()=>{});
+        toast("Vente acceptée · +"+fmt(amount)+" MC · titre transféré à "+m.pseudo);
+      },
+      {yes:"Accepter · "+fmt(amount)+" MC",no:"Refuser",
+       onNo:()=>{
+         if(typeof netSendChat==="function")
+           netSendChat("[offre-refusee] "+encodeURIComponent(m.pseudo)+" "+amount+" "+key,true).catch(()=>{});
+         toast("Offre de "+m.pseudo+" refusée, sans conséquence");
+       }});
+  }else if(kind==="acceptee"&&target===pseudo()){
+    const pending=pendingOffers.get(key);
+    if(pending&&pending.amount===amount&&pending.owner===m.pseudo)
+      completePurchase(key,amount,m.pseudo);
+  }else if(kind==="refusee"&&target===pseudo()){
+    const pending=pendingOffers.get(key);
+    if(pending&&pending.amount===amount&&pending.owner===m.pseudo){
+      pendingOffers.delete(key);
+      if(pending.escrow)earn(amount,"offre refusée, remboursement",{refund:true});
+      toast("Ton offre de "+fmt(amount)+" MC a été refusée par "+m.pseudo+" · MC remboursés, sans conséquence");
+    }
+  }
+  return true;
+}
+
+/* ===== Internet du jeu entre les villes : MimsNet =====
+   Depuis l'ordinateur a la maison, une annonce simple (vente,
+   recherche, evenement) part sur le reseau du jeu et se lit sur
+   l'ordinateur de chaque maison, dans toutes les villes.
+   Publique et ephemere : aucun historique de discussion privee. */
+const ANNONCE_TYPES={vente:"Vente",recherche:"Recherche",evenement:"Événement"};
+let mimsnetFilter="toutes";
+function annoncesAll(){
+  const own=(life().annonces||[]).map(a=>({...a,mine:true}));
+  const remote=(NET.annonces||[]).filter(a=>!own.some(o=>o.uid===a.uid));
+  const cutoff=now()-7*86400000;
+  return [...own,...remote].filter(a=>a.at>cutoff)
+    .sort((a,b)=>b.at-a.at).slice(0,60);
+}
+function annonceAge(at){
+  const min=Math.max(0,Math.floor((now()-at)/60000));
+  if(min<60)return min<=1?"à l'instant":"il y a "+min+" min";
+  const h=Math.floor(min/60);
+  if(h<24)return "il y a "+h+" h";
+  return "il y a "+Math.floor(h/24)+" j";
+}
+function renderMimsNet(){
+  const filters=$("#mimsnet-filters"),list=$("#mimsnet-list");
+  if(!filters||!list)return;
+  filters.innerHTML="";
+  [["toutes","Toutes"],["vente","Vente"],["recherche","Recherche"],
+   ["evenement","Événement"]].forEach(([id,label])=>{
+    const b=document.createElement("button");
+    b.className="btn small"+(mimsnetFilter===id?"":" ghost");
+    b.textContent=label;b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",mimsnetFilter===id?"true":"false");
+    b.onclick=()=>{mimsnetFilter=id;renderMimsNet();};
+    filters.appendChild(b);
+  });
+  const rows=annoncesAll().filter(a=>mimsnetFilter==="toutes"||a.type===mimsnetFilter);
+  list.innerHTML=rows.length?rows.map(a=>
+    '<div class="list-row"><div class="grow">'+
+    '<b>'+(ANNONCE_TYPES[a.type]||"Annonce")+
+    (a.price?' · '+fmt(a.price)+' MC':"")+'</b>'+
+    '<div class="sub" style="margin:0">'+escapeHTML(a.text)+'</div>'+
+    '<div class="sub" style="margin:0">'+escapeHTML(a.who)+' · '+
+    escapeHTML(cityName(a.cityId||S.cityId))+' · '+annonceAge(a.at)+
+    (a.pending?' · en attente du réseau':"")+'</div></div>'+
+    (a.mine?'<button class="btn small ghost" data-annonce-del="'+a.uid+
+      '" aria-label="Retirer mon annonce">Retirer</button>':"")+
+    '</div>').join("")
+    :'<p class="sub">Aucune annonce pour l\'instant, dans aucune ville. La première peut être la tienne.</p>';
+  list.querySelectorAll("[data-annonce-del]").forEach(b=>
+    b.onclick=()=>deleteAnnonce(b.dataset.annonceDel));
+}
+function openMimsNet(){
+  renderMimsNet();
+  $("#mimsnet-overlay").classList.add("open");
+}
+let lastAnnonceAt=0;
+function publishAnnonce(){
+  if(now()-lastAnnonceAt<30000){toast("Une annonce à la fois : réessaie dans quelques secondes");return;}
+  const type=$("#mimsnet-type").value;
+  const rawText=$("#mimsnet-text").value.trim().replace(/\s+/g," ");
+  const modA=moderateText(rawText);
+  if(modA.severe){toast("Annonce non publiée : ce contenu n'a pas sa place sur le réseau du jeu");return;}
+  const text=modA.text;
+  const price=Math.max(0,Math.round(Number($("#mimsnet-price").value)||0));
+  if(text.length<4){toast("Écris ton annonce en quelques mots");return;}
+  const a={uid:"a"+now().toString(36)+Math.floor(Math.random()*999),
+    type,price:type==="vente"?price:0,text,who:pseudo(),
+    cityId:S.cityId,at:now(),pending:true};
+  const L=life();L.annonces=L.annonces||[];
+  L.annonces.push(a);L.annonces=L.annonces.slice(-20);
+  $("#mimsnet-text").value="";$("#mimsnet-price").value="";
+  lastAnnonceAt=now();renderMimsNet();sendAnnonce(a);
+}
+function sendAnnonce(a){
+  if(typeof netSendChat!=="function"||!NET.online){
+    toast("Annonce gardée sur ton ordinateur : elle partira sur le réseau dès la connexion");
+    return;
+  }
+  netSendChat("[annonce] "+a.uid+" "+a.type+" "+a.price+" "+a.cityId+" "+a.text,true)
+    .then(()=>{a.pending=false;renderMimsNet();
+      toast("Annonce publiée : visible sur les ordinateurs de toutes les villes");})
+    .catch(()=>toast("Réseau injoignable : annonce gardée sur ton ordinateur"));
+}
+function flushAnnonces(){
+  (life().annonces||[]).filter(a=>a.pending).forEach(sendAnnonce);
+}
+function deleteAnnonce(uid){
+  const L=life();
+  L.annonces=(L.annonces||[]).filter(a=>a.uid!==uid);
+  if(typeof netSendChat==="function"&&NET.online)
+    netSendChat("[annonce-suppr] "+uid,true).catch(()=>{});
+  renderMimsNet();toast("Annonce retirée du réseau");
+}
+function netHandleAnnonce(m){
+  const raw=String(m.message||"").trim();
+  let match=/^\[annonce-suppr\]\s+(\S+)$/.exec(raw);
+  if(match){
+    NET.annonces=(NET.annonces||[]).filter(a=>a.uid!==match[1]);
+    if($("#mimsnet-overlay").classList.contains("open"))renderMimsNet();
+    return true;
+  }
+  match=/^\[annonce\]\s+(\S+)\s+(vente|recherche|evenement)\s+(\d+)\s+(\w+)\s+(.+)$/.exec(raw);
+  if(!match)return false;
+  const [,uid,type,price,cityId,textRaw]=match;
+  if(!/^[a-z0-9]{4,24}$/i.test(uid)||Number(price)>100000||
+     !CITIES.some(c=>c.id===cityId))return true;
+  const text=moderateText(textRaw).text;
+  NET.annonces=NET.annonces||[];
+  if(!NET.annonces.some(a=>a.uid===uid)){
+    NET.annonces.push({uid,type,price:Number(price),cityId,
+      text:text.slice(0,160),who:m.pseudo||"Un voisin",
+      at:m.at?Number(m.at):now()});
+    NET.annonces=NET.annonces.slice(-60);
+  }
+  if($("#mimsnet-overlay").classList.contains("open"))renderMimsNet();
+  return true;
+}
 function renderParcelsInfo(){
+  const hv=$("#house-value");if(hv)hv.innerHTML=houseValueHTML();
+  const bhv=$("#build-house-value");
+  if(bhv){const v=houseValue();
+    bhv.textContent=v.rect?"Valeur estimée · "+fmt(v.total)+" MC · "+
+      v.floors+" étage"+(v.floors>1?"s":"")+" · "+v.rooms+" pièces · "+
+      (v.objects+v.garden)+" éléments · "+v.days+" jour"+(v.days>1?"s":"")
+      :"Valeur du terrain · "+fmt(v.total)+" MC";}
+  const pv=$("#parcel-values");
+  if(pv&&typeof parcelValuesHTML==="function")pv.innerHTML=parcelValuesHTML();
   $("#domain-size").textContent=ownedTiles()+" cases · "+S.ownedRects.length+" parcelle"+(S.ownedRects.length>1?"s":"");
   $("#domain-desc").textContent=S.ownedRects.length>1
     ?"Ton domaine fusionné couvre plusieurs parcelles côte à côte : l'éditeur couvre tout, construis à cheval sur les anciennes limites !"
@@ -7205,8 +8066,11 @@ function auctionCardHTML(a){
   }else{
     body='<p class="sub" style="margin:0">'+personName(a.leader)+' a remporté cette parcelle pour '+fmt(a.current)+' MC. Ton argent bloqué t\'a été rendu. Une autre occasion viendra !</p>';
   }
+  const av=parcelValue(a.rect,{});
   return '<div class="card auction"><div class="row"><h3 class="grow">'+a.title+'</h3>'+status+'</div>'+
-    '<p class="sub">'+a.desc+'</p>'+body+'</div>';
+    '<p class="sub">'+a.desc+'</p>'+
+    '<p class="sub" style="margin:0 0 8px">Terrain '+av.surface+' m² · valeur estimée <b>'+
+    fmt(av.total)+' MC</b></p>'+body+'</div>';
 }
 function renderAuctions(){
   renderParcelsInfo();
@@ -7231,7 +8095,7 @@ function updateAuctionCard(a){
     }
   }
   const log=$("#log-"+a.id);
-  if(log)log.innerHTML=a.log.slice(-4).reverse().map(e=>"<li><b>"+personName(e.who)+"</b> · "+fmt(e.amount)+" MC</li>").join("");
+  if(log)log.innerHTML=a.log.slice(-4).reverse().map(e=>"<li><b>"+escapeHTML(personName(e.who))+"</b> · "+fmt(e.amount)+" MC</li>").join("");
 }
 $$("#bid-steps button").forEach(b=>b.onclick=()=>{
   S.bidStep=+b.dataset.step;
@@ -7825,12 +8689,14 @@ function commitGhost(ghost){
       if(ghost.moving){
         /* déplacer est gratuit, l'objet de surface suit son meuble */
         moveObjectTo(lv,ghost.moving,t.x,t.y,ghost.placement);
+        if(typeof tutFlag==="function")tutFlag("furniture");
         S.selection={kind:"object",obj:ghost.moving};
         BUILD.moving=null;
         return;
       }
       const item=ghost.item||CAT(S.catalogSel);
       const obj={id:Math.random().toString(36).slice(2),type:item.id,x:t.x,y:t.y,
+        garden:!!item.garden,
         rot:BUILD.ghostRot||0,
         color:S.color,icon:item.icon,placedAt:now(),
         cost:typeof foreignFurniturePrice==="function"?foreignFurniturePrice(item):0,
@@ -7840,6 +8706,7 @@ function commitGhost(ghost){
         obj.supportId=ghost.placement.supportId;
       }
       lv.objects.push(obj);S.selection={kind:"object",obj};
+      if(typeof tutFlag==="function")tutFlag(item.garden?"garden":"furniture");
     }else if(tool==="erase"){
       const objectsOnly=(BUILD.step||1)===3;
       ghost.items.forEach(t=>{
@@ -7863,8 +8730,9 @@ function commitGhost(ghost){
     }
   });
   if(typeof asmrPlay==="function")
-    asmrPlay(tool==="door"?"door":tool==="wall"?"stone":tool==="floor"?"wood":
-      tool==="erase"?"leaves":(ghost.item&&ghost.item.garden)?"garden":"wood");
+    asmrPlay(tool==="door"?"door":tool==="wall"?"wallSoft":tool==="floor"?"wood":
+      tool==="erase"?(erasedWalls?"wallRemove":"leaves")
+      :(ghost.item&&ghost.item.garden)?"garden":"wood");
   if(tool==="erase"){
     if(erasedNames.length===1)
       toast(erasedNames[0]+" supprimé · ↩ Annuler si tu changes d'avis");
@@ -8049,6 +8917,7 @@ function applyHouse(m,spot){
   ensureGlade();
   S.glade.rect={x:rx,y:ry,w:m.w,h:m.h};
   S.glade.wall=m.wall;S.glade.roof=m.roof;S.glade.bornAt=now();
+  if(!S.glade.createdAt)S.glade.createdAt=now();
   regenerateHouseInteriors();
   BUILD.mode="glade";S.tool="glade";BUILD.strip="glade";syncBuildStrip();
 }
@@ -8599,11 +9468,11 @@ PACKS.garage={name:"Garage",room:"Garage",pref:[3,2],floor:"#a8a49a",mat:"pierre
     {name:"Classique",floor:"#a8a49a",c:{wood:"#8a5a3b",accent:"#46617a"}},
     {name:"Moderne",floor:"#dfe8e6",c:{wood:"#4a4a52",accent:"#39c2b0"}}],
   layout:(w,h,c)=>{
-    const it=[["coffre",0,0,c.wood]];
-    if(w>=2)it.push(["tonneau",1,0,c.wood]);
-    if(w>=3)it.push(["bureau",2,0,c.wood]);
-    if(h>=2){it.push(["tapis",0,1,c.accent]);
-      if(w>=3)it.push(["chaise",2,1,c.wood]);}
+    const it=[["etabli",0,0,c.wood],["lampe",0,0,"#f4d35e"]];
+    if(w>=2)it.push(["velo",1,0,c.accent]);
+    if(w>=3)it.push(["etagere",2,0,c.wood]);
+    if(h>=2){it.push(["coffre",0,1,c.wood]);
+      if(w>=3)it.push(["tonneau",2,1,c.wood]);}
     return it;}};
 PACKS.cave={name:"Cave",room:"Cave",pref:[3,2],floor:"#9a8f7d",mat:"pierre",
   variants:[
@@ -8611,11 +9480,55 @@ PACKS.cave={name:"Cave",room:"Cave",pref:[3,2],floor:"#9a8f7d",mat:"pierre",
     {name:"Moderne",floor:"#a8a49a",c:{wood:"#4a4a52",accent:"#46617a"}}],
   layout:(w,h,c)=>{
     const it=[["tonneau",0,0,c.wood]];
-    if(w>=2)it.push(["tonneau",1,0,c.wood]);
+    if(w>=2)it.push(["etagere",1,0,c.wood]);
     if(w>=3)it.push(["coffre",2,0,c.wood]);
     if(h>=2){it.push(["tonneau",0,1,c.wood]);
       if(w>=3)it.push(["coffre",2,1,c.accent]);}
     return it;}};
+PACKS.caveavin={name:"Cave à vin",room:"Cave à vin",pref:[3,2],floor:"#8d7d74",mat:"pierre",
+  variants:[
+    {name:"Classique",floor:"#8d7d74",c:{wood:"#5d4033",accent:"#7a3049"}},
+    {name:"Moderne",floor:"#9a8f7d",c:{wood:"#4a4a52",accent:"#46617a"}},
+    {name:"Campagne",floor:"#a08b6d",c:{wood:"#8a5a3b",accent:"#9c4a3c"}}],
+  layout:(w,h,c)=>{
+    const it=[["casiervin",0,0,c.wood]];
+    if(w>=2)it.push(["casiervin",1,0,c.wood]);
+    if(w>=3)it.push(["tonneau",2,0,c.wood]);
+    if(h>=2){it.push(["table",0,1,c.wood],["lampe",0,1,"#f4d35e"]);
+      if(w>=3)it.push(["chaise",2,1,c.accent]);}
+    return it;}};
+PACKS.grenier={name:"Grenier",room:"Grenier",pref:[3,3],floor:"#cbb894",mat:"bois",
+  variants:[
+    {name:"Classique",floor:"#cbb894",c:{wood:"#8a5a3b",accent:"#6d5c8d"}},
+    {name:"Moderne",floor:"#dfe8e6",c:{wood:"#4a4a52",accent:"#39c2b0"}},
+    {name:"Campagne",floor:"#e3d5b8",c:{wood:"#b08a45",accent:"#d9a7b8"}}],
+  layout:(w,h,c)=>{
+    const it=[["coffre",0,0,c.wood],["biblio",w-1,0,c.wood]];
+    if(w>=3)it.push(["etagere",1,0,c.wood]);
+    if(h>=2){it.push(["tapis",Math.floor(w/2),1,c.accent]);
+      if(w>=3)it.push(["chaise",w-1,1,c.wood]);}
+    if(h>=3){it.push(["lit",0,2,c.accent]);
+      if(w>=2)it.push(["lampe",w-1,2,"#f4d35e"]);}
+    return it;}};
+/* Jardin : pas une piece de la maison, une zone de la parcelle,
+   disposee sur le meme plan 2D, autour de la maison. */
+PACKS.jardin={name:"Jardin",room:"Jardin",garden:true,pref:[3,3],floor:"#7fae7e",mat:"pierre",
+  variants:[
+    {name:"Fleuri",c:{wood:"#8a5a3b",accent:"#d9a7b8"}},
+    {name:"Fontaine",c:{wood:"#8a5a3b",accent:"#46617a"}},
+    {name:"Détente",c:{wood:"#bf6a44",accent:"#315c49"}}],
+  layout:(w,h,c)=>{
+    if(c.accent==="#46617a")return[["arbre",0,0,"#4d7d55"],["fleurs",1,0,"#d9a7b8"],
+      ["banc",2,0,c.wood],["fleurs",0,1,"#e9e2cf"],["fontaine",1,1,c.accent],
+      ["fleurs",2,1,"#b08a45"],["banc",0,2,c.wood],["fleurs",1,2,"#9a86b8"],
+      ["arbre",2,2,"#4d7d55"]];
+    if(c.accent==="#315c49")return[["arbre",0,0,"#4d7d55"],["hamac",1,0,c.accent],
+      ["arbre",2,0,"#4d7d55"],["fleurs",0,1,"#d9a7b8"],["banc",1,1,c.wood],
+      ["fleurs",2,1,"#e9e2cf"],["balançoire",0,2,c.wood],["fleurs",1,2,"#b08a45"],
+      ["piscine",2,2,"#57b6cf"]];
+    return[["arbre",0,0,"#4d7d55"],["fleurs",1,0,c.accent],["fleurs",2,0,"#e9e2cf"],
+      ["fleurs",0,1,"#b08a45"],["banc",1,1,c.wood],["fleurs",2,1,"#9a86b8"],
+      ["balançoire",0,2,c.wood],["fleurs",1,2,"#d9a7b8"],["fontaine",2,2,"#46617a"]];}};
 PACKS.atelier={name:"Atelier",room:"Atelier",pref:[3,2],floor:"#c2b49a",mat:"bois",
   variants:[
     {name:"Classique",floor:"#c2b49a",c:{wood:"#8a5a3b",accent:"#315c49"}},
@@ -8637,12 +9550,28 @@ PACKS.buanderie={name:"Buanderie",room:"Buanderie",pref:[3,2],floor:"#bcc8bd",ma
     if(h>=2){it.push(["tapis",0,1,c.accent]);
       if(w>=3)it.push(["chaise",2,1,c.wood]);}
     return it;}};
-const PACK_ORDER=["cuisine","salleamanger","chambre","salon","bain","bureau"];
+const PACK_GROUPS=[
+  {name:"Pièces de vie",kinds:["cuisine","salleamanger","salon","chambre","bain","bureau"]},
+  {name:"Sous-sol · rangement",kinds:["garage","cave","caveavin","grenier","atelier","buanderie"]},
+  {name:"Dehors · sur le plan",kinds:["jardin"]}];
+const PACK_ORDER=PACK_GROUPS.flatMap(g=>g.kinds);
+const PACK_ICONS={
+  cuisine:FURN_ICONS.cuisine,salleamanger:FURN_ICONS.table,salon:FURN_ICONS.canape,
+  chambre:FURN_ICONS.lit,bain:FURN_ICONS.baignoire,bureau:FURN_ICONS.bureau,
+  garage:'<path d="M4 21V10l8-6 8 6v11"/><path d="M7 21v-7h10v7M7 17h10M7 14h10"/>',
+  cave:FURN_ICONS.tonneau,caveavin:FURN_ICONS.casiervin,
+  grenier:'<path d="m3 11 9-7 9 7"/><path d="M6 9.5V21h12V9.5"/><rect x="9.5" y="14" width="5" height="4"/>',
+  atelier:FURN_ICONS.etabli,buanderie:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><circle cx="8.5" cy="6" r=".8" fill="currentColor"/>',
+  jardin:FURN_ICONS.arbre};
+const packIcon=kind=>'<span class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" '+
+  'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+
+  (PACK_ICONS[kind]||FURN_ICONS.coffre)+'</svg></span>';
 function packKindForRoom(name){
   return {"Cuisine":"cuisine","Salle à manger":"salleamanger",
     "Chambre":"chambre","Chambre 2":"chambre","Séjour":"salon",
     "Salon":"salon","Salle de bain":"bain","Salle d'eau":"bain",
     "Bureau":"bureau","Garage":"garage","Cave":"cave",
+    "Cave à vin":"caveavin","Grenier":"grenier",
     "Atelier":"atelier","Buanderie":"buanderie"}[name]||null;
 }
 function packSelectedRoom(lv){
@@ -8773,7 +9702,130 @@ function ensureDefaultPacksAll(){
   if(S.basement)placed+=installDefaultPacks(S.basement);
   return placed;
 }
+
+/* ===== Pack jardin, sur le plan 2D de la parcelle =====
+   Le jardin fait partie du plan : au rez-de-chaussée, la parcelle
+   entière est à plat, maison au milieu, jardin autour. Le pack
+   se pose dans une zone libre dehors, jamais devant la porte. */
+function gardenPackObjects(){
+  return (S.levels[0]?S.levels[0].objects:[]).filter(o=>o.packKind==="jardin");
+}
+function gardenOutsideObjects(){
+  return (S.levels[0]?S.levels[0].objects:[])
+    .filter(o=>!insideHouseTile(o.x,o.y));
+}
+function gardenSpot(w,h){
+  const lv=S.levels[0];if(!lv)return null;
+  const r=gladeRect(),d=r?doorInfo(r):null;
+  const doorOut=d?{x:Math.floor(d.cx+d.ox*0.6),y:Math.floor(d.cy+d.oy*0.6)}:null;
+  const pt=playerTile();
+  const others=lv.objects.filter(o=>o.packKind!=="jardin");
+  const cands=[];
+  for(const rect of S.ownedRects)
+    for(let y=rect.y;y+h<=rect.y+rect.h;y++)
+      for(let x=rect.x;x+w<=rect.x+rect.w;x++){
+        let ok=true;
+        for(let tx=x;tx<x+w&&ok;tx++)for(let ty=y;ty<y+h&&ok;ty++){
+          if(insideHouseTile(tx,ty)||!inOwned(tx,ty))ok=false;
+          else if(doorOut&&tx===doorOut.x&&ty===doorOut.y)ok=false;
+          else if(pt.x===tx&&pt.y===ty&&S.level===0)ok=false;
+          else if(others.some(o=>o.x===tx&&o.y===ty))ok=false;
+        }
+        if(!ok)continue;
+        /* collé à la maison d'abord, côté jardin visible ensuite */
+        const dx=r?Math.max(r.x-(x+w),x-(r.x+r.w),0):0;
+        const dy=r?Math.max(r.y-(y+h),y-(r.y+r.h),0):0;
+        cands.push({x,y,score:dx+dy});
+      }
+  cands.sort((a,b)=>a.score-b.score||b.y-a.y||a.x-b.x);
+  return cands[0]||null;
+}
+function applyGardenPack(variantIdx){
+  if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
+  const pack=PACKS.jardin;
+  const variant=pack.variants[variantIdx]||pack.variants[0];
+  const items=pack.layout(3,3,variant.c);
+  const spot=gardenSpot(3,3);
+  if(!spot){
+    toast("Pas de zone libre de 3 × 3 au jardin · supprime un objet dehors, ou agrandis ton domaine");
+    return;
+  }
+  const roomLike={name:"Pack Jardin "+variant.name,items,garden:true};
+  const pose=()=>buildCommit(()=>{
+    if(typeof chargeForeignRoom==="function")chargeForeignRoom(roomLike);
+    const lv=S.levels[0];
+    lv.objects=lv.objects.filter(o=>o.packKind!=="jardin");
+    const packId="pack"+Math.random().toString(36).slice(2,9);
+    items.forEach(([type,dx,dy,color])=>{
+      const x=spot.x+dx,y=spot.y+dy;
+      const p=objectPlacement(lv.objects,type,x,y,null);
+      if(!p)return;
+      lv.objects.push({id:Math.random().toString(36).slice(2),type,x,y,
+        rot:0,color,placedAt:now(),garden:true,
+        cost:typeof foreignFurniturePrice==="function"
+          ?foreignFurniturePrice(CAT(type)):0,
+        layer:p.layer,pack:packId,packKind:"jardin",
+        packVariant:variantIdx,packRot:0,packW:3,packH:3,
+        packX:spot.x,packY:spot.y});
+    });
+    S.selection=null;BUILD.moving=null;
+  });
+  const done=()=>{
+    S.level=0;pose();
+    if(typeof tutFlag==="function")tutFlag("garden");
+    if(typeof asmrPlay==="function")asmrPlay("garden");
+    if(typeof fitPlan==="function")fitPlan(true);
+    toast("Pack Jardin "+variant.name+" en place, sur le plan · touche un objet pour le déplacer");
+    renderBuildPanel();
+  };
+  if(typeof confirmForeignRoom==="function"&&confirmForeignRoom(roomLike,done))return;
+  done();
+}
+function rotateGardenPack(){
+  const objs=gardenPackObjects();
+  if(!objs.length){toast("Pose d'abord un pack jardin, puis fais-le pivoter");return;}
+  const x0=Math.min(...objs.map(o=>o.x)),y0=Math.min(...objs.map(o=>o.y));
+  const lv=S.levels[0];
+  const others=lv.objects.filter(o=>o.packKind!=="jardin");
+  const rotated=objs.map(o=>[o,x0+(2-(o.y-y0)),y0+(o.x-x0)]);
+  for(const [o,nx,ny] of rotated){
+    if(insideHouseTile(nx,ny)||!inOwned(nx,ny)||
+       others.some(q=>q.x===nx&&q.y===ny)){
+      toast("Rotation refusée en douceur : le jardin pivoté gênerait la maison ou un objet");
+      return;
+    }
+  }
+  buildCommit(()=>{rotated.forEach(([o,nx,ny])=>{
+    o.x=nx;o.y=ny;o.rot=((o.rot||0)+1)%4;
+    o.packRot=((o.packRot||0)+1)%4;o.packX=x0;o.packY=y0;});});
+  if(typeof asmrPlay==="function")asmrPlay("garden");
+  toast("Jardin pivoté sur le plan");
+  renderBuildPanel();
+}
+function emptyGarden(){
+  const objs=gardenOutsideObjects();
+  if(!objs.length){toast("Le jardin est déjà vide");return;}
+  const key="jardin";
+  if(BUILD.emptyArm!==key||now()-(BUILD.emptyArmAt||0)>4000){
+    BUILD.emptyArm=key;BUILD.emptyArmAt=now();renderBuildPanel();
+    toast("Touche encore « Vider le jardin » pour enlever "+objs.length+" objet"+(objs.length>1?"s":""));
+    setTimeout(()=>{if(BUILD.emptyArm===key){BUILD.emptyArm=null;renderBuildPanel();}},4100);
+    return;
+  }
+  BUILD.emptyArm=null;
+  buildCommit(()=>{
+    const refund=objs.reduce((sum,o)=>sum+(o.cost||0),0);
+    S.levels[0].objects=S.levels[0].objects.filter(o=>!objs.includes(o));
+    if(S.selection&&objs.includes(S.selection.obj))S.selection=null;
+    if(BUILD.moving&&objs.includes(BUILD.moving))BUILD.moving=null;
+    if(refund)refundBuild(refund,"jardin vidé");
+  });
+  if(typeof asmrPlay==="function")asmrPlay("leaves");
+  toast("Jardin vidé · ↩ Annuler si tu changes d'avis");
+  renderBuildPanel();
+}
 function applyPack(kind,variantIdx){
+  if(kind==="jardin"){applyGardenPack(variantIdx);return;}
   const lv=buildLevel();
   if(!lv||!gladeRect()){toast("Dessine d'abord ta maison");return;}
   const sel=packSelectedRoom(lv);
@@ -8804,6 +9856,7 @@ function applyPack(kind,variantIdx){
     if(typeof asmrPlay==="function")asmrPlay("wood");
     const anchorName=kind==="chambre"?" · le lit reste à sa place initiale"
       :kind==="cuisine"?" · la cuisinière reste à sa place initiale":"";
+    if(typeof tutFlag==="function")tutFlag("pack");
     toast("Pack "+pack.name+" "+variant.name+" en place"+anchorName+
       " · touche un meuble pour le changer seul");
     renderBuildPanel();
@@ -8937,19 +9990,25 @@ function renderPacksStrip(){
     '<span class="packs-room">'+escapeHTML(room.name)+' · '+room.w+' × '+room.h+
     '</span></div>'+
     '<div class="packs-hint">Déjà installé par défaut dans chaque pièce : '+
-    'rien à choisir pour profiter de ta maison. Les packs laissent '+
-    'toujours un passage : rien devant les portes ni l\u2019escalier. '+
-    'Touche une pièce puis un pack seulement si tu veux changer ; '+
-    'un meuble se change seul au doigt.</div>'+
-    '<div class="packs-grid">';
-  PACK_ORDER.forEach(kind=>{
-    const pack=PACKS[kind];
-    const on=current&&current.kind===kind;
-    html+='<button type="button" data-pack="'+kind+'" class="'+(on?"on":"")+
-      '" aria-pressed="'+(on?"true":"false")+'"><b>'+pack.name+'</b><small>'+
-      pack.pref[0]+' × '+pack.pref[1]+(on?" · en place ✓":"")+'</small></button>';
+    'rien à choisir pour profiter de ta maison. Touche une pièce du plan, '+
+    'puis une icône. Garage, cave et cave à vin vivent au sous-sol '+
+    '(bouton Sous-sol), le grenier sous le toit, le jardin dehors, '+
+    'sur le même plan. Rien ne bouche les portes ni l\u2019escalier.</div>';
+  const gardenObjs=typeof gardenPackObjects==="function"?gardenPackObjects():[];
+  const gardenCurrent=gardenObjs.length?gardenObjs[0]:null;
+  PACK_GROUPS.forEach(group=>{
+    html+='<div class="packs-cat">'+group.name+'</div><div class="packs-grid">';
+    group.kinds.forEach(kind=>{
+      const pack=PACKS[kind];
+      const on=kind==="jardin"?!!gardenCurrent
+        :!!(current&&current.kind===kind);
+      html+='<button type="button" data-pack="'+kind+'" class="'+(on?"on":"")+
+        '" aria-pressed="'+(on?"true":"false")+'" aria-label="Pack '+pack.name+
+        '" title="Pack '+pack.name+'">'+packIcon(kind)+'<b>'+pack.name+'</b><small>'+
+        pack.pref[0]+' × '+pack.pref[1]+(on?" · en place ✓":"")+'</small></button>';
+    });
+    html+='</div>';
   });
-  html+='</div>';
   if(current){
     const pack=PACKS[current.kind];
     html+='<div class="packs-sub">Autre pack '+pack.name.toLowerCase()+
@@ -8970,6 +10029,22 @@ function renderPacksStrip(){
       'seulement si ça rentre, sinon refus en douceur. Le point violet marque '+
       'le lit et la cuisinière, qui restent à leur place initiale.</div>';
   }
+  if(gardenCurrent){
+    const gpack=PACKS.jardin;
+    html+='<div class="packs-sub">Autre pack jardin'+
+      (foreign?" · à acheter ici":" · gratuit chez toi")+'</div>'+
+      '<div class="packs-variants">';
+    gpack.variants.forEach((v,i)=>{
+      const price=foreign&&typeof foreignRoomPrice==="function"
+        ?foreignRoomPrice({name:gpack.name,items:gpack.layout(3,3,v.c),garden:true}):0;
+      html+='<button type="button" data-garden-variant="'+i+'" class="'+
+        (i===(gardenCurrent.packVariant||0)?"on":"")+'" aria-pressed="'+
+        (i===(gardenCurrent.packVariant||0)?"true":"false")+'">'+v.name+
+        '<small>'+(foreign?fmt(price)+" MC":"Gratuit")+'</small></button>';
+    });
+    html+='</div>'+
+      '<button type="button" id="garden-rotate">⟳ Pivoter le jardin sur le plan</button>';
+  }
   const roomCount=roomObjects(lv,room).length;
   const armed=BUILD.emptyArm===S.level+":"+room.name&&
     now()-(BUILD.emptyArmAt||0)<=4000;
@@ -8979,7 +10054,15 @@ function renderPacksStrip(){
     (roomCount?"":" disabled")+'>'+
     (armed?"Touche encore pour vider "+escapeHTML(room.name)+" ("+roomCount+")"
       :"Vider la pièce entièrement"+(roomCount?" · "+roomCount+" objet"+
-        (roomCount>1?"s":""):" · déjà vide"))+'</button></div>'+
+        (roomCount>1?"s":""):" · déjà vide"))+'</button>'+
+    (typeof gardenOutsideObjects==="function"&&gardenOutsideObjects().length
+      ?'<button type="button" id="garden-empty" class="'+
+        (BUILD.emptyArm==="jardin"&&now()-(BUILD.emptyArmAt||0)<=4000?"armed":"")+'">'+
+        (BUILD.emptyArm==="jardin"&&now()-(BUILD.emptyArmAt||0)<=4000
+          ?"Touche encore pour vider le jardin ("+gardenOutsideObjects().length+")"
+          :"Vider le jardin entièrement · "+gardenOutsideObjects().length+" objet"+
+            (gardenOutsideObjects().length>1?"s":""))+'</button>':"")+
+    '</div>'+
     '<div class="packs-hint">Vider enlève tous les objets de '+
     escapeHTML(room.name)+', sans toucher aux murs ni au sol. '+
     'La pièce reste vide, et Annuler (↩) peut tout remettre.</div>';
@@ -9001,6 +10084,13 @@ function renderPacksStrip(){
     b.onclick=()=>{if(current)applyPack(current.kind,+b.dataset.packVariant);});
   const rb=$("#pack-rotate");
   if(rb)rb.onclick=rotatePack;
+  box.querySelectorAll("[data-garden-variant]").forEach(b=>
+    b.onclick=()=>applyGardenPack(+b.dataset.gardenVariant));
+  const gr=$("#garden-rotate");
+  if(gr)gr.onclick=rotateGardenPack;
+  const ge=$("#garden-empty");
+  if(ge){ge.id="garden-empty";ge.onclick=emptyGarden;
+    if(ge.classList.contains("armed")){ge.style.background="#e11d48";ge.style.color="#fff";}}
 }
 
 
@@ -9950,7 +11040,7 @@ function ensureLife(){
     books:[],bookSales:0,
     mail:[], /* aucun courrier simulé */
     mailSeq:0,
-    announcements:[],
+    announcements:[],annonces:[],
     houseCondition:100,guestbook:[],
     sport:{us:0,them:0,shots:0,phase:"pret",log:"Le foot entre voisins commencera avec les premiers habitants."},
     medals:[],customVote:null,customSeq:0,
@@ -10262,16 +11352,14 @@ function renderLife(){
       '<div class="sub" style="margin:0">'+escapeHTML(m.text)+"</div></div></div>";
   }).join(""):'<p class="sub">Aucun courrier pour le moment.</p>')+"</div>"+
 
-  '<div class="card"><h3>Annonces communautaires</h3>'+
-  '<input class="field" id="announce-text" maxlength="160" placeholder="Ton annonce pour tout le quartier…">'+
-  '<button class="btn small" id="btn-announce"> Épingler au panneau</button>'+
-  (L.announcements.length?"":'<p class="sub" style="margin:8px 0 0">Aucune annonce pour l\'instant. La première peut être la tienne.</p>')+
-  L.announcements.slice().reverse().map((a,i)=>{
-    const idx=L.announcements.length-1-i;
-    return '<div class="list-row"><span style="font-size:20px"></span><div class="grow"><b>'+escapeHTML(maskWho(a.who))+"</b>"+
-      '<div class="sub" style="margin:0">'+escapeHTML(a.text)+"</div></div>"+
-      '<button class="btn small ghost" data-like="'+idx+'"> '+a.likes+"</button></div>";
-  }).join("")+"</div>"+
+  '<div class="card"><h3>Ordinateur · internet du jeu</h3>'+
+  '<p class="sub" style="margin:0 0 8px">Depuis ton ordinateur à la maison, poste une annonce — vente d\'un objet, recherche, événement — visible dans toutes les villes. Annonces simples, aucun historique de discussion privée.</p>'+
+  '<button class="btn small" id="btn-mimsnet">Ouvrir l\'ordinateur</button>'+
+  (typeof annoncesAll==="function"&&annoncesAll().length
+    ?'<p class="sub" style="margin:8px 0 0">'+annoncesAll().length+' annonce'+
+      (annoncesAll().length>1?"s":"")+' sur le réseau, toutes villes confondues.</p>'
+    :'<p class="sub" style="margin:8px 0 0">Aucune annonce sur le réseau pour l\'instant.</p>')+
+  "</div>"+
 
   '<div class="card"><h3>Entretien doux de la maison &amp; livre d\'or</h3>'+
   meterHTML("house","État de la maison","",L.houseCondition,"#2e9e5b")+
@@ -10749,21 +11837,8 @@ function bindLifeHandlers(){
   };
   const myBox=$("#btn-my-mailbox");
   if(myBox)myBox.onclick=()=>openMailbox("player");
-  const ann=$("#btn-announce");
-  if(ann)ann.onclick=()=>{
-    const text=$("#announce-text").value.trim();
-    if(text.length<4){toast("Écris une petite annonce pour le quartier.");return;}
-    L.announcements.push({who:""+pseudo()+"",text,likes:0,at:now()});
-    $("#announce-text").value="";
-    chatSys("Nouvelle annonce communautaire épinglée au panneau du parc.");
-    addRep(2);
-    setTimeout(()=>{const a=L.announcements[L.announcements.length-1];if(a){a.likes+=Math.round(rnd(1,4));renderLife();}},rnd(4000,9000));
-    renderLife();
-  };
-  $$("[data-like]").forEach(b=>b.onclick=()=>{
-    const a=L.announcements[+b.dataset.like];if(a)a.likes++;
-    renderLife();
-  });
+  const ann=$("#btn-mimsnet");
+  if(ann)ann.onclick=()=>openMimsNet();
   $$("[data-upkeep]").forEach(b=>b.onclick=()=>{
     const a=b.dataset.upkeep;
     if(a==="reparer"&&!spend(8,"Entretien de la maison"))return;
@@ -11885,7 +12960,7 @@ function openProfile(id){
 /* ---------- Boîtes aux lettres devant chaque parcelle occupée ---------- */
 function mailboxPositions(){
   const list=[{owner:"player",x:RECT.player.x+RECT.player.w/2+1.6,y:RECT.player.y+RECT.player.h+0.35}];
-  S.neighbors.forEach(n=>{const r=RECT[n.parcel];list.push({owner:n.id,x:r.x+r.w/2,y:r.y+r.h+0.35});});
+  S.neighbors.forEach(n=>{const r=RECT[n.parcel]||RECT[n.id];if(r)list.push({owner:n.id,x:r.x+r.w/2,y:r.y+r.h+0.35});});
   return list;
 }
 function mailboxAt(sx,sy){
@@ -12088,6 +13163,65 @@ function toggleVehicle(){
   }
   renderLife();
 }
+
+/* Pictogrammes universels, facon aeroport : compris sans lire,
+   par un Chinois, un Francais ou un Anglais. Jamais plus de
+   cinq actions a l'ecran : les plus naturelles, ici, maintenant. */
+const CTX_ICON_PATHS={
+  "enter-home":'<path d="M8 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16"/><path d="M4 21h16"/><circle cx="13.5" cy="12" r="1" fill="currentColor"/>',
+  "exit-inside":'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M4 12h11M11 7l5 5-5 5"/>',
+  "plan-2d":'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h8V4M12 12v8h8"/>',
+  computer:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/><circle cx="12" cy="10" r="3"/>',
+  "floor-up":'<path d="M4 20h5v-5h5v-5h6"/><path d="M14 5h6v6"/>',
+  "floor-down":'<path d="M4 5h5v5h5v5h6"/><path d="M14 20h6v-6"/>',
+  "floor-basement":'<path d="M4 4h16M6 9h4v4h4v4h4"/><path d="M18 15v6"/>',
+  sleep:'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 18h18M5 10V7h6v3"/>',
+  cook:'<path d="M5 10h14l-1.5 9h-11z"/><path d="M8 10c0-3 2-3 2-5M13 10c0-3 2-3 2-5"/>',
+  bath:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 4 0"/>',
+  watch:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor"/>',
+  "play-piano":'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/>',
+  "read-home":'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  "see-interior":'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>',
+  "drink-fountain":'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  "travel-city":'<circle cx="12" cy="9" r="6"/><path d="M8 14l1.5 4h5L16 14M9 21h6"/>',
+  "city-book":'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/>',
+  showcase:'<path d="M4 20l2-9 5 4 1-8 4 7 4-3-1 9z"/>',
+  sit:'<path d="M5 11h14M7 11V6M17 11V6M7 11v8M17 11v8M5 15h14"/>',
+  "play-pet":'<circle cx="7" cy="8" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="8" r="2"/><path d="M12 11c3.5 0 6 2.6 6 5.5 0 2-1.6 3.5-3.5 3.5-1 0-1.6-.4-2.5-.4s-1.5.4-2.5.4C7.6 20 6 18.5 6 16.5 6 13.6 8.5 11 12 11z"/>',
+  mailbox:'<path d="M3 10a6 6 0 0 1 12 0v8H3z"/><path d="M15 18h4v-6h-4M7 13h5"/>',
+  shop:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  "eat-out":'<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6 0 2 1 3 3 3v9"/>',
+  care:'<path d="M12 4v16M4 12h16"/>',
+  read:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  "learn-school":'<path d="M12 5L2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/>',
+  "enter-building":'<path d="M5 21V6l7-3 7 3v15"/><path d="M3 21h18M10 21v-6h4v6"/>',
+  greet:'<path d="M8 21v-8M8 13c-2 0-3-1.5-3-3.5C5 7 7 5 9.5 5c3 0 5 2.5 5 6l1.5 3c.6 1.2-.3 2.5-1.7 2.5H12l-1 4.5"/>',
+  "greet-net":'<path d="M8 21v-8M8 13c-2 0-3-1.5-3-3.5C5 7 7 5 9.5 5c3 0 5 2.5 5 6l1.5 3c.6 1.2-.3 2.5-1.7 2.5H12l-1 4.5"/>',
+  moment:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M13 15.5c.8-.3 1.8-.5 3-.5 2.8 0 5 2 5 5"/>',
+  "spouse-chat":'<path d="M12 20s-7-4.5-9-9C1.5 7.5 4 4 7.5 4c2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21 11c-2 4.5-9 9-9 9z"/>',
+  "gift-near":'<rect x="4" y="10" width="16" height="10"/><path d="M12 10v10M4 14h16M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>',
+  "child-play":'<circle cx="12" cy="6" r="3"/><path d="M12 9v5M7 11l5-2 5 2M9 21l3-7 3 7"/>',
+  flashlight:'<path d="M9 3h6l1 5H8z"/><path d="M10 8v13h4V8M12 13v3"/>',
+  "offer-buy":'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><circle cx="12" cy="15" r="3"/>',
+  "zone-action":'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  "zone-treasure":'<rect x="4" y="10" width="16" height="10"/><path d="M4 10a8 5 0 0 1 16 0M12 10v4"/>',
+  "zone-home":'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',
+  "exit-vehicle":'<path d="M5 16l1.5-6A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 2L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.6"/><circle cx="16.5" cy="20" r="1.6"/>',
+  vehicle:'<path d="M5 16l1.5-6A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 2L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.6"/><circle cx="16.5" cy="20" r="1.6"/>',
+  biome:'<path d="M12 21V10M12 10C12 6 9 3 5 3c0 4 3 7 7 7zm0 0c0-4 3-7 7-7 0 4-3 7-7 7z"/>',
+  report:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+  block:'<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>',
+  ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.7"/><circle cx="12" cy="16" r=".6" fill="currentColor"/>',
+  circle:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+  "go-park":'<path d="M12 21V12M12 12a5 5 0 1 1 5-5M12 12a5 5 0 1 0-5-5"/>'
+};
+function ctxIcon(id){
+  const kind=String(id).split(":")[0];
+  const path=CTX_ICON_PATHS[kind]||'<circle cx="12" cy="12" r="8"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".8" fill="currentColor"/>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '+
+    'aria-hidden="true">'+path+'</svg>';
+}
 function contextActions(){
   /* Seulement les actions du lieu où l'on est, chacune fait
      vraiment quelque chose, libellé court avec son effet. */
@@ -12107,12 +13241,23 @@ function contextActions(){
     const floors=accessibleFloors(),cur=S.playerFloor||0;
     /* Redessiner l'intérieur se fait en plan 2D, vu du dessus */
     acts.push(["plan-2d","Transformer l'intérieur · plan 2D"]);
+    acts.push(["computer","Ordinateur · internet du jeu"]);
     if(floors.some(i=>i>cur))acts.push(["floor-up","↑ Monter d'un étage"]);
     if(floors.some(i=>i<cur))acts.push(["floor-down","↓ Descendre d'un étage"]);
     if(S.basement&&cur!==-1)acts.push(["floor-basement","Aller au sous-sol"]);
-    acts.push(["sleep","Dormir · énergie"]);
-    acts.push(["cook","Cuisiner · faim"]);
-    acts.push(["exit-inside","Sortir par la porte"]);
+    /* En avancant vers un objet, ses actions apparaissent */
+    const lv=(S.playerFloor||0)===-1?S.basement:S.levels[S.playerFloor||0];
+    const nearObj=(lv&&lv.objects||[])
+      .map(o=>({o,d:Math.hypot(px-(o.x+.5),py-(o.y+.5))}))
+      .filter(x=>x.d<2.1).sort((a,b)=>a.d-b.d).map(x=>x.o.type);
+    if(nearObj.includes("lit"))acts.push(["sleep","Dormir"]);
+    if(nearObj.includes("cuisine"))acts.push(["cook","Cuisiner"]);
+    if(nearObj.includes("baignoire"))acts.push(["bath","Se baigner"]);
+    if(nearObj.includes("tv"))acts.push(["watch","Regarder un film"]);
+    if(nearObj.includes("piano"))acts.push(["play-piano","Jouer du piano"]);
+    if(nearObj.includes("biblio"))acts.push(["read-home","Lire"]);
+    if(nearObj.includes("canape"))acts.push(["sit","S'asseoir"]);
+    acts.push(["exit-inside","Sortir"]);
     return acts.slice(0,5);
   }
   if(L.inside){acts.push(["exit-inside","Sortir"]);return acts;}
@@ -12153,14 +13298,20 @@ function contextActions(){
   if(NET.online){
     const rp=[...NET.players.values()].filter(n=>dist(n.x,n.y)<2.8)
       .sort((a,b)=>dist(a.x,a.y)-dist(b.x,b.y))[0];
-    if(rp)acts.push(["greet-net:"+rp.name,"Saluer "+rp.name+" · en ligne"]);
+    if(rp&&!isBlocked(rp.name)){
+      acts.push(["greet-net:"+rp.name,"Saluer "+rp.name]);
+      acts.push(["report:"+rp.name,"Signaler"]);
+      acts.push(["block:"+rp.name,"Bloquer"]);
+    }
   }
   /* Habitant vraiment à côté */
   const near=S.neighbors.filter(n=>!n.inside&&dist(n.x,n.y)<2.6)
     .sort((a,b)=>dist(a.x,a.y)-dist(b.x,b.y));
   if(near.length){
     const n=near[0];
-    acts.push(["greet","Saluer "+speakerLabel(n)+" · amitié"]);
+    acts.push(["greet","Saluer "+speakerLabel(n)]);
+    acts.push(["report:"+n.name,"Signaler"]);
+    acts.push(["block:"+n.name,"Bloquer"]);
     acts.push(["moment:"+n.id,(isPartner(n.id)?"Moment à deux":"Activité ensemble")+" · lien"]);
     if(isSpouse(n.id))acts.push(["spouse-chat","Discuter entre époux"]);
     const gift=L.inventory.find(x=>x.id!=="lampe");
@@ -12170,13 +13321,16 @@ function contextActions(){
     const c=sim().children[0];
     if(Math.hypot(c.x-px,c.y-py)<3)acts.push(["child-play","Jouer avec "+c.name+" · lien"]);
   }
+  const front=typeof parcelInFront==="function"?parcelInFront():null;
+  if(front)acts.unshift(["offer-buy:"+front.key,
+    "Proposer un achat · maison de "+front.owner.name]);
   if(dayPhase().dark>0.15)
     acts.push(["flashlight",L.flashlight?"Éteindre la lampe torche":"Allumer la lampe torche"]);
   if(!acts.length&&typeof biomeAction==="function"){
     const ba=biomeAction(px,py);
     if(ba)acts.push([ba[0],ba[1]+" · détente"]);
   }
-  return acts.slice(0,4);
+  return acts.slice(0,5);
 }
 function runContextAction(id){
   const L=life();
@@ -12208,6 +13362,16 @@ function runContextAction(id){
       toast(mine.length?"Par la porte, direct à ton étage":"Bienvenue chez toi · tout est déjà installé");
       break;}
     case "plan-2d":openPlan2D();break;
+    case "computer":openMimsNet();break;
+    case "bath":L.needs.froid=clamp(L.needs.froid+18,0,100);
+      bubble(S.player,"",3500);toast("Bain chaud, détente");break;
+    case "watch":L.needs.loisirs=clamp(L.needs.loisirs+16,0,100);
+      bubble(S.player,"",3500);toast("Film au calme, chez toi");break;
+    case "play-piano":L.needs.loisirs=clamp(L.needs.loisirs+14,0,100);
+      gainSkill("musique",6);bubble(S.player,"♪ ♫",3500);
+      toast("Quelques notes de piano");break;
+    case "read-home":gainSkill("ecriture",6);
+      bubble(S.player,"",3500);toast("Lecture au calme");break;
     case "floor-up":{
       const next=accessibleFloors().find(i=>i>(S.playerFloor||0));
       if(next!==undefined){S.playerFloor=next;toast(floorLabel(next));}
@@ -12263,6 +13427,9 @@ function runContextAction(id){
       const n=nearbyNeighbors()[0];
       if(!it||!n){toast("Rien à offrir dans ton sac.");break;}
       removeItem(it.id);addFriend(n.id,7);neighborSay(n,"Oh, merci pour ce cadeau ! ");break;}
+    case "offer-buy":openOffer(arg);break;
+    case "report":reportPlayer(arg,"comportement");break;
+    case "block":blockPlayer(arg);break;
     case "flashlight":useItem("lampe");break;
     case "go-park":S.player.tx=17.5;S.player.ty=14.5;focusOn(17.5,12.5,0.62);break;
   }
@@ -12272,13 +13439,17 @@ let contextOpen=false;
 function updateContextBar(){
   const bar=$("#context-bar"),btn=$("#btn-actions");
   if(!bar||!btn)return;
-  const acts=(S.entered&&S.mode==="explore")?contextActions():[];
+  const acts=((S.entered&&S.mode==="explore")?contextActions():[]).slice(0,5);
   btn.classList.toggle("show",acts.length>0);
   btn.classList.toggle("open",contextOpen&&acts.length>1);
   btn.setAttribute("aria-expanded",contextOpen&&acts.length>1?"true":"false");
   if(acts.length<=1)contextOpen=false;
   bar.classList.toggle("open",contextOpen&&acts.length>1);
-  btn.textContent=acts.length===1?acts[0][1]:"Actions";
+  if(acts.length===1){
+    btn.innerHTML=ctxIcon(acts[0][0])+'<span class="ctx-label"></span>';
+    btn.querySelector(".ctx-label").textContent=acts[0][1];
+    btn.setAttribute("aria-label",acts[0][1]);
+  }else{btn.textContent="Actions";btn.removeAttribute("aria-label");}
   btn.dataset.single=acts.length===1?acts[0][0]:"";
   const sig=acts.map(a=>a[0]+a[1]).join("|");
   if(sig===life().lastContext)return;
@@ -12290,7 +13461,10 @@ function updateContextBar(){
   ctxClose.onclick=()=>{contextOpen=false;life().lastContext="";updateContextBar();};
   bar.appendChild(ctxClose);
   acts.forEach(([id,label])=>{
-    const b=document.createElement("button");b.textContent=label;
+    const b=document.createElement("button");
+    b.innerHTML=ctxIcon(id)+'<span class="ctx-label"></span>';
+    b.querySelector(".ctx-label").textContent=label;
+    b.setAttribute("aria-label",label);b.title=label;
     b.onclick=()=>{contextOpen=false;life().lastContext="";runContextAction(id);updateContextBar();};
     bar.appendChild(b);
   });
@@ -12387,6 +13561,15 @@ function drawLifeOverlay(){
     }
   });
   if(L.inside&&L.viewAs!=="inconnu")drawPin(S.player.x,S.player.y,"");
+  /* joueur distant dedans : epingle seulement, amis et groupe,
+     jamais sa bulle ni son nom depuis l'exterieur */
+  if(typeof NET!=="undefined"&&NET.online&&L.viewAs!=="inconnu")
+    NET.players.forEach(n=>{
+      if(!n.inside)return;
+      const canSee=(L.friendship[n.name]||0)>=32||L.group.includes(n.name)||
+        (typeof isSpouse==="function"&&isSpouse(n.name));
+      if(canSee)drawPin(n.x,n.y,"");
+    });
   const spouse=partnerOf();
   if(spouse&&romance().stage==="marie"&&L.viewAs!=="inconnu"&&!spouse.inside)
     drawPin(spouse.x,spouse.y,"");
@@ -12666,7 +13849,7 @@ const CHARTER=[
   {icon:"",title:"4 · Des métiers incarnés",text:"À l'intérieur des bâtiments, ce sont de vrais joueurs qui exercent les métiers : policiers, médecins, enseignants, restaurateurs, caissiers… Jamais de bots de service."},
   {icon:"",title:"5 · Aucune violence",text:"Aucune violence, aucun dégât entre mims, aucune arme. On ne peut ni blesser ni détruire ce qu'un autre a construit. Les désaccords se règlent par la parole, le vote et la bienveillance."},
   {icon:"",title:"6 · La compétition de la beauté",text:"On se mesure à la beauté, au luxe, à la taille du domaine et surtout à l'attractivité : plus une ville est belle et répond aux besoins, plus les habitants restent et la population grandit. La ville la mieux classée gagne — d'autres villes ouvrent selon le nombre de joueurs."},
-  {icon:"",title:"7 · Communication de proximité",text:"Bulles de parole sans prénom au-dessus des mims — on se reconnaît à l'apparence. On n'entend que les voisins proches, le cercle de conversation est autour de la fontaine, les amis se parlent de loin. Voix pair à pair sans enregistrement, micro coupé par défaut. Dans un bâtiment ou un véhicule, l'épingle n'est visible que par les amis et le groupe."},
+  {icon:"",title:"7 · Communication de proximité",text:"Bulles de parole sans prénom au-dessus des mims — on se reconnaît à l'apparence. On n'entend que les voisins proches. Aucun historique de messages n'est gardé côté client : les bulles s'effacent, la discussion de proximité et dans les maisons est éphémère et purgée. Dans une maison, un bâtiment ou un véhicule, les bulles restent à l'intérieur, invisibles depuis l'extérieur ; seule l'épingle n'est visible que par les amis et le groupe."},
   {icon:"",title:"8 · Courrier secret privé",text:"Une boîte aux lettres sans nom devant chaque parcelle occupée. Les lettres sont strictement privées, réservées au destinataire, jamais publiques. Signature au choix."},
   {icon:"",title:"9 · MimsCoin de présence",text:"1 minute de présence réelle = 1 MimsCoin, multiplié par l'attractivité de la ville (propriétaires, population, beauté, besoins couverts), sans plafond. Aucun cumul hors ligne. Construire sa maison est gratuit. Les MC paient parcelles, enchères, services des métiers, livres et objets spéciaux, avec consentement avant paiement."},
   {icon:"",title:"10 · Amour et mariages consentis",text:"Amitié, amour, fiançailles, mariage : toujours par proposition et consentement des deux. Refus libre, sans conséquence. Cérémonie au parc central, maison commune et domaine familial pour ceux qui le souhaitent."},
@@ -13375,7 +14558,7 @@ function syncAccountUI(){
   const input=$("#account-pseudo");if(input&&input.value!==ACCOUNT.pseudo)input.value=ACCOUNT.pseudo;
   renderAccountLook();
 }
-const cleanPseudo=v=>String(v||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,16);
+const cleanPseudo=v=>String(v||"").replace(/[<>&"'`\\[\]\u0000-\u001f\u007f]/g,"").replace(/\s+/g," ").trim().slice(0,16);
 function charterOkNow(){
   return !!(ENTRY_STATE.charterRead||S.charterAccepted||ACCOUNT.charterAccepted);
 }
@@ -13691,6 +14874,19 @@ function buildCount(){
    dire bonjour, construire sa maison. Aucune enchère imposée. */
 let tutHello=false;
 function tutHelloDone(){tutHello=true;}
+/* Vrai tutoriel de creation, pour les premiers utilisateurs :
+   marcher, fontaine, bonjour, dessiner la maison, valider
+   l'exterieur, rentrer, Transformer en plan 2D, choisir un pack,
+   poser un meuble, disposer le jardin. Chaque etape se valide
+   par le geste reel ; la croix ferme, la fleche montre. */
+const TUT_FLAGS={pack:false,furniture:false,garden:false};
+function tutFlag(kind){if(kind in TUT_FLAGS)TUT_FLAGS[kind]=true;}
+function tutNeedHouse(){
+  if(gladeRect())return false;
+  openBuild();applyBuildStep(1);
+  toast("Dessine d'abord ta maison, le reste suit");
+  return true;
+}
 const TUT_STEPS=[
   {text:"Touche le sol pour marcher, joystick en bas de l'écran",
    pulse:null,show:()=>goMode("explore"),
@@ -13701,14 +14897,48 @@ const TUT_STEPS=[
      S.player.tx=17.5;S.player.ty=15.2;},
    base:()=>({}),
    done:()=>Math.hypot(S.player.x-17.5,S.player.y-12.5)<3.4},
-  {text:"Dis bonjour",
+  {text:"Dis bonjour dans Discuter",
    pulse:"discuss",show:()=>goMode("discuss"),
    base:()=>{tutHello=false;return{};},
    done:()=>tutHello},
-  {text:"Construire : dessine ta maison au doigt",
-   pulse:"build",show:()=>{openBuild();},
-   base:()=>({n:buildCount()}),
-   done:b=>buildCount()>b.n}
+  {text:"Construire : glisse sur les carrés de ta parcelle, ta maison pousse",
+   pulse:"build",show:()=>{openBuild();applyBuildStep(1);},
+   base:()=>({}),
+   done:()=>!!gladeRect()},
+  {text:"Valider l'extérieur : retour au parc, tout est déjà installé dedans",
+   pulse:"build",show:()=>{if(!tutNeedHouse()){openBuild();applyBuildStep(1);}},
+   base:()=>({}),
+   done:()=>!!(S.glade&&(S.glade.stepMax||1)>=2)&&S.mode==="explore"},
+  {text:"Rentre dans ta maison par la porte : dedans, c'est un jeu 2D vu du dessus",
+   pulse:null,show:()=>{if(tutNeedHouse())return;goMode("explore");
+     const d=doorInfo(gladeRect());CAM.follow=true;
+     S.player.tx=d.cx+d.ox*0.4;S.player.ty=d.cy+d.oy*0.4;},
+   base:()=>({}),
+   done:()=>typeof home2dActive==="function"&&home2dActive()},
+  {text:"Transformer, en haut : ton intérieur devient un plan 2D, à plat",
+   pulse:null,show:()=>{if(!tutNeedHouse())openPlan2D();},
+   base:()=>({}),
+   done:()=>typeof planActive==="function"&&planActive()&&(BUILD.step||1)===2},
+  {text:"Packs : touche une pièce du plan, puis une icône — cuisine, garage, cave à vin, grenier…",
+   pulse:null,show:()=>{if(tutNeedHouse())return;
+     if(typeof planActive==="function"&&planActive())setPackTool();
+     else{openPlan2D();setPackTool();}},
+   base:()=>({}),
+   done:()=>TUT_FLAGS.pack},
+  {text:"Meubles : catégories en icônes, touche un meuble puis une case du plan",
+   pulse:null,show:()=>{if(tutNeedHouse())return;
+     if(!(typeof planActive==="function"&&planActive()))openPlan2D();
+     applyBuildStep(3);S.tool="object";BUILD.strip="catalog";
+     syncBuildStrip();renderBuildPanel();},
+   base:()=>({}),
+   done:()=>TUT_FLAGS.furniture},
+  {text:"Jardin : il est sur le plan, autour de la maison — pack Jardin ou un arbre dehors",
+   pulse:null,show:()=>{if(tutNeedHouse())return;
+     if(!(typeof planActive==="function"&&planActive()))openPlan2D();
+     applyBuildStep(3);S.level=0;setPackTool();
+     if(typeof fitPlan==="function")fitPlan(true);renderBuildPanel();},
+   base:()=>({}),
+   done:()=>TUT_FLAGS.garden}
 ];
 function tutRender(){
   const bar=$("#objective"),txt=$("#obj-txt");
@@ -13717,6 +14947,8 @@ function tutRender(){
   if(TUT.step<0||TUT.done){bar.classList.remove("show");return;}
   const st=TUT_STEPS[TUT.step];
   txt.textContent=st.text;
+  const chip=$("#obj-step");
+  if(chip)chip.textContent="Étape "+(TUT.step+1)+"/"+TUT_STEPS.length;
   bar.classList.add("show");
   if(st.pulse){const b=document.querySelector('#mode-nav button[data-mode="'+st.pulse+'"]');
     if(b)b.classList.add("tut-pulse");}
@@ -13726,8 +14958,9 @@ function tutAdvance(){
   TUT.step++;
   if(TUT.step>=TUT_STEPS.length){
     TUT.done=true;TUT.step=-1;tutRender();
-    toast("À toi de construire");
-    chatSys(pseudo()+" a posé la première pierre de "+city().name+". La cité peut grandir.");
+    toast("Maison, plan 2D, meubles, jardin : à toi de vivre dedans");
+    if(!TUT.celebrated){TUT.celebrated=true;
+      chatSys(pseudo()+" a posé la première pierre de "+city().name+". La cité peut grandir.");}
     burst(S.player.x,S.player.y);
     return;
   }
@@ -13740,7 +14973,9 @@ function tutClose(){
   const joy=$("#joystick");if(joy)joy.classList.remove("tut-pulse");
 }
 function startTutorial(){
-  TUT.done=false;TUT.step=0;tutHello=false;TUT.base=TUT_STEPS[0].base();tutRender();
+  TUT.done=false;TUT.step=0;tutHello=false;
+  TUT_FLAGS.pack=false;TUT_FLAGS.furniture=false;TUT_FLAGS.garden=false;
+  TUT.base=TUT_STEPS[0].base();tutRender();
 }
 setInterval(()=>{
   if(TUT.step<0||TUT.done||!S.entered)return;
@@ -13874,17 +15109,17 @@ function bindWaComposer(){
 }
 /* Aide derrière un i dans un rond : le texte ne s'affiche qu'à la demande */
 const INFO_TEXT={
-  build:"Glisse sur les carrés de ta parcelle : la maison pousse toute seule, intérieur compris. Partager ma maison crée la vidéo timelapse. Dans l'autre ville, parcelle, maison et meubles se paient en MC ; chez toi, tout reste gratuit jusqu'à 3 étages. L'intérieur est préfabriqué à chaque étage et au sous-sol ; glisse une pièce sur une autre pour les échanger, les meubles se déplacent et pivotent. Tout est gratuit jusqu'à 3 étages. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement.",
-  social:"Proximité : on t'entend près de ton cube, en bulle. Ville, amis et groupe : fils de discussion. Pas de messages vocaux : le bouton T transcrit ce que tu dis en texte, dans la bulle. Il est désactivé par défaut. La transparence se règle dans Paramètres.",
+  build:"Glisse sur les carrés de ta parcelle : la maison pousse toute seule, intérieur compris. Partager ma maison crée la vidéo timelapse. Dans l'autre ville, parcelle, maison et meubles se paient en MC ; chez toi, tout reste gratuit jusqu'à 3 étages. L'intérieur est préfabriqué à chaque étage et au sous-sol ; glisse une pièce sur une autre pour les échanger, les meubles se déplacent et pivotent. Sur le plan 2D : packs par pièce (cuisine, garage, cave, cave à vin, grenier…), meubles en catégories d'icônes, et le jardin autour de la maison, sur le même plan. Le tutoriel (bouton Aide) guide de la maison au jardin. Tout est gratuit jusqu'à 3 étages. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement.",
+  social:"Confidentialité : aucun historique de messages n'est gardé en mémoire sur ton appareil. Les bulles s'effacent après quelques secondes, la discussion de proximité et dans les maisons est éphémère (une minute, puis purge ; fermer Proximité ou sortir de la maison l'efface) et n'est pas conservée côté client. Dans une maison, un bâtiment ou un véhicule, les bulles restent à l'intérieur, invisibles depuis l'extérieur : seule l'épingle avatar peut paraître, pour les amis et le groupe. Pas de messages vocaux : le bouton T transcrit ce que tu dis en texte, dans la bulle, désactivé par défaut.",
   city:"Valfleur et Riveclaire sont ouvertes dès le départ : beauté, population et attractivité les départagent, classement public ci-dessus. Voyage en montgolfière depuis le parc pour visiter l'autre ville. Dans ta ville d'origine tout est gratuit ; dans l'autre, la parcelle, la maison et les meubles se paient en MC. Pour déménager, vends d'abord ton titre de propriété d'origine, en vente directe ou aux enchères : la nouvelle ville devient alors ton origine, gratuite. Les parcelles communautaires se votent, et de vrais joueurs exercent les métiers.",
-  parcels:"Ta parcelle est à toi. Celle d'à côté peut s'acheter, puis s'enchérir entre voisins pour agrandir ton domaine. Un joueur parti pour de bon voit sa parcelle revendue aux enchères, après avertissements.",
+  parcels:"Chaque parcelle et chaque maison a ses caractéristiques et sa valeur en MC, affichée simplement : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte. Devant la maison d'un autre joueur, Actions → Proposer un achat : montant en MC libre, le propriétaire accepte ou refuse, vente directe du titre si acceptée. Les parcelles libres s'achètent ou s'enchérissent entre voisins.",
   ranks:"Beauté, luxe et taille de ta maison, population et attractivité de la ville. La compétition se joue sur la beauté : aucune violence.",
   life:"Besoins, compétences, inventaire, compagnon, livres, courrier. La présence rapporte 1 MC par minute, multiplié par l'attractivité de la ville, en silence.",
   master:"Le Maître du jeu veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne.",
   founder:"Les 100 premiers habitants de chaque ville sont Fondateurs : parcelle près de la fontaine, badge doré sur le cube et nom gravé dans le livre de la cité, au parc.",
   contest:"Chaque semaine, inscris ta maison en un geste, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
   share:"Une courte vidéo verticale de ta maison qui pousse, du terrain vierge à la maison finie, ou une image avant/après. Prête à poster sur tes réseaux.",
-  sound:"Pierres, bois, tuiles, porte, fenêtre, lierre, fleurs, fontaine, pas sur l'herbe, oiseaux et vent : des sons doux générés dans le navigateur. Coupés par défaut, volume réglable, jamais agressifs.",
+  sound:"Pierres feutrées, bois doux, tuiles, porte, fenêtre, lierre, fleurs, fontaine, pas sur l'herbe, oiseaux et vent : des sons doux générés dans le navigateur, jamais de bruit synthétique désagréable. Coupés par défaut, volume réglable.",
   map:"Parc central et quartiers de parcelles, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance."
 };
 function showInfo(key){
@@ -14783,15 +16018,22 @@ function asmrPlay(kind){
   if(!ASMR.enabled||!ASMR.ctx||ASMR.ctx.state!=="running")return;
   const r=Math.random;
   switch(kind){
-    case "stone": /* pierres qui s'entassent */
-      for(let i=0;i<4;i++){
-        asmrNoise(0.16,{freq:520+r()*380,q:1.4,gain:0.16,at:i*0.11});
-        asmrTone(150+r()*70,0.13,{type:"triangle",gain:0.045,at:i*0.11,slide:90});
+    case "stone": case "wallSoft":
+      /* poser un mur : pierres feutrees, souffle grave et doux,
+         aucun ping synthetique. En cas de doute, presque silence. */
+      for(let i=0;i<3;i++){
+        asmrNoise(0.22,{freq:300,q:0.5,gain:0.045,at:i*0.13,sweep:170});
+        asmrTone(98,0.20,{type:"sine",gain:0.022,at:i*0.13,slide:72});
       }break;
-    case "wood": /* bois qui se pose */
-      asmrNoise(0.12,{freq:900,q:1,gain:0.10});
-      asmrTone(196,0.22,{type:"triangle",gain:0.07,slide:147});
-      asmrTone(392,0.16,{type:"triangle",gain:0.035,at:0.05});
+    case "wallRemove":
+      /* supprimer un mur : bois doux qui glisse, souffle bas */
+      asmrNoise(0.30,{freq:480,q:0.5,gain:0.04,sweep:230});
+      asmrTone(147,0.26,{type:"sine",gain:0.026,slide:104});
+      asmrNoise(0.24,{freq:900,q:0.5,type:"bandpass",gain:0.016,at:0.06,sweep:520});
+      break;
+    case "wood": /* bois doux qui se pose, feutre */
+      asmrNoise(0.14,{freq:620,q:0.6,gain:0.045,sweep:380});
+      asmrTone(174,0.24,{type:"sine",gain:0.04,slide:140});
       break;
     case "tiles": /* tuiles du toit, céramique légère */
       for(let i=0;i<6;i++)
@@ -14829,9 +16071,10 @@ function asmrPlay(kind){
         asmrTone(base,0.13,{gain:0.022,at:i*0.24,slide:base*1.28});
         asmrTone(base*1.18,0.1,{gain:0.016,at:i*0.24+0.13,slide:base*0.94});
       }break;
-    case "stoneTick": /* une pierre se pose pendant que le mur monte */
-      asmrNoise(0.11,{freq:560+r()*340,q:1.4,gain:0.07});
-      asmrTone(160+r()*60,0.1,{type:"triangle",gain:0.022,slide:105});
+    case "stoneTick":
+      /* pendant qu'on dessine : a peine un souffle feutre */
+      asmrNoise(0.14,{freq:260,q:0.5,gain:0.016,sweep:170});
+      asmrTone(88,0.12,{type:"sine",gain:0.010,slide:72});
       break;
     case "validate": /* validation douce, deux notes chaudes */
       asmrTone(784,0.42,{type:"triangle",gain:0.045});
@@ -14841,12 +16084,12 @@ function asmrPlay(kind){
     case "pouf": case "floor": /* l'étage se pose : pouf, pierres, bois, tuiles */
       asmrTone(190,0.34,{gain:0.085,slide:72});
       asmrNoise(0.28,{freq:460,q:0.7,gain:0.11,sweep:240});
-      for(let i=0;i<4;i++){
-        asmrNoise(0.15,{freq:540+r()*360,q:1.4,gain:0.13,at:0.10+i*0.10});
-        asmrTone(155+r()*65,0.12,{type:"triangle",gain:0.038,at:0.10+i*0.10,slide:95});
+      for(let i=0;i<3;i++){
+        asmrNoise(0.20,{freq:300,q:0.5,gain:0.04,at:0.10+i*0.12,sweep:175});
+        asmrTone(96,0.18,{type:"sine",gain:0.02,at:0.10+i*0.12,slide:72});
       }
-      asmrNoise(0.12,{freq:900,q:1,gain:0.08,at:0.52});
-      asmrTone(196,0.22,{type:"triangle",gain:0.055,at:0.52,slide:147});
+      asmrNoise(0.13,{freq:620,q:0.6,gain:0.04,at:0.52,sweep:380});
+      asmrTone(174,0.22,{type:"sine",gain:0.038,at:0.52,slide:140});
       for(let i=0;i<5;i++)
         asmrTone(1300+r()*700,0.11,{type:"triangle",gain:0.022,at:0.72+i*0.07,slide:950+r()*350});
       asmrTone(1568,0.24,{gain:0.024,at:1.08});
@@ -15827,6 +17070,9 @@ function netApplyPresence(list){
     n.skin=a.peau||"#f2c9a4";
     n.hair=a.cheveuxCouleur||"#3a2a1a";
     n.action=pr.action||"debout";
+    n.zone=pr.zone||"surface";
+    n.inside=!!(pr.interieur||pr.zone==="interieur"||pr.zone==="sous-sol");
+    if(n.inside){n.bubble="";n.bubbleUntil=0;}
     n.pose=(pr.action==="assis"||pr.action==="allonge")
       ?{kind:"assis",until:now()+4000}:null;
     if(Number.isFinite(pr.yaw))
@@ -15839,18 +17085,25 @@ function netApplyPresence(list){
 }
 function netApplyChatMsg(m,prime){
   if(!m||m.id==null||NET.chatSeen.has(m.id))return;
+  m.pseudo=cleanPseudo(m.pseudo)||"Un voisin";
+  m.message=String(m.message||"").slice(0,300);
+  if(/^\[signalement\]\s/.test(String(m.message||""))){
+    NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
+  if(typeof netHandleAnnonce==="function"&&netHandleAnnonce(m)){
+    NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
+  if(!prime&&typeof netHandleOffer==="function"&&netHandleOffer(m)){
+    NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
   NET.chatSeen.add(m.id);
   NET.lastChat=Math.max(NET.lastChat,m.id);
   const who=m.pseudo==="Muse"?"Maître du jeu":m.pseudo;
   const text=String(m.message||"");
   if(!text)return;
-  if(m.pseudo===pseudo()){
-    if(prime)waPush("ville",{who:pseudo(),text:text,me:true});
-    return;
-  }
-  waPush("ville",{who:who,text:text,color:"#0d9488"});
+  if(m.pseudo===pseudo())return; /* deja affiche en direct, jamais recharge */
   const sender=NET.players.get(m.pseudo);
-  if(!prime&&sender&&Math.hypot(sender.x-S.player.x,sender.y-S.player.y)<11){
+  const acrossWalls=sender&&personInHouse(sender)!==selfInHouse();
+  if(!acrossWalls)waPush("ville",{who:who,text:text,color:"#0d9488"});
+  if(!prime&&sender&&!acrossWalls&&
+     Math.hypot(sender.x-S.player.x,sender.y-S.player.y)<11){
     waPush("prox",{who:who,text:text,color:"#0d9488"});
     bubble(sender,text.length>90?text.slice(0,88)+"…":text,5200);
   }
@@ -15859,7 +17112,9 @@ function netApplyChatList(list){
   if(!Array.isArray(list))return;
   if(!NET.chatPrimed){
     NET.chatPrimed=true;
-    list.slice(-12).forEach(m=>netApplyChatMsg(m,true));
+    /* aucun historique charge cote client : on marque vu, sans afficher */
+    list.forEach(m=>{if(m&&m.id!=null){
+      NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);}});
     list.forEach(m=>{if(m&&m.id!=null){
       NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);}});
   }else list.forEach(m=>netApplyChatMsg(m,false));
@@ -15943,7 +17198,9 @@ function netPresencePayload(){
   return {pseudo:pseudo(),x:pos.x,z:pos.z,
     y:Math.round((S.playerFloor||0)*2.75*10)/10,
     zone:(S.playerFloor===-1)?"sous-sol"
+      :(inHouse||L.inside)?"interieur"
       :(biome==="river"||biome==="sea")?"mer":"surface",
+    interieur:(inHouse||L.inside)?1:0,
     yaw:Math.round(Math.atan2(S.player.face.x,S.player.face.y)*100)/100,
     action:action,tenue:tenue};
 }
@@ -15962,7 +17219,14 @@ async function netPresenceBeat(){
     if(NET.fails===3)showSysline("Présence instable · on reste connecté");
   }
 }
-async function netSendChat(text){
+/* Securite : un message, une annonce ou un nom ne contient jamais
+   d'instruction executee. Les protocoles internes ([offre-...],
+   [annonce], [signalement]) ne partent que du code du jeu,
+   jamais d'un texte tape par un joueur. */
+async function netSendChat(text,internal){
+  text=String(text||"").slice(0,400);
+  if(!internal&&/^\[(offre|annonce|signalement)/i.test(text.trim()))
+    throw new Error("protocole reserve");
   const msg=await netApi("POST","/api/chat",
     {pseudo:pseudo(),message:String(text||"").slice(0,180)});
   if(msg&&msg.id!=null){
@@ -15978,10 +17242,11 @@ async function netStart(){
     const data=await netApi("POST","/api/visite",{pseudo:pseudo()});
     if(data.identite&&data.identite.pseudo&&
        data.identite.pseudo!==pseudo()){
-      ACCOUNT.pseudo=data.identite.pseudo;
-      S.player.name=data.identite.pseudo;
+      ACCOUNT.pseudo=cleanPseudo(data.identite.pseudo)||pseudo();
+      S.player.name=ACCOUNT.pseudo;
     }
     NET.online=true;NET.fails=0;NET.offlineNoted=false;
+    if(typeof flushAnnonces==="function")flushAnnonces();
     netApplyMonde(data);
     try{netApplyMonde(await netApi("GET","/api/monde"));}catch(e){}
     netDot();
