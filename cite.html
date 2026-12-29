@@ -1985,6 +1985,76 @@
     #home2d-badge{left:8px;top:8px;font-size:11.5px;padding:7px 11px;max-width:44vw}
     #home2d-tools{right:8px;top:8px}
     #home2d-tools button{font-size:12px;padding:8px 11px;min-height:38px}}
+
+  /* ===== Sous-menus sur les côtés, ✕ pour fermer =====
+     Le sous-menu de construction vit à gauche, le panneau principal
+     à droite (même sur mobile) : le centre et la maison restent
+     visibles, chaque fenêtre se ferme par sa croix. */
+  /* Dock centré sans transform ni filtre, pour que le sous-menu
+     fixe à gauche se place par rapport à l'écran, pas au dock */
+  #build-dock{left:0;right:0;margin-left:auto;margin-right:auto;
+    transform:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  #build-strip{position:fixed;left:10px;right:auto;top:112px;bottom:auto;
+    transform:none;z-index:38;width:min(308px,calc(100vw - 84px));
+    max-height:max(190px,calc(100dvh - 262px));overflow-y:auto;
+    overscroll-behavior:contain;border-radius:20px;padding:0 15px 14px}
+  #strip-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;
+    gap:8px;margin:0 -15px 10px;padding:10px 10px 9px 16px;
+    background:rgba(255,255,255,.97);border-bottom:1px solid rgba(226,220,242,.95);
+    border-radius:20px 20px 0 0}
+  #strip-title{flex:1;min-width:0;font-size:14.5px;font-weight:900;color:#261c40;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #strip-close{flex:none;width:40px;height:40px;min-height:40px;padding:0;
+    border:0;border-radius:50%;background:#ffe4e6;color:#be123c;
+    font-size:16px;font-weight:900;display:grid;place-items:center}
+  #strip-close:active{transform:scale(.92);background:#e11d48;color:#fff}
+  /* Panneau latéral plus étroit : les rangées passent à la ligne,
+     rien n'est coupé au bord (Haie / Clôture / Muret) */
+  #build-strip .glade-row,#build-strip .glade-orient{flex-wrap:wrap}
+  @media (prefers-color-scheme:dark){
+    #strip-head{background:rgba(32,23,56,.97);border-color:rgba(62,47,107,.95)}
+    #strip-title{color:#f6f3ff}}
+  @media (prefers-reduced-motion:reduce){#strip-close:active{transform:none}}
+  /* Supprimer / vider une pièce, dans le panneau Packs */
+  .packs-actions{display:grid;gap:7px;margin-top:2px}
+  .packs-actions button{width:100%;border-radius:14px;border:1.5px solid transparent;
+    padding:12px 10px;min-height:48px;font-size:13px;font-weight:900;line-height:1.25}
+  .packs-actions button:active{transform:scale(.98)}
+  #pack-delete-one{background:#efeafd;color:#5b21b6}
+  #pack-empty-room{background:#ffe4e6;color:#9f1239;border-color:#fecdd3}
+  #pack-empty-room.armed{background:#e11d48;color:#fff;border-color:#e11d48;
+    box-shadow:0 8px 20px rgba(225,29,72,.35)}
+  #pack-empty-room:disabled{opacity:.45;box-shadow:none}
+  @media (prefers-color-scheme:dark){
+    #pack-delete-one{background:#32245e;color:#e9e2ff}
+    #pack-empty-room{background:#4c1225;color:#fda4af;border-color:#7f1d3a}
+    #pack-empty-room.armed{background:#e11d48;color:#fff}}
+  @media (prefers-reduced-motion:reduce){.packs-actions button:active{transform:none}}
+  /* Menu ••• et Actions : une croix, comme toutes les fenêtres */
+  #more-menu .menu-head{display:flex;align-items:center;gap:8px;
+    padding:2px 2px 6px 10px}
+  #more-menu .menu-head b{flex:1;font-size:14px}
+  #more-menu .menu-close{width:38px!important;height:38px;min-height:38px;flex:none;
+    padding:0!important;border-radius:50%;background:#ffe4e6;color:#be123c;
+    font-size:15px;font-weight:900;display:grid;place-items:center}
+  #context-bar .ctx-close{flex:none;width:44px;padding:11px 0!important;
+    background:#ffe4e6!important;color:#be123c!important;border-color:#fecdd3!important;
+    font-weight:900}
+  @media (max-width:760px){
+    /* Sous-menu à gauche, sous les étapes : la maison reste visible à droite */
+    #build-strip{left:8px;top:150px;width:min(284px,76vw);
+      max-height:max(180px,calc(100dvh - 318px))}
+    #app[data-plan="1"] #build-strip{top:190px;
+      max-height:max(170px,calc(100dvh - 358px))}
+    /* Panneau principal à droite, en tiroir latéral, plus en feuille du bas */
+    #app.panel-open:not(.build-open) aside,
+    #app.build-open aside{position:absolute;left:auto;right:0;top:0;bottom:0;
+      width:min(350px,88vw);max-width:88vw;height:auto;max-height:none;flex:none;
+      z-index:39;border-left:1px solid var(--line);border-top:0;
+      border-radius:20px 0 0 20px;box-shadow:-18px 0 44px rgba(24,38,30,.35)}
+    #app.panel-open:not(.build-open)[data-tab="social"] aside{height:auto}
+    #panel-head::before{display:none}
+  }
 </style>
 </head>
 <body>
@@ -2074,6 +2144,7 @@
       </div>
       <div id="build-dock" aria-label="Outils de construction">
         <div id="build-strip">
+          <div id="strip-head"><span id="strip-title">Sous-menu</span><button type="button" id="strip-close" aria-label="Fermer le sous-menu" title="Fermer">✕</button></div>
           <div id="strip-glade">
             <div class="glade-orient"><span class="glade-lab">Entrée</span><button id="glade-rotate" aria-label="Pivoter la maison et déplacer l'entrée">⟳ Pivoter</button><span id="glade-orient-label" style="font-size:12px;color:var(--muted);font-weight:700"></span></div>
             <div class="glade-row"><span class="glade-lab">Hauteur</span><input type="range" id="glade-height" min="90" max="115" step="1" value="100" aria-label="Hauteur des étages"><button id="glade-clear" aria-label="Effacer la maison et recommencer">Effacer</button></div>
@@ -2140,7 +2211,7 @@
           <div class="row">
             <button class="btn small" id="sel-recolor">Couleur</button>
             <button class="btn small ghost" id="sel-rotate">↻ Pivoter</button>
-            <button class="btn small coral" id="sel-delete">Effacer</button>
+            <button class="btn small coral" id="sel-delete">Supprimer</button>
           </div>
         </div>
         <div class="card">
@@ -5223,7 +5294,7 @@ function drawPlan2D(){
       ctx.strokeRect(rx+1.5,ry+1.5,room.w*s-3,room.h*s-3);ctx.restore();
     }
   }else if(hover&&S.mode==="build"&&
-      (insideHouseTile(hover.x,hover.y)||S.tool==="object"))
+      (insideHouseTile(hover.x,hover.y)||S.tool==="object"||S.tool==="erase"))
     tileOutline(hover.x,hover.y,"rgba(124,58,237,.75)",2.2);
   if(S.tool==="packs"&&lv&&lv.rooms&&BUILD.packRoomIdx!=null&&
      lv.rooms[BUILD.packRoomIdx]){
@@ -5241,7 +5312,8 @@ function drawPlan2D(){
     tileOutline(S.selection.obj.x,S.selection.obj.y,"#7c3aed",2.6);
   const ghost=BUILD.ghost;
   if(ghost){
-    const ok=ghost.valid,col=ok?"#0d9488":"#e11d48";
+    const erasing=S.tool==="erase";
+    const ok=ghost.valid,col=erasing?"#e11d48":ok?"#0d9488":"#e11d48";
     if(ghost.kind==="walls")ghost.items.forEach(w=>{
       const [a,b]=planWallEnds(w);
       ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=0.85;
@@ -5251,10 +5323,16 @@ function drawPlan2D(){
     });
     else ghost.items.forEach(t=>{
       const [tx,ty]=planPt(t.x,t.y);
-      ctx.save();ctx.fillStyle=ok?"rgba(13,148,136,.35)":"rgba(225,29,72,.32)";
+      ctx.save();ctx.fillStyle=erasing?"rgba(225,29,72,.30)"
+        :ok?"rgba(13,148,136,.35)":"rgba(225,29,72,.32)";
       ctx.fillRect(tx+2,ty+2,s-4,s-4);
       ctx.strokeStyle=col;ctx.lineWidth=2.6;
-      ctx.strokeRect(tx+2,ty+2,s-4,s-4);ctx.restore();
+      ctx.strokeRect(tx+2,ty+2,s-4,s-4);
+      if(erasing){const m=Math.max(7,s*0.24);
+        ctx.lineCap="round";ctx.beginPath();
+        ctx.moveTo(tx+m,ty+m);ctx.lineTo(tx+s-m,ty+s-m);
+        ctx.moveTo(tx+s-m,ty+m);ctx.lineTo(tx+m,ty+s-m);ctx.stroke();}
+      ctx.restore();
       if(ghost.kind==="object"&&ghost.item){
         ctx.save();ctx.font="800 11px 'Source Sans 3',sans-serif";
         ctx.textAlign="center";ctx.textBaseline="middle";
@@ -5705,13 +5783,8 @@ function drawHome2D(){
   const draws=[];
   objects.filter(o=>o.type!=="tapis").forEach(o=>draws.push({
     y:o.y+(o.layer==="surface"?0.15:0.55),
-    fn:()=>{
-      const [ox,oy]=home2dPt(o.x+0.5,o.y+0.5);
-      ctx.save();ctx.fillStyle="rgba(58,44,40,.18)";
-      ctx.beginPath();ctx.ellipse(ox,oy+s*0.36,s*0.37,s*0.10,0,0,7);
-      ctx.fill();ctx.restore();
-      drawPlanObject(o);
-    }}));
+    /* vue de dessus 2D : aucun ovale d'ombre sous les objets */
+    fn:()=>drawPlanObject(o)}));
   const people=[];
   S.neighbors.forEach(n=>{
     if(n.x>r.x&&n.x<r.x+r.w&&n.y>r.y&&n.y<r.y+r.h)people.push(n);});
@@ -6236,7 +6309,7 @@ const BUILD_GUIDE={
   door:["Porte","Touche une cloison du plan"],
   floor:["Sol","Glisse pour peindre le plan"],
   object:["Meubles","Touche un carré du plan pour poser"],
-  erase:["Gomme","Glisse sur le plan pour effacer"],
+  erase:["Supprimer","Touche un objet pour le supprimer · glisse pour plusieurs"],
   rooms:["Pièces","Glisse une pièce sur l'autre, à plat"],
   packs:["Packs","Déjà installés · touche une pièce pour changer, si tu veux"]
 };
@@ -6274,12 +6347,20 @@ function buildRedo(){
   BUILD.undo.push(buildSnapshot());
   buildRestore(BUILD.redo.pop());markSaved();
 }
+const STRIP_TITLES={glade:"Couleurs · extérieur",inside:"Couleurs · plan 2D",
+  packs:"Packs par pièce",catalog:"Meubles",color:"Couleurs",models:"Modèles"};
 function syncBuildStrip(){
   const strip=$("#build-strip");
-  if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";}
+  if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";
+    const st=$("#strip-title");
+    if(st)st.textContent=STRIP_TITLES[BUILD.strip]||"Sous-menu";}
   $$("#inside-tools [data-inside-tool]").forEach(b=>
     b.classList.toggle("on",S.tool===b.dataset.insideTool));
 }
+/* La croix du sous-menu : on ferme la fenêtre, on reste en construction */
+{const sc=$("#strip-close");
+ if(sc)sc.onclick=()=>{BUILD.strip=null;BUILD.emptyArm=null;
+   syncBuildStrip();renderBuildPanel();};}
 function setBuildStrip(name){
   BUILD.strip=BUILD.strip===name?null:name;
   syncBuildStrip();
@@ -6365,7 +6446,7 @@ function applyBuildStep(n,opts){
     if(!["rooms","wall","door","floor","erase","packs"].includes(S.tool))S.tool="rooms";
     if(!opts.keepStrip)BUILD.strip=null;
   }else{
-    if(S.tool!=="packs")S.tool="object";
+    if(!["packs","erase"].includes(S.tool))S.tool="object";
     if(!opts.keepStrip)BUILD.strip=null;
   }
   /* Étapes 2 et 3 : le plan 2D se cadre tout seul, maison entière */
@@ -6430,7 +6511,9 @@ function renderBuildPanel(){
     if(n===BUILD.step)b.setAttribute("aria-current","step");
     else b.removeAttribute("aria-current");
   });
-  const guide=BUILD.step===1
+  const guide=S.tool==="erase"&&BUILD.step===2
+    ?["Gomme","Touche un objet ou une cloison pour l'effacer · glisse pour plusieurs"]
+    :BUILD.step===1
     ?(BUILD.strip==="glade"?BUILD_GUIDE.couleurs:BUILD_GUIDE.glade)
     :BUILD.step===2?(BUILD_GUIDE[S.tool]||BUILD_GUIDE.rooms)
     :(BUILD_GUIDE[S.tool]||BUILD_GUIDE.object);
@@ -6496,6 +6579,10 @@ function renderBuildPanel(){
       BUILD.strip=BUILD.strip==="catalog"?null:"catalog";
       syncBuildStrip();renderBuildPanel();
     },"Meubles : choisis, puis touche un carré pour poser","tool-meubles");
+    toolBtn("Supprimer",TOOL_ICONS.erase,S.tool==="erase",()=>{
+      S.tool="erase";BUILD.moving=null;BUILD.strip=null;
+      syncBuildStrip();renderBuildPanel();
+    },"Supprimer : touche un objet pour le supprimer, glisse pour en effacer plusieurs","tool-gomme");
     toolBtn("Pivoter",pivotIc,false,()=>{
       const rb=$("#dock-rotate");if(rb)rb.click();
     },"Pivoter l'élément avant de le poser","tool-pivoter");
@@ -7071,6 +7158,9 @@ $("#sel-delete").onclick=()=>{
     else if(sel.wall.interior)delete lv.walls[wallKey(sel.wall.x,sel.wall.y,sel.wall.side)];
     S.selection=null;
   });
+  toast((sel.kind==="object"
+    ?(CAT(sel.obj.type)?CAT(sel.obj.type).name:"Objet")+" supprimé"
+    :"Cloison effacée")+" · ↩ Annuler si tu changes d'avis");
 };
 function afterBuild(){
   renderBuildPanel();renderRanks();updateHUD();renderParcelsInfo();
@@ -7674,9 +7764,12 @@ function makeGhost(tile,fromTile,existingTiles){
   }
   if(tool==="floor"||tool==="erase"){
     const tiles=tileLineGhost(fromTile||tile,tile,existingTiles);
+    /* Supprimer (étape 3) vise les objets, jardin compris ;
+       Gomme (étape 2) reste à l'intérieur, cloisons comprises */
+    const eraseStep3=tool==="erase"&&(BUILD.step||1)===3;
     return {kind:"tiles",items:tiles,
-      valid:tiles.some(t=>insideHouseTile(t.x,t.y)),
-      reason:"À l'intérieur seulement"};
+      valid:tiles.some(t=>eraseStep3?inOwned(t.x,t.y):insideHouseTile(t.x,t.y)),
+      reason:eraseStep3?"Ta parcelle seulement":"À l'intérieur seulement"};
   }
   if(tool==="object"){
     const moving=BUILD.moving;
@@ -7702,6 +7795,7 @@ function makeGhost(tile,fromTile,existingTiles){
 }
 function commitGhost(ghost){
   if(!ghost)return;
+  const erasedNames=[];let erasedWalls=0;
   const lv=buildLevel(),tool=S.tool;
   if(!ghost.valid){toast(ghost.reason||"À l'intérieur seulement");return;}
   if(typeof foreignGhostPrice==="function"){
@@ -7747,26 +7841,41 @@ function commitGhost(ghost){
       }
       lv.objects.push(obj);S.selection={kind:"object",obj};
     }else if(tool==="erase"){
+      const objectsOnly=(BUILD.step||1)===3;
       ghost.items.forEach(t=>{
-        if(!insideHouseTile(t.x,t.y))return;
-        const key=t.x+","+t.y;
+        if(objectsOnly?!inOwned(t.x,t.y):!insideHouseTile(t.x,t.y))return;
         const rank=o=>o.layer==="surface"?3:o.type==="tapis"?1:2;
         const obj=lv.objects.filter(o=>o.x===t.x&&o.y===t.y)
           .sort((a,b)=>rank(b)-rank(a))[0];
         if(obj){lv.objects=lv.objects.filter(o=>o!==obj);
           dropSurfaceItems(lv,obj);
           if(S.selection&&S.selection.obj===obj)S.selection=null;
-          if(BUILD.moving===obj)BUILD.moving=null;}
-        [[t.x,t.y,"x0"],[t.x+1,t.y,"x0"],[t.x,t.y,"y0"],[t.x,t.y+1,"y0"]].forEach(([x,y,side])=>{
-          const wk=wallKey(x,y,side);
-          if(lv.walls[wk]&&lv.walls[wk].interior)delete lv.walls[wk];
-        });
+          if(BUILD.moving===obj)BUILD.moving=null;
+          if(obj.cost)refundBuild(obj.cost,CAT(obj.type)?CAT(obj.type).name:"objet");
+          erasedNames.push(CAT(obj.type)?CAT(obj.type).name:"Objet");}
+        /* Étape 3 : supprimer un objet ne touche jamais aux murs */
+        if(!objectsOnly)
+          [[t.x,t.y,"x0"],[t.x+1,t.y,"x0"],[t.x,t.y,"y0"],[t.x,t.y+1,"y0"]].forEach(([x,y,side])=>{
+            const wk=wallKey(x,y,side);
+            if(lv.walls[wk]&&lv.walls[wk].interior){delete lv.walls[wk];erasedWalls++;}
+          });
       });
     }
   });
   if(typeof asmrPlay==="function")
     asmrPlay(tool==="door"?"door":tool==="wall"?"stone":tool==="floor"?"wood":
       tool==="erase"?"leaves":(ghost.item&&ghost.item.garden)?"garden":"wood");
+  if(tool==="erase"){
+    if(erasedNames.length===1)
+      toast(erasedNames[0]+" supprimé · ↩ Annuler si tu changes d'avis");
+    else if(erasedNames.length>1)
+      toast(erasedNames.length+" objets supprimés · ↩ Annuler si tu changes d'avis");
+    else if(erasedWalls>0)
+      toast("Cloison effacée · ↩ Annuler si tu changes d'avis");
+    else toast((BUILD.step||1)===3
+      ?"Aucun objet ici · touche un meuble pour le supprimer"
+      :"Rien à effacer ici");
+  }
 }
 function applyTool(tile){
   /* toucher simple = fantôme + pose, même chemin que le glisser */
@@ -7829,9 +7938,11 @@ function drawBuildGhost(){
       ctx.beginPath();ctx.moveTo(a[0],a[1]-h);ctx.lineTo(b[0],b[1]-h);ctx.stroke();
     });
   }else if(ghost.kind==="tiles"){
+    const erasing=S.tool==="erase";
     ghost.items.forEach(t=>{
-      diamond(t.x,t.y,z+3,ok?"rgba(127,176,105,.45)":"rgba(192,57,43,.40)",
-        ok?"#315c49":"#922b21");
+      diamond(t.x,t.y,z+3,erasing?"rgba(225,29,72,.38)"
+          :ok?"rgba(127,176,105,.45)":"rgba(192,57,43,.40)",
+        erasing?"#be123c":ok?"#315c49":"#922b21");
     });
   }else if(ghost.kind==="object"){
     const t=ghost.items[0],item=ghost.item||CAT(S.catalogSel);
@@ -8767,6 +8878,45 @@ function rotatePack(){
   toast("Pack pivoté dans "+room.name+anchorName);
   renderBuildPanel();
 }
+/* Vider une pièce entièrement : tous ses objets partent, murs et
+   sol restent, et la pièce ne se re-meuble pas toute seule ensuite.
+   Deux touches (armer, confirmer), Annuler peut tout remettre. */
+function roomObjects(lv,room){
+  return lv.objects.filter(o=>
+    o.x>=room.x&&o.x<room.x+room.w&&o.y>=room.y&&o.y<room.y+room.h);
+}
+function emptyRoom(){
+  const lv=buildLevel();
+  if(!lv||!gladeRect()){toast("Dessine d'abord ta maison");return;}
+  const sel=packSelectedRoom(lv);
+  if(!sel){toast("Aucune pièce sur ce plan");return;}
+  const room=sel.room,objs=roomObjects(lv,room);
+  if(!objs.length){toast(room.name+" est déjà vide");return;}
+  const key=S.level+":"+room.name;
+  if(BUILD.emptyArm!==key||now()-(BUILD.emptyArmAt||0)>4000){
+    BUILD.emptyArm=key;BUILD.emptyArmAt=now();
+    renderBuildPanel();
+    toast("Touche encore « Vider » pour vider "+room.name+
+      " ("+objs.length+" objet"+(objs.length>1?"s":"")+")");
+    setTimeout(()=>{if(BUILD.emptyArm===key){BUILD.emptyArm=null;
+      renderBuildPanel();}},4100);
+    return;
+  }
+  BUILD.emptyArm=null;
+  buildCommit(()=>{
+    const refund=objs.reduce((sum,o)=>sum+(o.cost||0),0);
+    lv.objects=lv.objects.filter(o=>!objs.includes(o));
+    if(!lv.packDefaults)lv.packDefaults={};
+    lv.packDefaults[room.name]=true; /* vidée à la main : elle reste vide */
+    if(S.selection&&objs.includes(S.selection.obj))S.selection=null;
+    if(BUILD.moving&&objs.includes(BUILD.moving))BUILD.moving=null;
+    if(refund)refundBuild(refund,"pièce vidée : "+room.name);
+  });
+  if(typeof asmrPlay==="function")asmrPlay("leaves");
+  toast(room.name+" vidée · "+objs.length+" objet"+(objs.length>1?"s":"")+
+    " supprimé"+(objs.length>1?"s":"")+" · ↩ Annuler si tu changes d'avis");
+  renderBuildPanel();
+}
 function setPackTool(){
   if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
   S.tool="packs";BUILD.moving=null;BUILD.strip="packs";
@@ -8820,7 +8970,30 @@ function renderPacksStrip(){
       'seulement si ça rentre, sinon refus en douceur. Le point violet marque '+
       'le lit et la cuisinière, qui restent à leur place initiale.</div>';
   }
+  const roomCount=roomObjects(lv,room).length;
+  const armed=BUILD.emptyArm===S.level+":"+room.name&&
+    now()-(BUILD.emptyArmAt||0)<=4000;
+  html+='<div class="packs-sub">Supprimer</div><div class="packs-actions">'+
+    '<button type="button" id="pack-delete-one">Supprimer un objet…</button>'+
+    '<button type="button" id="pack-empty-room" class="'+(armed?"armed":"")+'"'+
+    (roomCount?"":" disabled")+'>'+
+    (armed?"Touche encore pour vider "+escapeHTML(room.name)+" ("+roomCount+")"
+      :"Vider la pièce entièrement"+(roomCount?" · "+roomCount+" objet"+
+        (roomCount>1?"s":""):" · déjà vide"))+'</button></div>'+
+    '<div class="packs-hint">Vider enlève tous les objets de '+
+    escapeHTML(room.name)+', sans toucher aux murs ni au sol. '+
+    'La pièce reste vide, et Annuler (↩) peut tout remettre.</div>';
   box.innerHTML=html;
+  const delOne=$("#pack-delete-one");
+  if(delOne)delOne.onclick=()=>{
+    S.tool="erase";BUILD.moving=null;BUILD.strip=null;BUILD.emptyArm=null;
+    syncBuildStrip();renderBuildPanel();
+    toast((BUILD.step||1)===3
+      ?"Supprimer · touche un objet pour le supprimer, glisse pour plusieurs"
+      :"Gomme · touche un objet ou une cloison pour l'effacer");
+  };
+  const emptyBtn=$("#pack-empty-room");
+  if(emptyBtn)emptyBtn.onclick=emptyRoom;
   box.querySelectorAll("[data-pack]").forEach(b=>
     b.onclick=()=>applyPack(b.dataset.pack,
       current&&current.kind===b.dataset.pack?current.variant:0));
@@ -8887,7 +9060,8 @@ canvas.addEventListener("pointerdown",e=>{
       pointer.pan=!pointer.startRoom;
       return;
     }
-    if(insideHouseTile(tile.x,tile.y)||S.tool==="object"&&inOwned(tile.x,tile.y)){
+    if(insideHouseTile(tile.x,tile.y)||
+       (S.tool==="object"||S.tool==="erase")&&inOwned(tile.x,tile.y)){
       pointer.buildDrag=true;
       BUILD.ghost=makeGhost(tile,tile,null);
     }else pointer.pan=true;
@@ -8994,7 +9168,7 @@ function endPointer(e,cancelled){
     if(S.tool==="packs"&&lv){
       const target=roomAt(lv,tile.x,tile.y);
       if(target&&lv.rooms){
-        BUILD.packRoomIdx=lv.rooms.indexOf(target);
+        BUILD.packRoomIdx=lv.rooms.indexOf(target);BUILD.emptyArm=null;
         BUILD.strip="packs";syncBuildStrip();renderBuildPanel();
         toast(target.name+" · choisis un pack, il arrive entier");
       }
@@ -9255,6 +9429,8 @@ window.addEventListener("keydown",e=>{
     S.player.ty=clamp(S.player.ty+w[1]*step,WORLD.minY+0.4,WORLD.maxY-0.4);
   }
   if((e.key==="r"||e.key==="R")&&S.selection&&S.selection.kind==="object")$("#sel-rotate").click();
+  if((e.key==="Delete"||e.key==="Backspace")&&S.mode==="build"&&
+     S.selection&&S.selection.kind==="object"){e.preventDefault();$("#sel-delete").click();}
 });
 
 /* ---------- Sauvegarde structurée : export / import / réinitialiser ---------- */
@@ -12108,6 +12284,11 @@ function updateContextBar(){
   if(sig===life().lastContext)return;
   life().lastContext=sig;
   bar.innerHTML="";
+  const ctxClose=document.createElement("button");
+  ctxClose.className="ctx-close";ctxClose.textContent="✕";
+  ctxClose.setAttribute("aria-label","Fermer les actions");
+  ctxClose.onclick=()=>{contextOpen=false;life().lastContext="";updateContextBar();};
+  bar.appendChild(ctxClose);
   acts.forEach(([id,label])=>{
     const b=document.createElement("button");b.textContent=label;
     b.onclick=()=>{contextOpen=false;life().lastContext="";runContextAction(id);updateContextBar();};
@@ -13748,23 +13929,23 @@ function bindPanelClosing(){
   if(backWorld)backWorld.onclick=closePanelToWorld;
   const scrim=$("#panel-scrim");
   if(scrim)scrim.addEventListener("pointerdown",e=>{e.preventDefault();closePanel();});
-  /* glisser l'en-tête du panneau vers le bas pour fermer */
+  /* panneau sur le côté : glisser son en-tête vers la droite pour fermer */
   const head=$("#panel-head"),aside=$("#panel");
   if(head&&aside){
-    let startY=null,dy=0;
+    let startX=null,dx=0;
     head.addEventListener("pointerdown",e=>{
       if(e.target.closest("button"))return;
-      startY=e.clientY;dy=0;
+      startX=e.clientX;dx=0;
       try{head.setPointerCapture(e.pointerId);}catch(err){}
     });
     head.addEventListener("pointermove",e=>{
-      if(startY===null)return;
-      dy=Math.max(0,e.clientY-startY);
-      aside.style.transform=dy?"translateY("+dy+"px)":"";
+      if(startX===null)return;
+      dx=Math.max(0,e.clientX-startX);
+      aside.style.transform=dx?"translateX("+dx+"px)":"";
     });
     const release=()=>{
-      if(startY===null)return;
-      const shouldClose=dy>70;startY=null;dy=0;
+      if(startX===null)return;
+      const shouldClose=dx>70;startX=null;dx=0;
       aside.style.transform="";
       if(shouldClose)closePanel();
     };
@@ -13806,6 +13987,8 @@ function bindPanelClosing(){
     $("#confirm").classList.remove("open");confirmCb=null;};
   document.addEventListener("keydown",e=>{
     if(e.key!=="Escape")return;
+    if(typeof BUILD!=="undefined"&&BUILD.strip){
+      BUILD.strip=null;BUILD.emptyArm=null;syncBuildStrip();renderBuildPanel();return;}
     const openOv=$$(".overlay.open").filter(o=>o.id!=="entry").pop();
     if(openOv){openOv.classList.remove("open");return;}
     const app=$("#app");
@@ -15387,8 +15570,11 @@ bindCreatorUI();
   const moreMenu=$("#more-menu"),moreBtn=$("#btn-more");
   const closeMenu=()=>{moreMenu.classList.remove("open");
     moreBtn.setAttribute("aria-expanded","false");};
-  moreMenu.innerHTML=menuItems.map(([id,label])=>
+  moreMenu.innerHTML='<div class="menu-head"><b>Menu</b>'+
+    '<button type="button" class="menu-close" aria-label="Fermer le menu">✕</button></div>'+
+    menuItems.map(([id,label])=>
       '<button data-chip="'+id+'">'+label+"</button>").join("");
+  moreMenu.querySelector(".menu-close").onclick=closeMenu;
   moreBtn.onclick=e=>{
     e.stopPropagation();
     const open=moreMenu.classList.toggle("open");
@@ -15398,7 +15584,7 @@ bindCreatorUI();
     if(moreMenu.classList.contains("open")&&!moreMenu.contains(e.target))closeMenu();
   });
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-  $$("#more-menu button").forEach(b=>b.onclick=()=>{
+  $$("#more-menu button[data-chip]").forEach(b=>b.onclick=()=>{
     const id=b.dataset.chip;
     closeMenu();
     if(id==="settings"){if(typeof openSettings==="function")openSettings();return;}
