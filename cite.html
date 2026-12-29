@@ -909,6 +909,214 @@
     #btn-enter{padding:12px;font-size:18px}
     #entry #account-pseudo{padding:10px 14px}
   }
+
+  /* ===== Maison en un geste : modèles et pièces, d'abord ===== */
+  #strip-models{display:none;padding:2px 2px 4px}
+  #build-strip[data-strip="models"] #strip-models{display:block}
+  .models-label{font-size:11.5px;font-weight:700;color:var(--muted);
+    margin:2px 2px 5px;letter-spacing:.02em}
+  .models-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+  .models-row.rooms{grid-template-columns:repeat(5,1fr);margin-bottom:2px}
+  .models-row button{background:var(--chip);border:1px solid var(--line);border-radius:11px;
+    padding:10px 4px 8px;font-size:14px;font-weight:700;color:var(--ink);line-height:1.15;
+    min-height:48px}
+  .models-row.rooms button{font-size:12.5px;padding:8px 2px 7px;min-height:44px}
+  .models-row button small{display:block;font-size:10.5px;font-weight:400;color:var(--muted);margin-top:2px}
+  .models-row button:active{border-color:var(--green);background:#e2ead9}
+  .dock-actions button{font-size:11.5px;padding:7px 1px}
+  .dock-actions .dock-icon{flex:0 0 40px}
+  @media (max-width:760px){
+    .models-row.rooms button{font-size:11px}
+    .models-row button{font-size:13px}
+  }
+
+  /* ===== Aucun panneau ne bloque le jeu =====
+     Croix « Fermer » géante toujours visible (y compris le tiroir
+     Maison/Fichier de Construire), toucher dehors ferme, glisser
+     l'en-tête vers le bas ferme, barre des modes toujours au-dessus :
+     retour au monde en un geste, dans tous les cas. */
+  header,#mode-nav{position:relative;z-index:46}
+  #main{position:relative}
+  #panel-scrim{position:absolute;inset:0;z-index:30;background:rgba(24,38,30,.38);
+    opacity:0;pointer-events:none;transition:opacity .2s ease}
+  #app.panel-open:not(.build-open) #panel-scrim,
+  #app.build-open.drawer-open #panel-scrim{opacity:1;pointer-events:auto}
+  aside{z-index:35}
+  #app.build-open #panel-head{display:flex!important}
+  #panel-head{position:relative;z-index:6;align-items:center;gap:8px;
+    padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel);
+    touch-action:none;cursor:grab}
+  #panel-head::before{flex:0 0 100%;margin:0 auto 2px}
+  #panel-title{flex:1;min-width:0}
+  #panel-close{width:auto;height:48px;min-height:48px;flex:none;border-radius:999px;
+    background:var(--coral);color:#fff;font-size:15px;font-weight:700;padding:0 20px;
+    box-shadow:0 6px 18px rgba(191,106,68,.45)}
+  #panel-back-world{display:none;height:48px;min-height:48px;flex:none;border-radius:999px;
+    background:var(--green);color:#f5f2ea;font-size:15px;font-weight:700;padding:0 18px}
+  #app.build-open.drawer-open #panel-back-world{display:block}
+  #btn-build-back{min-height:44px;padding:9px 18px;font-size:14px}
+  /* Tiroir Construire : jamais plein écran, toujours une bande de monde
+     visible à toucher pour fermer */
+  #app.build-open aside{width:min(380px,92vw);max-width:92vw}
+  .overlay .icon-btn,#charter-close{width:48px;height:48px;min-height:48px;flex:none;
+    border-radius:50%;background:var(--coral);color:#fff;font-size:18px;font-weight:700}
+  #confirm-close{height:48px;min-height:48px;border-radius:999px;background:var(--coral);
+    color:#fff;font-size:15px;font-weight:700;padding:0 20px;flex:none}
+  @media (max-width:760px){
+    /* Panneaux en feuille du bas : le monde reste visible au-dessus,
+       la barre des modes reste visible en dessous */
+    #app.panel-open:not(.build-open) aside{position:absolute;left:0;right:0;bottom:0;
+      width:100%;max-width:none;height:min(640px,82dvh);flex:none;z-index:35;
+      border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;
+      box-shadow:0 -18px 44px rgba(24,38,30,.35)}
+    #app.build-open aside{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;
+      height:auto;max-height:82dvh;border-radius:20px 20px 0 0}
+    #panel-close{padding:0 16px}
+  }
+
+  /* ===== Discuter : messagerie façon WhatsApp ===== */
+  #tab-social.on{display:flex;flex-direction:column;overflow:hidden;padding:0}
+  #wa{flex:1;display:flex;flex-direction:column;min-height:0}
+  #wa-list-view{flex:1;overflow-y:auto;padding:6px 14px 18px;min-height:0}
+  #wa-conv-view{flex:1;display:flex;flex-direction:column;min-height:0}
+  #wa-conv-view[hidden],#wa-list-view[hidden]{display:none!important}
+  .wa-thread{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:transparent;color:var(--ink);padding:11px 4px;border-bottom:1px solid var(--line);
+    border-radius:0;min-height:68px}
+  .wa-thread:active{background:var(--chip)}
+  .wa-ava{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;
+    color:#fff;font-weight:700;font-size:19px}
+  .wa-ava svg{width:24px;height:24px}
+  .wa-thread .wa-mid{flex:1;min-width:0}
+  .wa-thread .wa-name{font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .wa-thread .wa-sub{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;line-height:1.3}
+  .wa-thread .wa-side{flex:none;text-align:right;display:flex;flex-direction:column;
+    align-items:flex-end;gap:4px}
+  .wa-thread .wa-time{font-size:11.5px;color:var(--muted);font-weight:600}
+  .wa-thread .wa-time.unread{color:var(--green-d);font-weight:700}
+  .wa-badge{background:#25a35a;color:#fff;border-radius:999px;min-width:21px;height:21px;
+    display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;padding:0 6px}
+  #mode-nav button{position:relative}
+  #wa-nav-badge{position:absolute;top:3px;right:calc(50% - 24px);background:#25a35a;color:#fff;
+    border-radius:999px;min-width:19px;height:19px;display:none;place-items:center;
+    font-size:11px;font-weight:700;padding:0 5px}
+  #wa-nav-badge.show{display:inline-grid}
+  #wa-conv-head{display:flex;align-items:center;gap:9px;background:var(--green);color:#f5f2ea;
+    padding:7px 10px;flex:none}
+  #wa-back{width:44px;height:44px;min-height:44px;border-radius:50%;background:transparent;
+    color:#f5f2ea;font-size:26px;line-height:1;flex:none;padding:0}
+  #wa-conv-head .wa-ava{width:40px;height:40px;font-size:16px;background:rgba(245,242,234,.22)}
+  #wa-conv-head .wa-ava svg{width:20px;height:20px}
+  #wa-conv-mid{flex:1;min-width:0}
+  #wa-conv-name{font-size:16px;font-weight:700;line-height:1.15;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #wa-conv-sub{font-size:12px;color:#c9d4c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wa-conv-head #btn-mic{position:static;margin:0;flex:none;background:transparent;
+    border:1px solid rgba(245,242,234,.55);color:#f5f2ea;border-radius:999px;
+    padding:7px 11px;font-size:12px;font-weight:600;box-shadow:none;min-height:36px}
+  #wa-conv-head #btn-mic.on{background:#f5f2ea;color:var(--green-d);border-color:#f5f2ea}
+  #wa-conv-head #btn-mic.speaking{box-shadow:0 0 0 4px rgba(255,122,89,.55)}
+  #tab-social #chatlog{flex:1;height:auto;min-height:0;overflow-y:auto;margin:0;
+    padding:14px 12px 8px;display:flex;flex-direction:column;gap:3px;
+    background:#e9e2d0;background-image:radial-gradient(rgba(49,92,73,.09) 1px,transparent 1.4px);
+    background-size:22px 22px}
+  @media (prefers-color-scheme:dark){
+    #tab-social #chatlog{background:#14201a;
+      background-image:radial-gradient(rgba(245,242,234,.06) 1px,transparent 1.4px)}}
+  .wa-day{align-self:center;background:rgba(245,242,234,.92);color:#5d6a5e;border-radius:8px;
+    font-size:11.5px;font-weight:700;padding:4px 12px;margin:2px 0 10px;
+    box-shadow:0 1px 2px rgba(24,38,30,.18)}
+  @media (prefers-color-scheme:dark){.wa-day{background:#24332b;color:#a7b3a6}}
+  .wa-row{display:flex;align-items:center;gap:4px;max-width:100%}
+  .wa-row.me{flex-direction:row-reverse}
+  .wa-row.them{flex-direction:row}
+  .wa-bubble{max-width:82%;padding:7px 10px 6px;border-radius:11px;font-size:14.5px;
+    line-height:1.4;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(24,38,30,.20);
+    background:#fffdf7;color:#223129}
+  .wa-row.them .wa-bubble{border-top-left-radius:3px}
+  .wa-row.me .wa-bubble{background:#d7efc3;border-top-right-radius:3px}
+  @media (prefers-color-scheme:dark){
+    .wa-bubble{background:#24332b;color:#ece7da}
+    .wa-row.me .wa-bubble{background:#1f4d3a}}
+  .wa-bubble .wa-who{display:block;font-size:12px;font-weight:700;margin-bottom:1px}
+  .wa-meta{float:right;font-size:10.5px;color:#7a8577;margin:8px 0 0 10px;font-weight:600;
+    white-space:nowrap}
+  .wa-meta .wa-ticks{color:#3f9db8;letter-spacing:-2px}
+  .wa-quote{background:rgba(49,92,73,.12);border-left:3px solid var(--green);border-radius:7px;
+    padding:5px 9px;margin-bottom:5px;font-size:12.5px;line-height:1.35}
+  .wa-quote b{display:block;font-size:11.5px;color:var(--green-d)}
+  @media (prefers-color-scheme:dark){.wa-quote b{color:#b7d8c2}}
+  .wa-reply-btn{width:34px;height:34px;min-height:34px;flex:none;border-radius:50%;
+    background:rgba(245,242,234,.9);color:#5d6a5e;font-size:15px;box-shadow:0 1px 3px rgba(24,38,30,.25)}
+  .wa-sys{align-self:center;max-width:92%;background:rgba(245,242,234,.92);color:#5d6a5e;
+    border-radius:9px;font-size:12px;font-weight:600;text-align:center;padding:6px 12px;
+    margin:5px 0;line-height:1.4;box-shadow:0 1px 2px rgba(24,38,30,.16)}
+  @media (prefers-color-scheme:dark){.wa-sys{background:#24332b;color:#a7b3a6}}
+  .wa-voice{display:flex;align-items:center;gap:9px;min-width:min(230px,58vw)}
+  .wa-play{width:40px;height:40px;min-height:40px;flex:none;border-radius:50%;
+    background:var(--green);color:#f5f2ea;font-size:15px;padding:0}
+  .wa-wave{flex:1;display:flex;align-items:center;gap:2px;height:30px;min-width:0}
+  .wa-wave i{flex:1;min-width:2px;border-radius:2px;background:rgba(49,92,73,.38)}
+  .wa-wave i.played{background:var(--green)}
+  @media (prefers-color-scheme:dark){.wa-wave i{background:rgba(183,216,194,.35)}
+    .wa-wave i.played{background:#7fc79b}}
+  .wa-dur{font-size:12px;font-weight:700;color:#5d6a5e;flex:none}
+  .wa-transcript{margin-top:7px;border-top:1px dashed rgba(49,92,73,.35);padding-top:6px;
+    font-size:13px;line-height:1.45}
+  .wa-transcript .wa-tr-lab{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:#7a8577;margin-bottom:1px}
+  .wa-tr-toggle{background:none;border:0;padding:2px 0;min-height:0;font-size:11.5px;
+    font-weight:700;color:var(--green-d);text-decoration:underline;text-underline-offset:2px}
+  @media (prefers-color-scheme:dark){.wa-tr-toggle{color:#b7d8c2}}
+  #wa-reply-bar,#wa-rec-bar{display:flex;align-items:center;gap:9px;flex:none;
+    background:var(--panel2);border-top:1px solid var(--line);padding:8px 12px;font-size:13px}
+  #wa-reply-bar[hidden],#wa-rec-bar[hidden]{display:none!important}
+  #wa-reply-txt{flex:1;min-width:0;border-left:3px solid var(--green);padding-left:9px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wa-reply-txt b{display:block;font-size:12px;color:var(--green-d)}
+  #wa-reply-cancel,#wa-rec-cancel{width:38px;height:38px;min-height:38px;flex:none;
+    border-radius:50%;background:var(--chip);color:var(--ink);font-size:15px}
+  #wa-rec-dot{width:12px;height:12px;border-radius:50%;background:#d64550;flex:none;
+    animation:waRecPulse 1s ease-in-out infinite}
+  @keyframes waRecPulse{50%{opacity:.3}}
+  @media (prefers-reduced-motion:reduce){#wa-rec-dot{animation:none}}
+  #wa-rec-time{font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+  #wa-rec-txt{flex:1;min-width:0;color:var(--muted);font-style:italic;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #wa-rec-send{height:44px;min-height:44px;flex:none;border-radius:999px;background:#25a35a;
+    color:#fff;font-weight:700;font-size:14px;padding:0 18px}
+  #tab-social #emote-row{display:none;flex-wrap:wrap;gap:5px;padding:8px 12px 2px;
+    background:var(--panel);flex:none}
+  #tab-social #emote-row.open{display:flex}
+  #tab-social #emote-row #emotes{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+  #tab-social #emote-row #emotes button{width:auto;height:auto;border-radius:999px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    font-size:12px;font-weight:600;padding:6px 11px;min-height:32px;box-shadow:none}
+  #chatform{display:flex;align-items:center;gap:7px;flex:none;padding:8px 10px;
+    padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--panel)}
+  #wa-emoji{width:44px;height:44px;min-height:44px;flex:none;border-radius:50%;
+    background:transparent;color:var(--muted);font-size:22px;padding:0}
+  #chatinput{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;
+    padding:11px 16px;font:inherit;font-size:15px;background:#fffdf7;color:var(--ink)}
+  @media (prefers-color-scheme:dark){#chatinput{background:#24332b}}
+  #wa-mic,#wa-send{width:48px;height:48px;min-height:48px;flex:none;border-radius:50%;
+    background:#25a35a;color:#fff;padding:0;display:grid;place-items:center;
+    box-shadow:0 5px 14px rgba(37,163,90,.4)}
+  #wa-mic svg{width:22px;height:22px}
+  #wa-send{font-size:19px}
+  #wa-mic[hidden],#wa-send[hidden]{display:none!important}
+  #wa-mic.recording{background:#d64550}
+  #panel-head{flex:none}
+  #panel .tabpage{min-height:0}
+  #app.build-open.drawer-open aside{display:flex;flex-direction:column}
+  .dock-actions button{min-width:0}
+  #build-bar{flex-wrap:nowrap}
+  #build-bar .bb-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #build-bar button{flex:none}
+  @media (max-width:480px){#build-bar .bb-sub{display:none}}
 </style>
 </head>
 <body>
@@ -958,6 +1166,22 @@
       <div id="build-bar"><span class="bb-title" id="build-bar-title">Mur<span class="bb-sub" id="build-bar-sub">Gratuit · glisse en ligne</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span><button id="btn-build-preview" aria-label="Aperçu avec toit">Aperçu</button><button id="btn-build-back">Parc</button></div>
       <div id="build-dock" aria-label="Outils de construction">
         <div id="build-strip">
+          <div id="strip-models">
+            <div class="models-label">Maison en un geste · gratuit</div>
+            <div class="models-row" id="house-models">
+              <button data-house="petite">Petite<small>4 × 4</small></button>
+              <button data-house="familiale">Familiale<small>6 × 5</small></button>
+              <button data-house="grande">Grande<small>7 × 6</small></button>
+            </div>
+            <div class="models-label">Pièces prêtes à poser</div>
+            <div class="models-row rooms" id="room-models">
+              <button data-room="salon">Salon<small>3 × 3</small></button>
+              <button data-room="cuisine">Cuisine<small>3 × 2</small></button>
+              <button data-room="chambre">Chambre<small>3 × 3</small></button>
+              <button data-room="bain">Salle de bain<small>2 × 2</small></button>
+              <button data-room="jardin">Jardin<small>3 × 3</small></button>
+            </div>
+          </div>
           <div id="strip-color"><div class="palette" id="palette"></div><div class="mats" id="materials"></div></div>
           <div id="strip-catalog"><div class="catalog" id="catalog"></div></div>
         </div>
@@ -969,19 +1193,20 @@
           <button id="dock-add-floor" aria-label="Ajouter un étage, gratuit">Étage +</button>
           <button id="dock-color" aria-label="Couleur et matériau"><span id="dock-color-dot"></span></button>
           <button id="dock-catalog">Meubles</button>
+          <button id="dock-models">Modèles</button>
           <button class="dock-icon" id="dock-rotate" aria-label="Pivoter le meuble" title="Pivoter">↻</button>
           <button class="dock-icon" id="dock-plus" aria-label="Plus : sous-sol, sauvegarde" title="Plus">•••</button>
         </div>
       </div>
       <div id="joystick" aria-hidden="true"><div id="joy-knob"></div></div>
-      <button id="btn-mic" aria-label="Voix de proximité, micro coupé par défaut" title="Voix de proximité pair à pair, sans enregistrement — micro coupé par défaut"><span id="mic-state">coupé</span></button>
       <button id="btn-actions" aria-haspopup="true" aria-expanded="false">Actions</button>
       <div id="context-bar" aria-label="Actions selon le lieu"></div>
       <div id="hint">Clique sur le sol pour te déplacer, discute avec les voisins, puis construis ta maison.</div>
     </section>
 
-    <aside>
-      <div id="panel-head"><span id="panel-title">Panneau</span><button id="panel-close" aria-label="Fermer le panneau et revenir au parc">✕</button></div>
+    <div id="panel-scrim" aria-hidden="true"></div>
+    <aside id="panel">
+      <div id="panel-head"><span id="panel-title">Panneau</span><button id="panel-back-world" aria-label="Revenir au parc">Parc</button><button id="panel-close" aria-label="Fermer le panneau et revenir au parc">✕ Fermer</button></div>
             <nav class="tabs" aria-label="Panneaux">
         <button data-tab="build" class="on"><span class="ic"></span>Construire</button>
         <button data-tab="parcels"><span class="ic"></span>Parcelles</button>
@@ -1043,23 +1268,35 @@
         </div>
       </div>
 
-      <!-- DISCUSSION -->
+      <!-- DISCUSSION : messagerie façon WhatsApp -->
       <div class="tabpage" id="tab-social">
-        <div id="chatlog" aria-label="Conversation"></div>
-        <form id="chatform">
-          <input id="chatinput" type="text" maxlength="140" placeholder="Message…" autocomplete="off">
-          <button class="btn" type="submit">Envoyer</button>
-        </form>
-        <div class="seg" role="tablist" aria-label="Canal de discussion">
-          <button id="chan-prox" class="on"> Proximité</button>
-          <button id="chan-amis"> Amis</button>
-          <button id="chan-epoux" disabled title="S'ouvre après le mariage"> Époux</button>
+        <div id="wa">
+          <div id="wa-list-view">
+            <div id="wa-threads" aria-label="Conversations"></div>
+            <div class="label">Habitants</div>
+            <div class="card" id="neighbor-list" style="padding:4px 12px"></div>
+            <div class="label">Amour</div>
+            <div class="card romance-card" id="romance-card"></div>
+          </div>
+          <div id="wa-conv-view" hidden>
+            <div id="wa-conv-head">
+              <button id="wa-back" aria-label="Retour aux conversations">‹</button>
+              <div class="wa-ava" id="wa-conv-ava" aria-hidden="true"></div>
+              <div id="wa-conv-mid"><div id="wa-conv-name"></div><div id="wa-conv-sub"></div></div>
+              <button id="btn-mic" aria-label="Voix de proximité, micro coupé par défaut" title="Voix de proximité, sans enregistrement — micro coupé par défaut">Voix · <span id="mic-state">coupé</span></button>
+            </div>
+            <div id="chatlog" aria-label="Conversation"></div>
+            <div id="wa-reply-bar" hidden><div id="wa-reply-txt"></div><button id="wa-reply-cancel" aria-label="Annuler la réponse">✕</button></div>
+            <div id="wa-rec-bar" hidden><span id="wa-rec-dot" aria-hidden="true"></span><span id="wa-rec-time">0:00</span><span id="wa-rec-txt">Je t'écoute…</span><button id="wa-rec-cancel" aria-label="Annuler le message vocal">✕</button><button id="wa-rec-send">Envoyer</button></div>
+            <div id="emote-row" aria-label="Gestes et expressions"></div>
+            <form id="chatform">
+              <button type="button" id="wa-emoji" aria-label="Gestes et expressions">☺</button>
+              <input id="chatinput" type="text" maxlength="500" placeholder="Message" autocomplete="off" aria-label="Message">
+              <button type="button" id="wa-mic" aria-label="Message vocal : toucher pour enregistrer, toucher pour envoyer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+              <button type="submit" id="wa-send" aria-label="Envoyer" hidden>➤</button>
+            </form>
+          </div>
         </div>
-        <p class="sub" id="prox-info"></p>
-        <div class="label">Habitants</div>
-        <div class="card" id="neighbor-list" style="padding:4px 12px"></div>
-        <div class="label">Amour</div>
-        <div class="card romance-card" id="romance-card"></div>
       </div>
 
       <!-- CLASSEMENTS -->
@@ -1110,7 +1347,8 @@
 <!-- Confirmation -->
 <div class="overlay" id="confirm">
   <div class="sheet" style="max-width:420px">
-    <h2 id="confirm-title" style="margin-top:0"></h2>
+    <div class="row"><h2 id="confirm-title" class="grow" style="margin-top:0"></h2>
+      <button id="confirm-close" aria-label="Fermer sans confirmer">✕ Fermer</button></div>
     <p class="sub" id="confirm-text" style="font-size:14px"></p>
     <div class="row" style="justify-content:flex-end">
       <button class="btn ghost" id="confirm-no">Annuler</button>
@@ -1139,6 +1377,12 @@
   <button type="button" id="btn-profile-save">Sauver mon profil</button>
   <button type="button" id="btn-profile-load">Reprendre un profil</button>
   <input type="file" id="profile-file" accept="application/json" hidden>
+</div>
+<div class="overlay" id="profile-overlay">
+  <div class="sheet" style="max-width:560px"><div id="profile-content"></div></div>
+</div>
+<div class="overlay" id="mailbox-overlay">
+  <div class="sheet" style="max-width:560px"><div id="mailbox-content"></div></div>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -1190,6 +1434,38 @@ const CATALOG=[
   {id:"aquarium",name:"Aquarium",icon:"",cost:38,luxe:12},{id:"hamac",name:"Hamac",icon:"",cost:18,luxe:6,garden:1}
 ];
 const CAT=id=>CATALOG.find(c=>c.id===id);
+/* Une case au sol = un meuble. Deux exceptions seulement :
+   le tapis, plat au sol, sous un meuble ; et les petits objets
+   prévus pour une surface (lampe, plante) posés sur un meuble
+   qui a un dessus (table, bureau, cuisine, coffre). */
+const SURFACE_OBJ={lampe:1,plante:1};
+const SUPPORT_OBJ={table:1,bureau:1,cuisine:1,coffre:1};
+const SUPPORT_H={table:42,bureau:36,cuisine:48,coffre:36}; /* hauteur du dessus, × cam.scale */
+const TALL_OBJ={biblio:1,lampe:1,tv:1,arbre:1,fontaine:1,"balançoire":1,aquarium:1,cheminee:1,hamac:1,plante:1};
+function objectPlacement(objects,type,x,y,ignore){
+  const at=objects.filter(o=>o.x===x&&o.y===y&&o!==ignore);
+  if(type==="tapis")
+    return at.some(o=>o.type==="tapis")?null:{layer:"floor"};
+  const ground=at.find(o=>o.type!=="tapis"&&o.layer!=="surface");
+  if(!ground)return {layer:"ground"};
+  if(SURFACE_OBJ[type]&&SUPPORT_OBJ[ground.type]&&!at.some(o=>o.layer==="surface"))
+    return {layer:"surface",supportType:ground.type,supportId:ground.id};
+  return null;
+}
+/* Nettoie une construction chargée : plus aucun empilement au sol */
+function sanitizeObjects(lv){
+  if(!lv||!Array.isArray(lv.objects))return;
+  const kept=[];
+  lv.objects.forEach(o=>{
+    const p=objectPlacement(kept,o.type,o.x,o.y,null);
+    if(!p)return;
+    o.layer=p.layer;
+    if(p.layer==="surface"){o.supportType=p.supportType;o.supportId=p.supportId;}
+    else{delete o.supportType;delete o.supportId;}
+    kept.push(o);
+  });
+  lv.objects=kept;
+}
 /* Bâtir est gratuit : murs, portes, fenêtres, sols, toit, étages,
    couleurs et matériaux ne coûtent aucun MC. Les MC servent aux
    parcelles, enchères, services, livres et objets du catalogue. */
@@ -1463,7 +1739,9 @@ function drawTree(x,y,z,color,s){
     ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,r*u,0,7);ctx.fill();});
 }
 function drawObject(o,z){
-  const x=o.x+0.5,y=o.y+0.5,u=2*cam.scale,p=iso(x,y,z),c=o.color; /* meubles à taille humaine */
+  const x=o.x+0.5,y=o.y+0.5,c=o.color; /* meubles à taille humaine */
+  const u=2*cam.scale*(o.layer==="surface"?0.6:1); /* petit objet sur une surface */
+  const p=iso(x,y,z);
   ctx.fillStyle="rgba(0,0,0,.14)";ctx.beginPath();ctx.ellipse(p[0],p[1]+2*u,15*u,6*u,0,0,7);ctx.fill();
   switch(o.type){
     case "arbre": drawTree(x,y,z,c,1.05);break;
@@ -1693,16 +1971,27 @@ function drawRoofTile(r,z,alpha){
 }
 function collectLevel(draws,level,levelIdx,opts){
   opts=opts||{};const z=levelIdx*wallH();
-  Object.values(level.floors).forEach(f=>draws.push({d:f.x+f.y-0.6+levelIdx*0.02,fn:()=>{
+  /* Tri isométrique par position au sol (x+y du centre) :
+     sols et tapis d'abord, puis murs, meubles et cubes selon
+     leur place. Un meuble haut devant cache ce qui est derrière ;
+     un meuble bas ne cache jamais le cube (voir draw()). */
+  Object.values(level.floors).forEach(f=>draws.push({d:-50+levelIdx+(f.x+f.y)*0.001,fn:()=>{
     diamond(f.x,f.y,z+1,f.material==="marbre"?"#f7f3ea":shade(f.color,1),"rgba(90,60,30,.18)");
     if(f.material==="bois"){const c=iso(f.x+0.5,f.y+0.5,z+1);ctx.strokeStyle="rgba(120,80,40,.3)";ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(c[0]-tw()*0.3,c[1]-th()*0.1);ctx.lineTo(c[0]+tw()*0.3,c[1]+th()*0.2);ctx.stroke();}
   }}));
   Object.values(level.walls).forEach(w=>{
-    const front=(w.side==="x0"&&w.x>0)||w.side==="y0";
-    draws.push({d:w.x+w.y+(w.side==="y0"?0.55:0.15)+levelIdx*0.02,fn:()=>drawWall(w,z,opts.cutaway,opts.wallAlpha)});
+    draws.push({d:w.x+w.y+0.5+(w.side==="y0"?0.05:0)+levelIdx*0.02,fn:()=>drawWall(w,z,opts.cutaway,opts.wallAlpha)});
   });
-  level.objects.forEach(o=>draws.push({d:o.x+o.y+0.45+levelIdx*0.02,fn:()=>drawObject(o,z)}));
+  level.objects.forEach(o=>{
+    if(o.type==="tapis"||o.layer==="floor"){
+      draws.push({d:-49+levelIdx+(o.x+o.y)*0.001,fn:()=>drawObject(o,z)});
+      return;
+    }
+    const raise=o.layer==="surface"?(SUPPORT_H[o.supportType]||36)*cam.scale:0;
+    const d=o.x+o.y+1+(o.layer==="surface"?0.03:TALL_OBJ[o.type]?0.35:0)+levelIdx*0.02;
+    draws.push({d,fn:()=>drawObject(o,z+raise)});
+  });
   if(opts.roof){
     const tiles=Object.values(level.roof);
     if(tiles.length){
@@ -2333,13 +2622,13 @@ function draw(){
   /* entités triées par profondeur */
   const draws=[];
   const treeCol=season.id==="automne"?"#b07a45":season.id==="hiver"?"#5d7a68":"#4d7d55";
-  PARK_TREES.forEach(([x,y],i)=>draws.push({d:x+y+0.4,fn:()=>drawTree(x+0.5,y+0.5,0,
+  PARK_TREES.forEach(([x,y],i)=>draws.push({d:x+y+1.35,fn:()=>drawTree(x+0.5,y+0.5,0,
     season.id==="automne"?(i%2?"#b07a45":"#9c6a4a"):i%3?treeCol:"#5d8a5e",1.12)}));
   /* arbres de lisière, hors parcelles */
   [[-3,6],[38,4],[-4,20],[39,22],[6,-4],[29,-4],[15,30],[24,31]].forEach(([x,y],i)=>
-    draws.push({d:x+y+0.4,fn:()=>drawTree(x+0.5,y+0.5,0,i%2?treeCol:"#5d8a5e",1.25)}));
+    draws.push({d:x+y+1.35,fn:()=>drawTree(x+0.5,y+0.5,0,i%2?treeCol:"#5d8a5e",1.25)}));
   /* massifs fleuris du parc */
-  [[11.5,10.6],[23.5,10.6],[11.5,15.2],[23.5,15.2]].forEach(([x,y])=>draws.push({d:x+y+0.42,fn:()=>{
+  [[11.5,10.6],[23.5,10.6],[11.5,15.2],[23.5,15.2]].forEach(([x,y])=>draws.push({d:x+y+0.1,fn:()=>{
     const p=iso(x,y,0),u=cam.scale;
     ctx.fillStyle="#5d8a5e";ctx.beginPath();ctx.ellipse(p[0],p[1],26*u,10*u,0,0,7);ctx.fill();
     for(let i=0;i<14;i++){
@@ -2348,17 +2637,17 @@ function draw(){
       ctx.beginPath();ctx.arc(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r*0.38-3*u,2.2*u,0,7);ctx.fill();
     }
   }}));
-  PARK_BENCHES.forEach(([x,y])=>draws.push({d:x+y+0.45,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
-  draws.push({d:17+12.5+0.5,fn:()=>drawFountain(17.5,12.5,0,2.4)});
+  PARK_BENCHES.forEach(([x,y])=>draws.push({d:x+y+1,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
+  draws.push({d:17.5+12.5+0.35,fn:()=>drawFountain(17.5,12.5,0,2.4)});
   /* lampadaire devant la maison terminée */
   if(houseFinished()){
     const r=S.ownedRects[0];
-    draws.push({d:r.x+r.w/2+r.y+r.h+1.2,fn:()=>drawLamp(r.x+r.w/2+1.1,r.y+r.h+0.75)});
+    draws.push({d:r.x+r.w/2+r.y+r.h+2.2,fn:()=>drawLamp(r.x+r.w/2+1.1,r.y+r.h+0.75)});
   }
   S.lots.forEach(lot=>{
     if(lot.status==="built"){
       const r=lot.rect;
-      draws.push({d:r.x+r.w/2+r.y+r.h+1.2,fn:()=>drawLamp(r.x+r.w/2+1.1,r.y+r.h+0.75)});
+      draws.push({d:r.x+r.w/2+r.y+r.h+2.2,fn:()=>drawLamp(r.x+r.w/2+1.1,r.y+r.h+0.75)});
     }
   });
   /* ombres douces des bâtiments, puis bâtiments */
@@ -2373,7 +2662,7 @@ function draw(){
   };
   S.lots.forEach(lot=>{
     if(lot.status==="built"&&lot.level){
-      draws.push({d:lot.rect.x+lot.rect.y+0.1,fn:()=>buildingShadow(lot.level)});
+      draws.push({d:-60,fn:()=>buildingShadow(lot.level)});
       collectLevel(draws,lot.level,0,{roof:true,roofZ:wallH()});
     }
     if(lot.status==="construction"){
@@ -2403,12 +2692,21 @@ function draw(){
       else if(i===S.level)collectLevel(draws,lv,i,{cutaway:true,roof:S.roofInEdit,roofZ:S.levels.length*wallH(),roofAlpha:0.92});
     });
   }else{
-    draws.push({d:0.1,fn:()=>S.levels.forEach(lv=>buildingShadow(lv))});
-    S.levels.forEach((lv,i)=>collectLevel(draws,lv,i,{roof:i===S.levels.length-1,roofZ:S.levels.length*wallH()}));
+    draws.push({d:-60,fn:()=>S.levels.forEach(lv=>buildingShadow(lv))});
+    /* Chez toi, le toit s'efface et les murs se coupent bas :
+       on voit l'intérieur et ton cube. Dehors, maison entière. */
+    const pKey=Math.floor(S.player.x)+","+Math.floor(S.player.y);
+    const insideOwn=S.levels.some(lv=>lv.floors[pKey]);
+    S.levels.forEach((lv,i)=>collectLevel(draws,lv,i,{
+      cutaway:insideOwn,
+      roof:!insideOwn&&i===S.levels.length-1,roofZ:S.levels.length*wallH()}));
   }
-  S.neighbors.forEach(n=>draws.push({d:n.x+n.y+0.6,fn:()=>drawAvatar(n,false)}));
-  if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>draws.push({d:c.x+c.y+0.62,fn:()=>drawAvatar(c,false)}));
-  draws.push({d:S.player.x+S.player.y+0.65,fn:()=>drawAvatar(S.player,true)});
+  /* Le cube passe devant les meubles bas voisins : toujours
+     visible, visage compris. Un meuble haut juste devant
+     (bibliothèque, arbre) le cache encore, comme en vrai. */
+  S.neighbors.forEach(n=>draws.push({d:n.x+n.y+1.15,fn:()=>drawAvatar(n,false)}));
+  if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>draws.push({d:c.x+c.y+1.15,fn:()=>drawAvatar(c,false)}));
+  draws.push({d:S.player.x+S.player.y+1.15,fn:()=>drawAvatar(S.player,true)});
   draws.sort((a,b)=>a.d-b.d).forEach(d=>d.fn());
   /* Étiquettes : seulement ce qui est proche du mim, trois au maximum,
      sans chevauchement (placeLabel) */
@@ -2532,18 +2830,264 @@ function toast(text){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3600);
 }
 function bubble(person,text,dur){person.bubble=text;person.bubbleUntil=now()+(dur||4200);}
+/* ---------- Messagerie façon WhatsApp (Discuter) ----------
+   Fils par personne et par groupe, bulles, réponses citées, messages
+   vocaux avec transcription sous la bulle. La proximité reste en plus
+   en bulles au-dessus des cubes, dans le parc. Aucun faux habitant :
+   les fils par personne naissent des vrais voisins, quand ils arrivent. */
+const WA={store:{prox:[],ville:[],amis:[],groupe:[],epoux:[]},unread:{},
+  current:null,replyTo:null,seq:0,emptyNoted:{}};
+const WA_ICONS={
+  prox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3"/><circle cx="12" cy="12" r="8.4" stroke-dasharray="3 4"/></svg>',
+  ville:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20v-8M10 20v-8M14 20v-8M18 20v-8"/><path d="m3 12 9-6 9 6z"/></svg>',
+  amis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c.8-3.4 3-5 6-5s5.2 1.6 6 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 15.2c2.4.3 4 1.8 4.6 4.3"/></svg>',
+  groupe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><path d="M2.5 19.5c.6-3 2.3-4.5 4.5-4.5s3.9 1.5 4.5 4.5"/><path d="M12.5 19.5c.6-3 2.3-4.5 4.5-4.5s3.9 1.5 4.5 4.5"/></svg>'};
+function waTime(t){const d=new Date(t);
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function waDur(sec){sec=Math.max(1,Math.round(sec||1));
+  return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+function waThreads(){
+  const L=life();
+  let partner=null;try{partner=partnerOf();}catch(e){}
+  const friends=S.neighbors.filter(n=>(L.friendship[n.id]||0)>=32);
+  const group=L.group.map(id=>S.neighbors.find(n=>n.id===id)).filter(Boolean);
+  const near=nearbyNeighbors();
+  const list=[
+    {id:"prox",kind:"prox",name:"Proximité · parc",color:"#315c49",icon:WA_ICONS.prox,
+     sub:near.length?near.length+" voisin(s) à portée de voix":"Bulles au-dessus des cubes"},
+    {id:"ville",kind:"group",name:city().name+" · tout le parc",color:"#3f7f87",icon:WA_ICONS.ville,
+     sub:"Groupe de la ville"},
+    {id:"amis",kind:"group",name:"Mes amis",color:"#6d5c8d",icon:WA_ICONS.amis,
+     sub:friends.length?friends.map(n=>n.name).join(", "):"Groupe · tes amis proches"},
+    {id:"groupe",kind:"group",name:"Mon groupe",color:"#bf6a44",icon:WA_ICONS.groupe,
+     sub:group.length?group.map(n=>speakerLabel(n)).join(", "):"Groupe · à composer dans Habitants"}];
+  if(partner)list.push({id:"epoux",kind:"person",name:partner.name+" · époux·se",
+    color:partner.color,initial:partner.name[0],sub:"De partout, épingles toujours visibles"});
+  S.neighbors.forEach(n=>{
+    if(partner&&n.id===partner.id)return;
+    const known=(L.friendship[n.id]||0)>=15;
+    list.push({id:"p:"+n.id,kind:"person",name:speakerLabel(n),color:n.color,
+      initial:known?n.name[0]:"?",
+      sub:near.includes(n)?"À proximité, dans le parc":friendLabel(n.id)});
+  });
+  return list;
+}
+function waThread(id){return waThreads().find(t=>t.id===id)||waThreads()[0];}
+function waMsgs(id){if(!WA.store[id])WA.store[id]=[];return WA.store[id];}
+function waPreview(m){
+  if(!m)return "";
+  if(m.sys)return m.text;
+  const body=m.voice?("Message vocal · "+waDur(m.voice.dur)):m.text;
+  return (m.me?"Toi : ":(m.who?m.who+" : ":""))+body;
+}
+function waIsOpen(id){
+  const app=$("#app");
+  return app.classList.contains("panel-open")&&app.dataset.tab==="social"&&
+    WA.current===id&&!$("#wa-conv-view").hidden;
+}
+function waPush(threadId,msg){
+  msg.id=++WA.seq;msg.at=msg.at||now();
+  const arr=waMsgs(threadId);arr.push(msg);
+  while(arr.length>120)arr.shift();
+  if(!msg.me&&!msg.sys&&!waIsOpen(threadId))
+    WA.unread[threadId]=(WA.unread[threadId]||0)+1;
+  renderWaThreads();renderWaBadge();
+  if(WA.current===threadId)renderWaConv(true);
+  return msg;
+}
+function waReset(){WA.store={prox:[],ville:[],amis:[],groupe:[],epoux:[]};
+  WA.unread={};WA.emptyNoted={};WA.replyTo=null;
+  renderWaThreads();renderWaBadge();if(WA.current)renderWaConv(false);}
+function renderWaBadge(){
+  const total=Object.values(WA.unread).reduce((a,b)=>a+b,0);
+  let badge=$("#wa-nav-badge");
+  if(!badge){const btn=document.querySelector('#mode-nav button[data-mode="discuss"]');
+    if(!btn)return;badge=document.createElement("span");badge.id="wa-nav-badge";btn.appendChild(badge);}
+  badge.textContent=total>9?"9+":total?String(total):"";
+  badge.classList.toggle("show",total>0);
+}
+function renderWaThreads(){
+  const box=$("#wa-threads");if(!box)return;
+  box.innerHTML=waThreads().map(t=>{
+    const arr=waMsgs(t.id),last=arr[arr.length-1],un=WA.unread[t.id]||0;
+    return '<button class="wa-thread" data-wa-thread="'+escapeHTML(t.id)+'">'+
+      '<span class="wa-ava" style="background:'+t.color+'">'+(t.icon||escapeHTML(t.initial||"?"))+"</span>"+
+      '<span class="wa-mid"><span class="wa-name">'+escapeHTML(t.name)+"</span>"+
+      '<span class="wa-sub" style="display:block">'+escapeHTML(last?waPreview(last):t.sub)+"</span></span>"+
+      '<span class="wa-side">'+(last?'<span class="wa-time'+(un?" unread":"")+'">'+waTime(last.at)+"</span>":"")+
+      (un?'<span class="wa-badge">'+un+"</span>":"")+"</span></button>";
+  }).join("");
+  box.querySelectorAll("[data-wa-thread]").forEach(b=>
+    b.onclick=()=>openWaThread(b.dataset.waThread));
+}
+function openWaThread(id){
+  WA.current=id;WA.unread[id]=0;WA.replyTo=null;renderWaReplyBar();
+  $("#wa-list-view").hidden=true;$("#wa-conv-view").hidden=false;
+  const t=waThread(id);
+  $("#wa-conv-name").textContent=t.name;
+  $("#wa-conv-sub").textContent=t.sub;
+  const ava=$("#wa-conv-ava");ava.style.background=t.color;
+  ava.innerHTML=t.icon||escapeHTML(t.initial||"?");
+  const mic=$("#btn-mic");if(mic)mic.style.display=id==="prox"?"":"none";
+  $("#chatinput").placeholder=id==="prox"?"Parle aux voisins proches…":"Message";
+  const L=life();
+  L.channel=id==="amis"?"amis":id==="epoux"?"epoux":"prox";
+  renderWaThreads();renderWaBadge();renderWaConv(false);
+}
+function closeWaThread(){
+  WA.current=null;WA.replyTo=null;renderWaReplyBar();
+  $("#wa-conv-view").hidden=true;$("#wa-list-view").hidden=false;
+  renderWaThreads();renderWaBadge();
+}
+function waBubbleHTML(m,thread){
+  if(m.sys)return '<div class="wa-sys">'+escapeHTML(m.text)+"</div>";
+  const showWho=!m.me&&thread.kind==="group"&&m.who;
+  let inner="";
+  if(showWho)inner+='<span class="wa-who" style="color:'+(m.color||"#315c49")+'">'+
+    escapeHTML(m.who)+"</span>";
+  if(m.reply)inner+='<div class="wa-quote"><b>'+escapeHTML(m.reply.who)+"</b>"+
+    escapeHTML(m.reply.text)+"</div>";
+  if(m.voice){
+    const bars=Array.from({length:26},(_,i)=>{
+      const h=6+Math.round(20*Math.abs(Math.sin((m.id*7+i*3.1)*1.7)));
+      return '<i style="height:'+h+'px"></i>';}).join("");
+    inner+='<div class="wa-voice"><button class="wa-play" data-wa-play="'+m.id+
+      '" aria-label="Écouter le message vocal">▶</button>'+
+      '<span class="wa-wave" data-wa-wave="'+m.id+'">'+bars+"</span>"+
+      '<span class="wa-dur">'+waDur(m.voice.dur)+"</span></div>";
+    if(m.voice.transcript)
+      inner+='<div class="wa-transcript" data-wa-tr="'+m.id+'">'+
+        '<span class="wa-tr-lab">Transcription</span>'+escapeHTML(m.voice.transcript)+"</div>"+
+        '<button class="wa-tr-toggle" data-wa-tr-toggle="'+m.id+'">Masquer la transcription</button>';
+  }else inner+=escapeHTML(m.text);
+  inner+='<span class="wa-meta">'+waTime(m.at)+
+    (m.me?' <span class="wa-ticks">✓✓</span>':"")+"</span>";
+  return '<div class="wa-row '+(m.me?"me":"them")+'">'+
+    '<div class="wa-bubble">'+inner+"</div>"+
+    '<button class="wa-reply-btn" data-wa-reply="'+m.id+
+    '" aria-label="Répondre à ce message" title="Répondre">↩</button></div>';
+}
+function renderWaConv(scroll){
+  const log=$("#chatlog");if(!log||!WA.current)return;
+  const t=waThread(WA.current),arr=waMsgs(WA.current);
+  log.innerHTML='<div class="wa-day">Aujourd\'hui</div>'+
+    (arr.length?arr.map(m=>waBubbleHTML(m,t)).join("")
+      :'<div class="wa-sys">'+escapeHTML(WA.current==="prox"
+        ?"Parle ici : ton mot s'affichera en bulle au-dessus de ton cube."
+        :"Aucun message pour l'instant. Écris le premier, ou envoie un vocal avec le micro.")+"</div>");
+  log.querySelectorAll("[data-wa-reply]").forEach(b=>b.onclick=()=>{
+    const m=arr.find(x=>x.id===+b.dataset.waReply);if(!m)return;
+    WA.replyTo={who:m.me?"Toi":(m.who||t.name),
+      text:m.voice?(m.voice.transcript||"Message vocal · "+waDur(m.voice.dur)):m.text};
+    renderWaReplyBar();$("#chatinput").focus();
+  });
+  log.querySelectorAll("[data-wa-play]").forEach(b=>b.onclick=()=>{
+    const m=arr.find(x=>x.id===+b.dataset.waPlay);if(m)waPlayVoice(m,b);});
+  log.querySelectorAll("[data-wa-tr-toggle]").forEach(b=>b.onclick=()=>{
+    const tr=log.querySelector('[data-wa-tr="'+b.dataset.waTrToggle+'"]');
+    if(!tr)return;const hide=tr.style.display!=="none";
+    tr.style.display=hide?"none":"";
+    b.textContent=hide?"Afficher la transcription":"Masquer la transcription";
+  });
+  if(scroll!==false||true)log.scrollTop=log.scrollHeight;
+}
+function renderWaReplyBar(){
+  const bar=$("#wa-reply-bar");if(!bar)return;
+  if(!WA.replyTo){bar.hidden=true;return;}
+  bar.hidden=false;
+  $("#wa-reply-txt").innerHTML="<b>Réponse à "+escapeHTML(WA.replyTo.who)+"</b>"+
+    escapeHTML(WA.replyTo.text);
+}
+/* Lecture d'un vocal : l'audio vit en mémoire, le temps de la session */
+let waAudio=null,waAudioBtn=null;
+function waPlayVoice(m,btn){
+  if(!m.voice||!m.voice.url){toast("Audio non conservé sur cet appareil");return;}
+  if(waAudio&&waAudioBtn===btn&&!waAudio.paused){waAudio.pause();btn.textContent="▶";return;}
+  if(waAudio){waAudio.pause();if(waAudioBtn)waAudioBtn.textContent="▶";}
+  waAudio=new Audio(m.voice.url);waAudioBtn=btn;btn.textContent="❚❚";
+  const wave=document.querySelector('[data-wa-wave="'+m.id+'"]');
+  waAudio.ontimeupdate=()=>{
+    if(!wave||!waAudio.duration)return;
+    const ratio=waAudio.currentTime/waAudio.duration;
+    [...wave.children].forEach((bar,i)=>
+      bar.classList.toggle("played",i/wave.children.length<=ratio));
+  };
+  waAudio.onended=()=>{btn.textContent="▶";
+    if(wave)[...wave.children].forEach(bar=>bar.classList.remove("played"));};
+  waAudio.play().catch(()=>{btn.textContent="▶";toast("Lecture impossible ici");});
+}
+/* Envoi (texte ou vocal) + réponses des vrais habitants présents */
+function waSend(text,voice){
+  const threadId=WA.current||"prox";
+  const reply=WA.replyTo;WA.replyTo=null;renderWaReplyBar();
+  const msg=waPush(threadId,{who:pseudo(),text:text||"",color:"#bf6a44",me:true,
+    voice:voice||null,reply:reply||null});
+  const spoken=voice?(voice.transcript||"Message vocal"):text;
+  if(threadId==="prox"){
+    bubble(S.player,spoken.length>90?spoken.slice(0,88)+"…":spoken,5200);
+    if(typeof tutHelloDone==="function")tutHelloDone();
+  }
+  const L=life();L.needs.social=clamp(L.needs.social+6,0,100);
+  waReplyFrom(threadId,spoken);
+  return msg;
+}
+function waReplyFrom(threadId,spoken){
+  const L=life();
+  let partner=null;try{partner=partnerOf();}catch(e){}
+  const emptyNote=text=>{
+    if(WA.emptyNoted[threadId])return;WA.emptyNoted[threadId]=true;
+    setTimeout(()=>waPush(threadId,{sys:true,text:text}),450);};
+  const answer=(n,text,delay)=>{
+    setTimeout(()=>{
+      waPush(threadId,{who:speakerLabel(n),text:text,color:n.color});
+      if(threadId==="prox")bubble(n,text,4600);
+    },delay||rnd(900,1900));};
+  if(threadId==="epoux"){
+    if(!partner||romance().stage!=="marie"){
+      emptyNote("Ce fil s'ouvre après le mariage à la fontaine.");return;}
+    addFriend(partner.id,2);L.needs.social=clamp(L.needs.social+10,0,100);
+    if(typeof feel==="function")feel("","Discussion entre époux",5);
+    answer(partner,pick(["Je t'aime. On se retrouve à la maison ?",
+      "Merci pour ton mot, mon amour","Je pense à toi, même de loin.",
+      "On emmène les enfants au parc ce soir ?"]));
+    return;
+  }
+  if(threadId.startsWith("p:")){
+    const n=S.neighbors.find(x=>x.id===threadId.slice(2));
+    if(!n)return;addFriend(n.id,2);answer(n,pick(REPLIES));return;
+  }
+  let pool=[];
+  if(threadId==="prox")pool=nearbyNeighbors();
+  else if(threadId==="amis")pool=S.neighbors.filter(n=>(L.friendship[n.id]||0)>=32);
+  else if(threadId==="groupe")
+    pool=L.group.map(id=>S.neighbors.find(n=>n.id===id)).filter(Boolean);
+  else if(threadId==="ville")pool=S.neighbors;
+  if(!pool.length){
+    emptyNote(threadId==="prox"
+      ?"Personne à proximité pour l'instant : la cité attend ses premiers habitants. Ton mot reste dans ce fil, et en bulle au-dessus de ton cube."
+      :threadId==="amis"
+      ?"Aucun ami proche pour l'instant : l'amitié grandira avec les échanges, quand des habitants arriveront."
+      :threadId==="groupe"
+      ?"Ton groupe est encore vide : ajoute des habitants depuis la liste, sous les conversations."
+      :"Personne d'autre dans la cité pour l'instant : ce fil vivra dès l'arrivée des premiers habitants.");
+    return;
+  }
+  const n=pick(pool);addFriend(n.id,threadId==="prox"?1:2);
+  answer(n,pick(threadId==="ville"?CHAT_LINES:REPLIES));
+}
+/* Ancien journal unique -> fils de la messagerie */
 let lastChatKey="",lastChatAt=0;
 function chatAdd(who,text,color,cls){
   const key=(who||"")+"|"+text;
-  if(key===lastChatKey&&now()-lastChatAt<6000)return; /* jamais deux fois le même message */
+  if(key===lastChatKey&&now()-lastChatAt<6000)return;
   lastChatKey=key;lastChatAt=now();
-  const log=$("#chatlog"),div=document.createElement("div");
-  div.className="msg "+(cls||"them");
-  if(who){const w=document.createElement("span");w.className="who";w.textContent=who;if(color)w.style.color=color;div.appendChild(w);}
-  div.appendChild(document.createTextNode(text));
-  log.appendChild(div);
-  while(log.children.length>60)log.removeChild(log.firstChild);
-  log.scrollTop=log.scrollHeight;
+  if(cls==="sys"){waPush("prox",{sys:true,text:text});return;}
+  let threadId="ville",name=who||"";
+  if(/· proximité$/.test(name)){threadId="prox";name=name.replace(/ · proximité$/,"");}
+  else if(/· amis$/.test(name)){threadId="amis";name=name.replace(/ · amis$/,"");}
+  else if(/· époux$/.test(name)){threadId="epoux";name=name.replace(/ · époux$/,"");}
+  else if(name===pseudo()||name==="Toi")threadId="prox";
+  waPush(threadId,{who:name,text:text,color:color,me:cls==="me"});
 }
 const chatSys=text=>{
   chatAdd(null,text,null,"sys");
@@ -2678,14 +3222,14 @@ function earn(amount,why,opts){
    grille, relâcher pour poser. Fantôme clair avant de poser, annuler
    et refaire toujours visibles, enregistrement automatique à chaque
    geste. Bâtir est gratuit ; seuls les meubles du catalogue coûtent. */
-const BUILD={ghost:null,undo:[],redo:[],strip:null};
+const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null};
 const BUILD_GUIDE={
   wall:["Mur","Gratuit · glisse en ligne"],
   door:["Porte","Gratuit · touche un mur"],
   window:["Fenêtre","Gratuit · touche un mur"],
   floor:["Sol","Gratuit · glisse pour peindre"],
   roof:["Toit","Gratuit · touche ta maison"],
-  object:["Meuble","Touche pour poser · retouche pour pivoter"],
+  object:["Meuble","Touche pour poser · touche un meuble pour le déplacer"],
   erase:["Gomme","Glisse pour effacer"]
 };
 function buildSnapshot(){
@@ -2694,7 +3238,7 @@ function buildSnapshot(){
 function buildRestore(snap){
   const d=JSON.parse(snap);
   S.levels=d.levels;S.basement=d.basement||undefined;S.coins=d.coins;
-  S.level=clamp(d.level,-1,S.levels.length-1);S.selection=null;BUILD.ghost=null;
+  S.level=clamp(d.level,-1,S.levels.length-1);S.selection=null;BUILD.ghost=null;BUILD.moving=null;
   updateHUD();afterBuild();
 }
 function markSaved(){
@@ -2720,20 +3264,28 @@ function buildRedo(){
   BUILD.undo.push(buildSnapshot());
   buildRestore(BUILD.redo.pop());markSaved();
 }
-function setBuildStrip(name){
-  BUILD.strip=BUILD.strip===name?null:name;
+function syncBuildStrip(){
   const strip=$("#build-strip");
   if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";}
-  const c=$("#dock-color"),k=$("#dock-catalog");
+  const c=$("#dock-color"),k=$("#dock-catalog"),m=$("#dock-models");
   if(c)c.classList.toggle("on",BUILD.strip==="color");
   if(k)k.classList.toggle("on",BUILD.strip==="catalog");
+  if(m)m.classList.toggle("on",BUILD.strip==="models");
+}
+function setBuildStrip(name){
+  BUILD.strip=BUILD.strip===name?null:name;
+  syncBuildStrip();
 }
 function renderBuildPanel(){
-  const guide=BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall;
+  const guide=BUILD.strip==="models"
+    ?["Maison","Touche un modèle · gratuit"]
+    :(BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall);
   const bt=$("#build-bar-title"),bs=$("#build-bar-sub");
   if(bt&&bs){bt.firstChild.textContent=guide[0];
-    bs.textContent=S.tool==="object"&&CAT(S.catalogSel)
-      ?CAT(S.catalogSel).name+" · "+CAT(S.catalogSel).cost+" MC"
+    bs.textContent=BUILD.strip==="models"?guide[1]:BUILD.moving
+      ?(CAT(BUILD.moving.type)?CAT(BUILD.moving.type).name:"Meuble")+" · touche sa nouvelle place"
+      :S.tool==="object"&&CAT(S.catalogSel)
+      ?CAT(S.catalogSel).name+" · "+CAT(S.catalogSel).cost+" MC · touche un meuble pour le déplacer"
       :guide[1];}
   const tb=$("#tools");tb.innerHTML="";
   TOOLS.forEach(t=>{
@@ -2742,11 +3294,9 @@ function renderBuildPanel(){
     b.setAttribute("aria-label",t.name+(t.cost===0?", gratuit":""));
     b.innerHTML='<span class="ic">'+(TOOL_ICONS[t.id]||"")+"</span>"+t.name;
     b.onclick=()=>{
-      S.tool=t.id;
-      if(t.id==="roof")BUILD.strip="color";
-      if(t.id==="object")BUILD.strip="catalog";
-      const strip=$("#build-strip");
-      if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";}
+      S.tool=t.id;BUILD.moving=null;
+      BUILD.strip=t.id==="roof"?"color":t.id==="object"?"catalog":null;
+      syncBuildStrip();
       if(S.mode!=="build")setMode("build");renderBuildPanel();
     };
     tb.appendChild(b);
@@ -2772,8 +3322,8 @@ function renderBuildPanel(){
     const b=document.createElement("button");
     b.className=(S.tool==="object"&&S.catalogSel===item.id)?"on":"";
     b.innerHTML=item.name+"<small>"+item.cost+" MC</small>";
-    b.onclick=()=>{S.catalogSel=item.id;S.tool="object";BUILD.strip=null;
-      const strip=$("#build-strip");if(strip){strip.classList.remove("open");strip.dataset.strip="";}
+    b.onclick=()=>{S.catalogSel=item.id;S.tool="object";BUILD.moving=null;BUILD.strip=null;
+      syncBuildStrip();
       if(S.mode!=="build")setMode("build");renderBuildPanel();};
     cat.appendChild(b);
   });
@@ -2806,7 +3356,9 @@ function renderBuildPanel(){
     const sel=S.selection;
     $("#selection-title").textContent=sel.kind==="object"?CAT(sel.obj.type).name
       :{wall:"Mur",door:"Porte",window:"Fenêtre"}[sel.wall.type];
-    $("#selection-sub").textContent=sel.kind==="object"?"Retouche le meuble pour le pivoter.":"";
+    $("#selection-sub").textContent=sel.kind==="object"
+      ?(BUILD.moving===sel.obj?"Touche sa nouvelle place. Retouche-le pour le pivoter."
+        :"Touche-le dans la maison pour le déplacer, retouche-le pour le pivoter."):"";
     $("#sel-rotate").style.display=sel.kind==="object"?"":"none";
   }else sc.style.display="none";
   let walls=0,objs=0;
@@ -2835,7 +3387,9 @@ $("#sel-delete").onclick=()=>{
   const lv=S.level===-1?S.basement:S.levels[S.level];
   buildCommit(()=>{
     if(sel.kind==="object"){lv.objects=lv.objects.filter(o=>o!==sel.obj);
-      if(sel.obj.cost)refundBuild(sel.obj.cost,CAT(sel.obj.type).name);}
+      dropSurfaceItems(lv,sel.obj);
+      if(BUILD.moving===sel.obj)BUILD.moving=null;
+      if(sel.obj.cost)refundBuild(sel.obj.cost,CAT(sel.obj.type)?CAT(sel.obj.type).name:"meuble");}
     else delete lv.walls[wallKey(sel.wall.x,sel.wall.y,sel.wall.side)];
     S.selection=null;
   });
@@ -3284,31 +3838,8 @@ $$("#emotes button[data-emote]").forEach(b=>b.onclick=()=>doEmote(b.dataset.emot
 $("#chatform").onsubmit=e=>{
   e.preventDefault();
   const input=$("#chatinput"),text=input.value.trim();if(!text)return;
-  input.value="";
-  const L=life();
-  if(L.channel==="epoux"){
-    const spouse=partnerOf();
-    chatAdd("Toi · époux",text,"#bf6a44","me");
-    if(!spouse||romance().stage!=="marie"){chatSys("Le canal Époux s'ouvre après le mariage à la fontaine.");return;}
-    addFriend(spouse.id,2);L.needs.social=clamp(L.needs.social+16,0,100);feel("","Discussion entre époux",5);
-    setTimeout(()=>{chatAdd(spouse.name+" · époux",pick(["Je t'aime. On se retrouve à la maison ? ","Merci pour ton mot, mon amour ","Je pense à toi, même de loin. Épingle toujours visible, cœur aussi. ","On emmène les enfants au parc ce soir ? "]),spouse.color);
-      if(Math.hypot(spouse.x-S.player.x,spouse.y-S.player.y)<7)bubble(spouse,"",4000);},rnd(800,1700));
-    return;
-  }
-  if(L.channel==="amis"){
-    const friends=S.neighbors.filter(n=>(L.friendship[n.id]||0)>=32);
-    chatAdd("Toi · amis",text,"#bf6a44","me");
-    if(!friends.length){chatSys("Aucun ami proche pour le moment : l'amitié grandit avec les échanges, puis le canal Amis s'ouvre.");return;}
-    const n=pick(friends);addFriend(n.id,2);
-    setTimeout(()=>{chatAdd(n.name+" · amis",pick(REPLIES),n.color);},rnd(900,2000));
-    return;
-  }
-  chatAdd("Toi · proximité",text,"#bf6a44","me");
-  bubble(S.player,text,5000);
-  if(typeof tutHelloDone==="function")tutHelloDone();
-  const near=nearbyNeighbors();
-  if(!near.length){chatSys("Personne à proximité pour l'instant : la cité attend ses premiers habitants. Ton mot reste dans le journal.");return;}
-  const n=pick(near);addFriend(n.id,1);
+  input.value="";syncWaComposer();
+  waSend(text,null);
 };
 
 /* ---------- Classements ---------- */
@@ -3410,6 +3941,29 @@ function roofFootprint(lv){
     if(inOwned(x,y))tiles.push({x,y});
   return tiles.length?tiles:null;
 }
+/* Le petit objet posé sur un meuble le suit quand il bouge,
+   et redescend au sol si le meuble disparaît. */
+function topObjectAt(lv,x,y){
+  const rank=o=>o.layer==="surface"?3:o.type==="tapis"?1:2;
+  return lv.objects.filter(o=>o.x===x&&o.y===y)
+    .sort((a,b)=>rank(b)-rank(a))[0]||null;
+}
+function dropSurfaceItems(lv,support){
+  lv.objects.forEach(o=>{
+    if(o.layer==="surface"&&o.supportId===support.id){
+      o.layer="ground";delete o.supportType;delete o.supportId;
+    }
+  });
+}
+function moveObjectTo(lv,obj,x,y,placement){
+  const riders=lv.objects.filter(o=>o.layer==="surface"&&o.supportId===obj.id);
+  obj.x=x;obj.y=y;obj.layer=placement.layer;
+  if(placement.layer==="surface"){
+    obj.supportType=placement.supportType;obj.supportId=placement.supportId;
+  }else{delete obj.supportType;delete obj.supportId;}
+  riders.forEach(o=>{o.x=x;o.y=y;});
+}
+const playerTile=()=>({x:Math.floor(S.player.x),y:Math.floor(S.player.y)});
 function makeGhost(tile,fromTile,existingTiles){
   const lv=buildLevel(),tool=S.tool;
   if(!lv)return null;
@@ -3430,9 +3984,19 @@ function makeGhost(tile,fromTile,existingTiles){
     return {kind:"tiles",items:tiles||[{x:tile.x,y:tile.y}],valid:!!tiles};
   }
   if(tool==="object"){
-    const item=CAT(S.catalogSel);
-    const occupied=lv.objects.some(o=>o.x===tile.x&&o.y===tile.y&&o.type!=="tapis"&&item.id!=="tapis");
-    return {kind:"object",items:[{x:tile.x,y:tile.y}],valid:inOwned(tile.x,tile.y)&&!occupied&&!(item.garden&&S.level!==0)};
+    const moving=BUILD.moving;
+    const item=moving?(CAT(moving.type)||{id:moving.type,name:"Meuble",cost:0}):CAT(S.catalogSel);
+    if(!item)return null;
+    const placement=objectPlacement(lv.objects,item.id,tile.x,tile.y,moving||null);
+    const pt=playerTile();
+    const onCube=S.level===0&&pt.x===tile.x&&pt.y===tile.y&&item.id!=="tapis";
+    let reason=null;
+    if(!inOwned(tile.x,tile.y))reason="Ta parcelle seulement";
+    else if(item.garden&&S.level!==0)reason="Dehors, au rez-de-chaussée";
+    else if(onCube)reason="Ton cube est là";
+    else if(!placement)reason="Case occupée · un meuble par case";
+    return {kind:"object",items:[{x:tile.x,y:tile.y}],valid:!reason,reason,
+      placement,moving:moving||null,item};
   }
   return null;
 }
@@ -3442,7 +4006,7 @@ function commitGhost(ghost){
   if(!ghost.valid){
     if(tool==="door"||tool==="window")toast("Touche un mur");
     else if(tool==="roof")toast("D'abord des murs ou un sol");
-    else if(tool==="object")toast("Case occupée");
+    else if(tool==="object")toast(ghost.reason||"Case occupée");
     else toast("Ta parcelle seulement");
     return;
   }
@@ -3461,20 +4025,37 @@ function commitGhost(ghost){
       ghost.items.forEach(t=>{lv.roof[t.x+","+t.y]={x:t.x,y:t.y,color:S.color,cost:0};});
       S.roofInEdit=true;
     }else if(tool==="object"){
-      const item=CAT(S.catalogSel),t=ghost.items[0];
+      const t=ghost.items[0];
+      if(ghost.moving){
+        /* déplacer est gratuit, l'objet de surface suit son meuble */
+        moveObjectTo(lv,ghost.moving,t.x,t.y,ghost.placement);
+        S.selection={kind:"object",obj:ghost.moving};
+        BUILD.moving=null;
+        return;
+      }
+      const item=ghost.item||CAT(S.catalogSel);
       if(S.coins<item.cost){toast("Pas assez de MC · métier ou entraide (Ville)");return;}
       S.coins-=item.cost;updateHUD();
       if(typeof journalMC==="function")journalMC(-item.cost,item.name);
       const obj={id:Math.random().toString(36).slice(2),type:item.id,x:t.x,y:t.y,rot:0,
-        color:S.color,icon:item.icon,placedAt:now(),cost:item.cost};
+        color:S.color,icon:item.icon,placedAt:now(),cost:item.cost,
+        layer:ghost.placement.layer};
+      if(ghost.placement.layer==="surface"){
+        obj.supportType=ghost.placement.supportType;
+        obj.supportId=ghost.placement.supportId;
+      }
       lv.objects.push(obj);S.selection={kind:"object",obj};
     }else if(tool==="erase"){
       ghost.items.forEach(t=>{
         if(!inOwned(t.x,t.y))return;
         const key=t.x+","+t.y;
-        const obj=[...lv.objects].reverse().find(o=>o.x===t.x&&o.y===t.y);
+        const rank=o=>o.layer==="surface"?3:o.type==="tapis"?1:2;
+        const obj=lv.objects.filter(o=>o.x===t.x&&o.y===t.y)
+          .sort((a,b)=>rank(b)-rank(a))[0];
         if(obj){lv.objects=lv.objects.filter(o=>o!==obj);
+          dropSurfaceItems(lv,obj);
           if(S.selection&&S.selection.obj===obj)S.selection=null;
+          if(BUILD.moving===obj)BUILD.moving=null;
           if(obj.cost)refundBuild(obj.cost,CAT(obj.type)?CAT(obj.type).name:"meuble");}
         [[t.x,t.y,"x0"],[t.x+1,t.y,"x0"],[t.x,t.y,"y0"],[t.x,t.y+1,"y0"]].forEach(([x,y,side])=>{
           const wk=wallKey(x,y,side);
@@ -3511,15 +4092,198 @@ function drawBuildGhost(){
         ok?"#315c49":"#922b21");
     });
   }else if(ghost.kind==="object"){
-    const t=ghost.items[0],item=CAT(S.catalogSel);
+    const t=ghost.items[0],item=ghost.item||CAT(S.catalogSel);
     diamond(t.x,t.y,z+3,ok?"rgba(127,176,105,.35)":"rgba(192,57,43,.35)",
       ok?"#315c49":"#922b21");
     if(item){ctx.globalAlpha=0.6;
-      drawObject({type:item.id,x:t.x,y:t.y,rot:0,color:S.color},z);
+      const pl=ghost.placement||{layer:"ground"};
+      const raise=pl.layer==="surface"?(SUPPORT_H[pl.supportType]||36)*cam.scale:0;
+      drawObject({type:item.id,x:t.x,y:t.y,rot:ghost.moving?(ghost.moving.rot||0):0,
+        color:ghost.moving?ghost.moving.color:S.color,
+        layer:pl.layer,supportType:pl.supportType},z+raise);
       ctx.globalAlpha=1;}
   }
   ctx.restore();
 }
+
+/* ---------- Maison en un geste : modèles et pièces ----------
+   Toucher un modèle pose la maison entière sur la parcelle :
+   murs, porte, fenêtres, toit, sols. Gratuit, comme bâtir.
+   Ensuite on personnalise : couleurs, étage, pièces, meubles.
+   La construction libre mur par mur reste là pour qui la veut. */
+const HOUSE_MODELS={
+  petite:{name:"Petite",w:4,h:4,wall:"#e3d5b8",roof:"#9c4a3c",floor:"#c9b18c",door:"#8a5a3b"},
+  familiale:{name:"Familiale",w:6,h:5,wall:"#f2ede0",roof:"#315c49",floor:"#d9c6a5",door:"#315c49"},
+  grande:{name:"Grande",w:7,h:6,wall:"#e8e2d2",roof:"#46617a",floor:"#c9b18c",door:"#46617a"}
+};
+const ROOM_MODELS={
+  salon:{name:"Salon",w:3,h:3,floor:"#d9c6a5",mat:"bois",items:[
+    ["canape",0,2,"#315c49"],["tv",1,0,"#46617a"],["plante",0,0,"#7fb069"],
+    ["tapis",1,1,"#9c4a3c"],["table",1,1,"#8a5a3b"],["lampe",1,1,"#f4d35e"],
+    ["chaise",2,1,"#8a5a3b"],["biblio",2,2,"#6d5c8d"]]},
+  cuisine:{name:"Cuisine",w:3,h:2,floor:"#e8e2d2",mat:"pierre",items:[
+    ["cuisine",0,0,"#5b8e7d"],["cuisine",1,0,"#5b8e7d"],["cuisine",2,0,"#5b8e7d"],
+    ["plante",2,0,"#7fb069"],["chaise",0,1,"#8a5a3b"],["table",1,1,"#c9b18c"],
+    ["chaise",2,1,"#8a5a3b"]]},
+  chambre:{name:"Chambre",w:3,h:3,floor:"#c9b18c",mat:"bois",items:[
+    ["lit",0,0,"#6d5c8d"],["bureau",2,0,"#8a5a3b"],["lampe",2,0,"#f4d35e"],
+    ["tapis",1,1,"#46617a"],["chaise",2,1,"#8a5a3b"],["plante",0,2,"#7fb069"],
+    ["biblio",2,2,"#8a5a3b"]]},
+  bain:{name:"Salle de bain",w:2,h:2,floor:"#dfe8e6",mat:"marbre",items:[
+    ["baignoire",0,0,"#ffffff"],["lampe",1,0,"#f4d35e"],["tapis",0,1,"#3f7f87"],
+    ["coffre",1,1,"#8a5a3b"],["plante",1,1,"#7fb069"]]},
+  jardin:{name:"Jardin",w:3,h:3,garden:true,items:[
+    ["arbre",0,0,"#4d7d55"],["fleurs",1,0,"#d9a7b8"],["fleurs",2,1,"#e9e2cf"],
+    ["banc",1,1,"#8a5a3b"],["balançoire",0,2,"#bf6a44"],["fleurs",1,2,"#b08a45"],
+    ["fontaine",2,2,"#46617a"]]}
+};
+function levelIsEmpty(lv){
+  return !Object.keys(lv.walls).length&&!Object.keys(lv.floors).length&&
+    !Object.keys(lv.roof).length&&!lv.objects.length;
+}
+function footprintFree(lv,rx,ry,w,h){
+  for(let x=rx;x<rx+w;x++)for(let y=ry;y<ry+h;y++){
+    if(!inOwned(x,y))return false;
+    if(lv.floors[x+","+y]||lv.roof[x+","+y])return false;
+  }
+  if(lv.objects.some(o=>o.x>=rx&&o.x<rx+w&&o.y>=ry&&o.y<ry+h))return false;
+  return !Object.values(lv.walls).some(wl=>
+    wl.side==="x0"?(wl.x>=rx&&wl.x<=rx+w&&wl.y>=ry&&wl.y<ry+h)
+                  :(wl.y>=ry&&wl.y<=ry+h&&wl.x>=rx&&wl.x<rx+w));
+}
+function houseSpot(m){
+  if(S.levels.slice(1).some(lv=>!levelIsEmpty(lv)))return null;
+  const lv=S.levels[0];
+  for(const r of S.ownedRects){
+    const cx=r.x+Math.max(0,Math.round((r.w-m.w)/2));
+    const cands=[[cx,r.y+1],[cx,r.y]];
+    for(let y=r.y;y+m.h<=r.y+r.h;y++)
+      for(let x=r.x;x+m.w<=r.x+r.w;x++)cands.push([x,y]);
+    for(const [x,y] of cands)
+      if(footprintFree(lv,x,y,m.w,m.h))return {x,y};
+  }
+  return null;
+}
+function applyHouse(m,spot){
+  /* les étages vides en trop disparaissent : le toit se voit */
+  S.levels=[S.levels[0]];
+  const lv=S.levels[0],rx=spot.x,ry=spot.y;
+  const doorX=rx+Math.floor(m.w/2);
+  const windows=[];
+  [rx+1,rx+m.w-2].forEach(x=>{if(x!==doorX)windows.push([x,ry+m.h,"y0"]);});
+  windows.push([rx+m.w,ry+1,"x0"],[rx,ry+m.h-2,"x0"],[rx+1,ry,"y0"]);
+  if(m.h>=5)windows.push([rx+m.w,ry+m.h-2,"x0"]);
+  if(m.w>=6)windows.push([rx+m.w-2,ry,"y0"]);
+  genHouse(lv,{x:rx,y:ry,w:m.w,h:m.h},
+    {wall:m.wall,roof:m.roof,floor:m.floor,door:m.door,doorX,windows,objects:[]});
+  /* cloisons intérieures avec porte, pour de vraies pièces */
+  if(m.w>=6){
+    const px=rx+m.w-2;
+    for(let y=ry;y<ry+m.h-1;y++)
+      setWall(lv,px,y,"x0",y===ry+m.h-2?"door":"wall",m.wall,"standard",0);
+  }
+  if(m.w>=7&&m.h>=6){
+    const py=ry+3;
+    for(let x=rx;x<rx+3;x++)
+      setWall(lv,x,py,"y0",x===rx+2?"door":"wall",m.wall,"standard",0);
+  }
+  S.level=0;S.roofInEdit=false;S.selection=null;BUILD.moving=null;
+}
+function placeHouseModel(id){
+  const m=HOUSE_MODELS[id];if(!m)return;
+  if(S.mode!=="build")setMode("build");
+  const spot=houseSpot(m);
+  const done=s=>{
+    toast("Maison "+m.name.toLowerCase()+" posée · ajoute une pièce");
+    focusOn(s.x+m.w/2,s.y+m.h/2,Math.max(cam.scale,0.42));
+  };
+  if(spot){
+    buildCommit(()=>applyHouse(m,spot));
+    done(spot);return;
+  }
+  confirmBox("Remplacer ta maison ?",
+    "Ta construction actuelle sera effacée pour poser le modèle "+m.name+
+    ", meubles remboursés. Annuler (↩) pourra la ramener.",()=>{
+    const r=S.ownedRects[0];
+    const s={x:r.x+Math.max(0,Math.round((r.w-m.w)/2)),y:r.y+1};
+    buildCommit(()=>{
+      let refund=0;
+      S.levels.forEach(lv=>lv.objects.forEach(o=>{refund+=o.cost||0;}));
+      S.levels=[emptyLevel()];
+      applyHouse(m,s);
+      if(refund)earn(refund,"meubles de l'ancienne maison",{refund:true});
+    });
+    done(s);
+  });
+}
+function roomSpot(room){
+  const lv=room.garden?S.levels[0]:buildLevel();
+  if(!lv)return null;
+  const pt=playerTile();
+  const cands=[];
+  for(const r of S.ownedRects)
+    for(let y=r.y;y+room.h<=r.y+r.h;y++)
+      for(let x=r.x;x+room.w<=r.x+r.w;x++)cands.push({x,y});
+  const scored=cands.map(c=>{
+    let floored=0,valid=true;
+    for(let x=c.x;x<c.x+room.w&&valid;x++)
+      for(let y=c.y;y<c.y+room.h;y++){
+        if(!inOwned(x,y))valid=false;
+        if(lv.floors[x+","+y])floored++;
+        if(S.level===0&&pt.x===x&&pt.y===y)valid=false;
+      }
+    if(!valid)return null;
+    if(room.garden&&floored>0)return null;
+    /* aucune cloison ne traverse la pièce */
+    const crossed=Object.values(lv.walls).some(wl=>
+      wl.side==="x0"?(wl.x>c.x&&wl.x<c.x+room.w&&wl.y>=c.y&&wl.y<c.y+room.h)
+                    :(wl.y>c.y&&wl.y<c.y+room.h&&wl.x>=c.x&&wl.x<c.x+room.w));
+    if(crossed)return null;
+    /* chaque meuble de la pièce doit avoir sa case libre */
+    const sim=lv.objects.slice();
+    for(const [type,dx,dy] of room.items){
+      const p=objectPlacement(sim,type,c.x+dx,c.y+dy,null);
+      if(!p)return null;
+      sim.push({id:"sim"+sim.length,type,x:c.x+dx,y:c.y+dy,layer:p.layer});
+    }
+    return {x:c.x,y:c.y,floored};
+  }).filter(Boolean);
+  if(!scored.length)return null;
+  const rcx=S.ownedRects[0].x+S.ownedRects[0].w/2;
+  scored.sort((a,b)=>room.garden
+    ?(b.y-a.y)||(Math.abs(a.x+room.w/2-rcx)-Math.abs(b.x+room.w/2-rcx))
+    :(b.floored-a.floored)||(a.y-b.y)||(a.x-b.x));
+  return scored[0];
+}
+function placeRoomModel(id){
+  const room=ROOM_MODELS[id];if(!room)return;
+  if(S.mode!=="build")setMode("build");
+  if(room.garden&&S.level!==0){S.level=0;renderBuildPanel();}
+  const spot=roomSpot(room);
+  if(!spot){toast("Pas de place libre pour "+room.name.toLowerCase());return;}
+  const lv=room.garden?S.levels[0]:buildLevel();
+  buildCommit(()=>{
+    if(!room.garden)
+      for(let x=spot.x;x<spot.x+room.w;x++)
+        for(let y=spot.y;y<spot.y+room.h;y++)
+          lv.floors[x+","+y]={x,y,color:room.floor,material:room.mat,cost:0};
+    room.items.forEach(([type,dx,dy,color])=>{
+      const x=spot.x+dx,y=spot.y+dy;
+      const p=objectPlacement(lv.objects,type,x,y,null);
+      if(!p)return;
+      const obj={id:Math.random().toString(36).slice(2),type,x,y,rot:0,
+        color,placedAt:now(),cost:0,layer:p.layer};
+      if(p.layer==="surface"){obj.supportType=p.supportType;obj.supportId=p.supportId;}
+      lv.objects.push(obj);
+    });
+    S.selection=null;BUILD.moving=null;
+  });
+  toast(room.name+" en place · touche un meuble pour le déplacer");
+}
+$$("#house-models [data-house]").forEach(b=>
+  b.onclick=()=>placeHouseModel(b.dataset.house));
+$$("#room-models [data-room]").forEach(b=>
+  b.onclick=()=>placeRoomModel(b.dataset.room));
 
 /* ---------- Entrées : trois gestes ----------
    Joystick pour bouger, toucher/glisser pour construire,
@@ -3537,6 +4301,10 @@ canvas.addEventListener("pointerdown",e=>{
   const tile=pickTile(x,y);
   if(S.mode==="build"){
     pointer.startTile=tile;pointer.lastTile=tile;
+    if(S.tool==="object"){
+      const lv=buildLevel();
+      if(lv)pointer.startObj=topObjectAt(lv,tile.x,tile.y);
+    }
     if(inOwned(tile.x,tile.y)||wallOwned(tile.wall)){
       pointer.buildDrag=true;
       BUILD.ghost=makeGhost(tile,tile,null);
@@ -3569,16 +4337,56 @@ function endPointer(e,cancelled){
   const wasClick=!pointer.moved;
   const x=pointer.x,y=pointer.y;
   const buildDrag=pointer.buildDrag;
+  const startObj=pointer.startObj||null;
+  const startTile=pointer.startTile;
   pointer=null;
   if(S.mode==="build"){
     if(cancelled){BUILD.ghost=null;return;}
     const tile=pickTile(x,y);
     const lv=buildLevel();
-    /* retoucher un meuble posé = pivoter */
-    if(S.tool==="object"&&wasClick&&lv){
-      const obj=[...lv.objects].reverse().find(o=>o.x===tile.x&&o.y===tile.y);
-      if(obj){BUILD.ghost=null;S.selection={kind:"object",obj};
-        buildCommit(()=>{obj.rot=((obj.rot||0)+1)%4;});return;}
+    if(S.tool==="object"&&lv){
+      const obj=topObjectAt(lv,tile.x,tile.y);
+      if(wasClick){
+        BUILD.ghost=null;
+        if(BUILD.moving){
+          if(obj===BUILD.moving){
+            /* retoucher le meuble tenu = pivoter et le reposer */
+            const held=BUILD.moving;BUILD.moving=null;
+            S.selection={kind:"object",obj:held};
+            buildCommit(()=>{held.rot=((held.rot||0)+1)%4;});
+            return;
+          }
+          const ghost=makeGhost(tile,tile,null);
+          if(ghost&&ghost.valid){commitGhost(ghost);return;}
+          if(obj&&obj.type!=="tapis"){
+            /* case prise : on attrape ce meuble-là à la place */
+            BUILD.moving=obj;S.selection={kind:"object",obj};
+            renderBuildPanel();return;
+          }
+          toast(ghost&&ghost.reason?ghost.reason:"Case occupée");
+          return;
+        }
+        if(obj){
+          /* toucher un meuble = l'attraper, puis toucher sa place */
+          BUILD.moving=obj;S.selection={kind:"object",obj};
+          renderBuildPanel();
+          toast("Touche sa nouvelle place");
+          return;
+        }
+        commitGhost(makeGhost(tile,tile,null));
+        return;
+      }
+      /* glisser un meuble posé jusqu'à sa nouvelle place */
+      if(startObj&&startTile&&(tile.x!==startTile.x||tile.y!==startTile.y)){
+        BUILD.ghost=null;
+        const held=BUILD.moving;
+        BUILD.moving=startObj;
+        const ghost=makeGhost(tile,tile,null);
+        if(ghost&&ghost.valid)commitGhost(ghost);
+        else{BUILD.moving=held;toast(ghost&&ghost.reason?ghost.reason:"Case occupée");}
+        return;
+      }
+      if(startObj){BUILD.ghost=null;return;}
     }
     if(buildDrag){const ghost=BUILD.ghost;BUILD.ghost=null;commitGhost(ghost);}
     return;
@@ -3656,8 +4464,9 @@ $("#import-file").onchange=e=>{
     try{
       const data=JSON.parse(text);
       if(data.jeu!=="MimsPark"||!Array.isArray(data.etages))throw new Error("format");
-      S.levels=data.etages;S.level=0;S.selection=null;
-      if(data.sousSol)S.basement=data.sousSol;
+      S.levels=data.etages;S.level=0;S.selection=null;BUILD.moving=null;
+      S.levels.forEach(sanitizeObjects);
+      if(data.sousSol){S.basement=data.sousSol;sanitizeObjects(S.basement);}
       if(data.vie&&S.life){Object.assign(S.life,data.vie);ensureSim();}
       if(Array.isArray(data.domaine)&&data.domaine.length)S.ownedRects=data.domaine;
       if(typeof data.pieces==="number")S.coins=data.pieces;
@@ -3689,7 +4498,7 @@ $("#btn-reset").onclick=()=>confirmBox("Réinitialiser la démo ?",
   "Ta parcelle, tes MC, les enchères et la ville repartent de zéro dans "+city().name+".",()=>{
     const cityId=S.cityId;
     S=freshState(cityId);ensureExtras();recomputeNeeds();S.entered=true;S.charterAccepted=true;
-    $("#chatlog").innerHTML="";
+    waReset();
     welcomeChat();renderAll();fitWorld();setMode("explore");
     if(typeof gameMasterWelcome==="function")gameMasterWelcome();
     toast("↺ Nouvelle partie à "+city().name+" !");
@@ -3708,7 +4517,7 @@ function renderCityChoice(){
 $("#btn-enter").onclick=()=>{
   if(chosenCity!==S.cityId){
     S=freshState(chosenCity);ensureExtras();recomputeNeeds();
-    $("#chatlog").innerHTML="";welcomeChat();renderAll();fitWorld();
+    waReset();welcomeChat();renderAll();fitWorld();
   }
   const firstEntry=!S.charterAccepted;
   S.entered=true;S.charterAccepted=true;
@@ -5776,15 +6585,12 @@ function renderNeighbors(){
 }
 function setChannel(ch){
   const L=life();
-  if(ch==="epoux"&&romance().stage!=="marie"){toast("Le canal Époux s'ouvre après le mariage à la fontaine.");ch="prox";}
+  if(ch==="epoux"&&romance().stage!=="marie"){toast("Le fil Époux s'ouvre après le mariage à la fontaine.");ch="prox";}
   L.channel=ch;
-  $("#chan-prox").classList.toggle("on",ch==="prox");
-  $("#chan-amis").classList.toggle("on",ch==="amis");
-  const ce=$("#chan-epoux");if(ce)ce.classList.toggle("on",ch==="epoux");
-  $("#chatinput").placeholder=ch==="epoux"?"Écris à ton époux·se, de partout…":ch==="amis"?"Écris à tes amis, même de loin…":"Parle aux voisins proches…";
-  updateProxInfo();
+  openWaThread(ch==="amis"?"amis":ch==="epoux"?"epoux":"prox");
 }
 function updateProxInfo(){
+  renderWaThreads();
   const el=$("#prox-info");if(!el)return;
   const L=life(),near=nearbyNeighbors();
   const friends=S.neighbors.filter(n=>(L.friendship[n.id]||0)>=32);
@@ -7153,7 +7959,8 @@ function goMode(m){
     refreshStageSize();
   }else if(m==="discuss"){
     if($("#app").classList.contains("panel-open")&&UI.tab==="social"){goMode("explore");return;}
-    setTab("social");renderNeighbors();renderRomance();updateProxInfo();
+    setTab("social");renderNeighbors();renderRomance();
+    if(WA.current)openWaThread(WA.current);else{renderWaThreads();renderWaBadge();}
   }else if(m==="build"){
     if($("#app").classList.contains("build-open")){goMode("explore");fitWorld();return;}
     openBuild();
@@ -7168,6 +7975,8 @@ function openBuild(){
   const app=$("#app");app.classList.add("panel-open","build-open");
   app.classList.remove("build-preview","drawer-open");
   UI.preview=false;const pv=$("#btn-build-preview");if(pv)pv.textContent="Aperçu";
+  /* d'abord la maison en un geste, la construction libre ensuite */
+  BUILD.strip="models";syncBuildStrip();
   showTab("build");renderBuildPanel();refreshStageSize();
   const r=S.ownedRects[0];
   const cx=S.ownedRects.reduce((a,x)=>a+x.x+x.w/2,0)/S.ownedRects.length;
@@ -7312,7 +8121,7 @@ function enterPark(){
   S.player.face={x:0.35,y:0.85};
   S.pop=populationCount();
   $("#entry").classList.remove("open");
-  if(firstEntry){$("#chatlog").innerHTML="";lastChatKey="";welcomeChat();}
+  if(firstEntry){waReset();lastChatKey="";welcomeChat();}
   goMode("explore");
   requestAnimationFrame(()=>{resize();fitWorld();});
   if(firstEntry)startTutorial();
@@ -7410,8 +8219,8 @@ const TUT_STEPS=[
    pulse:"discuss",show:()=>goMode("discuss"),
    base:()=>{tutHello=false;return{};},
    done:()=>tutHello},
-  {text:"Construire : touche la grille",
-   pulse:"build",show:()=>{S.tool="wall";openBuild();},
+  {text:"Construire : touche un modèle de maison",
+   pulse:"build",show:()=>{openBuild();},
    base:()=>({n:buildCount()}),
    done:b=>buildCount()>b.n}
 ];
@@ -7453,6 +8262,202 @@ setInterval(()=>{
   if(st&&st.done(TUT.base||{}))tutAdvance();
 },350);
 
+/* ---------- Messagerie : composer, vocal + transcription ---------- */
+function syncWaComposer(){
+  const input=$("#chatinput"),mic=$("#wa-mic"),send=$("#wa-send");
+  if(!input||!mic||!send)return;
+  const has=input.value.trim().length>0;
+  mic.hidden=has;send.hidden=!has;
+}
+let waRec=null,waRecPending=false;
+function waRecUI(on){
+  $("#wa-rec-bar").hidden=!on;
+  $("#wa-mic").classList.toggle("recording",on);
+  if(on){$("#wa-rec-time").textContent="0:00";
+    $("#wa-rec-txt").textContent="Je t'écoute…";}
+}
+function waStartRec(){
+  if(waRec){waStopRec(true);return;}
+  if(waRecPending)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    waPush(WA.current||"prox",{sys:true,
+      text:"Micro indisponible dans ce navigateur : impossible d'envoyer un vocal ici."});
+    return;}
+  waRecPending=true;
+  waRecUI(true);$("#wa-rec-txt").textContent="Autorise le micro…";
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    waRecPending=false;
+    const rec={stream:stream,chunks:[],start:now(),final:"",interim:"",
+      recorder:null,recognition:null,timer:null,done:false};
+    waRec=rec;
+    if(window.MediaRecorder){
+      try{
+        rec.recorder=new MediaRecorder(stream);
+        rec.recorder.ondataavailable=e=>{if(e.data&&e.data.size)rec.chunks.push(e.data);};
+        rec.recorder.start();
+      }catch(e){rec.recorder=null;}
+    }
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    rec.hasSR=!!SR;
+    if(SR){
+      try{
+        const sr=new SR();sr.lang="fr-FR";sr.continuous=true;sr.interimResults=true;
+        sr.onresult=e=>{
+          let interim="";
+          for(let i=e.resultIndex;i<e.results.length;i++){
+            const r=e.results[i];
+            if(r.isFinal)rec.final+=r[0].transcript;
+            else interim+=r[0].transcript;
+          }
+          rec.interim=interim;
+          const txt=(rec.final+" "+interim).trim();
+          if(txt)$("#wa-rec-txt").textContent=txt;
+        };
+        sr.onerror=()=>{};
+        sr.start();rec.recognition=sr;
+      }catch(e){rec.hasSR=false;}
+    }
+    waRecUI(true);
+    rec.timer=setInterval(()=>{
+      const sec=(now()-rec.start)/1000;
+      $("#wa-rec-time").textContent=waDur(sec);
+      if(sec>=120)waStopRec(true);
+    },250);
+  }).catch(()=>{waRecPending=false;waRecUI(false);
+    waPush(WA.current||"prox",{sys:true,
+      text:"Micro refusé : autorise-le dans ton navigateur pour envoyer un vocal."});});
+}
+function waStopRec(send){
+  const rec=waRec;if(!rec||rec.done)return;rec.done=true;waRec=null;
+  clearInterval(rec.timer);waRecUI(false);
+  const dur=Math.max(1,(now()-rec.start)/1000);
+  const finish=url=>{
+    rec.stream.getTracks().forEach(t=>t.stop());
+    if(!send)return;
+    const transcript=(rec.final+" "+rec.interim).trim()||
+      (rec.hasSR?"Transcription : (rien entendu)"
+              :"Transcription indisponible sur cet appareil.");
+    waSend("",{dur:dur,url:url,transcript:transcript});
+  };
+  if(rec.recognition){try{rec.recognition.stop();}catch(e){}}
+  if(rec.recorder&&rec.recorder.state!=="inactive"){
+    rec.recorder.onstop=()=>{
+      const blob=new Blob(rec.chunks,{type:rec.recorder.mimeType||"audio/webm"});
+      /* petite attente : laisser la transcription livrer ses derniers mots */
+      setTimeout(()=>finish(URL.createObjectURL(blob)),380);
+    };
+    try{rec.recorder.stop();}catch(e){finish(null);}
+  }else setTimeout(()=>finish(null),380);
+}
+function bindWaComposer(){
+  const input=$("#chatinput");
+  if(input)input.addEventListener("input",syncWaComposer);
+  syncWaComposer();
+  const emoji=$("#wa-emoji");
+  if(emoji)emoji.onclick=()=>$("#emote-row").classList.toggle("open");
+  const back=$("#wa-back");if(back)back.onclick=closeWaThread;
+  const rc=$("#wa-reply-cancel");
+  if(rc)rc.onclick=()=>{WA.replyTo=null;renderWaReplyBar();};
+  const micBtn=$("#wa-mic");if(micBtn)micBtn.onclick=waStartRec;
+  const recSend=$("#wa-rec-send");if(recSend)recSend.onclick=()=>waStopRec(true);
+  const recCancel=$("#wa-rec-cancel");if(recCancel)recCancel.onclick=()=>waStopRec(false);
+  const proxMic=$("#btn-mic");
+  if(proxMic)proxMic.onclick=()=>toggleMic();
+}
+
+/* ---------- Fermeture des panneaux : jamais bloqué ----------
+   Gros bouton ✕ Fermer, toucher dehors (voile), glisser l'en-tête
+   vers le bas, Échap, et la barre des modes toujours au-dessus. */
+function closeDrawer(){
+  $("#app").classList.remove("drawer-open");
+  const aside=$("#panel");if(aside)aside.style.transform="";
+}
+function closePanelToWorld(){
+  const wasBuild=$("#app").classList.contains("build-open");
+  goMode("explore");
+  if(wasBuild&&typeof fitWorld==="function")fitWorld();
+  const aside=$("#panel");if(aside)aside.style.transform="";
+}
+function closePanel(){
+  const app=$("#app");
+  if(app.classList.contains("build-open")&&app.classList.contains("drawer-open")){
+    closeDrawer();return;
+  }
+  closePanelToWorld();
+}
+function bindPanelClosing(){
+  const closeBtn=$("#panel-close");
+  if(closeBtn)closeBtn.onclick=closePanel;
+  const backWorld=$("#panel-back-world");
+  if(backWorld)backWorld.onclick=closePanelToWorld;
+  const scrim=$("#panel-scrim");
+  if(scrim)scrim.addEventListener("pointerdown",e=>{e.preventDefault();closePanel();});
+  /* glisser l'en-tête du panneau vers le bas pour fermer */
+  const head=$("#panel-head"),aside=$("#panel");
+  if(head&&aside){
+    let startY=null,dy=0;
+    head.addEventListener("pointerdown",e=>{
+      if(e.target.closest("button"))return;
+      startY=e.clientY;dy=0;
+      try{head.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    head.addEventListener("pointermove",e=>{
+      if(startY===null)return;
+      dy=Math.max(0,e.clientY-startY);
+      aside.style.transform=dy?"translateY("+dy+"px)":"";
+    });
+    const release=()=>{
+      if(startY===null)return;
+      const shouldClose=dy>70;startY=null;dy=0;
+      aside.style.transform="";
+      if(shouldClose)closePanel();
+    };
+    head.addEventListener("pointerup",release);
+    head.addEventListener("pointercancel",release);
+  }
+  /* fenêtres par-dessus le jeu : toucher dehors ou glisser vers le bas
+     ferme (l'écran d'entrée, lui, se quitte par « Jouer ») */
+  $$(".overlay").forEach(ov=>{
+    if(ov.id==="entry")return;
+    ov.addEventListener("pointerdown",e=>{
+      if(e.target===ov)ov.classList.remove("open");
+    });
+    const sheet=ov.querySelector(".sheet");
+    if(!sheet)return;
+    let startY=null,dy=0;
+    sheet.addEventListener("pointerdown",e=>{
+      if(e.target.closest("button,input,select,textarea,a"))return;
+      if(sheet.scrollTop>0)return;
+      if(e.clientY-sheet.getBoundingClientRect().top>96)return;
+      startY=e.clientY;dy=0;
+    });
+    sheet.addEventListener("pointermove",e=>{
+      if(startY===null)return;
+      dy=Math.max(0,e.clientY-startY);
+      sheet.style.transform=dy?"translateY("+dy+"px)":"";
+    });
+    const release=()=>{
+      if(startY===null)return;
+      const shouldClose=dy>80;startY=null;dy=0;
+      sheet.style.transform="";
+      if(shouldClose)ov.classList.remove("open");
+    };
+    sheet.addEventListener("pointerup",release);
+    sheet.addEventListener("pointercancel",release);
+  });
+  const confirmClose=$("#confirm-close");
+  if(confirmClose)confirmClose.onclick=()=>{
+    $("#confirm").classList.remove("open");confirmCb=null;};
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Escape")return;
+    const openOv=$$(".overlay.open").filter(o=>o.id!=="entry").pop();
+    if(openOv){openOv.classList.remove("open");return;}
+    const app=$("#app");
+    if(app.classList.contains("drawer-open")||app.classList.contains("panel-open"))
+      closePanel();
+  });
+}
+
 /* ---------- Branchements du HUD clair ---------- */
 (function bindClearHUD(){
   ensureLife();accountLook();applyAccountLook();
@@ -7492,24 +8497,6 @@ setInterval(()=>{
     if(id==="master")renderGameMaster();
   });
   $$("#mode-nav button").forEach(b=>b.onclick=()=>goMode(b.dataset.mode));
-  $("#panel-close").onclick=()=>{
-    if(S.mode==="build"){$("#app").classList.remove("drawer-open");return;}
-    goMode("explore");
-  };
-  const panelHead=$("#panel-head");
-  if(panelHead){
-    let headY=null;
-    panelHead.addEventListener("pointerdown",e=>{headY=e.clientY;});
-    panelHead.addEventListener("pointermove",e=>{
-      if(headY!==null&&e.clientY-headY>56){
-        headY=null;
-        if(S.mode==="build")$("#app").classList.remove("drawer-open");
-        else goMode("explore");
-      }
-    });
-    panelHead.addEventListener("pointerup",()=>{headY=null;});
-    panelHead.addEventListener("pointercancel",()=>{headY=null;});
-  }
   $("#btn-build-back").onclick=()=>{goMode("explore");fitWorld();};
   const actBtn=$("#btn-actions");
   if(actBtn)actBtn.onclick=()=>{
@@ -7526,6 +8513,7 @@ setInterval(()=>{
   };
   $("#dock-color").onclick=()=>setBuildStrip("color");
   $("#dock-catalog").onclick=()=>{S.tool="object";setBuildStrip("catalog");renderBuildPanel();};
+  $("#dock-models").onclick=()=>{setBuildStrip("models");renderBuildPanel();};
   $("#dock-rotate").onclick=()=>{
     const sel=S.selection;
     if(sel&&sel.kind==="object")buildCommit(()=>{sel.obj.rot=((sel.obj.rot||0)+1)%4;});
@@ -7591,13 +8579,12 @@ setInterval(()=>{
     e.target.value="";
   };
   updateEntryUI();
-  /* micro : dans Discuter, pas sur le parc */
-  const mic=$("#btn-mic"),form=$("#chatform");
-  if(mic&&form){mic.textContent="";mic.innerHTML=' Voix de proximité · <span id="mic-state">coupé</span>';
-    form.parentElement.insertBefore(mic,form.nextSibling);}
-  /* gestes et expressions dans Discuter, jamais sur le parc */
-  const emotes=$("#emotes"),chatForm=$("#chatform");
-  if(emotes&&chatForm)chatForm.parentElement.insertBefore(emotes,chatForm);
+  /* gestes et expressions dans Discuter, sous le bouton ☺ de la messagerie */
+  const emotes=$("#emotes"),emoteRow=$("#emote-row");
+  if(emotes&&emoteRow)emoteRow.appendChild(emotes);
+  bindWaComposer();
+  bindPanelClosing();
+  renderWaThreads();renderWaBadge();
   bindJoystick();
   syncAccountUI();updateEntryUI();animateAccountPreview();
   goMode("explore");
