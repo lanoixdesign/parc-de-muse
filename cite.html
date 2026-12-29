@@ -1263,6 +1263,100 @@
   #tab-social.wa-text-normal .wa-thread .wa-sub{font-size:13.5px}
   .empty-state.compact{padding:10px 12px;font-size:12.5px}
   .empty-state.compact b{font-size:16px}
+
+  /* ===== Créateurs, grand monde, sons doux ===== */
+  #hud-founder{display:none;align-items:center;gap:5px;background:#efe3c2;color:#6d5518;
+    border:1px solid #c9a94e;border-radius:999px;padding:3px 10px 3px 4px;
+    font-size:12px;font-weight:800;white-space:nowrap}
+  #hud-founder.show{display:inline-flex}
+  #hud-founder .medal{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#f6e3a1,#c9a94e);color:#5c4a1e;
+    font-family:Georgia,serif;font-size:12px;border:1px solid #a8873a}
+  @media (prefers-color-scheme:dark){#hud-founder{background:#3d2f0e;color:#ffd97a}}
+  .head-icon{width:36px;height:36px;min-height:36px;flex:none;border-radius:50%;
+    background:transparent;border:1px solid var(--line);color:var(--ink);
+    display:grid;place-items:center;padding:0}
+  .head-icon svg{width:19px;height:19px}
+  .head-icon.on{border-color:var(--green);background:var(--chip);color:var(--green-d)}
+  .head-icon .slash{display:none}
+  .head-icon.muted{color:var(--muted)}
+  .head-icon.muted .waves{display:none}
+  .head-icon.muted .slash{display:block}
+  #btn-build-share{background:#efe3c2;color:#5c4a1e}
+  .creator-card{border-color:#e2d5ae;background:linear-gradient(180deg,#fffaf0,#faf8f1)}
+  @media (prefers-color-scheme:dark){.creator-card{background:linear-gradient(180deg,#33290f,#24332b);border-color:#6b5518}}
+  .creator-head{display:flex;align-items:center;gap:8px}
+  .creator-head h3{flex:1;margin:0}
+  .founder-medal{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#f8e7ae,#c9a94e 70%);color:#5c4a1e;
+    font-family:Georgia,serif;font-size:21px;font-weight:700;border:2px solid #a8873a;
+    box-shadow:inset 0 0 0 3px rgba(255,250,230,.55)}
+  .contest-row{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:11px;
+    margin-bottom:5px;background:var(--panel);border:1px solid var(--line)}
+  .contest-row.me{border-color:var(--green);background:var(--chip)}
+  .contest-row .pos{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:800;width:26px;text-align:center;flex:none}
+  .contest-row .grow{min-width:0}
+  .contest-row .nm{font-weight:800;font-size:14px;line-height:1.15;overflow-wrap:break-word}
+  .contest-row .detail{font-size:11.5px;color:var(--muted);font-weight:600}
+  .cup-badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;
+    background:#efe3c2;color:#6d5518;font-size:16px;flex:none}
+  .creator-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .creator-note{font-size:12.5px;line-height:1.45;color:var(--muted);margin:8px 0}
+  .creator-actions .btn{flex:1 1 auto}
+  .founder-chip{display:inline-flex;align-items:center;gap:7px;background:#efe3c2;color:#6d5518;
+    border:1px solid #d9c27a;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800}
+  @media (prefers-color-scheme:dark){.founder-chip{background:#3d2f0e;color:#ffd97a}}
+  .sheet .sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sheet .sheet-head h1,.sheet .sheet-head h2{flex:1;margin:0}
+  #map-canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);
+    background:#8ab874;touch-action:manipulation;cursor:pointer}
+  .map-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .map-actions .btn{flex:1}
+  .set-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);
+    font-size:14px;font-weight:700}
+  .set-row:last-child{border-bottom:0}
+  .set-row>span:first-child{flex:0 0 128px}
+  .set-row input[type=range]{flex:1;min-width:0;accent-color:var(--green);height:30px}
+  .switch{position:relative;width:54px;height:32px;min-height:32px;flex:none;border-radius:999px;
+    background:var(--chip);border:1px solid var(--line);padding:0;transition:background .2s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+    background:var(--panel);border:1px solid var(--line);transition:left .2s}
+  .switch[aria-checked="true"]{background:var(--green)}
+  .switch[aria-checked="true"]::after{left:25px}
+  #share-preview{display:block;width:min(300px,72vw);height:auto;margin:0 auto;border-radius:16px;
+    border:1px solid var(--line);background:#7cab66}
+  .share-progress{height:8px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:12px 0 4px;display:none}
+  .share-progress.show{display:block}
+  .share-progress .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--sun));transition:width .2s}
+  #share-status{text-align:center;min-height:20px}
+  .book-list{max-height:46dvh;overflow-y:auto;border:1px solid #e2d5ae;border-radius:14px;
+    background:#fffaf0;padding:8px 14px}
+  @media (prefers-color-scheme:dark){.book-list{background:#2c2c20}}
+  .book-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e2d5ae;
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:600}
+  .book-row:last-child{border-bottom:0}
+  .book-row .rank{color:#9a7414;font-size:15px;width:44px;flex:none}
+  #travel-overlay{background:rgba(24,38,30,.35);padding:0}
+  #travel-overlay .travel-stage{position:relative;width:100%;height:100dvh;overflow:hidden;background:#bfe0ea}
+  #travel-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #travel-skip{position:absolute;right:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(245,242,234,.94);color:#223129;border:1px solid #d9d2c2;border-radius:999px;
+    padding:10px 20px;font-weight:800;font-size:14px;box-shadow:0 8px 22px rgba(24,38,30,.3)}
+  #travel-caption{position:absolute;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));
+    background:rgba(24,38,30,.72);color:#f5f2ea;border-radius:999px;padding:8px 18px;
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:700;white-space:nowrap}
+  @media (max-width:760px){
+    #hud-founder .founder-word{display:none}
+    .head-icon{width:34px;height:34px;min-height:34px}
+    .set-row>span:first-child{flex-basis:104px}
+    header{gap:6px;padding:0 8px}
+    #hud-weather{display:none}
+    .city-badge .mark{display:none}
+    .coins small{display:none}
+    #btn-fullscreen{display:none}
+    #btn-build-share{padding:6px 9px;font-size:12.5px;white-space:nowrap}
+    .bb-sub{display:none}
+  }
 </style>
 </head>
 <body>
@@ -1272,9 +1366,12 @@
       <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">1re ville · ouverte</small></span>
     </div>
     <div class="coins" title="MC"><span id="hud-coins">3 000</span> <small>MC</small><span id="mc-float" role="status" aria-live="polite"></span></div>
+    <span id="hud-founder" title="Fondateur de Valfleur"><span class="medal" aria-hidden="true">F</span><span class="founder-word">Fondateur</span><span id="hud-founder-rank"></span></span>
     <div class="gauge" id="hud-weather" title="Météo réelle et heure de France — clique pour le détail" style="cursor:pointer"><span id="hud-weather-ic"></span><span id="hud-weather-txt">France · --:--</span></div>
     <div class="gauge" title="Prestige de la ville" style="display:none"><span></span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
     <div class="spacer"></div>
+    <button class="head-icon" id="btn-map" title="Carte de Valfleur" aria-label="Carte de Valfleur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-5 2v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <button class="head-icon muted" id="btn-sound" title="Sons doux : coupés" aria-label="Activer les sons doux" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="m16 9 5 6M21 9l-5 6"/></svg></button>
     <button id="btn-fullscreen" title="Plein écran" aria-label="Plein écran">⛶</button>
     <button id="btn-account" title="Ton compte : pseudo et apparence de ton mim">Compte</button>
     <button id="btn-help" title="Revoir le tutoriel pas à pas">Aide</button>
@@ -1305,11 +1402,11 @@
       <div id="zoomctl">
         <button id="zoom-in" aria-label="Zoomer">+</button>
         <button id="zoom-out" aria-label="Dézoomer">−</button>
-        <button id="zoom-home" aria-label="Voir tout le quartier" style="font-size:15px">⌂</button>
+        <button id="zoom-home" aria-label="Retour à la maison" title="Retour à la maison" style="font-size:15px">⌂</button>
       </div>
       <div id="sysline" role="status" aria-live="polite"></div>
       <div id="objective" role="status"><span class="obj-txt" id="obj-txt"></span><button id="obj-show" aria-label="Montrer">→</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
-      <div id="build-bar"><span class="bb-title" id="build-bar-title">Dessiner<span class="bb-sub" id="build-bar-sub">Glisse ton doigt, la maison pousse · gratuit</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span><button id="btn-build-preview" aria-label="Aperçu avec toit">Aperçu</button><button id="btn-build-back">Parc</button></div>
+      <div id="build-bar"><span class="bb-title" id="build-bar-title">Dessiner<span class="bb-sub" id="build-bar-sub">Glisse ton doigt, la maison pousse · gratuit</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span><button id="btn-build-preview" aria-label="Aperçu avec toit">Aperçu</button><button id="btn-build-share" aria-label="Partager ma maison : vidéo timelapse ou image avant après">Partager ma maison</button><button id="btn-build-back">Parc</button></div>
       <div id="build-dock" aria-label="Outils de construction">
         <div id="build-strip">
           <div id="strip-models">
@@ -1495,7 +1592,7 @@
         <div id="house-ranks"></div>
         <div class="label">Coupe du plus beau couple</div>
         <div id="couple-ranks"></div>
-        <div class="label">Les villes — une seule ouverte au départ</div>
+        <div class="label">Les villes — Valfleur et Riveclaire ouvertes</div>
         <div id="city-ranks"></div>
         <div class="card">
           <h3>Les prochaines villes</h3>
@@ -1521,6 +1618,11 @@
       <input class="field" id="account-pseudo" type="text" maxlength="16" placeholder="Ton pseudo" autocomplete="off" aria-label="Ton pseudo">
       <div id="account-look"></div>
       <p class="charter-line">J'ai 25 ans ou plus et j'accepte la charte : construire ensemble, sans faire de mal à personne. <button type="button" id="btn-charter-read">Lire la charte</button></p>
+      <div class="choice-grid" style="grid-template-columns:1fr 1fr;width:min(340px,86vw)" role="group" aria-label="Choisis ta ville">
+        <button type="button" data-entry-city="valfleur" class="on">Valfleur<small>ta ville · gratuit</small></button>
+        <button type="button" data-entry-city="riveclaire">Riveclaire<small>ta ville · gratuit</small></button>
+      </div>
+      <span class="founder-chip">✦ 100 premiers : Fondateurs, parcelle près de la fontaine</span>
       <button class="btn coral" id="btn-enter">Jouer</button>
     </div>
   </div>
@@ -1566,6 +1668,75 @@
 <div class="overlay" id="mailbox-overlay">
   <div class="sheet" style="max-width:560px"><div id="mailbox-content"></div></div>
 </div>
+<!-- Carte de la grande Valfleur -->
+<div class="overlay" id="map-overlay">
+  <div class="sheet" style="max-width:760px">
+    <div class="sheet-head"><h2>Valfleur</h2>
+      <button class="info-btn" data-info="map" aria-label="Aide carte">i</button>
+      <button class="icon-btn" id="map-close" aria-label="Fermer la carte">✕</button></div>
+    <canvas id="map-canvas" width="720" height="560" aria-label="Carte : parc central, quartiers, forêt, plaine, rivière, plage et montagne au nord. Touche un lieu pour t'y rendre."></canvas>
+    <div class="map-actions">
+      <button class="btn ghost" id="map-home">⌂ Ma maison</button>
+      <button class="btn ghost" id="map-park">Fontaine</button>
+      <button class="btn" id="map-ok">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Paramètres : sons ASMR doux, coupés par défaut -->
+<div class="overlay" id="settings-overlay">
+  <div class="sheet" style="max-width:460px">
+    <div class="sheet-head"><h2>Paramètres</h2>
+      <button class="info-btn" data-info="sound" aria-label="Aide sons">i</button>
+      <button class="icon-btn" id="settings-close" aria-label="Fermer les paramètres">✕</button></div>
+    <div class="set-row"><span>Sons doux</span>
+      <button class="switch" id="set-sound" role="switch" aria-checked="false" aria-label="Sons doux ASMR"></button>
+      <span class="tag" id="set-sound-state">Coupés</span></div>
+    <div class="set-row"><span>Volume</span>
+      <input type="range" id="set-volume" min="0" max="100" step="1" value="35" aria-label="Volume des sons doux">
+      <b id="set-volume-val" style="width:44px;text-align:right">35 %</b></div>
+    <div class="creator-actions">
+      <button class="btn ghost" id="set-sound-test">Écouter</button>
+      <button class="btn" id="settings-ok">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Partager ma maison : timelapse et avant/après -->
+<div class="overlay" id="share-overlay">
+  <div class="sheet" style="max-width:480px">
+    <div class="sheet-head"><h2>Partager ma maison</h2>
+      <button class="info-btn" data-info="share" aria-label="Aide partage">i</button>
+      <button class="icon-btn" id="share-close" aria-label="Fermer le partage">✕</button></div>
+    <img id="share-preview" alt="Ta maison à Valfleur, du terrain vierge à la maison finie">
+    <div class="share-progress" id="share-progress"><div class="fill" id="share-progress-fill"></div></div>
+    <p class="sub" id="share-status" role="status"></p>
+    <div class="creator-actions">
+      <button class="btn coral" id="share-video">▶ Vidéo timelapse</button>
+      <button class="btn sun" id="share-image">Image avant / après</button>
+    </div>
+  </div>
+</div>
+
+<!-- Livre de la cité, au parc -->
+<div class="overlay" id="book-overlay">
+  <div class="sheet" style="max-width:520px">
+    <div class="sheet-head"><h2>Livre de la cité</h2>
+      <button class="info-btn" data-info="founder" aria-label="Aide Fondateurs">i</button>
+      <button class="icon-btn" id="book-close" aria-label="Fermer le livre de la cité">✕</button></div>
+    <p class="sub" id="book-sub"></p>
+    <div class="book-list" id="book-list"></div>
+    <div class="creator-actions"><button class="btn" id="book-ok">Fermer</button></div>
+  </div>
+</div>
+<!-- Voyage en montgolfière entre les villes -->
+<div class="overlay" id="travel-overlay" aria-label="Voyage entre les villes">
+  <div class="travel-stage">
+    <canvas id="travel-canvas"></canvas>
+    <div id="travel-caption">Valfleur → Riveclaire</div>
+    <button id="travel-skip">Passer →</button>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <script>
 "use strict";
@@ -1582,7 +1753,13 @@ const ENTRY_STATE={step:0,ageOk:false,charterRead:false};
 let buildToolsExpanded=false;
 const pseudo=()=>(ACCOUNT.pseudo||"").replace(/[<>&"'`\\]/g,"").slice(0,16)||"Mim";
 
-const W=36,H=30; /* 1 tuile = 1 m */
+const W=36,H=30; /* cœur historique autour du parc · 1 tuile = 1 m */
+/* La grande Valfleur : quartiers autour du parc central, forêt à
+   l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud.
+   Seul ce qui est visible à l'écran, avec une marge d'anticipation,
+   est dessiné : le monde peut être vaste sans ralentir le jeu. */
+const WORLD={minX:-84,maxX:120,minY:-66,maxY:96};
+const FOUNTAIN={x:17.5,y:12.5};
 const RECT={
   lina:{x:1,y:1,w:8,h:8}, noah:{x:10,y:1,w:8,h:8}, chloe:{x:19,y:1,w:8,h:8}, sam:{x:27,y:1,w:8,h:8},
   absent:{x:1,y:18,w:8,h:11}, player:{x:9,y:18,w:8,h:11}, libre:{x:17,y:18,w:8,h:11}, hugo:{x:26,y:18,w:8,h:11}, /* parcelles 8 x 11 m : vraie maison + jardin */
@@ -1686,8 +1863,8 @@ const NEEDS=[
   {id:"culture",name:"Culture",icon:""}
 ];
 const CITIES=[
-  {id:"valfleur",name:"Valfleur",icon:"",pop:0,prestige:0,desc:"La première ville, ouverte et encore vide : parc central, fontaine et parcelles libres, en attente des premiers habitants.",open:true},
-  {id:"riveclaire",name:"Riveclaire",icon:"",pop:0,prestige:0,desc:"Verrouillée : elle ouvrira quand il y aura assez de joueurs pour la peupler.",open:false},
+  {id:"valfleur",name:"Valfleur",icon:"",pop:0,prestige:0,desc:"Parc central, fontaine et quartiers de parcelles, entre forêt et montagne.",open:true},
+  {id:"riveclaire",name:"Riveclaire",icon:"",pop:0,prestige:0,desc:"La rivale de Valfleur, ouverte dès le départ : même douceur, autre rive.",open:true},
   {id:"montclair",name:"Montclair",icon:"",pop:0,prestige:0,desc:"Verrouillée : elle ouvrira plus tard, quand la population le permettra.",open:false}
 ];
 const CHAT_LINES=[
@@ -1784,7 +1961,8 @@ function freshState(cityId){
     simCities:[], /* aucune autre ville peuplée : Riveclaire et Montclair sont verrouillées */
     activities:{arroser:0,allees:0,guitare:0,aider:0},
     lastAmbient:now()+86400000, lastBuildEvent:now()+86400000, /* aucune vie simulée */ lastPopTick:now()+6000, lastCityTick:now()+9000,
-    prestigeLevel:1
+    prestigeLevel:1, homeCityId:city.id, cityVault:{},
+    foreignParcel:null /* parcelle à acquérir quand on voyage */
   };
 }
 S=freshState("valfleur");
@@ -1836,10 +2014,10 @@ function cityScore(){
   return Math.round(beautyTotal+S.pop*1.6+needsAvg()*14);
 }
 function cityRankings(){
+  if(typeof cityStats==="function")
+    return CITIES.filter(c=>c.open).map(c=>cityStats(c.id)).sort((a,b)=>b.score-a.score);
   const beautyTotal=houseRankings().reduce((a,r)=>a+r.beauty,0);
-  const rows=S.simCities.map(c=>({...c,score:Math.round(c.beauty+c.pop*1.6+c.needs*14),me:false}));
-  rows.push({name:city().name,beauty:beautyTotal,pop:populationCount(),needs:Math.round(needsAvg()),score:cityScore(),me:true});
-  return rows.sort((a,b)=>b.score-a.score);
+  return [{name:city().name,beauty:beautyTotal,pop:populationCount(),needs:Math.round(needsAvg()),score:cityScore(),me:true}];
 }
 function prestigeInfo(){
   const score=cityScore(), level=1+Math.floor(score/900);
@@ -1892,7 +2070,7 @@ function groundKind(x,y){
   for(const k of ["lina","noah","chloe","sam","absent","player","libre","hugo"]) if(inRect(x,y,RECT[k])) return "parcel";
   if(inRect(x,y,RECT.commA)||inRect(x,y,RECT.commB)) return "comm";
   if(x>=0&&x<W&&y>=0&&y<H)return "lane";
-  return "meadow";
+  return typeof biomeAt==="function"?biomeAt(x+0.5,y+0.5):"meadow";
 }
 const tileHash=(x,y)=>{let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return ((h^(h>>16))>>>0)/4294967295;};
 function houseFinished(){
@@ -2338,6 +2516,7 @@ function mulberry(seed){
     t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 }
 function gladeGrow(){
+  if(typeof SHARE_GROW!=="undefined"&&SHARE_GROW!=null)return Math.max(0.04,SHARE_GROW);
   if(!S.glade||!S.glade.bornAt)return 1;
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return 1;
   const t=clamp((now()-S.glade.bornAt)/680,0,1);
@@ -2454,6 +2633,7 @@ function drawGladeHouse(r,opts){
   });
   if(opts.cutaway){ctx.restore();return;}
   const apt=isApartment();
+  const growStage=(typeof SHARE_GROW!=="undefined"&&SHARE_GROW!=null)?SHARE_GROW:1;
   const dFace=doorFace(),doorU=doorUOnFace(r);
   const fh=floorHeightM();
   /* bandes entre étages : on lit le nombre d'étages d'un coup d'œil */
@@ -2462,7 +2642,7 @@ function drawGladeHouse(r,opts){
     faceQuad(r,"side",0,r.h,i*fh-0.09,i*fh+0.03,"#a89a7e");
   }
   /* une rangée de fenêtres par étage, troisième étage compris */
-  for(let i=0;i<S.levels.length;i++){
+  for(let i=0;growStage>0.42&&i<S.levels.length;i++){
     const vBase=i*fh+0.92;
     for(let u=0.95;u<r.w-0.55;u+=1.55){
       if(i===0&&dFace==="front"&&Math.abs(u-doorU)<1.05)continue;
@@ -2486,12 +2666,12 @@ function drawGladeHouse(r,opts){
       });
     }
   }
-  if(!apt){
+  if(!apt&&growStage>0.74){
     drawGladeIvy(r,"front",r.w,Math.min(Hm,fh*2.2),rand);
     drawGladeIvy(r,"side",r.h,Math.min(Hm,fh*2.2),rand);
   }
   /* porte d'entrée sur le côté choisi par la rotation */
-  if(dFace==="front"||dFace==="side"){
+  if(growStage>0.54&&(dFace==="front"||dFace==="side")){
     const doorTop=2.12;
     archedShape(r,dFace,doorU,1.06,0,doorTop+0.10);ctx.fillStyle="#f7f1e2";ctx.fill();
     archedShape(r,dFace,doorU,0.92,0,doorTop);
@@ -2567,6 +2747,7 @@ function drawGladeHouse(r,opts){
     }
     ctx.restore();return;
   }
+  if(growStage<=0.62){ctx.restore();return;}
   /* toit en croupe, débord généreux, tuiles suggérées */
   const ov=0.46,x0=r.x-ov,y0=r.y-ov,x1=r.x+r.w+ov,y1=r.y+r.h+ov;
   const rh=clamp(Math.min(r.w,r.h)*0.36,0.85,2.2)*M()*Math.max(0.4,gladeGrow());
@@ -3155,6 +3336,20 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
       g.fillStyle=skin;g.beginPath();g.arc(sh2[0]-10*u-wave*5*u,sh2[1]-16*u,3.2*u,0,7);g.fill();
     }
   }
+  if(opts.founder&&!back){
+    /* badge Fondateur : médaille dorée épinglée sur le cube */
+    const bp=fpb(0.58,0.16);
+    g.fillStyle="#8a6a2f";g.beginPath();
+    g.moveTo(bp[0]-3.4*u,bp[1]+3*u);g.lineTo(bp[0]-5*u,bp[1]+9*u);g.lineTo(bp[0]-1*u,bp[1]+6.4*u);
+    g.lineTo(bp[0]+2.6*u,bp[1]+9*u);g.lineTo(bp[0]+3.4*u,bp[1]+3*u);g.closePath();g.fill();
+    const grad=g.createRadialGradient(bp[0]-1.6*u,bp[1]-1.8*u,1*u,bp[0],bp[1],5.4*u);
+    grad.addColorStop(0,"#f8e7ae");grad.addColorStop(0.7,"#d9b45c");grad.addColorStop(1,"#a8873a");
+    g.fillStyle=grad;g.beginPath();g.arc(bp[0],bp[1],5.2*u,0,7);g.fill();
+    g.strokeStyle="#8a6a2f";g.lineWidth=1.1*u;g.stroke();
+    g.fillStyle="#5c4a1e";g.font="700 "+Math.max(7,7.4*u)+"px Georgia,serif";
+    g.textAlign="center";g.textBaseline="middle";g.fillText("F",bp[0],bp[1]+0.4*u);
+    g.textBaseline="alphabetic";
+  }
   if(pose==="demande"){
     /* mains jointes devant le cube */
     const h1=fpb(-0.13,0.26),h2=fpb(0.13,0.26);
@@ -3212,6 +3407,7 @@ function drawAvatar(person,isPlayer){
   drawCubeMim(ctx,p[0],p[1]+2*u,u,person,{
     look:look||undefined,face:face,back:moving&&face.y<-0.55,pose:pose,
     expression:isPlayer?lifeExpression(pose):(person.expression||"sourire"),
+    founder:isPlayer?!!(typeof founderBadge==="function"&&founderBadge()):!!person.founder,
     bounce:bounce,tilt:tilt,squash:squash});
   if(isPlayer&&S.job){
     ctx.fillStyle="#b08a45";ctx.beginPath();
@@ -3279,7 +3475,8 @@ function draw(){
   /* taille réelle du canvas vérifiée à chaque image : le panneau qui
      s'ouvre ou se ferme ne peut plus étirer le terrain (bug violet) */
   const stageR=canvas.parentElement.getBoundingClientRect();
-  if(Math.abs(stageR.width-CW)>1||Math.abs(stageR.height-CH)>1)resize();
+  if(!(typeof SHARE_RENDER!=="undefined"&&SHARE_RENDER)&&
+     (Math.abs(stageR.width-CW)>1||Math.abs(stageR.height-CH)>1))resize();
   if(!isFinite(cam.ox)||!isFinite(cam.oy)||!isFinite(cam.scale))fitWorld();
   cam.scale=clamp(cam.scale,0.2,0.98);
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -3298,20 +3495,30 @@ function draw(){
      et les allées du parc. Aucun damier gris, même en hiver :
      la saison teinte l'herbe, elle ne la remplace pas. */
   /* tons presque identiques : une prairie douce, aucun damier */
+  const rive=S.cityId==="riveclaire";
   const groundColors={
     meadow:["#7cab66","#7cab66"],lane:["#82b06c","#82b06c"],
     parcel:["#8ab874","#8ab874"],comm:["#7fae7e","#7fae7e"],
-    park:["#639c58","#639c58"],path:["#d8cfba","#d5cbb4"],plaza:["#ded3bb","#dbd0b6"]};
+    park:[rive?"#5d9c6e":"#639c58",rive?"#5d9c6e":"#639c58"],path:["#d8cfba","#d5cbb4"],plaza:["#ded3bb","#dbd0b6"],
+    avenue:["#d3c6a8","#cfc09e"],trail:["#c9b995","#c4b28c"],quartier:["#86b470","#86b470"],
+    forest:["#5d8f57","#598a54"],plain:["#93ba6d","#8fb468"],foothill:["#7d9a72","#78936d"],
+    mountain:["#8d9291","#858b8c"],snow:["#eef2f0","#e8eeee"],bank:["#cdbb96","#c7b48e"],
+    river:["#4d9aa5","#478f9c"],beach:["#ecd9a8","#e7d29e"],sea:["#3f8fa8","#3a87a1"],
+    bridge:["#a87f52","#9c744a"]};
+  groundColors.trail=["#c9b995","#c4b28c"];
   const season=seasonOf();
   /* seulement les tuiles visibles : rendu léger, même avec beaucoup
      de joueurs et des immeubles de 10 étages */
   const inv=(sx,sy)=>{const a=(sx-cam.ox)/(tw()/2),b=(sy-cam.oy)/(th()/2);
     return[(a+b)/2,(b-a)/2];};
-  const corners=[inv(-80,-60),inv(CW+80,-60),inv(-80,CH+60),inv(CW+80,CH+60)];
+  /* chargement visible seulement, avec marge d'anticipation */
+  const margin=170;
+  const corners=[inv(-margin,-margin),inv(CW+margin,-margin),inv(-margin,CH+margin),inv(CW+margin,CH+margin)];
   const gx0=Math.floor(Math.min(...corners.map(c=>c[0])))-1;
   const gx1=Math.ceil(Math.max(...corners.map(c=>c[0])))+1;
   const gy0=Math.floor(Math.min(...corners.map(c=>c[1])))-1;
   const gy1=Math.ceil(Math.max(...corners.map(c=>c[1])))+1;
+  if(typeof VIEW!=="undefined"){VIEW.x0=gx0;VIEW.x1=gx1;VIEW.y0=gy0;VIEW.y1=gy1;}
   for(let y=gy0;y<=gy1;y++)for(let x=gx0;x<=gx1;x++){
     const c=iso(x+0.5,y+0.5,0);
     if(c[0]<-90||c[0]>CW+90||c[1]<-70||c[1]>CH+70)continue;
@@ -3321,7 +3528,17 @@ function draw(){
     if(!paved&&season.id==="automne")col="#8aa45e";
     if(!paved&&season.id==="hiver")col="#6f9d72";
     diamond(x,y,0,col);
-    if(paved){
+    if(k==="river"||k==="sea"){
+      const wp=iso(x+0.5,y+0.5,1),ph=((now()/1400)+tileHash(x,y))%1;
+      ctx.strokeStyle="rgba(235,250,248,"+(0.35*(1-ph)).toFixed(3)+")";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.ellipse(wp[0],wp[1],tw()*(0.10+ph*0.24),th()*(0.10+ph*0.24),0,0,7);ctx.stroke();
+      if(tileHash(y,x)>0.8){ctx.fillStyle="rgba(255,255,255,.35)";
+        ctx.beginPath();ctx.arc(wp[0]-tw()*0.14,wp[1]-2,1.8,0,7);ctx.fill();}
+    }else if(k==="bridge"){
+      const bp=iso(x+0.5,y+0.5,2);
+      ctx.strokeStyle="rgba(90,64,38,.45)";ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(bp[0]-tw()*0.34,bp[1]);ctx.lineTo(bp[0]+tw()*0.34,bp[1]);ctx.stroke();
+    }else if(paved){
       /* joints des pavés, seulement place et allées */
       diamond(x,y,0.6,null,"rgba(130,115,88,.35)");
       const p2=iso(x+0.5,y+0.5,1);
@@ -3425,6 +3642,8 @@ function draw(){
   }}));
   PARK_BENCHES.forEach(([x,y])=>draws.push({d:x+y+1,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
   draws.push({d:17.5+12.5+0.35,fn:()=>drawFountain(17.5,12.5,0,2.4)});
+  if(typeof collectWorldEntities==="function")collectWorldEntities(draws,season,treeCol);
+  if(typeof collectCreatorWorld==="function")collectCreatorWorld(draws);
   /* lampadaire devant la maison terminée */
   if(houseFinished()){
     const r=S.ownedRects[0];
@@ -3481,8 +3700,9 @@ function draw(){
     const cut=!inBasement&&((S.mode==="build"&&(S.tool==="object"||BUILD.strip==="inside"||S.level>0))||
       (S.mode!=="build"&&inside));
     const parcel=gladeParcel(gRect);
-    draws.push({d:-45,fn:()=>drawGladeGardenGround(gRect)});
-    ["north","west","east","south"].forEach(side=>{
+    const shareGrow=(typeof SHARE_GROW!=="undefined"&&SHARE_GROW!=null)?SHARE_GROW:1;
+    if(shareGrow>0.30)draws.push({d:-45,fn:()=>drawGladeGardenGround(gRect)});
+    (shareGrow>0.30?["north","west","east","south"]:[]).forEach(side=>{
       const mx=side==="west"?parcel.x:side==="east"?parcel.x+parcel.w:parcel.x+parcel.w/2;
       const my=side==="north"?parcel.y:side==="south"?parcel.y+parcel.h:parcel.y+parcel.h/2;
       draws.push({d:mx+my+0.15,fn:()=>drawGladeFenceSide(parcel,side,gRect)});
@@ -3541,14 +3761,19 @@ function draw(){
   draws.sort((a,b)=>a.d-b.d).forEach(d=>d.fn());
   /* Étiquettes : seulement ce qui est proche du mim, trois au maximum,
      sans chevauchement (placeLabel) */
-  if(S.mode==="explore"){
+  if(S.mode==="explore"&&!(typeof SHARE_RENDER!=="undefined"&&SHARE_RENDER)){
     const labels=[];
     const addLabel=(x,y,text,bg)=>{
       const d=Math.hypot(S.player.x-x,S.player.y-y);
       if(d<8)labels.push({x,y,text,bg,d});
     };
     addLabel(17.5,10.1,"Fontaine");
-    addLabel(13,28.7,houseFinished()?(isApartment()?"Ton immeuble":"Ta maison"):chantierEnCours()?"Ton chantier":"Ta parcelle","rgba(247,233,224,.97)");
+    addLabel(15.1,14.9,"Livre de la cité","rgba(239,227,194,.97)");
+    if(S.creator&&S.creator.contest&&S.creator.contest.showcase&&now()<S.creator.contest.showcase.until)
+      addLabel(21.6,15.4,"Vitrine · "+S.creator.contest.showcase.name,"rgba(239,227,194,.97)");
+    addLabel(-33,15.4,"Forêt");addLabel(17.5,-29,"Montagne");
+    addLabel(57,15.4,"Rivière");addLabel(91,15.4,"Plage");addLabel(17.5,49,"Plaine");
+    addLabel(13,28.7,houseFinished()?(isApartment()?"Ton immeuble":"Ta maison"+(S.creator&&S.creator.founder?" · Fondateur":"")):chantierEnCours()?"Ton chantier":"Ta parcelle","rgba(247,233,224,.97)");
     ["libre","absent"].forEach(id=>{
       const a=S.auctions[id];
       if(a.status==="open")addLabel(a.rect.x+a.rect.w/2,28.7,"Libre · "+fmt(a.buyPrice)+" MC","rgba(239,227,194,.97)");
@@ -3566,6 +3791,14 @@ function draw(){
   if(S.selection&&S.mode==="build"){
     const s=S.selection;
     if(s.kind==="object")diamond(s.obj.x,s.obj.y,Math.max(0,S.level)*wallH()+5,null,"#bf6a44");
+  }
+  if(typeof SHARE_CAPTION!=="undefined"&&SHARE_CAPTION){
+    ctx.fillStyle="rgba(24,38,30,.82)";
+    const cap=SHARE_CAPTION;ctx.font="700 30px 'Source Sans 3',sans-serif";
+    const w=Math.min(CW-36,ctx.measureText(cap).width+44);
+    ctx.beginPath();ctx.roundRect((CW-w)/2,CH-92,w,52,16);ctx.fill();
+    ctx.fillStyle="#f5f2ea";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(cap,CW/2,CH-65);ctx.textBaseline="alphabetic";
   }
   particles=particles.filter(p=>p.life>0);
   particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;
@@ -3908,6 +4141,7 @@ $("#confirm-yes").onclick=()=>{$("#confirm").classList.remove("open");if(confirm
   const page=document.createElement("div");page.className="tabpage";page.id="tab-city";
   page.innerHTML=
     '<p class="sub">Voter · métiers · entraide</p>'+
+    '<div id="creator-cards"></div>'+
     '<div class="card" id="rep-card"></div>'+
     '<div class="card" id="event-card"></div>'+
     '<div class="card"><h3>Besoins</h3><div id="needs-list"></div>'+
@@ -4139,7 +4373,9 @@ function renderBuildPanel(){
       ?(CAT(BUILD.moving.type)?CAT(BUILD.moving.type).name:"Meuble")+" · touche sa place · ↻ pivote"
       :S.tool==="object"&&CAT(S.catalogSel)
       ?CAT(S.catalogSel).name+" · gratuit · ↻ pivote avant de poser"
-      :guide[1];}
+      :guide[1];
+    if(typeof isForeign==="function"&&isForeign())
+      bs.textContent=bs.textContent.replace("gratuit","payant ici").replace("Gratuits","Payants ici");}
   const tb=$("#tools");tb.innerHTML="";
   const toolBtn=(label,icon,on,fn,aria)=>{
     const b=document.createElement("button");
@@ -4331,12 +4567,16 @@ function syncGladeControls(){
     b.classList.toggle("on",b.dataset.color===S.glade.wall));
 }
 function setGladeColor(kind,color){
+  if(typeof isForeign==="function"&&isForeign()&&gladeRect()&&S.coins<20){
+    toast("Repeindre : 20 MC ici");return;}
   buildCommit(()=>{
+    if(typeof isForeign==="function"&&isForeign()&&gladeRect())spend(20,"peinture dans l'autre ville");
     ensureGlade();S.glade[kind]=color;S.color=color;
     const lv=S.levels[0];
     if(kind==="roof")Object.values(lv.roof).forEach(t=>t.color=color);
     else Object.values(lv.walls).forEach(w=>{if(w.type!=="door")w.color=color;});
   });
+  if(typeof asmrPlay==="function")asmrPlay(kind==="roof"?"tiles":"stone");
 }
 (function bindGladeControls(){
   const mk=(sel,colors,kind)=>{
@@ -4363,12 +4603,18 @@ function setGladeColor(kind,color){
         BUILD.redo.length=0;markSaved();
       }
       before=null;renderBuildPanel();
+      if(typeof asmrPlay==="function")asmrPlay("wood");
     });
   }
   const rot=$("#glade-rotate");
   if(rot)rot.onclick=rotateHouse;
   $$("[data-boundary]").forEach(b=>b.onclick=()=>{
-    buildCommit(()=>{ensureGlade();S.glade.boundary=b.dataset.boundary;});
+    if(typeof isForeign==="function"&&isForeign()&&S.coins<60){toast("Bordure : 60 MC ici");return;}
+    buildCommit(()=>{
+      if(typeof isForeign==="function"&&isForeign())spend(60,"bordure dans l'autre ville");
+      ensureGlade();S.glade.boundary=b.dataset.boundary;});
+    if(typeof asmrPlay==="function")
+      asmrPlay(b.dataset.boundary==="haie"?"leaves":b.dataset.boundary==="muret"?"stone":"wood");
     toast({haie:"Haie autour de la parcelle",cloture:"Clôture blanche",
       muret:"Muret de pierre"}[b.dataset.boundary]);
     syncGladeControls();
@@ -4383,6 +4629,7 @@ function setGladeColor(kind,color){
       S.selection=null;BUILD.moving=null;
     });
     BUILD.strip=null;syncBuildStrip();renderBuildPanel();
+    if(typeof asmrPlay==="function")asmrPlay("leaves");
     toast("Parcelle vierge · glisse pour dessiner");
   };
 })();
@@ -4570,6 +4817,7 @@ function rotateHouse(){
     }
     S.selection=null;BUILD.moving=null;
   });
+  if(typeof asmrPlay==="function"){asmrPlay("wood");setTimeout(()=>asmrPlay("door"),180);}
   toast("Entrée côté "+ORIENT_NAMES[houseOrient()]);
   renderBuildPanel();
 }
@@ -4609,9 +4857,11 @@ function addFloorFree(){
   if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
   if(S.levels.length>=MAX_FLOORS){toast("10 étages maximum");return;}
   const n=S.levels.length; /* numéro du nouvel étage : 1..9, total n+1 */
-  const total=n+1, paid=total>HOUSE_FLOORS, price=paid?apartmentPrice(total-1):0;
+  const total=n+1, foreign=typeof isForeign==="function"&&isForeign();
+  const paid=total>HOUSE_FLOORS||foreign;
+  const price=total>HOUSE_FLOORS?apartmentPrice(total-1)+(foreign?260:0):foreign?260:0;
   if(paid&&S.coins<price){
-    toast("Étage d'appartement : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");
+    toast("Étage : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");
     return;
   }
   buildCommit(()=>{
@@ -4622,7 +4872,9 @@ function addFloorFree(){
     if(paid)ensureApartment(n);
     S.level=n;
   });
-  toast(paid?("Immeuble · appartement étage "+n+" · "+fmt(price)+" MC, à louer ou vendre")
+  if(typeof asmrPlay==="function")asmrPlay("floor");
+  toast(total>HOUSE_FLOORS?("Immeuble · appartement étage "+n+" · "+fmt(price)+" MC, à louer ou vendre")
+    :paid?("Étage "+n+" · "+fmt(price)+" MC · pièces préfabriquées")
     :("Étage "+n+" · gratuit · pièces préfabriquées"));
 }
 function goBasement(){
@@ -4634,10 +4886,13 @@ $("#toggle-roof").onclick=()=>{S.roofInEdit=!S.roofInEdit;renderBuildPanel();};
 $("#sel-recolor").onclick=()=>{
   const sel=S.selection;if(!sel)return;
   buildCommit(()=>{if(sel.kind==="object")sel.obj.color=S.color;else sel.wall.color=S.color;});
+  if(typeof asmrPlay==="function")asmrPlay("window");
 };
 $("#sel-rotate").onclick=()=>{
-  const sel=S.selection;if(sel&&sel.kind==="object")
+  const sel=S.selection;if(sel&&sel.kind==="object"){
     buildCommit(()=>{sel.obj.rot=((sel.obj.rot||0)+1)%4;});
+    if(typeof asmrPlay==="function")asmrPlay("wood");
+  }
 };
 $("#sel-delete").onclick=()=>{
   const sel=S.selection;if(!sel)return;
@@ -4653,6 +4908,7 @@ $("#sel-delete").onclick=()=>{
 };
 function afterBuild(){
   renderBuildPanel();renderRanks();updateHUD();renderParcelsInfo();
+  if(typeof renderCreatorCards==="function"&&$("#app").dataset.tab==="city")renderCreatorCards();
 }
 
 /* ---------- Parcelles & enchères ---------- */
@@ -4817,6 +5073,7 @@ function renderActivities(){
 /* ---------- Ville : besoins, vote, métiers, événements ---------- */
 function renderCity(){
   if(!$("#needs-list"))return;
+  if(typeof renderCreatorCards==="function")renderCreatorCards();
   $("#rep-card").innerHTML='<div class="row"><h3 class="grow">Réputation</h3><span class="tag gold">'+S.reputation+' pts</span></div>'+
     '<p class="sub" style="margin:0">« <b>'+repTitle()+'</b> » · gentillesse et services</p>';
   const ev=S.event;
@@ -5015,6 +5272,7 @@ function participateEvent(){
   S.player.tx=17.5;S.player.ty=14.5;
   focusOn(17.5,12.5,Math.max(cam.scale,0.44));
   if(ev.type==="concours"){
+    if(typeof enterContest==="function")enterContest(true);
     toast("Ta maison est inscrite au concours ! Verdict à la fin de l'événement.");
     chatSys(""+pseudo()+" inscrit sa maison au concours de la plus belle maison !");
   }else{
@@ -5123,7 +5381,7 @@ function renderRanks(){
   $("#city-ranks").innerHTML=cityRankings().map((c,i)=>
     '<div class="rankrow'+(c.me?" me":"")+'"><div class="pos">'+(i+1)+'</div>'+
     '<div><div class="nm">'+c.name+(c.me?" (ta ville)":"")+'</div>'+
-    '<div class="detail">Beauté '+fmt(c.beauty)+' · besoins couverts '+Math.round(c.needs)+' % · population '+populationCount()+' habitant'+(populationCount()>1?'s':'')+'</div></div>'+
+    '<div class="detail">Beauté '+fmt(c.beauty)+' · attractivité '+Math.round(c.attract||0)+' % · population '+c.pop+' habitant'+(c.pop>1?'s':'')+'</div></div>'+
     '<div class="score">'+fmt(c.score)+'</div></div>').join("")+
     CITIES.filter(c=>!c.open).map(c=>
     '<div class="rankrow" style="opacity:.65"><div class="pos">—</div>'+
@@ -5139,7 +5397,7 @@ function renderRanks(){
       '<div class="score">'+fmt(c.score)+'</div></div>').join("")
       :'<div class="empty-state"><b>Aucun couple pour l\'instant</b>Quand des habitants arriveront : amitié, amour, fiançailles et mariage à la fontaine, toujours par consentement des deux.</div>';
   }
-  $("#new-city-desc").innerHTML="<b>Valfleur</b> est la seule ville ouverte, et elle démarre vide. <b>Riveclaire</b> et <b>Montclair</b> sont verrouillées : elles ouvriront quand la population le permettra.";
+  $("#new-city-desc").innerHTML="<b>Valfleur</b> et <b>Riveclaire</b> sont ouvertes dès le départ et se disputent la beauté, la population et l'attractivité. <b>Montclair</b> ouvrira quand la population le permettra.";
   $("#new-city-fill").style.width=Math.round(attractiveness())+"%";
 }
 
@@ -5276,7 +5534,12 @@ function commitGhost(ghost){
   if(!ghost)return;
   const lv=buildLevel(),tool=S.tool;
   if(!ghost.valid){toast(ghost.reason||"À l'intérieur seulement");return;}
+  if(typeof foreignGhostPrice==="function"){
+    const price=foreignGhostPrice(ghost,tool);
+    if(price>0&&S.coins<price){toast("Il te faut "+fmt(price)+" MC ici : dans l'autre ville, la construction et les meubles se paient.");return;}
+  }
   buildCommit(()=>{
+    if(typeof chargeForeignGhost==="function")chargeForeignGhost(ghost,tool);
     if(tool==="wall"){
       ghost.items.forEach(w=>{
         if(interiorSegment(w)){
@@ -5305,7 +5568,8 @@ function commitGhost(ghost){
       const item=ghost.item||CAT(S.catalogSel);
       const obj={id:Math.random().toString(36).slice(2),type:item.id,x:t.x,y:t.y,
         rot:BUILD.ghostRot||0,
-        color:S.color,icon:item.icon,placedAt:now(),cost:0,
+        color:S.color,icon:item.icon,placedAt:now(),
+        cost:typeof foreignFurniturePrice==="function"?foreignFurniturePrice(item):0,
         layer:ghost.placement.layer};
       if(ghost.placement.layer==="surface"){
         obj.supportType=ghost.placement.supportType;
@@ -5330,6 +5594,9 @@ function commitGhost(ghost){
       });
     }
   });
+  if(typeof asmrPlay==="function")
+    asmrPlay(tool==="door"?"door":tool==="wall"?"stone":tool==="floor"?"wood":
+      tool==="erase"?"leaves":(ghost.item&&ghost.item.garden)?"garden":"wood");
 }
 function applyTool(tile){
   /* toucher simple = fantôme + pose, même chemin que le glisser */
@@ -5474,12 +5741,16 @@ function placeHouseModel(id){
   if(S.mode!=="build")setMode("build");
   const spot=houseSpot(m);
   const done=s=>{
-    toast("Maison "+m.name.toLowerCase()+" posée · intérieur préfabriqué, gratuit");
+    if(typeof asmrPlay==="function")asmrPlay("house");
+    toast("Maison "+m.name.toLowerCase()+" posée · intérieur préfabriqué"+(typeof isForeign==="function"&&isForeign()?"":" · gratuit"));
     focusOn(s.x+m.w/2,s.y+m.h/2,Math.max(cam.scale,0.42));
   };
   if(spot){
-    buildCommit(()=>applyHouse(m,spot));
-    done(spot);return;
+    const pose=()=>{buildCommit(()=>{
+      if(typeof chargeForeignHouse==="function")chargeForeignHouse({x:spot.x,y:spot.y,w:m.w,h:m.h});
+      applyHouse(m,spot);});done(spot);};
+    if(typeof confirmForeignHouse==="function"&&confirmForeignHouse({w:m.w,h:m.h},pose))return;
+    pose();return;
   }
   confirmBox("Remplacer ta maison ?",
     "Ta construction actuelle sera effacée pour poser le modèle "+m.name+
@@ -5487,6 +5758,7 @@ function placeHouseModel(id){
     const r=S.ownedRects[0];
     const s={x:r.x+Math.max(0,Math.round((r.w-m.w)/2)),y:r.y+1};
     buildCommit(()=>{
+      if(typeof chargeForeignHouse==="function")chargeForeignHouse({x:s.x,y:s.y,w:m.w,h:m.h});
       S.levels=[emptyLevel()];
       applyHouse(m,s);
     });
@@ -5543,7 +5815,8 @@ function placeRoomModel(id){
   const spot=roomSpot(room);
   if(!spot){toast(room.garden?"Pas de place libre au jardin":"Pas de place libre à l'intérieur");return;}
   const lv=room.garden?S.levels[0]:buildLevel();
-  buildCommit(()=>{
+  const poseRoom=()=>buildCommit(()=>{
+    if(typeof chargeForeignRoom==="function")chargeForeignRoom(room);
     if(!room.garden)
       for(let x=spot.x;x<spot.x+room.w;x++)
         for(let y=spot.y;y<spot.y+room.h;y++)
@@ -5559,7 +5832,14 @@ function placeRoomModel(id){
     });
     S.selection=null;BUILD.moving=null;
   });
-  toast(room.name+" en place · gratuit · touche un meuble pour le déplacer");
+  if(typeof confirmForeignRoom==="function"&&confirmForeignRoom(room,()=>{
+    poseRoom();
+    if(typeof asmrPlay==="function")asmrPlay(room.garden?"garden":"wood");
+    toast(room.name+" en place · touche un meuble pour le déplacer");
+  }))return;
+  poseRoom();
+  if(typeof asmrPlay==="function")asmrPlay(room.garden?"garden":"wood");
+  toast(room.name+" en place"+(typeof isForeign==="function"&&isForeign()?"":" · gratuit")+" · touche un meuble pour le déplacer");
 }
 $$("#house-models [data-house]").forEach(b=>
   b.onclick=()=>placeHouseModel(b.dataset.house));
@@ -5647,11 +5927,19 @@ function endPointer(e,cancelled){
       const rect=BUILD.gladeGhost;BUILD.gladeGhost=null;
       if(rect){
         const first=!gladeRect();
-        buildCommit(()=>applyGladeRect(rect));
-        BUILD.strip="glade";syncBuildStrip();renderBuildPanel();
-        burst(rect.x+rect.w/2,rect.y+rect.h/2,
-          ["#d98ca6","#e9e2cf","#7fb069","#f6cd78"]);
-        if(first)toast("Ta maison a poussé · ajuste-la dessous");
+        const pose=()=>{
+          buildCommit(()=>{
+            if(typeof chargeForeignHouse==="function")chargeForeignHouse(rect);
+            applyGladeRect(rect);
+          });
+          BUILD.strip="glade";syncBuildStrip();renderBuildPanel();
+          burst(rect.x+rect.w/2,rect.y+rect.h/2,
+            ["#d98ca6","#e9e2cf","#7fb069","#f6cd78"]);
+          if(typeof asmrPlay==="function")asmrPlay("house");
+          if(first)toast("Ta maison a poussé · ajuste-la dessous");
+        };
+        if(typeof confirmForeignHouse==="function"&&confirmForeignHouse(rect,pose))return;
+        pose();
       }
       return;
     }
@@ -5722,7 +6010,7 @@ function endPointer(e,cancelled){
   if(S.visiting){S.visiting=null;$("#visit-banner").style.display="none";}
   if(S.life)S.life.inside=null;
   CAM.follow=true;
-  routeTo(clamp(tile.fx,0.4,W-0.4),clamp(tile.fy,0.4,H-0.4));
+  routeTo(clamp(tile.fx,WORLD.minX+0.4,WORLD.maxX-0.4),clamp(tile.fy,WORLD.minY+0.4,WORLD.maxY-0.4));
 }
 canvas.addEventListener("pointerup",e=>endPointer(e,false));
 canvas.addEventListener("pointercancel",e=>endPointer(e,true));
@@ -5786,10 +6074,10 @@ window.addEventListener("keydown",e=>{
   if(e.key==="+"||e.key==="="){cam.scale=clamp(cam.scale*1.15,0.22,0.98);if(CAM.follow)centerOnPlayer();return;}
   if(e.key==="-"){cam.scale=clamp(cam.scale*0.87,0.22,0.98);if(CAM.follow)centerOnPlayer();return;}
   const step=1.6;CAM.follow=true;
-  if(e.key==="ArrowUp"||e.key==="z"){S.player.ty=clamp(S.player.ty-step,0.4,H-0.4);S.player.tx=clamp(S.player.tx-step,0.4,W-0.4);}
-  if(e.key==="ArrowDown"||e.key==="s"){S.player.ty=clamp(S.player.ty+step,0.4,H-0.4);S.player.tx=clamp(S.player.tx+step,0.4,W-0.4);}
-  if(e.key==="ArrowLeft"||e.key==="q"){S.player.tx=clamp(S.player.tx-step,0.4,W-0.4);S.player.ty=clamp(S.player.ty+step,0.4,H-0.4);}
-  if(e.key==="ArrowRight"||e.key==="d"){S.player.tx=clamp(S.player.tx+step,0.4,W-0.4);S.player.ty=clamp(S.player.ty-step,0.4,H-0.4);}
+  if(e.key==="ArrowUp"||e.key==="z"){S.player.ty=clamp(S.player.ty-step,WORLD.minY+0.4,WORLD.maxY-0.4);S.player.tx=clamp(S.player.tx-step,WORLD.minX+0.4,WORLD.maxX-0.4);}
+  if(e.key==="ArrowDown"||e.key==="s"){S.player.ty=clamp(S.player.ty+step,WORLD.minY+0.4,WORLD.maxY-0.4);S.player.tx=clamp(S.player.tx+step,WORLD.minX+0.4,WORLD.maxX-0.4);}
+  if(e.key==="ArrowLeft"||e.key==="q"){S.player.tx=clamp(S.player.tx-step,WORLD.minX+0.4,WORLD.maxX-0.4);S.player.ty=clamp(S.player.ty+step,WORLD.minY+0.4,WORLD.maxY-0.4);}
+  if(e.key==="ArrowRight"||e.key==="d"){S.player.tx=clamp(S.player.tx+step,WORLD.minX+0.4,WORLD.maxX-0.4);S.player.ty=clamp(S.player.ty-step,WORLD.minY+0.4,WORLD.maxY-0.4);}
   if((e.key==="r"||e.key==="R")&&S.selection&&S.selection.kind==="object")$("#sel-rotate").click();
 });
 
@@ -5801,7 +6089,10 @@ $("#btn-export").onclick=()=>{
       medals:S.life.medals,guestbook:S.life.guestbook,friendship:S.life.friendship,
       inventory:S.life.inventory,backpack:S.life.backpack,presenceCoins:S.life.presenceCoins,
       romance:S.life.romance,sim:S.life.sim}:null,
-    communautaire:S.lots.map(l=>({id:l.id,statut:l.status,type:l.type}))};
+    communautaire:S.lots.map(l=>({id:l.id,statut:l.status,type:l.type})),
+    createurs:S.creator||null,villeOrigine:S.homeCityId||S.cityId,
+    autresVilles:S.cityVault||{},parcelleEtrangere:S.foreignParcel||null,
+    sons:typeof ASMR!=="undefined"?{actifs:ASMR.enabled,volume:ASMR.volume}:null};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);a.download="mimspark-ma-parcelle.json";a.click();
@@ -5829,6 +6120,12 @@ $("#import-file").onchange=e=>{
       if(typeof data.avanceChantier==="number")S.advance=clamp(data.avanceChantier,0,400);
       if(typeof data.reputation==="number")S.reputation=data.reputation;
       if(data.metier&&BUILDINGS[data.metier])S.job=data.metier;
+      if(data.createurs&&typeof data.createurs==="object")S.creator=data.createurs;
+      if(data.villeOrigine)S.homeCityId=data.villeOrigine;
+      if(data.autresVilles&&typeof data.autresVilles==="object")S.cityVault=data.autresVilles;
+      if(data.parcelleEtrangere)S.foreignParcel=data.parcelleEtrangere;
+      if(data.sons&&typeof ASMR!=="undefined"){ASMR.volume=clamp(data.sons.volume==null?0.35:data.sons.volume,0,1);
+        if(typeof syncSoundUI==="function")syncSoundUI();}
       if(Array.isArray(data.communautaire))data.communautaire.forEach(saved=>{
         const lot=S.lots.find(l=>l.id===saved.id);
         if(lot&&saved.statut==="built"&&BUILDINGS[saved.type]&&lot.status!=="built"){
@@ -5852,8 +6149,10 @@ $("#import-file").onchange=e=>{
 };
 $("#btn-reset").onclick=()=>confirmBox("Réinitialiser la démo ?",
   "Ta parcelle, tes MC, les enchères et la ville repartent de zéro dans "+city().name+".",()=>{
-    const cityId=S.cityId;
-    S=freshState(cityId);ensureExtras();recomputeNeeds();S.entered=true;S.charterAccepted=true;
+    const cityId=S.homeCityId||S.cityId;
+    S=freshState(cityId);ensureExtras();recomputeNeeds();
+    if(typeof claimFounder==="function")claimFounder(pseudo());
+    S.entered=true;S.charterAccepted=true;
     waReset();
     welcomeChat();renderAll();fitWorld();setMode("explore");
     if(typeof gameMasterWelcome==="function")gameMasterWelcome();
@@ -5954,7 +6253,8 @@ function solidCircles(isPlayer){
   return circles;
 }
 function canStand(x,y,isPlayer){
-  if(x<0.35||y<0.35||x>W-0.35||y>H-0.35)return false;
+  if(x<WORLD.minX+0.35||y<WORLD.minY+0.35||x>WORLD.maxX-0.35||y>WORLD.maxY-0.35)return false;
+  if(typeof worldBlocked==="function"&&worldBlocked(x,y))return false;
   const rad=0.27;
   for(const [a,b] of solidSegments(isPlayer))
     if(segDist(x,y,a,b)<rad)return false;
@@ -5979,13 +6279,13 @@ function routeTo(x,y){
     const gateOut={x:gate.x+gate.ox*0.85,y:gate.y+gate.oy*0.85};
     const gateIn={x:gate.x-gate.ox*0.85,y:gate.y-gate.oy*0.85};
     const z0=zone(px,py),z1=zone(x,y);
-    if(z0<z1){
-      if(z0===0)pts.push(gateOut,gateIn);
-      if(z1===2)pts.push(doorOut,doorIn);
-    }else if(z0>z1){
-      if(z0===2)pts.push(doorIn,doorOut);
-      if(z1===0)pts.push(gateIn,gateOut);
-    }
+    if(z0>z1||z0===2&&z1<2){pts.push(doorIn,doorOut);}
+    if(z0>=1&&z1===0){pts.push(gateIn,gateOut);}
+    if(typeof worldWaypoints==="function")pts.push(...worldWaypoints(px,py,x,y));
+    if(z0===0&&z1>=1){pts.push(gateOut,gateIn);}
+    if(z1===2&&z0<2){pts.push(doorOut,doorIn);}
+  }else if(typeof worldWaypoints==="function"){
+    pts.push(...worldWaypoints(px,py,x,y));
   }
   pts.push({x,y});
   S.player.path=pts;
@@ -6019,7 +6319,10 @@ const WANDER_POINTS=[[13,11],[21,11],[13,14],[21,14],[17.5,14.5],[12,16.5],[23,1
 let lastFrame=now();
 function frame(){
   const t=now(),dt=Math.min(0.05,(t-lastFrame)/1000);lastFrame=t;
-  movePerson(S.player,dt,3.4*(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1));
+  const pxBefore=S.player.x,pyBefore=S.player.y;
+  const longTrip=S.player.path&&S.player.path.length>1;
+  movePerson(S.player,dt,(longTrip?6.4:4.3)*(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1));
+  if(typeof asmrFootsteps==="function")asmrFootsteps(Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
   if(S.life&&S.life.inside!=="vehicule"&&S.life.inside!=="batiment"){
     const hr2=gladeRect();
     const inH=hr2&&S.player.x>hr2.x&&S.player.x<hr2.x+hr2.w&&
@@ -6169,6 +6472,8 @@ function tick(){
     sb.disabled=left>0;
     sb.textContent=left>0?"Prochain service dans "+Math.ceil(left/1000)+" s":"Faire un service · +"+serviceReward()+" MC";
   }
+  if(typeof contestTick==="function")contestTick(t);
+  if(typeof asmrTick==="function")asmrTick(t);
   /* loyers des appartements loués, pour le propriétaire */
   if(S.apartments&&t>(S.rentAt||0)){
     let due=0;
@@ -6744,13 +7049,17 @@ function drawZoneScene(){
 function buyBasement(){
   if(S.basement){S.level=-1;renderBuildPanel();return;}
   if(!gladeRect()){toast("Dessine d'abord ta maison, le sous-sol ira dessous");return;}
+  if(typeof isForeign==="function"&&isForeign()&&S.coins<220){
+    toast("Sous-sol : 220 MC ici (solde "+fmt(S.coins)+" MC)");return;}
   buildCommit(()=>{
+    if(typeof isForeign==="function"&&isForeign())spend(220,"sous-sol dans l'autre ville");
     S.basement=emptyLevel();
     regenerateHouseInteriors();
     S.level=-1;
   });
+  if(typeof asmrPlay==="function")asmrPlay("stone");
   const g=garageSize(gladeRect());
-  toast("Sous-sol gratuit · pièces préfabriquées"+
+  toast("Sous-sol"+(typeof isForeign==="function"&&isForeign()?" · 220 MC":" gratuit")+" · pièces préfabriquées"+
     (g===2?" · garage double":g===1?" · garage":" · cave"));
   if(typeof renderLife==="function")renderLife();
 }
@@ -7245,7 +7554,7 @@ function approachNeighbor(id,quiet){
   const L=life();L.zone=null;L.inside=null;
   if(n.inside){n.inside=false;const rc=RECT[n.parcel];n.x=rc.x+rc.w/2;n.y=rc.y+rc.h+0.6;}
   n.wanderAt=now()+25000;n.tx=n.x;n.ty=n.y;
-  S.player.tx=clamp(n.x+0.9,0.5,W-0.5);S.player.ty=clamp(n.y+0.7,0.5,H-0.5);
+  S.player.tx=clamp(n.x+0.9,WORLD.minX+0.5,WORLD.maxX-0.5);S.player.ty=clamp(n.y+0.7,WORLD.minY+0.5,WORLD.maxY-0.5);
   setMode("explore");focusOn(n.x,n.y,Math.max(cam.scale,0.44));
   bubble(S.player,"",3000);
   if(!quiet){
@@ -8392,10 +8701,18 @@ function contextActions(){
   if(L.inside){acts.push(["exit-inside","Sortir"]);acts.push(["sleep","Dormir"]);acts.push(["cook","Cuisiner"]);return acts;}
   const nearFountain=Math.hypot(px-17.5,py-12.5)<3.2;
   if(inRect(px,py,RECT.park)||nearFountain){
+    acts.push(["city-book","Livre de la cité"]);
+    acts.push(["travel-city","Montgolfière · "+(S.cityId==="valfleur"?"Riveclaire":"Valfleur")]);
+    if(S.creator&&S.creator.contest&&S.creator.contest.showcase&&now()<S.creator.contest.showcase.until)
+      acts.push(["showcase","Vitrine de la semaine"]);
     acts.push(["drink-fountain","Boire à la fontaine"]);
     acts.push(["sit","S'asseoir sur un banc"]);
     acts.push(["circle","Cercle de conversation"]);
     if(L.pet)acts.push(["play-pet"," Jouer avec "+L.pet.name]);
+  }
+  if(typeof biomeAction==="function"){
+    const ba=biomeAction(px,py);
+    if(ba)acts.push(ba);
   }
   if(inOwned(Math.floor(px),Math.floor(py))&&houseFinished()){
     acts.push(["enter-home","Entrer par la porte"]);
@@ -8424,7 +8741,7 @@ function contextActions(){
   const ph=dayPhase();
   if(ph.dark>0.15)acts.push(["flashlight",L.flashlight?"Éteindre la lampe de poche":"Allumer la lampe de poche"]);
   /* aucune action pertinente : aucun bouton à l'écran */
-  return acts.slice(0,5);
+  return acts.slice(0,6);
 }
 function runContextAction(id){
   const L=life();
@@ -8450,6 +8767,7 @@ function runContextAction(id){
       const mine=accessibleFloors().filter(i=>i>=HOUSE_FLOORS);
       S.playerFloor=mine.length&&!canAccessFloor(0)?mine[0]:0;
       routeTo(d.cx-d.ox*1.3,d.cy-d.oy*1.3);
+      if(typeof asmrPlay==="function")asmrPlay("door");
       toast(mine.length?"Par la porte, direct à ton étage":"Par la porte, comme il se doit");
       break;}
     case "floor-up":{
@@ -8470,7 +8788,11 @@ function runContextAction(id){
     case "cook":{
       L.needs.faim=clamp(L.needs.faim+42,0,100);gainSkill("cuisine",10);bubble(S.player,"",4000);
       toast("Tu cuisines un bon plat maison : faim apaisée.");break;}
-    case "drink-fountain":L.needs.soif=100;bubble(S.player,"",3500);toast("Eau fraîche de la fontaine : soif apaisée.");break;
+    case "city-book":if(typeof openCityBook==="function")openCityBook();break;
+    case "travel-city":if(typeof travelToCity==="function")travelToCity(S.cityId==="valfleur"?"riveclaire":"valfleur");break;
+    case "showcase":{setTab("city");renderCity();break;}
+    case "biome":if(typeof runBiomeAction==="function")runBiomeAction(arg);break;
+    case "drink-fountain":L.needs.soif=100;bubble(S.player,"",3500);if(typeof asmrPlay==="function")asmrPlay("water");toast("Eau fraîche de la fontaine : soif apaisée.");break;
     case "sit":L.needs.fatigue=clamp(L.needs.fatigue+16,0,100);S.player.pose={kind:"assis",until:now()+5000};bubble(S.player,"Un moment au calme.",3500);toast("Un moment sur un banc du parc, à regarder la cité vivre.");break;
     case "circle":S.player.tx=17.5;S.player.ty=14.2;focusOn(17.5,12.5,Math.max(cam.scale,0.44));toast("Cercle de conversation : les voisins proches t'entendent.");break;
     case "play-pet":if(L.pet){L.pet.happy=clamp(L.pet.happy+14,0,100);bubble(S.player,""+PET_TYPES[L.pet.type].icon,3500);}break;
@@ -9459,6 +9781,7 @@ function goMode(m){
   }
 }
 function openBuild(){
+  if(typeof foreignParcelGate==="function"&&foreignParcelGate())return;
   S.mode="build";UI.mode="build";CAM.follow=false;
   /* le dessin doux est le mode principal de Construire */
   BUILD.mode="glade";S.tool="glade";BUILD.moving=null;BUILD.gladeGhost=null;BUILD.ghost=null;
@@ -9550,6 +9873,7 @@ function drawAccountPreview(animT){
   const side=walking?Math.sin(t/2400)*0.45:0.35;
   drawCubeMim(g,cx,Hc-26,5.1,{color:look.outfitColor,skin:look.skin,hair:look.hair},
     {look:look,face:{x:side,y:0.85},back:false,bounce:bounce,tilt:tilt,
+     founder:!!(typeof founderBadge==="function"&&founderBadge()),
      pose:walking&&Math.sin(t/2600)>0.86?"salut":null});
 }
 let accountPreviewRAF=null;
@@ -9605,10 +9929,12 @@ function openAccount(){
 function enterPark(){
   /* un geste : 25 ans +, charte acceptée, on joue. Pseudo facultatif. */
   const name=cleanPseudo(ACCOUNT.pseudo)||"Mim";
+  if(typeof prepareEntryCity==="function")prepareEntryCity();
   ACCOUNT.pseudo=name;ACCOUNT.ageConfirmed=true;ENTRY_STATE.ageOk=true;
   ENTRY_STATE.charterRead=true;applyAccountLook();
   const firstEntry=!ACCOUNT.created;
   ACCOUNT.created=true;ACCOUNT.charterAccepted=true;
+  if(firstEntry&&typeof claimFounder==="function")claimFounder(name);
   S.entered=true;S.charterAccepted=true;S.player.name=name;
   S.player.face={x:0.35,y:0.85};
   S.pop=populationCount();
@@ -9617,7 +9943,8 @@ function enterPark(){
   goMode("explore");
   requestAnimationFrame(()=>{resize();fitWorld();});
   if(firstEntry)startTutorial();
-  updateHUD();renderNeighbors();renderRanks();
+  if(typeof syncFounderHUD==="function")syncFounderHUD();
+  updateHUD();renderNeighbors();renderRanks();renderCity();
 }
 
 /* ---------- Plein écran ---------- */
@@ -9645,8 +9972,8 @@ function joyLoop(){
     const m=Math.hypot(wx,wy)||1;
     const speed=2.4*Math.min(1,Math.hypot(JOY.x,JOY.y)+0.25);
     S.player.path=null;
-    S.player.tx=clamp(S.player.x+wx/m*speed,0.4,W-0.4);
-    S.player.ty=clamp(S.player.y+wy/m*speed,0.4,H-0.4);
+    S.player.tx=clamp(S.player.x+wx/m*speed,WORLD.minX+0.4,WORLD.maxX-0.4);
+    S.player.ty=clamp(S.player.y+wy/m*speed,WORLD.minY+0.4,WORLD.maxY-0.4);
   }
   requestAnimationFrame(joyLoop);
 }
@@ -9880,13 +10207,18 @@ function bindWaComposer(){
 }
 /* Aide derrière un i dans un rond : le texte ne s'affiche qu'à la demande */
 const INFO_TEXT={
-  build:"Dessine ta maison au doigt ou pose un modèle : l'extérieur se fait tout seul. L'intérieur est préfabriqué à chaque étage et au sous-sol ; glisse une pièce sur une autre pour les échanger, les meubles se déplacent et pivotent. Tout est gratuit jusqu'à 3 étages. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement.",
+  build:"Dessine ta maison au doigt ou pose un modèle : l'extérieur se fait tout seul. Partager ma maison crée la vidéo timelapse. Dans l'autre ville, parcelle, maison et meubles se paient en MC ; chez toi, tout reste gratuit jusqu'à 3 étages. L'intérieur est préfabriqué à chaque étage et au sous-sol ; glisse une pièce sur une autre pour les échanger, les meubles se déplacent et pivotent. Tout est gratuit jusqu'à 3 étages. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement.",
   social:"Proximité : on t'entend près de ton cube, en bulle. Ville, amis et groupe : fils de discussion. Pas de messages vocaux : le bouton T transcrit ce que tu dis en texte, dans la bulle. Il est désactivé par défaut. La transparence se règle dans Paramètres.",
-  city:"Les parcelles communautaires se votent : hôpital, police, hôtel de ville, supermarché… À l'intérieur, ce sont de vrais joueurs qui exercent les métiers. Plus la ville répond aux besoins, plus les habitants restent.",
+  city:"Valfleur et Riveclaire sont ouvertes dès le départ : beauté, population et attractivité les départagent, classement public ci-dessus. Voyage en montgolfière depuis le parc pour visiter l'autre ville. Dans ta ville d'origine tout est gratuit ; dans l'autre, la parcelle, la maison et les meubles se paient en MC. Les parcelles communautaires se votent, et de vrais joueurs exercent les métiers.",
   parcels:"Ta parcelle est à toi. Celle d'à côté peut s'acheter, puis s'enchérir entre voisins pour agrandir ton domaine. Un joueur parti pour de bon voit sa parcelle revendue aux enchères, après avertissements.",
   ranks:"Beauté, luxe et taille de ta maison, population et attractivité de la ville. La compétition se joue sur la beauté : aucune violence.",
   life:"Besoins, compétences, inventaire, compagnon, livres, courrier. La présence rapporte 1 MC par minute, en silence.",
-  master:"Le Maître du jeu veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne."
+  master:"Le Maître du jeu veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne.",
+  founder:"Les 100 premiers habitants de chaque ville sont Fondateurs : parcelle près de la fontaine, badge doré sur le cube et nom gravé dans le livre de la cité, au parc.",
+  contest:"Chaque semaine, inscris ta maison en un geste, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
+  share:"Une courte vidéo verticale de ta maison qui pousse, du terrain vierge à la maison finie, ou une image avant/après. Prête à poster sur tes réseaux.",
+  sound:"Pierres, bois, tuiles, porte, fenêtre, lierre, fleurs, fontaine, pas sur l'herbe, oiseaux et vent : des sons doux générés dans le navigateur. Coupés par défaut, volume réglable, jamais agressifs.",
+  map:"Parc central et quartiers de parcelles, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance."
 };
 function showInfo(key){
   const pop=$("#info-pop"),txt=$("#info-pop-txt");
@@ -9996,6 +10328,1400 @@ function bindPanelClosing(){
   });
 }
 
+
+/* ================= Créateurs, grande ville, deux cités, sons doux =================
+   Fondateurs, timelapse, concours hebdomadaire, Valfleur et Riveclaire
+   en concurrence, voyage en montgolfière depuis la fontaine, monde
+   vaste chargé seulement à l'écran, bruitages ASMR générés. */
+let VIEW={x0:0,x1:36,y0:0,y1:30};
+let SHARE_RENDER=false,SHARE_GROW=null,SHARE_CAPTION="";
+const FOUNDER_TOTAL=100, FOREIGN_PARCEL_PRICE=600;
+const cloneJSON=o=>JSON.parse(JSON.stringify(o||null));
+function weekKeyOf(d){
+  const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=(date.getUTCDay()+6)%7;date.setUTCDate(date.getUTCDate()-day+3);
+  const first=new Date(Date.UTC(date.getUTCFullYear(),0,4));
+  const week=1+Math.round(((date-first)/86400000-3+((first.getUTCDay()+6)%7))/7);
+  return date.getUTCFullYear()+"-S"+String(week).padStart(2,"0");
+}
+function ensureCreator(){
+  if(!S.creator)S.creator={founder:null,founders:[],shareCount:0,
+    contest:{weekKey:weekKeyOf(new Date()),entered:false,enteredAt:0,
+      votes:{},myVote:null,cups:0,winner:null,showcase:null}};
+  const c=S.creator;
+  if(!Array.isArray(c.founders))c.founders=[];
+  if(!c.contest)c.contest={weekKey:weekKeyOf(new Date()),entered:false,votes:{},myVote:null,cups:0,winner:null,showcase:null};
+  if(!c.contest.votes)c.contest.votes={};
+  return c;
+}
+function founderBadge(){
+  if(S.creator&&S.creator.founder)return S.creator.founder;
+  const home=S.homeCityId||"valfleur";
+  const snap=S.cityVault&&S.cityVault[home];
+  return snap&&snap.creator?snap.creator.founder:null;
+}
+function syncFounderHUD(){
+  const el=$("#hud-founder");if(!el)return;
+  const f=founderBadge();
+  el.classList.toggle("show",!!f);
+  if(f)$("#hud-founder-rank").textContent="n°"+f.rank;
+}
+function claimFounder(name){
+  ensureCreator();ensureLife();ensureSim();
+  if(S.creator.founder)return S.creator.founder;
+  const rank=S.neighbors.length+S.creator.founders.length+1;
+  if(rank>FOUNDER_TOTAL)return null;
+  const founder={name:name||pseudo(),rank,at:now(),city:S.cityId};
+  S.creator.founder=founder;
+  if(!S.creator.founders.some(f=>f.name===founder.name))S.creator.founders.push(founder);
+  cityBookAdd("✦","Fondateur de "+city().name,
+    founder.name+" — n°"+rank+" sur "+FOUNDER_TOTAL+", parcelle près de la fontaine, nom gravé dans le livre de la cité.");
+  syncFounderHUD();
+  setTimeout(()=>{
+    toast("✦ Fondateur n°"+rank+" · badge sur ton cube, nom au livre de la cité");
+    burst(FOUNTAIN.x,FOUNTAIN.y,["#f6cd78","#e9e2cf","#d98ca6"]);
+    if(typeof asmrPlay==="function")asmrPlay("flowers");
+  },900);
+  return founder;
+}
+function openCityBook(){
+  ensureCreator();
+  const list=$("#book-list"),sub=$("#book-sub");
+  const founders=S.creator.founders.slice().sort((a,b)=>a.rank-b.rank);
+  sub.textContent=city().name+" · "+founders.length+" / "+FOUNDER_TOTAL+" Fondateurs gravés";
+  list.innerHTML=(founders.length?founders.map(f=>
+    '<div class="book-row"><span class="rank">n°'+f.rank+'</span><span class="founder-medal" style="width:30px;height:30px;font-size:15px">F</span>'+
+    '<span>'+escapeHTML(f.name)+'</span></div>').join("")
+    :'<div class="book-row">En attente du premier Fondateur…</div>')+
+    (founders.length<FOUNDER_TOTAL
+      ?'<div class="book-row" style="color:var(--muted)"><span class="rank">…</span><span>'+
+        (FOUNDER_TOTAL-founders.length)+' places près de la fontaine</span></div>':"");
+  $("#book-overlay").classList.add("open");
+  if(typeof asmrPlay==="function")asmrPlay("leaves");
+}
+/* ---------- Concours de la plus belle maison, chaque semaine ---------- */
+function contestEntries(){
+  ensureCreator();
+  const votes=S.creator.contest.votes;
+  return houseRankings().map(r=>({...r,votes:votes[r.name]||0,
+    entered:r.me?S.creator.contest.entered:true}))
+    .sort((a,b)=>b.votes-a.votes||b.total-a.total);
+}
+function enterContest(silent){
+  ensureCreator();
+  if(!houseFinished()){toast("Dessine d'abord ta maison");openBuild();return false;}
+  if(S.creator.contest.entered){if(!silent)toast("Déjà inscrite cette semaine");return true;}
+  S.creator.contest.entered=true;S.creator.contest.enteredAt=now();
+  chatSys(pseudo()+" inscrit sa maison au concours de la plus belle maison de "+city().name+" !");
+  if(!silent)toast("Maison inscrite · vote des habitants dans Ville");
+  if(typeof asmrPlay==="function")asmrPlay("flowers");
+  renderCreatorCards();return true;
+}
+function voteContest(name){
+  ensureCreator();
+  const c=S.creator.contest;
+  if(c.myVote===name)return;
+  if(c.myVote&&c.votes[c.myVote]>0)c.votes[c.myVote]--;
+  c.myVote=name;c.votes[name]=(c.votes[name]||0)+1;
+  toast("Vote pour "+name.replace(" (toi)","")+" ✓");
+  if(typeof asmrPlay==="function")asmrPlay("window");
+  renderCreatorCards();
+}
+function finalizeContest(){
+  ensureCreator();
+  const rows=contestEntries().filter(r=>r.entered);
+  if(!rows.length){toast("Aucune maison inscrite cette semaine");return null;}
+  const winner=rows[0],c=S.creator.contest;
+  c.winner={name:winner.name,weekKey:c.weekKey,at:now(),votes:winner.votes};
+  const g=gladeRect();
+  c.showcase={name:winner.name,until:now()+7*86400000,
+    wall:winner.me&&S.glade?S.glade.wall:winner.color,
+    roof:winner.me&&S.glade?S.glade.roof:"#9c4a3c",
+    seed:winner.me&&S.glade?S.glade.seed||7:11,
+    floors:winner.me?S.levels.length:1};
+  if(winner.me){c.cups++;addRep(10);earn(80,"coupe de la plus belle maison");}
+  cityBookAdd("🏆","Plus belle maison de "+city().name,
+    winner.name+" remporte la coupe de la semaine ("+winner.votes+" vote"+(winner.votes>1?"s":"")+
+    ") : maison en vitrine au parc central pendant une semaine.");
+  chatSys("🏆 Concours de la plus belle maison : "+winner.name+" gagne la coupe, vitrine au parc central !");
+  toast("🏆 "+winner.name.replace(" (toi)","")+" · coupe et vitrine au parc");
+  burst(FOUNTAIN.x,FOUNTAIN.y,["#f6cd78","#d98ca6","#e9e2cf","#7fb069"]);
+  if(typeof asmrPlay==="function")asmrPlay("cup");
+  renderCreatorCards();renderRanks();
+  return winner;
+}
+function contestTick(t){
+  ensureCreator();
+  const key=weekKeyOf(new Date(t));
+  const c=S.creator.contest;
+  if(c.weekKey!==key){
+    if(c.entered||Object.keys(c.votes).length)finalizeContest();
+    c.weekKey=key;c.entered=false;c.votes={};c.myVote=null;
+    if($("#app").dataset.tab==="city")renderCreatorCards();
+  }
+}
+function contestDeadlineText(){
+  const d=new Date(),day=(d.getDay()+6)%7;
+  const end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(6-day),20,0,0);
+  if(end<d)end.setDate(end.getDate()+7);
+  return "Verdict dimanche 20 h · semaine "+ensureCreator().contest.weekKey.split("-S")[1];
+}
+
+/* ---------- Deux villes ouvertes, concurrence et voyage ---------- */
+const isForeign=()=>S.cityId!==(S.homeCityId||"valfleur");
+const cityName=id=>(CITIES.find(c=>c.id===id)||CITIES[0]).name;
+function scoresOfLevels(levels,basement,ownedRects){
+  let walls=0,roof=0,floors=0,luxe=0,garden=0;const colors=new Set();
+  [...(levels||[]),...(basement?[basement]:[])].forEach(lv=>{
+    if(!lv)return;
+    Object.values(lv.walls||{}).forEach(w=>{walls++;colors.add(w.color);luxe+=(MATERIALS[w.material]||MATERIALS.standard).luxe;});
+    Object.values(lv.roof||{}).forEach(r=>{roof++;colors.add(r.color);});
+    Object.values(lv.floors||{}).forEach(f=>{floors++;luxe+=(MATERIALS[f.material]||MATERIALS.standard).luxe;});
+    (lv.objects||[]).forEach(o=>{const c=CAT(o.type);luxe+=c?c.luxe:0;if(c&&c.garden)garden++;colors.add(o.color);});
+  });
+  const built=walls+roof+floors;
+  const beauty=built?Math.max(0,Math.round(walls*1.6+roof*2.2+garden*4+colors.size*3+((levels||[]).length-1)*25+(basement?18:0))):0;
+  const size=(ownedRects||[]).reduce((a,r)=>a+r.w*r.h,0);
+  return {beauty,luxe:Math.round(luxe),size,total:beauty+Math.round(luxe)+size};
+}
+function cityStats(id){
+  const c=CITIES.find(x=>x.id===id)||CITIES[0];
+  let beauty=0,needs=0,pop=0;
+  if(id===S.cityId){
+    beauty=houseRankings().reduce((a,r)=>a+r.beauty,0);
+    needs=needsAvg();pop=populationCount();
+  }else{
+    const snap=S.cityVault&&S.cityVault[id];
+    if(snap){
+      beauty=scoresOfLevels(snap.levels,snap.basement,snap.ownedRects).beauty;
+      needs=NEEDS.reduce((a,n)=>a+((snap.needs||{})[n.id]||0),0)/NEEDS.length;
+      pop=id===(S.homeCityId||"valfleur")?1:0;
+    }
+  }
+  const attract=(!beauty&&!needs)?0:clamp(Math.round(needs*0.72+Math.min(28,beauty/38)),0,100);
+  return {id,name:c.name,beauty,needs:Math.round(needs),attract,pop,
+    score:Math.round(beauty+pop*1.6+needs*14+attract*4),
+    me:id===S.cityId,home:id===(S.homeCityId||"valfleur")};
+}
+const CITY_VAULT_FIELDS=["levels","basement","glade","ownedRects","apartments","lots",
+  "auctions","needs","job","creator","event","entraide","prestigeLevel","absent",
+  "extraHouses","foreignParcel","playerFloor","level","roofInEdit","selection","visiting"];
+function snapshotCity(){
+  const snap={};
+  CITY_VAULT_FIELDS.forEach(k=>{snap[k]=cloneJSON(S[k]===undefined?null:S[k]);});
+  return snap;
+}
+function restoreCity(id){
+  const snap=S.cityVault&&S.cityVault[id];
+  if(snap){
+    CITY_VAULT_FIELDS.forEach(k=>{S[k]=cloneJSON(snap[k]);});
+    if(!S.levels||!S.levels.length)S.levels=[emptyLevel()];
+    if(!S.ownedRects||!S.ownedRects.length)S.ownedRects=[{...RECT.player}];
+    if(S.basement===null)S.basement=undefined;
+    ensureCreator();ensureExtras();ensureGlade();
+  }else{
+    const fresh=freshState(id),home=S.homeCityId||"valfleur",vault=S.cityVault||{};
+    CITY_VAULT_FIELDS.forEach(k=>{S[k]=fresh[k];});
+    S.homeCityId=home;S.cityVault=vault;
+    if(id!==home)S.foreignParcel={owned:false,price:FOREIGN_PARCEL_PRICE,rect:{...RECT.player}};
+    ensureCreator();ensureExtras();ensureGlade();
+  }
+  S.cityId=id;S.mode="explore";S.selection=null;S.visiting=null;
+  S.player.x=FOUNTAIN.x;S.player.y=15.4;S.player.tx=FOUNTAIN.x;S.player.ty=15.4;
+  S.player.path=null;S.playerFloor=0;
+  if(S.life)S.life.inside=null;
+  recomputeNeeds();syncFounderHUD();updateHUD();
+}
+function switchCity(id,quiet){
+  if(id===S.cityId)return;
+  if(!S.cityVault)S.cityVault={};
+  S.cityVault[S.cityId]=snapshotCity();
+  restoreCity(id);
+  goMode("explore");CAM.follow=true;
+  requestAnimationFrame(()=>{resize();fitWorld();});
+  renderAll();renderCreatorCards();
+  if(!quiet){
+    toast("Arrivée à "+cityName(id)+" · près de la fontaine"+(isForeign()?" · voyageur":" · chez toi"));
+    chatSys(pseudo()+" arrive à "+cityName(id)+" en montgolfière, près de la fontaine.");
+    burst(FOUNTAIN.x,FOUNTAIN.y,["#f6cd78","#e9e2cf","#7fb069"]);
+  }
+}
+function prepareEntryCity(){
+  const chosen=(typeof chosenCity!=="undefined"&&chosenCity)||"valfleur";
+  if(ACCOUNT.created)return;
+  if(chosen!==S.cityId||S.homeCityId!==chosen){
+    const look=ACCOUNT.look?{...ACCOUNT.look}:null;
+    S=freshState(chosen);ensureExtras();ensureLife();ensureCreator();
+    if(look){ACCOUNT.look=look;applyAccountLook();}
+    waReset();welcomeChat();renderAll();fitWorld();
+  }
+  S.homeCityId=chosen;
+}
+/* Principe de Micael : chez soi tout est gratuit ; dans l'autre ville,
+   parcelle, maison et meubles se paient en MC. */
+function foreignParcelGate(){
+  if(!isForeign())return false;
+  if(!S.foreignParcel)S.foreignParcel={owned:false,price:FOREIGN_PARCEL_PRICE,rect:{...RECT.player}};
+  if(S.foreignParcel.owned)return false;
+  const price=S.foreignParcel.price||FOREIGN_PARCEL_PRICE;
+  if(S.coins<price){
+    toast("Parcelle à "+cityName(S.cityId)+" : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");
+    return true;
+  }
+  confirmBox("Acquérir une parcelle à "+cityName(S.cityId)+" ?",
+    "Tu es voyageur ici : la parcelle coûte "+fmt(price)+" MC, puis la maison et les meubles se paient aussi. Dans ta ville d'origine, "+cityName(S.homeCityId)+", tout reste gratuit.",
+    ()=>{
+      if(!spend(price,"parcelle à "+cityName(S.cityId)))return;
+      S.foreignParcel.owned=true;
+      toast("Parcelle acquise à "+cityName(S.cityId)+" · à toi de bâtir");
+      if(typeof asmrPlay==="function")asmrPlay("stone");
+      renderCreatorCards();openBuild();
+    });
+  return true;
+}
+const foreignHousePrice=rect=>!isForeign()?0:
+  Math.max(240,Math.round(rect.w*rect.h*16+(S.levels.length-1)*180));
+function confirmForeignHouse(rect,pose){
+  if(!isForeign())return false;
+  const price=foreignHousePrice(rect);
+  if(S.coins<price){toast("Maison à "+cityName(S.cityId)+" : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");return true;}
+  confirmBox("Construire à "+cityName(S.cityId)+" ?",
+    "Ici, en voyageur, la maison coûte "+fmt(price)+" MC et les meubles se paieront aussi. Chez toi, à "+cityName(S.homeCityId)+", tout est gratuit.",
+    pose);
+  return true;
+}
+function chargeForeignHouse(rect){
+  if(isForeign())spend(foreignHousePrice(rect),"maison à "+cityName(S.cityId));
+}
+const foreignFurniturePrice=item=>!isForeign()?0:Math.max(10,Math.round((item?item.luxe:4)*2+8));
+const foreignRoomPrice=room=>!isForeign()?0:
+  room.items.reduce((a,[type])=>a+foreignFurniturePrice(CAT(type)),room.garden?30:50);
+function confirmForeignRoom(room,pose){
+  if(!isForeign())return false;
+  const price=foreignRoomPrice(room);
+  if(S.coins<price){toast(room.name+" : "+fmt(price)+" MC ici (solde "+fmt(S.coins)+" MC)");return true;}
+  confirmBox(room.name+" à "+cityName(S.cityId)+" ?",
+    "Meubles compris : "+fmt(price)+" MC ici, en voyageur. Chez toi, c'est gratuit.",pose);
+  return true;
+}
+function chargeForeignRoom(room){
+  if(isForeign())spend(foreignRoomPrice(room),room.name+" à "+cityName(S.cityId));
+}
+function foreignGhostPrice(ghost,tool){
+  if(!isForeign()||!ghost)return 0;
+  if(tool==="wall")return ghost.items.length*12;
+  if(tool==="door")return 35;
+  if(tool==="floor")return ghost.items.length*6;
+  if(tool==="object"&&!ghost.moving)return foreignFurniturePrice(ghost.item||CAT(S.catalogSel));
+  return 0;
+}
+function chargeForeignGhost(ghost,tool){
+  const price=foreignGhostPrice(ghost,tool);
+  if(price>0)spend(price,"construction à "+cityName(S.cityId));
+}
+
+/* ---------- Grand monde : biomes, quartiers, visible seulement ---------- */
+const riverCenter=y=>64+7*Math.sin(y/16)+3*Math.sin(y/7.3);
+const seaEdge=y=>102+4*Math.sin(y/22);
+const beachEdge=y=>88+4*Math.sin(y/20);
+const mountainLine=x=>-34+5*Math.sin(x/17);
+function biomeAt(x,y){
+  if(y>=16&&y<18&&x>-72&&x<104)
+    return Math.abs(x-riverCenter(y))<3.4?"bridge":"avenue";
+  if(x>=16.8&&x<18.2&&y>-34&&y<58)return "trail";
+  if(y<mountainLine(x)-14)return "snow";
+  if(y<mountainLine(x))return "mountain";
+  if(y<mountainLine(x)+8)return "foothill";
+  if(x>seaEdge(y))return "sea";
+  if(x>beachEdge(y))return "beach";
+  if(y>-38&&Math.abs(x-riverCenter(y))<2.3)return "river";
+  if(y>-38&&Math.abs(x-riverCenter(y))<3.6)return "bank";
+  if(x<-30||(x<-18&&y>40)||(y<-18&&x<10))return "forest";
+  if(y>46||(x>40&&y>34))return "plain";
+  if(x>=-36&&x<=72&&y>=-30&&y<=58)return "quartier";
+  return "plain";
+}
+const biomeName=k=>({forest:"Forêt",plain:"Plaine",river:"Rivière",bank:"Rivière",
+  beach:"Plage",sea:"Mer",mountain:"Montagne",snow:"Montagne",foothill:"Montagne",
+  quartier:"Quartiers",avenue:"Grande avenue",trail:"Chemin du parc"}[k]||"Valfleur");
+function treeAtTile(x,y){
+  if(x>=0&&x<W&&y>=0&&y<H)return null;
+  const k=biomeAt(x+0.5,y+0.5);
+  const density={forest:0.20,foothill:0.085,plain:0.026,quartier:0.016,bank:0.05}[k]||0;
+  if(!density)return null;
+  const h=tileHash(x*3+11,y*5+7);
+  if(h>density)return null;
+  const jx=tileHash(x,y+31)-0.5,jy=tileHash(x+17,y)-0.5;
+  return {x:x+0.5+jx*0.55,y:y+0.5+jy*0.55,
+    color:k==="forest"?(h<density/2?"#3f6d49":"#4d7d55"):k==="foothill"?"#5d7a68":"#5d8a5e",
+    scale:0.92+tileHash(y,x)*0.38,kind:k};
+}
+function worldBlocked(x,y){
+  const k=biomeAt(x,y);
+  if(k==="river"||k==="sea"||k==="snow")return true;
+  if(k==="mountain"&&y<mountainLine(x)-6)return true;
+  const tx=Math.floor(x),ty=Math.floor(y);
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    const t=treeAtTile(tx+dx,ty+dy);
+    if(t&&Math.hypot(x-t.x,y-t.y)<0.52)return true;
+  }
+  return false;
+}
+function worldWaypoints(px,py,x,y){
+  const dist=Math.hypot(x-px,y-py);
+  const crossRiver=(px<riverCenter(py)-3)!==(x<riverCenter(y)-3);
+  const crossMountain=(py<mountainLine(px)+8)!==(y<mountainLine(x)+8);
+  if(dist<16&&!crossRiver&&!crossMountain)return [];
+  const pts=[];
+  const avenueY=17;
+  if(Math.abs(py-avenueY)>5)pts.push({x:clamp(px,-64,96),y:avenueY});
+  if(crossMountain)pts.push({x:17.5,y:avenueY},{x:17.5,y:-27});
+  else pts.push({x:clamp(x,-64,96),y:avenueY});
+  return pts.filter((pt,i)=>Math.hypot(pt.x-px,pt.y-py)>1.2&&
+    (i===0||Math.hypot(pt.x-pts[i-1].x,pt.y-pts[i-1].y)>1.2));
+}
+function drawTreeSimple(x,y,color,s){
+  const p=iso(x,y,0),u=cam.scale*s*3.4;
+  ctx.fillStyle="rgba(28,44,34,.18)";ctx.beginPath();
+  ctx.ellipse(p[0]+10*u,p[1]+3*u,15*u,5.5*u,-0.15,0,7);ctx.fill();
+  ctx.strokeStyle="#6d4c33";ctx.lineWidth=Math.max(1.6,4.4*u);ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-24*u);ctx.stroke();
+  ctx.fillStyle=color;
+  [[0,-42,20],[-13,-31,14],[13,-31,14]].forEach(([dx,dy,r])=>{
+    ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,r*u,0,7);ctx.fill();});
+  ctx.fillStyle="rgba(255,250,230,.18)";
+  ctx.beginPath();ctx.arc(p[0]-7*u,p[1]-50*u,6*u,0,7);ctx.fill();
+}
+function collectWorldEntities(draws,season,treeCol){
+  const x0=Math.max(WORLD.minX,VIEW.x0),x1=Math.min(WORLD.maxX,VIEW.x1);
+  const y0=Math.max(WORLD.minY,VIEW.y0),y1=Math.min(WORLD.maxY,VIEW.y1);
+  /* Quartiers de parcelles vides autour du parc : seulement celles à l'écran */
+  const ix0=Math.floor((x0-1)/10)-1,ix1=Math.ceil((x1-1)/10)+1;
+  const iy0=Math.floor((y0-5)/13)-1,iy1=Math.ceil((y1-5)/13)+1;
+  for(let ix=ix0;ix<=ix1;ix++)for(let iy=iy0;iy<=iy1;iy++){
+    const r={x:ix*10+1,y:iy*13+5,w:8,h:11};
+    if(r.x+r.w<WORLD.minX||r.x>WORLD.maxX||r.y+r.h<WORLD.minY||r.y>WORLD.maxY)continue;
+    if(r.x<38&&r.x+r.w>-2&&r.y<32&&r.y+r.h>-2)continue; /* cœur historique */
+    const corners=[[r.x+0.5,r.y+0.5],[r.x+r.w-0.5,r.y+0.5],[r.x+0.5,r.y+r.h-0.5],[r.x+r.w-0.5,r.y+r.h-0.5]];
+    if(!corners.every(([cx,cy])=>["quartier","plain"].includes(biomeAt(cx,cy))))continue;
+    draws.push({d:-40+r.x*0.001+r.y*0.001,fn:()=>{
+      ctx.save();ctx.setLineDash([7,6]);
+      rectPoly(r,2,null,"rgba(96,116,96,.5)",1.6);ctx.restore();
+      [[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].forEach(([cx,cy])=>{
+        const p=iso(cx,cy,2);
+        ctx.fillStyle="#e9e2cf";ctx.strokeStyle="rgba(90,74,52,.5)";ctx.lineWidth=1;
+        ctx.beginPath();ctx.roundRect(p[0]-3,p[1]-7,6,8,2);ctx.fill();ctx.stroke();});
+    }});
+  }
+  /* Arbres, rochers, fleurs : générés tuile par tuile, vue + marge seulement */
+  const step=cam.scale<0.34?2:1;
+  const lod=cam.scale<0.34?0.42:cam.scale<0.46?0.72:1;
+  for(let y=Math.floor(y0);y<=y1;y+=step)for(let x=Math.floor(x0);x<=x1;x+=step){
+    const t=treeAtTile(x,y);
+    if(t&&tileHash(x+101,y+57)<lod){
+      const col=season.id==="automne"?"#b07a45":season.id==="hiver"?"#5d7a68":t.color;
+      draws.push({d:t.x+t.y+1.3,fn:()=>cam.scale<0.36
+        ?drawTreeSimple(t.x,t.y,col,t.scale):drawTree(t.x,t.y,0,col,t.scale)});
+      continue;
+    }
+    const k=biomeAt(x+0.5,y+0.5),h=tileHash(x+43,y+91);
+    if((k==="mountain"||k==="foothill"||k==="bank")&&h<0.055&&cam.scale>0.3){
+      draws.push({d:x+y+1.1,fn:()=>{
+        const p=iso(x+0.5,y+0.5,0),u=cam.scale;
+        ctx.fillStyle=k==="bank"?"#b8ab90":"#8d9291";
+        ctx.beginPath();ctx.moveTo(p[0]-13*u,p[1]);ctx.lineTo(p[0]-4*u,p[1]-13*u);
+        ctx.lineTo(p[0]+6*u,p[1]-9*u);ctx.lineTo(p[0]+13*u,p[1]);ctx.closePath();ctx.fill();
+        ctx.fillStyle="rgba(255,255,255,.28)";
+        ctx.beginPath();ctx.moveTo(p[0]-4*u,p[1]-13*u);ctx.lineTo(p[0]+6*u,p[1]-9*u);
+        ctx.lineTo(p[0]+1*u,p[1]-4*u);ctx.closePath();ctx.fill();}});
+    }else if((k==="plain"||k==="quartier"||k==="forest")&&h>0.955&&cam.scale>0.42){
+      draws.push({d:x+y+0.4,fn:()=>{
+        const p=iso(x+0.5,y+0.5,2);
+        for(let i=0;i<6;i++){
+          ctx.fillStyle=["#d9a7b8","#e9e2cf","#e9d28a"][i%3];
+          ctx.beginPath();ctx.arc(p[0]+(tileHash(x+i,y)-0.5)*tw()*0.6,
+            p[1]+(tileHash(x,y+i)-0.5)*th()*0.6,2,0,7);ctx.fill();}}});
+    }else if(k==="beach"&&h>0.93&&cam.scale>0.4){
+      draws.push({d:x+y+0.4,fn:()=>{
+        const p=iso(x+0.5,y+0.5,2);
+        ctx.strokeStyle="rgba(93,138,94,.8)";ctx.lineWidth=1.4;ctx.lineCap="round";
+        for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(p[0]+i*3,p[1]);
+          ctx.quadraticCurveTo(p[0]+i*4,p[1]-7,p[0]+i*6,p[1]-10);ctx.stroke();}}});
+    }
+  }
+  /* Sommets au nord, seulement ceux dans la vue */
+  for(let px=Math.floor(x0/16)*16;px<=x1+16;px+=16)
+    for(let py=Math.floor(y0/11)*11;py<=y1+11;py+=11){
+      if(py>mountainLine(px)-2)continue;
+      const h=tileHash(px,py);if(h<0.25)continue;
+      const cx=px+8+(h-0.5)*6,cy=py+5,w=11+h*7,height=(150+h*130)*cam.scale;
+      draws.push({d:cx+cy-4,fn:()=>{
+        const base=iso(cx,cy,0),bw=w*tw()/2;
+        ctx.fillStyle="#7e8a8d";ctx.beginPath();
+        ctx.moveTo(base[0]-bw,base[1]);ctx.lineTo(base[0],base[1]-height);
+        ctx.lineTo(base[0]+bw*0.25,base[1]);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#66757a";ctx.beginPath();
+        ctx.moveTo(base[0],base[1]-height);ctx.lineTo(base[0]+bw,base[1]);
+        ctx.lineTo(base[0]+bw*0.25,base[1]);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#f2f5f3";ctx.beginPath();
+        ctx.moveTo(base[0],base[1]-height);
+        ctx.lineTo(base[0]-bw*0.24,base[1]-height*0.72);
+        ctx.lineTo(base[0]-bw*0.06,base[1]-height*0.78);
+        ctx.lineTo(base[0]+bw*0.10,base[1]-height*0.70);
+        ctx.lineTo(base[0]+bw*0.26,base[1]-height*0.74);
+        ctx.closePath();ctx.fill();}});
+    }
+  /* Pont de bois sur la rivière, grande avenue */
+  const rc=riverCenter(17);
+  if(rc+7>x0&&rc-7<x1&&17>y0-4&&17<y1+4){
+    draws.push({d:rc+17+2.6,fn:()=>{
+      const u=cam.scale;
+      [16.05,17.95].forEach(yy=>{
+        const a=iso(rc-5.5,yy,0.55*M()),b=iso(rc+5.5,yy,0.55*M());
+        ctx.strokeStyle="#8a6a4a";ctx.lineWidth=Math.max(2,5*u);ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+        for(let i=0;i<=6;i++){
+          const p=iso(rc-5.5+i*11/6,yy,0);
+          ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-0.55*M());ctx.stroke();}});
+    }});
+  }
+}
+function biomeAction(px,py){
+  if(inRect(px,py,RECT.park))return null;
+  const k=biomeAt(px,py);
+  if(k==="river"||k==="bank")return ["biome:river","Écouter la rivière"];
+  if(k==="beach"||k==="sea")return ["biome:beach","Marcher sur la plage"];
+  if(k==="forest")return ["biome:forest","Écouter la forêt"];
+  if(k==="mountain"||k==="foothill"||k==="snow")return ["biome:mountain","Regarder la montagne"];
+  if(k==="plain")return ["biome:plain","Respirer la plaine"];
+  return null;
+}
+function runBiomeAction(kind){
+  const texts={river:"La rivière chante doucement.",beach:"Sable doux, mer au loin.",
+    forest:"Vent dans les arbres, oiseaux au loin.",mountain:"La montagne veille au nord.",
+    plain:"La plaine respire, fleurs partout."};
+  bubble(S.player,texts[kind]||"",3800);
+  if(typeof asmrPlay==="function")
+    asmrPlay(kind==="river"?"water":kind==="beach"?"waves":kind==="forest"?"leaves":"birds");
+  life().needs.loisirs=clamp(life().needs.loisirs+8,0,100);
+}
+function goHome(){
+  if(S.cityId!==(S.homeCityId||"valfleur")){
+    travelToCity(S.homeCityId||"valfleur",()=>setTimeout(goHome,350));
+    return;
+  }
+  goMode("explore");CAM.follow=true;
+  const r=gladeRect();
+  if(r){
+    const d=doorInfo(r);
+    routeTo(d.cx+d.ox*1.15,d.cy+d.oy*1.15);
+  }else{
+    const p=S.ownedRects[0];
+    routeTo(p.x+p.w/2,p.y+p.h+0.8);
+  }
+  toast("⌂ Retour à la maison");
+  if(typeof asmrPlay==="function")asmrPlay("leaves");
+}
+
+/* Livre de la cité, montgolfière à la fontaine, vitrine du concours */
+function collectCreatorWorld(draws){
+  ensureCreator();
+  /* Pupitre du livre de la cité, près de la fontaine */
+  draws.push({d:15.1+14.6+1.2,fn:()=>{
+    const p=iso(15.1,14.6,0),u=cam.scale*3.2;
+    ctx.fillStyle="rgba(28,44,34,.18)";ctx.beginPath();
+    ctx.ellipse(p[0]+7*u,p[1]+2*u,13*u,4.5*u,-0.15,0,7);ctx.fill();
+    ctx.fillStyle="#a99c80";ctx.beginPath();
+    ctx.moveTo(p[0]-6*u,p[1]);ctx.lineTo(p[0]-4*u,p[1]-17*u);
+    ctx.lineTo(p[0]+4*u,p[1]-17*u);ctx.lineTo(p[0]+6*u,p[1]);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#cfc3aa";ctx.beginPath();ctx.ellipse(p[0],p[1],9*u,3.4*u,0,0,7);ctx.fill();
+    /* livre ouvert, pages crème, sceau doré */
+    ctx.fillStyle="#7a3049";ctx.beginPath();
+    ctx.moveTo(p[0]-13*u,p[1]-17*u);ctx.quadraticCurveTo(p[0],p[1]-21*u,p[0]+13*u,p[1]-17*u);
+    ctx.lineTo(p[0]+11*u,p[1]-25*u);ctx.quadraticCurveTo(p[0],p[1]-29*u,p[0]-11*u,p[1]-25*u);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#fffaf0";ctx.beginPath();
+    ctx.moveTo(p[0]-11*u,p[1]-18.5*u);ctx.quadraticCurveTo(p[0]-5*u,p[1]-21*u,p[0],p[1]-20*u);
+    ctx.lineTo(p[0],p[1]-27*u);ctx.quadraticCurveTo(p[0]-5*u,p[1]-28*u,p[0]-9.5*u,p[1]-25.5*u);
+    ctx.closePath();ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(p[0]+11*u,p[1]-18.5*u);ctx.quadraticCurveTo(p[0]+5*u,p[1]-21*u,p[0],p[1]-20*u);
+    ctx.lineTo(p[0],p[1]-27*u);ctx.quadraticCurveTo(p[0]+5*u,p[1]-28*u,p[0]+9.5*u,p[1]-25.5*u);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(120,105,80,.55)";ctx.lineWidth=Math.max(1,1.3*u);
+    [-24.5,-22.3].forEach(dy=>{
+      ctx.beginPath();ctx.moveTo(p[0]-8.5*u,p[1]+dy*u);
+      ctx.quadraticCurveTo(p[0]-4*u,p[1]+(dy-1)*u,p[0]-1.2*u,p[1]+dy*u);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(p[0]+1.2*u,p[1]+dy*u);
+      ctx.quadraticCurveTo(p[0]+4*u,p[1]+(dy-1)*u,p[0]+8.5*u,p[1]+dy*u);ctx.stroke();});
+    ctx.fillStyle="#d9b45c";ctx.beginPath();ctx.arc(p[0],p[1]-19*u,2.6*u,0,7);ctx.fill();
+  }});
+  /* Montgolfière amarrée près de la fontaine : départ et arrivée des voyages */
+  draws.push({d:13.9+11.0+2.4,fn:()=>{
+    const bob=Math.sin(now()/1600)*3*cam.scale;
+    const p=iso(13.9,11.0,0),u=cam.scale*3.2;
+    ctx.fillStyle="rgba(28,44,34,.16)";ctx.beginPath();
+    ctx.ellipse(p[0]+9*u,p[1]+3*u,17*u,6*u,-0.12,0,7);ctx.fill();
+    const basketY=p[1]-16*u+bob,envY=p[1]-58*u+bob;
+    ctx.strokeStyle="rgba(90,74,52,.75)";ctx.lineWidth=Math.max(1.2,1.8*u);
+    [[-8,-8],[8,-8],[-5,2],[5,2]].forEach(([dx,dy])=>{
+      ctx.beginPath();ctx.moveTo(p[0]+dx*u*0.62,basketY-4*u);
+      ctx.lineTo(p[0]+dx*u,envY+22*u+dy*u*0.3);ctx.stroke();});
+    /* enveloppe rayée terracotta et crème */
+    ctx.save();
+    ctx.beginPath();ctx.ellipse(p[0],envY,19*u,23*u,0,0,7);ctx.clip();
+    const stripes=["#bf6a44","#f2e7d3","#315c49","#f2e7d3","#b08a45","#f2e7d3","#bf6a44"];
+    stripes.forEach((c,i)=>{ctx.fillStyle=c;
+      ctx.fillRect(p[0]-19*u+i*(38*u/7),envY-24*u,38*u/7+1,48*u);});
+    ctx.fillStyle="rgba(255,250,230,.20)";
+    ctx.beginPath();ctx.ellipse(p[0]-7*u,envY-9*u,7*u,13*u,-0.25,0,7);ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle="rgba(90,64,38,.4)";ctx.lineWidth=Math.max(1,1.4*u);
+    ctx.beginPath();ctx.ellipse(p[0],envY,19*u,23*u,0,0,7);ctx.stroke();
+    ctx.fillStyle="#8a6a4a";ctx.beginPath();
+    ctx.roundRect(p[0]-8*u,basketY-5*u,16*u,11*u,2.5*u);ctx.fill();
+    ctx.strokeStyle="rgba(70,50,30,.55)";ctx.lineWidth=Math.max(1,1.3*u);
+    [-2,1.5].forEach(dy=>{ctx.beginPath();
+      ctx.moveTo(p[0]-8*u,basketY+dy*u);ctx.lineTo(p[0]+8*u,basketY+dy*u);ctx.stroke();});
+    /* corde d'amarrage vers la place */
+    ctx.strokeStyle="rgba(90,74,52,.6)";
+    ctx.beginPath();ctx.moveTo(p[0]-6*u,basketY+4*u);
+    ctx.quadraticCurveTo(p[0]-18*u,p[1]-4*u,p[0]-24*u,p[1]+2*u);ctx.stroke();
+  }});
+  /* Vitrine de la plus belle maison, au parc central */
+  const show=S.creator.contest.showcase;
+  if(show&&now()<show.until){
+    draws.push({d:21.6+14.3+1.6,fn:()=>{
+      const r={x:20.4,y:13.1,w:2.5,h:2.1};
+      rectPoly({x:r.x-0.35,y:r.y-0.35,w:r.w+0.7,h:r.h+0.7},2,"#ded3bb","rgba(130,115,88,.5)",1.4);
+      const savedGlade=S.glade,savedLevels=S.levels,savedBasement=S.basement;
+      S.glade={rect:r,wall:show.wall,roof:show.roof,height:0.92,seed:show.seed||11,
+        bornAt:0,orient:0,boundary:"cloture"};
+      S.levels=Array.from({length:clamp(show.floors||1,1,3)},()=>emptyLevel());
+      S.basement=undefined;
+      try{drawGladeHouse(r,{});}finally{
+        S.glade=savedGlade;S.levels=savedLevels;S.basement=savedBasement;}
+      /* coupe dorée devant la vitrine */
+      const p=iso(21.65,15.75,0),u=cam.scale*3.2;
+      ctx.fillStyle="#d9b45c";ctx.beginPath();
+      ctx.moveTo(p[0]-6*u,p[1]-17*u);ctx.lineTo(p[0]+6*u,p[1]-17*u);
+      ctx.quadraticCurveTo(p[0]+5*u,p[1]-8*u,p[0],p[1]-7*u);
+      ctx.quadraticCurveTo(p[0]-5*u,p[1]-8*u,p[0]-6*u,p[1]-17*u);ctx.fill();
+      ctx.strokeStyle="#a8873a";ctx.lineWidth=Math.max(1.4,2*u);
+      ctx.beginPath();ctx.arc(p[0]-7.5*u,p[1]-14*u,3.4*u,Math.PI*0.5,Math.PI*1.5);ctx.stroke();
+      ctx.beginPath();ctx.arc(p[0]+7.5*u,p[1]-14*u,3.4*u,-Math.PI*0.5,Math.PI*0.5);ctx.stroke();
+      ctx.fillStyle="#b08a45";ctx.fillRect(p[0]-1.4*u,p[1]-7*u,2.8*u,4.5*u);
+      ctx.fillRect(p[0]-4.5*u,p[1]-2.8*u,9*u,2.6*u);
+    }});
+  }
+}
+/* ---------- Carte de la ville ---------- */
+function drawCityMap(){
+  const cv=$("#map-canvas");if(!cv)return;
+  const g=cv.getContext("2d"),Wc=cv.width,Hc=cv.height;
+  const pad=26,sx=(Wc-pad*2)/(WORLD.maxX-WORLD.minX),sy=(Hc-pad*2)/(WORLD.maxY-WORLD.minY);
+  const X=x=>pad+(x-WORLD.minX)*sx,Y=y=>pad+(y-WORLD.minY)*sy;
+  g.clearRect(0,0,Wc,Hc);
+  g.fillStyle="#93ba6d";g.fillRect(0,0,Wc,Hc);
+  /* forêt ouest */
+  g.fillStyle="#5d8f57";g.beginPath();
+  g.moveTo(X(WORLD.minX),Y(-30));g.lineTo(X(-28),Y(-34));g.lineTo(X(-24),Y(10));
+  g.lineTo(X(-30),Y(48));g.lineTo(X(-16),Y(WORLD.maxY));g.lineTo(X(WORLD.minX),Y(WORLD.maxY));
+  g.closePath();g.fill();
+  /* montagne nord */
+  g.fillStyle="#8d9291";g.beginPath();
+  g.moveTo(X(WORLD.minX),Y(WORLD.minY));g.lineTo(X(WORLD.maxX),Y(WORLD.minY));
+  for(let x=WORLD.maxX;x>=WORLD.minX;x-=8)g.lineTo(X(x),Y(mountainLine(x)+4));
+  g.closePath();g.fill();
+  g.fillStyle="#f2f5f3";
+  for(let x=-72;x<112;x+=16){
+    const cx=X(x+8),cy=Y(mountainLine(x)-12);
+    g.beginPath();g.moveTo(cx-13,cy+12);g.lineTo(cx,cy-14);g.lineTo(cx+13,cy+12);g.closePath();g.fill();}
+  /* plage et mer à l'est */
+  g.fillStyle="#ecd9a8";g.beginPath();
+  g.moveTo(X(beachEdge(WORLD.minY)),Y(WORLD.minY));
+  for(let y=WORLD.minY;y<=WORLD.maxY;y+=8)g.lineTo(X(beachEdge(y)),Y(y));
+  g.lineTo(Wc,Hc);g.lineTo(Wc,0);g.closePath();g.fill();
+  g.fillStyle="#3f8fa8";g.beginPath();
+  g.moveTo(X(seaEdge(WORLD.minY)),Y(WORLD.minY));
+  for(let y=WORLD.minY;y<=WORLD.maxY;y+=8)g.lineTo(X(seaEdge(y)),Y(y));
+  g.lineTo(Wc,Hc);g.lineTo(Wc,0);g.closePath();g.fill();
+  /* quartiers de parcelles */
+  g.fillStyle="rgba(250,248,241,.5)";
+  for(let ix=-4;ix<=7;ix++)for(let iy=-3;iy<=4;iy++){
+    const r={x:ix*10+1,y:iy*13+5,w:8,h:11};
+    if(r.x<38&&r.x+r.w>-2&&r.y<32&&r.y+r.h>-2)continue;
+    if(!["quartier","plain"].includes(biomeAt(r.x+4,r.y+5)))continue;
+    g.fillRect(X(r.x),Y(r.y),r.w*sx,r.h*sy);}
+  /* avenues */
+  g.strokeStyle="#d8cfba";g.lineCap="round";
+  g.lineWidth=5;g.beginPath();g.moveTo(X(-70),Y(17));g.lineTo(X(100),Y(17));g.stroke();
+  g.lineWidth=4;g.beginPath();g.moveTo(X(17.5),Y(-30));g.lineTo(X(17.5),Y(56));g.stroke();
+  /* rivière */
+  g.strokeStyle="#4d9aa5";g.lineWidth=7;g.beginPath();
+  for(let y=-38;y<=WORLD.maxY;y+=4){
+    const px=X(riverCenter(y)),py=Y(y);
+    if(y===-38)g.moveTo(px,py);else g.lineTo(px,py);}
+  g.stroke();
+  /* cœur : parc, fontaine, ta parcelle */
+  g.fillStyle="#639c58";g.fillRect(X(RECT.park.x),Y(RECT.park.y),RECT.park.w*sx,RECT.park.h*sy);
+  g.strokeStyle="rgba(34,49,41,.35)";g.lineWidth=1.4;
+  g.strokeRect(X(0),Y(0),W*sx,H*sy);
+  const home=S.ownedRects[0];
+  g.fillStyle="#bf6a44";g.fillRect(X(home.x),Y(home.y),home.w*sx,home.h*sy);
+  g.fillStyle="#7fc4c9";g.beginPath();g.arc(X(FOUNTAIN.x),Y(FOUNTAIN.y),6,0,7);g.fill();
+  g.strokeStyle="#f5f2ea";g.lineWidth=2;g.stroke();
+  /* étiquettes minimales */
+  g.fillStyle="#223129";g.font="700 15px 'Source Sans 3',sans-serif";g.textAlign="center";
+  const label=(txt,x,y)=>{g.fillStyle="rgba(245,242,234,.88)";
+    const w=g.measureText(txt).width+14;
+    g.beginPath();g.roundRect(X(x)-w/2,Y(y)-11,w,22,8);g.fill();
+    g.fillStyle="#223129";g.fillText(txt,X(x),Y(y)+5);};
+  label("Montagne",17,-48);label("Forêt",-52,8);label("Parc · fontaine",17.5,7);
+  label("Quartiers",48,38);label("Rivière",64,34);label("Plage",94,8);
+  label("Plaine",17,66);label("Ta maison",13,33);
+  /* nord */
+  g.fillStyle="#223129";g.font="800 16px 'Source Sans 3',sans-serif";
+  g.fillText("N ↑",Wc-34,30);
+  /* ton cube */
+  const px=X(S.player.x),py=Y(S.player.y);
+  g.fillStyle="#bf6a44";g.beginPath();g.arc(px,py,8,0,7);g.fill();
+  g.strokeStyle="#f5f2ea";g.lineWidth=3;g.stroke();
+  g.fillStyle="#223129";g.font="800 13px 'Source Sans 3',sans-serif";
+  g.fillText(pseudo(),px,py-14);
+  cv._mapScale={pad,sx,sy};
+}
+function openMap(){
+  const title=document.querySelector("#map-overlay h2");
+  if(title)title.textContent=city().name;
+  drawCityMap();
+  $("#map-overlay").classList.add("open");
+  if(typeof asmrPlay==="function")asmrPlay("leaves");
+}
+
+/* ---------- Bruitages ASMR doux, générés dans le navigateur ----------
+   Coupés par défaut : aucun AudioContext avant le geste du joueur. */
+const ASMR={enabled:false,volume:0.35,ctx:null,master:null,noise:null,
+  windGain:null,waterGain:null,lastBird:0,lastStep:0,stepSide:1};
+function asmrInit(){
+  if(ASMR.ctx)return true;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){toast("Sons non disponibles dans ce navigateur");return false;}
+  const ctx=new AC();
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-26;comp.ratio.value=6;comp.attack.value=0.01;comp.release.value=0.3;
+  const master=ctx.createGain();master.gain.value=ASMR.volume*0.55;
+  master.connect(comp);comp.connect(ctx.destination);
+  const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate);
+  const data=buf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){
+    const white=Math.random()*2-1;
+    last=(last+0.03*white)/1.03; /* bruit rosé doux */
+    data[i]=last*3.2;
+  }
+  ASMR.ctx=ctx;ASMR.master=master;ASMR.noise=buf;
+  asmrAmbience();
+  return true;
+}
+function asmrNoise(dur,{freq=800,q=0.8,type="lowpass",gain=0.2,at=0,sweep=null}={}){
+  const ctx=ASMR.ctx,t=ctx.currentTime+at;
+  const src=ctx.createBufferSource();src.buffer=ASMR.noise;src.loop=true;
+  src.playbackRate.value=0.8+Math.random()*0.4;
+  const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  if(sweep)f.frequency.exponentialRampToValueAtTime(Math.max(40,sweep),t+dur);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(gain,t+Math.min(0.05,dur*0.35));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(ASMR.master);
+  src.start(t);src.stop(t+dur+0.05);
+}
+function asmrTone(freq,dur,{type="sine",gain=0.08,at=0,slide=null}={}){
+  const ctx=ASMR.ctx,t=ctx.currentTime+at;
+  const o=ctx.createOscillator();o.type=type;o.frequency.value=freq;
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+dur);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(gain,t+0.025);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ASMR.master);
+  o.start(t);o.stop(t+dur+0.05);
+}
+function asmrAmbience(){
+  const ctx=ASMR.ctx;
+  /* vent doux, souffle lent */
+  const wind=ctx.createBufferSource();wind.buffer=ASMR.noise;wind.loop=true;
+  const wf=ctx.createBiquadFilter();wf.type="bandpass";wf.frequency.value=420;wf.Q.value=0.45;
+  const wg=ctx.createGain();wg.gain.value=0.028;
+  const lfo=ctx.createOscillator();lfo.frequency.value=0.07;
+  const lfoG=ctx.createGain();lfoG.gain.value=0.016;
+  lfo.connect(lfoG);lfoG.connect(wg.gain);
+  wind.connect(wf);wf.connect(wg);wg.connect(ASMR.master);
+  wind.start();lfo.start();ASMR.windGain=wg;
+  /* eau de la fontaine / rivière, gain selon la distance */
+  const water=ctx.createBufferSource();water.buffer=ASMR.noise;water.loop=true;
+  water.playbackRate.value=1.35;
+  const af=ctx.createBiquadFilter();af.type="bandpass";af.frequency.value=1500;af.Q.value=0.5;
+  const ag=ctx.createGain();ag.gain.value=0;
+  water.connect(af);af.connect(ag);ag.connect(ASMR.master);
+  water.start();ASMR.waterGain=ag;
+}
+function asmrSetEnabled(on,preview){
+  ASMR.enabled=!!on;
+  if(ASMR.enabled){
+    if(!asmrInit()){ASMR.enabled=false;}
+    else if(ASMR.ctx.state==="suspended")ASMR.ctx.resume();
+  }else if(ASMR.ctx&&ASMR.ctx.state==="running"){
+    ASMR.ctx.suspend();
+  }
+  syncSoundUI();
+  if(ASMR.enabled&&preview)asmrPlay("house");
+}
+function syncSoundUI(){
+  const btn=$("#btn-sound");
+  if(btn){btn.classList.toggle("muted",!ASMR.enabled);
+    btn.setAttribute("aria-label",ASMR.enabled?"Couper les sons doux":"Activer les sons doux");}
+  const sw=$("#set-sound");
+  if(sw)sw.setAttribute("aria-checked",ASMR.enabled?"true":"false");
+  const st=$("#set-sound-state");if(st)st.textContent=ASMR.enabled?"Activés":"Coupés";
+  const vol=$("#set-volume");
+  if(vol&&document.activeElement!==vol)vol.value=Math.round(ASMR.volume*100);
+  const lab=$("#set-volume-val");
+  if(lab)lab.textContent=Math.round(ASMR.volume*100)+" %";
+}
+function openSettings(){
+  syncSoundUI();
+  $("#settings-overlay").classList.add("open");
+}
+function asmrPlay(kind){
+  if(!ASMR.enabled||!ASMR.ctx||ASMR.ctx.state!=="running")return;
+  const r=Math.random;
+  switch(kind){
+    case "stone": /* pierres qui s'entassent */
+      for(let i=0;i<4;i++){
+        asmrNoise(0.16,{freq:520+r()*380,q:1.4,gain:0.16,at:i*0.11});
+        asmrTone(150+r()*70,0.13,{type:"triangle",gain:0.045,at:i*0.11,slide:90});
+      }break;
+    case "wood": /* bois qui se pose */
+      asmrNoise(0.12,{freq:900,q:1,gain:0.10});
+      asmrTone(196,0.22,{type:"triangle",gain:0.07,slide:147});
+      asmrTone(392,0.16,{type:"triangle",gain:0.035,at:0.05});
+      break;
+    case "tiles": /* tuiles du toit, céramique légère */
+      for(let i=0;i<6;i++)
+        asmrTone(1250+r()*750,0.12,{type:"triangle",gain:0.028,at:i*0.07,slide:900+r()*400});
+      break;
+    case "door": /* porte qui s'ouvre, loquet doux */
+      asmrNoise(0.3,{freq:700,q:2.2,type:"bandpass",gain:0.05,sweep:1100});
+      asmrTone(660,0.08,{type:"triangle",gain:0.04,at:0.16});
+      asmrNoise(0.09,{freq:1500,q:1.2,gain:0.06,at:0.2});
+      break;
+    case "window": /* verre léger */
+      asmrTone(1568,0.28,{gain:0.032});asmrTone(2093,0.22,{gain:0.02,at:0.06});
+      break;
+    case "leaves": case "garden": /* lierre et fleurs qui poussent */
+      asmrNoise(0.55,{freq:2600,q:0.6,type:"bandpass",gain:0.075,sweep:1800});
+      for(let i=0;i<5;i++)
+        asmrTone(700+r()*650,0.1,{type:"sine",gain:0.02,at:0.08+i*0.09,slide:1100+r()*500});
+      break;
+    case "flowers":
+      asmrNoise(0.4,{freq:3000,q:0.6,type:"bandpass",gain:0.06});
+      [880,1108,1318].forEach((f,i)=>asmrTone(f,0.3,{gain:0.03,at:i*0.09}));
+      break;
+    case "water": /* eau de la fontaine */
+      asmrNoise(0.9,{freq:1500,q:0.55,type:"bandpass",gain:0.11,sweep:1100});
+      for(let i=0;i<4;i++)
+        asmrTone(900+r()*700,0.12,{gain:0.018,at:i*0.16,slide:600});
+      break;
+    case "waves":
+      asmrNoise(1.6,{freq:520,q:0.5,gain:0.10,sweep:340});
+      asmrNoise(1.4,{freq:1300,q:0.5,type:"bandpass",gain:0.04,at:0.25,sweep:900});
+      break;
+    case "birds":
+      for(let i=0;i<3;i++){
+        const base=2300+r()*900;
+        asmrTone(base,0.13,{gain:0.022,at:i*0.24,slide:base*1.28});
+        asmrTone(base*1.18,0.1,{gain:0.016,at:i*0.24+0.13,slide:base*0.94});
+      }break;
+    case "floor": asmrPlay("stone");setTimeout(()=>asmrPlay("wood"),260);break;
+    case "cup":
+      [784,988,1175,1568].forEach((f,i)=>asmrTone(f,0.5,{type:"triangle",gain:0.045,at:i*0.13}));
+      asmrPlay("flowers");break;
+    case "balloon": /* souffle du brûleur, cordages, vent */
+      asmrNoise(1.1,{freq:380,q:0.7,gain:0.13,sweep:240});
+      asmrNoise(0.5,{freq:900,q:1.6,type:"bandpass",gain:0.045,at:0.35,sweep:600});
+      asmrTone(262,0.4,{type:"triangle",gain:0.035,at:0.5});
+      break;
+    case "bell":
+      asmrTone(1318,0.9,{type:"triangle",gain:0.05});
+      asmrTone(1975,0.6,{gain:0.022,at:0.02});break;
+    case "house": /* la maison pousse : murs, bois, fenêtre, tuiles, porte, lierre */
+      asmrPlay("stone");
+      setTimeout(()=>asmrPlay("wood"),480);
+      setTimeout(()=>asmrPlay("window"),760);
+      setTimeout(()=>asmrPlay("tiles"),980);
+      setTimeout(()=>asmrPlay("door"),1420);
+      setTimeout(()=>asmrPlay("garden"),1680);
+      break;
+  }
+}
+function asmrTick(t){
+  if(!ASMR.enabled||!ASMR.ctx||ASMR.ctx.state!=="running")return;
+  const px=S.player.x,py=S.player.y;
+  const dFountain=Math.hypot(px-FOUNTAIN.x,py-FOUNTAIN.y);
+  const dRiver=Math.abs(px-riverCenter(py));
+  const water=Math.max(clamp(1-dFountain/15,0,1),clamp(1-dRiver/13,0,1)*0.8,
+    biomeAt(px,py)==="beach"?0.55:0);
+  if(ASMR.waterGain)
+    ASMR.waterGain.gain.setTargetAtTime(water*0.075,ASMR.ctx.currentTime,0.6);
+  const hour=new Date().getHours();
+  if(hour>=7&&hour<20&&t-ASMR.lastBird>9000+Math.random()*14000){
+    ASMR.lastBird=t;
+    const k=biomeAt(px,py);
+    if(k!=="sea"&&k!=="mountain"&&k!=="snow")asmrPlay("birds");
+  }
+}
+function asmrFootsteps(distance){
+  if(!ASMR.enabled||!ASMR.ctx||ASMR.ctx.state!=="running")return;
+  const t=performance.now();
+  if(t-ASMR.lastStep<340)return;
+  ASMR.lastStep=t;ASMR.stepSide*=-1;
+  const ground=groundKind(Math.floor(S.player.x),Math.floor(S.player.y));
+  const hard=["path","plaza","bridge","avenue","trail","street"].includes(ground);
+  const sand=ground==="beach";
+  asmrNoise(sand?0.22:0.14,{
+    freq:hard?1150:sand?650:820,q:0.8,gain:hard?0.075:0.055,
+    type:hard?"bandpass":"lowpass"});
+  if(hard)asmrTone(180+ASMR.stepSide*18,0.08,{type:"triangle",gain:0.02,slide:130});
+}
+
+/* ---------- Partager ma maison : timelapse et avant / après ---------- */
+let shareBusy=false;
+function shareStatus(text,pct){
+  const st=$("#share-status");if(st)st.textContent=text||"";
+  const bar=$("#share-progress"),fill=$("#share-progress-fill");
+  if(bar)bar.classList.toggle("show",pct!==undefined&&pct!==null);
+  if(fill&&pct!==undefined&&pct!==null)fill.style.width=clamp(pct,0,100)+"%";
+}
+function shareFrame(grow,caption,width,height){
+  const saved={cam:{...cam},follow:CAM.follow,player:{...S.player},
+    mode:S.mode,glade:S.glade?{...S.glade}:null,levels:S.levels,basement:S.basement,
+    lifeInside:S.life?S.life.inside:null,cw:CW,ch:CH};
+  const r=gladeRect();
+  let shot=null;
+  try{
+    SHARE_RENDER=true;SHARE_GROW=grow;SHARE_CAPTION=caption||"";
+    canvas.width=width;canvas.height=height;CW=width;CH=height;
+    S.mode="explore";if(S.life)S.life.inside=null;
+    const emptyCount=S.levels.length;
+    S.levels=grow<0.96
+      ?Array.from({length:emptyCount},()=>emptyLevel()):saved.levels;
+    S.basement=grow<0.96?undefined:saved.basement;
+    S.player.x=r.x+r.w+1.4;S.player.y=r.y+r.h+1.2;
+    S.player.tx=S.player.x;S.player.ty=S.player.y;S.player.path=null;
+    CAM.follow=false;
+    cam.scale=clamp(Math.min(width*0.84/((r.w+r.h)*64),
+      height*0.78/((r.w+r.h)*32+240)),0.3,1.1);
+    const c2=iso(r.x+r.w/2,r.y+r.h/2,0);
+    cam.ox+=width/2-c2[0];cam.oy+=height*0.58-c2[1];
+    draw();
+    shot=document.createElement("canvas");shot.width=width;shot.height=height;
+    shot.getContext("2d").drawImage(canvas,0,0);
+  }finally{
+    SHARE_RENDER=false;SHARE_GROW=null;SHARE_CAPTION="";
+    Object.assign(cam,saved.cam);CAM.follow=saved.follow;
+    Object.assign(S.player,saved.player);S.mode=saved.mode;
+    S.glade=saved.glade;S.levels=saved.levels;S.basement=saved.basement;
+    if(S.life)S.life.inside=saved.lifeInside;
+    canvas.width=saved.cw;canvas.height=saved.ch;CW=saved.cw;CH=saved.ch;
+    draw();
+  }
+  return shot;
+}
+function shareCaption(stage){
+  return {0:"Terrain vierge",1:"Les fondations",2:"Les murs montent",
+    3:"Fenêtres et porte",4:"Le toit se pose",5:"Ma maison à "+city().name}[stage]||"";
+}
+function shareBlobToFile(blob,name){
+  return new File([blob],name,{type:blob.type||"image/png"});
+}
+async function deliverShareFile(blob,name,text){
+  const file=shareBlobToFile(blob,name);
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"Ma maison à "+city().name,text});return "shared";}
+    catch(e){if(e&&e.name==="AbortError")return "cancelled";}
+  }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  return "downloaded";
+}
+function openShare(){
+  ensureCreator();
+  if(!houseFinished()){toast("Dessine d'abord ta maison");openBuild();return;}
+  $("#share-overlay").classList.add("open");
+  shareStatus("",null);
+  try{
+    const shot=shareFrame(1,"Ma maison à "+city().name,540,675);
+    if(shot)$("#share-preview").src=shot.toDataURL("image/png");
+    draw();
+  }catch(e){/* aperçu optionnel */}
+}
+async function shareBeforeAfter(){
+  if(shareBusy||!houseFinished())return;
+  shareBusy=true;
+  shareStatus("Image avant / après…",40);
+  try{
+    const out=document.createElement("canvas");out.width=1080;out.height=1350;
+    const g=out.getContext("2d");
+    g.drawImage(shareFrame(0,"",1080,560),0,0,1080,560);
+    g.drawImage(shareFrame(1,"",1080,560),0,650,1080,560);
+    g.fillStyle="#223129";g.fillRect(0,560,1080,90);
+    g.fillRect(0,1210,1080,140);
+    g.fillStyle="#f5f2ea";g.textAlign="center";
+    g.font="800 44px 'Source Sans 3',sans-serif";
+    g.fillText("Avant  →  Après",540,618);
+    g.font="800 52px 'Fraunces',serif";
+    g.fillText("Ma maison à "+city().name,540,1278);
+    g.font="600 34px 'Source Sans 3',sans-serif";g.fillStyle="#e9d8a6";
+    const fb=founderBadge();const founder=fb?" · Fondateur n°"+fb.rank:"";
+    g.fillText(pseudo()+founder,540,1324);
+    draw();
+    const blob=await new Promise(res=>out.toBlob(res,"image/png"));
+    ensureCreator();S.creator.shareCount++;
+    const how=await deliverShareFile(blob,"ma-maison-"+S.cityId+".png",
+      "Ma maison à "+city().name+", du terrain vierge à la maison finie.");
+    shareStatus(how==="shared"?"Partagée ✓":
+      how==="downloaded"?"Image téléchargée, prête à poster ✓":"Partage annulé",100);
+    if(how!=="cancelled")asmrPlay("flowers");
+  }catch(e){
+    shareStatus("Export impossible ici, réessaie.",null);
+    draw();
+  }finally{shareBusy=false;}
+}
+async function shareTimelapse(){
+  if(shareBusy||!houseFinished())return;
+  if(!canvas.captureStream||typeof MediaRecorder==="undefined"){
+    toast("Vidéo non disponible ici : image avant / après à la place");
+    shareBeforeAfter();return;
+  }
+  shareBusy=true;
+  shareStatus("Timelapse : la maison pousse…",0);
+  const mime=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"]
+    .find(m=>{try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}});
+  const ext=mime&&mime.includes("mp4")?"mp4":"webm";
+  const saved={cam:{...cam},follow:CAM.follow,player:{...S.player},mode:S.mode,
+    glade:S.glade?{...S.glade}:null,levels:S.levels,basement:S.basement,
+    lifeInside:S.life?S.life.inside:null,cw:CW,ch:CH};
+  const r=gladeRect(),Wv=720,Hv=1280,duration=5200;
+  let recorder=null,chunks=[];
+  try{
+    SHARE_RENDER=true;S.mode="explore";if(S.life)S.life.inside=null;
+    canvas.width=Wv;canvas.height=Hv;CW=Wv;CH=Hv;
+    S.player.x=r.x+r.w+1.4;S.player.y=r.y+r.h+1.2;
+    S.player.tx=S.player.x;S.player.ty=S.player.y;S.player.path=null;
+    CAM.follow=false;
+    cam.scale=clamp(Math.min(Wv*0.84/((r.w+r.h)*64),
+      Hv*0.72/((r.w+r.h)*32+240)),0.3,1.15);
+    const c2=iso(r.x+r.w/2,r.y+r.h/2,0);
+    cam.ox+=Wv/2-c2[0];cam.oy+=Hv*0.58-c2[1];
+    const emptyLevels=Array.from({length:saved.levels.length},()=>emptyLevel());
+    const stream=canvas.captureStream(30);
+    recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:undefined);
+    recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    const stopped=new Promise(res=>{recorder.onstop=res;});
+    recorder.start(200);
+    const t0=performance.now();
+    let lastStage=-1;
+    await new Promise(resolve=>{
+      const stepFrame=t=>{
+        const raw=clamp((t-t0)/duration,0,1);
+        const eased=raw<0.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2;
+        const grow=clamp(eased*1.06,0,1);
+        const stage=grow<0.12?0:grow<0.30?1:grow<0.50?2:grow<0.66?3:grow<0.84?4:5;
+        if(stage!==lastStage){
+          lastStage=stage;
+          asmrPlay(["leaves","stone","stone","window","tiles","garden"][stage]);
+          if(stage===3)setTimeout(()=>asmrPlay("door"),350);
+        }
+        SHARE_GROW=grow;
+        SHARE_CAPTION=shareCaption(stage)+
+          (stage===5?" · "+pseudo()+(founderBadge()?" · Fondateur n°"+founderBadge().rank:""):"");
+        S.levels=grow<0.96?emptyLevels:saved.levels;
+        S.basement=grow<0.96?undefined:saved.basement;
+        draw();
+        shareStatus("Timelapse "+Math.round(raw*100)+" %",raw*100);
+        if(raw<1)requestAnimationFrame(stepFrame);else resolve();
+      };
+      requestAnimationFrame(stepFrame);
+    });
+    recorder.stop();await stopped;
+    const blob=new Blob(chunks,{type:mime||"video/webm"});
+    ensureCreator();S.creator.shareCount++;
+    const how=await deliverShareFile(blob,"ma-maison-"+S.cityId+"."+ext,
+      "Ma maison à "+city().name+" qui pousse, du terrain vierge à la maison finie.");
+    shareStatus(how==="shared"?"Vidéo partagée ✓":
+      how==="downloaded"?"Vidéo téléchargée, prête à poster ✓":"Partage annulé",100);
+  }catch(e){
+    shareStatus("Vidéo impossible ici : essaie l'image avant / après.",null);
+  }finally{
+    SHARE_RENDER=false;SHARE_GROW=null;SHARE_CAPTION="";
+    Object.assign(cam,saved.cam);CAM.follow=saved.follow;
+    Object.assign(S.player,saved.player);S.mode=saved.mode;
+    S.glade=saved.glade;S.levels=saved.levels;S.basement=saved.basement;
+    if(S.life)S.life.inside=saved.lifeInside;
+    canvas.width=saved.cw;canvas.height=saved.ch;CW=saved.cw;CH=saved.ch;
+    shareBusy=false;draw();
+  }
+}
+
+/* ---------- Voyage en montgolfière, fontaine à fontaine ---------- */
+let travelAnim=null;
+function travelToCity(id,onArrive){
+  if(id===S.cityId){if(onArrive)onArrive();return;}
+  const target=CITIES.find(c=>c.id===id);
+  if(!target||!target.open){toast(cityName(id)+" ouvrira plus tard");return;}
+  if(travelAnim)return;
+  const from=cityName(S.cityId),to=cityName(id);
+  const overlay=$("#travel-overlay"),cv=$("#travel-canvas");
+  const caption=$("#travel-caption");
+  const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const duration=reduced?900:6200;
+  overlay.classList.add("open");
+  caption.textContent="Départ de la fontaine de "+from+"…";
+  asmrPlay("balloon");setTimeout(()=>asmrPlay("birds"),900);
+  const t0=performance.now();let lastPhase=-1,done=false;
+  const finish=()=>{
+    if(done)return;done=true;travelAnim=null;
+    overlay.classList.remove("open");
+    switchCity(id);
+    asmrPlay("water");setTimeout(()=>asmrPlay("bell"),450);
+    if(onArrive)setTimeout(onArrive,300);
+  };
+  travelAnim={finish};
+  const phases=["Départ de la fontaine de "+from+"…","Au-dessus de la plaine…",
+    "La rivière serpente en bas…","La forêt défile doucement…",
+    "Arrivée près de la fontaine de "+to+"…"];
+  const frameTravel=t=>{
+    if(done)return;
+    const raw=clamp((t-t0)/duration,0,1);
+    const phase=raw<0.16?0:raw<0.42?1:raw<0.62?2:raw<0.84?3:4;
+    if(phase!==lastPhase){
+      lastPhase=phase;caption.textContent=phases[phase];
+      asmrPlay(["balloon","leaves","water","birds","water"][phase]);
+    }
+    drawTravelScene(cv,raw,from,to);
+    if(raw<1)requestAnimationFrame(frameTravel);else finish();
+  };
+  requestAnimationFrame(frameTravel);
+}
+function drawTravelScene(cv,raw,from,to){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;
+  if(cv.width!==Math.round(w*dpr)){cv.width=w*dpr;cv.height=h*dpr;}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  /* ciel du matin */
+  const sky=g.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,"#a8d3e6");sky.addColorStop(0.55,"#e8e4cf");sky.addColorStop(1,"#f2dfba");
+  g.fillStyle=sky;g.fillRect(0,0,w,h);
+  g.fillStyle="rgba(255,244,200,.95)";g.beginPath();
+  g.arc(w*0.84,h*0.16,Math.min(w,h)*0.055,0,7);g.fill();
+  g.fillStyle="rgba(255,244,200,.28)";g.beginPath();
+  g.arc(w*0.84,h*0.16,Math.min(w,h)*0.10,0,7);g.fill();
+  const scroll=raw*w*1.9;
+  /* nuages */
+  g.fillStyle="rgba(255,252,244,.92)";
+  for(let i=0;i<7;i++){
+    const cx=((i*w*0.42-scroll*0.35)%(w+260)+w+260)%(w+260)-130;
+    const cy=h*(0.10+(i%3)*0.09),s=0.7+(i%4)*0.18;
+    g.beginPath();
+    g.ellipse(cx,cy,52*s,17*s,0,0,7);g.ellipse(cx-32*s,cy+6*s,34*s,13*s,0,0,7);
+    g.ellipse(cx+34*s,cy+6*s,38*s,14*s,0,0,7);g.fill();
+  }
+  /* montagne lointaine */
+  g.fillStyle="#8fa3a8";g.beginPath();
+  g.moveTo(-40,h*0.66);
+  for(let i=0;i<=8;i++){
+    const x=-40+i*(w+80)/8,peak=h*(0.34+((i*37)%23)/100);
+    g.lineTo(x-(w/16),h*0.66);g.lineTo(x,peak);g.lineTo(x+(w/16),h*0.66);
+  }
+  g.lineTo(w+40,h*0.66);g.closePath();g.fill();
+  g.fillStyle="rgba(242,245,243,.9)";
+  for(let i=0;i<=8;i++){
+    const x=-40+i*(w+80)/8,peak=h*(0.34+((i*37)%23)/100);
+    g.beginPath();g.moveTo(x,peak);g.lineTo(x-16,peak+26);g.lineTo(x+16,peak+26);
+    g.closePath();g.fill();
+  }
+  /* plaine, champs, forêt qui défilent */
+  g.fillStyle="#8fbc72";g.fillRect(0,h*0.64,w,h*0.36);
+  const fieldCols=["#a8c97e","#e5d29a","#7fb069","#c9d68f"];
+  for(let i=0;i<8;i++){
+    const fx=((i*w*0.36-scroll)%(w*1.6)+w*1.6)%(w*1.6)-w*0.3;
+    g.fillStyle=fieldCols[i%4];
+    g.beginPath();g.moveTo(fx,h*0.78);g.lineTo(fx+w*0.30,h*0.78);
+    g.lineTo(fx+w*0.40,h);g.lineTo(fx-w*0.08,h);g.closePath();g.fill();
+  }
+  /* rivière sinueuse */
+  g.strokeStyle="#4d9aa5";g.lineCap="round";g.lineWidth=Math.max(16,h*0.035);
+  g.beginPath();
+  for(let x=-30;x<=w+30;x+=24){
+    const y=h*0.86+Math.sin((x+scroll)/150)*h*0.045;
+    if(x===-30)g.moveTo(x,y);else g.lineTo(x,y);
+  }
+  g.stroke();
+  g.strokeStyle="rgba(255,255,255,.5)";g.lineWidth=3;g.beginPath();
+  for(let x=-30;x<=w+30;x+=24){
+    const y=h*0.845+Math.sin((x+scroll)/150)*h*0.045;
+    if(x===-30)g.moveTo(x,y);else g.lineTo(x,y);
+  }
+  g.stroke();
+  /* arbres de la forêt */
+  for(let i=0;i<26;i++){
+    const tx=((i*w*0.17-scroll*1.15)%(w+160)+w+160)%(w+160)-80;
+    const ty=h*(0.68+(i%5)*0.045),s=0.65+(i%4)*0.22;
+    g.strokeStyle="#6d4c33";g.lineWidth=4*s;g.beginPath();
+    g.moveTo(tx,ty);g.lineTo(tx,ty-22*s);g.stroke();
+    g.fillStyle=i%2?"#4d7d55":"#5d8f57";g.beginPath();
+    g.arc(tx,ty-36*s,20*s,0,7);g.arc(tx-15*s,ty-24*s,14*s,0,7);
+    g.arc(tx+15*s,ty-24*s,14*s,0,7);g.fill();
+  }
+  /* villes aux deux bouts, fontaine au centre de chacune */
+  const drawCityMini=(cx,label)=>{
+    const base=h*0.74;
+    g.fillStyle="#639c58";g.beginPath();g.ellipse(cx,base+34,150,30,0,0,7);g.fill();
+    [[-92,"#bf6a44",54],[-38,"#9c4a3c",68],[52,"#315c49",60],[102,"#b08a45",46]]
+      .forEach(([dx,roof,hh])=>{
+        g.fillStyle="#f2e7d3";g.fillRect(cx+dx-24,base-hh,48,hh);
+        g.fillStyle=roof;g.beginPath();
+        g.moveTo(cx+dx-30,base-hh);g.lineTo(cx+dx,base-hh-26);g.lineTo(cx+dx+30,base-hh);
+        g.closePath();g.fill();
+        g.fillStyle="#f6d98a";g.fillRect(cx+dx-6,base-hh+16,12,14);});
+    /* fontaine : bassin et jet */
+    g.fillStyle="#b8ab90";g.beginPath();g.ellipse(cx,base+24,44,13,0,0,7);g.fill();
+    g.fillStyle="#7fc4c9";g.beginPath();g.ellipse(cx,base+21,38,10,0,0,7);g.fill();
+    g.strokeStyle="rgba(127,196,201,.95)";g.lineWidth=4;g.beginPath();
+    g.moveTo(cx,base+18);g.quadraticCurveTo(cx-3,base-26,cx,base-34);
+    g.quadraticCurveTo(cx+3,base-26,cx,base+18);g.stroke();
+    g.fillStyle="rgba(34,49,41,.88)";g.font="800 17px 'Source Sans 3',sans-serif";
+    g.textAlign="center";g.fillText(label,cx,base+64);
+  };
+  drawCityMini(w*0.16-scroll*0.55,from);
+  drawCityMini(w*0.84+(1-raw)*w*1.05,to);
+  /* oiseaux */
+  g.strokeStyle="rgba(34,49,41,.65)";g.lineWidth=2.4;
+  for(let i=0;i<5;i++){
+    const bx=((i*w*0.31-scroll*0.8)%(w+120)+w+120)%(w+120)-60;
+    const by=h*(0.20+(i%3)*0.06)+Math.sin(raw*22+i)*5,flap=Math.sin(raw*40+i*2)*5;
+    g.beginPath();g.moveTo(bx-11,by+flap);g.quadraticCurveTo(bx-4,by-5,bx,by);
+    g.quadraticCurveTo(bx+4,by-5,bx+11,by+flap);g.stroke();
+  }
+  /* trajectoire : montée, voyage, descente vers la fontaine */
+  const ease=raw<0.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2;
+  const bx=w*0.16+(w*0.84-w*0.16)*ease;
+  const lift=Math.sin(clamp(raw,0,1)*Math.PI);
+  const by=h*0.60-lift*h*0.34+Math.sin(raw*18)*4;
+  const u=Math.min(w,h)/430;
+  /* enveloppe rayée */
+  g.save();
+  g.beginPath();g.ellipse(bx,by-58*u,46*u,56*u,0,0,7);g.clip();
+  ["#bf6a44","#f2e7d3","#315c49","#f2e7d3","#b08a45","#f2e7d3","#bf6a44"]
+    .forEach((c,i)=>{g.fillStyle=c;g.fillRect(bx-46*u+i*(92*u/7),by-116*u,92*u/7+1,116*u);});
+  g.fillStyle="rgba(255,250,230,.22)";g.beginPath();
+  g.ellipse(bx-17*u,by-80*u,17*u,32*u,-0.25,0,7);g.fill();
+  g.restore();
+  g.strokeStyle="rgba(90,64,38,.45)";g.lineWidth=2;
+  g.beginPath();g.ellipse(bx,by-58*u,46*u,56*u,0,0,7);g.stroke();
+  /* cordages et nacelle */
+  g.strokeStyle="rgba(90,74,52,.85)";g.lineWidth=2.4;
+  [[-34,-16],[34,-16],[-20,6],[20,6]].forEach(([dx,dy])=>{
+    g.beginPath();g.moveTo(bx+dx*u*0.45,by+8*u);
+    g.lineTo(bx+dx*u,by-16*u+dy*u*0.4);g.stroke();});
+  /* ton cube dans la nacelle, badge Fondateur si tu l'as */
+  const look=(ACCOUNT&&ACCOUNT.look)||{color:"#e6a15c",accessory:"chapeau"};
+  g.fillStyle=look.color;
+  g.beginPath();g.roundRect(bx-17*u,by-18*u,34*u,32*u,8*u);g.fill();
+  g.fillStyle="rgba(255,255,255,.28)";
+  g.beginPath();g.roundRect(bx-17*u,by-18*u,34*u,11*u,8*u);g.fill();
+  g.fillStyle="#223129";
+  g.beginPath();g.arc(bx-7*u,by-6*u,2.6*u,0,7);g.arc(bx+7*u,by-6*u,2.6*u,0,7);g.fill();
+  g.strokeStyle="#223129";g.lineWidth=2.2*u;g.beginPath();
+  g.arc(bx,by-1*u,6*u,0.15*Math.PI,0.85*Math.PI);g.stroke();
+  if(founderBadge()){
+    g.fillStyle="#d9b45c";g.beginPath();g.arc(bx+13*u,by+6*u,8*u,0,7);g.fill();
+    g.strokeStyle="#a8873a";g.lineWidth=1.6*u;g.stroke();
+    g.fillStyle="#5d4310";g.font="800 "+Math.round(10*u)+"px 'Source Sans 3',sans-serif";
+    g.textAlign="center";g.fillText("F",bx+13*u,by+9.5*u);
+  }
+  g.fillStyle="#8a6a4a";g.beginPath();
+  g.roundRect(bx-22*u,by+6*u,44*u,28*u,5*u);g.fill();
+  g.strokeStyle="rgba(70,50,30,.55)";g.lineWidth=2;
+  [14,22].forEach(dy=>{g.beginPath();g.moveTo(bx-22*u,by+dy*u);
+    g.lineTo(bx+22*u,by+dy*u);g.stroke();});
+  /* progression douce */
+  const pw=Math.min(320,w*0.6),px=(w-pw)/2,py=h-46;
+  g.fillStyle="rgba(245,242,234,.75)";g.beginPath();
+  g.roundRect(px,py,pw,8,4);g.fill();
+  g.fillStyle="#bf6a44";g.beginPath();
+  g.roundRect(px,py,pw*raw,8,4);g.fill();
+}
+
+/* ---------- Cartes Ville : villes, Fondateurs, concours ---------- */
+const infoBtn=key=>'<button class="info-btn" data-info="'+key+'" aria-label="Aide">i</button>';
+function renderCreatorCards(){
+  const host=$("#creator-cards");if(!host)return;
+  ensureCreator();
+  const c=S.creator,contest=c.contest;
+  const stats=CITIES.filter(x=>x.open).map(x=>cityStats(x.id))
+    .sort((a,b)=>b.score-a.score);
+  const locked=CITIES.filter(x=>!x.open);
+  const citiesHtml=stats.map((s,i)=>
+    '<div class="contest-row'+(s.me?" me":"")+'"><span class="pos">'+(i+1)+'</span>'+
+    '<div class="grow"><b>'+s.name+'</b>'+
+    (s.home?'<span class="tag gold">Ta ville</span>':"")+
+    (s.me&&!s.home?'<span class="tag">Tu visites</span>':"")+
+    '<div class="detail">Beauté '+fmt(s.beauty)+' · Habitants '+s.pop+
+    ' · Attractivité '+s.attract+' %</div></div>'+
+    (s.me?"":'<button class="btn small primary" data-travel="'+s.id+'">'+
+      (s.home?"Rentrer":"Visiter")+'</button>')+'</div>').join("")+
+    locked.map(x=>'<div class="contest-row locked"><span class="pos">·</span>'+
+      '<div class="grow"><b>'+x.name+'</b><span class="tag">Plus tard</span>'+
+      '<div class="detail">Ouvrira quand les deux premières villes grandiront</div></div></div>').join("");
+  const foreignNote=isForeign()
+    ?(S.foreignParcel&&S.foreignParcel.owned
+      ?'<p class="creator-note">Voyageur ici : maison et meubles payants. Chez toi, tout est gratuit.</p>'
+      :'<p class="creator-note">Voyageur ici : acquiers une parcelle ('+fmt(FOREIGN_PARCEL_PRICE)+
+        ' MC) pour bâtir. Chez toi, tout est gratuit.</p>'+
+        '<button class="btn small primary" data-acquire-parcel>Acquérir une parcelle · '+fmt(FOREIGN_PARCEL_PRICE)+' MC</button>')
+    :'<p class="creator-note">Chez toi, maison et meubles sont gratuits. Dans l\'autre ville, tout se paie.</p>';
+  const founder=c.founder;
+  const founderHtml=founder
+    ?'<div class="contest-row"><span class="founder-medal">F</span><div class="grow">'+
+      '<b>'+escapeHTML(founder.name)+' · n°'+founder.rank+' / '+FOUNDER_TOTAL+'</b>'+
+      '<div class="detail">Parcelle près de la fontaine · badge sur ton cube</div></div></div>'
+    :'<div class="contest-row"><span class="founder-medal">F</span><div class="grow">'+
+      '<b>'+c.founders.length+' / '+FOUNDER_TOTAL+' Fondateurs</b>'+
+      '<div class="detail">Les premiers habitants, près de la fontaine</div></div></div>';
+  const rows=contestEntries();
+  const contestHtml=rows.length?rows.map((r,i)=>
+    '<div class="contest-row"><span class="pos">'+(i+1)+'</span>'+
+    '<span style="width:16px;height:16px;border-radius:5px;flex:none;background:'+r.color+'"></span>'+
+    '<div class="grow"><b>'+escapeHTML(r.name)+'</b>'+
+    '<div class="detail">Beauté '+fmt(r.total)+' · '+r.votes+' vote'+(r.votes>1?"s":"")+
+    (r.me&&!contest.entered?" · pas encore inscrite":"")+'</div></div>'+
+    (contest.myVote===r.name
+      ?'<span class="tag gold">Ton vote ✓</span>'
+      :'<button class="btn small" data-vote="'+escapeHTML(r.name)+'">Voter</button>')+
+    '</div>').join("")
+    :'<p class="creator-note">Dessine ta maison, inscris-la, les habitants votent.</p>';
+  const showcase=contest.showcase&&now()<contest.showcase.until
+    ?'<p class="creator-note">🏆 Vitrine au parc : '+escapeHTML(contest.showcase.name)+
+      ' · jusqu\'au '+new Date(contest.showcase.until).toLocaleDateString("fr-FR")+'</p>':"";
+  host.innerHTML=
+    '<section class="card creator-card"><div class="creator-head"><h3>Les villes</h3>'+infoBtn("city")+'</div>'+citiesHtml+foreignNote+'</section>'+
+    '<section class="card creator-card"><div class="creator-head"><h3>Fondateurs de '+city().name+'</h3>'+infoBtn("founder")+'</div>'+
+      founderHtml+
+      '<div class="creator-actions"><button class="btn small" data-open-book>Livre de la cité</button>'+
+      '<button class="btn small" data-open-share>Partager ma maison</button></div></section>'+
+    '<section class="card creator-card"><div class="creator-head"><h3>Plus belle maison</h3>'+infoBtn("contest")+'</div>'+
+      '<p class="creator-note">'+contestDeadlineText()+
+      (contest.cups?' · Tes coupes : '+'🏆'.repeat(Math.min(5,contest.cups))+
+        (contest.cups>5?" ×"+contest.cups:""):"")+'</p>'+
+      contestHtml+showcase+
+      '<div class="creator-actions">'+
+      (contest.entered
+        ?'<button class="btn small primary" data-close-contest>Clore et décerner la coupe</button>'
+        :'<button class="btn small primary" data-enter-contest>Inscrire ma maison</button>')+
+      '<button class="btn small" data-open-share>Timelapse</button></div></section>';
+  host.querySelectorAll("[data-travel]").forEach(b=>b.onclick=()=>travelToCity(b.dataset.travel));
+  host.querySelectorAll("[data-vote]").forEach(b=>b.onclick=()=>voteContest(b.dataset.vote));
+  const enter=host.querySelector("[data-enter-contest]");
+  if(enter)enter.onclick=()=>enterContest(false);
+  const close=host.querySelector("[data-close-contest]");
+  if(close)close.onclick=()=>{
+    if(!contest.myVote){toast("Vote d'abord pour une maison");return;}
+    finalizeContest();
+    contest.entered=false;contest.votes={};contest.myVote=null;
+    renderCreatorCards();
+  };
+  const acquire=host.querySelector("[data-acquire-parcel]");
+  if(acquire)acquire.onclick=()=>foreignParcelGate();
+  host.querySelectorAll("[data-open-book]").forEach(b=>b.onclick=openCityBook);
+  host.querySelectorAll("[data-open-share]").forEach(b=>b.onclick=openShare);
+  host.querySelectorAll("[data-info]").forEach(b=>b.onclick=()=>showInfo(b.dataset.info));
+}
+/* ---------- Branchements ---------- */
+function bindCreatorUI(){
+  /* choix de sa ville à l'entrée */
+  document.querySelectorAll("[data-entry-city]").forEach(btn=>{
+    btn.onclick=()=>{
+      chosenCity=btn.dataset.entryCity;
+      document.querySelectorAll("[data-entry-city]").forEach(b=>
+        b.classList.toggle("on",b===btn));
+      asmrPlay("leaves");
+    };
+  });
+  $("#btn-map").onclick=openMap;
+  $("#map-close").onclick=()=>$("#map-overlay").classList.remove("open");
+  $("#map-home").onclick=()=>{$("#map-overlay").classList.remove("open");goHome();};
+  $("#map-park").onclick=()=>{
+    $("#map-overlay").classList.remove("open");
+    goMode("explore");CAM.follow=true;routeTo(FOUNTAIN.x,FOUNTAIN.y+2.6);
+    toast("Fontaine de "+city().name);
+  };
+  $("#map-ok").onclick=()=>$("#map-overlay").classList.remove("open");
+  $("#map-canvas").onclick=e=>{
+    const cv=e.currentTarget,rect=cv.getBoundingClientRect(),m=cv._mapScale;
+    if(!m)return;
+    const px=(e.clientX-rect.left)*(cv.width/rect.width);
+    const py=(e.clientY-rect.top)*(cv.height/rect.height);
+    const x=clamp(WORLD.minX+(px-m.pad)/m.sx,WORLD.minX+1,WORLD.maxX-1);
+    const y=clamp(WORLD.minY+(py-m.pad)/m.sy,WORLD.minY+1,WORLD.maxY-1);
+    $("#map-overlay").classList.remove("open");
+    goMode("explore");CAM.follow=true;routeTo(x,y);
+    toast(biomeName(biomeAt(x,y))+" · en route");
+  };
+  /* sons doux : coupés par défaut, geste explicite */
+  $("#btn-sound").onclick=()=>{
+    asmrSetEnabled(!ASMR.enabled,true);
+    toast(ASMR.enabled?"Sons doux activés":"Sons doux coupés");
+  };
+  $("#settings-close").onclick=()=>$("#settings-overlay").classList.remove("open");
+  $("#set-sound").onclick=()=>asmrSetEnabled(!ASMR.enabled,true);
+  $("#set-volume").oninput=e=>{
+    ASMR.volume=clamp(Number(e.target.value)/100,0,1);
+    if(ASMR.master)ASMR.master.gain.value=ASMR.volume*0.55;
+    syncSoundUI();
+  };
+  $("#set-sound-test").onclick=()=>{
+    if(!ASMR.enabled)asmrSetEnabled(true,false);
+    asmrPlay("house");setTimeout(()=>asmrPlay("water"),2100);
+  };
+  $("#settings-ok").onclick=()=>$("#settings-overlay").classList.remove("open");
+  /* partage */
+  const shareBtn=$("#btn-build-share");
+  if(shareBtn)shareBtn.onclick=openShare;
+  $("#share-close").onclick=()=>$("#share-overlay").classList.remove("open");
+  $("#share-video").onclick=shareTimelapse;
+  $("#share-image").onclick=shareBeforeAfter;
+  /* livre de la cité */
+  $("#book-close").onclick=()=>$("#book-overlay").classList.remove("open");
+  $("#book-ok").onclick=()=>$("#book-overlay").classList.remove("open");
+  /* voyage : passer l'animation */
+  $("#travel-skip").onclick=()=>{if(travelAnim)travelAnim.finish();};
+  /* retour à la maison */
+  const homeBtn=$("#zoom-home");
+  if(homeBtn)homeBtn.onclick=goHome;
+  /* page cachée : silence ; retour seulement si le joueur avait activé */
+  document.addEventListener("visibilitychange",()=>{
+    if(!ASMR.ctx)return;
+    if(document.hidden)ASMR.ctx.suspend();
+    else if(ASMR.enabled)ASMR.ctx.resume();
+  });
+  syncSoundUI();syncFounderHUD();
+}
+bindCreatorUI();
+
 /* ---------- Branchements du HUD clair ---------- */
 (function bindClearHUD(){
   ensureLife();accountLook();applyAccountLook();
@@ -10003,7 +11729,7 @@ function bindPanelClosing(){
      reste. Aucune rangée de puces dans Discuter ni dans Ville. */
   const menuItems=[["parcels","Parcelles"],["ranks","Classements"],
     ["life","Ma vie"],["master","Maître du jeu"],["account","Compte"],
-    ["help","Aide"],["charter","Charte"],
+    ["settings","Paramètres"],["help","Aide"],["charter","Charte"],
     ["profile-save","Sauver mon profil"],["profile-load","Reprendre un profil"]];
   const moreMenu=$("#more-menu"),moreBtn=$("#btn-more");
   const closeMenu=()=>{moreMenu.classList.remove("open");
@@ -10022,6 +11748,7 @@ function bindPanelClosing(){
   $$("#more-menu button").forEach(b=>b.onclick=()=>{
     const id=b.dataset.chip;
     closeMenu();
+    if(id==="settings"){if(typeof openSettings==="function")openSettings();return;}
     if(id==="charter"){openCharter();return;}
     if(id==="profile-save"){$("#btn-profile-save").click();return;}
     if(id==="profile-load"){$("#btn-profile-load").click();return;}
