@@ -1848,6 +1848,15 @@
   #build-floorbar button:active{background:#efeafd}
   #build-floorbar button:disabled{opacity:.35}
   #dock-floor{background:#efeafd!important;color:#4c1d95!important;font-size:12.5px!important}
+  /* Étape 1 Extérieur : pas de navigation d'étage, un seul geste
+     évident — ajouter un étage, pouf, sans jamais voir l'intérieur */
+  #app[data-build-step="1"] #dock-down{display:none!important}
+  #build-floorbar #dock-up.add-floor-main{background:var(--logo-grad);color:#fff;
+    min-height:44px;padding:10px 16px;font-size:13.5px;font-weight:900;white-space:nowrap;
+    box-shadow:0 10px 24px rgba(109,40,217,.35)}
+  #build-floorbar #dock-up.add-floor-main:active{background:var(--logo-grad);transform:scale(.97)}
+  #build-floorbar #dock-up.add-floor-main:disabled{opacity:.55;box-shadow:none}
+  #app[data-build-step="1"] #dock-floor{min-height:44px;padding:10px 12px;white-space:nowrap}
   #dock-basement{display:none!important}
   #app[data-build-step="2"] #dock-basement,
   #app[data-build-step="3"] #dock-basement{display:block!important;font-size:12px}
@@ -1970,8 +1979,8 @@
       <div id="build-bar"><span class="bb-title" id="build-bar-title">Maison<span class="bb-sub" id="build-bar-sub">Glisse sur les carrés, relâche, elle pousse</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span></div>
       <div id="build-floorbar" aria-label="Étage en cours">
         <button id="dock-down" aria-label="Descendre d'un étage" title="Descendre d'un étage">↓</button>
-        <button id="dock-floor" aria-label="Étage en cours">RDC</button>
-        <button id="dock-up" aria-label="Monter d'un étage" title="Monter / ajouter un étage">↑</button>
+        <button id="dock-floor" aria-label="Nombre d'étages">1 étage</button>
+        <button id="dock-up" class="add-floor-main" aria-label="Ajouter un étage" title="Ajouter un étage">+ Ajouter un étage</button>
         <button id="dock-basement" aria-label="Aller au sous-sol">Sous-sol</button>
         <button id="dock-house-rotate" aria-label="Pivoter la maison" title="Pivoter la maison">⟳</button>
         <button id="dock-rotate" aria-label="Pivoter l'élément" title="Pivoter l'élément">↻</button>
@@ -3523,32 +3532,104 @@ function drawGladeHouse(r,opts){
   }
   ctx.strokeStyle=shade(roof,0.68);ctx.lineWidth=Math.max(3,7*cam.scale);
   ctx.beginPath();ctx.moveTo(ridge[0][0],ridge[0][1]);ctx.lineTo(ridge[1][0],ridge[1][1]);ctx.stroke();
-  /* lucarne sur le pan avant, quand la maison est assez large */
-  if(r.w>=5&&r.h>=3.5){
-    const du=clamp((dFace==="front"?doorU:r.w/2)+(rand()>0.5?1.7:-1.7),1.1,r.w-1.1);
-    const eave=iso(r.x+du,y1,Hpx);
-    const cxp=eave[0],cyp=eave[1]-rh*0.42;
-    const dw=Math.max(24,52*cam.scale),dh=Math.max(30,66*cam.scale);
-    ctx.fillStyle=shade(wall,1.02);
-    ctx.beginPath();ctx.roundRect(cxp-dw/2,cyp-dh/2,dw,dh,5);ctx.fill();
-    ctx.fillStyle=shade(roof,0.9);
-    ctx.beginPath();ctx.moveTo(cxp-dw/2-5,cyp-dh/2+2);
-    ctx.lineTo(cxp,cyp-dh/2-dh*0.42);ctx.lineTo(cxp+dw/2+5,cyp-dh/2+2);
-    ctx.closePath();ctx.fill();
-    ctx.fillStyle="#f2d492";
-    ctx.beginPath();ctx.roundRect(cxp-dw*0.26,cyp-dh*0.30,dw*0.52,dh*0.58,4);ctx.fill();
-    ctx.strokeStyle="#f7f1e2";ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(cxp,cyp-dh*0.30);ctx.lineTo(cxp,cyp+dh*0.28);ctx.stroke();
+  /* Lucarnes jamais solitaires : aucune si la maison est petite,
+     deux ou trois réparties symétriquement dans la charpente quand
+     elle grandit, comme des pièces construites sous le toit. */
+  const longSide=Math.max(r.w,r.h),shortSide=Math.min(r.w,r.h);
+  const dormerCount=(longSide>=6&&shortSide>=4)
+    ?(longSide>=7&&shortSide>=5?3:2):0;
+  if(dormerCount){
+    const fracs=dormerCount===3?[0.20,0.47,0.74]:[0.30,0.70];
+    const dw=Math.max(20,42*cam.scale),dh=Math.max(27,52*cam.scale);
+    fracs.forEach(fr=>{
+      let eave,top;
+      if(r.w>=r.h){
+        const du=r.w*fr;
+        eave=iso(r.x+du,y1,Hpx);
+        top=iso(r.x+du,(y0+y1)/2,Hpx+rh);
+      }else{
+        const du=r.h*fr;
+        eave=iso(x1,r.y+du,Hpx);
+        top=iso((x0+x1)/2,r.y+du,Hpx+rh);
+      }
+      const cxp=eave[0]+(top[0]-eave[0])*0.46;
+      const cyp=eave[1]+(top[1]-eave[1])*0.46;
+      const dir=r.w>=r.h?1:-1; /* pente du pan visible */
+      /* solin : la lucarne naît dans la pente, elle ne flotte pas */
+      poly([[cxp-dw*0.66,cyp+dh*0.46-dir*dw*0.20],
+            [cxp+dw*0.66,cyp+dh*0.46+dir*dw*0.20],
+            [cxp+dw*0.52,cyp+dh*0.30+dir*dw*0.14],
+            [cxp-dw*0.52,cyp+dh*0.30-dir*dw*0.14]],shade(roof,0.72));
+      /* joues latérales, dans la charpente */
+      poly([[cxp-dw/2,cyp+dh*0.42],[cxp-dw/2,cyp-dh*0.28],
+            [cxp-dw*0.30,cyp-dh*0.44],[cxp-dw*0.30,cyp+dh*0.30]],shade(wall,0.88));
+      poly([[cxp+dw/2,cyp+dh*0.42],[cxp+dw/2,cyp-dh*0.28],
+            [cxp+dw*0.30,cyp-dh*0.44],[cxp+dw*0.30,cyp+dh*0.30]],shade(wall,0.80));
+      /* façade claire de la pièce sous le toit */
+      ctx.fillStyle=shade(wall,1.04);
+      ctx.beginPath();ctx.roundRect(cxp-dw/2,cyp-dh*0.34,dw,dh*0.78,4);ctx.fill();
+      ctx.strokeStyle="rgba(90,78,58,.28)";ctx.lineWidth=Math.max(1,1.6*cam.scale);
+      ctx.beginPath();ctx.roundRect(cxp-dw/2,cyp-dh*0.34,dw,dh*0.78,4);ctx.stroke();
+      /* petit toit en croupe, même tuile que la maison */
+      poly([[cxp-dw*0.62,cyp-dh*0.30],[cxp,cyp-dh*0.72],
+            [cxp+dw*0.62,cyp-dh*0.30],[cxp+dw*0.44,cyp-dh*0.22],
+            [cxp-dw*0.44,cyp-dh*0.22]],shade(roof,0.94));
+      ctx.strokeStyle=shade(roof,0.66);ctx.lineWidth=Math.max(1.6,3.4*cam.scale);
+      ctx.beginPath();ctx.moveTo(cxp-dw*0.62,cyp-dh*0.30);
+      ctx.lineTo(cxp,cyp-dh*0.72);ctx.lineTo(cxp+dw*0.62,cyp-dh*0.30);ctx.stroke();
+      /* fenêtre cintrée chaude, croisillons fins */
+      const ww=dw*0.52,wh=dh*0.52,wy=cyp-dh*0.20;
+      ctx.fillStyle="#f7f1e2";
+      ctx.beginPath();
+      ctx.moveTo(cxp-ww/2-2,wy+wh);ctx.lineTo(cxp-ww/2-2,wy+ww*0.34);
+      ctx.quadraticCurveTo(cxp,wy-ww*0.30,cxp+ww/2+2,wy+ww*0.34);
+      ctx.lineTo(cxp+ww/2+2,wy+wh);ctx.closePath();ctx.fill();
+      const wg=ctx.createLinearGradient(cxp,wy,cxp,wy+wh);
+      wg.addColorStop(0,"#cfe6ee");wg.addColorStop(0.6,"#f6e3b4");wg.addColorStop(1,"#eebd7a");
+      ctx.fillStyle=wg;
+      ctx.beginPath();
+      ctx.moveTo(cxp-ww/2,wy+wh);ctx.lineTo(cxp-ww/2,wy+ww*0.34);
+      ctx.quadraticCurveTo(cxp,wy-ww*0.22,cxp+ww/2,wy+ww*0.34);
+      ctx.lineTo(cxp+ww/2,wy+wh);ctx.closePath();ctx.fill();
+      ctx.strokeStyle="rgba(247,241,226,.95)";ctx.lineWidth=Math.max(1.2,2.4*cam.scale);
+      ctx.beginPath();
+      ctx.moveTo(cxp,wy+2);ctx.lineTo(cxp,wy+wh);
+      ctx.moveTo(cxp-ww/2,wy+wh*0.52);ctx.lineTo(cxp+ww/2,wy+wh*0.52);
+      ctx.stroke();
+      /* jardinière fleurie sous la fenêtre */
+      ctx.fillStyle="#7a5a3d";
+      ctx.beginPath();ctx.roundRect(cxp-ww*0.62,wy+wh+1,ww*1.24,Math.max(3,6*cam.scale),2);ctx.fill();
+      for(let i=0;i<6;i++){
+        ctx.fillStyle=i%3?"#5d8a5e":["#d98ca6","#e9e2cf"][i%2];
+        ctx.beginPath();
+        ctx.arc(cxp-ww*0.5+i*ww*0.2,wy+wh-1,Math.max(1.5,3.6*cam.scale),0,7);
+        ctx.fill();
+      }
+    });
   }
-  /* cheminée de pierre et fumée douce */
-  const chimT=0.76;
+  /* Cheminée de pierre douce, fumée légère : toit propre et joli
+     automatiquement, impossible de faire quelque chose de laid. */
+  const chimT=0.86;
   const chimBase=[ridge[0][0]+(ridge[1][0]-ridge[0][0])*chimT,
                   ridge[0][1]+(ridge[1][1]-ridge[0][1])*chimT];
   const cw2=Math.max(11,26*cam.scale),ch2=Math.max(20,52*cam.scale);
-  ctx.fillStyle="#a89a7e";
-  ctx.beginPath();ctx.roundRect(chimBase[0]-cw2/2,chimBase[1]-ch2,cw2,ch2+6,3);ctx.fill();
-  ctx.fillStyle="#8f8268";
-  ctx.beginPath();ctx.roundRect(chimBase[0]-cw2/2-3,chimBase[1]-ch2-5,cw2+6,7,3);ctx.fill();
+  const cx0=chimBase[0],cy0=chimBase[1]+6;
+  /* deux faces de pierre, dans la perspective de la maison */
+  poly([[cx0-cw2/2,cy0-ch2],[cx0,cy0-ch2+cw2*0.24],[cx0,cy0],[cx0-cw2/2,cy0-cw2*0.24]],"#b3a487");
+  poly([[cx0,cy0-ch2+cw2*0.24],[cx0+cw2/2,cy0-ch2],[cx0+cw2/2,cy0-cw2*0.24],[cx0,cy0]],"#97876b");
+  ctx.strokeStyle="rgba(90,78,58,.35)";ctx.lineWidth=Math.max(1,1.8*cam.scale);
+  [0.34,0.62].forEach(t=>{
+    ctx.beginPath();
+    ctx.moveTo(cx0-cw2/2,cy0-ch2*t-cw2*0.24*(1-t));
+    ctx.lineTo(cx0,cy0-ch2*t);
+    ctx.lineTo(cx0+cw2/2,cy0-ch2*t-cw2*0.24*(1-t));
+    ctx.stroke();
+  });
+  /* couronnement clair, bouche sombre */
+  poly([[cx0,cy0-ch2-cw2*0.30],[cx0+cw2*0.62,cy0-ch2],[cx0,cy0-ch2+cw2*0.30],
+        [cx0-cw2*0.62,cy0-ch2]],"#d8cfba");
+  poly([[cx0,cy0-ch2-cw2*0.17],[cx0+cw2*0.36,cy0-ch2],[cx0,cy0-ch2+cw2*0.17],
+        [cx0-cw2*0.36,cy0-ch2]],"#5d5242");
   for(let i=0;i<5;i++){
     const ph=((now()/2600)+i/5)%1;
     ctx.fillStyle="rgba(245,242,234,"+(0.34*(1-ph)).toFixed(3)+")";
@@ -4491,8 +4572,11 @@ function draw(){
     const focusInHouse=viewC.x>gRect.x-0.7&&viewC.x<gRect.x+gRect.w+0.7&&
                        viewC.y>gRect.y-0.7&&viewC.y<gRect.y+gRect.h+0.7;
     const reveal=!ghosting&&cam.scale>=0.92&&(inside||focusInHouse);
+    /* Étape 1 Extérieur : jamais d'intérieur, même après avoir
+       ajouté des étages. L'intérieur ne s'ouvre qu'à l'étape 2,
+       une fois l'extérieur validé. */
     const cut=!inBasement&&!(typeof UI!=="undefined"&&UI.preview)&&
-      ((S.mode==="build"&&((BUILD.step||1)>=2||S.level>0))||
+      ((S.mode==="build"&&(BUILD.step||1)>=2)||
       (S.mode!=="build"&&(inside||reveal)));
     const parcel=gladeParcel(gRect);
     const shareGrow=(typeof SHARE_GROW!=="undefined"&&SHARE_GROW!=null)?SHARE_GROW:1;
@@ -5173,7 +5257,8 @@ function applyBuildStep(n,opts){
   ensureGlade();S.glade.buildStep=n;
   S.glade.stepMax=Math.max(S.glade.stepMax||1,n);
   $("#app").dataset.buildStep=String(n);
-  if(n===1){S.tool="glade";if(!opts.keepStrip)BUILD.strip=null;}
+  if(n===1){S.tool="glade";if(!opts.keepStrip)BUILD.strip=null;
+    if(S.level<0)S.level=0; /* extérieur : on ressort du sous-sol */}
   else if(n===2){
     if(!["rooms","wall","door","floor","erase"].includes(S.tool))S.tool="rooms";
     if(!opts.keepStrip)BUILD.strip=null;
@@ -5186,13 +5271,16 @@ function applyBuildStep(n,opts){
 function validateBuildStep(){
   if(BUILD.step===1){
     if(!gladeRect()){toast("Dessine d'abord ta maison sur les carrés");return;}
+    if(typeof asmrPlay==="function")asmrPlay("validate");
     applyBuildStep(2);
     toast("Extérieur validé · à toi l'intérieur");
   }else if(BUILD.step===2){
+    if(typeof asmrPlay==="function")asmrPlay("validate");
     applyBuildStep(3);
     BUILD.strip="catalog";syncBuildStrip();renderBuildPanel();
     toast("Intérieur validé · à toi les meubles");
   }else{
+    if(typeof asmrPlay==="function")asmrPlay("validate");
     toast("Maison terminée ✓");
     if(typeof toggleBuildPreview==="function"&&!UI.preview)toggleBuildPreview();
   }
@@ -5320,15 +5408,43 @@ function renderBuildPanel(){
   if(S.basement)floorBtn("Sous-sol",-1);
   S.levels.forEach((lv,i)=>floorBtn(i===0?"RDC":"Étage "+i,i));
   const df=$("#dock-floor");
-  if(df)df.textContent=floorLabel(S.level);
   const up=$("#dock-up");
+  const floorbar=$("#build-floorbar");
+  const exterior=(BUILD.step||1)===1;
+  /* Sans maison dessinée, pas de bouton d'étage : on dessine d'abord */
+  if(floorbar)floorbar.style.display=exterior&&!gladeRect()?"none":"";
+  if(df){
+    if(exterior){
+      df.textContent=S.levels.length+(S.levels.length>1?" étages":" étage");
+      df.setAttribute("aria-label","Nombre d'étages : "+S.levels.length);
+    }else{
+      df.textContent=floorLabel(S.level);
+      df.setAttribute("aria-label","Étage en cours : "+floorLabel(S.level));
+    }
+  }
   if(up){
     const atTop=S.level>=S.levels.length-1;
     const total=S.levels.length+1;
-    up.textContent=!atTop?"↑":total>MAX_FLOORS?"10":"↑+";
-    up.title=!atTop?"Monter d'un étage":total>MAX_FLOORS?"10 étages maximum"
-      :total>HOUSE_FLOORS?"Ajouter un appartement":"Ajouter un étage gratuit";
-    up.disabled=atTop&&total>MAX_FLOORS;
+    const price=nextFloorPrice();
+    const addLabel=total>MAX_FLOORS?"10 étages maximum"
+      :total>HOUSE_FLOORS?"+ Ajouter un appartement · "+fmt(price)+" MC"
+      :price>0?"+ Ajouter un étage · "+fmt(price)+" MC"
+      :"+ Ajouter un étage · gratuit";
+    if(exterior){
+      /* Un seul geste, écrit en toutes lettres : pouf, l'étage se
+         pose tout seul et on reste dehors, face à l'extérieur. */
+      up.textContent=addLabel;
+      up.classList.add("add-floor-main");
+      up.title=addLabel.replace("+ ","");
+      up.setAttribute("aria-label",addLabel.replace("+ ",""));
+      up.disabled=total>MAX_FLOORS;
+    }else{
+      up.classList.remove("add-floor-main");
+      up.textContent=!atTop?"↑":total>MAX_FLOORS?"10":"+ Étage";
+      up.title=!atTop?"Monter d'un étage":addLabel.replace("+ ","");
+      up.setAttribute("aria-label",up.title);
+      up.disabled=atTop&&total>MAX_FLOORS;
+    }
   }
   const down=$("#dock-down");
   if(down)down.disabled=S.level===-1||(S.level===0&&!S.basement);
@@ -5341,10 +5457,13 @@ function renderBuildPanel(){
   const af=$("#add-floor");
   if(af){
     const atTop=S.level>=S.levels.length-1,total=S.levels.length+1;
-    af.textContent=!atTop?"↑ Monter":total>MAX_FLOORS?"10 étages max"
-      :total>HOUSE_FLOORS?"↑ Appartement · "+fmt(apartmentPrice(total-1))+" MC"
-      :"↑ Ajouter un étage · gratuit";
-    af.disabled=atTop&&total>MAX_FLOORS;
+    const price=nextFloorPrice();
+    af.textContent=(exterior||atTop)&&total>MAX_FLOORS?"10 étages maximum"
+      :exterior||atTop?(total>HOUSE_FLOORS?"+ Ajouter un appartement · "+fmt(price)+" MC"
+        :price>0?"+ Ajouter un étage · "+fmt(price)+" MC"
+        :"+ Ajouter un étage · gratuit")
+      :"↑ Monter";
+    af.disabled=(exterior||atTop)&&total>MAX_FLOORS;
   }
   renderApartments();
   $("#toggle-roof").textContent=S.roofInEdit?"Toit : visible":"Toit : masqué";
@@ -5734,16 +5853,27 @@ function floorDown(){
   else toast("Tu es déjà au plus bas");
 }
 function floorUp(){
+  /* Étape 1 Extérieur : ce bouton ajoute toujours un étage, pouf,
+     sans monter à l'intérieur. Étapes 2 et 3 : il monte d'un
+     étage, et au sommet il en ajoute un et y entre. */
+  if((BUILD.step||1)===1){addFloorFree();return;}
   if(S.level<S.levels.length-1){goFloor(S.level+1);return;}
   addFloorFree();
+}
+/* Prix du prochain étage, affiché sur le bouton avant le toucher */
+function nextFloorPrice(){
+  const total=S.levels.length+1;
+  const foreign=typeof isForeign==="function"&&isForeign();
+  return total>HOUSE_FLOORS?apartmentPrice(total-1)+(foreign?260:0)
+    :foreign?260:0;
 }
 function addFloorFree(){
   if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
   if(S.levels.length>=MAX_FLOORS){toast("10 étages maximum");return;}
   const n=S.levels.length; /* numéro du nouvel étage : 1..9, total n+1 */
-  const total=n+1, foreign=typeof isForeign==="function"&&isForeign();
-  const paid=total>HOUSE_FLOORS||foreign;
-  const price=total>HOUSE_FLOORS?apartmentPrice(total-1)+(foreign?260:0):foreign?260:0;
+  const total=n+1;
+  const price=nextFloorPrice(),paid=price>0;
+  const exterior=(BUILD.step||1)===1;
   if(paid&&S.coins<price){
     toast("Étage : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");
     return;
@@ -5753,13 +5883,19 @@ function addFloorFree(){
       if(typeof journalMC==="function")journalMC(-price,"étage d'appartement "+n);}
     S.levels.push(emptyLevel());
     regenerateHouseInteriors();
-    if(paid)ensureApartment(n);
-    S.level=n;
+    if(paid&&total>HOUSE_FLOORS)ensureApartment(n);
+    /* Extérieur : on ne bouge pas, on regarde la maison grandir.
+       Intérieur : on monte dans le nouvel étage pour l'aménager. */
+    if(!exterior)S.level=n;
+    S.selection=null;BUILD.moving=null;
   });
-  if(typeof asmrPlay==="function")asmrPlay("floor");
-  toast(total>HOUSE_FLOORS?("Immeuble · appartement étage "+n+" · "+fmt(price)+" MC, à louer ou vendre")
-    :paid?("Étage "+n+" · "+fmt(price)+" MC · pièces préfabriquées")
-    :("Étage "+n+" · gratuit · pièces préfabriquées"));
+  if(typeof asmrPlay==="function")asmrPlay("pouf");
+  const r=gladeRect();
+  if(r&&typeof burst==="function")
+    burst(r.x+r.w/2,r.y+r.h/2,["#d98ca6","#e9e2cf","#7fb069","#f6cd78"]);
+  toast(total>HOUSE_FLOORS?("Appartement étage "+n+" ajouté · "+fmt(price)+" MC")
+    :paid?("Étage "+n+" ajouté · "+fmt(price)+" MC")
+    :("Étage "+n+" ajouté · gratuit"));
 }
 function goBasement(){
   if(S.basement){goFloor(-1);return;}
@@ -6838,7 +6974,15 @@ canvas.addEventListener("pointermove",e=>{
   }
   if(pointer.joy){joyMove(e);pointer.x=x;pointer.y=y;return;}
   if(S.mode==="build"&&pointer.gladeDraw){
+    const before=BUILD.gladeGhost;
     BUILD.gladeGhost=gladeRectFrom(pointer.startTile,hover);
+    /* pierres qui s'entassent pendant que les murs montent */
+    if(before&&BUILD.gladeGhost&&
+       (before.w!==BUILD.gladeGhost.w||before.h!==BUILD.gladeGhost.h)&&
+       now()-(pointer.lastStoneAt||0)>150){
+      pointer.lastStoneAt=now();
+      if(typeof asmrPlay==="function")asmrPlay("stoneTick");
+    }
     pointer.lastTile=hover;
   }else if(S.mode==="build"&&pointer.buildDrag){
     const existing=(S.tool==="floor"||S.tool==="erase")&&BUILD.ghost?BUILD.ghost.items:null;
@@ -12356,6 +12500,8 @@ function asmrSetEnabled(on,preview){
 function syncSoundUI(){
   const btn=$("#btn-sound");
   if(btn){btn.classList.toggle("muted",!ASMR.enabled);
+    btn.setAttribute("aria-pressed",ASMR.enabled?"true":"false");
+    btn.title=ASMR.enabled?"Sons doux : activés":"Sons doux : coupés";
     btn.setAttribute("aria-label",ASMR.enabled?"Couper les sons doux":"Activer les sons doux");}
   const sw=$("#set-sound");
   if(sw)sw.setAttribute("aria-checked",ASMR.enabled?"true":"false");
@@ -12419,7 +12565,28 @@ function asmrPlay(kind){
         asmrTone(base,0.13,{gain:0.022,at:i*0.24,slide:base*1.28});
         asmrTone(base*1.18,0.1,{gain:0.016,at:i*0.24+0.13,slide:base*0.94});
       }break;
-    case "floor": asmrPlay("stone");setTimeout(()=>asmrPlay("wood"),260);break;
+    case "stoneTick": /* une pierre se pose pendant que le mur monte */
+      asmrNoise(0.11,{freq:560+r()*340,q:1.4,gain:0.07});
+      asmrTone(160+r()*60,0.1,{type:"triangle",gain:0.022,slide:105});
+      break;
+    case "validate": /* validation douce, deux notes chaudes */
+      asmrTone(784,0.42,{type:"triangle",gain:0.045});
+      asmrTone(1175,0.55,{type:"triangle",gain:0.038,at:0.13});
+      asmrNoise(0.4,{freq:2800,q:0.6,type:"bandpass",gain:0.028,at:0.05,sweep:2000});
+      break;
+    case "pouf": case "floor": /* l'étage se pose : pouf, pierres, bois, tuiles */
+      asmrTone(190,0.34,{gain:0.085,slide:72});
+      asmrNoise(0.28,{freq:460,q:0.7,gain:0.11,sweep:240});
+      for(let i=0;i<4;i++){
+        asmrNoise(0.15,{freq:540+r()*360,q:1.4,gain:0.13,at:0.10+i*0.10});
+        asmrTone(155+r()*65,0.12,{type:"triangle",gain:0.038,at:0.10+i*0.10,slide:95});
+      }
+      asmrNoise(0.12,{freq:900,q:1,gain:0.08,at:0.52});
+      asmrTone(196,0.22,{type:"triangle",gain:0.055,at:0.52,slide:147});
+      for(let i=0;i<5;i++)
+        asmrTone(1300+r()*700,0.11,{type:"triangle",gain:0.022,at:0.72+i*0.07,slide:950+r()*350});
+      asmrTone(1568,0.24,{gain:0.024,at:1.08});
+      break;
     case "cup":
       [784,988,1175,1568].forEach((f,i)=>asmrTone(f,0.5,{type:"triangle",gain:0.045,at:i*0.13}));
       asmrPlay("flowers");break;
@@ -12459,8 +12626,12 @@ function asmrTick(t){
 }
 function asmrFootsteps(distance){
   if(!ASMR.enabled||!ASMR.ctx||ASMR.ctx.state!=="running")return;
+  /* pas seulement quand le cube marche vraiment, un pas par foulée */
+  if(!distance||distance<0.004){ASMR.stepAcc=0;return;}
+  ASMR.stepAcc=(ASMR.stepAcc||0)+distance;
   const t=performance.now();
-  if(t-ASMR.lastStep<340)return;
+  if(ASMR.stepAcc<0.55||t-ASMR.lastStep<300)return;
+  ASMR.stepAcc=0;
   ASMR.lastStep=t;ASMR.stepSide*=-1;
   const ground=groundKind(Math.floor(S.player.x),Math.floor(S.player.y));
   const hard=["path","plaza","bridge","avenue","trail","street"].includes(ground);
@@ -13093,6 +13264,7 @@ function bindCreatorUI(){
     if(ASMR.master)ASMR.master.gain.value=ASMR.volume*0.55;
     syncSoundUI();
   };
+  $("#set-volume").onchange=()=>{if(ASMR.enabled)asmrPlay("validate");};
   $("#set-sound-test").onclick=()=>{
     if(!ASMR.enabled)asmrSetEnabled(true,false);
     asmrPlay("house");setTimeout(()=>asmrPlay("water"),2100);
