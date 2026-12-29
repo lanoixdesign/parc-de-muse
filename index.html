@@ -1575,6 +1575,8 @@
     background:rgba(255,255,255,.94);color:var(--violet-deep);border:1px solid var(--line);
     box-shadow:0 8px 22px rgba(76,29,149,.20);touch-action:none;user-select:none;-webkit-user-select:none}
   #zoomctl button:active{background:var(--violet);color:#fff}
+  #zoomctl button.on{background:var(--violet);color:#fff;border-color:var(--violet)}
+  #zoomctl button svg{display:block;margin:auto}
   #app.panel-open:not(.build-open) #zoomctl{display:none!important}
   #app.build-open #zoomctl{display:flex!important}
   #app.build-open.drawer-open #zoomctl{display:none!important}
@@ -1725,6 +1727,171 @@
     #dock-parc{min-height:38px!important}
   }
 
+  /* ===== Construction en 3 étapes, dock façon Tiny Glade =====
+     Étape 1 Extérieur, étape 2 Intérieur, étape 3 Meubles : on ne
+     voit que les outils de l'étape en cours. Dock flottant en bas,
+     tuiles pictogrammes teintées (blanc, violet, turquoise, un peu
+     d'orange), sous-menu qui surgit au-dessus du dock, annuler et
+     refaire en haut, plein écran toujours visible. */
+  #btn-fullscreen{display:grid!important;place-items:center;flex:none}
+  #build-top{position:absolute;top:10px;left:10px;right:10px;z-index:37;
+    display:none;align-items:flex-start;justify-content:space-between;gap:8px;
+    pointer-events:none}
+  #app.build-open #build-top{display:flex}
+  #build-top>*{pointer-events:auto}
+  .bt-cluster{display:flex;gap:6px;flex:none}
+  .bt-round{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;
+    border:1px solid rgba(226,220,242,.9);background:rgba(255,255,255,.94);
+    color:#4c1d95;display:grid;place-items:center;font-size:16px;font-weight:800;
+    box-shadow:0 8px 22px rgba(76,29,149,.20);backdrop-filter:blur(6px)}
+  .bt-round svg{width:20px;height:20px;display:block}
+  .bt-round:active{transform:scale(.94)}
+  .bt-round:disabled{opacity:.38}
+  .bt-round.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
+  #btn-build-back{width:auto;border-radius:999px;padding:0 15px;gap:6px;
+    display:flex;align-items:center;font-size:13.5px;
+    background:rgba(255,255,255,.94);color:#4c1d95}
+  #btn-build-preview{display:grid!important}
+  #btn-build-back svg{width:18px;height:18px}
+  /* Les 3 étapes : pastille segmentée en haut, au centre */
+  #build-steps{display:flex;gap:3px;padding:4px;border-radius:999px;
+    background:rgba(255,255,255,.94);border:1px solid rgba(226,220,242,.9);
+    box-shadow:0 8px 22px rgba(76,29,149,.20);backdrop-filter:blur(6px)}
+  #build-steps button{display:flex;align-items:center;gap:6px;border:0;
+    background:transparent;color:#6f6788;border-radius:999px;
+    padding:7px 12px;min-height:36px;font-size:13px;font-weight:800;white-space:nowrap}
+  #build-steps button .n{display:grid;place-items:center;width:20px;height:20px;
+    border-radius:50%;background:#efeafd;color:#7c3aed;font-size:11.5px;flex:none}
+  #build-steps button.on{background:#7c3aed;color:#fff;
+    box-shadow:0 6px 16px rgba(124,58,237,.35)}
+  #build-steps button.on .n{background:rgba(255,255,255,.28);color:#fff}
+  #build-steps button.done{color:#0f766e}
+  #build-steps button.done .n{background:#ccfbf1;color:#0f766e}
+  #build-steps button:disabled{opacity:.45;cursor:default}
+  /* Une ligne d'aide douce sous les étapes, ne bloque rien */
+  #app.build-open #build-bar{top:62px;bottom:auto;height:auto;left:50%;right:auto;transform:translateX(-50%);
+    max-width:min(92vw,520px);background:rgba(255,255,255,.88);color:#261c40;
+    border:1px solid rgba(226,220,242,.85);border-radius:999px;padding:6px 15px;
+    box-shadow:0 6px 18px rgba(76,29,149,.14);pointer-events:none;z-index:34;
+    backdrop-filter:blur(6px);white-space:nowrap;overflow:hidden}
+  #build-bar .bb-title{font-size:13px;font-weight:800;white-space:nowrap}
+  #build-bar .bb-sub{display:inline;font-size:12.5px;font-weight:600;color:#6f6788;margin-left:6px}
+  #build-saved{display:none!important}
+  /* Le dock : barre flottante en bas, tuiles de l'étape en cours */
+  #build-dock{left:50%;right:auto;top:auto;transform:translateX(-50%);
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(600px,calc(100vw - 16px));max-height:none;overflow:visible;
+    background:rgba(255,255,255,.94);border:1px solid rgba(226,220,242,.95);
+    border-radius:26px;padding:8px;gap:0;
+    box-shadow:0 18px 44px rgba(38,28,64,.30);backdrop-filter:blur(8px);z-index:36}
+  #build-dock #tools{display:flex!important;gap:6px;margin:0;justify-content:center}
+  #build-dock #tools button{flex:1 1 64px;min-width:0;max-width:92px;
+    min-height:62px;padding:8px 2px 7px;border:0;border-radius:19px;
+    font-size:11.5px;font-weight:800;line-height:1.15;opacity:1;
+    transition:transform .16s ease,background .16s ease,color .16s ease;
+    box-shadow:none}
+  #build-dock #tools button .ic{display:block;width:25px;height:25px;margin:0 auto 3px}
+  #build-dock #tools button .ic svg{width:25px;height:25px;display:block}
+  #build-dock #tools button:active{transform:scale(.95)}
+  #build-dock #tools button.tool-maison{background:#efeafd;color:#6d28d9}
+  #build-dock #tools button.tool-couleurs{background:#ccfbf1;color:#0f766e}
+  #build-dock #tools button.tool-pieces{background:#efeafd;color:#6d28d9}
+  #build-dock #tools button.tool-cloison{background:#dbeafe;color:#1d4ed8}
+  #build-dock #tools button.tool-porte{background:#ccfbf1;color:#0f766e}
+  #build-dock #tools button.tool-sol{background:#ffedd5;color:#c2410c}
+  #build-dock #tools button.tool-gomme{background:#ffe4e6;color:#be123c}
+  #build-dock #tools button.tool-meubles{background:#ffedd5;color:#c2410c}
+  #build-dock #tools button.tool-pivoter{background:#dbeafe;color:#1d4ed8}
+  #build-dock #tools button.on{color:#fff;transform:translateY(-4px);
+    box-shadow:0 10px 22px rgba(38,28,64,.28)}
+  #build-dock #tools button.tool-maison.on,#build-dock #tools button.tool-pieces.on{background:#7c3aed}
+  #build-dock #tools button.tool-couleurs.on,#build-dock #tools button.tool-porte.on{background:#0d9488}
+  #build-dock #tools button.tool-cloison.on,#build-dock #tools button.tool-pivoter.on{background:#2563eb}
+  #build-dock #tools button.tool-sol.on,#build-dock #tools button.tool-meubles.on{background:#ea580c}
+  #build-dock #tools button.tool-gomme.on{background:#e11d48}
+  #build-dock #tools button.tool-valider{flex:1.7 1 96px;max-width:150px;
+    background:var(--logo-grad);color:#fff;font-size:13px;border-radius:19px;
+    box-shadow:0 10px 24px rgba(109,40,217,.35)}
+  #build-dock #tools button.tool-valider .ic{width:22px;height:22px}
+  #build-dock #tools button.tool-valider .ic svg{width:22px;height:22px}
+  @media (prefers-reduced-motion:reduce){
+    #build-dock #tools button,.bt-round{transition:none}
+    #build-dock #tools button.on{transform:none}}
+  /* Sous-menu de l'outil : il surgit au-dessus du dock */
+  #build-strip{position:absolute;left:50%;right:auto;top:auto;
+    bottom:calc(100% + 10px);transform:translateX(-50%);z-index:35;
+    width:min(480px,calc(100vw - 20px));max-height:min(42dvh,380px);
+    overflow-y:auto;overscroll-behavior:contain;
+    background:rgba(255,255,255,.97);border:1px solid rgba(226,220,242,.95);
+    border-radius:22px;padding:13px 15px;
+    box-shadow:0 18px 44px rgba(38,28,64,.28);backdrop-filter:blur(8px)}
+  #build-dock .inside-row{display:none!important}
+  #build-dock .inside-actions{grid-template-columns:1fr 1fr;margin-top:9px}
+  #app[data-build-step="3"] #inside-rotate-rooms{display:none}
+  #build-dock .catalog{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  #build-dock .catalog button{min-height:46px;border-radius:14px;font-size:13px;
+    font-weight:700;background:#f3f0fb;border:1.5px solid transparent;color:#261c40}
+  #build-dock .catalog button.on{border-color:#ea580c;background:#fff3e8;color:#9a3412}
+  #build-dock .glade-row,#build-dock .glade-orient{flex-wrap:nowrap;gap:8px;margin:8px 0}
+  #build-dock .glade-lab{flex:0 0 58px;font-size:12.5px;font-weight:800;color:#6f6788}
+  #build-dock .glade-swatches button{width:30px;height:30px;min-height:30px}
+  /* Étages : petite pastille en bas à gauche, au-dessus du dock */
+  #build-floorbar{position:absolute;left:10px;z-index:35;display:none;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    align-items:center;gap:3px;padding:4px;border-radius:999px;
+    background:rgba(255,255,255,.94);border:1px solid rgba(226,220,242,.9);
+    box-shadow:0 8px 22px rgba(76,29,149,.18);backdrop-filter:blur(6px)}
+  #app.build-open #build-floorbar{display:flex}
+  #build-floorbar button{border:0;background:transparent;color:#4c1d95;
+    border-radius:999px;min-width:38px;min-height:36px;padding:6px 9px;
+    font-size:13px;font-weight:800}
+  #build-floorbar button:active{background:#efeafd}
+  #build-floorbar button:disabled{opacity:.35}
+  #dock-floor{background:#efeafd!important;color:#4c1d95!important;font-size:12.5px!important}
+  #dock-basement{display:none!important}
+  #app[data-build-step="2"] #dock-basement,
+  #app[data-build-step="3"] #dock-basement{display:block!important;font-size:12px}
+  #dock-house-rotate,#dock-rotate{display:none!important}
+  /* Aperçu : la maison seule, dock et étapes effacés */
+  #app.build-preview #build-dock,#app.build-preview #build-steps,
+  #app.build-preview #build-floorbar,#app.build-preview #build-bar{display:none!important}
+  @media (prefers-color-scheme:dark){
+    .bt-round,#build-steps,#build-dock,#build-strip,#build-floorbar{
+      background:rgba(32,23,56,.95);border-color:rgba(62,47,107,.95);color:#f6f3ff}
+    #app.build-open #build-bar{background:rgba(32,23,56,.9);color:#f6f3ff}
+    #build-bar .bb-sub{color:#c6bde4}
+    #build-steps button{color:#c6bde4}
+    #build-steps button .n{background:#32245e;color:#c4b5fd}
+    #build-floorbar button{color:#e9e2ff}
+    #dock-floor{background:#32245e!important;color:#e9e2ff!important}
+    #build-dock .catalog button{background:#2a1f4a;color:#f6f3ff}
+    #build-dock .glade-lab{color:#c6bde4}}
+  @media (max-width:760px){
+    header{gap:5px;padding:0 6px}
+    header .head-icon{width:32px;height:32px;min-height:32px}
+    header #btn-fullscreen,header #btn-more{width:32px;height:32px;min-height:32px;flex:none}
+    #build-top{top:8px;left:8px;right:8px;flex-wrap:wrap}
+    .bt-round{width:40px;height:40px;min-height:40px}
+    #btn-build-back{width:auto;padding:0 12px}
+    #build-steps{order:3;margin:2px auto 0}
+    #build-steps button{padding:6px 10px;font-size:12.5px;min-height:34px}
+    #app.build-open #build-bar{top:108px;max-width:calc(100vw - 20px)}
+    #build-dock{bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      padding:7px;border-radius:23px}
+    #build-dock #tools{gap:5px}
+    #build-dock #tools button{min-width:0;min-height:58px;font-size:10.5px;
+      padding:7px 1px 6px;border-radius:16px}
+    #build-dock #tools button .ic,#build-dock #tools button .ic svg{width:23px;height:23px}
+    #build-dock #tools button.tool-valider{font-size:12px;flex-basis:84px}
+    #build-floorbar{left:8px;
+      bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #app.build-open #zoomctl{right:8px;top:44%}
+  }
+  @media (max-height:500px){
+    #build-dock #tools button{min-height:50px;padding:5px 1px 4px}
+    #build-floorbar{bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+
 </style>
 </head>
 <body>
@@ -1746,7 +1913,7 @@
     <div class="spacer"></div>
     <button class="head-icon" id="btn-map" title="Carte de Valfleur" aria-label="Carte de Valfleur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-5 2v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></button>
     <button class="head-icon muted" id="btn-sound" title="Sons doux : coupés" aria-label="Activer les sons doux" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="m16 9 5 6M21 9l-5 6"/></svg></button>
-    <button id="btn-fullscreen" title="Plein écran" aria-label="Plein écran">⛶</button>
+    <button id="btn-fullscreen" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
     <button id="btn-account" title="Ton compte : pseudo et apparence de ton mim">Compte</button>
     <button id="btn-help" title="Revoir le tutoriel pas à pas">Aide</button>
     <button id="btn-more" aria-haspopup="true" aria-expanded="false" aria-label="Menu : parcelles, classements, ma vie, maître du jeu, compte, aide, charte" title="Menu">•••</button>
@@ -1777,10 +1944,38 @@
         <button id="zoom-in" aria-label="Zoomer">+</button>
         <button id="zoom-out" aria-label="Dézoomer">−</button>
         <button id="zoom-home" aria-label="Retour à la maison" title="Retour à la maison" style="font-size:15px">⌂</button>
+        <button id="btn-view-rotate" aria-label="Tourner la ville" title="Tourner la ville"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></button>
+        <button id="btn-view-xray" aria-label="Transparence des bâtiments" title="Transparence des bâtiments" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5" opacity=".55"/></svg></button>
       </div>
       <div id="sysline" role="status" aria-live="polite"></div>
       <div id="objective" role="status"><span class="obj-txt" id="obj-txt"></span><button id="obj-show" aria-label="Montrer">→</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
-      <div id="build-bar"><span class="bb-title" id="build-bar-title">Dessiner<span class="bb-sub" id="build-bar-sub">Glisse ton doigt, la maison pousse · gratuit</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span><button id="btn-build-preview" aria-label="Aperçu avec toit">Aperçu</button><button id="btn-build-share" aria-label="Partager ma maison : vidéo timelapse ou image avant après">Partager ma maison</button><button id="btn-build-back">Parc</button></div>
+      <div id="build-top">
+        <div class="bt-cluster">
+          <button class="bt-round" id="btn-build-back" aria-label="Retour au parc" title="Retour au parc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 13 9-8 9 8"/><path d="M6 11v9h12v-9"/></svg>Parc</button>
+          <button class="bt-round" id="btn-undo" aria-label="Annuler" title="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+          <button class="bt-round" id="btn-redo" aria-label="Refaire" title="Refaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 5 4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+          <button class="bt-round" id="dock-plus" aria-label="Plus : immeuble, sauvegarde, fichier" title="Plus">•••</button>
+        </div>
+        <nav id="build-steps" aria-label="Étapes de construction">
+          <button type="button" data-build-step="1"><span class="n">1</span>Extérieur</button>
+          <button type="button" data-build-step="2"><span class="n">2</span>Intérieur</button>
+          <button type="button" data-build-step="3"><span class="n">3</span>Meubles</button>
+        </nav>
+        <div class="bt-cluster">
+          <button class="bt-round" id="btn-build-preview" aria-label="Aperçu avec toit" title="Aperçu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="bt-round" id="btn-build-share" aria-label="Partager ma maison : vidéo timelapse ou image avant après" title="Partager ma maison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></button>
+          <button class="bt-round" id="btn-fullscreen-build" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
+        </div>
+      </div>
+      <div id="build-bar"><span class="bb-title" id="build-bar-title">Maison<span class="bb-sub" id="build-bar-sub">Glisse sur les carrés, relâche, elle pousse</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span></div>
+      <div id="build-floorbar" aria-label="Étage en cours">
+        <button id="dock-down" aria-label="Descendre d'un étage" title="Descendre d'un étage">↓</button>
+        <button id="dock-floor" aria-label="Étage en cours">RDC</button>
+        <button id="dock-up" aria-label="Monter d'un étage" title="Monter / ajouter un étage">↑</button>
+        <button id="dock-basement" aria-label="Aller au sous-sol">Sous-sol</button>
+        <button id="dock-house-rotate" aria-label="Pivoter la maison" title="Pivoter la maison">⟳</button>
+        <button id="dock-rotate" aria-label="Pivoter l'élément" title="Pivoter l'élément">↻</button>
+      </div>
       <div id="build-dock" aria-label="Outils de construction">
         <div id="build-strip">
           <div id="strip-glade">
@@ -1807,17 +2002,6 @@
           <div id="strip-catalog"><div class="strip-palette-slot"></div><div class="catalog" id="catalog"></div></div>
         </div>
         <div class="tools" id="tools"></div>
-        <div class="dock-actions">
-          <button class="dock-icon" id="btn-undo" aria-label="Revenir en arrière" title="Revenir en arrière">↩</button>
-          <button id="dock-down" aria-label="Descendre d'un étage" title="Descendre d'un étage">↓</button>
-          <button id="dock-floor" aria-label="Étage en cours">RDC</button>
-          <button id="dock-up" aria-label="Monter d'un étage" title="Monter / ajouter un étage">↑</button>
-          <button id="dock-basement" aria-label="Aller au sous-sol">Sous-sol</button>
-          <button class="dock-icon" id="dock-house-rotate" aria-label="Pivoter la maison" title="Pivoter la maison">⟳</button>
-          <button class="dock-icon" id="dock-rotate" aria-label="Pivoter l'élément" title="Pivoter l'élément">↻</button>
-          <button class="dock-icon" id="dock-plus" aria-label="Plus : immeuble, sauvegarde" title="Plus">•••</button>
-          <button id="dock-parc" aria-label="Retour au parc">Parc</button>
-        </div>
       </div>
       <div id="joystick" aria-hidden="true"><div id="joy-knob"></div></div>
       <button id="btn-actions" aria-haspopup="true" aria-expanded="false">Actions</button>
@@ -2478,9 +2662,52 @@ const NET={online:false,started:false,players:new Map(),chatSeen:new Set(),
   chatPrimed:false,seq:0,lastChat:0,meteo:null,joueursTotal:0,fails:0,
   offlineNoted:false,source:null,pollTimer:null,presenceTimer:null,
   mondeTimer:null,retryTimer:null};
+/* Vue de la ville : rotation en 4 orientations isométriques,
+   perspective (inclinaison du sol), transparence des bâtiments. */
+let VIEW_ROT=0,VIEW_TILT=1,VIEW_XRAY=false;
+function rotXY(x,y){
+  if(VIEW_ROT===1)return[y,-x];
+  if(VIEW_ROT===2)return[-x,-y];
+  if(VIEW_ROT===3)return[-y,x];
+  return[x,y];
+}
+function unrotXY(x,y){
+  if(VIEW_ROT===1)return[-y,x];
+  if(VIEW_ROT===2)return[-x,-y];
+  if(VIEW_ROT===3)return[y,-x];
+  return[x,y];
+}
+const dep=(x,y)=>{const r=rotXY(x,y);return r[0]+r[1];};
+/* Transparence : ce qui est devant le joueur et le cache s'efface
+   en douceur quand elle est active. */
+function xrayAlpha(x,y){
+  if(!VIEW_XRAY||typeof S==="undefined"||!S.player)return 1;
+  if(dep(x,y)<=dep(S.player.x,S.player.y)+0.15)return 1;
+  const a=iso(x,y,0),b=iso(S.player.x,S.player.y,0);
+  const d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const near=190*cam.scale+50;
+  if(d>near)return 1;
+  return 0.16+0.84*Math.pow(d/near,1.6);
+}
+function rotateView(dir){
+  const c=worldAt(CW/2,CH/2);
+  VIEW_ROT=((VIEW_ROT+(dir||1))%4+4)%4;
+  const p=iso(c.x,c.y,0);
+  cam.ox+=CW/2-p[0];cam.oy+=CH/2-p[1];
+  const b=$("#btn-view-rotate");
+  if(b)b.style.transform="rotate("+(VIEW_ROT*90)+"deg)";
+}
+function toggleXray(){
+  VIEW_XRAY=!VIEW_XRAY;
+  const b=$("#btn-view-xray");
+  if(b){b.classList.toggle("on",VIEW_XRAY);
+    b.setAttribute("aria-pressed",VIEW_XRAY?"true":"false");}
+  toast(VIEW_XRAY?"Transparence activée : rien ne te cache":"Transparence désactivée");
+}
 function worldAt(sx,sy){
-  const a=(sx-cam.ox)/(64*cam.scale),b=(sy-cam.oy)/(32*cam.scale);
-  return {x:(a+b)/2,y:(b-a)/2};
+  const a=(sx-cam.ox)/(64*cam.scale),b=(sy-cam.oy)/(32*cam.scale*VIEW_TILT);
+  const w=unrotXY((a+b)/2,(b-a)/2);
+  return {x:w[0],y:w[1]};
 }
 /* Zoom ancré : le point du monde sous le doigt (ou le curseur,
    ou le centre) reste exactement sous le doigt. */
@@ -2513,7 +2740,7 @@ function zoomFollowCheck(sx,sy){
 }
 /* Échelle unique : tuile isométrique 128 x 64 px = 1 x 1 m.
    Verticale : 64 px = 1 m, donc mur de 2,6 m = 166 px (à l'échelle 1). */
-const tw=()=>128*cam.scale, th=()=>64*cam.scale, wallH=()=>166*cam.scale;
+const tw=()=>128*cam.scale, th=()=>64*cam.scale*VIEW_TILT, wallH=()=>166*cam.scale;
 const M=()=>64*cam.scale; /* 1 mètre vertical en pixels */
 let OBJ_ROT=null; /* rotation de l'élément dessiné : 0..3, autour de sa case */
 const iso=(x,y,z=0)=>{
@@ -2524,7 +2751,8 @@ const iso=(x,y,z=0)=>{
     else{const t=dx;dx=dy;dy=-t;}
     x=OBJ_ROT.cx+dx;y=OBJ_ROT.cy+dy;
   }
-  return[cam.ox+(x-y)*tw()/2, cam.oy+(x+y)*th()/2-(z||0)];
+  const r=rotXY(x,y);
+  return[cam.ox+(r[0]-r[1])*tw()/2, cam.oy+(r[0]+r[1])*th()/2-(z||0)];
 };
 function shade(hex,f){
   const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
@@ -2578,6 +2806,7 @@ function drawBox(x,y,w,d,h,color,z){
 }
 function drawTree(x,y,z,color,s){
   s=s||1;const p=iso(x,y,z),u=cam.scale*s*3.4; /* arbre ≈ 4 m */
+  ctx.save();ctx.globalAlpha*=xrayAlpha(x,y);
   /* ombre portée douce, décalée selon la lumière */
   ctx.fillStyle="rgba(28,44,34,.20)";ctx.beginPath();
   ctx.ellipse(p[0]+14*u,p[1]+4*u,20*u,7.5*u,-0.18,0,7);ctx.fill();
@@ -2598,12 +2827,14 @@ function drawTree(x,y,z,color,s){
   ctx.fillStyle="rgba(20,36,26,.16)";
   [[10,-26,8],[-2,-24,7]].forEach(([dx,dy,r])=>{
     ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,r*u,0,7);ctx.fill();});
+  ctx.restore();
 }
 function drawObject(o,z){
   const x=o.x+0.5,y=o.y+0.5,c=o.color; /* meubles à taille humaine */
   const prevRot=OBJ_ROT;
   OBJ_ROT=o.rot?{cx:x,cy:y,rot:o.rot%4}:null;
-  try{drawObjectBody(o,z,x,y,c);}finally{OBJ_ROT=prevRot;}
+  ctx.save();ctx.globalAlpha*=xrayAlpha(x,y);
+  try{drawObjectBody(o,z,x,y,c);}finally{OBJ_ROT=prevRot;ctx.restore();}
 }
 function drawObjectBody(o,z,x,y,c){
   const u=2*cam.scale*(o.layer==="surface"?0.6:1); /* petit objet sur une surface */
@@ -2740,19 +2971,34 @@ function drawFountain(x,y,z,s){
   });
 }
 function wallEndpoints(w,z){
-  const c=iso(w.x+0.5,w.y+0.5,z);
-  if(w.side==="x0") return [[c[0]-tw()/2,c[1]],[c[0],c[1]-th()/2]];
-  return [[c[0],c[1]-th()/2],[c[0]+tw()/2,c[1]]];
+  /* vrais coins du mur : juste dans les 4 orientations */
+  if(w.side==="x0") return [iso(w.x,w.y+1,z),iso(w.x,w.y,z)];
+  return [iso(w.x,w.y,z),iso(w.x+1,w.y,z)];
 }
 function drawWall(w,z,cutaway,alpha){
-  /* Mur de 2,6 m avec épaisseur (0,16 m). En construction, coupé à
-     environ 1 m : on voit l'intérieur par-dessus, comme une maquette. */
-  const [a,b]=wallEndpoints(w,z),h=cutaway?M()*1.0:wallH();
+  /* Mur de 2,6 m avec épaisseur (0,16 m). En vue intérieure, les
+     murs du fond gardent leur vraie hauteur (le cube fait alors
+     les deux tiers du mur) ; devant et cloisons sont coupés à
+     1,35 m pour voir par-dessus, comme une maquette. */
+  const [a,b]=wallEndpoints(w,z);
+  let h=wallH();
+  if(cutaway){
+    const r=typeof gladeRect==="function"?gladeRect():null;
+    /* murs du fond selon l'orientation de la vue */
+    const back=r&&!w.interior&&(
+      VIEW_ROT===0?((w.side==="x0"&&w.x===Math.round(r.x))||(w.side==="y0"&&w.y===Math.round(r.y)))
+      :VIEW_ROT===1?((w.side==="x0"&&w.x===Math.round(r.x+r.w))||(w.side==="y0"&&w.y===Math.round(r.y)))
+      :VIEW_ROT===2?((w.side==="x0"&&w.x===Math.round(r.x+r.w))||(w.side==="y0"&&w.y===Math.round(r.y+r.h)))
+      :((w.side==="x0"&&w.x===Math.round(r.x))||(w.side==="y0"&&w.y===Math.round(r.y+r.h))));
+    h=back?wallH():M()*1.35;
+  }
+  const fullH=h>=wallH()-1;
   const a2=[a[0],a[1]-h],b2=[b[0],b[1]-h];
-  const thick=w.side==="x0"?[tw()/2*0.16,th()/2*0.16]:[-tw()/2*0.16,th()/2*0.16];
+  const t0=iso(w.x,w.y,z),t1=w.side==="x0"?iso(w.x+0.16,w.y,z):iso(w.x,w.y+0.16,z);
+  const thick=[t1[0]-t0[0],t1[1]-t0[1]];
   const ai=[a[0]+thick[0],a[1]+thick[1]],bi=[b[0]+thick[0],b[1]+thick[1]];
   const ai2=[ai[0],ai[1]-h],bi2=[bi[0],bi[1]-h];
-  ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+  ctx.save();ctx.globalAlpha=(alpha==null?1:alpha)*xrayAlpha(w.x+0.5,w.y+0.5);
   const glass=w.material==="verre";
   const outer=glass?"rgba(150,210,240,.72)":shade(w.color,w.side==="x0"?0.90:1.03);
   const inner=glass?"rgba(170,220,245,.55)":shade(w.color,w.side==="x0"?1.06:0.94);
@@ -2769,11 +3015,11 @@ function drawWall(w,z,cutaway,alpha){
   }
   if(w.type==="door"){
     /* porte franchissable : 0,9 m de large, 2,1 m de haut, seuil au sol */
-    const dh=cutaway?h:M()*2.1;
+    const dh=fullH?M()*2.1:h;
     const d1=lerp(a,b,0.05),d2=lerp(a,b,0.95);
     const leaf=shade(w.color==="#e3d5b8"?"#8a5a3b":w.color,0.82);
     poly([d1,d2,[d2[0],d2[1]-dh],[d1[0],d1[1]-dh]],leaf,"rgba(60,40,20,.55)",1.6);
-    if(!cutaway){
+    if(fullH){
       const p1=lerp(a,b,0.16),p2=lerp(a,b,0.84);
       poly([[p1[0],p1[1]-dh*0.52],[p2[0],p2[1]-dh*0.52],[p2[0],p2[1]-dh*0.92],[p1[0],p1[1]-dh*0.92]],
         shade(leaf,1.12),"rgba(60,40,20,.35)",1.2);
@@ -2787,7 +3033,7 @@ function drawWall(w,z,cutaway,alpha){
   }
   if(w.type==="window"){
     /* fenêtre lumineuse : 0,9 m de large, allège 0,9 m, hauteur 1,4 m */
-    const bot=cutaway?h*0.18:M()*0.9, top=cutaway?h*0.92:M()*2.3;
+    const bot=fullH?M()*0.9:h*0.18, top=fullH?M()*2.3:h*0.92;
     const w1=lerp(a,b,0.06),w2=lerp(a,b,0.94);
     const grad=ctx.createLinearGradient(w1[0],w1[1]-top,w2[0],w2[1]-bot);
     grad.addColorStop(0,"rgba(215,240,248,.96)");
@@ -2811,6 +3057,7 @@ function drawWall(w,z,cutaway,alpha){
 function drawRoofRect(r,z,color,alpha){
   /* Toit en un bloc sur l'empreinte de la maison, débord de 0,3 m,
      faîtage le long du grand côté. */
+  alpha=(alpha==null?1:alpha)*xrayAlpha(r.x+r.w/2,r.y+r.h/2);
   const ov=0.3;
   const x0=r.x-ov,y0=r.y-ov,x1=r.x+r.w+ov,y1=r.y+r.h+ov;
   const rh=clamp(Math.min(r.w,r.h)*0.34,0.8,2.1)*M();
@@ -2848,21 +3095,21 @@ function collectLevel(draws,level,levelIdx,opts){
      sols et tapis d'abord, puis murs, meubles et cubes selon
      leur place. Un meuble haut devant cache ce qui est derrière ;
      un meuble bas ne cache jamais le cube (voir draw()). */
-  Object.values(level.floors).forEach(f=>draws.push({d:-50+levelIdx+(f.x+f.y)*0.001,fn:()=>{
+  Object.values(level.floors).forEach(f=>draws.push({d:-50+levelIdx+dep(f.x,f.y)*0.001,fn:()=>{
     diamond(f.x,f.y,z+1,f.material==="marbre"?"#f7f3ea":shade(f.color,1),"rgba(90,60,30,.18)");
     if(f.material==="bois"){const c=iso(f.x+0.5,f.y+0.5,z+1);ctx.strokeStyle="rgba(120,80,40,.3)";ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(c[0]-tw()*0.3,c[1]-th()*0.1);ctx.lineTo(c[0]+tw()*0.3,c[1]+th()*0.2);ctx.stroke();}
   }}));
   if(!opts.noWalls)Object.values(level.walls).forEach(w=>{
-    draws.push({d:w.x+w.y+0.5+(w.side==="y0"?0.05:0)+levelIdx*0.02,fn:()=>drawWall(w,z,opts.cutaway,opts.wallAlpha)});
+    draws.push({d:dep(w.x,w.y)+0.5+(w.side==="y0"?0.05:0)+levelIdx*0.02,fn:()=>drawWall(w,z,opts.cutaway,opts.wallAlpha)});
   });
   level.objects.forEach(o=>{
     if(o.type==="tapis"||o.layer==="floor"){
-      draws.push({d:-49+levelIdx+(o.x+o.y)*0.001,fn:()=>drawObject(o,z)});
+      draws.push({d:-49+levelIdx+dep(o.x,o.y)*0.001,fn:()=>drawObject(o,z)});
       return;
     }
     const raise=o.layer==="surface"?(SUPPORT_H[o.supportType]||36)*cam.scale:0;
-    const d=o.x+o.y+1+(o.layer==="surface"?0.03:TALL_OBJ[o.type]?0.35:0)+levelIdx*0.02;
+    const d=dep(o.x,o.y)+1+(o.layer==="surface"?0.03:TALL_OBJ[o.type]?0.35:0)+levelIdx*0.02;
     draws.push({d,fn:()=>drawObject(o,z+raise)});
   });
   if(opts.rooms&&level.rooms&&cam.scale>=1.02){
@@ -2871,7 +3118,7 @@ function collectLevel(draws,level,levelIdx,opts){
          touchée, en construction comme en visite. */
       const tapped=tappedLabel&&tappedLabel.room===room.name&&now()<tappedLabel.until;
       if(!tapped)return;
-      draws.push({d:60+room.x+room.y,fn:()=>{
+      draws.push({d:60+dep(room.x,room.y),fn:()=>{
         const c=iso(room.x+room.w/2,room.y+room.h/2,z+4);
         ctx.font="700 "+Math.min(16,Math.max(11,9+4*cam.scale))+"px 'Source Sans 3',sans-serif";
         const w=ctx.measureText(room.name).width+16;
@@ -2881,7 +3128,7 @@ function collectLevel(draws,level,levelIdx,opts){
         ctx.fillText(room.name,c[0],c[1]+1);ctx.textBaseline="alphabetic";
       }});
     });
-    if(level.stairs)draws.push({d:level.stairs.x+level.stairs.y+0.9,
+    if(level.stairs)draws.push({d:dep(level.stairs.x,level.stairs.y)+0.9,
       fn:()=>drawObject({type:"escalier",x:level.stairs.x,y:level.stairs.y,
         color:"#8a6a4a",rot:0},z)});
     if(levelIdx===-1||level.garage){
@@ -2909,8 +3156,8 @@ function collectLevel(draws,level,levelIdx,opts){
       const rect={x:Math.min(...xs),y:Math.min(...ys),
         w:Math.max(...xs)-Math.min(...xs)+1,h:Math.max(...ys)-Math.min(...ys)+1};
       if(rect.w*rect.h===tiles.length){
-        draws.push({d:200+rect.x+rect.y,fn:()=>drawRoofRect(rect,opts.roofZ,tiles[0].color,opts.roofAlpha)});
-      }else tiles.forEach(r=>draws.push({d:200+r.x+r.y,fn:()=>drawRoofTile(r,opts.roofZ,opts.roofAlpha)}));
+        draws.push({d:200+dep(rect.x,rect.y),fn:()=>drawRoofRect(rect,opts.roofZ,tiles[0].color,opts.roofAlpha)});
+      }else tiles.forEach(r=>draws.push({d:200+dep(r.x,r.y),fn:()=>drawRoofTile(r,opts.roofZ,opts.roofAlpha)}));
     }
   }
 }
@@ -3093,25 +3340,28 @@ function drawGladeIvy(r,face,len,Hm,rand){
 function drawGladeHouse(r,opts){
   opts=opts||{};
   const g=S.glade,rand=mulberry((g.seed||7)*7919+Math.round(r.w*10)*131+Math.round(r.h*10)*17);
-  const Hpx=opts.cutaway?M()*0.95:gladeWallH(),Hm=Hpx/M();
-  ctx.save();if(opts.alpha!=null)ctx.globalAlpha=opts.alpha;
+  const Hpx=opts.cutaway?M()*1.35:gladeWallH(),Hm=Hpx/M();
+  ctx.save();ctx.globalAlpha=(opts.alpha!=null?opts.alpha:1)*xrayAlpha(r.x+r.w/2,r.y+r.h/2);
   /* ombre douce */
   ctx.save();ctx.translate(15*cam.scale,8*cam.scale);
   rectPoly(r,1,"rgba(28,44,34,.20)");ctx.restore();
   const wall=g.wall,front=shade(wall,1.0),side=shade(wall,0.88);
+  /* faces visibles selon l'orientation de la ville */
+  const VF=[["front","side"],["front","west"],["back","west"],["back","side"]][VIEW_ROT];
+  const F1=VF[0],F2=VF[1];
   const gradF=ctx.createLinearGradient(0,iso(r.x,r.y+r.h,0)[1]-Hpx,0,iso(r.x,r.y+r.h,0)[1]);
   gradF.addColorStop(0,shade(wall,1.07));gradF.addColorStop(1,shade(wall,0.94));
   const gradS=ctx.createLinearGradient(0,iso(r.x+r.w,r.y,0)[1]-Hpx,0,iso(r.x+r.w,r.y,0)[1]);
   gradS.addColorStop(0,shade(wall,0.95));gradS.addColorStop(1,shade(wall,0.83));
   /* faces visibles : devant (+y) et côté (+x) */
-  poly([facePt(r,"front",0,0),facePt(r,"front",r.w,0),
-        facePt(r,"front",r.w,Hm),facePt(r,"front",0,Hm)],gradF);
-  poly([facePt(r,"side",0,0),facePt(r,"side",r.h,0),
-        facePt(r,"side",r.h,Hm),facePt(r,"side",0,Hm)],gradS);
+  poly([facePt(r,F1,0,0),facePt(r,F1,r.w,0),
+        facePt(r,F1,r.w,Hm),facePt(r,F1,0,Hm)],gradF);
+  poly([facePt(r,F2,0,0),facePt(r,F2,r.h,0),
+        facePt(r,F2,r.h,Hm),facePt(r,F2,0,Hm)],gradS);
   /* soubassement de pierre + frise bois sous l'avant-toit */
-  ["front","side"].forEach(face=>{
-    const len=face==="front"?r.w:r.h;
-    faceQuad(r,face,0,len,0,0.38,face==="front"?"#b8ab90":"#a89a7e");
+  [F1,F2].forEach(face=>{
+    const len=face===F1?r.w:r.h;
+    faceQuad(r,face,0,len,0,0.38,face===F1?"#b8ab90":"#a89a7e");
     faceQuad(r,face,0,len,Hm-0.20,Hm,"#8a6a4a");
     for(let u=0.3;u<len;u+=0.62){
       const p=facePt(r,face,u,0.19);
@@ -3126,23 +3376,23 @@ function drawGladeHouse(r,opts){
   const fh=floorHeightM();
   /* bandes entre étages : on lit le nombre d'étages d'un coup d'œil */
   for(let i=1;i<S.levels.length;i++){
-    faceQuad(r,"front",0,r.w,i*fh-0.09,i*fh+0.03,"#b8ab90");
-    faceQuad(r,"side",0,r.h,i*fh-0.09,i*fh+0.03,"#a89a7e");
+    faceQuad(r,F1,0,r.w,i*fh-0.09,i*fh+0.03,"#b8ab90");
+    faceQuad(r,F2,0,r.h,i*fh-0.09,i*fh+0.03,"#a89a7e");
   }
   /* une rangée de fenêtres par étage, troisième étage compris */
   for(let i=0;growStage>0.42&&i<S.levels.length;i++){
     const vBase=i*fh+0.92;
     for(let u=0.95;u<r.w-0.55;u+=1.55){
-      if(i===0&&dFace==="front"&&Math.abs(u-doorU)<1.05)continue;
-      drawGladeWindow(r,"front",u,vBase,rand,!apt&&i===0&&rand()>0.35);
+      if(i===0&&dFace===F1&&Math.abs(u-doorU)<1.05)continue;
+      drawGladeWindow(r,F1,u,vBase,rand,!apt&&i===0&&rand()>0.35);
     }
     for(let u=0.95;u<r.h-0.55;u+=1.65){
-      if(i===0&&dFace==="side"&&Math.abs(u-doorU)<1.05)continue;
-      drawGladeWindow(r,"side",u,vBase,rand,!apt&&i===0&&rand()>0.5);
+      if(i===0&&dFace===F2&&Math.abs(u-doorU)<1.05)continue;
+      drawGladeWindow(r,F2,u,vBase,rand,!apt&&i===0&&rand()>0.5);
     }
     if(apt&&i>0){
       /* balcons d'appartement, simples et légers */
-      [["front",r.w],["side",r.h]].forEach(([face,len])=>{
+      [[F1,r.w],[F2,r.h]].forEach(([face,len])=>{
         faceQuad(r,face,0.45,len-0.45,i*fh+0.78,i*fh+0.88,"#8a7c5f");
         ctx.strokeStyle="rgba(60,50,38,.65)";ctx.lineWidth=Math.max(1.2,2.4*cam.scale);
         for(let u=0.55;u<len-0.5;u+=0.42){
@@ -3155,11 +3405,11 @@ function drawGladeHouse(r,opts){
     }
   }
   if(!apt&&growStage>0.74){
-    drawGladeIvy(r,"front",r.w,Math.min(Hm,fh*2.2),rand);
-    drawGladeIvy(r,"side",r.h,Math.min(Hm,fh*2.2),rand);
+    drawGladeIvy(r,F1,r.w,Math.min(Hm,fh*2.2),rand);
+    drawGladeIvy(r,F2,r.h,Math.min(Hm,fh*2.2),rand);
   }
   /* porte d'entrée sur le côté choisi par la rotation */
-  if(growStage>0.54&&(dFace==="front"||dFace==="side")){
+  if(growStage>0.54&&(dFace===F1||dFace===F2)){
     const doorTop=2.12;
     archedShape(r,dFace,doorU,1.06,0,doorTop+0.10);ctx.fillStyle="#f7f1e2";ctx.fill();
     archedShape(r,dFace,doorU,0.92,0,doorTop);
@@ -3196,7 +3446,7 @@ function drawGladeHouse(r,opts){
     /* porte de garage du sous-sol, selon la grosseur de la maison */
     const gs=S.basement?garageSize(r):0;
     if(gs){
-      const faceLen=dFace==="front"?r.w:r.h;
+      const faceLen=(dFace==="front"||dFace==="back")?r.w:r.h;
       const gw=gs===2?2.3:1.45;
       let gu=doorU+(doorU<faceLen/2?1:-1)*(0.85+gw/2);
       gu=clamp(gu,gw/2+0.25,faceLen-gw/2-0.25);
@@ -3934,7 +4184,8 @@ function drawAvatar(person,isPlayer){
   const dxw=person.tx-person.x,dyw=person.ty-person.y;
   const moving=!requesting&&Math.hypot(dxw,dyw)>0.05;
   if(moving){
-    const sx=dxw-dyw,sy=(dxw+dyw)*0.5,m=Math.hypot(sx,sy)||1;
+    const rd=rotXY(dxw,dyw);
+    const sx=rd[0]-rd[1],sy=(rd[0]+rd[1])*0.5,m=Math.hypot(sx,sy)||1;
     person.face={x:sx/m,y:sy/m};
   }
   const rawFace=person.face||{x:0.35,y:0.85};
@@ -3947,7 +4198,9 @@ function drawAvatar(person,isPlayer){
   person._lx=person.x;person._ly=person.y;
   const phase=person._walk*5.4;
   const p=iso(person.x,person.y,0);
-  const u=cam.scale*(person.scale||1)*3.52; /* cube ≈ 1,75 m */
+  /* Cube ≈ 1,65 m : environ les deux tiers d'un mur de 2,6 m,
+     même proportion dehors et dedans. */
+  const u=cam.scale*(person.scale||1)*3.30;
   const pose=requesting?"demande":(!moving&&person.pose&&now()<person.pose.until?person.pose.kind:null);
   const bounce=moving?Math.abs(Math.sin(phase))*3.4*u
     :pose==="danse"?Math.abs(Math.sin(now()/150))*4.5*u
@@ -4060,8 +4313,7 @@ function draw(){
   const season=seasonOf();
   /* seulement les tuiles visibles : rendu léger, même avec beaucoup
      de joueurs et des immeubles de 10 étages */
-  const inv=(sx,sy)=>{const a=(sx-cam.ox)/(tw()/2),b=(sy-cam.oy)/(th()/2);
-    return[(a+b)/2,(b-a)/2];};
+  const inv=(sx,sy)=>{const w=worldAt(sx,sy);return[w.x,w.y];};
   /* chargement visible seulement, avec marge d'anticipation */
   const margin=170;
   const corners=[inv(-margin,-margin),inv(CW+margin,-margin),inv(-margin,CH+margin),inv(CW+margin,CH+margin)];
@@ -4170,13 +4422,13 @@ function draw(){
   /* entités triées par profondeur */
   const draws=[];
   const treeCol=season.id==="automne"?"#b07a45":season.id==="hiver"?"#5d7a68":"#4d7d55";
-  PARK_TREES.forEach(([x,y],i)=>draws.push({d:x+y+1.35,fn:()=>drawTree(x+0.5,y+0.5,0,
+  PARK_TREES.forEach(([x,y],i)=>draws.push({d:dep(x,y)+1.35,fn:()=>drawTree(x+0.5,y+0.5,0,
     season.id==="automne"?(i%2?"#b07a45":"#9c6a4a"):i%3?treeCol:"#5d8a5e",1.12)}));
   /* arbres de lisière, hors parcelles */
   [[-3,6],[38,4],[-4,20],[39,22],[6,-4],[29,-4],[15,30],[24,31]].forEach(([x,y],i)=>
-    draws.push({d:x+y+1.35,fn:()=>drawTree(x+0.5,y+0.5,0,i%2?treeCol:"#5d8a5e",1.25)}));
+    draws.push({d:dep(x,y)+1.35,fn:()=>drawTree(x+0.5,y+0.5,0,i%2?treeCol:"#5d8a5e",1.25)}));
   /* massifs fleuris du parc */
-  [[11.5,10.6],[23.5,10.6],[11.5,15.2],[23.5,15.2]].forEach(([x,y])=>draws.push({d:x+y+0.1,fn:()=>{
+  [[11.5,10.6],[23.5,10.6],[11.5,15.2],[23.5,15.2]].forEach(([x,y])=>draws.push({d:dep(x,y)+0.1,fn:()=>{
     const p=iso(x,y,0),u=cam.scale;
     ctx.fillStyle="#5d8a5e";ctx.beginPath();ctx.ellipse(p[0],p[1],26*u,10*u,0,0,7);ctx.fill();
     for(let i=0;i<14;i++){
@@ -4185,19 +4437,19 @@ function draw(){
       ctx.beginPath();ctx.arc(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r*0.38-3*u,2.2*u,0,7);ctx.fill();
     }
   }}));
-  PARK_BENCHES.forEach(([x,y])=>draws.push({d:x+y+1,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
-  draws.push({d:17.5+12.5+0.35,fn:()=>drawFountain(17.5,12.5,0,2.4)});
+  PARK_BENCHES.forEach(([x,y])=>draws.push({d:dep(x,y)+1,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
+  draws.push({d:dep(17.5,12.5)+0.35,fn:()=>drawFountain(17.5,12.5,0,2.4)});
   if(typeof collectWorldEntities==="function")collectWorldEntities(draws,season,treeCol);
   if(typeof collectCreatorWorld==="function")collectCreatorWorld(draws);
   /* lampadaire devant la maison terminée */
   if(houseFinished()){
     const r=S.ownedRects[0];
-    draws.push({d:r.x+r.w/2+r.y+r.h+2.2,fn:()=>drawLamp(r.x+r.w/2+1.1,r.y+r.h+0.75)});
+    draws.push({d:dep(r.x+r.w/2,r.y+r.h)+2.2,fn:()=>drawLamp(r.x+r.w/2+1.1,r.y+r.h+0.75)});
   }
   S.lots.forEach(lot=>{
     if(lot.status==="built"){
       const r=lot.rect;
-      draws.push({d:r.x+r.w/2+r.y+r.h+2.2,fn:()=>drawLamp(r.x+r.w/2+1.1,r.y+r.h+0.75)});
+      draws.push({d:dep(r.x+r.w/2,r.y+r.h)+2.2,fn:()=>drawLamp(r.x+r.w/2+1.1,r.y+r.h+0.75)});
     }
   });
   /* ombres douces des bâtiments, puis bâtiments */
@@ -4216,7 +4468,7 @@ function draw(){
       collectLevel(draws,lot.level,0,{roof:true,roofZ:wallH()});
     }
     if(lot.status==="construction"){
-      draws.push({d:lot.rect.x+lot.rect.y+8,fn:()=>{
+      draws.push({d:dep(lot.rect.x+4,lot.rect.y+4),fn:()=>{
         const r=lot.rect,hgt=wallH()*(0.4+lot.progress*0.9);
         [[r.x+1,r.y+1],[r.x+r.w-1,r.y+1],[r.x+1,r.y+r.h-1],[r.x+r.w-1,r.y+r.h-1]].forEach(([x,y])=>{
           const p=iso(x,y,0);ctx.strokeStyle="#8a6a4a";ctx.lineWidth=4*cam.scale+1;
@@ -4239,7 +4491,8 @@ function draw(){
     const focusInHouse=viewC.x>gRect.x-0.7&&viewC.x<gRect.x+gRect.w+0.7&&
                        viewC.y>gRect.y-0.7&&viewC.y<gRect.y+gRect.h+0.7;
     const reveal=!ghosting&&cam.scale>=0.92&&(inside||focusInHouse);
-    const cut=!inBasement&&((S.mode==="build"&&(S.tool==="object"||BUILD.strip==="inside"||S.level>0))||
+    const cut=!inBasement&&!(typeof UI!=="undefined"&&UI.preview)&&
+      ((S.mode==="build"&&((BUILD.step||1)>=2||S.level>0))||
       (S.mode!=="build"&&(inside||reveal)));
     const parcel=gladeParcel(gRect);
     const shareGrow=(typeof SHARE_GROW!=="undefined"&&SHARE_GROW!=null)?SHARE_GROW:1;
@@ -4247,7 +4500,7 @@ function draw(){
     (shareGrow>0.30?["north","west","east","south"]:[]).forEach(side=>{
       const mx=side==="west"?parcel.x:side==="east"?parcel.x+parcel.w:parcel.x+parcel.w/2;
       const my=side==="north"?parcel.y:side==="south"?parcel.y+parcel.h:parcel.y+parcel.h/2;
-      draws.push({d:mx+my+0.15,fn:()=>drawGladeFenceSide(parcel,side,gRect)});
+      draws.push({d:dep(mx,my)+0.15,fn:()=>drawGladeFenceSide(parcel,side,gRect)});
     });
     /* un arbre de jardin, au coin le plus libre */
     const corners=[[parcel.x+1,parcel.y+1],[parcel.x+parcel.w-1,parcel.y+1],
@@ -4255,7 +4508,7 @@ function draw(){
       .sort((a,b)=>Math.hypot(b[0]-gRect.x-gRect.w/2,b[1]-gRect.y-gRect.h/2)-
                    Math.hypot(a[0]-gRect.x-gRect.w/2,a[1]-gRect.y-gRect.h/2))[0];
     if(Math.hypot(corners[0]-gRect.x-gRect.w/2,corners[1]-gRect.y-gRect.h/2)>3.4)
-      draws.push({d:corners[0]+corners[1]+1.2,fn:()=>drawTree(corners[0],corners[1],0,"#4d7d55",1.02)});
+      draws.push({d:dep(corners[0],corners[1])+1.2,fn:()=>drawTree(corners[0],corners[1],0,"#4d7d55",1.02)});
     if(inBasement){
       collectLevel(draws,S.basement,0,{cutaway:true,roof:false,rooms:true});
     }else if(cut&&!ghosting){
@@ -4263,10 +4516,10 @@ function draw(){
         :clamp(S.playerFloor||0,0,S.levels.length-1);
       const lv=S.levels[cur];
       if(lv)collectLevel(draws,lv,0,{cutaway:true,roof:false,rooms:true});
-      draws.push({d:gRect.x+gRect.w+gRect.y+gRect.h-0.1,
+      draws.push({d:dep(gRect.x+gRect.w,gRect.y+gRect.h)-0.1,
         fn:()=>drawGladeHouse(gRect,{cutaway:true})});
     }else{
-      draws.push({d:gRect.x+gRect.y+gRect.w/2+gRect.h/2+0.8,
+      draws.push({d:dep(gRect.x+gRect.w/2,gRect.y+gRect.h/2)+0.8,
         fn:()=>drawGladeHouse(gRect,{alpha:ghosting?0.88:1})});
     }
   }else if(S.mode==="build"&&S.level===-1&&S.basement){
@@ -4274,7 +4527,7 @@ function draw(){
     if(gladeRect()){
       draws.push({d:-45,fn:()=>drawGladeGardenGround(gladeRect())});
       ["north","west","east","south"].forEach(side=>{
-        draws.push({d:parcel2.x+parcel2.y+0.15,
+        draws.push({d:dep(parcel2.x,parcel2.y)+0.15,
           fn:()=>drawGladeFenceSide(parcel2,side,gladeRect())});
       });
     }
@@ -4297,10 +4550,10 @@ function draw(){
   /* Le cube passe devant les meubles bas voisins : toujours
      visible, visage compris. Un meuble haut juste devant
      (bibliothèque, arbre) le cache encore, comme en vrai. */
-  S.neighbors.forEach(n=>draws.push({d:n.x+n.y+1.15,fn:()=>drawAvatar(n,false)}));
-  if(NET.online)NET.players.forEach(n=>draws.push({d:n.x+n.y+1.15,fn:()=>drawAvatar(n,false)}));
+  S.neighbors.forEach(n=>draws.push({d:dep(n.x,n.y)+1.15,fn:()=>drawAvatar(n,false)}));
+  if(NET.online)NET.players.forEach(n=>draws.push({d:dep(n.x,n.y)+1.15,fn:()=>drawAvatar(n,false)}));
   if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>draws.push({d:c.x+c.y+1.15,fn:()=>drawAvatar(c,false)}));
-  draws.push({d:S.player.x+S.player.y+1.15,fn:()=>drawAvatar(S.player,true)});
+  draws.push({d:dep(S.player.x,S.player.y)+1.15,fn:()=>drawAvatar(S.player,true)});
   draws.sort((a,b)=>a.d-b.d).forEach(d=>d.fn());
   if(typeof drawBuildSquares==="function")drawBuildSquares();
   /* pseudo des autres joueurs : en bulle seulement de près */
@@ -4368,8 +4621,7 @@ function focusOn(x,y,scale,keepFollow){
   if(!keepFollow)CAM.follow=false;
 }
 function pickTile(sx,sy){
-  const a=(sx-cam.ox)/(tw()/2),b=(sy-cam.oy)/(th()/2);
-  const fx=(a+b)/2,fy=(b-a)/2;
+  const w=worldAt(sx,sy),fx=w.x,fy=w.y;
   const x=Math.floor(fx),y=Math.floor(fy);
   const lx=fx-x,ly=fy-y;
   let wall=null;
@@ -4794,7 +5046,7 @@ function earn(amount,why,opts){
    grille, relâcher pour poser. Fantôme clair avant de poser, annuler
    et refaire toujours visibles, enregistrement automatique à chaque
    geste. Bâtir est gratuit ; seuls les meubles du catalogue coûtent. */
-const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0};
+const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0,step:1};
 const BUILD_GUIDE={
   glade:["Maison","Glisse sur les carrés, relâche"],
   couleurs:["Couleurs","Toit, murs, bordure"],
@@ -4902,15 +5154,67 @@ function rotateRooms(){
 }
 function setInsideTool(tool){
   if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
-  S.tool=tool;BUILD.moving=null;BUILD.strip="inside";
+  S.tool=tool;BUILD.moving=null;
+  if(BUILD.strip!=="inside")BUILD.strip=null;
   syncBuildStrip();renderBuildPanel();
+}
+/* Trois étapes, dans l'ordre : 1 Extérieur, 2 Intérieur, 3 Meubles.
+   On ne voit que les outils de l'étape en cours ; valider ouvre la
+   suivante. Revenir à une étape déjà validée reste possible. */
+function buildStepMax(){
+  ensureGlade();
+  return clamp(S.glade.stepMax||1,1,3);
+}
+function applyBuildStep(n,opts){
+  opts=opts||{};
+  n=clamp(Math.round(n)||1,1,3);
+  if(n>1&&!gladeRect())n=1;
+  BUILD.step=n;BUILD.moving=null;BUILD.ghost=null;BUILD.gladeGhost=null;
+  ensureGlade();S.glade.buildStep=n;
+  S.glade.stepMax=Math.max(S.glade.stepMax||1,n);
+  $("#app").dataset.buildStep=String(n);
+  if(n===1){S.tool="glade";if(!opts.keepStrip)BUILD.strip=null;}
+  else if(n===2){
+    if(!["rooms","wall","door","floor","erase"].includes(S.tool))S.tool="rooms";
+    if(!opts.keepStrip)BUILD.strip=null;
+  }else{
+    S.tool="object";
+    if(!opts.keepStrip)BUILD.strip=null;
+  }
+  syncBuildStrip();renderBuildPanel();
+}
+function validateBuildStep(){
+  if(BUILD.step===1){
+    if(!gladeRect()){toast("Dessine d'abord ta maison sur les carrés");return;}
+    applyBuildStep(2);
+    toast("Extérieur validé · à toi l'intérieur");
+  }else if(BUILD.step===2){
+    applyBuildStep(3);
+    BUILD.strip="catalog";syncBuildStrip();renderBuildPanel();
+    toast("Intérieur validé · à toi les meubles");
+  }else{
+    toast("Maison terminée ✓");
+    if(typeof toggleBuildPreview==="function"&&!UI.preview)toggleBuildPreview();
+  }
 }
 function renderBuildPanel(){
   $("#app").classList.toggle("glade-on",BUILD.mode==="glade");
-  const guide=BUILD.strip==="glade"?BUILD_GUIDE.couleurs
-    :BUILD.strip==="inside"?(BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall)
-    :S.tool==="object"?BUILD_GUIDE.object
-    :BUILD_GUIDE.glade;
+  $("#app").dataset.buildStep=String(BUILD.step||1);
+  /* pastilles d'étapes : en cours, validées, verrouillées */
+  const stepMax=typeof buildStepMax==="function"?buildStepMax():1;
+  $$("#build-steps button").forEach(b=>{
+    const n=Number(b.dataset.buildStep);
+    b.classList.toggle("on",n===BUILD.step);
+    b.classList.toggle("done",n<BUILD.step||(n<=stepMax&&n!==BUILD.step&&n<3&&stepMax>n));
+    b.disabled=n>stepMax;
+    b.setAttribute("aria-current",n===BUILD.step?"step":"false");
+    if(n===BUILD.step)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+  const guide=BUILD.step===1
+    ?(BUILD.strip==="glade"?BUILD_GUIDE.couleurs:BUILD_GUIDE.glade)
+    :BUILD.step===2?(BUILD_GUIDE[S.tool]||BUILD_GUIDE.rooms)
+    :BUILD_GUIDE.object;
   const bt=$("#build-bar-title"),bs=$("#build-bar-sub");
   if(bt&&bs){bt.firstChild.textContent=guide[0];
     bs.textContent=BUILD.moving
@@ -4929,26 +5233,51 @@ function renderBuildPanel(){
     b.onclick=fn;tb.appendChild(b);return b;
   };
   const paletteIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
-  toolBtn("Maison",TOOL_ICONS.roof,S.tool==="glade"&&BUILD.strip!=="glade",()=>{
-    S.tool="glade";BUILD.moving=null;BUILD.strip=null;
-    syncBuildStrip();renderBuildPanel();
-  },"Maison : glisse sur les carrés, relâche, elle pousse","tool-maison");
-  toolBtn("Couleurs",paletteIc,BUILD.strip==="glade",()=>{
-    S.tool="glade";BUILD.moving=null;
-    BUILD.strip=BUILD.strip==="glade"?null:"glade";
-    syncBuildStrip();renderBuildPanel();
-  },"Couleurs du toit, des murs et de la bordure","tool-couleurs");
-  toolBtn("Intérieur",TOOL_ICONS.wall,BUILD.strip==="inside",()=>{
-    if(!gladeRect()){toast("Dessine d'abord ta maison sur les carrés");return;}
-    if(S.tool==="glade"||S.tool==="object")S.tool="wall";
-    BUILD.strip=BUILD.strip==="inside"?null:"inside";
-    syncBuildStrip();renderBuildPanel();
-  },"Intérieur : pièces, cloisons, portes, sols","tool-interieur");
-  toolBtn("Meubles",TOOL_ICONS.object,S.tool==="object",()=>{
-    S.tool="object";BUILD.moving=null;
-    BUILD.strip=BUILD.strip==="catalog"?null:"catalog";
-    syncBuildStrip();renderBuildPanel();
-  },"Meubles : touche un carré pour poser","tool-meubles");
+  const checkIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+  const roomsIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 13h9V4M13 13v7"/></svg>';
+  const pivotIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>';
+  /* Seuls les outils de l'étape en cours sont affichés. */
+  if(BUILD.step===1){
+    toolBtn("Maison",TOOL_ICONS.roof,S.tool==="glade"&&BUILD.strip!=="glade",()=>{
+      S.tool="glade";BUILD.moving=null;BUILD.strip=null;
+      syncBuildStrip();renderBuildPanel();
+    },"Maison : glisse sur les carrés, relâche, elle pousse","tool-maison");
+    toolBtn("Couleurs",paletteIc,BUILD.strip==="glade",()=>{
+      S.tool="glade";BUILD.moving=null;
+      BUILD.strip=BUILD.strip==="glade"?null:"glade";
+      syncBuildStrip();renderBuildPanel();
+    },"Couleurs du toit, des murs et de la bordure","tool-couleurs");
+    toolBtn("Valider",checkIc,false,validateBuildStep,
+      "Valider l'extérieur et passer à l'intérieur","tool-valider");
+  }else if(BUILD.step===2){
+    toolBtn("Pièces",roomsIc,S.tool==="rooms",()=>setInsideTool("rooms"),
+      "Pièces : glisse une pièce sur l'autre, elles s'échangent","tool-pieces");
+    toolBtn("Cloison",TOOL_ICONS.wall,S.tool==="wall",()=>setInsideTool("wall"),
+      "Cloison : glisse en ligne","tool-cloison");
+    toolBtn("Porte",TOOL_ICONS.door,S.tool==="door",()=>setInsideTool("door"),
+      "Porte : touche une cloison","tool-porte");
+    toolBtn("Sol",TOOL_ICONS.floor,S.tool==="floor",()=>setInsideTool("floor"),
+      "Sol : glisse pour peindre","tool-sol");
+    toolBtn("Gomme",TOOL_ICONS.erase,S.tool==="erase",()=>setInsideTool("erase"),
+      "Gomme : glisse pour effacer","tool-gomme");
+    toolBtn("Couleurs",paletteIc,BUILD.strip==="inside",()=>{
+      BUILD.strip=BUILD.strip==="inside"?null:"inside";
+      syncBuildStrip();renderBuildPanel();
+    },"Couleur des cloisons et des sols","tool-couleurs");
+    toolBtn("Valider",checkIc,false,validateBuildStep,
+      "Valider l'intérieur et passer aux meubles","tool-valider");
+  }else{
+    toolBtn("Meubles",TOOL_ICONS.object,BUILD.strip==="catalog",()=>{
+      S.tool="object";BUILD.moving=null;
+      BUILD.strip=BUILD.strip==="catalog"?null:"catalog";
+      syncBuildStrip();renderBuildPanel();
+    },"Meubles : choisis, puis touche un carré pour poser","tool-meubles");
+    toolBtn("Pivoter",pivotIc,false,()=>{
+      const rb=$("#dock-rotate");if(rb)rb.click();
+    },"Pivoter l'élément avant de le poser","tool-pivoter");
+    toolBtn("Terminer",checkIc,false,validateBuildStep,
+      "Terminer et voir ta maison","tool-valider");
+  }
   if(typeof syncGladeControls==="function")syncGladeControls();
   const pal=$("#palette");
   const slot=document.querySelector(
@@ -6160,18 +6489,38 @@ function applyTool(tile){
 }
 function drawBuildSquares(){
   if(S.mode!=="build")return;
-  const toolCol=S.tool==="object"?"234,88,12":BUILD.strip==="inside"?"37,99,235":"124,58,237";
-  S.ownedRects.forEach(r=>{
-    for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)
-      diamond(x,y,5,(x+y)%2?"rgba(255,255,255,.10)":"rgba(255,255,255,.03)",
-        "rgba(255,255,255,.55)");
+  const toolCol=S.tool==="object"?"234,88,12":(BUILD.step||1)===2?"37,99,235":"124,58,237";
+  /* Étape 1 : les carrés guident seulement avant le geste, en
+     douceur. Dès que la maison est en main (fantôme) ou posée,
+     le grillage disparaît complètement : rien par-dessus. */
+  if((BUILD.step||1)===1){
+    if(BUILD.gladeGhost||gladeRect())return;
+    S.ownedRects.forEach(r=>{
+      for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)
+        diamond(x,y,5,(x+y)%2?"rgba(255,255,255,.07)":"rgba(255,255,255,.02)",
+          "rgba(255,255,255,.30)");
+    });
+    if(hover&&inOwned(hover.x,hover.y))
+      diamond(hover.x,hover.y,7,"rgba("+toolCol+",.35)","rgba(255,255,255,.9)");
+    return;
+  }
+  /* Étapes 2 et 3 : repères très doux dans la maison seulement,
+     et plus rien pendant qu'on tient un élément. */
+  if(BUILD.ghost||BUILD.moving){
+    if(hover&&inOwned(hover.x,hover.y))
+      diamond(hover.x,hover.y,7,"rgba("+toolCol+",.30)","rgba(255,255,255,.85)");
+    return;
+  }
+  const hr=gladeRect();
+  const zones=S.level===-1&&S.basement?S.ownedRects:(hr?[hr]:[]);
+  zones.forEach(r=>{
+    for(let x=Math.round(r.x);x<Math.round(r.x+r.w);x++)
+      for(let y=Math.round(r.y);y<Math.round(r.y+r.h);y++)
+        diamond(x,y,5,(x+y)%2?"rgba(255,255,255,.06)":"rgba(255,255,255,.015)",
+          "rgba(255,255,255,.22)");
   });
-  const g=BUILD.gladeGhost;
-  if(g)for(let x=Math.round(g.x);x<Math.round(g.x+g.w);x++)
-    for(let y=Math.round(g.y);y<Math.round(g.y+g.h);y++)
-      diamond(x,y,7,"rgba(124,58,237,.38)","rgba(255,255,255,.95)");
-  if(hover&&inOwned(hover.x,hover.y)&&!g)
-    diamond(hover.x,hover.y,7,"rgba("+toolCol+",.45)","#ffffff");
+  if(hover&&inOwned(hover.x,hover.y))
+    diamond(hover.x,hover.y,7,"rgba("+toolCol+",.35)","rgba(255,255,255,.9)");
 }
 function drawBuildGhost(){
   if(BUILD.gladeGhost&&S.mode==="build"){
@@ -6417,18 +6766,27 @@ $$("#house-models [data-house]").forEach(b=>
 $$("#room-models [data-room]").forEach(b=>
   b.onclick=()=>placeRoomModel(b.dataset.room));
 
-/* ---------- Entrées : trois gestes ----------
-   Joystick pour bouger, toucher/glisser pour construire,
-   toucher pour parler. Pincer pour zoomer, glisser hors parcelle
-   pour déplacer la vue en construction. */
+/* ---------- Gestes façon Google Maps ----------
+   Glisser : déplacer la ville. Pincer : zoomer sous les doigts.
+   Double toucher : zoomer. Toucher maintenu puis glisser
+   vertical : perspective. Deux doigts qui tournent : rotation
+   de la ville. Toucher simple : aller là / nommer. En
+   construction, glisser dessine, glisser hors parcelle déplace. */
 let pointer=null;
 canvas.addEventListener("pointerdown",e=>{
   canvas.setPointerCapture(e.pointerId);
   const r=canvas.getBoundingClientRect();
   const x=e.clientX-r.left,y=e.clientY-r.top;
-  pointer={x,y,startX:x,startY:y,moved:false,buildDrag:false,pan:false,joy:false,lastTile:null,startTile:null,t0:now()};
-  if(S.mode==="explore"&&e.pointerType!=="mouse"&&y>r.height/2){
-    pointer.joy=true;joyStart(e);return;
+  pointer={x,y,startX:x,startY:y,moved:false,buildDrag:false,pan:false,joy:false,lastTile:null,startTile:null,t0:now(),id:e.pointerId};
+  if(S.mode==="explore"){
+    /* toucher maintenu : la perspective s'arme, puis glisser vertical */
+    const pt=pointer;
+    pt.longTimer=setTimeout(()=>{
+      if(pointer===pt&&!pt.moved&&pinchPts.size<2){
+        pt.tiltDrag=true;pt.tiltStartY=pt.y;pt.tiltStart=VIEW_TILT;
+        if(navigator.vibrate)navigator.vibrate(12);
+      }
+    },420);
   }
   const tile=pickTile(x,y);
   if(S.mode==="build"){
@@ -6466,7 +6824,18 @@ canvas.addEventListener("pointermove",e=>{
     return;
   }
   const dx=x-pointer.x,dy=y-pointer.y;
-  if(Math.hypot(x-pointer.startX,y-pointer.startY)>7)pointer.moved=true;
+  if(Math.hypot(x-pointer.startX,y-pointer.startY)>7){
+    pointer.moved=true;
+    if(pointer.longTimer&&!pointer.tiltDrag){clearTimeout(pointer.longTimer);pointer.longTimer=null;}
+  }
+  if(pointer.tiltDrag){
+    /* perspective : glisser vers le haut redresse, vers le bas aplatit */
+    const c=worldAt(CW/2,CH/2);
+    VIEW_TILT=clamp(pointer.tiltStart+(pointer.tiltStartY-y)/230,0.45,1.25);
+    const pp=iso(c.x,c.y,0);
+    cam.ox+=CW/2-pp[0];cam.oy+=CH/2-pp[1];
+    pointer.x=x;pointer.y=y;return;
+  }
   if(pointer.joy){joyMove(e);pointer.x=x;pointer.y=y;return;}
   if(S.mode==="build"&&pointer.gladeDraw){
     BUILD.gladeGhost=gladeRectFrom(pointer.startTile,hover);
@@ -6484,6 +6853,8 @@ canvas.addEventListener("pointermove",e=>{
 let lastTap=null;
 function endPointer(e,cancelled){
   if(!pointer)return;
+  if(pointer.longTimer){clearTimeout(pointer.longTimer);pointer.longTimer=null;}
+  if(pointer.tiltDrag){pointer=null;return;}
   if(pointer.joy){
     const quick=!pointer.moved&&now()-pointer.t0<320;
     const jx=pointer.startX,jy=pointer.startY;
@@ -6657,6 +7028,8 @@ function wireZoom(id,f){
     b.addEventListener(ev,stop));
   b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});
 }
+{const rb=$("#btn-view-rotate");if(rb)rb.onclick=()=>rotateView(1);}
+{const xb=$("#btn-view-xray");if(xb)xb.onclick=toggleXray;}
 wireZoom("#zoom-in",1.16);
 wireZoom("#zoom-out",0.86);
 {const zh=$("#zoom-home");if(zh){zh.title="Cadrer ta maison";zh.setAttribute("aria-label","Cadrer ta maison");
@@ -6673,7 +7046,7 @@ canvas.addEventListener("wheel",e=>{
   zoomTarget=null;zoomFollowCheck(x,y);
   zoomAt(x,y,cam.scale*(e.deltaY<0?1.13:0.885));
 },{passive:false});
-const pinchPts=new Map();let pinchDist=0,pinchMid=null;
+const pinchPts=new Map();let pinchDist=0,pinchMid=null,pinchAngle=null,pinchRotAcc=0;
 canvas.addEventListener("pointerdown",e=>{pinchPts.set(e.pointerId,[e.clientX,e.clientY]);});
 canvas.addEventListener("pointermove",e=>{
   if(!pinchPts.has(e.pointerId))return;
@@ -6681,6 +7054,20 @@ canvas.addEventListener("pointermove",e=>{
   if(pinchPts.size===2){
     const pts=[...pinchPts.values()];
     const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
+    const ang=Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0]);
+    if(pinchAngle!=null){
+      let da=ang-pinchAngle;
+      if(da>Math.PI)da-=Math.PI*2;
+      if(da<-Math.PI)da+=Math.PI*2;
+      pinchRotAcc+=da;
+      /* rotation à deux doigts : un quart de tour par cran */
+      if(Math.abs(pinchRotAcc)>0.5){
+        rotateView(pinchRotAcc>0?1:-1);
+        pinchRotAcc=0;
+        if(navigator.vibrate)navigator.vibrate(10);
+      }
+    }
+    pinchAngle=ang;
     const rect=canvas.getBoundingClientRect();
     const mid=[(pts[0][0]+pts[1][0])/2-rect.left,(pts[0][1]+pts[1][1])/2-rect.top];
     if(pinchDist>0&&pinchMid){
@@ -6693,7 +7080,8 @@ canvas.addEventListener("pointermove",e=>{
   }
 });
 ["pointerup","pointercancel"].forEach(ev=>canvas.addEventListener(ev,e=>{
-  pinchPts.delete(e.pointerId);if(pinchPts.size<2){pinchDist=0;pinchMid=null;}
+  pinchPts.delete(e.pointerId);
+  if(pinchPts.size<2){pinchDist=0;pinchMid=null;pinchAngle=null;pinchRotAcc=0;}
 }));
 window.addEventListener("keydown",e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName||""))return;
@@ -6702,10 +7090,13 @@ window.addEventListener("keydown",e=>{
   if(e.key==="+"||e.key==="="){zoomStep(1.18);return;}
   if(e.key==="-"){zoomStep(0.85);return;}
   const step=1.6;CAM.follow=true;
-  if(e.key==="ArrowUp"||e.key==="z"){S.player.ty=clamp(S.player.ty-step,WORLD.minY+0.4,WORLD.maxY-0.4);S.player.tx=clamp(S.player.tx-step,WORLD.minX+0.4,WORLD.maxX-0.4);}
-  if(e.key==="ArrowDown"||e.key==="s"){S.player.ty=clamp(S.player.ty+step,WORLD.minY+0.4,WORLD.maxY-0.4);S.player.tx=clamp(S.player.tx+step,WORLD.minX+0.4,WORLD.maxX-0.4);}
-  if(e.key==="ArrowLeft"||e.key==="q"){S.player.tx=clamp(S.player.tx-step,WORLD.minX+0.4,WORLD.maxX-0.4);S.player.ty=clamp(S.player.ty+step,WORLD.minY+0.4,WORLD.maxY-0.4);}
-  if(e.key==="ArrowRight"||e.key==="d"){S.player.tx=clamp(S.player.tx+step,WORLD.minX+0.4,WORLD.maxX-0.4);S.player.ty=clamp(S.player.ty-step,WORLD.minY+0.4,WORLD.maxY-0.4);}
+  const arrowDir={"ArrowUp":[-1,-1],"z":[-1,-1],"ArrowDown":[1,1],"s":[1,1],
+    "ArrowLeft":[-1,1],"q":[-1,1],"ArrowRight":[1,-1],"d":[1,-1]}[e.key];
+  if(arrowDir){
+    const w=unrotXY(arrowDir[0],arrowDir[1]);
+    S.player.tx=clamp(S.player.tx+w[0]*step,WORLD.minX+0.4,WORLD.maxX-0.4);
+    S.player.ty=clamp(S.player.ty+w[1]*step,WORLD.minY+0.4,WORLD.maxY-0.4);
+  }
   if((e.key==="r"||e.key==="R")&&S.selection&&S.selection.kind==="object")$("#sel-rotate").click();
 });
 
@@ -10456,38 +10847,46 @@ function openBuild(){
   if(typeof foreignParcelGate==="function"&&foreignParcelGate())return;
   S.mode="build";UI.mode="build";CAM.follow=false;
   /* le dessin doux est le mode principal de Construire */
-  BUILD.mode="glade";S.tool="glade";BUILD.moving=null;BUILD.gladeGhost=null;BUILD.ghost=null;
+  BUILD.mode="glade";BUILD.moving=null;BUILD.gladeGhost=null;BUILD.ghost=null;
   ensureGlade();
   const app=$("#app");app.classList.add("panel-open","build-open");
   app.classList.remove("build-preview","drawer-open");
-  UI.preview=false;const pv=$("#btn-build-preview");if(pv)pv.textContent="Aperçu";
+  UI.preview=false;
+  const pv=$("#btn-build-preview");
+  if(pv){pv.classList.remove("on");pv.title="Aperçu";pv.setAttribute("aria-label","Aperçu avec toit");}
   BUILD.strip=null;syncBuildStrip();
-  showTab("build");renderBuildPanel();refreshStageSize();
+  showTab("build");
+  /* on reprend à l'étape où on s'était arrêté (1 au départ) */
+  applyBuildStep(clamp(S.glade.buildStep||1,1,3));
+  refreshStageSize();
   const r=S.ownedRects[0];
   const cx=S.ownedRects.reduce((a,x)=>a+x.x+x.w/2,0)/S.ownedRects.length;
   const cy=r.y+r.h/2;
   requestAnimationFrame(()=>{
     resize();
-    /* parcelle entière dans l'espace libre, à droite de la colonne */
-    const dockW=($("#build-dock")||{}).offsetWidth||98;
+    /* parcelle entière dans l'espace libre, au-dessus du dock */
     const wTiles=S.ownedRects.reduce((a,x)=>a+x.w,0);
-    const fitW=(CW-dockW-76)/((wTiles+r.h)*32);
-    const fitH=(CH-70)/((wTiles+r.h)*16+150);
+    const fitW=(CW-56)/((wTiles+r.h)*32);
+    const fitH=(CH-230)/((wTiles+r.h)*16+150);
     focusOn(cx,cy,clamp(Math.min(fitW,fitH),0.3,1.0));
-    cam.ox+=(dockW-56)/2;
+    cam.oy-=34;
   });
   if(!UI.buildSeen){UI.buildSeen=true;
     /* la barre Construire explique déjà : rien par-dessus la grille */}
 }
 function toggleBuildPreview(){
   UI.preview=!UI.preview;
-  if(UI.preview){S.tool="glade";BUILD.strip=null;syncBuildStrip();}
+  if(UI.preview){BUILD.strip=null;BUILD.ghost=null;BUILD.gladeGhost=null;syncBuildStrip();}
   $("#app").classList.toggle("build-preview",UI.preview);
   if(UI.preview)$("#app").classList.remove("drawer-open");
   S.roofInEdit=UI.preview;
-  $("#btn-build-preview").textContent=UI.preview?"Éditer":"Aperçu";
-  renderBuildPanel();refreshStageSize();
-  
+  const pv=$("#btn-build-preview");
+  if(pv){pv.classList.toggle("on",UI.preview);
+    pv.title=UI.preview?"Éditer":"Aperçu";
+    pv.setAttribute("aria-label",UI.preview?"Revenir à l'édition":"Aperçu avec toit");}
+  if(!UI.preview)applyBuildStep(BUILD.step||1);
+  else renderBuildPanel();
+  refreshStageSize();
 }
 (function injectBuildPreviewCSS(){
   const st=document.createElement("style");
@@ -10816,8 +11215,11 @@ function toggleFullscreen(){
   }else toast("Plein écran indisponible");
 }
 document.addEventListener("fullscreenchange",()=>{
-  const b=$("#btn-fullscreen");
-  if(b)b.textContent="⛶";b.title=document.fullscreenElement?"Quitter le plein écran":"Plein écran";
+  const label=document.fullscreenElement?"Quitter le plein écran":"Plein écran";
+  ["#btn-fullscreen","#btn-fullscreen-build"].forEach(sel=>{
+    const b=$(sel);if(b){b.title=label;b.setAttribute("aria-label",label);
+      b.classList.toggle("on",!!document.fullscreenElement);}
+  });
   refreshStageSize();
   setTimeout(()=>{resize();if(CAM.follow&&S.mode==="explore")centerOnPlayer();},80);
 });
@@ -10884,7 +11286,7 @@ function buildCount(){
 let tutHello=false;
 function tutHelloDone(){tutHello=true;}
 const TUT_STEPS=[
-  {text:"Pouce en bas : bouge",
+  {text:"Touche le sol pour marcher, glisse pour explorer",
    pulse:null,show:()=>goMode("explore"),
    base:()=>({x:S.player.x,y:S.player.y}),
    done:b=>Math.hypot(S.player.x-b.x,S.player.y-b.y)>1.2},
@@ -11550,6 +11952,7 @@ function worldWaypoints(px,py,x,y){
 }
 function drawTreeSimple(x,y,color,s){
   const p=iso(x,y,0),u=cam.scale*s*3.4;
+  ctx.save();ctx.globalAlpha*=xrayAlpha(x,y);
   ctx.fillStyle="rgba(28,44,34,.18)";ctx.beginPath();
   ctx.ellipse(p[0]+10*u,p[1]+3*u,15*u,5.5*u,-0.15,0,7);ctx.fill();
   ctx.strokeStyle="#6d4c33";ctx.lineWidth=Math.max(1.6,4.4*u);ctx.lineCap="round";
@@ -11559,6 +11962,7 @@ function drawTreeSimple(x,y,color,s){
     ctx.beginPath();ctx.arc(p[0]+dx*u,p[1]+dy*u,r*u,0,7);ctx.fill();});
   ctx.fillStyle="rgba(255,250,230,.18)";
   ctx.beginPath();ctx.arc(p[0]-7*u,p[1]-50*u,6*u,0,7);ctx.fill();
+  ctx.restore();
 }
 function collectWorldEntities(draws,season,treeCol){
   const x0=Math.max(WORLD.minX,VIEW.x0),x1=Math.min(WORLD.maxX,VIEW.x1);
@@ -11572,7 +11976,7 @@ function collectWorldEntities(draws,season,treeCol){
     if(r.x<38&&r.x+r.w>-2&&r.y<32&&r.y+r.h>-2)continue; /* cœur historique */
     const corners=[[r.x+0.5,r.y+0.5],[r.x+r.w-0.5,r.y+0.5],[r.x+0.5,r.y+r.h-0.5],[r.x+r.w-0.5,r.y+r.h-0.5]];
     if(!corners.every(([cx,cy])=>["quartier","plain"].includes(biomeAt(cx,cy))))continue;
-    draws.push({d:-40+r.x*0.001+r.y*0.001,fn:()=>{
+    draws.push({d:-40+dep(r.x,r.y)*0.001,fn:()=>{
       ctx.save();ctx.setLineDash([7,6]);
       rectPoly(r,2,null,"rgba(96,116,96,.5)",1.6);ctx.restore();
       [[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].forEach(([cx,cy])=>{
@@ -11588,13 +11992,13 @@ function collectWorldEntities(draws,season,treeCol){
     const t=treeAtTile(x,y);
     if(t&&tileHash(x+101,y+57)<lod){
       const col=season.id==="automne"?"#b07a45":season.id==="hiver"?"#5d7a68":t.color;
-      draws.push({d:t.x+t.y+1.3,fn:()=>cam.scale<0.36
+      draws.push({d:dep(t.x,t.y)+1.3,fn:()=>cam.scale<0.36
         ?drawTreeSimple(t.x,t.y,col,t.scale):drawTree(t.x,t.y,0,col,t.scale)});
       continue;
     }
     const k=biomeAt(x+0.5,y+0.5),h=tileHash(x+43,y+91);
     if((k==="mountain"||k==="foothill"||k==="bank")&&h<0.055&&cam.scale>0.3){
-      draws.push({d:x+y+1.1,fn:()=>{
+      draws.push({d:dep(x,y)+1.1,fn:()=>{
         const p=iso(x+0.5,y+0.5,0),u=cam.scale;
         ctx.fillStyle=k==="bank"?"#b8ab90":"#8d9291";
         ctx.beginPath();ctx.moveTo(p[0]-13*u,p[1]);ctx.lineTo(p[0]-4*u,p[1]-13*u);
@@ -11603,14 +12007,14 @@ function collectWorldEntities(draws,season,treeCol){
         ctx.beginPath();ctx.moveTo(p[0]-4*u,p[1]-13*u);ctx.lineTo(p[0]+6*u,p[1]-9*u);
         ctx.lineTo(p[0]+1*u,p[1]-4*u);ctx.closePath();ctx.fill();}});
     }else if((k==="plain"||k==="quartier"||k==="forest")&&h>0.955&&cam.scale>0.42){
-      draws.push({d:x+y+0.4,fn:()=>{
+      draws.push({d:dep(x,y)+0.4,fn:()=>{
         const p=iso(x+0.5,y+0.5,2);
         for(let i=0;i<6;i++){
           ctx.fillStyle=["#d9a7b8","#e9e2cf","#e9d28a"][i%3];
           ctx.beginPath();ctx.arc(p[0]+(tileHash(x+i,y)-0.5)*tw()*0.6,
             p[1]+(tileHash(x,y+i)-0.5)*th()*0.6,2,0,7);ctx.fill();}}});
     }else if(k==="beach"&&h>0.93&&cam.scale>0.4){
-      draws.push({d:x+y+0.4,fn:()=>{
+      draws.push({d:dep(x,y)+0.4,fn:()=>{
         const p=iso(x+0.5,y+0.5,2);
         ctx.strokeStyle="rgba(93,138,94,.8)";ctx.lineWidth=1.4;ctx.lineCap="round";
         for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(p[0]+i*3,p[1]);
@@ -11623,7 +12027,7 @@ function collectWorldEntities(draws,season,treeCol){
       if(py>mountainLine(px)-2)continue;
       const h=tileHash(px,py);if(h<0.25)continue;
       const cx=px+8+(h-0.5)*6,cy=py+5,w=11+h*7,height=(150+h*130)*cam.scale;
-      draws.push({d:cx+cy-4,fn:()=>{
+      draws.push({d:dep(cx,cy)-4,fn:()=>{
         const base=iso(cx,cy,0),bw=w*tw()/2;
         ctx.fillStyle="#7e8a8d";ctx.beginPath();
         ctx.moveTo(base[0]-bw,base[1]);ctx.lineTo(base[0],base[1]-height);
@@ -11642,7 +12046,7 @@ function collectWorldEntities(draws,season,treeCol){
   /* Pont de bois sur la rivière, grande avenue */
   const rc=riverCenter(17);
   if(rc+7>x0&&rc-7<x1&&17>y0-4&&17<y1+4){
-    draws.push({d:rc+17+2.6,fn:()=>{
+    draws.push({d:dep(rc,17)+2.6,fn:()=>{
       const u=cam.scale;
       [16.05,17.95].forEach(yy=>{
         const a=iso(rc-5.5,yy,0.55*M()),b=iso(rc+5.5,yy,0.55*M());
@@ -11695,7 +12099,7 @@ function goHome(){
 function collectCreatorWorld(draws){
   ensureCreator();
   /* Pupitre du livre de la cité, près de la fontaine */
-  draws.push({d:15.1+14.6+1.2,fn:()=>{
+  draws.push({d:dep(15.1,14.6)+1.2,fn:()=>{
     const p=iso(15.1,14.6,0),u=cam.scale*3.2;
     ctx.fillStyle="rgba(28,44,34,.18)";ctx.beginPath();
     ctx.ellipse(p[0]+7*u,p[1]+2*u,13*u,4.5*u,-0.15,0,7);ctx.fill();
@@ -11725,7 +12129,7 @@ function collectCreatorWorld(draws){
     ctx.fillStyle="#d9b45c";ctx.beginPath();ctx.arc(p[0],p[1]-19*u,2.6*u,0,7);ctx.fill();
   }});
   /* Montgolfière amarrée près de la fontaine : départ et arrivée des voyages */
-  draws.push({d:13.9+11.0+2.4,fn:()=>{
+  draws.push({d:dep(13.9,11.0)+2.4,fn:()=>{
     const bob=Math.sin(now()/1600)*3*cam.scale;
     const p=iso(13.9,11.0,0),u=cam.scale*3.2;
     ctx.fillStyle="rgba(28,44,34,.16)";ctx.beginPath();
@@ -11759,7 +12163,7 @@ function collectCreatorWorld(draws){
   /* Vitrine de la plus belle maison, au parc central */
   const show=S.creator.contest.showcase;
   if(show&&now()<show.until){
-    draws.push({d:21.6+14.3+1.6,fn:()=>{
+    draws.push({d:dep(21.6,14.3)+1.6,fn:()=>{
       const r={x:20.4,y:13.1,w:2.5,h:2.1};
       rectPoly({x:r.x-0.35,y:r.y-0.35,w:r.w+0.7,h:r.h+0.7},2,"#ded3bb","rgba(130,115,88,.5)",1.4);
       const savedGlade=S.glade,savedLevels=S.levels,savedBasement=S.basement;
@@ -12797,6 +13201,11 @@ bindCreatorUI();
   };
   $("#btn-build-preview").onclick=toggleBuildPreview;
   $("#btn-fullscreen").onclick=toggleFullscreen;
+  {const fb=$("#btn-fullscreen-build");if(fb)fb.onclick=toggleFullscreen;}
+  $$("#build-steps button").forEach(b=>b.onclick=()=>{
+    const n=Number(b.dataset.buildStep);
+    if(n<=buildStepMax())applyBuildStep(n);
+  });
   $("#btn-account").onclick=openAccount;
   $("#btn-help").onclick=()=>{goMode("explore");startTutorial();
     toast("Suis l'objectif en haut");};
