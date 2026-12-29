@@ -6902,23 +6902,31 @@ $$("#house-models [data-house]").forEach(b=>
 $$("#room-models [data-room]").forEach(b=>
   b.onclick=()=>placeRoomModel(b.dataset.room));
 
-/* ---------- Gestes façon Google Maps ----------
-   Glisser : déplacer la ville. Pincer : zoomer sous les doigts.
-   Double toucher : zoomer. Toucher maintenu puis glisser
-   vertical : perspective. Deux doigts qui tournent : rotation
-   de la ville. Toucher simple : aller là / nommer. En
-   construction, glisser dessine, glisser hors parcelle déplace. */
+/* ---------- Gestes façon Google Maps + joystick ----------
+   Moitié basse de l'écran : le joystick naît sous le pouce et
+   fait marcher le cube. Moitié haute : glisser déplace la
+   ville. Pincer : zoomer sous les doigts. Double toucher :
+   zoomer. Toucher maintenu en haut puis glisser vertical :
+   perspective. Deux doigts qui tournent : rotation de la
+   ville. Toucher simple : aller là / nommer. En construction,
+   glisser dessine, glisser hors parcelle déplace. */
 let pointer=null;
 canvas.addEventListener("pointerdown",e=>{
   canvas.setPointerCapture(e.pointerId);
   const r=canvas.getBoundingClientRect();
   const x=e.clientX-r.left,y=e.clientY-r.top;
   pointer={x,y,startX:x,startY:y,moved:false,buildDrag:false,pan:false,joy:false,lastTile:null,startTile:null,t0:now(),id:e.pointerId};
-  if(S.mode==="explore"){
+  if(S.mode==="explore"&&e.clientY>=window.innerHeight/2&&
+     !$("#app").classList.contains("panel-open")){
+    /* moitié basse : joystick dynamique sous le pouce */
+    pointer.joy=true;
+    joyStart(e);
+  }
+  if(S.mode==="explore"&&!pointer.joy){
     /* toucher maintenu : la perspective s'arme, puis glisser vertical */
     const pt=pointer;
     pt.longTimer=setTimeout(()=>{
-      if(pointer===pt&&!pt.moved&&pinchPts.size<2){
+      if(pointer===pt&&!pt.moved&&!pt.joy&&pinchPts.size<2){
         pt.tiltDrag=true;pt.tiltStartY=pt.y;pt.tiltStart=VIEW_TILT;
         if(navigator.vibrate)navigator.vibrate(12);
       }
@@ -11430,7 +11438,7 @@ function buildCount(){
 let tutHello=false;
 function tutHelloDone(){tutHello=true;}
 const TUT_STEPS=[
-  {text:"Touche le sol pour marcher, glisse pour explorer",
+  {text:"Touche le sol pour marcher, joystick en bas de l'écran",
    pulse:null,show:()=>goMode("explore"),
    base:()=>({x:S.player.x,y:S.player.y}),
    done:b=>Math.hypot(S.player.x-b.x,S.player.y-b.y)>1.2},
