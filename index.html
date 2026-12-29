@@ -15,7 +15,7 @@
 <title>MimsPark — Parc social et éditeur de parcelle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#dff3e4; --panel:#ffffff; --panel2:#f2faf3; --ink:#173d2a; --muted:#5d7a68;
@@ -29,10 +29,10 @@
   }
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:var(--bg);color:var(--ink);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow:hidden}
   button{font-family:inherit;min-height:36px;cursor:pointer;border:0}
-  h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
+  h1,h2,h3{font-family:"Fredoka",'Nunito',sans-serif;margin:0}
   #app{display:flex;flex-direction:column;height:100dvh}
   /* ---------- Barre du haut ---------- */
   header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);
@@ -40,7 +40,7 @@
   .city-badge{display:flex;align-items:center;gap:8px;font-weight:900}
   .city-badge .tree{font-size:22px}
   .city-badge small{display:block;color:var(--muted);font-weight:700;font-size:11px;line-height:1}
-  .city-badge .cname{font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;line-height:1.05}
+  .city-badge .cname{font-family:"Fredoka",'Nunito',sans-serif;font-size:18px;line-height:1.05}
   .gauge{display:flex;align-items:center;gap:7px;background:var(--chip);border-radius:999px;padding:5px 11px 5px 9px;font-size:12px;font-weight:800}
   .gauge .bar{width:86px;height:10px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
   .gauge .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--sun));transition:width .6s}
@@ -123,8 +123,8 @@
   /* Enchères */
   .auction{border-color:#f0d48a;background:linear-gradient(180deg,#fffaf0,var(--panel2))}
   @media (prefers-color-scheme: dark){.auction{background:linear-gradient(180deg,#33290f,var(--panel2));border-color:#6b5518}}
-  .price{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:800;line-height:1}
-  .countdown{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:800;color:var(--danger)}
+  .price{font-family:"Fredoka",'Nunito',sans-serif;font-size:26px;font-weight:800;line-height:1}
+  .countdown{font-family:"Fredoka",'Nunito',sans-serif;font-size:22px;font-weight:800;color:var(--danger)}
   .countbar{height:9px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:7px 0}
   .countbar .fill{height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));transition:width .3s linear}
   .bidlog{font-size:12.5px;font-weight:700;color:var(--muted);margin:8px 0 0;padding:0;list-style:none}
@@ -148,10 +148,10 @@
   /* Classements */
   .rankrow{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:14px;margin-bottom:5px;background:var(--panel2);border:2px solid transparent}
   .rankrow.me{border-color:var(--green);background:var(--chip)}
-  .rankrow .pos{font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;font-weight:800;width:30px;text-align:center;flex:none}
+  .rankrow .pos{font-family:"Fredoka",'Nunito',sans-serif;font-size:18px;font-weight:800;width:30px;text-align:center;flex:none}
   .rankrow .nm{font-weight:900;font-size:14px;line-height:1.15}
   .rankrow .detail{font-size:11.5px;color:var(--muted);font-weight:700}
-  .rankrow .score{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-weight:800;font-size:17px;text-align:right}
+  .rankrow .score{margin-left:auto;font-family:"Fredoka",'Nunito',sans-serif;font-weight:800;font-size:17px;text-align:right}
   .bigbar{height:16px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:8px 0 4px}
   .bigbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#7ed957,var(--sun));transition:width .8s}
   .rankrow>div{min-width:0}
@@ -187,7 +187,7 @@
   .city-card.on{border-color:var(--green);background:var(--chip)}
   .city-card:disabled{opacity:.65;cursor:not-allowed}
   .city-card .ic{font-size:28px}
-  .city-card .nm{font-family:"Cormorant Garamond",Georgia,serif;font-weight:800;font-size:17px;display:block}
+  .city-card .nm{font-family:"Fredoka",'Nunito',sans-serif;font-weight:800;font-size:17px;display:block}
   .city-card small{color:var(--muted);font-weight:700;display:block;line-height:1.35;font-size:11.5px}
   .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
   .step{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:11px;font-size:13px;font-weight:700;line-height:1.4}
@@ -318,7 +318,7 @@
   #app.panel-open aside{display:flex}
   nav.tabs{display:none!important}
   #panel-head{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
-  #panel-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:800;flex:1;line-height:1.1}
+  #panel-title{font-family:"Fredoka",'Nunito',sans-serif;font-size:19px;font-weight:800;flex:1;line-height:1.1}
   #panel-close{width:36px;height:36px;border-radius:50%;background:var(--chip);color:var(--ink);font-size:16px;font-weight:900;flex:none}
   #panel-chips{display:flex;flex-wrap:wrap;gap:5px;padding:6px 12px 2px}
   #panel-chips button{background:var(--panel2);border:2px solid var(--line);border-radius:999px;
@@ -375,8 +375,8 @@
     border-radius:18px;padding:8px 10px;box-shadow:var(--shadow)}
   #app.build-open #build-bar{display:flex}
   #app.build-open #objective{top:auto;bottom:14px}
-  #build-bar .bb-title{font-family:"Cormorant Garamond",Georgia,serif;font-weight:800;font-size:16px;line-height:1.1}
-  #build-bar .bb-sub{display:block;font-family:"Source Sans 3";font-size:11.5px;font-weight:700;color:#bfe6cb}
+  #build-bar .bb-title{font-family:"Fredoka",'Nunito',sans-serif;font-weight:800;font-size:16px;line-height:1.1}
+  #build-bar .bb-sub{display:block;font-family:"Nunito";font-size:11.5px;font-weight:700;color:#bfe6cb}
   #build-bar button{border-radius:999px;padding:7px 14px;font-weight:900;font-size:13px}
   #btn-build-preview{background:var(--sun);color:#5c3d05}
   #btn-build-back{background:var(--coral);color:#fff}
@@ -433,8 +433,8 @@
     :root{ --bg:#141f1a; --panel:#1e2a24; --panel2:#24332b; --ink:#ece7da; --muted:#a7b3a6;
       --line:#35463c; --chip:#2a3a31; --shadow:0 12px 32px rgba(0,0,0,.5); }
   }
-  body{font-family:"Source Sans 3",system-ui,sans-serif;letter-spacing:.01em}
-  h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:.01em}
+  body{font-family:"Nunito",system-ui,sans-serif;letter-spacing:.01em}
+  h1,h2,h3{font-family:"Fredoka",'Nunito',sans-serif;font-weight:600;letter-spacing:.01em}
   button{font-weight:600}
   button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
   /* --- Une seule ligne fine en haut : ville, MC, plein écran --- */
@@ -443,7 +443,7 @@
   .city-badge{gap:9px;font-weight:600}
   .city-badge .mark{width:20px;height:20px;color:var(--green);flex:none}
   .city-badge small{display:none}
-  .city-badge .cname{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:600;line-height:1}
+  .city-badge .cname{font-family:"Fredoka",'Nunito',sans-serif;font-size:19px;font-weight:600;line-height:1}
   .coins{background:transparent;color:var(--ink);border:1px solid var(--sun);border-radius:999px;
     padding:3px 12px;font-weight:700;font-size:13.5px;letter-spacing:.02em}
   .coins small{color:var(--muted);font-weight:600}
@@ -528,18 +528,18 @@
   /* --- Panneaux sobres et espacés --- */
   aside{width:384px;max-width:46vw;border-left:1px solid var(--line);background:var(--panel)}
   #panel-head{padding:14px 18px 2px}
-  #panel-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:25px;font-weight:600}
+  #panel-title{font-family:"Fredoka",'Nunito',sans-serif;font-size:22px;font-weight:600}
   #panel-close{width:34px;height:34px;background:transparent;border:1px solid var(--line);font-size:14px}
   #panel-chips{padding:8px 18px 4px;gap:6px}
   #panel-chips button{background:transparent;border:1px solid var(--line);border-radius:999px;
     padding:5px 12px;font-weight:600;font-size:12px;color:var(--muted)}
   #panel-chips button.on{border-color:var(--green);background:var(--chip);color:var(--green-d)}
   .tabpage{padding:16px 18px 22px;border-top:0}
-  .tabpage h2{font-size:26px;margin-bottom:4px}
+  .tabpage h2{font-size:23px;margin-bottom:4px}
   .sub{font-size:13px;font-weight:400;line-height:1.5;color:var(--muted)}
   .card{background:#faf8f1;border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:12px}
   @media (prefers-color-scheme: dark){.card{background:#24332b}}
-  .card h3{font-size:20px;margin-bottom:5px}
+  .card h3{font-size:18px;margin-bottom:5px}
   .btn{background:var(--green);border-radius:9px;padding:8px 16px;font-weight:600;font-size:13.5px;box-shadow:none}
   .btn.coral{background:var(--coral);box-shadow:none}
   .btn.sun{background:#e9dcbc;color:#5c4a1e;box-shadow:none}
@@ -578,7 +578,7 @@
   .rankrow.me{border-color:var(--green);background:var(--chip)}
   .empty-state{border:1px dashed var(--line);border-radius:14px;padding:18px 16px;text-align:center;
     color:var(--muted);font-size:13.5px;line-height:1.55;background:transparent}
-  .empty-state b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;
+  .empty-state b{display:block;font-family:"Fredoka",'Nunito',sans-serif;font-size:20px;
     font-weight:600;color:var(--ink);margin-bottom:4px}
   /* --- Construire : moteur plein écran, dock d'outils, tiroir à la demande --- */
   #app.build-open #main{position:relative}
@@ -589,8 +589,8 @@
   #tab-build>h2,#tab-build>.sub{display:none}
   #build-bar{top:10px;left:12px;background:rgba(34,49,41,.92);color:#f5f2ea;border-radius:12px;
     padding:8px 8px 8px 14px;max-width:min(96%,560px)}
-  #build-bar .bb-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;font-weight:600}
-  #build-bar .bb-sub{font-family:"Source Sans 3",sans-serif;font-size:11.5px;font-weight:400;color:#c9d4c6}
+  #build-bar .bb-title{font-family:"Fredoka",'Nunito',sans-serif;font-size:20px;font-weight:600}
+  #build-bar .bb-sub{font-family:"Nunito",sans-serif;font-size:11.5px;font-weight:400;color:#c9d4c6}
   #build-bar button{border-radius:8px;padding:7px 13px;font-weight:600;font-size:13px}
   #btn-build-preview{background:#e9dcbc;color:#5c4a1e}
   #btn-build-back{background:var(--coral);color:#fff}
@@ -611,24 +611,24 @@
   /* --- Entrée / compte --- */
   .overlay{background:rgba(24,38,30,.55)}
   .sheet{border-radius:18px;padding:28px;max-width:720px}
-  .sheet h1{font-size:40px;font-weight:600}
-  .sheet h2{font-size:24px;margin:22px 0 8px}
+  .sheet h1{font-size:34px;font-weight:600}
+  .sheet h2{font-size:21px;margin:22px 0 8px}
   .cities{gap:10px}
   .city-card{border:1px solid var(--line);background:#faf8f1;border-radius:14px;padding:15px 14px}
   @media (prefers-color-scheme: dark){.city-card{background:#24332b}}
   .city-card.on{border-color:var(--green);background:var(--chip)}
   .city-card .ic{display:none}
-  .city-card .nm{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:600}
+  .city-card .nm{font-family:"Fredoka",'Nunito',sans-serif;font-size:22px;font-weight:600}
   .city-card small{font-size:12.5px;font-weight:400;line-height:1.45}
   .step{background:#faf8f1;border:1px solid var(--line);border-radius:12px;padding:12px 13px;
     font-size:13px;font-weight:400;line-height:1.5}
   @media (prefers-color-scheme: dark){.step{background:#24332b}}
   .step .ic{display:none}
-  .step b{font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;font-weight:600}
+  .step b{font-family:"Fredoka",'Nunito',sans-serif;font-size:18px;font-weight:600}
   .charter{background:#faf6ea;border:1px solid #e2d5ae;border-radius:14px;padding:16px}
   @media (prefers-color-scheme: dark){.charter{background:#2c2c20;border-color:#57502e}}
   .charter-article{background:var(--panel);border:1px solid var(--line);border-radius:11px;font-weight:400;line-height:1.5}
-  .charter-article b{font-family:"Cormorant Garamond",Georgia,serif;font-size:16.5px;font-weight:600}
+  .charter-article b{font-family:"Fredoka",'Nunito',sans-serif;font-size:16.5px;font-weight:600}
   .master-card,.romance-card{background:#faf8f1;border:1px solid var(--line)}
   @media (prefers-color-scheme: dark){.master-card,.romance-card{background:#24332b}}
   .master-voice{border:1px solid #e2d5ae;border-radius:12px;font-weight:400}
@@ -651,7 +651,7 @@
     #build-dock #tools{grid-template-columns:repeat(4,1fr)}
     #app.build-open #objective{bottom:168px}
     .sheet{padding:20px 18px}
-    .sheet h1{font-size:32px}
+    .sheet h1{font-size:28px}
     #build-bar{left:8px;top:8px}
     #build-bar .bb-sub{display:none}
   }
@@ -834,7 +834,7 @@
   .charter-short{border:1px solid #e2d5ae;background:#faf6ea;border-radius:12px;
     padding:10px 13px;font-size:13.5px;line-height:1.55;text-align:center}
   @media (prefers-color-scheme: dark){.charter-short{background:#2c2c20;border-color:#57502e}}
-  .charter-short b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;margin-bottom:2px}
+  .charter-short b{display:block;font-family:"Fredoka",'Nunito',sans-serif;font-size:19px;margin-bottom:2px}
   #btn-enter{width:100%;font-size:17px;padding:14px;border-radius:12px}
   .entry-small{display:flex;gap:6px;justify-content:center;align-items:center}
   .entry-small button{background:transparent;border:1px solid var(--line);border-radius:999px;
@@ -948,9 +948,9 @@
   .entry-city-card svg{display:block;width:100%;height:138px}
   .entry-city-body{display:block;padding:12px 14px 14px}
   .entry-city-name{display:flex;align-items:center;justify-content:space-between;gap:8px;
-    font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;line-height:1}
+    font-family:"Fredoka",'Nunito',sans-serif;font-size:24px;font-weight:600;line-height:1}
   .entry-city-check{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
-    border-radius:50%;background:var(--green);color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;
+    border-radius:50%;background:var(--green);color:#fff;font-family:"Nunito",system-ui,sans-serif;
     font-size:15px;font-weight:700;opacity:0;flex:none}
   .entry-city-card.on{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
   .entry-city-card.on .entry-city-check{opacity:1}
@@ -1304,7 +1304,7 @@
   #wa-rec-bar{background:rgba(245,242,234,.92)}
   .info-btn{width:26px;height:26px;min-height:26px;flex:none;border-radius:50%;
     border:1.5px solid var(--muted);background:transparent;color:var(--muted);
-    font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:14px;
+    font-family:'Fredoka','Nunito',sans-serif;font-style:normal;font-weight:700;font-size:14px;
     padding:0;display:grid;place-items:center}
   #info-pop{position:relative;margin:0 14px 8px;background:var(--chip);
     border:1px solid var(--line);border-radius:12px;padding:11px 36px 11px 13px;
@@ -1339,7 +1339,7 @@
   #hud-founder.show{display:inline-flex}
   #hud-founder .medal{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
     background:radial-gradient(circle at 35% 30%,#f6e3a1,#c9a94e);color:#5c4a1e;
-    font-family:Georgia,serif;font-size:12px;border:1px solid #a8873a}
+    font-family:'Nunito',sans-serif;font-size:12px;border:1px solid #a8873a}
   @media (prefers-color-scheme:dark){#hud-founder{background:#3d2f0e;color:#ffd97a}}
   .head-icon{width:36px;height:36px;min-height:36px;flex:none;border-radius:50%;
     background:transparent;border:1px solid var(--line);color:var(--ink);
@@ -1357,12 +1357,12 @@
   .creator-head h3{flex:1;margin:0}
   .founder-medal{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;
     background:radial-gradient(circle at 35% 30%,#f8e7ae,#c9a94e 70%);color:#5c4a1e;
-    font-family:Georgia,serif;font-size:21px;font-weight:700;border:2px solid #a8873a;
+    font-family:'Nunito',sans-serif;font-size:21px;font-weight:700;border:2px solid #a8873a;
     box-shadow:inset 0 0 0 3px rgba(255,250,230,.55)}
   .contest-row{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:11px;
     margin-bottom:5px;background:var(--panel);border:1px solid var(--line)}
   .contest-row.me{border-color:var(--green);background:var(--chip)}
-  .contest-row .pos{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:800;width:26px;text-align:center;flex:none}
+  .contest-row .pos{font-family:"Fredoka",'Nunito',sans-serif;font-size:19px;font-weight:800;width:26px;text-align:center;flex:none}
   .contest-row .grow{min-width:0}
   .contest-row .nm{font-weight:800;font-size:14px;line-height:1.15;overflow-wrap:break-word}
   .contest-row .detail{font-size:11.5px;color:var(--muted);font-weight:600}
@@ -1401,7 +1401,7 @@
     background:#fffaf0;padding:8px 14px}
   @media (prefers-color-scheme:dark){.book-list{background:#2c2c20}}
   .book-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e2d5ae;
-    font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:600}
+    font-family:"Fredoka",'Nunito',sans-serif;font-size:19px;font-weight:600}
   .book-row:last-child{border-bottom:0}
   .book-row .rank{color:#9a7414;font-size:15px;width:44px;flex:none}
   #travel-overlay{background:rgba(24,38,30,.35);padding:0}
@@ -1412,7 +1412,7 @@
     padding:10px 20px;font-weight:800;font-size:14px;box-shadow:0 8px 22px rgba(24,38,30,.3)}
   #travel-caption{position:absolute;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));
     background:rgba(24,38,30,.72);color:#f5f2ea;border-radius:999px;padding:8px 18px;
-    font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:700;white-space:nowrap}
+    font-family:"Fredoka",'Nunito',sans-serif;font-size:17px;font-weight:700;white-space:nowrap}
   @media (max-width:760px){
     #hud-founder .founder-word{display:none}
     .head-icon{width:34px;height:34px;min-height:34px}
@@ -1515,7 +1515,7 @@
     padding:24px;text-align:center;transition:opacity .45s ease}
   #loading.done{opacity:0;pointer-events:none}
   #loading img{width:min(190px,52vw);height:auto;display:block}
-  #loading .load-name{font-family:"Cormorant Garamond",Georgia,serif;font-size:44px;font-weight:600;line-height:1}
+  #loading .load-name{font-family:"Fredoka",'Nunito',sans-serif;font-size:46px;font-weight:600;letter-spacing:.01em;line-height:1}
   #loading .load-sub{color:#6f6788;font-size:14px;margin:0}
   #loading .load-bar{width:min(240px,70vw);height:6px;border-radius:99px;background:#efeafd;overflow:hidden}
   #loading .load-bar span{display:block;height:100%;width:40%;border-radius:99px;background:var(--logo-grad);
@@ -1646,7 +1646,7 @@
     max-width:min(92vw,520px);background:rgba(255,255,255,.94);color:#261c40;
     border:1px solid var(--line);border-radius:999px;padding:7px 16px;
     box-shadow:0 8px 24px rgba(76,29,149,.18);pointer-events:none;z-index:34}
-  #build-bar .bb-title{font-family:"Source Sans 3",sans-serif;font-size:14px;font-weight:800;white-space:nowrap}
+  #build-bar .bb-title{font-family:"Nunito",sans-serif;font-size:14px;font-weight:800;white-space:nowrap}
   #build-bar .bb-sub{display:inline;font-size:13px;font-weight:600;color:#6f6788;margin-left:7px}
   #build-bar button,#build-saved{display:none!important}
   #app.build-open.build-preview #build-bar{pointer-events:auto}
@@ -3549,7 +3549,7 @@ function collectLevel(draws,level,levelIdx,opts){
       if(!tapped)return;
       draws.push({d:60+dep(room.x,room.y),fn:()=>{
         const c=iso(room.x+room.w/2,room.y+room.h/2,z+4);
-        ctx.font="700 "+Math.min(16,Math.max(11,9+4*cam.scale))+"px 'Source Sans 3',sans-serif";
+        ctx.font="700 "+Math.min(16,Math.max(11,9+4*cam.scale))+"px 'Nunito',sans-serif";
         const w=ctx.measureText(room.name).width+16;
         ctx.fillStyle="rgba(250,248,241,.88)";
         ctx.beginPath();ctx.roundRect(c[0]-w/2,c[1]-10,w,20,7);ctx.fill();
@@ -3567,7 +3567,7 @@ function collectLevel(draws,level,levelIdx,opts){
         draws.push({d:61,fn:()=>{
           if(cam.scale<1.02||!(tappedLabel&&tappedLabel.room==="Garage"&&now()<tappedLabel.until))return;
           const c=iso(d.cx-d.ox*0.6,d.cy-d.oy*0.6,z+4);
-          ctx.font="700 11px 'Source Sans 3',sans-serif";ctx.textAlign="center";
+          ctx.font="700 11px 'Nunito',sans-serif";ctx.textAlign="center";
           ctx.fillStyle="rgba(250,248,241,.9)";
           const t=level.garage===2?"Garage double":"Garage";
           const w=ctx.measureText(t).width+14;
@@ -4226,10 +4226,10 @@ function drawSign(x,y,text,bg){
   const p=iso(x,y,24*cam.scale);
   if(p[0]<-40||p[0]>CW+40||p[1]<-30||p[1]>CH+30)return;
   let fs=12.5;
-  ctx.font="600 "+fs+"px 'Source Sans 3',sans-serif";
+  ctx.font="600 "+fs+"px 'Nunito',sans-serif";
   let w=ctx.measureText(text).width+22;
   while(w>CW-10&&fs>9.5){
-    fs-=0.5;ctx.font="600 "+fs+"px 'Source Sans 3',sans-serif";
+    fs-=0.5;ctx.font="600 "+fs+"px 'Nunito',sans-serif";
     w=ctx.measureText(text).width+22;
   }
   w=Math.min(w,CW-10);
@@ -4500,9 +4500,9 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
       g.beginPath();g.moveTo(m1[0],m1[1]);g.quadraticCurveTo(m2[0],m2[1]+1.6*u,m3[0],m3[1]);g.stroke();
     }
     if(expr==="endormi"){
-      g.fillStyle="#46617a";g.font="700 "+Math.max(9,8*u)+"px 'Source Sans 3',sans-serif";
+      g.fillStyle="#46617a";g.font="700 "+Math.max(9,8*u)+"px 'Nunito',sans-serif";
       g.textAlign="left";g.fillText("z",W2+2*u,-H-2*D-2*u);
-      g.font="700 "+Math.max(7,6*u)+"px 'Source Sans 3',sans-serif";
+      g.font="700 "+Math.max(7,6*u)+"px 'Nunito',sans-serif";
       g.fillText("z",W2+8*u,-H-2*D-9*u);
     }
     /* joues à peine rosées */
@@ -4649,7 +4649,7 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     grad.addColorStop(0,"#f8e7ae");grad.addColorStop(0.7,"#d9b45c");grad.addColorStop(1,"#a8873a");
     g.fillStyle=grad;g.beginPath();g.arc(bp[0],bp[1],5.2*u,0,7);g.fill();
     g.strokeStyle="#8a6a2f";g.lineWidth=1.1*u;g.stroke();
-    g.fillStyle="#5c4a1e";g.font="700 "+Math.max(7,7.4*u)+"px Georgia,serif";
+    g.fillStyle="#5c4a1e";g.font="700 "+Math.max(7,7.4*u)+"px 'Nunito',sans-serif";
     g.textAlign="center";g.textBaseline="middle";g.fillText("F",bp[0],bp[1]+0.4*u);
     g.textBaseline="alphabetic";
   }
@@ -4752,7 +4752,7 @@ function drawAvatar(person,isPlayer){
   /* aucun prénom au-dessus des mims : on se reconnaît à l'apparence */
   if(person.bubble&&now()<person.bubbleUntil&&String(person.bubble).trim()){
     const text=person.bubble;
-    ctx.font="600 "+Math.min(15,Math.max(11,13*u))+"px 'Source Sans 3',sans-serif";
+    ctx.font="600 "+Math.min(15,Math.max(11,13*u))+"px 'Nunito',sans-serif";
     const words=text.split(" "),lines=[];let line="";
     words.forEach(wd=>{if((line+" "+wd).trim().length>26){lines.push(line.trim());line=wd;}else line+=" "+wd;});
     if(line.trim())lines.push(line.trim());
@@ -5104,7 +5104,7 @@ function draw(){
       if(!bubbleVisibleFromHere(n,false))return;
       if(Math.hypot(n.x-S.player.x,n.y-S.player.y)>7)return;
       const p=iso(n.x,n.y,0),u=cam.scale;
-      ctx.font="700 12px 'Source Sans 3',sans-serif";
+      ctx.font="700 12px 'Nunito',sans-serif";
       const w=ctx.measureText(n.name).width+18;
       const cx=clamp(p[0],w/2+5,CW-w/2-5);
       const top=placeLabel(cx,w,21,p[1]-Math.min(110,86*u)-21);
@@ -5128,7 +5128,7 @@ function draw(){
   }
   if(typeof SHARE_CAPTION!=="undefined"&&SHARE_CAPTION){
     ctx.fillStyle="rgba(24,38,30,.82)";
-    const cap=SHARE_CAPTION;ctx.font="700 30px 'Source Sans 3',sans-serif";
+    const cap=SHARE_CAPTION;ctx.font="700 30px 'Nunito',sans-serif";
     const w=Math.min(CW-36,ctx.measureText(cap).width+44);
     ctx.beginPath();ctx.roundRect((CW-w)/2,CH-92,w,52,16);ctx.fill();
     ctx.fillStyle="#f5f2ea";ctx.textAlign="center";ctx.textBaseline="middle";
@@ -5447,7 +5447,7 @@ function drawPlanObject(o){
   if(s>=54&&!surf&&!PLAN.game&&o.type!=="tapis"){
     const item=typeof CAT==="function"?CAT(o.type):null;
     const name=item?item.name:o.type;
-    ctx.save();ctx.font="700 9.5px 'Source Sans 3',sans-serif";
+    ctx.save();ctx.font="700 9.5px 'Nunito',sans-serif";
     ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.lineWidth=3;ctx.strokeStyle="rgba(250,248,241,.9)";
     const label=name.length>13?name.slice(0,12)+"…":name;
@@ -5497,7 +5497,7 @@ function drawPlan2D(){
     const free=corners.find(([cx,cy])=>!(cx>=r.x&&cx<r.x+r.w&&cy>=r.y&&cy<r.y+r.h));
     if(free&&s>=26){
       const [lx,ly]=planPt(free[0]+0.5,free[1]+0.5);
-      ctx.font="800 11px 'Source Sans 3',sans-serif";
+      ctx.font="800 11px 'Nunito',sans-serif";
       const tw3=ctx.measureText("Jardin").width+16;
       ctx.fillStyle="rgba(22,101,52,.92)";
       ctx.beginPath();ctx.roundRect(lx-tw3/2,ly-11,tw3,22,11);ctx.fill();
@@ -5535,14 +5535,14 @@ function drawPlan2D(){
     const cx=rx+room.w*s/2,cy=ry+room.h*s/2;
     let fs=clamp(s*0.30,10,15);
     ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.font="800 "+fs+"px 'Source Sans 3',sans-serif";
+    ctx.font="800 "+fs+"px 'Nunito',sans-serif";
     while(ctx.measureText(room.name).width>room.w*s-10&&fs>8.5){
-      fs-=0.5;ctx.font="800 "+fs+"px 'Source Sans 3',sans-serif";}
+      fs-=0.5;ctx.font="800 "+fs+"px 'Nunito',sans-serif";}
     const tw2=ctx.measureText(room.name).width;
     ctx.fillStyle="rgba(250,248,241,.78)";
     ctx.beginPath();ctx.roundRect(cx-tw2/2-7,cy-fs*0.85,tw2+14,fs*1.7,7);ctx.fill();
     ctx.fillStyle="#453a5e";ctx.fillText(room.name,cx,cy-fs*0.18);
-    ctx.font="700 "+Math.max(8.5,fs*0.72)+"px 'Source Sans 3',sans-serif";
+    ctx.font="700 "+Math.max(8.5,fs*0.72)+"px 'Nunito',sans-serif";
     ctx.fillStyle="#7a6f92";
     ctx.fillText(room.w*room.h+" m²",cx,cy+fs*0.62);
     ctx.restore();
@@ -5578,7 +5578,7 @@ function drawPlan2D(){
   if(S.level===0){
     const d=doorInfo(gladeRect());
     const [ex,ey]=planPt(d.cx+d.ox*0.85,d.cy+d.oy*0.85);
-    ctx.save();ctx.font="800 11px 'Source Sans 3',sans-serif";
+    ctx.save();ctx.font="800 11px 'Nunito',sans-serif";
     const label="Entrée",tw2=ctx.measureText(label).width+18;
     const bx=clamp(ex,tw2/2+6,CW-tw2/2-6),by=clamp(ey,86,CH-120);
     ctx.fillStyle="#7c3aed";ctx.beginPath();
@@ -5588,7 +5588,7 @@ function drawPlan2D(){
   }
   /* cotes : la taille de la maison, en mètres */
   ctx.save();ctx.strokeStyle="rgba(76,29,149,.55)";ctx.fillStyle="#5b4a7a";
-  ctx.lineWidth=1.3;ctx.font="700 11px 'Source Sans 3',sans-serif";
+  ctx.lineWidth=1.3;ctx.font="700 11px 'Nunito',sans-serif";
   ctx.textAlign="center";ctx.textBaseline="middle";
   const dimY=hy-Math.max(18,s*0.42);
   ctx.beginPath();ctx.moveTo(hx,dimY);ctx.lineTo(hx+hw,dimY);
@@ -5614,7 +5614,7 @@ function drawPlan2D(){
   ctx.fillStyle="#7c3aed";ctx.beginPath();
   ctx.moveTo(nx,ny-11);ctx.lineTo(nx+5,ny+4);ctx.lineTo(nx,ny+1);
   ctx.lineTo(nx-5,ny+4);ctx.closePath();ctx.fill();
-  ctx.font="800 10px 'Source Sans 3',sans-serif";ctx.fillStyle="#453a5e";
+  ctx.font="800 10px 'Nunito',sans-serif";ctx.fillStyle="#453a5e";
   ctx.fillText("N",nx,ny+11);
   ctx.restore();
   /* ton cube, si tu es à cet étage : un repère, pas un relief */
@@ -5690,7 +5690,7 @@ function drawPlan2D(){
         ctx.moveTo(tx+s-m,ty+m);ctx.lineTo(tx+m,ty+s-m);ctx.stroke();}
       ctx.restore();
       if(ghost.kind==="object"&&ghost.item){
-        ctx.save();ctx.font="800 11px 'Source Sans 3',sans-serif";
+        ctx.save();ctx.font="800 11px 'Nunito',sans-serif";
         ctx.textAlign="center";ctx.textBaseline="middle";
         ctx.lineWidth=3.5;ctx.strokeStyle="rgba(250,248,241,.92)";
         ctx.strokeText(ghost.item.name,tx+s/2,ty-12);
@@ -5892,7 +5892,7 @@ function handleHomeTap(sx,sy){
   return true;
 }
 function home2dPill(cx,cy,text,bg,fg,fs){
-  ctx.save();ctx.font="800 "+(fs||11)+"px 'Source Sans 3',sans-serif";
+  ctx.save();ctx.font="800 "+(fs||11)+"px 'Nunito',sans-serif";
   const w=ctx.measureText(text).width+16;
   const x=clamp(cx,6+w/2,CW-6-w/2),y=clamp(cy,14,CH-14);
   ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-11,w,22,11);ctx.fill();
@@ -6159,7 +6159,7 @@ function drawHome2D(){
     if(S.player.x>=room.x&&S.player.x<room.x+room.w&&
        S.player.y>=room.y&&S.player.y<room.y+room.h)return;
     const [rx,ry]=home2dPt(room.x,room.y);
-    ctx.save();ctx.font="800 10.5px 'Source Sans 3',sans-serif";
+    ctx.save();ctx.font="800 10.5px 'Nunito',sans-serif";
     const w=ctx.measureText(room.name).width+12;
     if(w>room.w*s-8){ctx.restore();return;}
     ctx.fillStyle="rgba(250,248,241,.68)";
@@ -11573,7 +11573,7 @@ function drawZoneScene(){
   g.fillStyle=look.skin;g.beginPath();g.arc(320,272,21,0,7);g.fill();
   g.fillStyle=look.hair;g.beginPath();g.arc(320,266,21,Math.PI*0.95,Math.PI*2.05);g.fill();
   if(L.pet){g.font="36px sans-serif";g.textAlign="center";g.fillText(PET_TYPES[L.pet.type].icon,382,350);}
-  g.font="800 25px 'Source Sans 3',sans-serif";g.textAlign="left";
+  g.font="800 25px 'Nunito',sans-serif";g.textAlign="left";
   g.fillStyle="rgba(255,255,255,.92)";const t=z.icon+" "+z.name;
   g.beginPath();g.roundRect(16,16,g.measureText(t).width+28,42,21);g.fill();
   g.fillStyle="#173d2a";g.fillText(t,30,45);
@@ -15924,7 +15924,7 @@ function drawCityMap(){
   g.fillStyle="#7fc4c9";g.beginPath();g.arc(X(FOUNTAIN.x),Y(FOUNTAIN.y),6,0,7);g.fill();
   g.strokeStyle="#f5f2ea";g.lineWidth=2;g.stroke();
   /* étiquettes minimales */
-  g.fillStyle="#223129";g.font="700 15px 'Source Sans 3',sans-serif";g.textAlign="center";
+  g.fillStyle="#223129";g.font="700 15px 'Nunito',sans-serif";g.textAlign="center";
   const label=(txt,x,y)=>{g.fillStyle="rgba(245,242,234,.88)";
     const w=g.measureText(txt).width+14;
     g.beginPath();g.roundRect(X(x)-w/2,Y(y)-11,w,22,8);g.fill();
@@ -15933,13 +15933,13 @@ function drawCityMap(){
   label("Quartiers",48,38);label("Rivière",64,34);label("Plage",94,8);
   label("Plaine",17,66);label(isForeign()?"Parcelle visitée":"Ta maison",13,33);
   /* nord */
-  g.fillStyle="#223129";g.font="800 16px 'Source Sans 3',sans-serif";
+  g.fillStyle="#223129";g.font="800 16px 'Nunito',sans-serif";
   g.fillText("N ↑",Wc-34,30);
   /* ton cube */
   const px=X(S.player.x),py=Y(S.player.y);
   g.fillStyle="#bf6a44";g.beginPath();g.arc(px,py,8,0,7);g.fill();
   g.strokeStyle="#f5f2ea";g.lineWidth=3;g.stroke();
-  g.fillStyle="#223129";g.font="800 13px 'Source Sans 3',sans-serif";
+  g.fillStyle="#223129";g.font="800 13px 'Nunito',sans-serif";
   g.fillText(pseudo(),px,py-14);
   cv._mapScale={pad,sx,sy};
 }
@@ -16278,11 +16278,11 @@ async function shareBeforeAfter(){
     g.fillStyle="#223129";g.fillRect(0,560,1080,90);
     g.fillRect(0,1210,1080,140);
     g.fillStyle="#f5f2ea";g.textAlign="center";
-    g.font="800 44px 'Source Sans 3',sans-serif";
+    g.font="800 44px 'Nunito',sans-serif";
     g.fillText("Avant  →  Après",540,618);
-    g.font="800 52px 'Fraunces',serif";
+    g.font="800 52px 'Fredoka',sans-serif";
     g.fillText("Ma maison à "+city().name,540,1278);
-    g.font="600 34px 'Source Sans 3',sans-serif";g.fillStyle="#e9d8a6";
+    g.font="600 34px 'Nunito',sans-serif";g.fillStyle="#e9d8a6";
     const fb=founderBadge();const founder=fb?" · Fondateur n°"+fb.rank:"";
     g.fillText(pseudo()+founder,540,1324);
     draw();
@@ -16503,7 +16503,7 @@ function drawTravelScene(cv,raw,from,to){
     g.strokeStyle="rgba(127,196,201,.95)";g.lineWidth=4;g.beginPath();
     g.moveTo(cx,base+18);g.quadraticCurveTo(cx-3,base-26,cx,base-34);
     g.quadraticCurveTo(cx+3,base-26,cx,base+18);g.stroke();
-    g.fillStyle="rgba(34,49,41,.88)";g.font="800 17px 'Source Sans 3',sans-serif";
+    g.fillStyle="rgba(34,49,41,.88)";g.font="800 17px 'Nunito',sans-serif";
     g.textAlign="center";g.fillText(label,cx,base+64);
   };
   drawCityMini(w*0.16-scroll*0.55,from);
@@ -16550,7 +16550,7 @@ function drawTravelScene(cv,raw,from,to){
   if(founderBadge()){
     g.fillStyle="#d9b45c";g.beginPath();g.arc(bx+13*u,by+6*u,8*u,0,7);g.fill();
     g.strokeStyle="#a8873a";g.lineWidth=1.6*u;g.stroke();
-    g.fillStyle="#5d4310";g.font="800 "+Math.round(10*u)+"px 'Source Sans 3',sans-serif";
+    g.fillStyle="#5d4310";g.font="800 "+Math.round(10*u)+"px 'Nunito',sans-serif";
     g.textAlign="center";g.fillText("F",bx+13*u,by+9.5*u);
   }
   g.fillStyle="#8a6a4a";g.beginPath();
