@@ -2277,6 +2277,64 @@
       width:min(330px,calc(100vw - 16px));height:auto}
     #tab-social #chatlog{max-height:26dvh}
   }
+
+  /* ===== Meubles : une chose à la fois =====
+     Onglets pictogrammes en haut, un seul ouvert, seuls les
+     meubles de cette catégorie dessous. Couleurs derrière un
+     seul rond. Quand le panneau est ouvert, tout le reste de
+     l'interface s'efface : le plan respire. */
+  #app.catalog-open #build-top,#app.catalog-open #build-floorbar,
+  #app.catalog-open #zoomctl,#app.catalog-open #plan-badge,
+  #app.catalog-open #build-bar,#app.catalog-open #tools,
+  #app.catalog-open #objective,#app.catalog-open #world-tools{
+    display:none!important}
+  #app.catalog-open #build-dock{background:transparent;border:0;
+    box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    padding:0;pointer-events:none}
+  #app.catalog-open #build-strip{pointer-events:auto;
+    left:10px;top:max(10px,env(safe-area-inset-top,0px));
+    width:min(352px,calc(100vw - 20px));
+    max-height:calc(100dvh - 20px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:0 14px 14px;border-radius:22px}
+  #strip-back{flex:none;width:40px;height:40px;min-height:40px;padding:0;
+    border:0;border-radius:50%;background:#efeafd;color:#4c1d95;
+    font-size:18px;font-weight:900;display:grid;place-items:center}
+  #strip-back[hidden]{display:none!important}
+  #strip-color-dot{flex:none;width:34px;height:34px;min-height:34px;padding:0;
+    border-radius:50%;border:3px solid rgba(38,28,64,.25);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
+  #strip-color-dot[hidden]{display:none!important}
+  #strip-color-dot:active{transform:scale(.92)}
+  /* Onglets catégories : pictogrammes seuls, une rangée */
+  #strip-catalog .cat-tabs{grid-template-columns:repeat(5,1fr);gap:5px;
+    margin:0 0 10px}
+  #strip-catalog .cat-tabs button{min-height:50px;padding:6px 0;
+    border-radius:14px 14px 8px 8px;background:#f3f0fb;color:#8a7fae;
+    border:2px solid transparent;font-size:17px;font-weight:900}
+  #strip-catalog .cat-tabs button .fic svg{width:28px;height:28px}
+  #strip-catalog .cat-tabs button.on{background:#fff3e8;color:#c2410c;
+    border-color:#ea580c}
+  /* Meubles de la catégorie ouverte : grands pictogrammes */
+  #strip-catalog #catalog .catalog{grid-template-columns:repeat(3,1fr);gap:8px}
+  #strip-catalog #catalog button{min-height:88px;border-radius:18px;
+    padding:10px 4px 8px;gap:5px}
+  #strip-catalog #catalog button .fic svg{width:44px;height:44px}
+  #strip-catalog #catalog button small{font-size:11px}
+  /* Couleurs : derrière le rond, rien d'autre à l'écran */
+  #strip-catalog .strip-palette-slot{display:none}
+  #strip-catalog.colors .strip-palette-slot{display:block;margin:4px 0 2px}
+  #strip-catalog.colors #catalog{display:none}
+  #strip-catalog .strip-palette-slot .palette{gap:12px;justify-content:center;
+    padding:6px 2px}
+  #strip-catalog .strip-palette-slot .palette button{width:44px;height:44px;
+    min-height:44px}
+  @media (prefers-color-scheme:dark){
+    #strip-back{background:#32245e;color:#e9e2ff}
+    #strip-catalog .cat-tabs button{background:#2a1f4a;color:#a99bd6}
+    #strip-catalog .cat-tabs button.on{background:#4a2410;color:#fdba74;
+      border-color:#ea580c}}
+  @media (prefers-reduced-motion:reduce){
+    #strip-color-dot:active{transform:none}}
 </style>
 </head>
 <body>
@@ -2373,7 +2431,7 @@
       </div>
       <div id="build-dock" aria-label="Outils de construction">
         <div id="build-strip">
-          <div id="strip-head"><span id="strip-title">Sous-menu</span><button type="button" id="strip-close" aria-label="Fermer le sous-menu" title="Fermer">✕</button></div>
+          <div id="strip-head"><button type="button" id="strip-back" aria-label="Retour" title="Retour" hidden>←</button><span id="strip-title">Sous-menu</span><button type="button" id="strip-color-dot" aria-label="Couleur" title="Couleur" hidden></button><button type="button" id="strip-close" aria-label="Fermer le sous-menu" title="Fermer">✕</button></div>
           <div id="strip-glade">
             <div class="glade-orient"><span class="glade-lab">Entrée</span><button id="glade-rotate" aria-label="Pivoter la maison et déplacer l'entrée">⟳ Pivoter</button><span id="glade-orient-label" style="font-size:12px;color:var(--muted);font-weight:700"></span></div>
             <div class="glade-row"><span class="glade-lab">Hauteur</span><input type="range" id="glade-height" min="90" max="115" step="1" value="100" aria-label="Hauteur des étages"><button id="glade-clear" aria-label="Effacer la maison et recommencer">Effacer</button></div>
@@ -7034,7 +7092,7 @@ function earn(amount,why,opts){
    grille, relâcher pour poser. Fantôme clair avant de poser, annuler
    et refaire toujours visibles, enregistrement automatique à chaque
    geste. Bâtir est gratuit ; seuls les meubles du catalogue coûtent. */
-const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0,step:1,packRoomIdx:null,catSel:"sejour"};
+const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0,step:1,packRoomIdx:null,catSel:"sejour",catView:"items"};
 const BUILD_GUIDE={
   glade:["Maison","Glisse"],
   couleurs:["Couleurs","Choisis"],
@@ -7085,16 +7143,27 @@ const STRIP_TITLES={glade:"Extérieur",inside:"Plan 2D",
   packs:"Packs",catalog:"Meubles",color:"Couleurs",models:"Modèles"};
 function syncBuildStrip(){
   const strip=$("#build-strip");
+  /* Meubles ouvert : tout le reste de l'interface s'efface */
+  const app=$("#app");
+  if(app)app.classList.toggle("catalog-open",BUILD.strip==="catalog");
   if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";
     const st=$("#strip-title");
-    if(st)st.textContent=STRIP_TITLES[BUILD.strip]||"Sous-menu";}
+    if(st)st.textContent=STRIP_TITLES[BUILD.strip]||"Sous-menu";
+    const bk=$("#strip-back"),dot=$("#strip-color-dot");
+    if(bk)bk.hidden=!(BUILD.strip==="catalog"&&BUILD.catView==="colors");
+    if(dot){dot.hidden=!(BUILD.strip==="catalog"&&BUILD.catView!=="colors");
+      dot.style.background=S.color;}}
   $$("#inside-tools [data-inside-tool]").forEach(b=>
     b.classList.toggle("on",S.tool===b.dataset.insideTool));
 }
 /* La croix du sous-menu : on ferme la fenêtre, on reste en construction */
 {const sc=$("#strip-close");
- if(sc)sc.onclick=()=>{BUILD.strip=null;BUILD.emptyArm=null;
+ if(sc)sc.onclick=()=>{BUILD.strip=null;BUILD.emptyArm=null;BUILD.catView="items";
    syncBuildStrip();renderBuildPanel();};}
+/* Meubles : le rond ouvre les couleurs, la flèche revient aux meubles */
+{const bk=$("#strip-back"),dot=$("#strip-color-dot");
+ if(bk)bk.onclick=()=>{BUILD.catView="items";syncBuildStrip();renderBuildPanel();};
+ if(dot)dot.onclick=()=>{BUILD.catView="colors";syncBuildStrip();renderBuildPanel();};}
 function setBuildStrip(name){
   BUILD.strip=BUILD.strip===name?null:name;
   syncBuildStrip();
@@ -7218,7 +7287,7 @@ function validateBuildStep(){
     if(typeof asmrPlay==="function")asmrPlay("validate");
     applyBuildStep(3);
     S.tool="object";
-    BUILD.strip="catalog";syncBuildStrip();renderBuildPanel();
+    BUILD.strip="catalog";BUILD.catView="items";syncBuildStrip();renderBuildPanel();
     toast("Plan validé · à toi les meubles, toujours sur le plan");
   }else{
     if(typeof asmrPlay==="function")asmrPlay("validate");
@@ -7229,6 +7298,7 @@ function validateBuildStep(){
 }
 function renderBuildPanel(){
   $("#app").classList.toggle("glade-on",BUILD.mode==="glade");
+  $("#app").classList.toggle("catalog-open",BUILD.strip==="catalog");
   $("#app").dataset.buildStep=String(BUILD.step||1);
   const inPlan=typeof planActive==="function"&&planActive();
   $("#app").dataset.plan=inPlan?"1":"0";
@@ -7309,7 +7379,7 @@ function renderBuildPanel(){
     toolBtn("Packs",packsIc,S.tool==="packs",setPackTool,
       "Un appui","tool-packs");
     toolBtn("Meubles",TOOL_ICONS.object,BUILD.strip==="catalog",()=>{
-      S.tool="object";BUILD.moving=null;
+      S.tool="object";BUILD.moving=null;BUILD.catView="items";
       BUILD.strip=BUILD.strip==="catalog"?null:"catalog";
       syncBuildStrip();renderBuildPanel();
     },"Meubles : choisis, puis touche un carré pour poser","tool-meubles");
@@ -7334,7 +7404,9 @@ function renderBuildPanel(){
   PALETTE.forEach(c=>{
     const b=document.createElement("button");
     b.style.background=c;b.className=S.color===c?"on":"";b.title=c;b.setAttribute("aria-label","Couleur "+c);
-    b.onclick=()=>{S.color=c;renderBuildPanel();};
+    b.onclick=()=>{S.color=c;
+      if(BUILD.strip==="catalog"){BUILD.catView="items";syncBuildStrip();}
+      renderBuildPanel();};
     pal.appendChild(b);
   });
   const dot=$("#dock-color-dot");if(dot)dot.style.background=S.color;
@@ -7347,21 +7419,53 @@ function renderBuildPanel(){
     mats.appendChild(b);
   });
   const cat=$("#catalog");cat.innerHTML="";
-  /* Categories en icones, meubles en icones : visuel d'abord */
+  /* Onglets pictogrammes en haut, un seul ouvert : seuls les
+     meubles de cette catégorie sont visibles dessous. Les
+     couleurs vivent derrière le rond, jamais en même temps. */
   if(!BUILD.catSel)BUILD.catSel=furnCatOf(S.catalogSel);
+  const scEl=$("#strip-catalog");
+  if(scEl)scEl.classList.toggle("colors",
+    BUILD.strip==="catalog"&&BUILD.catView==="colors");
+  if(BUILD.strip==="catalog"){
+    const cur=FURN_CATS.find(c=>c.id===BUILD.catSel);
+    const st=$("#strip-title");
+    if(st)st.textContent=BUILD.catView==="colors"?"Couleur"
+      :(cur?cur.name:"Meubles");
+    const bk=$("#strip-back"),dot=$("#strip-color-dot");
+    if(bk)bk.hidden=BUILD.catView!=="colors";
+    if(dot){dot.hidden=BUILD.catView==="colors";
+      dot.style.background=S.color;
+      dot.setAttribute("aria-label","Couleur du meuble");}
+  }else{
+    const bk=$("#strip-back"),dot=$("#strip-color-dot");
+    if(bk)bk.hidden=true;
+    if(dot)dot.hidden=true;
+  }
   const tabs=document.createElement("div");tabs.className="cat-tabs";
   tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Catégories de meubles");
-  FURN_CATS.forEach(c=>{
+  /* Cinq onglets maximum : quatre catégories et l'accès aux
+     autres, jamais les huit en même temps. */
+  const catIdx=Math.max(0,FURN_CATS.findIndex(c=>c.id===BUILD.catSel));
+  const catPage=catIdx>=4?1:0;
+  FURN_CATS.slice(catPage*4,catPage*4+4).forEach(c=>{
     const t=document.createElement("button");t.type="button";
     t.className=BUILD.catSel===c.id?"on":"";
     t.setAttribute("role","tab");
     t.setAttribute("aria-selected",BUILD.catSel===c.id?"true":"false");
     t.setAttribute("aria-label","Catégorie "+c.name);
     t.title=c.name;
-    t.innerHTML=catIcon(c.id)+"<span>"+c.name+"</span>";
-    t.onclick=()=>{BUILD.catSel=c.id;renderBuildPanel();};
+    t.innerHTML=catIcon(c.id);
+    t.onclick=()=>{BUILD.catSel=c.id;BUILD.catView="items";renderBuildPanel();};
     tabs.appendChild(t);
   });
+  const more=document.createElement("button");more.type="button";
+  more.setAttribute("aria-label",catPage?"Catégories précédentes":"Autres catégories");
+  more.title=catPage?"Retour":"Plus";
+  more.textContent=catPage?"←":"•••";
+  more.onclick=()=>{
+    BUILD.catSel=FURN_CATS[catPage?0:4].id;
+    BUILD.catView="items";renderBuildPanel();};
+  tabs.appendChild(more);
   cat.appendChild(tabs);
   const grid=document.createElement("div");grid.className="catalog";
   grid.style.display="grid";
@@ -7378,8 +7482,7 @@ function renderBuildPanel(){
       if(item.garden&&S.level!==0){S.level=0;
         if(typeof fitPlan==="function")fitPlan(true);}
       renderBuildPanel();
-      toast(item.name+(item.garden?" · touche une case du jardin, sur le plan"
-        :" · touche une case du plan pour poser"));};
+      toast(item.name);};
     grid.appendChild(b);
   });
   cat.appendChild(grid);
@@ -8164,8 +8267,11 @@ function netHandleOffer(m){
     const rec=acceptedOffers.get(key);
     if(rec&&rec.amount===amount&&rec.buyer===m.pseudo&&now()-rec.at<10*60000){
       acceptedOffers.delete(key);
-      earn(amount,"vente directe de ta maison à "+m.pseudo);
-      toast("Vente ✓ · +"+fmt(amount)+" MC");
+      /* Aucun crédit sur un simple message de chat : un message
+         peut être forgé sans paiement réel. Le crédit du vendeur
+         exige un règlement atomique validé côté serveur (débit
+         acheteur confirmé, montant et parcelle vérifiés). */
+      toast("Vente ✓");
     }
   }else if(kind==="refusee"&&target===pseudo()){
     const pending=pendingOffers.get(key);
@@ -15666,7 +15772,7 @@ const TUT_STEPS=[
   {text:"Meuble",
    pulse:null,show:()=>{if(tutNeedHouse())return;
      if(!(typeof planActive==="function"&&planActive()))openPlan2D();
-     applyBuildStep(3);S.tool="object";BUILD.strip="catalog";
+     applyBuildStep(3);S.tool="object";BUILD.strip="catalog";BUILD.catView="items";
      syncBuildStrip();renderBuildPanel();},
    base:()=>({}),
    done:()=>TUT_FLAGS.furniture},
