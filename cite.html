@@ -2148,6 +2148,82 @@
   @media (prefers-reduced-motion:reduce){#pwa-banner{transition:none}}
   .app-version{font-variant-numeric:tabular-nums}
   #btn-install-app[hidden],#btn-update-app[hidden]{display:none!important}
+
+  /* ===== Téléphone : plein écran et T toujours dans le monde,
+     messagerie compacte, le jeu visible derrière ===== */
+  #world-tools{position:absolute;right:10px;top:78px;z-index:44;display:flex;
+    flex-direction:column;align-items:flex-end;gap:8px}
+  #world-tools .wt-row{display:flex;gap:8px}
+  #btn-fullscreen-world{display:none}
+  #btn-t-world{width:50px;height:50px;min-height:50px;font-size:20px;
+    background:rgba(255,255,255,.95);border:1.5px solid var(--line);
+    color:var(--violet-deep);box-shadow:0 8px 22px rgba(76,29,149,.22)}
+  #btn-t-world.on{background:var(--turquoise);border-color:var(--turquoise);color:#fff}
+  #btn-fullscreen-world.on{background:var(--violet);color:#fff;border-color:var(--violet)}
+  #t-world-pill{display:none;align-items:center;gap:8px;max-width:min(74vw,340px);
+    background:rgba(38,28,64,.93);color:#fff;border-radius:999px;
+    padding:7px 7px 7px 14px;font-size:13px;font-weight:700;line-height:1.3;
+    box-shadow:0 10px 26px rgba(38,28,64,.35)}
+  #t-world-pill.show{display:flex}
+  #t-world-pill .dot{width:10px;height:10px;border-radius:50%;background:#ff5a6e;flex:none;
+    animation:waRecPulse 1s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){#t-world-pill .dot{animation:none}}
+  #t-world-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #t-world-stop{width:34px;height:34px;min-height:34px;flex:none;border-radius:50%;
+    background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:900;padding:0}
+  #app.build-open #world-tools{display:none}
+  @media (prefers-color-scheme:dark){
+    #btn-t-world{background:rgba(32,23,56,.95);color:#e9e2ff}
+    #btn-t-world.on{background:var(--turquoise);color:#fff}}
+  @media (max-width:760px){
+    /* Plein écran flottant : toujours visible et touchable sur téléphone,
+       même messagerie ouverte */
+    #world-tools{right:8px;top:74px}
+    #btn-fullscreen-world{display:grid;place-items:center;width:50px;height:50px;
+      min-height:50px;padding:0;border-radius:50%;flex:none;
+      background:rgba(255,255,255,.95);border:1.5px solid var(--line);
+      color:var(--violet-deep);box-shadow:0 8px 22px rgba(76,29,149,.22)}
+    #btn-fullscreen-world svg{width:21px;height:21px;display:block}
+    @media (prefers-color-scheme:dark){
+      #btn-fullscreen-world{background:rgba(32,23,56,.95);color:#e9e2ff}}
+    /* En-tête qui tient dans l'écran : le plein écran n'est jamais coupé */
+    header{gap:5px;padding:0 7px;overflow:hidden}
+    header .city-badge{min-width:0}
+    header .cname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    header .coins{flex:none;padding:4px 8px;font-size:12.5px}
+    header .head-icon{width:34px;height:34px;min-height:34px;flex:none}
+    header #btn-fullscreen,header #btn-more{width:36px;height:36px;min-height:36px;flex:none}
+    /* Messagerie compacte : petite carte en bas à droite,
+       le monde reste visible au-dessus et à gauche, rien ne déborde */
+    #app.panel-open:not(.build-open)[data-tab="social"] aside{
+      left:auto;right:8px;top:auto;bottom:8px;
+      width:min(324px,84vw);max-width:calc(100vw - 16px);
+      height:min(440px,54dvh);max-height:calc(100% - 16px);
+      border:1px solid var(--line);border-radius:20px;overflow:hidden;
+      box-shadow:-10px 18px 44px rgba(24,38,30,.35)}
+    #app.panel-open:not(.build-open)[data-tab="social"] #panel-scrim{opacity:.06}
+    #app[data-tab="social"] #panel-head{padding:6px 10px}
+    #app[data-tab="social"] #panel-title{font-size:18px}
+    #app[data-tab="social"] #panel-close{height:40px;min-height:40px;padding:0 13px;font-size:13px}
+    #wa-tools-row{padding:4px 10px 2px}
+    #wa-settings{margin:2px 10px 6px}
+    .wa-ephemeral-note{font-size:11px;padding:7px 9px;margin:2px 0 7px}
+    #wa-list-view{padding:2px 10px 10px}
+    .wa-thread{min-height:50px}
+    #wa-conv-head{min-height:46px}
+    #tab-social #chatlog{padding:8px}
+    .wa-bubble{font-size:13px;max-width:86%}
+    #chatform{gap:5px;padding:5px 7px;
+      padding-bottom:calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #chatinput{font-size:14px;padding:8px 12px;min-width:0}
+    #wa-emoji{width:36px;height:36px;min-height:36px;font-size:19px}
+    #chatform .t-btn{width:40px;height:40px;min-height:40px}
+    #wa-send{width:40px;height:40px;min-height:40px}
+    #wa-rec-bar,#wa-reply-bar{gap:6px;padding:6px 8px}
+    #wa-rec-send{height:38px;min-height:38px;padding:0 12px;font-size:13px}
+    #wa-rec-cancel,#wa-reply-cancel{width:34px;height:34px;min-height:34px}
+  }
+  @media (max-width:760px){#hud-founder{display:none!important}}
 </style>
 </head>
 <body>
@@ -2202,6 +2278,13 @@
         <button id="zoom-home" aria-label="Retour à la maison" title="Retour à la maison" style="font-size:15px">⌂</button>
         <button id="btn-view-rotate" aria-label="Tourner la ville" title="Tourner la ville"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></button>
         <button id="btn-view-xray" aria-label="Transparence des bâtiments" title="Transparence des bâtiments" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5" opacity=".55"/></svg></button>
+      </div>
+      <div id="world-tools" aria-label="Plein écran et transcription">
+        <div class="wt-row">
+          <button id="btn-fullscreen-world" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
+          <button id="btn-t-world" class="t-btn" aria-label="Transcription inactive, toucher pour activer" aria-pressed="false" title="Transcription : parle, ça s'écrit en bulle au-dessus de ton cube">T</button>
+        </div>
+        <div id="t-world-pill" role="status"><span class="dot" aria-hidden="true"></span><span id="t-world-txt">Je t'écoute… parle, ça s'écrit en bulle.</span><button id="t-world-stop" aria-label="Arrêter la transcription" title="Arrêter">✕</button></div>
       </div>
       <div id="sysline" role="status" aria-live="polite"></div>
       <div id="objective" role="status"><span id="obj-step"></span><span class="obj-txt" id="obj-txt"></span><button id="obj-show" aria-label="Montrer">→</button><button id="obj-skip" aria-label="Fermer le tutoriel" title="Fermer le tutoriel">✕</button></div>
@@ -6399,18 +6482,28 @@ function waClearEphemeral(onlyProx){
    message et chaque joueur proche, bloquer, Maitre du jeu
    prevenu. Aucun historique de discussion privee conserve :
    un signalement envoie un pseudo et une categorie, pas le texte. */
+/* Mots entiers seulement : une lettre ou un trait d'union collé
+   avant/après protège le mot. Pique-nique, technique, réputation,
+   menu, ébranler, dénuder ne sont jamais masqués. */
+const MOD_LETTER="A-Za-zÀ-ÖØ-öø-ÿ0-9-";
+const MOD_PRE="(^|[^"+MOD_LETTER+"])";
+const MOD_POST="(?![A-Za-zÀ-ÖØ-öø-ÿ0-9-])";
+function modPattern(cat,src){
+  return {cat:cat,re:new RegExp(MOD_PRE+"("+src+")"+MOD_POST,"gi")};
+}
 const MOD_PATTERNS=[
-  {cat:"insulte",re:/\b(connard|salope|pute|encul[eé]|b[aâ]tard|cr[eé]tin|d[eé]bile|ta gueule|fils de pute|nique ta|trou du cul|fuck|bitch|asshole|motherfucker)\b/gi},
-  {cat:"sexuel",re:/(envoie[^.]{0,24}(photo|nude|nu)|photo nue|nudes?|tu veux coucher|coucher avec moi|sexe avec moi|cam ?sexe|d[eé]shabille|montre ton corps|seins nus|branle|p[eé]nis|vagin)/gi},
-  {cat:"dangereux",re:/(je vais te tuer|tue[- ]toi|suicide[- ]toi|fabriquer une bombe|vendre de la (drogue|coca[iï]ne|h[eé]ro[iï]ne)|je sais o[uù] tu habites|retrouve[- ]moi en vrai)/gi},
-  {cat:"personnel",re:/(\b[\w.+-]+@[\w-]+\.[\w.]+\b|\b(?:\+33|0)[1-9](?:[ .\-]?\d{2}){4}\b)/g}
+  modPattern("insulte","connards?|salopes?|putes?|encul[eé]s?|b[aâ]tards?|cr[eé]tins?|d[eé]biles?|ta gueule|fils de pute|nique ta m[eè]re|nique ta|niqu(?:e|er|é)|trou du cul|fuck|bitch|asshole|motherfucker"),
+  modPattern("sexuel","envoie[^.]{0,24}[^"+MOD_LETTER+"](?:photos? nues?|nudes?|nues?|nus?)|photos? nues?|nudes?|tu veux coucher|coucher avec moi|sexe avec moi|cam ?sexe|d[eé]shabille(?:-toi)?|montre ton corps|seins nus|branl(?:e|er|é)|p[eé]nis|vagin"),
+  modPattern("dangereux","je vais te tuer|tue[- ]toi|suicide[- ]toi|fabriquer une bombe|vendre de la (?:drogue|coca[iï]ne|h[eé]ro[iï]ne)|je sais o[uù] tu habites|retrouve[- ]moi en vrai"),
+  {cat:"personnel",re:/(\b[\w.+-]+@[\w-]+\.[\w.]+\b|\b(?:\+33|0)[1-9](?:[ .\-]?\d{2}){4}\b)/g,plain:true}
 ];
 function moderateText(text){
   let out=String(text||""),cats=[];
-  MOD_PATTERNS.forEach(({cat,re})=>{
-    re.lastIndex=0;
-    if(re.test(out)){cats.push(cat);re.lastIndex=0;
-      out=out.replace(re,"•••");}
+  MOD_PATTERNS.forEach(p=>{
+    p.re.lastIndex=0;
+    if(p.re.test(out)){cats.push(p.cat);p.re.lastIndex=0;
+      out=p.plain?out.replace(p.re,"•••")
+                 :out.replace(p.re,(m,pre)=>pre+"•••");}
   });
   return {text:out,cats,severe:cats.includes("sexuel")||cats.includes("dangereux")};
 }
@@ -6568,7 +6661,7 @@ function renderWaReplyBar(){
 }
 /* Envoi texte seulement (tapé ou transcrit) + réponses des habitants */
 let lastWaSendAt=0;
-function waSend(text){
+function waSend(text,forceThread){
   text=String(text||"").slice(0,240);
   if(now()-lastWaSendAt<700){toast("Doucement : laisse respirer la discussion");return null;}
   lastWaSendAt=now();
@@ -6579,7 +6672,7 @@ function waSend(text){
   }
   if(mod.cats.length)toast("Mot masqué automatiquement : on se parle en douceur ici");
   text=mod.text;
-  const threadId=WA.current||"prox";
+  const threadId=forceThread||WA.current||"prox";
   const reply=WA.replyTo;WA.replyTo=null;renderWaReplyBar();
   const msg=waPush(threadId,{who:pseudo(),text:text||"",color:"#bf6a44",me:true,
     reply:reply||null});
@@ -14833,7 +14926,7 @@ function toggleFullscreen(){
 }
 document.addEventListener("fullscreenchange",()=>{
   const label=document.fullscreenElement?"Quitter le plein écran":"Plein écran";
-  ["#btn-fullscreen","#btn-fullscreen-build"].forEach(sel=>{
+  ["#btn-fullscreen","#btn-fullscreen-build","#btn-fullscreen-world"].forEach(sel=>{
     const b=$(sel);if(b){b.title=label;b.setAttribute("aria-label",label);
       b.classList.toggle("on",!!document.fullscreenElement);}
   });
@@ -15024,9 +15117,9 @@ setInterval(()=>{
    Pas de messages vocaux. T barré = transcription inactive (par
    défaut). T net = elle écoute : tout ce que le joueur dit s'affiche
    en texte dans la bulle au-dessus du cube, puis part en message. */
-const TRANSCRIPT={on:false,sr:null,final:"",interim:"",restart:false};
+const TRANSCRIPT={on:false,sr:null,final:"",interim:"",restart:false,forceProx:false};
 function syncTButtons(){
-  ["#wa-mic","#btn-mic","#wa-set-t"].forEach(sel=>{
+  ["#wa-mic","#btn-mic","#wa-set-t","#btn-t-world"].forEach(sel=>{
     const b=$(sel);if(!b)return;
     b.classList.toggle("on",TRANSCRIPT.on);
     b.setAttribute("aria-pressed",TRANSCRIPT.on?"true":"false");
@@ -15036,6 +15129,10 @@ function syncTButtons(){
   });
   const bar=$("#wa-rec-bar");
   if(bar)bar.hidden=!TRANSCRIPT.on;
+  const pill=$("#t-world-pill");
+  if(pill)pill.classList.toggle("show",TRANSCRIPT.on);
+  if(TRANSCRIPT.on){const pt=$("#t-world-txt");
+    if(pt&&!TRANSCRIPT.interim)pt.textContent="Je t'écoute… parle, ça s'écrit en bulle.";}
   const L=S.life;if(L)L.micOn=TRANSCRIPT.on;
 }
 function syncWaComposer(){
@@ -15044,13 +15141,16 @@ function syncWaComposer(){
   send.hidden=!input.value.trim().length;
 }
 function stopTranscription(){
-  TRANSCRIPT.on=false;TRANSCRIPT.restart=false;
+  TRANSCRIPT.on=false;TRANSCRIPT.restart=false;TRANSCRIPT.forceProx=false;
   if(TRANSCRIPT.sr){try{TRANSCRIPT.sr.stop();}catch(e){}}
   TRANSCRIPT.sr=null;TRANSCRIPT.final="";TRANSCRIPT.interim="";
   syncTButtons();
 }
-function toggleTranscription(){
+function toggleTranscription(fromWorld){
   if(TRANSCRIPT.on){stopTranscription();toast("Transcription arrêtée");return;}
+  /* Depuis le monde : bulles de conversation seulement (proximité),
+     sans jamais devoir ouvrir la messagerie. */
+  TRANSCRIPT.forceProx=fromWorld===true;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){
     toast("Transcription indisponible sur cet appareil");
@@ -15074,7 +15174,9 @@ function toggleTranscription(){
             const said=r[0].transcript.trim();
             if(said){
               bubble(S.player,said.length>90?said.slice(0,88)+"…":said,5200);
-              waSend(said);
+              waSend(said,TRANSCRIPT.forceProx?"prox":null);
+              const pt=$("#t-world-txt");
+              if(pt)pt.textContent="Je t'écoute… parle, ça s'écrit en bulle.";
             }
           }else interim+=r[0].transcript;
         }
@@ -15083,8 +15185,11 @@ function toggleTranscription(){
         if(live){
           bubble(S.player,live.length>90?live.slice(0,88)+"…":live,2600);
           const bar=$("#wa-rec-txt");if(bar)bar.textContent=live;
-          const input=$("#chatinput");
-          if(input&&document.activeElement!==input)input.value=live;
+          const pt=$("#t-world-txt");if(pt)pt.textContent=live;
+          if(!TRANSCRIPT.forceProx){
+            const input=$("#chatinput");
+            if(input&&document.activeElement!==input)input.value=live;
+          }
         }
       };
       sr.onerror=e=>{
@@ -15119,8 +15224,12 @@ function bindWaComposer(){
   const rc=$("#wa-reply-cancel");
   if(rc)rc.onclick=()=>{WA.replyTo=null;renderWaReplyBar();};
   ["#wa-mic","#btn-mic","#wa-set-t"].forEach(sel=>{
-    const b=$(sel);if(b)b.onclick=toggleTranscription;
+    const b=$(sel);if(b)b.onclick=()=>toggleTranscription(false);
   });
+  const tWorld=$("#btn-t-world");
+  if(tWorld)tWorld.onclick=()=>toggleTranscription(true);
+  const tStop=$("#t-world-stop");
+  if(tStop)tStop.onclick=stopTranscription;
   const recSend=$("#wa-rec-send");
   if(recSend)recSend.onclick=()=>{
     const input2=$("#chatinput");
@@ -16921,6 +17030,7 @@ bindCreatorUI();
   $("#btn-build-preview").onclick=toggleBuildPreview;
   $("#btn-fullscreen").onclick=toggleFullscreen;
   {const fb=$("#btn-fullscreen-build");if(fb)fb.onclick=toggleFullscreen;}
+  {const fw=$("#btn-fullscreen-world");if(fw)fw.onclick=toggleFullscreen;}
   $$("#build-steps button").forEach(b=>b.onclick=()=>{
     const n=Number(b.dataset.buildStep);
     if(n<=buildStepMax())applyBuildStep(n);
