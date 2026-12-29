@@ -3059,7 +3059,9 @@ function freshState(cityId){
     lastAmbient:now()+86400000, lastBuildEvent:now()+86400000, /* aucune vie simulée */ lastPopTick:now()+6000, lastCityTick:now()+9000,
     prestigeLevel:1, homeCityId:city.id, cityVault:{},
     foreignParcel:null, /* parcelle à acquérir quand on voyage */
-    homeSale:null /* vente du titre de propriété, avant déménagement */
+    homeSale:null, /* vente du titre de propriété, avant déménagement */
+    dirt:{home:[],city:[],seq:0,activity:0,lastCityAt:0,lastX:12.5,lastY:16.8}, /* détritus maison + ville */
+    yard:{grass:34,lastMowAt:0,absenceDays:0,awaySince:0,lastHomeAt:0} /* herbe + absence */
   };
 }
 S=freshState("valfleur");
@@ -3092,7 +3094,9 @@ function playerScores(){
     lv.objects.forEach(o=>{const c=CAT(o.type);luxe+=c?c.luxe:0;if(c&&c.garden)garden++;colors.add(o.color);});
   });
   const built=walls+roof+floors;
-  const beauty=built?Math.max(0,Math.round(walls*1.6+roof*2.2+garden*4+colors.size*3+(S.levels.length-1)*25+(S.basement?18:0)+(S.life?Math.round((S.life.houseCondition-70)/6):0))):0;
+  const beauty=built?Math.max(0,Math.round(walls*1.6+roof*2.2+garden*4+colors.size*3+(S.levels.length-1)*25+(S.basement?18:0)+(S.life?Math.round((S.life.houseCondition-70)/6):0)-(S.dirt?S.dirt.home.length*1.5:0)
+    +clamp(Math.round((45-(S.yard?S.yard.grass:34))/6),-9,6)
+    -Math.round((typeof houseDecay==="function"?houseDecay():0)*14))):0;
   const size=ownedTiles();
   return {beauty,luxe:Math.round(luxe),size,total:beauty+Math.round(luxe)+size};
 }
@@ -3106,7 +3110,8 @@ const needsAvg=()=>NEEDS.reduce((a,n)=>a+S.needs[n.id],0)/NEEDS.length;
 function attractiveness(){
   const beautyTotal=houseRankings().reduce((a,r)=>a+r.beauty,0);
   if(!beautyTotal&&!needsAvg())return 0; /* cité vide : attractivité à zéro */
-  return clamp(Math.round(needsAvg()*0.72+Math.min(28,beautyTotal/38)),0,100);
+  return clamp(Math.round(needsAvg()*0.72+Math.min(28,beautyTotal/38)
+    -Math.min(18,(S.dirt?S.dirt.city.length:0)*0.9)),0,100); /* ville sale = moins attractive */
 }
 /* Attractivité monétaire : plus une ville compte de propriétaires, plus
    le gain de présence de ses habitants est multiplié. Population, beauté
@@ -3819,18 +3824,36 @@ function archedShape(r,face,uc,w,v0,v1){
   ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);
   ctx.quadraticCurveTo(top[0],top[1],d[0],d[1]);ctx.closePath();
 }
-function drawGladeWindow(r,face,uc,vBase,rand,flowerBox){
+function drawGladeWindow(r,face,uc,vBase,rand,flowerBox,decay){
+  decay=decay||0;
+  const broken=decay>0.22&&rand()<decay*0.85;
   const w=0.82,v0=vBase,v1=vBase+1.28;
-  /* volets doux */
-  faceQuad(r,face,uc-w/2-0.30,uc-w/2-0.04,v0+0.06,v1-0.10,shade(S.glade.roof,1.06));
-  faceQuad(r,face,uc+w/2+0.04,uc+w/2+0.30,v0+0.06,v1-0.10,shade(S.glade.roof,1.06));
+  /* volets doux, de travers quand la maison est délaissée */
+  const tilt=broken?0.16:0;
+  faceQuad(r,face,uc-w/2-0.30,uc-w/2-0.04,v0+0.06-tilt,v1-0.10-tilt,
+    shade(S.glade.roof,1.06-decay*0.25));
+  faceQuad(r,face,uc+w/2+0.04,uc+w/2+0.30,v0+0.06,v1-0.10,
+    shade(S.glade.roof,1.06-decay*0.25));
   archedShape(r,face,uc,w+0.14,v0-0.07,v1+0.07);
-  ctx.fillStyle="#f7f1e2";ctx.fill();
+  ctx.fillStyle=decay>0.4?"#d8cfba":"#f7f1e2";ctx.fill();
   archedShape(r,face,uc,w,v0,v1);
   const p0=facePt(r,face,uc,v0),p1=facePt(r,face,uc,v1);
   const g=ctx.createLinearGradient(p0[0],p1[1],p0[0],p0[1]);
-  g.addColorStop(0,"#cfe6ee");g.addColorStop(0.55,"#f6e3b4");g.addColorStop(1,"#eebd7a");
+  if(broken){g.addColorStop(0,"#2e3a42");g.addColorStop(0.6,"#42504a");g.addColorStop(1,"#2a332e");}
+  else if(decay>0.35){g.addColorStop(0,"#a8b8b4");g.addColorStop(0.55,"#c9bd9e");g.addColorStop(1,"#b3a37e");}
+  else{g.addColorStop(0,"#cfe6ee");g.addColorStop(0.55,"#f6e3b4");g.addColorStop(1,"#eebd7a");}
   ctx.fillStyle=g;ctx.fill();
+  if(broken){
+    /* étoile de verre cassé, trou sombre */
+    const c=facePt(r,face,uc,v0+0.62);
+    ctx.strokeStyle="rgba(220,235,240,.92)";ctx.lineWidth=Math.max(1,1.8*cam.scale);
+    [[-0.34,0.5],[0.3,0.46],[-0.3,-0.5],[0.34,-0.42],[0.04,0.58],[-0.05,-0.58]]
+      .forEach(([du,dv])=>{const q=facePt(r,face,uc+du,v0+0.62+dv);
+        ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();});
+    ctx.fillStyle="rgba(18,24,22,.9)";ctx.beginPath();
+    ctx.ellipse(c[0],c[1],Math.max(3,7*cam.scale),Math.max(2.4,5.5*cam.scale),0.4,0,7);
+    ctx.fill();
+  }
   ctx.strokeStyle="rgba(247,241,226,.95)";ctx.lineWidth=Math.max(1.6,3.4*cam.scale);
   const m0=facePt(r,face,uc,v0),m1=facePt(r,face,uc,v1-0.12);
   ctx.beginPath();ctx.moveTo(m0[0],m0[1]);ctx.lineTo(m1[0],m1[1]);
@@ -3840,18 +3863,24 @@ function drawGladeWindow(r,face,uc,vBase,rand,flowerBox){
     faceQuad(r,face,uc-w/2-0.06,uc+w/2+0.06,v0-0.24,v0-0.05,"#7a5a3d");
     for(let i=0;i<9;i++){
       const u=uc-w/2+rand()*w,p=facePt(r,face,u,v0-0.02+rand()*0.10);
-      ctx.fillStyle=i%3?"#5d8a5e":["#d98ca6","#e9e2cf","#c96f4a"][i%3];
+      ctx.fillStyle=decay>0.45?(i%3?"#8a7a4a":"#6d5c3a")
+        :i%3?"#5d8a5e":["#d98ca6","#e9e2cf","#c96f4a"][i%3];
       ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.8,4.6*cam.scale),0,7);ctx.fill();
     }
   }
 }
-function drawGladeIvy(r,face,len,Hm,rand){
-  /* lierre qui grimpe depuis les coins, fleurs par endroits */
-  const greens=["#4d7d55","#5d8a5e","#6f9d72","#3f6d49"];
+function drawGladeIvy(r,face,len,Hm,rand,wild){
+  wild=wild||0;
+  /* lierre qui grimpe depuis les coins, fleurs par endroits ;
+     sauvage quand la maison est abandonnée : partout, plus haut */
+  const greens=wild>0.35?["#3a5c3e","#46684a","#527a52","#2f4f36"]
+    :["#4d7d55","#5d8a5e","#6f9d72","#3f6d49"];
   const climbs=[0.18,len-0.18];
   if(len>4.6)climbs.push(len*(0.3+rand()*0.4));
+  if(wild>0.25)climbs.push(len*(0.15+rand()*0.7));
+  if(wild>0.55)climbs.push(len*(0.1+rand()*0.8));
   climbs.forEach((u0,ci)=>{
-    const top=Hm*(0.45+rand()*0.5);
+    const top=Hm*(0.45+rand()*0.5+wild*0.45);
     ctx.strokeStyle="rgba(63,93,66,.75)";ctx.lineWidth=Math.max(1.4,2.6*cam.scale);
     ctx.lineCap="round";ctx.beginPath();
     let p=facePt(r,face,u0,0.05);ctx.moveTo(p[0],p[1]);
@@ -3859,7 +3888,7 @@ function drawGladeIvy(r,face,len,Hm,rand){
       p=facePt(r,face,u0+Math.sin(v*2.1+ci*2)*0.16,v);ctx.lineTo(p[0],p[1]);
     }
     ctx.stroke();
-    const leaves=Math.round(top*16);
+    const leaves=Math.round(top*(16+wild*22));
     for(let i=0;i<leaves;i++){
       const v=Math.pow(rand(),0.8)*top;
       const u=u0+Math.sin(v*2.1+ci*2)*0.16+(rand()-0.5)*0.55*(1-v/(top+0.6));
@@ -3869,7 +3898,7 @@ function drawGladeIvy(r,face,len,Hm,rand){
       ctx.beginPath();
       ctx.ellipse(q[0],q[1],Math.max(2,6.5*cam.scale)*(0.7+rand()*0.7),
         Math.max(1.6,5*cam.scale)*(0.7+rand()*0.7),rand()*3,0,7);ctx.fill();
-      if(rand()>0.86){
+      if(wild<0.4&&rand()>0.86){
         ctx.fillStyle=["#e5b7c8","#f0ead2","#d98ca6"][Math.floor(rand()*3)];
         ctx.beginPath();ctx.arc(q[0],q[1],Math.max(1.4,3.2*cam.scale),0,7);ctx.fill();
       }
@@ -3878,6 +3907,9 @@ function drawGladeIvy(r,face,len,Hm,rand){
 }
 function drawGladeHouse(r,opts){
   opts=opts||{};
+  const decay=opts.decay!=null?opts.decay
+    :(typeof houseDecay==="function"?houseDecay():0);
+  const randD=mulberry((S.glade.seed||7)*31337+Math.round(r.x*10));
   const g=S.glade,rand=mulberry((g.seed||7)*7919+Math.round(r.w*10)*131+Math.round(r.h*10)*17);
   const Hpx=opts.cutaway?M()*1.35:gladeWallH(),Hm=Hpx/M();
   ctx.save();ctx.globalAlpha=(opts.alpha!=null?opts.alpha:1)*xrayAlpha(r.x+r.w/2,r.y+r.h/2);
@@ -3888,10 +3920,11 @@ function drawGladeHouse(r,opts){
   /* faces visibles selon l'orientation de la ville */
   const VF=[["front","side"],["front","west"],["back","west"],["back","side"]][VIEW_ROT];
   const F1=VF[0],F2=VF[1];
+  const dim=1-decay*0.17;
   const gradF=ctx.createLinearGradient(0,iso(r.x,r.y+r.h,0)[1]-Hpx,0,iso(r.x,r.y+r.h,0)[1]);
-  gradF.addColorStop(0,shade(wall,1.07));gradF.addColorStop(1,shade(wall,0.94));
+  gradF.addColorStop(0,shade(wall,1.07*dim));gradF.addColorStop(1,shade(wall,0.94*dim));
   const gradS=ctx.createLinearGradient(0,iso(r.x+r.w,r.y,0)[1]-Hpx,0,iso(r.x+r.w,r.y,0)[1]);
-  gradS.addColorStop(0,shade(wall,0.95));gradS.addColorStop(1,shade(wall,0.83));
+  gradS.addColorStop(0,shade(wall,0.95*dim));gradS.addColorStop(1,shade(wall,0.83*dim));
   /* faces visibles : devant (+y) et côté (+x) */
   poly([facePt(r,F1,0,0),facePt(r,F1,r.w,0),
         facePt(r,F1,r.w,Hm),facePt(r,F1,0,Hm)],gradF);
@@ -3908,6 +3941,36 @@ function drawGladeHouse(r,opts){
       ctx.beginPath();ctx.ellipse(p[0],p[1],5.5*cam.scale,3*cam.scale,0,0,7);ctx.fill();
     }
   });
+  if(decay>0.06){
+    /* voile gris, peinture écaillée, fissures, coulures */
+    [F1,F2].forEach(face=>{
+      const len=face===F1?r.w:r.h;
+      faceQuad(r,face,0,len,0,Hm,"rgba(122,120,106,"+(decay*0.26).toFixed(3)+")");
+      for(let i=0;i<Math.round(decay*15);i++){
+        const u=0.25+randD()*(len-0.5),v=0.35+randD()*(Hm-0.7),w=0.16+randD()*0.42;
+        ctx.fillStyle=i%3?"rgba(168,152,128,.85)":"rgba(150,90,70,.78)";
+        ctx.beginPath();
+        [[u-w,v],[u-w*0.3,v+w*0.8],[u+w*0.7,v+w*0.5],[u+w,v-w*0.4],[u,v-w*0.8]]
+          .forEach(([pu,pv],j)=>{const p=facePt(r,face,pu,clamp(pv,0.05,Hm));
+            if(j===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});
+        ctx.closePath();ctx.fill();
+      }
+      ctx.strokeStyle="rgba(60,50,40,.65)";ctx.lineWidth=Math.max(1,1.8*cam.scale);
+      ctx.lineCap="round";
+      for(let i=0;i<Math.round(decay*5);i++){
+        let u=0.4+randD()*(len-0.8),v=Hm*(0.55+randD()*0.45);
+        ctx.beginPath();let p=facePt(r,face,u,v);ctx.moveTo(p[0],p[1]);
+        while(v>0.3){v-=0.3;u+=(randD()-0.5)*0.16;
+          p=facePt(r,face,u,v);ctx.lineTo(p[0],p[1]);}
+        ctx.stroke();
+      }
+      for(let i=0;i<Math.round(decay*6);i++){ /* coulures d'humidité */
+        const u=0.3+randD()*(len-0.6),v=Hm*(0.5+randD()*0.5);
+        faceQuad(r,face,u-0.05,u+0.05,Math.max(0.1,v-0.9-randD()),v,
+          "rgba(90,96,82,.35)");
+      }
+    });
+  }
   if(opts.cutaway){ctx.restore();return;}
   const apt=isApartment();
   const growStage=(typeof SHARE_GROW!=="undefined"&&SHARE_GROW!=null)?SHARE_GROW:1;
@@ -3923,11 +3986,11 @@ function drawGladeHouse(r,opts){
     const vBase=i*fh+0.92;
     for(let u=0.95;u<r.w-0.55;u+=1.55){
       if(i===0&&dFace===F1&&Math.abs(u-doorU)<1.05)continue;
-      drawGladeWindow(r,F1,u,vBase,rand,!apt&&i===0&&rand()>0.35);
+      drawGladeWindow(r,F1,u,vBase,rand,!apt&&i===0&&rand()>0.35,decay);
     }
     for(let u=0.95;u<r.h-0.55;u+=1.65){
       if(i===0&&dFace===F2&&Math.abs(u-doorU)<1.05)continue;
-      drawGladeWindow(r,F2,u,vBase,rand,!apt&&i===0&&rand()>0.5);
+      drawGladeWindow(r,F2,u,vBase,rand,!apt&&i===0&&rand()>0.5,decay);
     }
     if(apt&&i>0){
       /* balcons d'appartement, simples et légers */
@@ -3943,9 +4006,10 @@ function drawGladeHouse(r,opts){
       });
     }
   }
-  if(!apt&&growStage>0.74){
-    drawGladeIvy(r,F1,r.w,Math.min(Hm,fh*2.2),rand);
-    drawGladeIvy(r,F2,r.h,Math.min(Hm,fh*2.2),rand);
+  if(growStage>0.74&&(!apt||decay>0.3)){
+    const ivyH=Math.min(Hm,fh*(2.2+decay*1.6));
+    drawGladeIvy(r,F1,r.w,ivyH,rand,decay);
+    drawGladeIvy(r,F2,r.h,ivyH,rand,decay);
   }
   /* porte d'entrée sur le côté choisi par la rotation */
   if(growStage>0.54&&(dFace===F1||dFace===F2)){
@@ -3961,10 +4025,15 @@ function drawGladeHouse(r,opts){
     const knob=facePt(r,dFace,doorU+0.30,1.02);
     ctx.fillStyle="#d9b45c";ctx.beginPath();ctx.arc(knob[0],knob[1],Math.max(2,4*cam.scale),0,7);ctx.fill();
     const lan=facePt(r,dFace,doorU+0.78,2.05);
-    ctx.fillStyle="rgba(246,205,120,.35)";ctx.beginPath();
-    ctx.arc(lan[0],lan[1],Math.max(7,17*cam.scale),0,7);ctx.fill();
-    ctx.fillStyle="#f6cd78";ctx.beginPath();
-    ctx.arc(lan[0],lan[1],Math.max(2.4,5*cam.scale),0,7);ctx.fill();
+    if(decay<0.55){ /* lanterne éteinte quand la maison dort */
+      ctx.fillStyle="rgba(246,205,120,.35)";ctx.beginPath();
+      ctx.arc(lan[0],lan[1],Math.max(7,17*cam.scale),0,7);ctx.fill();
+      ctx.fillStyle="#f6cd78";ctx.beginPath();
+      ctx.arc(lan[0],lan[1],Math.max(2.4,5*cam.scale),0,7);ctx.fill();
+    }else{
+      ctx.fillStyle="#5d5242";ctx.beginPath();
+      ctx.arc(lan[0],lan[1],Math.max(2.4,5*cam.scale),0,7);ctx.fill();
+    }
     if(apt){
       /* auvent d'immeuble + interphone */
       faceQuad(r,dFace,doorU-0.85,doorU+0.85,2.28,2.42,"#5d6a5e");
@@ -3977,7 +4046,7 @@ function drawGladeHouse(r,opts){
       ctx.fillStyle="#b06a4a";ctx.beginPath();
       ctx.ellipse(p[0],p[1]-4*cam.scale,9*cam.scale,6*cam.scale,0,0,7);ctx.fill();
       for(let i=0;i<6;i++){
-        ctx.fillStyle=i%2?"#5d8a5e":["#d98ca6","#e9e2cf"][i%2];
+        ctx.fillStyle=decay>0.45?"#8a7a4a":i%2?"#5d8a5e":["#d98ca6","#e9e2cf"][i%2];
         ctx.beginPath();ctx.arc(p[0]+(rand()-0.5)*15*cam.scale,
           p[1]-(9+rand()*7)*cam.scale,Math.max(1.8,4.4*cam.scale),0,7);ctx.fill();
       }
@@ -4062,6 +4131,20 @@ function drawGladeHouse(r,opts){
   }
   ctx.strokeStyle=shade(roof,0.68);ctx.lineWidth=Math.max(3,7*cam.scale);
   ctx.beginPath();ctx.moveTo(ridge[0][0],ridge[0][1]);ctx.lineTo(ridge[1][0],ridge[1][1]);ctx.stroke();
+  if(decay>0.15){ /* mousse et tuiles manquantes sur le pan visible */
+    for(let i=0;i<Math.round(decay*16);i++){
+      const t=0.12+randD()*0.76,u=randD();
+      const ex=D[0]+(C[0]-D[0])*u,ey=D[1]+(C[1]-D[1])*u;
+      const rx=ridge[0][0]+(ridge[1][0]-ridge[0][0])*u,
+            ry=ridge[0][1]+(ridge[1][1]-ridge[0][1])*u;
+      ctx.fillStyle=i%3?"rgba(93,122,74,.75)":"rgba(70,52,40,.8)";
+      ctx.beginPath();
+      ctx.ellipse(ex+(rx-ex)*t,ey+(ry-ey)*t,
+        Math.max(3,11*cam.scale)*(0.6+randD()*0.8),
+        Math.max(2,5*cam.scale),0.3,0,7);
+      ctx.fill();
+    }
+  }
   /* Lucarnes jamais solitaires : aucune si la maison est petite,
      deux ou trois réparties symétriquement dans la charpente quand
      elle grandit, comme des pièces construites sous le toit. */
@@ -4115,7 +4198,8 @@ function drawGladeHouse(r,opts){
       ctx.quadraticCurveTo(cxp,wy-ww*0.30,cxp+ww/2+2,wy+ww*0.34);
       ctx.lineTo(cxp+ww/2+2,wy+wh);ctx.closePath();ctx.fill();
       const wg=ctx.createLinearGradient(cxp,wy,cxp,wy+wh);
-      wg.addColorStop(0,"#cfe6ee");wg.addColorStop(0.6,"#f6e3b4");wg.addColorStop(1,"#eebd7a");
+      if(decay>0.3&&randD()<decay){wg.addColorStop(0,"#33413a");wg.addColorStop(1,"#2a332e");}
+      else{wg.addColorStop(0,"#cfe6ee");wg.addColorStop(0.6,"#f6e3b4");wg.addColorStop(1,"#eebd7a");}
       ctx.fillStyle=wg;
       ctx.beginPath();
       ctx.moveTo(cxp-ww/2,wy+wh);ctx.lineTo(cxp-ww/2,wy+ww*0.34);
@@ -4160,7 +4244,7 @@ function drawGladeHouse(r,opts){
         [cx0-cw2*0.62,cy0-ch2]],"#d8cfba");
   poly([[cx0,cy0-ch2-cw2*0.17],[cx0+cw2*0.36,cy0-ch2],[cx0,cy0-ch2+cw2*0.17],
         [cx0-cw2*0.36,cy0-ch2]],"#5d5242");
-  for(let i=0;i<5;i++){
+  for(let i=0;decay<0.6&&i<5;i++){ /* pas de fumée : personne dedans */
     const ph=((now()/2600)+i/5)%1;
     ctx.fillStyle="rgba(245,242,234,"+(0.34*(1-ph)).toFixed(3)+")";
     ctx.beginPath();
@@ -4177,6 +4261,14 @@ function gladeParcel(r){
 function drawGladeGardenGround(r){
   const g=S.glade,rand=mulberry((g.seed||7)*104729+31);
   const p=gladeParcel(r),d=doorInfo(r),gate=gateInfo(r);
+  const grass=typeof grassLevel==="function"?grassLevel():30;
+  const decay=typeof houseDecay==="function"?houseDecay():0;
+  /* pelouse tondue : bandes nettes, jardin propre et beau */
+  if(grass<38){
+    for(let i=0;i<p.w;i+=2)
+      rectPoly({x:p.x+i,y:p.y,w:Math.min(2,p.w-i),h:p.h},1.5,
+        "rgba(255,252,230,.075)");
+  }
   /* chemin de pierres de la porte au portail, selon l'orientation.
      Aucune route : on reste en mode Tiny Glade. */
   const from={x:d.cx+d.ox*0.3,y:d.cy+d.oy*0.3};
@@ -4188,7 +4280,7 @@ function drawGladeGardenGround(r){
     const x=from.x+(to.x-from.x)*t+(i%2?0.10:-0.10)*(d.oy?1:0);
     const y=from.y+(to.y-from.y)*t+(i%2?0.10:-0.10)*(d.ox?1:0);
     const c=iso(x,y,2);
-    ctx.fillStyle=i%2?"#d8cfba":"#cfc3a8";
+    ctx.fillStyle=grass>65?(i%2?"#b8b294":"#a8a37e"):i%2?"#d8cfba":"#cfc3a8";
     ctx.strokeStyle="rgba(120,105,80,.4)";ctx.lineWidth=1;
     ctx.beginPath();ctx.ellipse(c[0],c[1],tw()*0.30,th()*0.30,0,0,7);
     ctx.fill();ctx.stroke();
@@ -4200,24 +4292,32 @@ function drawGladeGardenGround(r){
     const n=Math.round(bw*bh*16);
     for(let i=0;i<n;i++){
       const c=iso(bx+rand()*bw,by+rand()*bh,3);
-      ctx.fillStyle=i%3?"#5d8a5e":["#d98ca6","#e9e2cf","#b08a45","#9a86b8"][i%4];
+      ctx.fillStyle=decay>0.45?(i%3?"#6d7a52":"#8a7a4a")
+        :i%3?"#5d8a5e":["#d98ca6","#e9e2cf","#b08a45","#9a86b8"][i%4];
       ctx.beginPath();ctx.arc(c[0],c[1]-2.5*cam.scale,
         Math.max(1.7,4.6*cam.scale)*(0.7+rand()*0.6),0,7);ctx.fill();
     }
   };
   bed(r.x+0.15,r.y+r.h+0.10,r.w-0.3,0.5);
   bed(r.x+r.w+0.10,r.y+0.3,0.5,Math.max(0.4,r.h-0.8));
-  for(let i=0;i<40;i++){
+  const tufts=Math.round(26+grass*1.5);
+  for(let i=0;i<tufts;i++){
     const x=p.x+0.4+rand()*(p.w-0.8),y=p.y+0.4+rand()*(p.h-0.8);
     if(x>r.x-0.5&&x<r.x+r.w+0.7&&y>r.y-0.5&&y<r.y+r.h+0.8)continue;
     const c=iso(x,y,2);
-    if(rand()>0.45){
-      ctx.strokeStyle="rgba(63,109,73,.7)";ctx.lineWidth=1.4;ctx.lineCap="round";
-      for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(c[0]+k*3,c[1]);
-        ctx.quadraticCurveTo(c[0]+k*4,c[1]-5*cam.scale,c[0]+k*6,c[1]-8*cam.scale);ctx.stroke();}
+    const h=(4+grass*0.16)*(0.7+rand()*0.6)*cam.scale;
+    if(rand()>0.30){
+      ctx.strokeStyle=grass>72&&rand()>0.5?"rgba(176,138,69,.85)":"rgba(63,109,73,.8)";
+      ctx.lineWidth=Math.max(1.1,1.9*cam.scale);ctx.lineCap="round";
+      for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(c[0]+k*2.6*cam.scale,c[1]);
+        ctx.quadraticCurveTo(c[0]+k*3.6*cam.scale,c[1]-h*0.6,
+          c[0]+k*5.2*cam.scale,c[1]-h);ctx.stroke();}
+      if(grass>60&&rand()>0.6){
+        ctx.fillStyle="#c9a86a";ctx.beginPath();
+        ctx.arc(c[0],c[1]-h-2*cam.scale,Math.max(1.3,2.4*cam.scale),0,7);ctx.fill();}
     }else{
       ctx.fillStyle=["#e5b7c8","#f0ead2","#d9a7b8","#e9d28a"][i%4];
-      ctx.beginPath();ctx.arc(c[0],c[1]-3*cam.scale,Math.max(1.6,3.6*cam.scale),0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(c[0],c[1]-h*0.7,Math.max(1.6,3.6*cam.scale),0,7);ctx.fill();
     }
   }
 }
@@ -4226,6 +4326,7 @@ function drawGladeGardenGround(r){
 const boundaryKind=()=>S.glade&&S.glade.boundary||"cloture";
 function drawGladeFenceSide(p,side,r){
   const inset=0.32,gate=gateInfo(r),kind=boundaryKind();
+  const decay=typeof houseDecay==="function"?houseDecay():0;
   const x0=p.x+inset,x1=p.x+p.w-inset,y0=p.y+inset,y1=p.y+p.h-inset;
   const pts=side==="south"?[[x0,y1],[x1,y1]]:side==="north"?[[x0,y0],[x1,y0]]
     :side==="west"?[[x0,y0],[x0,y1]]:[[x1,y0],[x1,y1]];
@@ -4240,10 +4341,12 @@ function drawGladeFenceSide(p,side,r){
       const t=d2/len,x=pts[0][0]+(pts[1][0]-pts[0][0])*t,
             y=pts[0][1]+(pts[1][1]-pts[0][1])*t;
       if(nearGate(x,y))continue;
-      const c=iso(x,y,0.42*M());
+      const wild=1+decay*0.55*(0.5+rand());
+      const c=iso(x,y,0.42*M()*wild);
       ctx.fillStyle=["#4d7d55","#5d8a5e","#3f6d49"][Math.floor(rand()*3)];
       ctx.beginPath();
-      ctx.ellipse(c[0],c[1],Math.max(7,17*cam.scale),Math.max(6,14*cam.scale),0,0,7);
+      ctx.ellipse(c[0],c[1],Math.max(7,17*cam.scale)*wild,
+        Math.max(6,14*cam.scale)*wild,0,0,7);
       ctx.fill();
       if(rand()>0.72){
         ctx.fillStyle=["#d98ca6","#e9e2cf"][Math.floor(rand()*2)];
@@ -4287,13 +4390,17 @@ function drawGladeFenceSide(p,side,r){
       }else{ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
       ctx.stroke();
     });
-    ctx.strokeStyle=col;ctx.lineWidth=Math.max(2.6,6*cam.scale);
+    ctx.strokeStyle=decay>0.4?"#d8cfba":col;ctx.lineWidth=Math.max(2.6,6*cam.scale);
     for(let d2=0;d2<=len;d2+=0.54){
       const t=d2/len,x=pts[0][0]+(pts[1][0]-pts[0][0])*t,
             y=pts[0][1]+(pts[1][1]-pts[0][1])*t;
       if(nearGate(x,y))continue;
-      const a=iso(x,y,0),b=iso(x,y,0.74*M());
-      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      const hsh=tileHash(Math.round(x*7),Math.round(y*7));
+      if(decay>0.25&&hsh<decay*0.38)continue; /* piquet manquant */
+      const tilt=decay>0.2?(hsh-0.5)*decay*14*cam.scale:0;
+      const a=iso(x,y,0),b=iso(x,y,0.74*M()*(decay>0.3&&hsh>0.85?0.62:1));
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);
+      ctx.lineTo(b[0]+tilt,b[1]);ctx.stroke();
     }
   }
   if(gateAt!==null){
@@ -5086,6 +5193,23 @@ function draw(){
   }}));
   PARK_BENCHES.forEach(([x,y])=>draws.push({d:dep(x,y)+1,fn:()=>drawObject({type:"banc",x,y,color:"#8a5a3b"},0)}));
   draws.push({d:dep(17.5,12.5)+0.35,fn:()=>drawFountain(17.5,12.5,0,2.4)});
+  if(typeof collectDirtDraws==="function")collectDirtDraws(draws);
+  /* parcelles sans maison : l'herbe y pousse, la friche gagne
+     celle du voisin parti ; la tienne suit ta tonte */
+  if(typeof drawGrassTufts==="function"){
+    const ownKeys=new Set(S.ownedRects.map(r=>r.x+","+r.y));
+    ["lina","noah","chloe","sam","hugo","absent","libre"].forEach((k,i)=>{
+      const r=RECT[k];
+      if(ownKeys.has(r.x+","+r.y))return;
+      const base=k==="absent"?92:k==="libre"?66:42+tileHash(i,7)*34;
+      const lvl=clamp(base+Math.sin(now()/900000+i*1.7)*9,18,100);
+      draws.push({d:-38+dep(r.x,r.y)*0.001,
+        fn:()=>drawGrassTufts(r,lvl,1000+i*137,null)});
+    });
+    if(!gladeRect())S.ownedRects.forEach(r=>
+      draws.push({d:-38+dep(r.x,r.y)*0.001,
+        fn:()=>drawGrassTufts(r,grassLevel(),4242,null)}));
+  }
   if(typeof collectWorldEntities==="function")collectWorldEntities(draws,season,treeCol);
   if(typeof collectCreatorWorld==="function")collectCreatorWorld(draws);
   /* lampadaire devant la maison terminée */
@@ -5113,6 +5237,14 @@ function draw(){
     if(lot.status==="built"&&lot.level){
       draws.push({d:-60,fn:()=>buildingShadow(lot.level)});
       collectLevel(draws,lot.level,0,{roof:true,roofZ:wallH()});
+      const dec=typeof lotDecay==="function"?lotDecay(lot):0;
+      if(dec>0.08){
+        const r=lot.rect,hr={x:r.x+1,y:r.y+1,w:r.w-2,h:r.h-2};
+        draws.push({d:dep(hr.x+hr.w,hr.y+hr.h)+0.4,
+          fn:()=>drawDecayOverlay(hr,wallH()/M(),dec,700+lot.rect.x*13)});
+        draws.push({d:-38+dep(r.x,r.y)*0.001,
+          fn:()=>drawGrassTufts(r,30+dec*65,900+lot.rect.x*7,hr)});
+      }
     }
     if(lot.status==="construction"){
       draws.push({d:dep(lot.rect.x+4,lot.rect.y+4),fn:()=>{
@@ -5676,6 +5808,9 @@ function drawPlan2D(){
     const rank=o=>o.type==="tapis"?0:o.layer==="surface"?2:1;
     lv.objects.slice().sort((a,b)=>rank(a)-rank(b)).forEach(drawPlanObject);
   }
+  /* détritus de cet étage, visibles aussi sur le plan */
+  ensureDirt().home.filter(t=>t.floor===S.level)
+    .forEach(tr=>drawTrashTop(tr,planPt,s));
   /* murs et cloisons : traits nets, périmètre par-dessus aux angles.
      Aucun relief, donc aucun chevauchement possible. */
   if(lv){
@@ -6053,6 +6188,16 @@ function home2dCube(person,isPlayer){
     bounce:bounce,
     tilt:moving?Math.sin(phase)*0.055+dir.x*0.04:dir.x*0.02,
     squash:moving?Math.sin(phase*2)*0.022:0});
+  if(isPlayer&&S.life&&(S.life.needs.hygiene||100)<35){
+    ctx.save();ctx.fillStyle="rgba(38,38,44,.85)";
+    for(let i=0;i<3;i++){
+      const a=now()/300+i*2.1;
+      ctx.beginPath();
+      ctx.arc(px+Math.cos(a)*s*0.34,py-s*0.42+Math.sin(a*1.6)*s*0.08,2.2,0,7);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
   if(!isPlayer&&person.name)
     home2dPill(px,py-s*0.52,person.name,"rgba(255,255,255,.94)","#4c1d95",11);
   if(person.bubble&&now()<person.bubbleUntil&&String(person.bubble).trim())
@@ -6259,6 +6404,8 @@ function drawHome2D(){
   if(S.life&&S.life.sim&&S.life.sim.children)
     S.life.sim.children.forEach(c=>{
       if(c.x>r.x&&c.x<r.x+r.w&&c.y>r.y&&c.y<r.y+r.h)people.push(c);});
+  ensureDirt().home.filter(t=>t.floor===(S.playerFloor||0))
+    .forEach(tr=>draws.push({y:tr.y+0.42,fn:()=>drawTrashTop(tr,home2dPt,s)}));
   people.forEach(n=>draws.push({y:n.y+0.31,fn:()=>home2dCube(n,false)}));
   draws.push({y:S.player.y+0.31,fn:()=>home2dCube(S.player,true)});
   draws.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
@@ -8283,6 +8430,9 @@ const ACTIVITIES=[
 function doActivity(act){
   if(now()<S.activities[act.id])return;
   S.activities[act.id]=now()+act.cd;
+  if(act.id==="allees")cleanCityTrashAt(FOUNTAIN.x,FOUNTAIN.y,6,8);
+  if(act.id==="guitare")spawnCityTrash(1,FOUNTAIN.x,FOUNTAIN.y);
+  if(act.id==="arroser")dirtyPlayer(2);
   earn(act.reward,act.text);
   bubble(S.player,act.id==="guitare"?"Musique à la fontaine":act.id==="arroser"?"Les fleurs sont arrosées":"La place est propre",3500);
   if(typeof addRep==="function")addRep(1);
@@ -8332,7 +8482,11 @@ function renderCity(){
     return '<div class="row" style="margin-top:7px"><span style="width:118px;font-weight:600;font-size:13px">'+n.name+'</span>'+
       '<div class="bigbar grow" style="margin:0"><div class="fill" style="width:'+v+'%"></div></div>'+
       '<b style="width:44px;text-align:right">'+v+' %</b></div>';
-  }).join("");
+  }).join("")+
+  '<div class="row" style="margin-top:7px"><span style="width:118px;font-weight:600;font-size:13px">Propreté</span>'+
+    '<div class="bigbar grow" style="margin:0"><div class="fill" style="width:'+cityCleanPct()+'%;background:'+
+    (cityCleanPct()<45?"#d64550":cityCleanPct()<75?"#ee964b":"#2e9e5b")+'"></div></div>'+
+    '<b style="width:44px;text-align:right">'+cityCleanPct()+' %</b></div>';
   const attr=attractiveness();
   const mult=mcMultiplier();
   $("#attract-desc").innerHTML="Attractivité <b>"+attr+" %</b> · population <b>"+populationCount()+"</b> · gain <b>"+mult.toFixed(2).replace(".",",")+" MC/min</b>";
@@ -11274,8 +11428,8 @@ function useItem(id){
     renderLife();return;
   }
   if(!removeItem(id))return;
-  if(it.use==="manger"){L.needs.faim=clamp(L.needs.faim+34,0,100);bubble(S.player,""+it.icon);toast(it.icon+" Tu manges : faim apaisée.");}
-  else if(it.use==="boire"){L.needs.soif=clamp(L.needs.soif+38,0,100);bubble(S.player,"");toast(it.icon+" Tu bois : soif apaisée.");}
+  if(it.use==="manger"){L.needs.faim=clamp(L.needs.faim+34,0,100);addMealTrash(false);dirtyPlayer(2);bubble(S.player,""+it.icon);toast(inHouseNow()?"Mangé · à ranger":"Mangé · à ramasser");}
+  else if(it.use==="boire"){L.needs.soif=clamp(L.needs.soif+38,0,100);addMealTrash(false);dirtyPlayer(1);bubble(S.player,"");toast(inHouseNow()?"Bu · à ranger":"Bu · à ramasser");}
   else if(it.use==="lire"){gainSkill("ecriture",5);bubble(S.player,"");toast("Un moment de lecture au calme.");}
   else if(id==="tresor"){earn(30,"trésor vendu au marché du quartier");addRep(2);}
   else toast(it.icon+" "+it.name+" utilisé.");
@@ -11458,8 +11612,15 @@ function renderLife(){
 
   '<div class="card"><h3>Maison</h3>'+
   meterHTML("house","État de la maison","",L.houseCondition,"#2e9e5b")+
-  '<p class="sub" style="margin:6px 0">'+(S.basement?"Sous-sol ✓":"Sans sous-sol")+"</p>"+
-  '<div class="row"><button class="btn small" data-upkeep="nettoyer">Nettoyer</button>'+
+  meterHTML("proprete-maison","Propreté","",homeCleanPct(),"#4aa8e0")+
+  meterHTML("herbe","Herbe","",grassLevel(),"#2e9e5b")+
+  '<p class="sub" style="margin:6px 0">Détritus · maison '+dirtHomeCount()+
+    " · ville "+dirtCityCount()+
+    (decayLabel(houseDecay())?" · "+decayLabel(houseDecay())+
+      (houseAbsenceDays()>=3?" · "+Math.floor(houseAbsenceDays())+" j":""):"")+
+    (S.basement?" · Sous-sol ✓":"")+"</p>"+
+  '<div class="row"><button class="btn small" data-upkeep="tondre">Tondre</button>'+
+  '<button class="btn small" data-upkeep="nettoyer">Nettoyer</button>'+
   '<button class="btn small" data-upkeep="reparer">Réparer</button>'+
   '<button class="btn small" data-upkeep="arroser">Arroser</button>'+
   '<button class="btn small ghost" id="btn-guestbook">Livre d\'or</button></div>'+
@@ -11710,6 +11871,8 @@ function bindLifeHandlers(){
     if(now()<(L.skillCd[id]||0)){toast(sk.icon+" Petit repos avant de repratiquer "+sk.name.toLowerCase()+".");return;}
     L.skillCd[id]=now()+20000;
     L.needs.fatigue=clamp(L.needs.fatigue-4,0,100);
+    dirtyPlayer({jardin:4,sport:4,bricolage:3,cuisine:3,nature:2}[id]||0);
+    if(id==="cuisine"&&!spawnHomeTrash(2))addMealTrash(true);
     bubble(S.player,sk.icon+" "+sk.practice,3500);
     gainSkill(id,12);
     if(id==="jardin")addRep(1);
@@ -11822,6 +11985,7 @@ function bindLifeHandlers(){
   if(za)za.onclick=()=>{
     const z=ZONES[L.zone];
     L.needs.fatigue=clamp(L.needs.fatigue-5,0,100);
+    dirtyPlayer(L.zone==="plage"?2:3);
     if(L.zone==="riviere")L.needs.soif=clamp(L.needs.soif+30,0,100);
     if(L.zone==="plage")L.needs.froid=clamp(L.needs.froid+8,0,100);
     gainSkill("nature",9);
@@ -11880,6 +12044,7 @@ function bindLifeHandlers(){
     const kind=b.dataset.sport2;
     gainSkill("sport",10);
     L.needs.fatigue=clamp(L.needs.fatigue-(kind==="yoga"?-8:6),0,100);
+    dirtyPlayer(kind==="yoga"?1:4);
     const near=nearbyNeighbors();
     near.forEach(n=>addFriend(n.id,3));
     bubble(S.player,{petanque:"",course:"",yoga:""}[kind],3500);
@@ -11935,11 +12100,21 @@ function bindLifeHandlers(){
   $$("[data-upkeep]").forEach(b=>b.onclick=()=>{
     const a=b.dataset.upkeep;
     if(a==="reparer"&&!spend(8,"Entretien de la maison"))return;
-    L.houseCondition=clamp(L.houseCondition+(a==="reparer"?16:11),0,100);
+    if(a==="tondre"){
+      toast(mowGrass()?"Tondu ✓":"Herbe courte ✓");
+      renderLife();renderRanks();return;
+    }
+    const tidied=a==="nettoyer"?cleanHomeTrash(6,true):0;
+    if(a==="reparer")ensureYard().absenceDays=Math.max(0,ensureYard().absenceDays-7);
+    if(a==="nettoyer")ensureYard().absenceDays=Math.max(0,ensureYard().absenceDays-2);
+    L.houseCondition=clamp(L.houseCondition+(a==="reparer"?16:a==="nettoyer"?6:11),0,100);
     L.needs.fatigue=clamp(L.needs.fatigue-4,0,100);
+    if(a==="arroser")dirtyPlayer(2);
     gainSkill(a==="arroser"?"jardin":"bricolage",7);
     bubble(S.player,{nettoyer:"",reparer:"",arroser:""}[a],3500);
-    toast("Maison entretenue : état "+Math.round(L.houseCondition)+" %. Elle n'en est que plus belle au classement.");
+    toast(a==="nettoyer"
+      ?(tidied?"Rangé ✓ · état "+Math.round(L.houseCondition)+" %":"Propre ✓")
+      :"État "+Math.round(L.houseCondition)+" %");
     renderLife();renderRanks();
   });
   const gb=$("#btn-guestbook");
@@ -12160,6 +12335,8 @@ function sharedActivity(id,kindId){
   L.needs.social=clamp(L.needs.social+22,0,100);
   L.needs.loisirs=clamp(L.needs.loisirs+20,0,100);
   L.needs.fatigue=clamp(L.needs.fatigue-3,0,100);
+  if(act.id==="pique-nique")spawnCityTrash(2,act.x,act.y);
+  dirtyPlayer(act.id==="lecture"?0:3);
   feel("","Moment partagé : "+act.text,6);
   gainSkill("amitie",6,true);
   addFriend(id,10);
@@ -12553,6 +12730,10 @@ function advanceSim(days){
   const beforeStage=stageOfAge(s.age).id;
   const beforeSeason=seasonOf().id;
   s.dateOffsetDays+=days;
+  ensureYard().grass=clamp(ensureYard().grass+days*3.5,0,100);
+  L.houseCondition=clamp(L.houseCondition-Math.min(18,days*0.06),18,100);
+  S.lots.forEach(lot=>{if(lot.status==="built"&&S.job!==lot.type)
+    lot.absenceDays=(lot.absenceDays||0)+days;});
   const years=days/365;
   s.age+=years;
   S.neighbors.forEach(n=>{n.age=(n.age||28)+years;});
@@ -12787,11 +12968,13 @@ function bindSimHandlers(){
       toast("Routine du soir : tu rentres dormir chez toi"+(partner?", épingle toujours visible pour "+partner.name:"")+".");
     }else if(routine.action==="morning"){
       L.needs.faim=clamp(L.needs.faim+30,0,100);L.needs.soif=clamp(L.needs.soif+30,0,100);L.needs.hygiene=100;
+      if(!spawnHomeTrash(2))addMealTrash(true);
       S.player.tx=17.5;S.player.ty=14.2;
       bubble(S.player,"",4000);
       toast("Matin");
     }else if(routine.action==="evening"){
       L.needs.social=clamp(L.needs.social+25,0,100);L.needs.faim=clamp(L.needs.faim+25,0,100);
+      if(!spawnHomeTrash(2))addMealTrash(true);dirtyPlayer(2);
       const r0=S.ownedRects[0];S.player.tx=r0.x+3;S.player.ty=r0.y+r0.h+0.6;
       if(partner){partner.tx=S.player.tx+1;partner.ty=S.player.ty;partner.wanderAt=now()+40000;}
       bubble(S.player,"",4000);feel("","Soirée en famille",7);
@@ -13226,6 +13409,414 @@ function bindMoneyHandlers(){
 }
 
 
+
+/* ===== Détritus, propreté, hygiène, santé =====
+   Manger et cuisiner laissent des détritus, chez soi comme en
+   ville. Les activités salissent le joueur et la ville, petit à
+   petit. On range chez soi, on ramasse en ville, on se lave :
+   l'hygiène remonte, la santé suit. Rien de punitif, tout se voit. */
+function ensureDirt(){
+  if(!S.dirt||!Array.isArray(S.dirt.home)||!Array.isArray(S.dirt.city))
+    S.dirt={home:[],city:[],seq:0,activity:0,lastCityAt:0,
+      lastX:S.player.x,lastY:S.player.y};
+  if(S.dirt.seq==null)S.dirt.seq=S.dirt.home.length+S.dirt.city.length;
+  if(S.dirt.activity==null)S.dirt.activity=0;
+  if(S.dirt.lastCityAt==null)S.dirt.lastCityAt=0;
+  return S.dirt;
+}
+const dirtHomeCount=floor=>ensureDirt().home
+  .filter(t=>floor==null||t.floor===floor).length;
+const dirtCityCount=()=>ensureDirt().city.length;
+const homeCleanPct=()=>clamp(100-dirtHomeCount()*6,0,100);
+const cityCleanPct=()=>clamp(100-dirtCityCount()*4,0,100);
+function inHouseNow(){
+  const r=typeof gladeRect==="function"?gladeRect():null;
+  return !!(r&&S.player.x>r.x&&S.player.x<r.x+r.w&&
+    S.player.y>r.y&&S.player.y<r.y+r.h);
+}
+function dirtyPlayer(amount){
+  if(!amount||!S.life)return;
+  const L=S.life;
+  L.needs.hygiene=clamp((L.needs.hygiene==null?86:L.needs.hygiene)-amount,0,100);
+}
+const HOME_TRASH_KINDS=["vaisselle","epluchures","emballage","miettes"];
+const CITY_TRASH_KINDS=["papier","canette","emballage","miettes"];
+function spawnHomeTrash(n,kinds){
+  const D=ensureDirt(),r=typeof gladeRect==="function"?gladeRect():null;
+  if(!r)return 0;
+  let made=0;
+  for(let i=0;i<n&&D.home.length<48;i++){
+    const a=Math.random()*Math.PI*2,d=0.55+Math.random()*1.15;
+    const x=clamp(S.player.x+Math.cos(a)*d,r.x+0.35,r.x+r.w-0.35);
+    const y=clamp(S.player.y+Math.sin(a)*d,r.y+0.35,r.y+r.h-0.35);
+    D.home.push({id:++D.seq,x,y,floor:S.playerFloor||0,
+      kind:(kinds||HOME_TRASH_KINDS)[D.seq%(kinds||HOME_TRASH_KINDS).length],
+      rot:Math.random()*Math.PI,at:now()});
+    made++;
+  }
+  if(made&&S.life)
+    S.life.houseCondition=clamp(S.life.houseCondition-made*2,5,100);
+  return made;
+}
+function cityTrashSpot(x,y){
+  /* jamais dans une maison ni une parcelle : rue, parc, place */
+  const r=typeof gladeRect==="function"?gladeRect():null;
+  const bad=(px,py)=>(r&&px>r.x-0.3&&px<r.x+r.w+0.3&&py>r.y-0.3&&py<r.y+r.h+0.3)
+    ||S.ownedRects.some(o=>px>o.x&&px<o.x+o.w&&py>o.y&&py<o.y+o.h)
+    ||Math.hypot(px-FOUNTAIN.x,py-FOUNTAIN.y)<1.1;
+  if(x!=null&&!bad(x,y))return{x,y};
+  const spots=[[15.8,11.2],[19.4,11.4],[14.6,13.8],[20.6,13.6],[17.5,15.6],
+    [12.6,12.4],[22.4,12.6],[16.2,9.8],[18.9,15.9],[11.8,14.8],[23.2,14.6],
+    [13.5,17.2],[21.5,17.2],[17.5,8.6]];
+  for(let i=0;i<14;i++){
+    const b=spots[Math.floor(Math.random()*spots.length)];
+    const px=b[0]+rnd(-1.1,1.1),py=b[1]+rnd(-0.7,0.7);
+    if(!bad(px,py))return{x:px,y:py};
+  }
+  return{x:17.5,y:15.6};
+}
+function spawnCityTrash(n,x,y,kinds){
+  const D=ensureDirt();let made=0;
+  for(let i=0;i<n&&D.city.length<36;i++){
+    const a=Math.random()*Math.PI*2,d=x==null?0:0.7+Math.random()*1.3;
+    const spot=cityTrashSpot(x==null?null:x+Math.cos(a)*d,
+      y==null?null:y+Math.sin(a)*d);
+    D.city.push({id:++D.seq,x:spot.x,y:spot.y,
+      kind:(kinds||CITY_TRASH_KINDS)[D.seq%(kinds||CITY_TRASH_KINDS).length],
+      rot:Math.random()*Math.PI,at:now()});
+    made++;
+  }
+  return made;
+}
+/* Chaque repas laisse une trace : chez soi si on est dedans,
+   sinon dans la ville, là où l'on a mangé. */
+function addMealTrash(big){
+  if(inHouseNow())spawnHomeTrash(big?2:1);
+  else spawnCityTrash(big?2:1,S.player.x,S.player.y);
+}
+function cleanHomeTrash(max,anyFloor){
+  const D=ensureDirt(),floor=S.playerFloor||0;
+  const pool=D.home.filter(t=>anyFloor||t.floor===floor)
+    .sort((a,b)=>Math.hypot(a.x-S.player.x,a.y-S.player.y)
+      -Math.hypot(b.x-S.player.x,b.y-S.player.y));
+  const gone=pool.slice(0,max||3);
+  if(!gone.length)return 0;
+  const ids=new Set(gone.map(t=>t.id));
+  D.home=D.home.filter(t=>!ids.has(t.id));
+  if(S.life){
+    S.life.houseCondition=clamp(S.life.houseCondition+gone.length*2,5,100);
+    S.life.needs.fatigue=clamp(S.life.needs.fatigue-1,0,100);
+    S.life.needs.hygiene=clamp(S.life.needs.hygiene+1,0,100);
+  }
+  if(typeof burst==="function")burst(S.player.x,S.player.y,["#b8ecdf","#ffffff","#f6cd78"]);
+  return gone.length;
+}
+function cleanCityTrashAt(x,y,max,radius){
+  const D=ensureDirt();
+  const pool=D.city.filter(t=>Math.hypot(t.x-x,t.y-y)<=(radius||3.2))
+    .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+  const gone=pool.slice(0,max||2);
+  if(!gone.length)return 0;
+  const ids=new Set(gone.map(t=>t.id));
+  D.city=D.city.filter(t=>!ids.has(t.id));
+  dirtyPlayer(1); /* les mains, après */
+  return gone.length;
+}
+const cleanCityTrash=(max,radius)=>
+  cleanCityTrashAt(S.player.x,S.player.y,max,radius);
+function nearestCityTrash(){
+  const D=ensureDirt();let best=null,bd=1e9;
+  D.city.forEach(t=>{const d=Math.hypot(t.x-S.player.x,t.y-S.player.y);
+    if(d<bd){bd=d;best=t;}});
+  return best?{trash:best,dist:bd}:null;
+}
+/* Le temps et les activités salissent : marcher, vivre en ville,
+   les autres joueurs aussi. L'hygiène basse tire la santé vers
+   le bas ; maison et ville sales aussi, en douceur. */
+function tickDirt(dt,t){
+  const D=ensureDirt(),L=S.life;if(!L)return;
+  const moved=Math.hypot(S.player.x-(D.lastX==null?S.player.x:D.lastX),
+    S.player.y-(D.lastY==null?S.player.y:D.lastY));
+  D.lastX=S.player.x;D.lastY=S.player.y;
+  const outside=S.entered&&S.mode==="explore"&&!inHouseNow()&&!L.zone;
+  if(outside&&moved>0&&moved<3){
+    D.activity+=moved;
+    L.needs.hygiene=clamp(L.needs.hygiene-dt*0.008,0,100);
+    if(D.activity>=260){ /* ~1 min de marche active */
+      D.activity=0;
+      spawnCityTrash(1,S.player.x+rnd(-2.4,2.4),S.player.y+rnd(-1.8,1.8));
+    }
+  }
+  /* la vie des autres laisse aussi des traces en ville */
+  const others=(typeof NET!=="undefined"&&NET.online?NET.players.size:0)
+    +S.neighbors.length;
+  const every=150000/(1+others);
+  if(S.entered&&!D.lastCityAt)D.lastCityAt=t;
+  if(S.entered&&t-D.lastCityAt>every){
+    D.lastCityAt=t;
+    if(others&&typeof NET!=="undefined"&&NET.online&&NET.players.size){
+      const p=[...NET.players.values()][Math.floor(Math.random()*NET.players.size)];
+      spawnCityTrash(1,p.x,p.y);
+    }else if(outside)spawnCityTrash(1,null,null);
+  }
+  /* santé : l'hygiène d'abord, la saleté autour ensuite */
+  if(L.sim){
+    const hyg=L.needs.hygiene==null?86:L.needs.hygiene;
+    let drift=clamp((hyg-55)/45,-1,1)*dt*0.012;
+    drift-=Math.min(12,dirtHomeCount())*dt*0.0005;
+    drift-=Math.min(24,dirtCityCount())*dt*0.00018;
+    L.sim.health=clamp(L.sim.health+drift,8,100);
+  }
+  const warnD=(key,cond,msg)=>{
+    if(cond&&(!L["warn_"+key]||t-L["warn_"+key]>180000)){
+      L["warn_"+key]=t;if(typeof showSysline==="function")showSysline(msg);}};
+  warnD("maison-sale",dirtHomeCount()>=8,"Maison sale · Action → Ranger");
+  warnD("ville-sale",dirtCityCount()>=14,"Ville sale · Action → Ramasser");
+  warnD("hygiene-bas",(L.needs.hygiene||100)<35,
+    "Hygiène "+Math.round(L.needs.hygiene)+" % · douche ou baignoire");
+}
+/* Dessin des détritus : petits, lisibles, jamais décoratifs. */
+function drawTrashShape(kind,u,rot){
+  ctx.save();ctx.rotate(rot||0);
+  if(kind==="vaisselle"){
+    ctx.fillStyle="#f7f3e8";ctx.strokeStyle="rgba(90,74,52,.55)";ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.ellipse(0,0,10*u,6.4*u,0,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle="rgba(176,106,74,.75)";
+    ctx.beginPath();ctx.ellipse(-2*u,-1*u,4.6*u,2.8*u,0.4,0,7);ctx.fill();
+    ctx.fillStyle="rgba(122,139,111,.8)";
+    ctx.beginPath();ctx.arc(3.4*u,1.4*u,1.8*u,0,7);ctx.fill();
+  }else if(kind==="epluchures"){
+    [[-6,1,"#7a8b6f"],[-1,-2,"#a8b86a"],[4,2,"#8a5a3b"],[7,-1,"#7a8b6f"],[1,4,"#c9a86a"]]
+      .forEach(([x,y,c])=>{ctx.fillStyle=c;ctx.beginPath();
+        ctx.ellipse(x*u,y*u,4.2*u,1.7*u,x*0.4,0,7);ctx.fill();});
+  }else if(kind==="canette"){
+    ctx.fillStyle="#3f8fa8";ctx.strokeStyle="rgba(38,50,56,.5)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(-3.6*u,-6*u,7.2*u,11*u,2*u);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#d9dee2";ctx.beginPath();
+    ctx.ellipse(0,-6*u,3.6*u,1.6*u,0,0,7);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillRect(-3.6*u,-1*u,7.2*u,2.4*u);
+  }else if(kind==="emballage"){
+    ctx.fillStyle="#e8a04c";ctx.strokeStyle="rgba(122,72,20,.55)";ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(-8*u,3*u);ctx.lineTo(-3*u,-5*u);ctx.lineTo(3*u,-3*u);
+    ctx.lineTo(8*u,2*u);ctx.lineTo(4*u,6*u);ctx.lineTo(-4*u,6*u);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.8)";ctx.beginPath();
+    ctx.moveTo(-5*u,0);ctx.lineTo(5*u,0);ctx.stroke();
+  }else if(kind==="papier"){
+    ctx.fillStyle="#f2ede0";ctx.strokeStyle="rgba(90,74,52,.5)";ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(-7*u,4*u);ctx.lineTo(-4*u,-5*u);ctx.lineTo(2*u,-7*u);
+    ctx.lineTo(8*u,-1*u);ctx.lineTo(5*u,6*u);ctx.lineTo(-3*u,6*u);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle="rgba(120,105,80,.6)";ctx.beginPath();
+    ctx.moveTo(-4*u,-1*u);ctx.lineTo(4*u,-2*u);
+    ctx.moveTo(-3*u,3*u);ctx.lineTo(4*u,2*u);ctx.stroke();
+  }else{ /* miettes */
+    [[-6,2,2.2],[-2,-2,1.7],[2,3,2.4],[6,-1,1.6],[0,0,1.4],[8,4,1.3]]
+      .forEach(([x,y,r])=>{ctx.fillStyle="#b08a5a";ctx.beginPath();
+        ctx.arc(x*u,y*u,r*u,0,7);ctx.fill();});
+  }
+  ctx.restore();
+}
+function drawTrashIso(tr){
+  const p=iso(tr.x,tr.y,0),u=Math.max(0.55,cam.scale);
+  ctx.save();
+  ctx.fillStyle="rgba(40,34,24,.20)";ctx.beginPath();
+  ctx.ellipse(p[0]+2*u,p[1]+3*u,11*u,4*u,0,0,7);ctx.fill();
+  ctx.translate(p[0],p[1]);drawTrashShape(tr.kind,u,tr.rot);
+  /* mouches sur ce qui traîne depuis un moment */
+  if(now()-(tr.at||0)>45000&&(tr.kind==="miettes"||tr.kind==="epluchures"||tr.kind==="vaisselle")){
+    ctx.fillStyle="rgba(38,38,44,.85)";
+    for(let i=0;i<2;i++){
+      const a=now()/260+i*2.6;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a)*9*u,-9*u+Math.sin(a*1.7)*3*u,1.5*u,0,7);ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function drawTrashTop(tr,pt,s){
+  const p=pt(tr.x,tr.y),u=s/46;
+  ctx.save();ctx.translate(p[0],p[1]);
+  ctx.fillStyle="rgba(58,44,40,.16)";ctx.beginPath();
+  ctx.ellipse(2*u,4*u,12*u,7*u,0,0,7);ctx.fill();
+  drawTrashShape(tr.kind,u,tr.rot);
+  ctx.restore();
+}
+function collectDirtDraws(draws){
+  const D=ensureDirt();
+  D.city.forEach(tr=>draws.push({d:dep(tr.x,tr.y)+0.06,
+    fn:()=>drawTrashIso(tr)}));
+  /* chez soi : seulement quand l'intérieur est ouvert à la vue */
+  if(inHouseNow())
+    D.home.filter(t=>t.floor===(S.playerFloor||0))
+      .forEach(tr=>draws.push({d:dep(tr.x,tr.y)+0.06,
+        fn:()=>drawTrashIso(tr)}));
+}
+
+
+/* ===== Herbe, tonte, maisons abandonnées =====
+   L'herbe pousse dans les jardins et les parcelles, plus vite au
+   printemps et sous la pluie. On tond : jardin net, maison plus
+   belle, ville plus attractive. Et une maison laissée sans soin,
+   selon les jours d'absence, se délabre : peinture écaillée,
+   vitres cassées, lierre sauvage, jardin en friche. Réparer,
+   ranger et tondre la ramènent à la vie. */
+function ensureYard(){
+  if(!S.yard||typeof S.yard.grass!=="number")
+    S.yard={grass:34,lastMowAt:0,absenceDays:0,awaySince:0,lastHomeAt:0};
+  if(S.yard.absenceDays==null)S.yard.absenceDays=0;
+  return S.yard;
+}
+function grassLevel(){return clamp(ensureYard().grass,0,100);}
+function mowGrass(){
+  const Y=ensureYard();
+  if(Y.grass<18)return false;
+  Y.grass=8;Y.lastMowAt=now();
+  Y.absenceDays=Math.max(0,Y.absenceDays-1);
+  if(S.life){
+    S.life.houseCondition=clamp(S.life.houseCondition+2,5,100);
+    S.life.needs.fatigue=clamp(S.life.needs.fatigue-3,0,100);
+  }
+  dirtyPlayer(3);
+  if(typeof gainSkill==="function")gainSkill("jardin",6,true);
+  if(typeof burst==="function")
+    burst(S.player.x,S.player.y,["#7fb069","#b8ecdf","#f0ead2"]);
+  return true;
+}
+function houseAbsenceDays(){
+  const Y=ensureYard();
+  let days=Y.absenceDays||0;
+  if(Y.awaySince)days=Math.max(days,(now()-Y.awaySince)/86400000);
+  return days;
+}
+/* 0 = entretenue, 1 = abandonnée. Les jours d'absence d'abord,
+   le manque de soin ensuite : état, herbe, détritus. */
+function houseDecay(){
+  const days=houseAbsenceDays();
+  const byDays=days<3?0:clamp((days-2)/28,0,1);
+  const cond=S.life?S.life.houseCondition:100;
+  const neglect=clamp(Math.max(0,82-cond)/55*0.72
+    +Math.max(0,grassLevel()-65)/35*0.26
+    +Math.min(12,dirtHomeCount())/12*0.20,0,1);
+  return Math.max(byDays,neglect);
+}
+function decayLabel(decay){
+  return decay<0.08?"":decay<0.30?"Poussière":decay<0.55?"Lierre"
+    :decay<0.80?"Délabrée":"Abandonnée";
+}
+function lotDecay(lot){
+  const days=lot.absenceDays||0;
+  const byDays=days<3?0:clamp((days-2)/28,0,1);
+  return clamp(Math.max(byDays,Math.min(0.22,dirtCityCount()/110)),0,1);
+}
+function tickYard(dt,t){
+  const Y=ensureYard(),L=S.life;
+  /* l'herbe pousse, selon la saison et la pluie */
+  const season=typeof seasonOf==="function"?seasonOf().id:"ete";
+  let rate={printemps:0.105,ete:0.082,automne:0.052,hiver:0.018}[season]||0.07;
+  if(L&&L.weather&&[51,53,55,61,63,65,66,67,80,81,82,95,96,99].includes(L.weather.code))
+    rate*=1.35;
+  Y.grass=clamp(Y.grass+rate*dt,0,100);
+  /* absence : loin de chez soi, les jours comptent */
+  const home=inHouseNow()||inOwned(Math.floor(S.player.x),Math.floor(S.player.y));
+  if(home){Y.lastHomeAt=t;Y.awaySince=0;}
+  else if(S.entered&&gladeRect()&&!Y.awaySince)Y.awaySince=t;
+  /* bâtiments communs sans personne pour s'en occuper */
+  S.lots.forEach(lot=>{
+    if(lot.status!=="built")return;
+    const staffed=S.job===lot.type||S.neighbors.some(n=>n.job===lot.type);
+    lot.absenceDays=staffed?Math.max(0,(lot.absenceDays||0)-dt/3600)
+      :(lot.absenceDays||0)+dt/86400000;
+  });
+  if(L&&Y.grass>=85&&(!L.warn_herbe||t-L.warn_herbe>240000)){
+    L.warn_herbe=t;
+    if(typeof showSysline==="function")showSysline("Herbe haute · Action → Tondre");
+  }
+  const hm=$("#meter-herbe"),hv=$("#meterval-herbe");
+  if(hm){hm.style.width=Math.round(Y.grass)+"%";
+    hm.style.background=Y.grass>75?"#b08a45":Y.grass>50?"#7a9a4a":"#2e9e5b";}
+  if(hv)hv.textContent=Math.round(Y.grass)+" %";
+}
+/* Touffes d'herbe : hauteur et densité selon le niveau, graines
+   et fleurs sauvages quand ça devient une friche. */
+function drawGrassTufts(r,level,seed,exclude){
+  if(cam.scale<0.30||level<14)return;
+  const rand=mulberry(seed||7);
+  const n=Math.round(level*1.15);
+  ctx.save();ctx.lineCap="round";
+  for(let i=0;i<n;i++){
+    const x=r.x+0.3+rand()*(r.w-0.6),y=r.y+0.3+rand()*(r.h-0.6);
+    if(exclude&&x>exclude.x-0.25&&x<exclude.x+exclude.w+0.25
+      &&y>exclude.y-0.25&&y<exclude.y+exclude.h+0.25)continue;
+    const c=iso(x,y,2),u=cam.scale;
+    const h=(5+level*0.20)*(0.65+rand()*0.7)*u;
+    const dry=level>72&&rand()>0.55;
+    ctx.strokeStyle=dry?"rgba(176,138,69,.85)"
+      :["rgba(63,109,73,.85)","rgba(93,138,94,.85)","rgba(74,122,66,.9)"][i%3];
+    ctx.lineWidth=Math.max(1.1,2.1*u);
+    for(let k=-2;k<=2;k++){
+      ctx.beginPath();ctx.moveTo(c[0]+k*2.6*u,c[1]);
+      ctx.quadraticCurveTo(c[0]+k*3.4*u,c[1]-h*0.6,
+        c[0]+k*5*u+(rand()-0.5)*4*u,c[1]-h);
+      ctx.stroke();
+    }
+    if(level>58&&rand()>0.62){ /* graines de friche */
+      ctx.fillStyle=dry?"#c9a86a":"#a8b86a";
+      ctx.beginPath();ctx.arc(c[0],c[1]-h-2*u,Math.max(1.4,2.6*u),0,7);ctx.fill();
+    }
+    if(level>45&&rand()>0.86){ /* fleur sauvage */
+      ctx.fillStyle=["#e5b7c8","#f0ead2","#e9d28a","#d98ca6"][i%4];
+      ctx.beginPath();ctx.arc(c[0]+4*u,c[1]-h*0.72,Math.max(1.5,3*u),0,7);ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+/* Surcouche de délabrement pour un bâtiment commun délaissé. */
+function drawDecayOverlay(r,Hm,decay,seed){
+  if(decay<0.08)return;
+  const rand=mulberry(seed||13);
+  ctx.save();
+  ["front","side"].forEach(face=>{
+    const len=face==="front"?r.w:r.h;
+    /* peinture écaillée, taches d'humidité */
+    const patches=Math.round(decay*12);
+    for(let i=0;i<patches;i++){
+      const u=0.3+rand()*(len-0.6),v=0.3+rand()*(Hm-0.6),w=0.22+rand()*0.5;
+      ctx.fillStyle=i%3?"rgba(168,152,128,.80)":"rgba(150,90,70,.75)";
+      ctx.beginPath();
+      const pts=[[u-w,v],[u-w*0.3,v+w*0.8],[u+w*0.7,v+w*0.5],[u+w,v-w*0.4],[u,v-w*0.8]];
+      pts.forEach(([pu,pv],j)=>{const p=facePt(r,face,pu,clamp(pv,0.05,Hm));
+        if(j===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});
+      ctx.closePath();ctx.fill();
+    }
+    /* fissures */
+    ctx.strokeStyle="rgba(60,50,40,.65)";ctx.lineWidth=Math.max(1,1.8*cam.scale);
+    for(let i=0;i<Math.round(decay*4);i++){
+      let u=0.4+rand()*(len-0.8),v=Hm*(0.55+rand()*0.45);
+      ctx.beginPath();let p=facePt(r,face,u,v);ctx.moveTo(p[0],p[1]);
+      while(v>0.25){v-=0.28;u+=(rand()-0.5)*0.16;
+        p=facePt(r,face,u,v);ctx.lineTo(p[0],p[1]);}
+      ctx.stroke();
+    }
+    /* vitre cassée */
+    if(decay>0.3){
+      const u=len*(0.3+rand()*0.4),v=Hm*0.45;
+      faceQuad(r,face,u-0.34,u+0.34,v,v+0.95,"#33413a","rgba(247,241,226,.8)",1.4);
+      ctx.strokeStyle="rgba(220,235,240,.9)";ctx.lineWidth=1.2;
+      const c=facePt(r,face,u,v+0.48);
+      [[-0.3,0.42],[0.28,0.4],[-0.26,-0.4],[0.3,-0.36],[0.02,0.46]].forEach(([du,dv])=>{
+        const p=facePt(r,face,u+du,v+0.48+dv);
+        ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();});
+    }
+    /* lierre sauvage au pied et aux coins */
+    if(typeof drawGladeIvy==="function")
+      drawGladeIvy(r,face,len,Hm*(0.45+decay*0.6),rand,decay);
+  });
+  ctx.restore();
+}
+
 /* ---------- Véhicule, intérieur, actions contextuelles ---------- */
 const VEHICLE={x:25.5,y:16.5};
 function vehicleAt(sx,sy){
@@ -13283,6 +13874,9 @@ const CTX_ICON_PATHS={
   "gift-near":'<rect x="4" y="10" width="16" height="10"/><path d="M12 10v10M4 14h16M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>',
   "child-play":'<circle cx="12" cy="6" r="3"/><path d="M12 9v5M7 11l5-2 5 2M9 21l3-7 3 7"/>',
   flashlight:'<path d="M9 3h6l1 5H8z"/><path d="M10 8v13h4V8M12 13v3"/>',
+  "clean-home":'<path d="M16 3l5 5M15 4l5 5-6 6H8V9z"/><path d="M8 15l-4 6M11 15l-1 6M14 15l2 6"/>',
+  "clean-city":'<path d="M5 7h14M9 7V4h6v3M7 7l1.2 13h7.6L17 7M10.2 11v5.5M13.8 11v5.5"/>',
+  mow:'<path d="M3 15h11l2.5-5H21"/><path d="M9 10l3-6h5"/><circle cx="7" cy="18" r="2.2"/><circle cx="15.5" cy="18" r="2.2"/><path d="M3 15l1.5 1M17 15l-1 1"/>',
   "offer-buy":'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><circle cx="12" cy="15" r="3"/>',
   "zone-action":'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   "zone-treasure":'<rect x="4" y="10" width="16" height="10"/><path d="M4 10a8 5 0 0 1 16 0M12 10v4"/>',
@@ -13321,26 +13915,31 @@ function contextActions(){
   const inHouse=hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h;
   if(inHouse){
     const floors=accessibleFloors(),cur=S.playerFloor||0;
-    /* Redessiner l'intérieur se fait en plan 2D, vu du dessus */
-    acts.push(["plan-2d","Plan 2D"]);
-    acts.push(["computer","Annonces"]);
-    if(floors.some(i=>i>cur))acts.push(["floor-up","↑ Monter"]);
-    if(floors.some(i=>i<cur))acts.push(["floor-down","↓ Descendre"]);
-    if(S.basement&&cur!==-1)acts.push(["floor-basement","Sous-sol"]);
+    /* détritus à cet étage : Ranger d'abord, un seul mot */
+    const dirtyHere=dirtHomeCount(cur)>0;
+    if(dirtyHere)acts.push(["clean-home","Ranger"]);
     /* En avancant vers un objet, ses actions apparaissent */
     const lv=(S.playerFloor||0)===-1?S.basement:S.levels[S.playerFloor||0];
     const nearObj=(lv&&lv.objects||[])
       .map(o=>({o,d:Math.hypot(px-(o.x+.5),py-(o.y+.5))}))
       .filter(x=>x.d<2.1).sort((a,b)=>a.d-b.d).map(x=>x.o.type);
-    if(nearObj.includes("lit"))acts.push(["sleep","Dormir"]);
     if(nearObj.includes("cuisine"))acts.push(["cook","Cuisiner"]);
-    if(nearObj.includes("baignoire"))acts.push(["bath","Se baigner"]);
+    if(nearObj.includes("baignoire"))acts.push(["bath","Se laver"]);
+    if(nearObj.includes("lit"))acts.push(["sleep","Dormir"]);
     if(nearObj.includes("tv"))acts.push(["watch","Film"]);
     if(nearObj.includes("piano"))acts.push(["play-piano","Piano"]);
     if(nearObj.includes("biblio"))acts.push(["read-home","Lire"]);
     if(nearObj.includes("canape"))acts.push(["sit","S'asseoir"]);
+    /* Redessiner l'intérieur se fait en plan 2D, vu du dessus */
+    acts.push(["plan-2d","Plan 2D"]);
+    if(!dirtyHere)acts.push(["computer","Annonces"]);
+    if(floors.some(i=>i>cur))acts.push(["floor-up","↑ Monter"]);
+    if(floors.some(i=>i<cur))acts.push(["floor-down","↓ Descendre"]);
+    if(S.basement&&cur!==-1)acts.push(["floor-basement","Sous-sol"]);
     acts.push(["exit-inside","Sortir"]);
-    return acts.slice(0,5);
+    const out=acts.slice(0,5);
+    if(!out.some(a=>a[0]==="exit-inside"))out[4]=["exit-inside","Sortir"];
+    return out;
   }
   if(L.inside){acts.push(["exit-inside","Sortir"]);return acts;}
   /* Ta maison : entrer, ou plonger la caméra dans l'intérieur */
@@ -13406,6 +14005,12 @@ function contextActions(){
   const front=typeof parcelInFront==="function"?parcelInFront():null;
   if(front)acts.unshift(["offer-buy:"+front.key,
     "Achat"]);
+  /* herbe haute chez toi : Tondre, pictogramme tondeuse */
+  if(inOwned(Math.floor(px),Math.floor(py))&&grassLevel()>=42)
+    acts.unshift(["mow","Tondre"]);
+  /* détritus tout près : Ramasser, en premier */
+  const nearTrash=nearestCityTrash();
+  if(nearTrash&&nearTrash.dist<2.6)acts.unshift(["clean-city","Ramasser"]);
   if(!acts.length&&typeof biomeAction==="function"){
     const ba=biomeAction(px,py);
     if(ba)acts.push([ba[0],ba[1]]);
@@ -13444,7 +14049,21 @@ function runContextAction(id){
     case "plan-2d":openPlan2D();break;
     case "computer":openMimsNet();break;
     case "bath":L.needs.froid=clamp(L.needs.froid+18,0,100);
-      bubble(S.player,"",3500);toast("Bain chaud, détente");break;
+      L.needs.hygiene=100;
+      bubble(S.player,"",3500);toast("Propre ✓");break;
+    case "clean-home":{
+      const n=cleanHomeTrash(3),left=dirtHomeCount(S.playerFloor||0);
+      bubble(S.player,"",3000);
+      toast(n?"Rangé ✓"+(left?" · reste "+left:""):"Propre ✓");break;}
+    case "mow":{
+      const done=mowGrass();
+      bubble(S.player,"",3000);
+      toast(done?"Tondu ✓":"Herbe courte ✓");break;}
+    case "clean-city":{
+      const n=cleanCityTrash(2,3.2);
+      if(n)addRep(1);
+      bubble(S.player,"",3000);
+      toast(n?"Ramassé ✓":"Propre ✓");break;}
     case "watch":L.needs.loisirs=clamp(L.needs.loisirs+16,0,100);
       bubble(S.player,"",3500);toast("Film au calme, chez toi");break;
     case "play-piano":L.needs.loisirs=clamp(L.needs.loisirs+14,0,100);
@@ -13466,10 +14085,12 @@ function runContextAction(id){
       if(S.basement){S.playerFloor=-1;toast("Sous-sol");}
       break;
     case "enter-building":L.inside="batiment";toast(BUILDINGS[arg].icon+" Tu entres dans "+BUILDINGS[arg].name+" : les inconnus ne voient que le bâtiment, sans identité.");break;
-    case "sleep":L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+20,0,100);bubble(S.player,"",4000);toast("Repos réparateur.");break;
+    case "sleep":L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+20,0,100);dirtyPlayer(2);bubble(S.player,"",4000);toast("Repos ✓");break;
     case "cook":{
-      L.needs.faim=clamp(L.needs.faim+42,0,100);gainSkill("cuisine",10);bubble(S.player,"",4000);
-      toast("Tu cuisines un bon plat maison : faim apaisée.");break;}
+      L.needs.faim=clamp(L.needs.faim+42,0,100);gainSkill("cuisine",10);
+      spawnHomeTrash(3);dirtyPlayer(4); /* vaisselle, épluchures… */
+      bubble(S.player,"",4000);
+      toast("Cuisiné · à ranger");break;}
     case "see-interior":{
       const r=gladeRect();if(!r)break;
       CAM.follow=false;
@@ -13480,7 +14101,7 @@ function runContextAction(id){
     case "travel-city":if(typeof travelToCity==="function")travelToCity(S.cityId==="valfleur"?"riveclaire":"valfleur");break;
     case "showcase":{setTab("city");renderCity();break;}
     case "biome":if(typeof runBiomeAction==="function")runBiomeAction(arg);break;
-    case "drink-fountain":L.needs.soif=100;bubble(S.player,"",3500);if(typeof asmrPlay==="function")asmrPlay("water");toast("Eau fraîche de la fontaine : soif apaisée.");break;
+    case "drink-fountain":L.needs.soif=100;L.needs.hygiene=clamp(L.needs.hygiene+3,0,100);bubble(S.player,"",3500);if(typeof asmrPlay==="function")asmrPlay("water");toast("Eau fraîche ✓");break;
     case "sit":L.needs.fatigue=clamp(L.needs.fatigue+16,0,100);S.player.pose={kind:"assis",until:now()+5000};bubble(S.player,"Un moment au calme.",3500);toast("Banc");break;
     case "circle":S.player.tx=17.5;S.player.ty=14.2;focusOn(17.5,12.5,0.62);toast("Cercle de conversation : les voisins proches t'entendent.");break;
     case "play-pet":if(L.pet){L.pet.happy=clamp(L.pet.happy+14,0,100);bubble(S.player,""+PET_TYPES[L.pet.type].icon,3500);}break;
@@ -13489,7 +14110,7 @@ function runContextAction(id){
     case "basement":S.playerFloor=-1;toast("Sous-sol");break;
     case "read":gainSkill("ecriture",8);bubble(S.player,"",4000);toast("Lecture au calme à la bibliothèque.");break;
     case "shop":if(spend(3,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("Pain frais dans ton sac, merci au caissier joueur !");}break;
-    case "eat-out":if(spend(10,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);toast("Repas chez le restaurateur joueur : délicieux.");}break;
+    case "eat-out":if(spend(10,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);spawnCityTrash(2,S.player.x,S.player.y);dirtyPlayer(3);toast("Mangé · à ramasser");}break;
     case "care":if(spend(8,"Soin à l'hôpital (médecin joueur)")){L.needs.fatigue=clamp(L.needs.fatigue+25,0,100);L.needs.froid=clamp(L.needs.froid+25,0,100);toast("Soigné par un médecin joueur : tu te sens mieux.");}break;
     case "greet-net":{
       bubble(S.player,"Bonjour "+arg+" !",3500);
@@ -13687,6 +14308,17 @@ function drawLifeOverlay(){
     ctx.strokeStyle="rgba(191,106,68,.9)";ctx.lineWidth=2.4;
     ctx.beginPath();ctx.arc(p[0],p[1]-34*u,24*u+Math.sin(now()/120)*3,0,7);ctx.stroke();
   }
+  /* hygiène basse : les mouches le disent sans un mot */
+  if((L.needs.hygiene||100)<35&&S.entered){
+    const p=iso(S.player.x,S.player.y,0),u=Math.max(0.6,cam.scale);
+    ctx.fillStyle="rgba(38,38,44,.85)";
+    for(let i=0;i<3;i++){
+      const a=now()/300+i*2.1;
+      ctx.beginPath();
+      ctx.arc(p[0]+Math.cos(a)*20*u,p[1]-52*u+Math.sin(a*1.6)*6*u,1.8*u,0,7);
+      ctx.fill();
+    }
+  }
   /* jour et nuit réels, lumière douce */
   if(ph.dark>0){
     ctx.fillStyle="rgba(24,38,58,"+(ph.dark*0.62)+")";ctx.fillRect(0,0,CW,CH);
@@ -13827,6 +14459,7 @@ function tickLife(t){
       L.sim.children.forEach(c=>{c.happy=clamp(c.happy-dt*0.006,15,100);});
     }
     L.houseCondition=clamp(L.houseCondition-dt*0.006,18,100);
+    tickDirt(dt,t);tickYard(dt,t);
     if(L.pet){
       L.pet.hunger=clamp(L.pet.hunger-dt*0.03,0,100);
       L.pet.happy=clamp(L.pet.happy-dt*(L.pet.hunger<25?0.05:0.008),0,100);
@@ -13837,7 +14470,7 @@ function tickLife(t){
     warn("soif",L.needs.soif," Tu as soif : la fontaine du parc central t'attend.");
     warn("fatigue",L.needs.fatigue," Fatigue");
     warn("froid",L.needs.froid," Froid");
-    warn("hygiene",L.needs.hygiene," Une bonne douche te ferait du bien (panneau Ma vie).");
+    warn("hygiene",L.needs.hygiene,"Hygiène basse · douche");
     warn("social",L.needs.social," Compagnie");
     warn("loisirs",L.needs.loisirs," Loisirs");
   }
@@ -13846,9 +14479,15 @@ function tickLife(t){
    ["mood",L.sim?L.sim.mood:70],["sante",L.sim?L.sim.health:90]]
     .forEach(([id,val])=>{
       const m=$("#meter-"+id),v=$("#meterval-"+id);
-      if(m)m.style.width=Math.round(val)+"%";
+      if(m){m.style.width=Math.round(val)+"%";
+        if(id==="hygiene"||id==="sante")
+          m.style.background=val<30?"#d64550":val<55?"#ee964b"
+            :id==="hygiene"?"#4aa8e0":"#2e9e5b";}
       if(v)v.textContent=Math.round(val)+" %";
     });
+  const pm=$("#meter-proprete-maison"),pv=$("#meterval-proprete-maison");
+  if(pm)pm.style.width=homeCleanPct()+"%";
+  if(pv)pv.textContent=homeCleanPct()+" %";
   if(L.pet){
     const m=$("#meter-pet-joie"),v=$("#meterval-pet-joie");
     if(m)m.style.width=Math.round(L.pet.happy)+"%";if(v)v.textContent=Math.round(L.pet.happy)+" %";
@@ -15232,7 +15871,7 @@ const INFO_TEXT={
   contest:"Plus belle maison\nChaque semaine, inscris ta maison, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
-  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
+  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne.Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
@@ -15539,7 +16178,7 @@ function cityStats(id){
     score:Math.round(beauty+pop*1.6+needs*14+attract*4),
     me:id===S.cityId,home:id===(S.homeCityId||"valfleur")};
 }
-const CITY_VAULT_FIELDS=["levels","basement","glade","ownedRects","apartments","lots",
+const CITY_VAULT_FIELDS=["levels","basement","glade","ownedRects","apartments","lots","dirt","yard",
   "auctions","needs","job","creator","event","entraide","prestigeLevel","absent",
   "extraHouses","foreignParcel","playerFloor","level","roofInEdit","selection","visiting","neighbors"];
 function snapshotCity(){
@@ -15939,7 +16578,7 @@ function collectCreatorWorld(draws){
         bornAt:0,orient:0,boundary:"cloture"};
       S.levels=Array.from({length:clamp(show.floors||1,1,3)},()=>emptyLevel());
       S.basement=undefined;
-      try{drawGladeHouse(r,{});}finally{
+      try{drawGladeHouse(r,{decay:0});}finally{
         S.glade=savedGlade;S.levels=savedLevels;S.basement=savedBasement;}
       /* coupe dorée devant la vitrine */
       const p=iso(21.65,15.75,0),u=cam.scale*3.2;
