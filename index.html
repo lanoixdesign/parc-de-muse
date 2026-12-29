@@ -1623,6 +1623,108 @@
     #zoomctl button{width:46px;height:46px;min-height:46px}
     #app.build-open #objective{top:58px;right:8px;width:min(280px,52vw)}
   }
+  /* ===== Construction façon Tiny Glade =====
+     En construisant, il ne reste que les boutons de construction :
+     quatre gros boutons colorés à gauche, les carrés de la parcelle
+     à suivre à la souris ou au doigt, et le zoom à droite.
+     Aucun modèle proposé, aucun panneau, aucun en-tête. */
+  #app.build-open header,#app.build-open #mode-nav,#app.build-open #more-menu,
+  #app.build-open #objective,#app.build-open #btn-actions,#app.build-open #context-bar,
+  #app.build-open #joystick,#app.build-open #visit-banner{display:none!important}
+  #app.build-open #game{cursor:crosshair}
+  /* Une seule petite ligne d'aide, en haut, qui ne bloque rien */
+  #app.build-open #build-bar{top:10px;left:50%;right:auto;transform:translateX(-50%);
+    max-width:min(92vw,520px);background:rgba(255,255,255,.94);color:#261c40;
+    border:1px solid var(--line);border-radius:999px;padding:7px 16px;
+    box-shadow:0 8px 24px rgba(76,29,149,.18);pointer-events:none;z-index:34}
+  #build-bar .bb-title{font-family:"Source Sans 3",sans-serif;font-size:14px;font-weight:800;white-space:nowrap}
+  #build-bar .bb-sub{display:inline;font-size:13px;font-weight:600;color:#6f6788;margin-left:7px}
+  #build-bar button,#build-saved{display:none!important}
+  #app.build-open.build-preview #build-bar{pointer-events:auto}
+  #app.build-open.build-preview #btn-build-preview,
+  #app.build-open.build-preview #btn-build-back{display:block!important;border-radius:999px;
+    padding:7px 14px;font-weight:800;font-size:13px}
+  #app.build-open.build-preview #btn-build-preview{background:var(--violet);color:#fff}
+  #app.build-open.build-preview #btn-build-back{background:var(--orange);color:#fff}
+  /* Le rail d'outils : quatre boutons, quatre couleurs */
+  #build-dock{left:10px;right:auto;top:10px;bottom:auto;transform:none;width:98px;
+    max-height:calc(100% - 20px);overflow-y:auto;overflow-x:visible;scrollbar-width:none;
+    background:transparent;border:0;box-shadow:none;padding:0;gap:7px;border-radius:0}
+  #build-dock::-webkit-scrollbar{display:none}
+  #build-dock #tools{display:grid!important;grid-template-columns:1fr!important;gap:7px;margin:0}
+  #build-dock #tools button{min-height:62px;padding:8px 2px 7px;border:0;border-radius:16px;
+    color:#fff;font-size:13px;font-weight:800;line-height:1.15;opacity:.86;
+    box-shadow:0 8px 20px rgba(38,28,64,.28);transition:opacity .15s,transform .15s}
+  #build-dock #tools button .ic{display:block;width:26px;height:26px;margin:0 auto 3px}
+  #build-dock #tools button .ic svg{width:26px;height:26px;display:block}
+  #build-dock #tools button.tool-maison{background:#7c3aed}
+  #build-dock #tools button.tool-couleurs{background:#0d9488}
+  #build-dock #tools button.tool-interieur{background:#2563eb}
+  #build-dock #tools button.tool-meubles{background:#ea580c}
+  #build-dock #tools button.on{opacity:1;transform:scale(1.04);
+    box-shadow:inset 0 0 0 3px #fff,0 10px 24px rgba(38,28,64,.34)}
+  @media (prefers-reduced-motion:reduce){#build-dock #tools button{transition:none}}
+  /* Petits boutons blancs sous les outils : annuler, étages, sortie */
+  #build-dock .dock-actions{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:5px}
+  #build-dock .dock-actions button{min-height:40px;padding:6px 1px;border:1px solid var(--line);
+    border-radius:12px;background:rgba(255,255,255,.95);color:#261c40;
+    font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;
+    box-shadow:0 6px 16px rgba(38,28,64,.16)}
+  #build-dock .dock-actions button:disabled{opacity:.4}
+  #dock-floor{background:var(--chip)!important;color:var(--violet-deep)!important;font-size:10.5px!important}
+  #dock-parc{grid-column:1/-1;background:#261c40!important;color:#fff!important;border-color:#261c40!important;
+    min-height:44px!important;font-size:13.5px!important}
+  #dock-basement,#dock-house-rotate{display:none!important}
+  /* Le sous-panneau de l'outil choisi, à côté du rail, jamais au milieu */
+  #build-strip{position:fixed;left:118px;top:10px;z-index:33;width:min(244px,calc(100vw - 132px));
+    max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;
+    background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:18px;
+    padding:12px;box-shadow:0 16px 40px rgba(76,29,149,.24)}
+  @media (prefers-color-scheme:dark){#build-strip{background:rgba(32,23,56,.97)}
+    #app.build-open #build-bar{background:rgba(32,23,56,.95);color:#f6f3ff}
+    #build-bar .bb-sub{color:#c6bde4}
+    #build-dock .dock-actions button{background:rgba(32,23,56,.95);color:#f6f3ff}}
+  #strip-models{display:none!important}
+  #build-dock .inside-row{grid-template-columns:1fr 1fr;gap:6px}
+  #build-dock .inside-row button{min-height:46px;border:0;border-radius:12px;color:#fff;
+    font-size:13px;font-weight:800;opacity:.85}
+  #build-dock .inside-row button[data-inside-tool="rooms"]{background:#7c3aed}
+  #build-dock .inside-row button[data-inside-tool="wall"]{background:#2563eb}
+  #build-dock .inside-row button[data-inside-tool="door"]{background:#0d9488}
+  #build-dock .inside-row button[data-inside-tool="floor"]{background:#ea580c}
+  #build-dock .inside-row button[data-inside-tool="erase"]{background:#dc2645}
+  #build-dock .inside-row button.on{opacity:1;box-shadow:inset 0 0 0 3px #fff}
+  #build-dock .inside-actions{grid-template-columns:1fr;gap:5px;margin-top:7px}
+  #build-dock .inside-actions button{min-height:38px;border-radius:11px;font-size:12.5px}
+  #build-dock .catalog{grid-template-columns:1fr 1fr;gap:6px}
+  #build-dock .catalog button{min-height:46px;border-radius:12px;font-size:13px;font-weight:700}
+  #build-dock .catalog button small{display:none}
+  #build-dock .catalog button.on{border-color:var(--orange);background:#fff3e8;color:#9a3412}
+  .strip-palette-slot{margin:2px 0 9px}
+  .strip-palette-slot .palette{gap:5px}
+  .strip-palette-slot .palette button{width:26px;height:26px;min-height:26px}
+  #strip-color{display:none!important}
+  #build-dock .glade-row,#build-dock .glade-orient{flex-wrap:wrap;gap:6px;margin:7px 0}
+  #build-dock .glade-lab{flex:0 0 100%;font-size:12px}
+  #build-dock .glade-swatches button{width:30px;height:30px;min-height:30px}
+  #strip-catalog{max-height:none;overflow:visible}
+  @media (max-width:760px){
+    #build-dock{left:8px;top:8px;width:82px;max-height:calc(100% - 16px)}
+    #build-dock #tools button{min-height:56px;font-size:12px;border-radius:14px}
+    #build-dock #tools button .ic,#build-dock #tools button .ic svg{width:23px;height:23px}
+    #build-strip{left:98px;top:8px;width:min(232px,calc(100vw - 110px))}
+    #app.build-open #build-bar{top:auto;bottom:10px;max-width:calc(100vw - 118px);
+      left:auto;right:64px;transform:none;padding:6px 13px}
+    #build-bar .bb-title{font-size:12.5px;white-space:nowrap}
+    #build-bar .bb-sub{display:inline;margin-left:5px;font-size:12px}
+    #app.build-open #zoomctl{right:8px}
+  }
+  @media (max-height:500px){
+    #build-dock #tools button{min-height:48px;padding:5px 2px 4px}
+    #build-dock .dock-actions button{min-height:34px}
+    #dock-parc{min-height:38px!important}
+  }
+
 </style>
 </head>
 <body>
@@ -1681,22 +1783,6 @@
       <div id="build-bar"><span class="bb-title" id="build-bar-title">Dessiner<span class="bb-sub" id="build-bar-sub">Glisse ton doigt, la maison pousse · gratuit</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span><button id="btn-build-preview" aria-label="Aperçu avec toit">Aperçu</button><button id="btn-build-share" aria-label="Partager ma maison : vidéo timelapse ou image avant après">Partager ma maison</button><button id="btn-build-back">Parc</button></div>
       <div id="build-dock" aria-label="Outils de construction">
         <div id="build-strip">
-          <div id="strip-models">
-            <div class="models-label">Maison en un geste · gratuit</div>
-            <div class="models-row" id="house-models">
-              <button data-house="petite">Petite<small>4 × 4</small></button>
-              <button data-house="familiale">Familiale<small>6 × 5</small></button>
-              <button data-house="grande">Grande<small>7 × 6</small></button>
-            </div>
-            <div class="models-label">Pièces prêtes à poser · intérieur · gratuit</div>
-            <div class="models-row rooms" id="room-models">
-              <button data-room="salon">Salon<small>3 × 3</small></button>
-              <button data-room="cuisine">Cuisine<small>3 × 2</small></button>
-              <button data-room="chambre">Chambre<small>3 × 3</small></button>
-              <button data-room="bain">Salle de bain<small>2 × 2</small></button>
-              <button data-room="jardin">Jardin<small>3 × 3</small></button>
-            </div>
-          </div>
           <div id="strip-glade">
             <div class="glade-orient"><span class="glade-lab">Entrée</span><button id="glade-rotate" aria-label="Pivoter la maison et déplacer l'entrée">⟳ Pivoter</button><span id="glade-orient-label" style="font-size:12px;color:var(--muted);font-weight:700"></span></div>
             <div class="glade-row"><span class="glade-lab">Hauteur</span><input type="range" id="glade-height" min="90" max="115" step="1" value="100" aria-label="Hauteur des étages"><button id="glade-clear" aria-label="Effacer la maison et recommencer">Effacer</button></div>
@@ -1704,7 +1790,7 @@
             <div class="glade-row"><span class="glade-lab">Murs</span><div class="glade-swatches" id="glade-wall-colors"></div></div>
             <div class="glade-orient"><span class="glade-lab">Bordure</span><button data-boundary="haie">Haie</button><button data-boundary="cloture">Clôture</button><button data-boundary="muret">Muret</button></div>
           </div>
-          <div id="strip-inside">
+          <div id="strip-inside"><div class="strip-palette-slot"></div>
             <div class="inside-row" id="inside-tools" style="grid-template-columns:repeat(5,1fr)">
               <button data-inside-tool="rooms">Pièces</button>
               <button data-inside-tool="wall">Cloison</button>
@@ -1713,24 +1799,24 @@
               <button data-inside-tool="erase">Gomme</button>
             </div>
             <div class="inside-actions">
-              <button id="inside-prefab">Pièces préfabriquées</button>
               <button id="inside-rotate-rooms">⟳ Tourner les pièces</button>
               <button id="inside-rotate">⟳ Pivoter l'élément</button>
             </div>
           </div>
           <div id="strip-color"><div class="palette" id="palette"></div><div class="mats" id="materials"></div></div>
-          <div id="strip-catalog"><div class="catalog" id="catalog"></div></div>
+          <div id="strip-catalog"><div class="strip-palette-slot"></div><div class="catalog" id="catalog"></div></div>
         </div>
         <div class="tools" id="tools"></div>
         <div class="dock-actions">
           <button class="dock-icon" id="btn-undo" aria-label="Revenir en arrière" title="Revenir en arrière">↩</button>
-          <button id="dock-down" aria-label="Descendre d'un étage">↓ Étage</button>
+          <button id="dock-down" aria-label="Descendre d'un étage" title="Descendre d'un étage">↓</button>
           <button id="dock-floor" aria-label="Étage en cours">RDC</button>
-          <button id="dock-up" aria-label="Monter d'un étage">↑ Étage</button>
+          <button id="dock-up" aria-label="Monter d'un étage" title="Monter / ajouter un étage">↑</button>
           <button id="dock-basement" aria-label="Aller au sous-sol">Sous-sol</button>
           <button class="dock-icon" id="dock-house-rotate" aria-label="Pivoter la maison" title="Pivoter la maison">⟳</button>
           <button class="dock-icon" id="dock-rotate" aria-label="Pivoter l'élément" title="Pivoter l'élément">↻</button>
           <button class="dock-icon" id="dock-plus" aria-label="Plus : immeuble, sauvegarde" title="Plus">•••</button>
+          <button id="dock-parc" aria-label="Retour au parc">Parc</button>
         </div>
       </div>
       <div id="joystick" aria-hidden="true"><div id="joy-knob"></div></div>
@@ -1783,6 +1869,8 @@
             <button class="btn small ghost" id="btn-import">⬆ Charger</button>
             <input type="file" id="import-file" accept="application/json" hidden>
             <button class="btn small ghost" id="btn-reset">↺ Tout effacer</button>
+            <button class="btn small ghost" id="drawer-preview">Aperçu</button>
+            <button class="btn small ghost" id="drawer-share">Partager ma maison</button>
           </div>
           <p class="sub" id="data-stats" style="margin:8px 0 0"></p>
         </div>
@@ -4078,13 +4166,7 @@ function draw(){
   if(!gladeRect())drawFrontage(S.ownedRects[0],houseFinished(),chantierEnCours());
   S.lots.forEach(lot=>{if(lot.status==="built")drawFrontage(lot.rect,true,false);
     else if(lot.status==="construction")drawFrontage(lot.rect,false,true);});
-  if(S.mode==="build"){
-    /* aucun quadrillage en dessin doux : la parcelle reste un jardin */
-    if(!gladeModeBuild)
-      S.ownedRects.forEach(r=>{for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)
-        diamond(x,y,3,null,"rgba(250,248,241,.55)");});
-    if(typeof drawBuildGhost==="function")drawBuildGhost();
-  }
+  if(S.mode==="build"&&typeof drawBuildGhost==="function")drawBuildGhost();
   /* entités triées par profondeur */
   const draws=[];
   const treeCol=season.id==="automne"?"#b07a45":season.id==="hiver"?"#5d7a68":"#4d7d55";
@@ -4220,6 +4302,7 @@ function draw(){
   if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>draws.push({d:c.x+c.y+1.15,fn:()=>drawAvatar(c,false)}));
   draws.push({d:S.player.x+S.player.y+1.15,fn:()=>drawAvatar(S.player,true)});
   draws.sort((a,b)=>a.d-b.d).forEach(d=>d.fn());
+  if(typeof drawBuildSquares==="function")drawBuildSquares();
   /* pseudo des autres joueurs : en bulle seulement de près */
   if(NET.online&&cam.scale>=0.5&&!(typeof SHARE_RENDER!=="undefined"&&SHARE_RENDER)){
     NET.players.forEach(n=>{
@@ -4713,13 +4796,14 @@ function earn(amount,why,opts){
    geste. Bâtir est gratuit ; seuls les meubles du catalogue coûtent. */
 const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0};
 const BUILD_GUIDE={
-  glade:["Dessine ta maison","Glisse ton doigt sur la parcelle · gratuit"],
-  wall:["Cloison","Intérieur seulement · glisse en ligne"],
-  door:["Porte","Intérieur · touche une cloison"],
-  floor:["Sol","Intérieur · glisse pour peindre"],
-  object:["Meubles","Gratuits · touche pour poser, retouche pour pivoter"],
-  erase:["Gomme","Intérieur · glisse pour effacer"],
-  rooms:["Pièces","Glisse une pièce sur une autre pour les échanger"]
+  glade:["Maison","Glisse sur les carrés, relâche"],
+  couleurs:["Couleurs","Toit, murs, bordure"],
+  wall:["Cloison","Glisse en ligne"],
+  door:["Porte","Touche une cloison"],
+  floor:["Sol","Glisse pour peindre"],
+  object:["Meubles","Touche un carré pour poser"],
+  erase:["Gomme","Glisse pour effacer"],
+  rooms:["Pièces","Glisse une pièce sur l'autre"]
 };
 function buildSnapshot(){
   return JSON.stringify({levels:S.levels,basement:S.basement||null,coins:S.coins,level:S.level,glade:S.glade||null,apartments:S.apartments||{}});
@@ -4768,7 +4852,7 @@ function setBuildStrip(name){
 function setBuildMode(mode){
   /* un seul mode extérieur : le dessin doux. L'intérieur est un outil. */
   BUILD.mode="glade";BUILD.moving=null;BUILD.ghost=null;BUILD.gladeGhost=null;
-  S.tool="glade";BUILD.strip=gladeRect()?"glade":null;
+  S.tool="glade";BUILD.strip=null;
   syncBuildStrip();renderBuildPanel();
 }
 
@@ -4823,11 +4907,9 @@ function setInsideTool(tool){
 }
 function renderBuildPanel(){
   $("#app").classList.toggle("glade-on",BUILD.mode==="glade");
-  const guide=BUILD.strip==="models"?["Modèles","Touche un modèle · gratuit"]
+  const guide=BUILD.strip==="glade"?BUILD_GUIDE.couleurs
     :BUILD.strip==="inside"?(BUILD_GUIDE[S.tool]||BUILD_GUIDE.wall)
     :S.tool==="object"?BUILD_GUIDE.object
-    :gladeRect()?[houseKindName()+" · "+floorLabel(S.level),
-        S.levels.length+" étage(s) · glisse pour redessiner"]
     :BUILD_GUIDE.glade;
   const bt=$("#build-bar-title"),bs=$("#build-bar-sub");
   if(bt&&bs){bt.firstChild.textContent=guide[0];
@@ -4839,33 +4921,41 @@ function renderBuildPanel(){
     if(typeof isForeign==="function"&&isForeign())
       bs.textContent=bs.textContent.replace("gratuit","payant ici").replace("Gratuits","Payants ici");}
   const tb=$("#tools");tb.innerHTML="";
-  const toolBtn=(label,icon,on,fn,aria)=>{
+  const toolBtn=(label,icon,on,fn,aria,cls)=>{
     const b=document.createElement("button");
-    b.className=on?"on":"";b.setAttribute("aria-label",aria||label);
+    b.className=(cls||"")+(on?" on":"");b.setAttribute("aria-label",aria||label);
+    b.setAttribute("aria-pressed",on?"true":"false");
     b.innerHTML='<span class="ic">'+icon+"</span>"+label;
     b.onclick=fn;tb.appendChild(b);return b;
   };
-  const pencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 12-9 14-14l-3-3C10 5 5 13 4 20Z"/><path d="m13.5 6.5 3 3"/></svg>';
-  toolBtn("Dessiner",pencil,S.tool==="glade"&&BUILD.strip!=="models",()=>{
-    S.tool="glade";BUILD.moving=null;
-    BUILD.strip=gladeRect()?"glade":null;syncBuildStrip();renderBuildPanel();
-  },"Dessiner ta maison au doigt");
-  toolBtn("Modèles",TOOL_ICONS.roof,BUILD.strip==="models",()=>{
-    BUILD.strip=BUILD.strip==="models"?(gladeRect()?"glade":null):"models";
+  const paletteIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
+  toolBtn("Maison",TOOL_ICONS.roof,S.tool==="glade"&&BUILD.strip!=="glade",()=>{
+    S.tool="glade";BUILD.moving=null;BUILD.strip=null;
     syncBuildStrip();renderBuildPanel();
-  },"Maison en un geste : modèles et pièces");
+  },"Maison : glisse sur les carrés, relâche, elle pousse","tool-maison");
+  toolBtn("Couleurs",paletteIc,BUILD.strip==="glade",()=>{
+    S.tool="glade";BUILD.moving=null;
+    BUILD.strip=BUILD.strip==="glade"?null:"glade";
+    syncBuildStrip();renderBuildPanel();
+  },"Couleurs du toit, des murs et de la bordure","tool-couleurs");
   toolBtn("Intérieur",TOOL_ICONS.wall,BUILD.strip==="inside",()=>{
-    if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
+    if(!gladeRect()){toast("Dessine d'abord ta maison sur les carrés");return;}
     if(S.tool==="glade"||S.tool==="object")S.tool="wall";
     BUILD.strip=BUILD.strip==="inside"?null:"inside";
     syncBuildStrip();renderBuildPanel();
-  },"Construction libre à l'intérieur seulement");
+  },"Intérieur : pièces, cloisons, portes, sols","tool-interieur");
   toolBtn("Meubles",TOOL_ICONS.object,S.tool==="object",()=>{
-    S.tool="object";BUILD.moving=null;BUILD.strip="catalog";
+    S.tool="object";BUILD.moving=null;
+    BUILD.strip=BUILD.strip==="catalog"?null:"catalog";
     syncBuildStrip();renderBuildPanel();
-  },"Meubles gratuits");
+  },"Meubles : touche un carré pour poser","tool-meubles");
   if(typeof syncGladeControls==="function")syncGladeControls();
-  const pal=$("#palette");pal.innerHTML="";
+  const pal=$("#palette");
+  const slot=document.querySelector(
+    BUILD.strip==="inside"?"#strip-inside .strip-palette-slot":
+    BUILD.strip==="catalog"?"#strip-catalog .strip-palette-slot":null);
+  if(slot&&pal.parentElement!==slot)slot.appendChild(pal);
+  pal.innerHTML="";
   PALETTE.forEach(c=>{
     const b=document.createElement("button");
     b.style.background=c;b.className=S.color===c?"on":"";b.title=c;b.setAttribute("aria-label","Couleur "+c);
@@ -4885,7 +4975,7 @@ function renderBuildPanel(){
   CATALOG.forEach(item=>{
     const b=document.createElement("button");
     b.className=(S.tool==="object"&&S.catalogSel===item.id)?"on":"";
-    b.innerHTML=item.name+"<small>gratuit</small>";
+    b.textContent=item.name;
     b.onclick=()=>{S.catalogSel=item.id;S.tool="object";BUILD.moving=null;BUILD.strip=null;
       syncBuildStrip();
       if(S.mode!=="build")setMode("build");renderBuildPanel();};
@@ -4906,8 +4996,9 @@ function renderBuildPanel(){
   if(up){
     const atTop=S.level>=S.levels.length-1;
     const total=S.levels.length+1;
-    up.textContent=!atTop?"↑ Étage":total>MAX_FLOORS?"10 max"
-      :total>HOUSE_FLOORS?"↑ Appart.":"↑ Étage +";
+    up.textContent=!atTop?"↑":total>MAX_FLOORS?"10":"↑+";
+    up.title=!atTop?"Monter d'un étage":total>MAX_FLOORS?"10 étages maximum"
+      :total>HOUSE_FLOORS?"Ajouter un appartement":"Ajouter un étage gratuit";
     up.disabled=atTop&&total>MAX_FLOORS;
   }
   const down=$("#dock-down");
@@ -5284,16 +5375,18 @@ function rotateHouse(){
   renderBuildPanel();
 }
 function gladeRectFrom(a,b){
+  /* on suit les carrés : la maison couvre exactement les cases
+     traversées par la souris ou le doigt, minimum 3 × 3 */
   const p=S.ownedRects.find(r=>a.fx>=r.x-0.5&&a.fx<r.x+r.w+0.5&&
                                a.fy>=r.y-0.5&&a.fy<r.y+r.h+0.5)||S.ownedRects[0];
-  const snap=v=>Math.round(v*2)/2;
-  let x0=snap(Math.min(a.fx,b.fx)),x1=snap(Math.max(a.fx,b.fx));
-  let y0=snap(Math.min(a.fy,b.fy)),y1=snap(Math.max(a.fy,b.fy));
-  let w=clamp(x1-x0,3,Math.min(7,p.w-1)),h=clamp(y1-y0,3,Math.min(9,p.h-1.5));
-  if(x1-x0<3)x0=(a.fx+b.fx)/2-w/2;
-  if(y1-y0<3)y0=(a.fy+b.fy)/2-h/2;
-  const x=clamp(x0,p.x+0.5,p.x+p.w-0.5-w);
-  const y=clamp(y0,p.y+0.5,p.y+p.h-1.2-h);
+  let x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x)+1;
+  let y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y)+1;
+  const w=clamp(x1-x0,3,Math.min(7,p.w));
+  const h=clamp(y1-y0,3,Math.min(9,p.h-1));
+  if(x1-x0<w)x0=Math.round((x0+x1-w)/2);
+  if(y1-y0<h)y0=Math.round((y0+y1-h)/2);
+  const x=clamp(x0,p.x,p.x+p.w-w);
+  const y=clamp(y0,p.y,p.y+p.h-1-h);
   return {x,y,w,h};
 }
 function goFloor(i){
@@ -6065,6 +6158,21 @@ function applyTool(tile){
   /* toucher simple = fantôme + pose, même chemin que le glisser */
   commitGhost(makeGhost(tile,tile,null));
 }
+function drawBuildSquares(){
+  if(S.mode!=="build")return;
+  const toolCol=S.tool==="object"?"234,88,12":BUILD.strip==="inside"?"37,99,235":"124,58,237";
+  S.ownedRects.forEach(r=>{
+    for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++)
+      diamond(x,y,5,(x+y)%2?"rgba(255,255,255,.10)":"rgba(255,255,255,.03)",
+        "rgba(255,255,255,.55)");
+  });
+  const g=BUILD.gladeGhost;
+  if(g)for(let x=Math.round(g.x);x<Math.round(g.x+g.w);x++)
+    for(let y=Math.round(g.y);y<Math.round(g.y+g.h);y++)
+      diamond(x,y,7,"rgba(124,58,237,.38)","rgba(255,255,255,.95)");
+  if(hover&&inOwned(hover.x,hover.y)&&!g)
+    diamond(hover.x,hover.y,7,"rgba("+toolCol+",.45)","#ffffff");
+}
 function drawBuildGhost(){
   if(BUILD.gladeGhost&&S.mode==="build"){
     /* contour doux au sol pendant qu'on dessine */
@@ -6405,11 +6513,11 @@ function endPointer(e,cancelled){
             if(typeof chargeForeignHouse==="function")chargeForeignHouse(rect);
             applyGladeRect(rect);
           });
-          BUILD.strip="glade";syncBuildStrip();renderBuildPanel();
+          BUILD.strip=null;syncBuildStrip();renderBuildPanel();
           burst(rect.x+rect.w/2,rect.y+rect.h/2,
             ["#d98ca6","#e9e2cf","#7fb069","#f6cd78"]);
           if(typeof asmrPlay==="function")asmrPlay("house");
-          if(first)toast("Ta maison a poussé · ajuste-la dessous");
+          if(first)toast("Ta maison a poussé · glisse encore pour changer sa taille");
         };
         if(typeof confirmForeignHouse==="function"&&confirmForeignHouse(rect,pose))return;
         pose();
@@ -6510,6 +6618,7 @@ function handleExploreTap(x,y){
   routeTo(clamp(tile.fx,WORLD.minX+0.4,WORLD.maxX-0.4),clamp(tile.fy,WORLD.minY+0.4,WORLD.maxY-0.4));
   return true;
 }
+canvas.addEventListener("pointerleave",()=>{if(!pointer){hover=null;BUILD.ghost=null;}});
 canvas.addEventListener("pointerup",e=>endPointer(e,false));
 canvas.addEventListener("pointercancel",e=>endPointer(e,true));
 /* Zoom libre : boutons + / − (appui = pas doux, maintien = fluide),
@@ -10352,7 +10461,7 @@ function openBuild(){
   const app=$("#app");app.classList.add("panel-open","build-open");
   app.classList.remove("build-preview","drawer-open");
   UI.preview=false;const pv=$("#btn-build-preview");if(pv)pv.textContent="Aperçu";
-  BUILD.strip=gladeRect()?"glade":null;syncBuildStrip();
+  BUILD.strip=null;syncBuildStrip();
   showTab("build");renderBuildPanel();refreshStageSize();
   const r=S.ownedRects[0];
   const cx=S.ownedRects.reduce((a,x)=>a+x.x+x.w/2,0)/S.ownedRects.length;
@@ -10360,19 +10469,19 @@ function openBuild(){
   requestAnimationFrame(()=>{
     resize();
     /* parcelle entière dans l'espace libre, à droite de la colonne */
-    const dockW=($("#build-dock")||{}).offsetWidth||150;
+    const dockW=($("#build-dock")||{}).offsetWidth||98;
     const wTiles=S.ownedRects.reduce((a,x)=>a+x.w,0);
-    const fitW=(CW-dockW-70)/((wTiles+r.h)*64);
-    const fitH=(CH-110)/((wTiles+r.h)*32+166);
-    focusOn(cx,cy,clamp(Math.min(fitW,fitH),0.24,0.72));
-    cam.ox+=(dockW+18)/2;
+    const fitW=(CW-dockW-76)/((wTiles+r.h)*32);
+    const fitH=(CH-70)/((wTiles+r.h)*16+150);
+    focusOn(cx,cy,clamp(Math.min(fitW,fitH),0.3,1.0));
+    cam.ox+=(dockW-56)/2;
   });
   if(!UI.buildSeen){UI.buildSeen=true;
     /* la barre Construire explique déjà : rien par-dessus la grille */}
 }
 function toggleBuildPreview(){
   UI.preview=!UI.preview;
-  if(UI.preview){S.tool="glade";BUILD.strip=gladeRect()?"glade":null;syncBuildStrip();}
+  if(UI.preview){S.tool="glade";BUILD.strip=null;syncBuildStrip();}
   $("#app").classList.toggle("build-preview",UI.preview);
   if(UI.preview)$("#app").classList.remove("drawer-open");
   S.roofInEdit=UI.preview;
@@ -10957,7 +11066,7 @@ function bindWaComposer(){
 }
 /* Aide derrière un i dans un rond : le texte ne s'affiche qu'à la demande */
 const INFO_TEXT={
-  build:"Dessine ta maison au doigt ou pose un modèle : l'extérieur se fait tout seul. Partager ma maison crée la vidéo timelapse. Dans l'autre ville, parcelle, maison et meubles se paient en MC ; chez toi, tout reste gratuit jusqu'à 3 étages. L'intérieur est préfabriqué à chaque étage et au sous-sol ; glisse une pièce sur une autre pour les échanger, les meubles se déplacent et pivotent. Tout est gratuit jusqu'à 3 étages. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement.",
+  build:"Glisse sur les carrés de ta parcelle : la maison pousse toute seule, intérieur compris. Partager ma maison crée la vidéo timelapse. Dans l'autre ville, parcelle, maison et meubles se paient en MC ; chez toi, tout reste gratuit jusqu'à 3 étages. L'intérieur est préfabriqué à chaque étage et au sous-sol ; glisse une pièce sur une autre pour les échanger, les meubles se déplacent et pivotent. Tout est gratuit jusqu'à 3 étages. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement.",
   social:"Proximité : on t'entend près de ton cube, en bulle. Ville, amis et groupe : fils de discussion. Pas de messages vocaux : le bouton T transcrit ce que tu dis en texte, dans la bulle. Il est désactivé par défaut. La transparence se règle dans Paramètres.",
   city:"Valfleur et Riveclaire sont ouvertes dès le départ : beauté, population et attractivité les départagent, classement public ci-dessus. Voyage en montgolfière depuis le parc pour visiter l'autre ville. Dans ta ville d'origine tout est gratuit ; dans l'autre, la parcelle, la maison et les meubles se paient en MC. Pour déménager, vends d'abord ton titre de propriété d'origine, en vente directe ou aux enchères : la nouvelle ville devient alors ton origine, gratuite. Les parcelles communautaires se votent, et de vrais joueurs exercent les métiers.",
   parcels:"Ta parcelle est à toi. Celle d'à côté peut s'acheter, puis s'enchérir entre voisins pour agrandir ton domaine. Un joueur parti pour de bon voit sa parcelle revendue aux enchères, après avertissements.",
@@ -12650,6 +12759,9 @@ bindCreatorUI();
   });
   $$("#mode-nav button").forEach(b=>b.onclick=()=>goMode(b.dataset.mode));
   $("#btn-build-back").onclick=()=>{goMode("explore");fitWorld();};
+  {const dp=$("#dock-parc");if(dp)dp.onclick=()=>{goMode("explore");fitWorld();};}
+  {const pv=$("#drawer-preview");if(pv)pv.onclick=()=>$("#btn-build-preview").click();}
+  {const sh=$("#drawer-share");if(sh)sh.onclick=()=>$("#btn-build-share").click();}
   const actBtn=$("#btn-actions");
   if(actBtn)actBtn.onclick=()=>{
     if(actBtn.dataset.single){
@@ -12670,11 +12782,6 @@ bindCreatorUI();
   $("#build-rotate-house").onclick=rotateHouse;
   $$("#inside-tools [data-inside-tool]").forEach(b=>
     b.onclick=()=>setInsideTool(b.dataset.insideTool));
-  $("#inside-prefab").onclick=()=>{
-    if(!gladeRect())return;
-    buildCommit(()=>regenerateHouseInteriors());
-    toast("Pièces préfabriquées · "+floorLabel(S.level));
-  };
   const rotateElement=()=>{
     const sel=S.selection;
     if(BUILD.moving)buildCommit(()=>{BUILD.moving.rot=((BUILD.moving.rot||0)+1)%4;});
