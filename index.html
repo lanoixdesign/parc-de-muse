@@ -2291,18 +2291,18 @@
 <div id="app">
   <header>
     <div class="city-badge"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14c-3.5 0-6-2.4-6-5.5C6 5 8.7 3 12 3s6 2 6 5.5c0 3.1-2.5 5.5-6 5.5Z"/><path d="M5 21h14"/></svg>
-      <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">1re ville · ouverte</small></span>
+      <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">Attractivité</small></span>
     </div>
     <div class="coins" title="MC"><span id="hud-coins">3 000</span> <small>MC</small><span id="mc-float" role="status" aria-live="polite"></span></div>
     <span id="hud-founder" title="Fondateur de Valfleur"><span class="medal" aria-hidden="true">F</span><span class="founder-word">Fondateur</span><span id="hud-founder-rank"></span></span>
-    <div class="gauge" id="hud-weather" title="Météo réelle et heure de France — clique pour le détail" style="cursor:pointer"><span id="hud-weather-ic"></span><span id="hud-weather-txt">France · --:--</span></div>
+    <div class="gauge" id="hud-weather" title="Météo" style="cursor:pointer"><span id="hud-weather-ic"></span><span id="hud-weather-txt">France · --:--</span></div>
     <div class="gauge" title="Prestige de la ville" style="display:none"><span></span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
     <div class="spacer"></div>
     <button class="head-icon" id="btn-map" title="Carte de Valfleur" aria-label="Carte de Valfleur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-5 2v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></button>
     <button class="head-icon muted" id="btn-sound" title="Sons doux : coupés" aria-label="Activer les sons doux" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="slash" d="m16 9 5 6M21 9l-5 6"/></svg></button>
     <button id="btn-fullscreen" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
-    <button id="btn-account" title="Ton compte : pseudo et apparence de ton mim">Compte</button>
-    <button id="btn-help" title="Revoir le tutoriel pas à pas">Aide</button>
+    <button id="btn-account" title="Compte">Compte</button>
+    <button id="btn-help" title="Aide">Aide</button>
     <button id="btn-more" aria-haspopup="true" aria-expanded="false" aria-label="Menu : parcelles, classements, ma vie, maître du jeu, compte, aide, charte" title="Menu">•••</button>
   </header>
   <nav id="more-menu" aria-label="Menu du jeu"></nav>
@@ -6359,14 +6359,12 @@ function drawHome2D(){
 
 /* ---------- Vie de la cité : réputation, événements, entraide ---------- */
 const EVENT_TYPES={
-  fete:{name:"Fête du parc",icon:"",desc:"Fontaine"},
-  marche:{name:"Marché du quartier",icon:"",desc:"Parc central"},
-  concours:{name:"Concours de la plus belle maison",icon:"",desc:"Beauté · luxe · jardin"}
+  fete:{name:"Fête",icon:"",desc:"Fontaine"},
+  marche:{name:"Marché",icon:"",desc:"Parc central"},
+  concours:{name:"Concours",icon:"",desc:"Beauté · luxe · jardin"}
 };
 const ENTRAIDE_TEXTS=[
-  "arroser ses fleurs pendant son absence ","l'aider à porter ses courses ",
-  "goûter son nouveau gâteau et donner ton avis ","l'aider à accrocher ses guirlandes ",
-  "promener son chat dans le parc ","l'aider à choisir la couleur de sa porte "
+  "Fleurs","Courses","Gâteau","Guirlandes","Chat","Porte"
 ];
 function ensureExtras(){
   if(S.reputation==null)S.reputation=0;
@@ -6538,9 +6536,8 @@ let lastReportAt=0;
 function reportPlayer(name,cat){
   if(now()-lastReportAt<10000){toast("Signalement déjà envoyé : le Maître du jeu veille");return;}
   if(!name||name===pseudo())return;
-  confirmBox("Signaler au Maître du jeu",
-    "Signaler "+name+" ("+(cat||"comportement")+") ? Le Maître du jeu est prévenu. "+
-    "Aucun historique gardé",
+  confirmBox("Signaler ?",
+    name+" · "+(cat||"comportement"),
     ()=>{
       lastReportAt=now();
       if(typeof netSendChat==="function"&&NET.online)
@@ -6818,9 +6815,9 @@ function setMode(mode){
 
 function updateHUD(){
   const coinsEl=document.querySelector(".coins");
-  if(coinsEl)coinsEl.title="MC"+fmt(S.coins)+" MC"+(S.advance?" · avance chantier à rembourser : "+fmt(S.advance)+" MC (sans intérêt, remboursée sur tes gains)":"")+". Construction à bas prix (mur 3 MC, fenêtre 5 MC), présence 1 MC par minute multiplié par l'attractivité de la ville (voir Ville), métiers et entraide rapportent aussi.";
+  if(coinsEl)coinsEl.title=fmt(S.coins)+" MC"+(S.advance?" · avance "+fmt(S.advance)+" MC":"");
   $("#hud-city").textContent=city().name;
-  $("#hud-city-sub").textContent="1re ville · ouverte · attractivité "+attractiveness()+" %";
+  $("#hud-city-sub").textContent="Attractivité "+attractiveness()+" %";
   $("#hud-coins").textContent=fmt(S.coins);
   const p=prestigeInfo();
   $("#hud-prestige").textContent="Niv. "+p.level;
@@ -6939,8 +6936,8 @@ function buildRedo(){
   BUILD.undo.push(buildSnapshot());
   buildRestore(BUILD.redo.pop());markSaved();
 }
-const STRIP_TITLES={glade:"Couleurs · extérieur",inside:"Couleurs · plan 2D",
-  packs:"Packs · pièces, sous-sol, jardin",catalog:"Meubles · catégories en icônes",color:"Couleurs",models:"Modèles"};
+const STRIP_TITLES={glade:"Extérieur",inside:"Plan 2D",
+  packs:"Packs",catalog:"Meubles",color:"Couleurs",models:"Modèles"};
 function syncBuildStrip(){
   const strip=$("#build-strip");
   if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";
@@ -8252,7 +8249,7 @@ function playerBid(id){
 }
 function buyParcel(id){
   const a=S.auctions[id];
-  confirmBox("Acheter la parcelle ?","Tu achètes « "+a.title+" » pour "+fmt(a.buyPrice)+" MC. Elle fusionnera immédiatement avec ton domaine.",()=>{
+  confirmBox("Acheter ?","« "+a.title+" » · "+fmt(a.buyPrice)+" MC",()=>{
     if(!spend(a.buyPrice))return;
     a.current=a.buyPrice;a.leader="player";
     winParcel(a);
@@ -8281,9 +8278,9 @@ function endAuction(a){
    jour, même sans voisin. Récompenses proportionnées à la présence
    (1 MC/min) : un coup de main vaut quelques minutes de présence. */
 const ACTIVITIES=[
-  {id:"arroser",name:"Arroser les fleurs du parc",reward:8,cd:45000,text:"entretien du parc central"},
-  {id:"allees",name:"Entretenir les allées et la place",reward:10,cd:60000,text:"allées et place de la fontaine entretenues"},
-  {id:"guitare",name:"Jouer de la guitare à la fontaine",reward:12,cd:90000,text:"musique au parc central"}
+  {id:"arroser",name:"Arroser",reward:8,cd:45000,text:"entretien du parc central"},
+  {id:"allees",name:"Allées",reward:10,cd:60000,text:"allées et place de la fontaine entretenues"},
+  {id:"guitare",name:"Guitare",reward:12,cd:90000,text:"musique au parc central"}
 ];
 function doActivity(act){
   if(now()<S.activities[act.id])return;
@@ -9053,9 +9050,8 @@ function placeHouseModel(id){
     if(typeof confirmForeignHouse==="function"&&confirmForeignHouse({w:m.w,h:m.h},pose))return;
     pose();return;
   }
-  confirmBox("Remplacer ta maison ?",
-    "Remplacer par "+m.name+
-    ". Annuler (↩) pourra la ramener.",()=>{
+  confirmBox("Remplacer ?",
+    m.name+" · ↩ possible",()=>{
     const r=S.ownedRects[0];
     const s={x:r.x+Math.max(0,Math.round((r.w-m.w)/2)),y:r.y+1};
     buildCommit(()=>{
@@ -10096,20 +10092,14 @@ function renderPacksStrip(){
   const lv=typeof buildLevel==="function"?buildLevel():null;
   const sel=lv?packSelectedRoom(lv):null;
   if(!sel){
-    box.innerHTML='<div class="packs-hint">Dessine ta maison : les packs '+
-      'arriveront pièce par pièce, sur le plan.</div>';
+    box.innerHTML='<div class="packs-hint">Maison ?</div>';
     return;
   }
   const room=sel.room,current=packInRoom(lv,room);
   const foreign=typeof isForeign==="function"&&isForeign();
   let html='<div class="packs-head"><span>Pack par pièce</span>'+
     '<span class="packs-room">'+escapeHTML(room.name)+' · '+room.w+' × '+room.h+
-    '</span></div>'+
-    '<div class="packs-hint">Déjà installé par défaut dans chaque pièce : '+
-    'rien à choisir pour profiter de ta maison. Touche une pièce du plan, '+
-    'puis une icône. Garage, cave et cave à vin vivent au sous-sol '+
-    '(bouton Sous-sol), le grenier sous le toit, le jardin dehors, '+
-    'sur le même plan. Rien ne bouche les portes ni l\u2019escalier.</div>';
+    '</span></div>';
   const gardenObjs=typeof gardenPackObjects==="function"?gardenPackObjects():[];
   const gardenCurrent=gardenObjs.length?gardenObjs[0]:null;
   PACK_GROUPS.forEach(group=>{
@@ -10140,10 +10130,7 @@ function renderPacksStrip(){
         '<small>'+(foreign?fmt(price)+" MC":"Gratuit")+'</small></button>';
     });
     html+='</div>'+
-      '<button type="button" id="pack-rotate">⟳ Pivoter</button>'+
-      '<div class="packs-hint">Pièce carrée : pivot facile. Rectangulaire : '+
-      'seulement si ça rentre, sinon refus en douceur. Le point violet marque '+
-      'le lit et la cuisinière, qui restent à leur place initiale.</div>';
+      '<button type="button" id="pack-rotate">⟳ Pivoter</button>';
   }
   if(gardenCurrent){
     const gpack=PACKS.jardin;
@@ -10178,10 +10165,7 @@ function renderPacksStrip(){
           ?"Touche encore pour vider le jardin ("+gardenOutsideObjects().length+")"
           :"Vider le jardin entièrement · "+gardenOutsideObjects().length+" objet"+
             (gardenOutsideObjects().length>1?"s":""))+'</button>':"")+
-    '</div>'+
-    '<div class="packs-hint">Vider enlève tous les objets de '+
-    escapeHTML(room.name)+', sans toucher aux murs ni au sol. '+
-    'La pièce reste vide, et Annuler (↩) peut tout remettre.</div>';
+    '</div>';
   box.innerHTML=html;
   const delOne=$("#pack-delete-one");
   if(delOne)delOne.onclick=()=>{
@@ -10705,8 +10689,8 @@ $("#import-file").onchange=e=>{
   });
   e.target.value="";
 };
-$("#btn-reset").onclick=()=>confirmBox("Réinitialiser la démo ?",
-  "Ta parcelle, tes MC, les enchères et la ville repartent de zéro dans "+city().name+".",()=>{
+$("#btn-reset").onclick=()=>confirmBox("Tout effacer ?",
+  city().name+" · zéro",()=>{
     const cityId=S.homeCityId||S.cityId;
     S=freshState(cityId);ensureExtras();recomputeNeeds();
     if(typeof claimFounder==="function")claimFounder(pseudo());
@@ -11740,8 +11724,8 @@ function bindLifeHandlers(){
     const sk=SKILLS.find(s=>s.id===b.dataset.mentor);
     const mentor=S.neighbors.find(n=>n.id===sk.mentor);
     if(now()<L.mentorCd){toast("Laisse le temps d'assimiler la dernière leçon.");return;}
-    confirmBox("Apprendre auprès de "+speakerLabel(mentor)+" ?",
-      speakerLabel(mentor)+" fixe son prix de service : 5 MC pour une leçon de "+sk.name.toLowerCase()+". Tu consens avant de payer, le solde est vérifié et l'échange journalisé.",()=>{
+    confirmBox("Apprendre ?",
+      sk.name+" · 5 MC",()=>{
       if(!spend(5,"Leçon de "+sk.name+" auprès d'un voisin"))return;
       L.mentorCd=now()+60000;
       S.player.tx=mentor.x+0.8;S.player.ty=mentor.y+0.8;
@@ -11775,8 +11759,8 @@ function bindLifeHandlers(){
   $$("[data-adopt]").forEach(b=>b.onclick=()=>{
     const type=b.dataset.adopt;
     const name=($("#pet-name")&&$("#pet-name").value.trim())||pick(["Pixel","Miette","Bulle","Noisette","Praline"]);
-    confirmBox("Adopter ce "+PET_TYPES[type].name.toLowerCase()+" ?",
-      name+" te suivra partout. Adoption au refuge : 15 MC de frais, reversés au refuge du quartier.",()=>{
+    confirmBox("Adopter ?",
+      name+" · 15 MC",()=>{
       if(!spend(15,"Adoption d'un compagnon au refuge"))return;
       L.pet={type,name,happy:85,hunger:80,trained:0};
       L.petPos={x:S.player.x+1,y:S.player.y+1};
@@ -11801,7 +11785,7 @@ function bindLifeHandlers(){
       L.pet.happy=clamp(L.pet.happy+10,0,100);toast("Promenade au parc central avec "+L.pet.name+".");
     }
     if(a==="dresser"){
-      confirmBox("Dresser "+L.pet.name+" ?","Un voisin dresseur fixe son prix : 20 MC la séance. Consentement, solde vérifié, échange journalisé. Un compagnon dressé rapporte parfois des trouvailles.",()=>{
+      confirmBox("Dresser "+L.pet.name+" ?","20 MC",()=>{
         if(!spend(20,"Dressage de compagnon"))return;
         L.pet.trained=(L.pet.trained||0)+1;L.pet.happy=clamp(L.pet.happy+10,0,100);
         toast(""+L.pet.name+" apprend un tour (niveau de dressage "+L.pet.trained+") !");
@@ -11829,7 +11813,7 @@ function bindLifeHandlers(){
   });
   const pilotBtn=$("#btn-pilot");
   if(pilotBtn)pilotBtn.onclick=()=>{
-    confirmBox("Engager le pilote qualifié ?","Le pilote qualifié du quartier (mim en orange) fixe son prix : 25 MC pour la journée (montagne + plateau dans les nuages). Tu consens avant de payer.",()=>{
+    confirmBox("Pilote ?","25 MC · journée",()=>{
       if(!spend(25,"Pilote qualifié (montagne et nuages)"))return;
       L.pilotUntil=now()+30*60000;addFriend("hugo",4);
       toast("Pilote ✓");
@@ -11926,7 +11910,7 @@ function bindLifeHandlers(){
   });
   $$("[data-buybook]").forEach(b=>b.onclick=()=>{
     const book=NEIGHBOR_BOOKS[+b.dataset.buybook];
-    confirmBox("Acheter « "+book.title+" » ?","Prix fixé par l'auteur : "+book.price+" MC. Consentement, solde vérifié, échange journalisé. Le livre rejoint ton sac si la place le permet.",()=>{
+    confirmBox("Acheter « "+book.title+" » ?",book.price+" MC",()=>{
       if(!spend(book.price,"Livre « "+book.title+" »"))return;
       addItem("livre");
       gainSkill("ecriture",7);
@@ -12004,8 +11988,8 @@ function bindLifeHandlers(){
       toast(icon+" « "+name+" » fabriqué ! Il est dans ton catalogue Construire.");
       renderLife();renderBuildPanel();
     }else{
-      confirmBox("Proposer au vote de la communauté ?",
-        "« "+name+" » est "+size+" : comme les parcelles communautaires, le vote des habitants précède sa création. Coût de fabrication si accepté : "+costs[size]+" MC.",()=>{
+      confirmBox("Vote ?",
+        "« "+name+" » · "+size+" · "+costs[size]+" MC",()=>{
         L.customVote={name,icon,size,desc,cost:costs[size],yes:1,no:0,votedBy:[],nextVoteAt:now()+2500,endsAt:now()+50000};
         chatSys("Proposition de création libre : "+icon+" « "+name+" » ("+size+"). La communauté vote !");
         addRep(2);renderLife();
@@ -12039,24 +12023,24 @@ function addCustomObject(name,icon,size,desc){
    émotions, besoins quotidiens, routines, saisons, fêtes, anniversaires,
    héritage, deuil doux, livre de la cité et générations qui se succèdent. */
 const SHARED_ACTS=[
-  {id:"promenade",icon:"",name:"Promenade au parc",x:15,y:14.5,bubble:"",text:"une promenade main dans la main autour du parc"},
-  {id:"pique-nique",icon:"",name:"Pique-nique à la fontaine",x:19.5,y:14.5,bubble:"",text:"un pique-nique près de la fontaine"},
-  {id:"danse",icon:"",name:"Danser à la fontaine",x:17.5,y:15,bubble:"",text:"une danse improvisée près de la fontaine"},
-  {id:"jardin",icon:"",name:"Jardiner ensemble",x:13,y:24.5,bubble:"",text:"un moment de jardinage ensemble"},
-  {id:"lecture",icon:"",name:"Lire côte à côte",x:20,y:11.5,bubble:"",text:"une lecture côte à côte sur un banc"},
-  {id:"foot",icon:"",name:"Foot en douceur",x:22,y:13.5,bubble:"",text:"un petit foot amical, score discret"}
+  {id:"promenade",icon:"",name:"Promenade",x:15,y:14.5,bubble:"",text:"une promenade main dans la main autour du parc"},
+  {id:"pique-nique",icon:"",name:"Pique-nique",x:19.5,y:14.5,bubble:"",text:"un pique-nique près de la fontaine"},
+  {id:"danse",icon:"",name:"Danser",x:17.5,y:15,bubble:"",text:"une danse improvisée près de la fontaine"},
+  {id:"jardin",icon:"",name:"Jardiner",x:13,y:24.5,bubble:"",text:"un moment de jardinage ensemble"},
+  {id:"lecture",icon:"",name:"Lire",x:20,y:11.5,bubble:"",text:"une lecture côte à côte sur un banc"},
+  {id:"foot",icon:"",name:"Foot",x:22,y:13.5,bubble:"",text:"un petit foot amical, score discret"}
 ];
 const ROMANCE_STAGES={celibataire:"Célibataire ",amoureux:"Amoureux·se ",fiance:"Fiancé·e ",marie:"Marié·e "};
 const FESTIVALS=[
-  {m:1,d:1,icon:"",name:"Nouvel An",text:"Vœux et guirlandes dans tout le parc."},
-  {m:2,d:14,icon:"",name:"Saint-Valentin",text:"La fête des amoureux près de la fontaine."},
-  {m:3,d:20,icon:"",name:"Fête du printemps",text:"Les premières fleurs et les jardins qui rouvrent."},
-  {m:5,d:24,icon:"",name:"Fête des voisins",text:"Tables partagées dans la rue, chacun apporte un plat."},
-  {m:6,d:21,icon:"",name:"Fête de la musique",text:"Concerts de voisins au parc central jusqu'au soir."},
-  {m:7,d:14,icon:"",name:"Fête de la cité",text:"Feu d'artifice doux et bal des habitants."},
-  {m:9,d:1,icon:"",name:"Rentrée des classes",text:"Les enfants retrouvent l'école et leurs enseignants."},
+  {m:1,d:1,icon:"",name:"Nouvel An",text:"Guirlandes"},
+  {m:2,d:14,icon:"",name:"Saint-Valentin",text:"Fontaine"},
+  {m:3,d:20,icon:"",name:"Fête du printemps",text:"Fleurs"},
+  {m:5,d:24,icon:"",name:"Fête des voisins",text:"Tables partagées"},
+  {m:6,d:21,icon:"",name:"Fête de la musique",text:"Concerts"},
+  {m:7,d:14,icon:"",name:"Fête de la cité",text:"Bal"},
+  {m:9,d:1,icon:"",name:"Rentrée des classes",text:"École"},
   {m:10,d:31,icon:"",name:"Veillée d'automne",text:"Automne"},
-  {m:12,d:25,icon:"",name:"Noël du quartier",text:"Sapin du parc, cadeaux entre voisins et chants."}
+  {m:12,d:25,icon:"",name:"Noël du quartier",text:"Sapin"}
 ];
 const NEIGHBOR_AGES={lina:26,noah:29,chloe:31,sam:27,hugo:34};
 const NEIGHBOR_BIRTHDAYS={lina:[3,14],noah:[6,2],chloe:[9,21],sam:[11,8],hugo:[1,27]};
@@ -12074,10 +12058,10 @@ function ensureSim(){
       school:{enrolled:false,xp:0,level:1},
       birthday:{m:bd.getMonth()+1,d:bd.getDate()},
       dateOffsetDays:0,heir:"",testament:"",children:[],childSeq:0,
-      emotions:[{icon:"",text:"Arrivée dans le quartier : tout reste à vivre.",at:now()}],
+      emotions:[{icon:"",text:"Arrivée",at:now()}],
       cityBook:[
-        {icon:"",title:"Fondation du quartier",text:"Le parc central et sa fontaine accueillent les premiers habitants de "+city().name+".",at:now()-86400000*30},
-        {icon:"",title:"Premières maisons",text:"Les parcelles autour du parc se remplissent, les voisins se rencontrent.",at:now()-86400000*12}
+        {icon:"",title:"Fondation",text:city().name,at:now()-86400000*30},
+        {icon:"",title:"Premières maisons",text:"Parc",at:now()-86400000*12}
       ],
       festivalDone:"",routineAt:0,ancestor:null,lastBirthdayYear:0};
   }
@@ -12205,9 +12189,9 @@ function propose(id,kind){
   const titles={amour:"Déclarer ton amour à "+n.name+" ?",
     fiance:"Proposer les fiançailles à "+n.name+" ?",
     mariage:"Proposer le mariage à "+n.name+" ?"};
-  const texts={amour:"Tu lui ouvres ton cœur. "+n.name+" peut accepter ou refuser librement, selon vos sentiments (amitié "+Math.round(f)+" / 100). Un refus ne change rien à votre amitié : aucune conséquence.",
-    fiance:"Une bague de fiançailles (40 MC, seulement si "+n.name+" accepte). Consentement des deux, refus libre et sans conséquence. Amitié actuelle : "+Math.round(f)+" / 100.",
-    mariage:"La cérémonie aura lieu au parc central, près de la fontaine, voisins invités, alliances et livre d'or du mariage (fête : 70 MC, seulement si "+n.name+" accepte). Refus libre et sans conséquence. Amitié actuelle : "+Math.round(f)+" / 100."};
+  const texts={amour:"Amitié "+Math.round(f)+" / 100 · refus libre",
+    fiance:"40 MC si oui · amitié "+Math.round(f)+" / 100",
+    mariage:"70 MC si oui · amitié "+Math.round(f)+" / 100"};
   if(costs[kind]>S.coins){toast("Il te faut "+costs[kind]+" MC pour "+(kind==="fiance"?"la bague":"la fête de mariage")+" (solde : "+fmt(S.coins)+" MC). Gagne des MC par ta présence, ton métier ou les activités du parc.");return;}
   approachNeighbor(id,true);
   confirmBox(titles[kind],texts[kind],()=>{
@@ -12341,10 +12325,8 @@ function breakUp(){
   const n=partnerOf();if(!n)return;
   const r=romance(),L=life();
   const wasMarried=r.stage==="marie";
-  confirmBox("Se séparer en douceur ?",
-    "Rupture douce, sans reproche et sans violence : vous restez voisins et amis. "+
-    (r.merged?"Chacun reprend sa parcelle, le domaine familial se défait en douceur. ":"")+
-    (wasMarried?"Le souvenir du mariage reste dans le livre de la cité, avec respect.":""),
+  confirmBox("Se séparer ?",
+    "Voisins et amis"+(r.merged?" · chacun sa parcelle":""),
     ()=>{
       if(r.merged){
         const rect=RECT[n.parcel];
@@ -12500,8 +12482,8 @@ function welcomeChild(){
   if(s.children.length>=4){toast("Famille complète");return;}
   const nameEl=$("#child-name");
   const name=(nameEl&&nameEl.value.trim())||pick(["Lila","Noé","Mila","Jules","Alba","Élio","Rose","Milo"]);
-  confirmBox("Accueillir un enfant ?",
-    "Consentement des deux époux : "+n.name+" et toi accueillez "+name+" dans votre famille. L'enfant grandira dans la cité, ira à l'école, et fera grandir "+city().name+".",
+  confirmBox("Un enfant ?",
+    name,
     ()=>{
       s.childSeq++;
       const child={id:"enfant-"+s.childSeq,name,age:0,education:0,happy:92,health:95,school:false,
@@ -12648,9 +12630,8 @@ function passGeneration(){
   const L=life(),s=sim(),r=romance(),partner=partnerOf();
   const heirChild=s.children.slice().sort((a,b)=>b.age-a.age)[0];
   const heirName=s.heir||(heirChild?heirChild.name:partner?partner.name:"un jeune parent de la famille");
-  confirmBox("Passer le flambeau à la génération suivante ?",
-    "Deuil doux et souvenir : ton mim s'en va en douceur, entouré des siens, et son histoire entre dans le livre de la cité. "+
-    "Héritage : la maison, le domaine, les MimsCoin et les biens passent à "+heirName+". Tu continues la vie de la famille, génération "+(s.generation+1)+", et la ville grandit.",
+  confirmBox("Flambeau ?",
+    heirName+" · génération "+(s.generation+1),
     ()=>{
       const oldAge=Math.floor(s.age);
       cityBookAdd("","Souvenir de "+pseudo()+" (génération "+s.generation+")",
@@ -12838,8 +12819,8 @@ function bindSimHandlers(){
   });
   $$("[data-sim-retire]").forEach(b=>b.onclick=()=>{
     const s=sim();
-    confirmBox("Prendre ta retraite en douceur ?",
-      "Ton métier passe à la nouvelle génération. Pension de 60 MC par saison, temps pour la famille, le jardin et les souvenirs. Tu pourras toujours aider les voisins.",
+    confirmBox("Retraite ?",
+      "Pension · 60 MC/saison",
       ()=>{
         s.career.retired=true;s.career.jobName=S.job?BUILDINGS[S.job].job:"habitant·e de la cité";
         S.job=null;recomputeNeeds();
@@ -12950,7 +12931,7 @@ function renderNeighbors(){
   const box=$("#neighbor-list");
   if(!box)return;
   if(!S.neighbors.length){
-    box.innerHTML='<div class="empty-state compact"><b>En attente des premiers habitants</b></div>';
+    box.innerHTML='<div class="empty-state compact"><b>Aucun habitant</b></div>';
     return;
   }
   box.innerHTML=S.neighbors.map(n=>{
@@ -13235,8 +13216,8 @@ function bindMoneyHandlers(){
     const client=nearbyNeighbors()[0]||S.neighbors[0];
     if(!client){toast("Aucun client");return;}
     const accept=L.servicePrice<=40||Math.random()<0.4;
-    confirmBox("Proposer ton service ?",
-      "Tu proposes ton service de "+BUILDINGS[S.job].job.toLowerCase()+" à "+L.servicePrice+" MC (ton prix). Le client consent ou refuse avant tout paiement.",()=>{
+    confirmBox("Proposer ?",
+      BUILDINGS[S.job].job+" · "+L.servicePrice+" MC",()=>{
       if(!accept){neighborSay(client,"C'est un peu cher pour moi, désolé·e !");toast("Le client refuse le prix : rien n'est prélevé.");return;}
       earn(L.servicePrice,"service de "+BUILDINGS[S.job].job.toLowerCase()+" payé par un client consentant");
       addFriend(client.id,4);addRep(3);
@@ -13807,7 +13788,7 @@ function tickPresence(t){
   const sess=$("#presence-session");
   if(sess){
     const sec=Math.floor(L.presenceVisibleSec);
-    sess.textContent=Math.floor(sec/60)+" min "+String(sec%60).padStart(2,"0")+" s de présence réelle";
+    sess.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
   }
 }
 /* ---------- Boucle vie ---------- */
@@ -13976,10 +13957,10 @@ const GAME_MASTER_QUESTS=[
 ];
 function festivalWhen(fest){
   if(!fest)return "";
-  if(fest.days===0)return "c'est aujourd'hui !";
-  if(fest.days===1)return "c'est demain.";
-  if(fest.days>1)return "dans "+fest.days+" jour(s).";
-  return "c'était il y a "+(-fest.days)+" jour(s), la saison festive continue.";
+  if(fest.days===0)return "aujourd'hui";
+  if(fest.days===1)return "demain";
+  if(fest.days>1)return "dans "+fest.days+" j";
+  return "il y a "+(-fest.days)+" j";
 }
 function charterArticlesHTML(){
   return CHARTER.map(a=>'<div class="charter-article"><b>'+a.icon+" "+escapeHTML(a.title)+"</b>"+escapeHTML(a.text)+"</div>").join("");
@@ -13997,7 +13978,7 @@ function ensureGameMaster(){
   gameMasterEvent("","Le monde est né",city().name,true);
   gameMasterEvent("","Charte","14 articles",true);
   gameMasterEvent(season.icon,"Ciel",season.name+" · "+city().name,true);
-  if(fest)gameMasterEvent(fest.icon,(fest.days<0?"Fête du moment : ":"Fête à venir : ")+fest.name,fest.text+" "+festivalWhen(fest),true);
+  if(fest)gameMasterEvent(fest.icon,(fest.days<0?"Fête du moment : ":"Fête · ")+fest.name,fest.text+" "+festivalWhen(fest),true);
   const openVote=S.lots.find(l=>l.status==="vote");
   if(openVote)gameMasterEvent("","Vote ouvert","Parcelle communautaire → Ville",true);
   return S.gameMaster;
@@ -14405,7 +14386,7 @@ function renderGameMaster(){
 }
 function openCharter(){
   const note=$("#charter-accepted-note");
-  if(note)note.textContent=S.charterAccepted?"Charte acceptée":"Elle s'accepte en appuyant sur Jouer.";
+  if(note)note.textContent=S.charterAccepted?"Charte acceptée ✓":"";
   const ask=$("#charter-ask-master");if(ask)ask.style.display=S.entered?"":"none";
   $("#charter-overlay").classList.add("open");
 }
@@ -14782,7 +14763,7 @@ function renderKnownProfiles(){
   const box=$("#known-profiles");if(!box)return;
   const or=$("#reconnect-or");
   if(!KNOWN_PROFILES.length){
-    box.innerHTML='<p class="entry-sub">Aucun profil déjà utilisé sur cet appareil.</p>';
+    box.innerHTML='<p class="entry-sub">Aucun profil</p>';
     if(or)or.textContent="avec ton identifiant";
     return;
   }
@@ -14827,7 +14808,7 @@ function signalIdCopied(){
   }
   if(code)code.classList.add("copied");
   if(msg){
-    msg.textContent="✓ Identifiant copié — colle-le où tu veux le garder.";
+    msg.textContent="✓ Copié";
     msg.classList.remove("error");msg.classList.add("show");
   }
   try{if(navigator.vibrate)navigator.vibrate(35);}catch(e){}
@@ -14836,7 +14817,7 @@ function signalIdCopied(){
 function signalIdCopyFailed(){
   const msg=$("#copy-confirm");
   if(msg){
-    msg.textContent="Copie impossible : note ton identifiant à la main.";
+    msg.textContent="Copie impossible";
     msg.classList.add("show","error");
   }
   toast("Copie impossible : note ton identifiant");
@@ -15237,7 +15218,7 @@ function bindWaComposer(){
 /* Un seul bouton ⓘ par panneau : toutes les informations du panneau
    sont rassemblees derriere lui, rien en long texte visible. */
 const INFO_TEXT={
-  build:"Maison\nGlisse sur les carrés de ta parcelle : la maison pousse toute seule, intérieur compris. Valider l'extérieur te ramène au parc, tout est déjà installé dedans.\n\nPlan 2D\nTransformer, chez toi : intérieur à plat, packs par pièce (cuisine, garage, cave, cave à vin, grenier…), meubles en catégories d'icônes, jardin autour de la maison sur le même plan. Glisse une pièce sur une autre pour les échanger.\n\nPrix\nChez toi, maison, meubles et 3 étages gratuits. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement. Dans l'autre ville, parcelle, maison et meubles se paient en MC.",
+  build:"Maison\nGlisse sur les carrés de ta parcelle : la maison pousse toute seule, intérieur compris. Valider l'extérieur te ramène au parc, tout est déjà installé dedans.\n\nPlan 2D\nTransformer, chez toi : intérieur à plat, packs par pièce (cuisine, garage, cave, cave à vin, grenier…), meubles en catégories d'icônes, jardin autour de la maison sur le même plan. Glisse une pièce sur une autre pour les échanger. Chaque pièce arrive déjà meublée : touche la pièce, puis une icône pour changer de pack. Garage, cave et cave à vin au sous-sol (bouton Sous-sol), grenier sous le toit, jardin dehors sur le même plan. Rien ne bouche les portes ni l'escalier. Pivoter : facile en pièce carrée, seulement si ça rentre en rectangulaire ; le point violet marque le lit et la cuisinière, fixes. Vider enlève les objets sans toucher murs ni sol ; Annuler (↩) remet tout.\n\nPrix\nChez toi, maison, meubles et 3 étages gratuits. Le 4e étage fait un immeuble : 2 000 MC, puis 1 000 MC de plus par étage, jusqu'à 10. L'appartement se loue (loyer libre, prix conseillé) ou se vend définitivement. Dans l'autre ville, parcelle, maison et meubles se paient en MC.",
   share:"Partager\nUne courte vidéo verticale de ta maison qui pousse, du terrain vierge à la maison finie, ou une image avant/après. Prête à poster sur tes réseaux.",
   social:"Discuter\nProximité : bulles au-dessus des cubes, effacées après une minute. Ville, Amis, Groupe : fils courts, rien d'accumulé. Aucun historique de messages n'est gardé.\n\nProtection\nInsultes et propositions bizarres masquées automatiquement. Drapeau = signaler, blocage possible, Maître du jeu prévenu. Dans une maison, les bulles restent à l'intérieur, invisibles dehors ; seule l'épingle avatar peut paraître, pour les amis et le groupe.\n\nParler\nPas de messages vocaux : Parler (ou T dans le monde) transcrit ce que tu dis en texte, dans la bulle. Désactivé par défaut, T barré = inactif.",
   city:"Villes\nValfleur et Riveclaire ouvertes dès le départ : beauté, population et attractivité les départagent. Voyage en montgolfière depuis la fontaine. Chez toi tout est gratuit ; dans l'autre ville, tout se paie en MC. Pour déménager, vends d'abord ton titre de propriété, en vente directe ou aux enchères : la nouvelle ville devient ton origine, gratuite.\n\nCité\nParcelles communautaires votées par tous, métiers exercés par de vrais joueurs (médecin, policier, restaurateur, caissier…), besoins, réputation, entraide et événements. Plus la ville est belle et répond aux besoins, plus les habitants restent et la population grandit.",
@@ -15434,10 +15415,10 @@ function openCityBook(){
   list.innerHTML=(founders.length?founders.map(f=>
     '<div class="book-row"><span class="rank">n°'+f.rank+'</span><span class="founder-medal" style="width:30px;height:30px;font-size:15px">F</span>'+
     '<span>'+escapeHTML(f.name)+'</span></div>').join("")
-    :'<div class="book-row">En attente du premier Fondateur…</div>')+
+    :'<div class="book-row">—</div>')+
     (founders.length<FOUNDER_TOTAL
       ?'<div class="book-row" style="color:var(--muted)"><span class="rank">…</span><span>'+
-        (FOUNDER_TOTAL-founders.length)+' places près de la fontaine</span></div>':"");
+        (FOUNDER_TOTAL-founders.length)+' places</span></div>':"");
   $("#book-overlay").classList.add("open");
   if(typeof asmrPlay==="function")asmrPlay("leaves");
 }
@@ -15619,8 +15600,8 @@ function foreignParcelGate(){
     toast("Parcelle à "+cityName(S.cityId)+" : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");
     return true;
   }
-  confirmBox("Acquérir une parcelle à "+cityName(S.cityId)+" ?",
-    "Tu es voyageur ici : la parcelle coûte "+fmt(price)+" MC, puis la maison et les meubles se paient aussi. Dans ta ville d'origine, "+cityName(S.homeCityId)+", tout reste gratuit.",
+  confirmBox("Parcelle · "+cityName(S.cityId)+" ?",
+    fmt(price)+" MC ici",
     ()=>{
       if(!spend(price,"parcelle à "+cityName(S.cityId)))return;
       S.foreignParcel.owned=true;
@@ -15636,8 +15617,8 @@ function confirmForeignHouse(rect,pose){
   if(!isForeign())return false;
   const price=foreignHousePrice(rect);
   if(S.coins<price){toast("Maison à "+cityName(S.cityId)+" : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");return true;}
-  confirmBox("Construire à "+cityName(S.cityId)+" ?",
-    "Ici, en voyageur, la maison coûte "+fmt(price)+" MC et les meubles se paieront aussi. Chez toi, à "+cityName(S.homeCityId)+", tout est gratuit.",
+  confirmBox("Maison · "+cityName(S.cityId)+" ?",
+    fmt(price)+" MC ici",
     pose);
   return true;
 }
@@ -15651,8 +15632,8 @@ function confirmForeignRoom(room,pose){
   if(!isForeign())return false;
   const price=foreignRoomPrice(room);
   if(S.coins<price){toast(room.name+" : "+fmt(price)+" MC ici (solde "+fmt(S.coins)+" MC)");return true;}
-  confirmBox(room.name+" à "+cityName(S.cityId)+" ?",
-    "Meubles compris : "+fmt(price)+" MC ici, en voyageur. Chez toi, c'est gratuit.",pose);
+  confirmBox(room.name+" · "+cityName(S.cityId)+" ?",
+    fmt(price)+" MC ici",pose);
   return true;
 }
 function chargeForeignRoom(room){
@@ -16698,10 +16679,8 @@ function listHomeSale(mode){
   if(mode==="directe"){
     const buyer=cleanPseudo(buyerEl?buyerEl.value:"");
     if(!buyer){toast("Écris le pseudo de l'acheteur d'abord.");if(buyerEl)buyerEl.focus();return;}
-    confirmBox("Vendre ton titre de propriété ?",
-      "Tu vends ta propriété de "+cityName(S.homeCityId)+" à "+buyer+" pour "+fmt(price)+
-      " MC. Dès la vente, tu pourras déménager à "+cityName(otherCityId())+
-      " et y bâtir gratuitement : ce sera ta nouvelle ville d'origine.",
+    confirmBox("Vendre ?",
+      buyer+" · "+fmt(price)+" MC",
       ()=>completeHomeSale(price,"vente directe à "+buyer));
     return;
   }
