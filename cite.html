@@ -51,6 +51,7 @@
   #main{flex:1;display:flex;min-height:0}
   #stage{flex:1;position:relative;min-width:0;min-height:0}
   #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #game:focus-visible{outline:3px solid #7c3aed;outline-offset:-3px}
   #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;max-width:min(92%,560px);
     background:rgba(18,48,32,.88);color:#eafff0;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;
     text-align:center;pointer-events:none;box-shadow:var(--shadow)}
@@ -1953,22 +1954,37 @@
   @media (prefers-reduced-motion:reduce){
     .packs-grid button:active,.packs-variants button:active,
     #pack-rotate:active{transform:none}}
-  /* Première personne chez soi : badge pièce, pas de zoom parc */
-  #fps-badge{position:absolute;left:10px;top:64px;z-index:35;display:none;
-    align-items:center;gap:7px;max-width:calc(100vw - 140px);
+  /* Intérieur 2D façon jeu du dessus : badge pièce + Transformer/Sortir.
+     Toute la maison tient à l'écran, on voit le cube et les pièces. */
+  #home2d-badge{position:absolute;left:10px;top:10px;z-index:35;display:none;
+    align-items:center;gap:7px;max-width:min(52vw,420px);
     padding:8px 13px;border-radius:999px;
-    background:rgba(38,28,64,.78);color:#f6f3ff;
-    font-size:12.5px;font-weight:800;line-height:1.3;
-    box-shadow:0 10px 26px rgba(38,28,64,.35);backdrop-filter:blur(6px);
-    pointer-events:none}
-  #fps-badge .fps-dot{width:9px;height:9px;border-radius:50%;flex:none;
-    background:#39c2b0;box-shadow:0 0 0 3px rgba(57,194,176,.3)}
-  #app[data-fps="1"] #fps-badge{display:flex}
-  #app[data-fps="1"] #zoomctl,#app[data-fps="1"] #hint,
-  #app[data-fps="1"] #objective{display:none!important}
-  #app[data-fps="1"] #game{cursor:grab}
+    background:rgba(255,255,255,.94);border:1px solid rgba(226,220,242,.95);
+    color:#4c1d95;font-size:12.5px;font-weight:900;line-height:1.3;
+    box-shadow:0 8px 22px rgba(38,28,64,.22);backdrop-filter:blur(6px);
+    pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #home2d-badge .home2d-dot{width:9px;height:9px;border-radius:3px;flex:none;
+    background:var(--logo-grad)}
+  #home2d-tools{position:absolute;right:10px;top:10px;z-index:36;display:none;gap:6px}
+  #home2d-tools button{border:1px solid rgba(226,220,242,.95);border-radius:999px;
+    background:rgba(255,255,255,.94);color:#4c1d95;font-size:12.5px;font-weight:900;
+    padding:9px 14px;min-height:40px;box-shadow:0 8px 22px rgba(38,28,64,.22);
+    backdrop-filter:blur(6px)}
+  #home2d-tools button:active{transform:scale(.96)}
+  #home2d-tools #home2d-transform{background:#7c3aed;border-color:#7c3aed;color:#fff}
+  #app[data-home2d="1"] #home2d-badge{display:flex}
+  #app[data-home2d="1"] #home2d-tools{display:flex}
+  #app[data-home2d="1"] #zoomctl,#app[data-home2d="1"] #hint,
+  #app[data-home2d="1"] #objective{display:none!important}
+  #app[data-home2d="1"] #game{cursor:pointer}
+  @media (prefers-color-scheme:dark){
+    #home2d-badge{background:rgba(32,23,56,.95);border-color:rgba(62,47,107,.95);color:#e9e2ff}
+    #home2d-tools button{background:rgba(32,23,56,.95);border-color:rgba(62,47,107,.95);color:#e9e2ff}
+    #home2d-tools #home2d-transform{background:#7c3aed;border-color:#7c3aed;color:#fff}}
   @media (max-width:760px){
-    #fps-badge{left:8px;top:58px;font-size:11.5px;padding:7px 11px}}
+    #home2d-badge{left:8px;top:8px;font-size:11.5px;padding:7px 11px;max-width:44vw}
+    #home2d-tools{right:8px;top:8px}
+    #home2d-tools button{font-size:12px;padding:8px 11px;min-height:38px}}
 </style>
 </head>
 <body>
@@ -1999,7 +2015,7 @@
 
   <div id="main">
     <section id="stage">
-      <canvas id="game"></canvas>
+      <canvas id="game" tabindex="0" aria-label="MimsPark : parc, maison et intérieur 2D. Flèches ou ZQSD pour marcher, toucher une case pour y aller."></canvas>
       <div id="visit-banner"><span id="visit-text"></span><button id="visit-back">Retour au parc</button></div>
       <div id="emotes" aria-label="Gestes et expressions">
         <button data-emote="salut">Saluer</button>
@@ -2044,7 +2060,8 @@
           <button class="bt-round" id="btn-fullscreen-build" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
         </div>
       </div>
-      <div id="fps-badge" role="status"><span class="fps-dot" aria-hidden="true"></span><span id="fps-badge-txt">Chez toi</span></div>
+      <div id="home2d-badge" role="status"><span class="home2d-dot" aria-hidden="true"></span><span id="home2d-badge-txt">Chez toi · 2D</span></div>
+      <div id="home2d-tools"><button type="button" id="home2d-transform" title="Transformer l'intérieur en plan 2D">Transformer</button><button type="button" id="home2d-exit" title="Sortir par la porte, retour au parc">Sortir</button></div>
       <div id="plan-badge" role="status"><span class="plan-dot" aria-hidden="true"></span><span id="plan-badge-txt">Plan 2D · vue du dessus</span></div>
       <div id="build-bar"><span class="bb-title" id="build-bar-title">Maison<span class="bb-sub" id="build-bar-sub">Glisse sur les carrés, relâche, elle pousse</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span></div>
       <div id="build-floorbar" aria-label="Étage en cours">
@@ -4444,9 +4461,10 @@ function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.globalAlpha=1;ctx.setLineDash([]);
   /* Intérieur en édition : plan 2D pur, vu du dessus. Aucun mur en
-     relief, aucun demi-mur qui se chevauche : on redessine à plat. */
+     relief, aucun demi-mur qui se chevauche : on redessine à plat.
+     Intérieur en vie : même dessus, en jeu 2D, le cube marche dedans. */
   if(typeof planActive==="function"&&planActive()){drawPlan2D();return;}
-  if(typeof fpsActive==="function"&&fpsActive()){drawFPS();return;}
+  if(typeof home2dActive==="function"&&home2dActive()){drawHome2D();return;}
   signRects=zoomReservedRects(); /* étiquettes jamais sous les boutons zoom */
   const ph=dayPhase();
   const season0=seasonOf();
@@ -4810,8 +4828,8 @@ function pickTile(sx,sy){
    ensuite en plan 2D, vu du dessus, jamais en perspective : les
    cloisons sont des traits nets sur la grille, rien ne se
    chevauche, on voit toutes les pièces d'un coup. Les meubles
-   (étape 3) se posent sur le même plan. La perspective ne sert
-   plus qu'à vivre dans la maison et à la visiter. */
+   (étape 3) se posent sur le même plan. Vivre dedans se fait
+   dans le même dessus, en jeu 2D, le cube marche dans les pièces. */
 const PLAN={scale:56,ox:0,oy:0,fitted:"",user:false};
 function planActive(){
   return S.mode==="build"&&(BUILD.step||1)>=2&&!!gladeRect()&&
@@ -5024,7 +5042,7 @@ function drawPlanObject(o){
       rr(-0.40,-0.40,0.80,0.80,0.10,col,ink);
   }
   ctx.restore();
-  if(o.anchor){
+  if(o.anchor&&!PLAN.game){
     /* ancre du pack : lit ou cuisinière, place initiale fixe */
     ctx.save();ctx.beginPath();
     ctx.arc(c[0]-s*0.36,c[1]-s*0.36,Math.max(4,s*0.09),0,7);
@@ -5032,7 +5050,7 @@ function drawPlanObject(o){
     ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();ctx.restore();
   }
   /* nom du meuble, seulement quand le plan est assez grand */
-  if(s>=54&&!surf&&o.type!=="tapis"){
+  if(s>=54&&!surf&&!PLAN.game&&o.type!=="tapis"){
     const item=typeof CAT==="function"?CAT(o.type):null;
     const name=item?item.name:o.type;
     ctx.save();ctx.font="700 9.5px 'Source Sans 3',sans-serif";
@@ -5245,51 +5263,49 @@ function drawPlan2D(){
 }
 
 
-/* ===== Première personne dans la maison =====
+/* ===== Intérieur 2D, façon jeu du dessus =====
    Dehors : le parc et la maison Tiny Glade en perspective douce.
-   Dès qu'on franchit la porte, on est chez soi à hauteur des yeux
-   du cube : on se déplace pièce par pièce au joystick (moitié
-   basse, avancer / reculer / pas de côté), on glisse sur la moitié
-   haute pour regarder autour, on prend l'escalier en marchant
-   dessus pour monter à l'étage ou descendre au sous-sol, et on
-   ressort par la porte pour retrouver la vue du parc. Le plan 2D
-   reste l'outil pour redessiner ; ici, on vit dans la maison. */
-const FPS={inside:false,yaw:0,pitch:0,bob:0,bobPhase:0,fade:0,
-  stairDir:1,stairCooldown:0,manualUntil:0,badge:"",enteredAt:0};
-function fpsActive(){
+   Dès qu'on franchit la porte, la maison devient un jeu 2D vu du
+   dessus, comme les anciens Pokémon / Zelda : toute la pièce tient
+   à l'écran, on voit le petit cube avancer dans la cuisine, le
+   séjour, la chambre, les meubles déjà installés, l'escalier et
+   la porte. Joystick en moitié basse, ou toucher une case pour y
+   marcher, pincer pour zoomer. Transformer ouvre le même dessus
+   en plan d'édition ; ressortir par la porte rend le parc. */
+const HOME2D={inside:false,fade:0,stairDir:1,stairCooldown:0,manualUntil:0,
+  badge:"",room:"",scale:56,ox:0,oy:0,zoom:1,panX:0,panY:0,
+  dir:{x:0,y:1},walk:0,lx:null,ly:null,target:null,lastTap:0};
+function home2dActive(){
   if(S.mode!=="explore"||!S.entered)return false;
   const r=gladeRect();if(!r)return false;
-  const m=FPS.inside?0.14:-0.02;
+  const m=HOME2D.inside?0.14:-0.02;
   return S.player.x>r.x-m&&S.player.x<r.x+r.w+m&&
          S.player.y>r.y-m&&S.player.y<r.y+r.h+m;
 }
-function fpsLevel(){
+function home2dLevel(){
   const fl=clamp(S.playerFloor||0,-1,S.levels.length-1);
   return fl===-1?S.basement:S.levels[fl];
 }
-function fpsEnter(){
-  FPS.inside=true;FPS.fade=1;FPS.enteredAt=now();
-  FPS.stairCooldown=now()+900;
-  const dx=S.player.tx-S.player.x,dy=S.player.ty-S.player.y;
-  const r=gladeRect(),d=r?doorInfo(r):null;
-  if(Math.hypot(dx,dy)>0.25)FPS.yaw=Math.atan2(dy,dx);
-  else if(d)FPS.yaw=Math.atan2(-d.oy,-d.ox);
-  FPS.pitch=0;
+function home2dEnter(){
+  HOME2D.inside=true;HOME2D.fade=1;HOME2D.zoom=1;
+  HOME2D.panX=0;HOME2D.panY=0;HOME2D.target=null;HOME2D.room="";
+  HOME2D.stairCooldown=now()+900;
+  HOME2D.lx=S.player.x;HOME2D.ly=S.player.y;
   if(typeof ensureDefaultPacksAll==="function")ensureDefaultPacksAll();
-  toast("Chez toi, à hauteur des yeux · joystick pour avancer, glisse pour regarder");
+  toast("Chez toi en 2D · joystick ou touche une case pour marcher · Transformer pour redessiner");
 }
-function fpsExit(){
-  FPS.inside=false;FPS.fade=1;
+function home2dExit(){
+  HOME2D.inside=false;HOME2D.fade=1;HOME2D.target=null;
   CAM.follow=true;
   if(cam.scale>1.1)cam.scale=defaultScale();
   centerOnPlayer();
   toast("Te voilà au parc");
 }
-function fpsStairTarget(){
+function home2dStairTarget(){
   const cur=S.playerFloor||0;
   const floors=accessibleFloors();
   if(!floors.length)return null;
-  let dir=FPS.stairDir||1;
+  let dir=HOME2D.stairDir||1;
   if(cur>=Math.max(...floors))dir=-1;
   if(cur<=Math.min(...floors))dir=1;
   if(cur===0&&S.levels.length<=1&&S.basement)dir=-1;
@@ -5297,20 +5313,20 @@ function fpsStairTarget(){
     .sort((a,b)=>dir>0?a-b:b-a)[0];
   return target===undefined?null:{target,dir};
 }
-function fpsTakeStairs(){
-  const lv=fpsLevel();
+function home2dTakeStairs(){
+  const lv=home2dLevel();
   if(!lv||!lv.stairs)return;
-  const st=fpsStairTarget();
+  const st=home2dStairTarget();
   if(!st)return;
   if(st.target>=HOUSE_FLOORS&&!canAccessFloor(st.target)){
     toast("Étage privé · invitation du propriétaire ou du locataire requise");
-    FPS.stairCooldown=now()+1600;return;
+    HOME2D.stairCooldown=now()+1600;return;
   }
-  FPS.stairDir=st.dir;
+  HOME2D.stairDir=st.dir;
   S.playerFloor=st.target;
-  FPS.fade=1;FPS.stairCooldown=now()+1500;
+  HOME2D.fade=1;HOME2D.stairCooldown=now()+1500;HOME2D.target=null;
   /* on arrive à côté de l'escalier, sans le redéclencher */
-  const nl=fpsLevel(),r=gladeRect();
+  const nl=home2dLevel(),r=gladeRect();
   const sx=(nl&&nl.stairs?nl.stairs.x:lv.stairs.x)+0.5;
   const sy=(nl&&nl.stairs?nl.stairs.y:lv.stairs.y)+0.5;
   const cx=r?r.x+r.w/2:sx,cy=r?r.y+r.h/2:sy;
@@ -5321,440 +5337,460 @@ function fpsTakeStairs(){
       S.player.x=sx+ox;S.player.y=sy+oy;break;}
   }
   S.player.tx=S.player.x;S.player.ty=S.player.y;S.player.path=null;
+  HOME2D.lx=S.player.x;HOME2D.ly=S.player.y;
   if(typeof asmrPlay==="function")asmrPlay("wood");
   toast(floorLabel(st.target)+(st.target>=HOUSE_FLOORS?" · appartement":""));
   if(typeof renderLife==="function")renderLife();
 }
-function fpsFrame(dt,moved){
-  const active=fpsActive();
-  if(active&&!FPS.inside)fpsEnter();
-  else if(!active&&FPS.inside&&S.mode==="explore")fpsExit();
-  else if(S.mode!=="explore")FPS.inside=active;
+function home2dFrame(dt,moved){
+  const active=home2dActive();
+  if(active&&!HOME2D.inside)home2dEnter();
+  else if(!active&&HOME2D.inside&&S.mode==="explore")home2dExit();
   const app=$("#app"),want=active?"1":"0";
-  if(app&&app.dataset.fps!==want)app.dataset.fps=want;
+  if(app&&app.dataset.home2d!==want)app.dataset.home2d=want;
   if(!active)return;
-  if(moved>0.001){
-    FPS.bobPhase+=moved*5.2;
-    FPS.bob=Math.sin(FPS.bobPhase)*0.032;
-  }else FPS.bob*=Math.max(0,1-dt*7);
+  /* direction du cube, pour son visage en 2D */
+  if(HOME2D.lx!=null){
+    const dx=S.player.x-HOME2D.lx,dy=S.player.y-HOME2D.ly;
+    const d=Math.hypot(dx,dy);
+    if(d>0.002){HOME2D.dir={x:dx/d,y:dy/d};HOME2D.walk+=d;}
+  }
+  HOME2D.lx=S.player.x;HOME2D.ly=S.player.y;
+  if(HOME2D.target&&Math.hypot(S.player.x-HOME2D.target.x,
+      S.player.y-HOME2D.target.y)<0.22)HOME2D.target=null;
   /* escalier : on marche dessus, on change d'étage */
-  const lv=fpsLevel();
-  if(lv&&lv.stairs&&now()>FPS.stairCooldown&&now()<FPS.manualUntil&&
+  const lv=home2dLevel();
+  if(lv&&lv.stairs&&now()>HOME2D.stairCooldown&&now()<HOME2D.manualUntil&&
      Math.abs(S.player.x-(lv.stairs.x+0.5))<0.46&&
      Math.abs(S.player.y-(lv.stairs.y+0.5))<0.46){
-    fpsTakeStairs();
+    home2dTakeStairs();
   }
-  /* badge : pièce, étage, geste utile selon l'endroit */
-  const room=lv&&typeof roomAt==="function"
-    ?roomAt(lv,Math.floor(S.player.x),Math.floor(S.player.y)):null;
-  let hint="Joystick avancer · glisse pour regarder";
+  /* badge : pièce et étage, ou le geste utile près d'une sortie */
+  const lv2=home2dLevel();
+  const room=lv2&&typeof roomAt==="function"
+    ?roomAt(lv2,Math.floor(S.player.x),Math.floor(S.player.y)):null;
+  let text=(room?room.name+" · ":"")+floorLabel(S.playerFloor||0);
   const r=gladeRect(),d=r?doorInfo(r):null;
-  if(lv&&lv.stairs&&Math.hypot(S.player.x-lv.stairs.x-0.5,
-      S.player.y-lv.stairs.y-0.5)<1.5){
-    const st=fpsStairTarget();
-    if(st)hint="Escalier · avance dessus pour "+
-      (st.dir>0?"monter":"descendre")+" · "+floorLabel(st.target);
+  if(lv2&&lv2.stairs&&Math.hypot(S.player.x-lv2.stairs.x-0.5,
+      S.player.y-lv2.stairs.y-0.5)<1.5){
+    const st=home2dStairTarget();
+    if(st)text="Escalier "+(st.dir>0?"↑ ":"↓ ")+floorLabel(st.target);
   }else if(d&&(S.playerFloor||0)===0&&
       Math.hypot(S.player.x-d.cx,S.player.y-d.cy)<1.6){
-    hint="Porte · sors pour revenir au parc";
+    text="Porte · sors pour revenir au parc";
   }
-  const text=(room?room.name+" · ":"")+floorLabel(S.playerFloor||0)+
-    " — "+hint;
-  if(text!==FPS.badge){
-    FPS.badge=text;
-    const b=$("#fps-badge-txt");if(b)b.textContent=text;
+  if(text!==HOME2D.badge){
+    HOME2D.badge=text;
+    const b=$("#home2d-badge-txt");if(b)b.textContent=text;
   }
 }
-/* --- projection première personne --- */
-function fpsCam(){
-  const focal=Math.min(CW,CH)*0.98;
-  return {focal,horizon:CH*0.52+FPS.pitch*focal,
-    eye:1.48+FPS.bob,cos:Math.cos(FPS.yaw),sin:Math.sin(FPS.yaw)};
+/* cadrage : la maison entière à l'écran, badge en haut, actions en bas */
+function home2dFit(){
+  const r=gladeRect();if(!r)return;
+  const top=58,bottom=88,side=16;
+  const availW=Math.max(220,CW-side*2);
+  const availH=Math.max(220,CH-top-bottom);
+  const base=clamp(Math.min(availW/(r.w+0.55),availH/(r.h+0.85)),24,94);
+  HOME2D.scale=base*HOME2D.zoom;
+  HOME2D.ox=CW/2-(r.x+r.w/2)*HOME2D.scale+HOME2D.panX;
+  HOME2D.oy=(top+CH-bottom)/2-(r.y+r.h/2+0.10)*HOME2D.scale+HOME2D.panY;
 }
-function fpsToCam(cam,x,y,z){
-  const dx=x-S.player.x,dy=y-S.player.y;
-  return [-dx*cam.sin+dy*cam.cos,(z||0)-cam.eye,dx*cam.cos+dy*cam.sin];
+const home2dPt=(x,y)=>[HOME2D.ox+x*HOME2D.scale,HOME2D.oy+y*HOME2D.scale];
+function home2dPick(sx,sy){
+  home2dFit();
+  return {x:(sx-HOME2D.ox)/HOME2D.scale,y:(sy-HOME2D.oy)/HOME2D.scale};
 }
-function fpsProject(cam,p){
-  return [CW/2+p[0]/p[2]*cam.focal,cam.horizon-p[1]/p[2]*cam.focal];
+function home2dZoomAt(sx,sy,factor){
+  const w=home2dPick(sx,sy);
+  HOME2D.zoom=clamp(HOME2D.zoom*factor,0.65,2.3);
+  home2dFit();
+  const p=home2dPt(w.x,w.y);
+  HOME2D.panX=clamp(HOME2D.panX+sx-p[0],-CW*0.4,CW*0.4);
+  HOME2D.panY=clamp(HOME2D.panY+sy-p[1],-CH*0.4,CH*0.4);
+  home2dFit();
 }
-function fpsPoly(cam,pts,fill,stroke,lw){
-  /* découpe au plan proche : aucun mur ne traverse l'œil */
-  let poly=pts.map(([x,y,z])=>fpsToCam(cam,x,y,z));
-  const near=0.12,out=[];
-  for(let i=0;i<poly.length;i++){
-    const a=poly[i],b=poly[(i+1)%poly.length];
-    const ain=a[2]>=near,bin=b[2]>=near;
-    if(ain)out.push(a);
-    if(ain!==bin){
-      const t=(near-a[2])/(b[2]-a[2]);
-      out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,near]);
-    }
+function home2dResetView(){HOME2D.zoom=1;HOME2D.panX=0;HOME2D.panY=0;}
+/* toucher une case : le cube y marche. Toucher dehors : il sort. */
+function handleHomeTap(sx,sy){
+  const t=now();
+  if(t-HOME2D.lastTap<360){HOME2D.lastTap=0;home2dResetView();
+    toast("Maison entière à l'écran");return true;}
+  HOME2D.lastTap=t;
+  const r=gladeRect();if(!r)return false;
+  const w=home2dPick(sx,sy);
+  HOME2D.manualUntil=t+4200;
+  if(w.x>r.x-0.25&&w.x<r.x+r.w+0.25&&w.y>r.y-0.25&&w.y<r.y+r.h+0.25){
+    const tx=clamp(w.x,r.x+0.45,r.x+r.w-0.45);
+    const ty=clamp(w.y,r.y+0.45,r.y+r.h-0.45);
+    S.player.path=null;S.player.tx=tx;S.player.ty=ty;
+    HOME2D.target={x:tx,y:ty};
+  }else{
+    /* toucher dehors : sortir par la porte, retour au parc */
+    HOME2D.target=null;
+    if(S.playerFloor!==0)S.playerFloor=0;
+    const d=doorInfo(r);
+    routeTo(d.cx+d.ox*1.6,d.cy+d.oy*1.6);
   }
-  if(out.length<3)return;
-  const scr=out.map(p=>fpsProject(cam,p));
-  ctx.beginPath();
-  scr.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
-  ctx.closePath();
-  if(fill){ctx.fillStyle=fill;ctx.fill();}
-  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.2;ctx.stroke();}
+  return true;
 }
-function fpsLine(cam,a,b,stroke,lw){
-  let pa=fpsToCam(cam,a[0],a[1],a[2]),pb=fpsToCam(cam,b[0],b[1],b[2]);
-  const near=0.12;
-  if(pa[2]<near&&pb[2]<near)return;
-  const clip=(p,q)=>{
-    const t=(near-p[2])/(q[2]-p[2]);
-    return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,near];};
-  if(pa[2]<near)pa=clip(pa,pb);
-  if(pb[2]<near)pb=clip(pb,pa);
-  const sa=fpsProject(cam,pa),sb=fpsProject(cam,pb);
-  ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.4;ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(sa[0],sa[1]);ctx.lineTo(sb[0],sb[1]);ctx.stroke();
+function home2dPill(cx,cy,text,bg,fg,fs){
+  ctx.save();ctx.font="800 "+(fs||11)+"px 'Source Sans 3',sans-serif";
+  const w=ctx.measureText(text).width+16;
+  const x=clamp(cx,6+w/2,CW-6-w/2),y=clamp(cy,14,CH-14);
+  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-11,w,22,11);ctx.fill();
+  ctx.strokeStyle="rgba(69,58,94,.28)";ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=fg;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(text,x,y+0.5);ctx.restore();
+  return w;
 }
-function fpsDist(x,y){return Math.hypot(x-S.player.x,y-S.player.y);}
-function fpsBox(cam,cx,cy,w,d,z0,h,color,rot){
-  /* boîte orientée selon la rotation du meuble, faces visibles */
-  const swap=(rot||0)%2===1;
-  const hw=(swap?d:w)/2,hd=(swap?w:d)/2;
-  const x0=cx-hw,x1=cx+hw,y0=cy-hd,y1=cy+hd,z1=z0+h;
-  const faces=[
-    {pts:[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],f:1.14,top:true},
-    {pts:[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],f:0.92,vis:S.player.y>y1},
-    {pts:[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],f:0.84,vis:S.player.x>x1},
-    {pts:[[x1,y0,z0],[x0,y0,z0],[x0,y0,z1],[x1,y0,z1]],f:1.0,vis:S.player.y<y0},
-    {pts:[[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]],f:0.78,vis:S.player.x<x0}];
-  faces.filter(fc=>fc.top||fc.vis).forEach(fc=>
-    fpsPoly(cam,fc.pts,shade(color,fc.f),"rgba(58,44,40,.28)",1.1));
-}
-function fpsObject(cam,o){
-  const cx=o.x+0.5,cy=o.y+0.5,col=o.color||"#8a5a3b",rot=o.rot||0;
-  const surf=o.layer==="surface";
-  const z0=surf?0.78:0;
-  const off=(dx,dy)=>{
-    const r=[[dx,dy],[-dy,dx],[-dx,-dy],[dy,-dx]][rot%4];
-    return [cx+r[0],cy+r[1]];};
-  switch(o.type){
-    case "tapis":
-      fpsPoly(cam,[[o.x+0.04,o.y+0.04,0.02],[o.x+0.96,o.y+0.04,0.02],
-        [o.x+0.96,o.y+0.96,0.02],[o.x+0.04,o.y+0.96,0.02]],
-        col,"rgba(58,44,40,.3)",1.2);break;
-    case "lit":{
-      fpsBox(cam,cx,cy,0.92,0.98,0,0.52,col,rot);
-      const [px,py]=off(0,-0.30);
-      fpsBox(cam,px,py,0.72,0.34,0.52,0.14,"#ffffff",rot);
-      const [bx,by]=off(0,-0.44);
-      fpsBox(cam,bx,by,0.92,0.10,0,1.05,shade(col,0.8),rot);break;}
-    case "canape":{
-      fpsBox(cam,cx,cy,0.98,0.72,0,0.48,col,rot);
-      const [bx,by]=off(0,-0.28);
-      fpsBox(cam,bx,by,0.98,0.20,0,0.92,shade(col,0.85),rot);
-      [-0.42,0.42].forEach(dx=>{
-        const [ax,ay]=off(dx,0);
-        fpsBox(cam,ax,ay,0.16,0.72,0,0.68,shade(col,0.92),rot);});
-      break;}
-    case "table":
-      fpsBox(cam,cx,cy,0.92,0.92,0.70,0.07,col,rot);
-      [[-0.38,-0.38],[0.38,-0.38],[-0.38,0.38],[0.38,0.38]].forEach(([dx,dy])=>{
-        const [lx,ly]=off(dx,dy);
-        fpsBox(cam,lx,ly,0.09,0.09,0,0.70,shade(col,0.8),0);});
-      break;
-    case "chaise":{
-      fpsBox(cam,cx,cy,0.54,0.54,0.44,0.07,col,rot);
-      const [bx,by]=off(0,-0.24);
-      fpsBox(cam,bx,by,0.54,0.09,0,0.95,shade(col,0.85),rot);
-      [[-0.22,-0.22],[0.22,-0.22],[-0.22,0.22],[0.22,0.22]].forEach(([dx,dy])=>{
-        const [lx,ly]=off(dx,dy);
-        fpsBox(cam,lx,ly,0.07,0.07,0,0.44,shade(col,0.8),0);});
-      break;}
-    case "cuisine":
-      fpsBox(cam,cx,cy,0.98,0.72,0,0.90,col,rot);
-      fpsBox(cam,cx,cy,1.0,0.76,0.90,0.05,"#e8e2d2",rot);
-      [[-0.24,-0.14],[0.10,-0.14],[-0.24,0.16],[0.10,0.16]].forEach(([dx,dy])=>{
-        const [bx,by]=off(dx,dy);
-        fpsBox(cam,bx,by,0.24,0.24,0.95,0.02,"#3a3444",rot);});
-      break;
-    case "baignoire":
-      fpsBox(cam,cx,cy,0.98,0.70,0,0.58,"#ffffff",rot);
-      fpsBox(cam,cx,cy,0.80,0.50,0.50,0.06,"#bfe3ee",rot);break;
-    case "biblio":
-      fpsBox(cam,cx,cy,0.98,0.42,0,1.92,col,rot);
-      [0.45,0.95,1.45].forEach(z=>{
-        const [fx,fy]=off(0,0.22);
-        fpsBox(cam,fx,fy,0.88,0.04,z,0.34,"#9c4a3c",rot);});
-      break;
-    case "tv":{
-      fpsBox(cam,cx,cy,0.98,0.16,0.55,0.95,"#2c2836",rot);
-      const [sx,sy]=off(0,0.10);
-      fpsBox(cam,sx,sy,0.88,0.04,0.65,0.75,"#39c2b0",rot);
-      fpsBox(cam,cx,cy,0.70,0.42,0,0.50,"#8a5a3b",rot);break;}
-    case "bureau":
-      fpsBox(cam,cx,cy,0.98,0.66,0.72,0.07,col,rot);
-      [-0.40,0.40].forEach(dx=>{
-        const [lx,ly]=off(dx,0);
-        fpsBox(cam,lx,ly,0.12,0.58,0,0.72,shade(col,0.85),rot);});
-      break;
-    case "lampe":{
-      const base=surf?0.78:0;
-      fpsLine(cam,[cx,cy,base],[cx,cy,base+(surf?0.42:1.35)],
-        "#8a6a4a",Math.max(2,26/fpsDist(cx,cy)));
-      fpsBox(cam,cx,cy,surf?0.34:0.46,surf?0.34:0.46,
-        base+(surf?0.42:1.35),0.34,"#f6cd78",0);
-      const p=fpsToCam(cam,cx,cy,base+(surf?0.58:1.52));
-      if(p[2]>0.2){
-        const s=fpsProject(cam,p),rad=cam.focal*0.55/p[2];
-        const g=ctx.createRadialGradient(s[0],s[1],2,s[0],s[1],rad);
-        g.addColorStop(0,"rgba(246,205,120,.42)");
-        g.addColorStop(1,"rgba(246,205,120,0)");
-        ctx.fillStyle=g;ctx.beginPath();ctx.arc(s[0],s[1],rad,0,7);ctx.fill();
-      }
-      break;}
-    case "plante":{
-      fpsBox(cam,cx,cy,0.36,0.36,z0,0.34,"#b06a4a",0);
-      const p=fpsToCam(cam,cx,cy,z0+0.78);
-      if(p[2]>0.2){
-        const s=fpsProject(cam,p),rad=cam.focal*0.34/p[2];
-        [[0,0,1],[-0.45,0.25,0.7],[0.45,0.25,0.7],[0,-0.4,0.75]]
-          .forEach(([dx,dy,k],i)=>{
-            ctx.fillStyle=i?"#5d8a5e":"#4d7d55";
-            ctx.beginPath();
-            ctx.arc(s[0]+dx*rad,s[1]+dy*rad,rad*k*0.62,0,7);ctx.fill();});
-      }
-      break;}
-    case "cheminee":
-      fpsBox(cam,cx,cy,0.92,0.58,0,1.45,"#a89a86",rot);
-      {const [fx,fy]=off(0,0.24);
-       fpsBox(cam,fx,fy,0.52,0.14,0.08,0.62,"#3a2a1a",rot);
-       fpsBox(cam,fx,fy,0.34,0.16,0.14,0.36,"#e2703a",rot);}
-      break;
-    case "aquarium":
-      fpsBox(cam,cx,cy,0.94,0.58,0,0.55,"#8a5a3b",rot);
-      fpsBox(cam,cx,cy,0.90,0.52,0.55,0.62,"#9fd4e2",rot);break;
-    case "piano":
-      fpsBox(cam,cx,cy,0.96,0.88,0.62,0.24,col,rot);
-      [[-0.40,-0.36],[0.40,-0.36],[-0.40,0.36]].forEach(([dx,dy])=>{
-        const [lx,ly]=off(dx,dy);
-        fpsBox(cam,lx,ly,0.09,0.09,0,0.62,shade(col,0.8),0);});
-      break;
-    case "coffre":
-      fpsBox(cam,cx,cy,0.88,0.62,0,0.56,col,rot);
-      fpsBox(cam,cx,cy,0.90,0.64,0.56,0.10,shade(col,0.85),rot);break;
-    case "tonneau":
-      fpsBox(cam,cx,cy,0.68,0.68,0,0.92,col,0);
-      fpsBox(cam,cx,cy,0.74,0.74,0.42,0.08,shade(col,0.75),0);break;
-    default:
-      fpsBox(cam,cx,cy,0.82,0.82,z0,surf?0.36:0.85,col,rot);
+function home2dCube(person,isPlayer){
+  const s=HOME2D.scale;
+  const [px,py]=home2dPt(person.x,person.y);
+  if(px<-s||px>CW+s||py<-s||py>CH+s)return;
+  let dir,moving,phase;
+  if(isPlayer){
+    dir=HOME2D.dir;
+    moving=Math.hypot(S.player.tx-S.player.x,S.player.ty-S.player.y)>0.06;
+    phase=HOME2D.walk*5.4;
+  }else{
+    const dx=(person.tx!=null?person.tx:person.x)-person.x;
+    const dy=(person.ty!=null?person.ty:person.y)-person.y;
+    const d=Math.hypot(dx,dy);
+    moving=d>0.06;
+    dir=moving?{x:dx/d,y:dy/d}:(person.face2d||{x:0,y:1});
+    if(moving)person.face2d=dir;
+    if(person._lx==null){person._lx=person.x;person._ly=person.y;person._walk=0;}
+    person._walk+=Math.hypot(person.x-person._lx,person.y-person._ly);
+    person._lx=person.x;person._ly=person.y;
+    phase=person._walk*5.4;
   }
+  /* ombre au sol, puis le petit cube, visage vers sa marche */
+  ctx.save();ctx.fillStyle="rgba(58,44,40,.26)";
+  ctx.beginPath();ctx.ellipse(px,py+s*0.31,s*0.30,s*0.10,0,0,7);ctx.fill();
+  ctx.restore();
+  const u=s*0.0245*(person.scale||1);
+  const pose=isPlayer&&person.pose&&now()<person.pose.until?person.pose.kind:null;
+  const bounce=moving?Math.abs(Math.sin(phase))*s*0.045
+    :pose==="danse"?Math.abs(Math.sin(now()/150))*s*0.06
+    :Math.sin(now()/900+person.x)*s*0.008;
+  drawCubeMim(ctx,px,py+s*0.31,u,person,{
+    look:isPlayer&&S.life?S.life.look:undefined,
+    face:{x:clamp(dir.x,-1,1),y:dir.y},
+    back:moving&&dir.y<-0.45&&Math.abs(dir.y)>=Math.abs(dir.x),
+    pose:pose,
+    expression:isPlayer&&typeof lifeExpression==="function"
+      ?lifeExpression(pose):(person.expression||"sourire"),
+    founder:isPlayer?!!(typeof founderBadge==="function"&&founderBadge())
+      :!!person.founder,
+    bounce:bounce,
+    tilt:moving?Math.sin(phase)*0.055+dir.x*0.04:dir.x*0.02,
+    squash:moving?Math.sin(phase*2)*0.022:0});
+  if(!isPlayer&&person.name)
+    home2dPill(px,py-s*0.52,person.name,"rgba(255,255,255,.94)","#4c1d95",11);
+  if(person.bubble&&now()<person.bubbleUntil&&String(person.bubble).trim())
+    home2dPill(px,py-s*(person.name?0.86:0.56),String(person.bubble).slice(0,42),
+      "rgba(250,248,241,.97)","#223129",12);
 }
-function fpsWall(cam,w,r,lv){
-  const interior=typeof interiorSegment==="function"
-    ?interiorSegment(w):!!w.interior;
-  const a=w.side==="x0"?[w.x,w.y]:[w.x,w.y];
-  const b=w.side==="x0"?[w.x,w.y+1]:[w.x+1,w.y];
-  const H=2.6;
-  const base=interior?(w.color||"#f2e7d3"):(S.glade?S.glade.wall:"#f2e7d3");
-  const shadeF=w.side==="x0"?0.94:1.04;
-  const quad=(p,q,z0,z1,fill,stroke)=>
-    fpsPoly(cam,[[p[0],p[1],z0],[q[0],q[1],z0],[q[0],q[1],z1],[p[0],p[1],z1]],
-      fill,stroke||"rgba(90,74,52,.22)",1.1);
+function home2dWallSeg(w,r){
+  const s=HOME2D.scale;
+  const a=home2dPt(w.x,w.y);
+  const b=w.side==="x0"?home2dPt(w.x,w.y+1):home2dPt(w.x+1,w.y);
   const at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const col=w.color||"#f2e7d3";
+  const seg=(p,q,stroke,lw)=>{
+    ctx.save();ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+    ctx.restore();};
   if(w.type==="door"){
-    /* ouverture franchissable, battant ouvert, lumière au-delà */
-    quad(a,at(0.10),0,H,shade(base,shadeF));
-    quad(at(0.90),b,0,H,shade(base,shadeF));
-    quad(at(0.10),at(0.90),2.08,H,shade(base,shadeF));
-    const mid=at(0.5);
-    const out=[mid[0]-r.x-r.w/2,mid[1]-r.y-r.h/2];
-    const ol=Math.hypot(out[0],out[1])||1;
-    const beyond=[mid[0]+out[0]/ol*0.9,mid[1]+out[1]/ol*0.9];
-    const dir=[b[0]-a[0],b[1]-a[1]];
-    const bg1=[beyond[0]-dir[0]*0.42,beyond[1]-dir[1]*0.42];
-    const bg2=[beyond[0]+dir[0]*0.42,beyond[1]+dir[1]*0.42];
-    quad(bg1,bg2,1.15,2.08,"#bfe3ee",null);
-    quad(bg1,bg2,0,1.15,interior?"#e8dcc4":"#7cab66",null);
-    /* battant ouvert vers l'intérieur de la pièce */
+    /* ouverture nette, battant ouvert contre le mur */
+    seg(a,at(0.10),"rgba(69,58,94,.60)",s*0.21);
+    seg(at(0.90),b,"rgba(69,58,94,.60)",s*0.21);
+    seg(a,at(0.10),col,s*0.15);seg(at(0.90),b,col,s*0.15);
+    seg(at(0.12),at(0.88),"rgba(138,106,74,.55)",Math.max(2,s*0.05));
     const hinge=at(0.10);
-    const perp=[-dir[1],dir[0]];
-    const toCenter=[r.x+r.w/2-hinge[0],r.y+r.h/2-hinge[1]];
-    const sgn=(perp[0]*toCenter[0]+perp[1]*toCenter[1])>=0?1:-1;
-    const leafEnd=[hinge[0]+(dir[0]*0.28+perp[0]*sgn*0.74),
-                   hinge[1]+(dir[1]*0.28+perp[1]*sgn*0.74)];
-    quad(hinge,leafEnd,0.02,2.04,shade("#8a5a3b",shadeF),
-      "rgba(60,40,20,.5)");
+    const dx=(b[0]-a[0])/s,dy=(b[1]-a[1])/s;
+    let px2=-dy,py2=dx;
+    const center=home2dPt(r.x+r.w/2,r.y+r.h/2);
+    if((center[0]-hinge[0])*px2+(center[1]-hinge[1])*py2<0){px2=-px2;py2=-py2;}
+    const leaf=[hinge[0]+(dx*0.16+px2*0.70)*s,hinge[1]+(dy*0.16+py2*0.70)*s];
+    seg(hinge,leaf,"#8a5a3b",Math.max(3,s*0.09));
+    ctx.save();ctx.fillStyle="#d9b45c";ctx.beginPath();
+    ctx.arc(leaf[0],leaf[1],Math.max(2,s*0.045),0,7);ctx.fill();ctx.restore();
     return;
   }
-  if(w.type==="window"){
-    quad(a,b,0,0.88,shade(base,shadeF));
-    quad(a,b,2.28,H,shade(base,shadeF));
-    quad(a,at(0.08),0.88,2.28,shade(base,shadeF));
-    quad(at(0.92),b,0.88,2.28,shade(base,shadeF));
-    quad(at(0.08),at(0.92),1.55,2.28,"#cfeaf4",null);
-    quad(at(0.08),at(0.92),0.88,1.55,"#9fc98f",null);
-    fpsLine(cam,[at(0.5)[0],at(0.5)[1],0.88],[at(0.5)[0],at(0.5)[1],2.28],
-      "#f5f2ea",3);
-    fpsLine(cam,[at(0.08)[0],at(0.08)[1],1.58],[at(0.92)[0],at(0.92)[1],1.58],
-      "#f5f2ea",3);
-    return;
-  }
-  quad(a,b,0,H,shade(base,shadeF));
-  /* plinthe douce, comme dans une vraie pièce */
-  quad(a,b,0,0.14,shade(base,0.82),null);
+  /* cloison épaisse et lisible, comme un mur de jeu 2D */
+  seg(a,b,"rgba(69,58,94,.60)",s*0.21);
+  seg(a,b,col,s*0.15);
+  seg(a,b,shade(col,1.08),s*0.055);
 }
-function drawFPS(){
-  const r=gladeRect(),lv=fpsLevel();
+function drawHome2D(){
+  const r=gladeRect(),lv=home2dLevel();
   if(!r||!lv)return;
-  const cam=fpsCam();
+  home2dFit();
+  const s=HOME2D.scale;
   const basement=(S.playerFloor||0)===-1;
-  /* plafond et sol : la pièce entière, à hauteur des yeux */
-  const ceil=ctx.createLinearGradient(0,0,0,CH);
-  ceil.addColorStop(0,basement?"#8d8272":"#f7f1e2");
-  ceil.addColorStop(0.55,basement?"#a79a86":"#efe6d2");
-  ceil.addColorStop(1,basement?"#6f6455":"#d9c6a5");
-  ctx.fillStyle=ceil;ctx.fillRect(0,0,CW,CH);
-  fpsPoly(cam,[[r.x,r.y,2.6],[r.x+r.w,r.y,2.6],
-    [r.x+r.w,r.y+r.h,2.6],[r.x,r.y+r.h,2.6]],
-    basement?"#9a8f7d":"#faf6ea",null);
-  /* poutres au plafond */
-  for(let x=Math.round(r.x)+1;x<r.x+r.w;x++)
-    fpsLine(cam,[x,r.y,2.58],[x,r.y+r.h,2.58],
-      "rgba(138,106,74,.5)",3);
-  /* sols par case, du fond vers l'œil */
-  const tiles=[];
+  const dark=typeof dayPhase==="function"?dayPhase().dark:0;
+  /* autour de la maison : le calme du soir, la pièce est la scène */
+  const bg=ctx.createRadialGradient(CW/2,CH*0.46,Math.min(CW,CH)*0.24,
+    CW/2,CH*0.52,Math.max(CW,CH)*0.78);
+  bg.addColorStop(0,basement?"#4a4238":dark>0.25?"#33473c":"#55705c");
+  bg.addColorStop(1,basement?"#241f1a":dark>0.25?"#1c2b33":"#2e4a3e");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,CW,CH);
+  ctx.fillStyle="rgba(250,248,241,.10)";
+  for(let gx=16;gx<CW;gx+=30)for(let gy=16;gy<CH;gy+=30){
+    ctx.beginPath();ctx.arc(gx,gy,1.2,0,7);ctx.fill();}
+  const [hx,hy]=home2dPt(r.x,r.y),hw=r.w*s,hh=r.h*s;
+  const bandN=s*0.52,bandS=s*0.20,bandX=s*0.24;
+  /* le jardin autour, en maison de poupée : chemin de pierres depuis
+     la porte, fleurs et arbres aux coins, jamais par-dessus la pièce */
+  if(!basement){
+    const slab={x0:hx-bandX-14,y0:hy-bandN-14,x1:hx+hw+bandX+14,y1:hy+hh+bandS+14};
+    const outside=(x,y)=>x<slab.x0||x>slab.x1||y<slab.y0||y>slab.y1;
+    const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;
+      return v-Math.floor(v);};
+    ctx.save();
+    for(let i=0;i<70;i++){
+      const fx=hash(i,3)*CW,fy=hash(i,7)*CH;
+      if(!outside(fx,fy))continue;
+      ctx.strokeStyle="rgba(190,220,170,.35)";ctx.lineWidth=1.3;ctx.lineCap="round";
+      ctx.beginPath();
+      ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx-2,fy-5,fx-4,fy-8);
+      ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+1,fy-6,fx+3,fy-9);
+      ctx.stroke();
+      if(i%3===0){
+        ctx.fillStyle=["#d98ca6","#f0ead2","#e9c46a","#b8a6e8"][i%4];
+        ctx.beginPath();ctx.arc(fx+6,fy-3,2.4,0,7);ctx.fill();
+      }
+    }
+    if((S.playerFloor||0)===0){
+      const d0=doorInfo(r),dc=home2dPt(d0.cx,d0.cy);
+      for(let k=1;k<14;k++){
+        const px2=dc[0]+d0.ox*s*(0.55+k*0.52);
+        const py2=dc[1]+d0.oy*s*(0.55+k*0.52);
+        if(px2<-30||px2>CW+30||py2<-30||py2>CH+30)break;
+        if(!outside(px2,py2))continue;
+        ctx.fillStyle=k%2?"#d8cfba":"#cfc3aa";
+        ctx.strokeStyle="rgba(90,74,52,.4)";ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.ellipse(px2,py2,s*0.34,s*0.20,d0.ox?Math.PI/2:0,0,7);
+        ctx.fill();ctx.stroke();
+      }
+    }
+    [[40,104,30],[CW-44,124,34],[38,CH-118,32],[CW-42,CH-104,28]]
+      .forEach(([tx2,ty2,rad],i)=>{
+        if(!outside(tx2,ty2))return;
+        ctx.fillStyle="rgba(20,36,26,.35)";
+        ctx.beginPath();ctx.ellipse(tx2+5,ty2+rad*0.92,rad*0.85,rad*0.24,0,0,7);ctx.fill();
+        ctx.fillStyle="#6d4c33";
+        ctx.fillRect(tx2-3,ty2+rad*0.35,6,rad*0.62);
+        ctx.fillStyle=dark>0.25?"#3d5c48":"#4d7d55";
+        ctx.beginPath();ctx.arc(tx2,ty2,rad,0,7);ctx.fill();
+        ctx.fillStyle=dark>0.25?"#486a52":"#5d8a5e";
+        ctx.beginPath();ctx.arc(tx2-rad*0.34,ty2-rad*0.30,rad*0.62,0,7);ctx.fill();
+        ctx.fillStyle="rgba(250,248,241,.20)";
+        ctx.beginPath();ctx.arc(tx2-rad*0.30,ty2-rad*0.42,rad*0.20,0,7);ctx.fill();
+      });
+    ctx.restore();
+  }
+  const wallCol=(S.glade&&S.glade.wall)||"#f2e7d3";
+  /* ombre portée, puis l'épaisseur des murs extérieurs */
+  ctx.save();ctx.shadowColor="rgba(10,18,14,.5)";ctx.shadowBlur=30;
+  ctx.shadowOffsetY=12;ctx.fillStyle=shade(wallCol,basement?0.62:0.84);
+  ctx.beginPath();
+  ctx.roundRect(hx-bandX,hy-bandN,hw+bandX*2,hh+bandN+bandS,s*0.16);
+  ctx.fill();ctx.restore();
+  ctx.save();ctx.strokeStyle="rgba(69,58,94,.55)";ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.roundRect(hx-bandX,hy-bandN,hw+bandX*2,hh+bandN+bandS,s*0.16);
+  ctx.stroke();ctx.restore();
+  /* sols pièce par pièce : carrelage cuisine/bain, bois ailleurs */
   for(let x=Math.round(r.x);x<r.x+r.w;x++)
     for(let y=Math.round(r.y);y<r.y+r.h;y++){
       const f=lv.floors[x+","+y];
-      tiles.push({x,y,d:fpsDist(x+0.5,y+0.5),
-        color:f?f.color:"#d9c6a5",mat:f?f.material:"bois"});
+      const room=typeof roomAt==="function"?roomAt(lv,x,y):null;
+      const name=room?room.name:(f&&f.room)||"";
+      const [tx,ty]=home2dPt(x,y);
+      let base=f?f.color:"#d9c6a5";
+      if(basement)base=shade(base,0.86);
+      const tiled=/Cuisine|Salle de bain|Salle d'eau|Buanderie/.test(name);
+      const stone=basement||/Garage|Cave/.test(name);
+      ctx.fillStyle=tiled?shade(base,((x+y)&1)?1.07:0.95):base;
+      ctx.fillRect(tx,ty,s+0.5,s+0.5);
+      ctx.save();
+      if(tiled||stone){
+        ctx.strokeStyle=stone?"rgba(69,58,94,.28)":"rgba(90,110,100,.30)";
+        ctx.lineWidth=1;
+        ctx.strokeRect(tx+0.5,ty+0.5,s-1,s-1);
+        if(stone){ctx.beginPath();
+          ctx.moveTo(tx,ty+s/2);ctx.lineTo(tx+s,ty+s/2);
+          ctx.moveTo(tx+s/2,ty);ctx.lineTo(tx+s/2,ty+s);ctx.stroke();}
+      }else{
+        ctx.strokeStyle="rgba(120,80,40,.20)";ctx.lineWidth=1;
+        for(let i=1;i<3;i++){ctx.beginPath();
+          ctx.moveTo(tx,ty+s*i/3);ctx.lineTo(tx+s,ty+s*i/3);ctx.stroke();}
+        ctx.beginPath();
+        const seam=tx+s*(((x*7+y*3)%3)/3+0.16);
+        ctx.moveTo(seam,ty);ctx.lineTo(seam,ty+s/3);ctx.stroke();
+      }
+      ctx.restore();
     }
-  tiles.sort((a,b)=>b.d-a.d).forEach(t=>{
-    fpsPoly(cam,[[t.x,t.y,0],[t.x+1,t.y,0],[t.x+1,t.y+1,0],[t.x,t.y+1,0]],
-      shade(t.color,basement?0.82:0.98),"rgba(90,60,30,.20)",1);
-    if(t.mat==="bois")
-      fpsLine(cam,[t.x+0.06,t.y+0.5,0.01],[t.x+0.94,t.y+0.5,0.01],
-        "rgba(120,80,40,.25)",1.2);
-  });
-  /* murs, meubles, escalier, habitants : triés par profondeur */
-  const draws=[];
-  Object.values(lv.walls).forEach(w=>{
-    const mx=w.side==="x0"?w.x:w.x+0.5,my=w.side==="x0"?w.y+0.5:w.y;
-    draws.push({d:fpsDist(mx,my),fn:()=>fpsWall(cam,w,r,lv)});
-  });
-  lv.objects.forEach(o=>{
-    if(o.garden)return;
-    if(o.x<r.x-0.5||o.x>r.x+r.w+0.5||o.y<r.y-0.5||o.y>r.y+r.h+0.5)return;
-    draws.push({d:fpsDist(o.x+0.5,o.y+0.5)-(o.type==="tapis"?0.4:0),
-      fn:()=>fpsObject(cam,o)});
-  });
+  /* escalier : marches en bois, flèche et destination */
   if(lv.stairs&&(S.levels.length>1||S.basement)){
-    const sx=lv.stairs.x,sy=lv.stairs.y;
-    draws.push({d:fpsDist(sx+0.5,sy+0.5)+0.05,fn:()=>{
-      for(let i=0;i<6;i++){
-        const t=i/6;
-        fpsBox(cam,sx+0.5,sy+0.14+t*0.72,0.92,0.20,0,0.16+i*0.17,
-          i%2?"#a8845c":"#96754e",0);
-      }
-      fpsLine(cam,[sx+0.06,sy+0.06,0.95],[sx+0.06,sy+0.94,1.95],
-        "#6d4c33",4);
-      const st=fpsStairTarget();
-      const p=fpsToCam(cam,sx+0.5,sy+0.5,2.15);
-      if(st&&p[2]>0.3){
-        const s=fpsProject(cam,p);
-        ctx.save();ctx.font="800 "+clamp(cam.focal*0.16/p[2],13,30)+
-          "px 'Source Sans 3',sans-serif";
-        ctx.textAlign="center";ctx.textBaseline="middle";
-        ctx.lineWidth=4;ctx.strokeStyle="rgba(250,248,241,.92)";
-        const label=(st.dir>0?"↑ ":"↓ ")+floorLabel(st.target);
-        ctx.strokeText(label,s[0],s[1]);
-        ctx.fillStyle="#4c1d95";ctx.fillText(label,s[0],s[1]);
-        ctx.restore();
-      }
-    }});
-  }
-  const people=[];
-  S.neighbors.forEach(n=>{if(n.inside)people.push(n);});
-  if(NET.online)NET.players.forEach(n=>{
-    if(n.x>r.x&&n.x<r.x+r.w&&n.y>r.y&&n.y<r.y+r.h)people.push(n);});
-  people.forEach(n=>draws.push({d:fpsDist(n.x,n.y),fn:()=>{
-    const p=fpsToCam(cam,n.x,n.y,0);
-    if(p[2]<0.25)return;
-    const base=fpsProject(cam,p);
-    const hgt=cam.focal*1.72/p[2],wid=hgt*0.72;
+    const [sx,sy]=home2dPt(lv.stairs.x,lv.stairs.y);
     ctx.save();
-    ctx.fillStyle="rgba(28,44,34,.25)";
-    ctx.beginPath();ctx.ellipse(base[0],base[1],wid*0.55,hgt*0.06,0,0,7);ctx.fill();
-    ctx.fillStyle=n.color||"#7c3aed";
-    ctx.beginPath();
-    ctx.roundRect(base[0]-wid/2,base[1]-hgt,wid,hgt,wid*0.22);ctx.fill();
-    ctx.fillStyle=n.skin||"#e8c39a";
-    ctx.beginPath();
-    ctx.roundRect(base[0]-wid*0.34,base[1]-hgt*0.96,wid*0.68,hgt*0.52,wid*0.2);
-    ctx.fill();
-    ctx.fillStyle="#2c2836";
-    ctx.beginPath();ctx.arc(base[0]-wid*0.16,base[1]-hgt*0.74,wid*0.055,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(base[0]+wid*0.16,base[1]-hgt*0.74,wid*0.055,0,7);ctx.fill();
-    ctx.strokeStyle="#2c2836";ctx.lineWidth=Math.max(1.4,wid*0.035);
+    ctx.fillStyle="rgba(58,44,40,.22)";
+    ctx.fillRect(sx+3,sy+s*0.86,s-6,s*0.10);
+    for(let i=0;i<5;i++){
+      ctx.fillStyle=shade("#a8845c",0.82+i*0.07);
+      ctx.fillRect(sx+3,sy+3+i*(s-6)/5,s-6,(s-6)/5-1.5);
+    }
+    ctx.strokeStyle="#6d4c33";ctx.lineWidth=Math.max(2,s*0.05);
     ctx.lineCap="round";ctx.beginPath();
-    ctx.arc(base[0],base[1]-hgt*0.64,wid*0.17,0.3,Math.PI-0.3);ctx.stroke();
-    if(n.bubble&&now()<n.bubbleUntil){
-      ctx.font="700 "+clamp(wid*0.20,11,17)+"px 'Source Sans 3',sans-serif";
-      const tw2=ctx.measureText(n.bubble).width+18;
-      ctx.fillStyle="rgba(255,255,255,.96)";
-      ctx.beginPath();
-      ctx.roundRect(base[0]-tw2/2,base[1]-hgt-34,tw2,26,13);ctx.fill();
-      ctx.fillStyle="#261c40";ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.fillText(n.bubble,base[0],base[1]-hgt-20);
-    }
+    ctx.moveTo(sx+5,sy+s-5);ctx.lineTo(sx+5,sy+5);ctx.stroke();
     ctx.restore();
-  }}));
-  draws.sort((a,b)=>b.d-a.d).forEach(d=>d.fn());
-  /* lumière chaude, nuit douce, vignette */
-  const dark=typeof dayPhase==="function"?dayPhase().dark:0;
-  if(dark>0||basement){
-    ctx.fillStyle="rgba(24,20,48,"+(basement?0.16:dark*0.55)+")";
-    ctx.fillRect(0,0,CW,CH);
+    const st=home2dStairTarget();
+    if(st)home2dPill(sx+s/2,sy+s+13,
+      (st.dir>0?"↑ ":"↓ ")+floorLabel(st.target),
+      "rgba(255,255,255,.94)","#4c1d95",11);
   }
-  const vg=ctx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*0.42,
-    CW/2,CH/2,Math.max(CW,CH)*0.78);
-  vg.addColorStop(0,"rgba(38,28,64,0)");
-  vg.addColorStop(1,"rgba(38,28,64,.30)");
-  ctx.fillStyle=vg;ctx.fillRect(0,0,CW,CH);
-  /* mini-plan dans le coin : on sait toujours où l'on est */
-  if(CW>=340){
-    const mw=96,mh=96*Math.max(0.55,r.h/r.w);
-    const mx=CW-mw-12,my=64;
+  /* paillasson de l'entrée, sous les pieds, jamais sur un visage */
+  if((S.playerFloor||0)===0){
+    const d0=doorInfo(r);
+    const mc=home2dPt(d0.cx-d0.ox*0.42,d0.cy-d0.oy*0.42);
+    const horiz0=d0.oy!==0;
+    ctx.save();ctx.fillStyle="#b06a4a";
+    ctx.beginPath();
+    ctx.roundRect(mc[0]-(horiz0?s*0.36:s*0.20),mc[1]-(horiz0?s*0.20:s*0.36),
+      horiz0?s*0.72:s*0.40,horiz0?s*0.40:s*0.72,5);
+    ctx.fill();ctx.strokeStyle="rgba(90,50,30,.5)";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.restore();
+  }
+  /* cloisons intérieures : derrière les cubes, comme des murs de jeu 2D.
+     Les dessiner après couvrait le front du cube collé au mur. */
+  Object.values(lv.walls||{}).forEach(w=>{
+    const interior=typeof interiorSegment==="function"
+      ?interiorSegment(w):!!w.interior;
+    if(interior)home2dWallSeg(w,r);
+  });
+  /* meubles et habitants triés du fond vers le devant, comme en 2D :
+     un meuble au sud passe devant les pieds du cube, jamais son visage */
+  PLAN.scale=s;PLAN.ox=HOME2D.ox;PLAN.oy=HOME2D.oy;PLAN.game=true;
+  const objects=(lv.objects||[]).filter(o=>!o.garden&&
+    o.x>=r.x-0.5&&o.x<r.x+r.w+0.5&&o.y>=r.y-0.5&&o.y<r.y+r.h+0.5);
+  objects.filter(o=>o.type==="tapis").forEach(drawPlanObject);
+  const draws=[];
+  objects.filter(o=>o.type!=="tapis").forEach(o=>draws.push({
+    y:o.y+(o.layer==="surface"?0.15:0.55),
+    fn:()=>{
+      const [ox,oy]=home2dPt(o.x+0.5,o.y+0.5);
+      ctx.save();ctx.fillStyle="rgba(58,44,40,.18)";
+      ctx.beginPath();ctx.ellipse(ox,oy+s*0.36,s*0.37,s*0.10,0,0,7);
+      ctx.fill();ctx.restore();
+      drawPlanObject(o);
+    }}));
+  const people=[];
+  S.neighbors.forEach(n=>{
+    if(n.x>r.x&&n.x<r.x+r.w&&n.y>r.y&&n.y<r.y+r.h)people.push(n);});
+  if(typeof NET!=="undefined"&&NET.online)NET.players.forEach(n=>{
+    if(n.x>r.x&&n.x<r.x+r.w&&n.y>r.y&&n.y<r.y+r.h)people.push(n);});
+  if(S.life&&S.life.sim&&S.life.sim.children)
+    S.life.sim.children.forEach(c=>{
+      if(c.x>r.x&&c.x<r.x+r.w&&c.y>r.y&&c.y<r.y+r.h)people.push(c);});
+  people.forEach(n=>draws.push({y:n.y+0.31,fn:()=>home2dCube(n,false)}));
+  draws.push({y:S.player.y+0.31,fn:()=>home2dCube(S.player,true)});
+  draws.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
+  PLAN.game=false;
+  /* noms des pièces, en coin, sans cacher le jeu */
+  if(lv.rooms)lv.rooms.forEach(room=>{
+    if(room.w<2||room.h<1)return;
+    if(S.player.x>=room.x&&S.player.x<room.x+room.w&&
+       S.player.y>=room.y&&S.player.y<room.y+room.h)return;
+    const [rx,ry]=home2dPt(room.x,room.y);
+    ctx.save();ctx.font="800 10.5px 'Source Sans 3',sans-serif";
+    const w=ctx.measureText(room.name).width+12;
+    if(w>room.w*s-8){ctx.restore();return;}
+    ctx.fillStyle="rgba(250,248,241,.68)";
+    ctx.beginPath();ctx.roundRect(rx+5,ry+5,w,18,9);ctx.fill();
+    ctx.fillStyle="#453a5e";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(room.name,rx+5+w/2,ry+14.5);ctx.restore();
+  });
+  /* fenêtres dans l'épaisseur des murs, lumière du dehors */
+  const glass=(x,y,w,h)=>{
+    ctx.save();ctx.fillStyle="#cfeaf4";
+    ctx.beginPath();ctx.roundRect(x,y,w,h,4);ctx.fill();
+    ctx.strokeStyle="rgba(69,58,94,.55)";ctx.lineWidth=1.6;ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.4;
+    ctx.beginPath();
+    if(w>=h){ctx.moveTo(x+w/2,y+2);ctx.lineTo(x+w/2,y+h-2);}
+    else{ctx.moveTo(x+2,y+h/2);ctx.lineTo(x+w-2,y+h/2);}
+    ctx.stroke();ctx.restore();};
+  Object.values(lv.walls||{}).forEach(w=>{
+    if(w.type!=="window")return;
+    const interior=typeof interiorSegment==="function"
+      ?interiorSegment(w):!!w.interior;
+    if(interior)return;
+    if(w.side==="y0"&&Math.round(w.y)===Math.round(r.y)){
+      const [wx]=home2dPt(w.x,w.y);
+      glass(wx+s*0.14,hy-bandN+s*0.10,s*0.72,bandN-s*0.20);
+    }else if(w.side==="y0"&&Math.round(w.y)===Math.round(r.y+r.h)){
+      const [wx]=home2dPt(w.x,w.y);
+      glass(wx+s*0.16,hy+hh+s*0.035,s*0.68,bandS-s*0.07);
+    }else if(w.side==="x0"&&Math.round(w.x)===Math.round(r.x)){
+      const [,wy]=home2dPt(w.x,w.y);
+      glass(hx-bandX+s*0.035,wy+s*0.16,bandX-s*0.07,s*0.68);
+    }else if(w.side==="x0"&&Math.round(w.x)===Math.round(r.x+r.w)){
+      const [,wy]=home2dPt(w.x,w.y);
+      glass(hx+hw+s*0.035,wy+s*0.16,bandX-s*0.07,s*0.68);
+    }
+  });
+  /* plinthe intérieure, puis la porte d'entrée et son paillasson */
+  ctx.save();ctx.strokeStyle="rgba(90,64,38,.38)";ctx.lineWidth=2;
+  ctx.strokeRect(hx+1,hy+1,hw-2,hh-2);ctx.restore();
+  if((S.playerFloor||0)===0){
+    const d=doorInfo(r);
+    const [dcx,dcy]=home2dPt(d.cx,d.cy);
+    const horiz=d.oy!==0;
+    const ow=s*0.86,oh=horiz?(d.oy<0?bandN:bandS):bandX;
     ctx.save();
-    ctx.fillStyle="rgba(250,248,241,.92)";
-    ctx.beginPath();ctx.roundRect(mx-5,my-5,mw+10,mh+10,12);ctx.fill();
-    ctx.strokeStyle="rgba(76,29,149,.35)";ctx.lineWidth=1.2;ctx.stroke();
-    const sc=Math.min(mw/r.w,mh/r.h);
-    const ox=mx+(mw-r.w*sc)/2,oy=my+(mh-r.h*sc)/2;
-    if(lv.rooms)lv.rooms.forEach(room=>{
-      ctx.fillStyle=(typeof ROOM_COLORS!=="undefined"&&
-        ROOM_COLORS[room.name])||"#e8dcc4";
-      ctx.fillRect(ox+(room.x-r.x)*sc,oy+(room.y-r.y)*sc,
-        room.w*sc,room.h*sc);
-      ctx.strokeStyle="rgba(69,58,94,.55)";ctx.lineWidth=1.4;
-      ctx.strokeRect(ox+(room.x-r.x)*sc,oy+(room.y-r.y)*sc,
-        room.w*sc,room.h*sc);
-    });
-    if(lv.stairs){
-      ctx.fillStyle="#8a6a4a";
-      ctx.fillRect(ox+(lv.stairs.x-r.x)*sc,oy+(lv.stairs.y-r.y)*sc,sc,sc);
-    }
-    const px=ox+(S.player.x-r.x)*sc,py=oy+(S.player.y-r.y)*sc;
-    ctx.fillStyle="rgba(124,58,237,.28)";
-    ctx.beginPath();ctx.moveTo(px,py);
-    ctx.arc(px,py,17,FPS.yaw-0.55,FPS.yaw+0.55);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#7c3aed";ctx.beginPath();ctx.arc(px,py,4.4,0,7);ctx.fill();
-    ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();
-    ctx.restore();
+    ctx.fillStyle=dark>0.25?"#3d5a4c":"#8ab874";
+    if(horiz)ctx.fillRect(dcx-ow/2,d.oy<0?hy-bandN:hy+hh,ow,oh);
+    else ctx.fillRect(d.ox<0?hx-bandX:hx+hw,dcy-ow/2,oh,ow);
+    /* battant ouvert vers l'intérieur */
+    ctx.strokeStyle="#8a5a3b";ctx.lineWidth=Math.max(3,s*0.09);ctx.lineCap="round";
+    ctx.beginPath();
+    const hx2=dcx-(horiz?ow/2:0),hy2=dcy-(horiz?0:ow/2);
+    ctx.moveTo(hx2,hy2);
+    ctx.lineTo(hx2-d.ox*s*0.72+(horiz?s*0.14:0),
+               hy2-d.oy*s*0.72+(horiz?0:s*0.14));
+    ctx.stroke();ctx.restore();
+    home2dPill(dcx+d.ox*s*0.85,dcy+d.oy*s*0.85,"Entrée · parc",
+      "#7c3aed","#fff",11);
   }
-  if(FPS.fade>0){
-    ctx.fillStyle="rgba(250,248,241,"+(FPS.fade*0.92)+")";
+  /* case visée : petit anneau, on sait où le cube va */
+  if(HOME2D.target){
+    const [tx,ty]=home2dPt(HOME2D.target.x,HOME2D.target.y);
+    const pulse=1+Math.sin(now()/180)*0.12;
+    ctx.save();ctx.strokeStyle="rgba(124,58,237,.85)";
+    ctx.lineWidth=2.4;ctx.beginPath();
+    ctx.ellipse(tx,ty+s*0.18,s*0.26*pulse,s*0.11*pulse,0,0,7);
+    ctx.stroke();ctx.restore();
+  }
+  /* lumière chaude de la pièce, nuit douce aux bords */
+  const warm=ctx.createRadialGradient(hx+hw/2,hy+hh/2,Math.min(hw,hh)*0.25,
+    hx+hw/2,hy+hh/2,Math.max(hw,hh)*0.75);
+  warm.addColorStop(0,"rgba(255,226,160,"+(basement?0.05:0.10+dark*0.10)+")");
+  warm.addColorStop(1,"rgba(24,20,48,"+(basement?0.20:dark*0.22)+")");
+  ctx.fillStyle=warm;ctx.fillRect(0,0,CW,CH);
+  if(HOME2D.fade>0){
+    ctx.fillStyle="rgba(250,248,241,"+(HOME2D.fade*0.92)+")";
     ctx.fillRect(0,0,CW,CH);
-    FPS.fade=Math.max(0,FPS.fade-0.045);
+    HOME2D.fade=Math.max(0,HOME2D.fade-0.045);
   }
 }
+{const tb=$("#home2d-transform");
+ if(tb)tb.onclick=()=>openPlan2D();
+ const xb=$("#home2d-exit");
+ if(xb)xb.onclick=()=>runContextAction("exit-inside");}
 
 /* ---------- Vie de la cité : réputation, événements, entraide ---------- */
 const EVENT_TYPES={
@@ -6321,7 +6357,7 @@ function openPlan2D(){
   S.level=clamp(S.playerFloor||0,S.basement?-1:0,S.levels.length-1);
   if(typeof ensureDefaultPacksAll==="function")ensureDefaultPacksAll();
   openBuild();
-  toast("Plan 2D · "+floorLabel(S.level)+" · redessine à plat, vu du dessus");
+  toast("Transformer · plan 2D "+floorLabel(S.level)+" · même dessus que chez toi, à plat");
 }
 function validateBuildStep(){
   if(BUILD.step===1){
@@ -8434,12 +8470,6 @@ function renderPacksStrip(){
    glisser dessine, glisser hors parcelle déplace. */
 let pointer=null;
 canvas.addEventListener("pointerdown",e=>{
-  /* chez soi, deux pouces : joystick en bas, regard en haut, en même temps */
-  if(typeof fpsActive==="function"&&fpsActive()&&JOY.active&&
-     e.clientY<window.innerHeight/2){
-    FPS.lookId=e.pointerId;FPS.lookX=e.clientX;FPS.lookY=e.clientY;
-    return;
-  }
   canvas.setPointerCapture(e.pointerId);
   const r=canvas.getBoundingClientRect();
   const x=e.clientX-r.left,y=e.clientY-r.top;
@@ -8450,11 +8480,11 @@ canvas.addEventListener("pointerdown",e=>{
     pointer.joy=true;
     joyStart(e);
   }
-  if(S.mode==="explore"&&typeof fpsActive==="function"&&fpsActive()&&!pointer.joy){
-    /* moitié haute chez soi : glisser pour regarder autour */
-    pointer.look=true;
+  if(S.mode==="explore"&&typeof home2dActive==="function"&&home2dActive()&&!pointer.joy){
+    /* chez soi en 2D : toucher une case pour y marcher, glisser pour cadrer */
+    pointer.home=true;
   }
-  if(S.mode==="explore"&&!pointer.joy&&!pointer.look){
+  if(S.mode==="explore"&&!pointer.joy&&!pointer.home){
     /* toucher maintenu : la perspective s'arme, puis glisser vertical */
     const pt=pointer;
     pt.longTimer=setTimeout(()=>{
@@ -8493,12 +8523,6 @@ canvas.addEventListener("pointerdown",e=>{
   }
 });
 canvas.addEventListener("pointermove",e=>{
-  if(typeof FPS!=="undefined"&&FPS.lookId===e.pointerId){
-    FPS.yaw+=(e.clientX-FPS.lookX)*0.0052;
-    FPS.pitch=clamp(FPS.pitch-(e.clientY-FPS.lookY)*0.0034,-0.55,0.55);
-    FPS.lookX=e.clientX;FPS.lookY=e.clientY;
-    return;
-  }
   const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   hover=pickTile(x,y);
   if(!pointer){
@@ -8510,9 +8534,11 @@ canvas.addEventListener("pointermove",e=>{
     pointer.moved=true;
     if(pointer.longTimer&&!pointer.tiltDrag){clearTimeout(pointer.longTimer);pointer.longTimer=null;}
   }
-  if(pointer.look){
-    FPS.yaw+=dx*0.0052;
-    FPS.pitch=clamp(FPS.pitch-dy*0.0034,-0.55,0.55);
+  if(pointer.home){
+    if(pointer.moved){
+      HOME2D.panX=clamp(HOME2D.panX+dx,-CW*0.4,CW*0.4);
+      HOME2D.panY=clamp(HOME2D.panY+dy,-CH*0.4,CH*0.4);
+    }
     pointer.x=x;pointer.y=y;return;
   }
   if(pointer.tiltDrag){
@@ -8555,7 +8581,9 @@ function endPointer(e,cancelled){
     const jx=pointer.startX,jy=pointer.startY;
     pointer=null;joyEnd();
     if(!quick||cancelled||S.mode!=="explore")return;
-    /* toucher bref : on nomme ce qu'on touche et on y va */
+    /* toucher bref : chez soi, le cube marche jusqu'à la case visée */
+    if(typeof home2dActive==="function"&&home2dActive()){
+      handleHomeTap(jx,jy);return;}
     if(handleExploreTap(jx,jy))return;
     return;
   }
@@ -8656,7 +8684,10 @@ function endPointer(e,cancelled){
     if(buildDrag){const ghost=BUILD.ghost;BUILD.ghost=null;commitGhost(ghost);}
     return;
   }
-  if(typeof fpsActive==="function"&&fpsActive())return;
+  if(typeof home2dActive==="function"&&home2dActive()){
+    if(!cancelled&&wasClick)handleHomeTap(x,y);
+    return;
+  }
   if(cancelled||!wasClick)return;
   handleExploreTap(x,y);
 }
@@ -8695,12 +8726,8 @@ function handleExploreTap(x,y){
   return true;
 }
 canvas.addEventListener("pointerleave",()=>{if(!pointer){hover=null;BUILD.ghost=null;}});
-canvas.addEventListener("pointerup",e=>{
-  if(typeof FPS!=="undefined"&&FPS.lookId===e.pointerId){FPS.lookId=null;return;}
-  endPointer(e,false);});
-canvas.addEventListener("pointercancel",e=>{
-  if(typeof FPS!=="undefined"&&FPS.lookId===e.pointerId){FPS.lookId=null;return;}
-  endPointer(e,true);});
+canvas.addEventListener("pointerup",e=>endPointer(e,false));
+canvas.addEventListener("pointercancel",e=>endPointer(e,true));
 /* Zoom libre : boutons + / − (appui = pas doux, maintien = fluide),
    pincement ancré sous les doigts, molette ancrée au curseur,
    double-toucher. De la ville à l'intérieur d'une pièce. */
@@ -8721,6 +8748,8 @@ function zoomToAnimated(sx,sy,target){
   requestAnimationFrame(anim);
 }
 function zoomStep(f){
+  if(typeof home2dActive==="function"&&home2dActive()){
+    home2dZoomAt(CW/2,CH/2,f);return;}
   if(typeof planActive==="function"&&planActive()){
     planZoomAt(CW/2,CH/2,PLAN.scale*f);return;}
   const a=zoomAnchor();
@@ -8746,6 +8775,7 @@ wireZoom("#zoom-out",0.86);
 {const zh=$("#zoom-home");if(zh){zh.title="Cadrer ta maison";zh.setAttribute("aria-label","Cadrer ta maison");
   zh.onclick=()=>{
     zoomTarget=null;
+    if(typeof home2dActive==="function"&&home2dActive()){home2dResetView();return;}
     if(typeof planActive==="function"&&planActive()){fitPlan(true);return;}
     const r=gladeRect();
     if(r){CAM.follow=false;focusOn(r.x+r.w/2,r.y+r.h/2,0.72);}
@@ -8757,8 +8787,8 @@ canvas.addEventListener("wheel",e=>{
   const x=e.clientX-r.left,y=e.clientY-r.top;
   if(typeof planActive==="function"&&planActive()){
     planZoomAt(x,y,PLAN.scale*(e.deltaY<0?1.13:0.885));return;}
-  if(typeof fpsActive==="function"&&fpsActive()){
-    FPS.pitch=clamp(FPS.pitch+(e.deltaY<0?0.06:-0.06),-0.55,0.55);return;}
+  if(typeof home2dActive==="function"&&home2dActive()){
+    home2dZoomAt(x,y,e.deltaY<0?1.13:0.885);return;}
   zoomTarget=null;zoomFollowCheck(x,y);
   zoomAt(x,y,cam.scale*(e.deltaY<0?1.13:0.885));
 },{passive:false});
@@ -8767,8 +8797,22 @@ canvas.addEventListener("pointerdown",e=>{pinchPts.set(e.pointerId,[e.clientX,e.
 canvas.addEventListener("pointermove",e=>{
   if(!pinchPts.has(e.pointerId))return;
   pinchPts.set(e.pointerId,[e.clientX,e.clientY]);
-  if(typeof fpsActive==="function"&&fpsActive())return;
   if(pinchPts.size===2){
+    if(typeof home2dActive==="function"&&home2dActive()){
+      const pts2=[...pinchPts.values()];
+      const d2=Math.hypot(pts2[0][0]-pts2[1][0],pts2[0][1]-pts2[1][1]);
+      const rect3=canvas.getBoundingClientRect();
+      const mid3=[(pts2[0][0]+pts2[1][0])/2-rect3.left,
+                  (pts2[0][1]+pts2[1][1])/2-rect3.top];
+      if(pinchDist>0&&pinchMid){
+        HOME2D.panX=clamp(HOME2D.panX+mid3[0]-pinchMid[0],-CW*0.4,CW*0.4);
+        HOME2D.panY=clamp(HOME2D.panY+mid3[1]-pinchMid[1],-CH*0.4,CH*0.4);
+        home2dZoomAt(mid3[0],mid3[1],d2/pinchDist);
+      }
+      pinchDist=d2;pinchMid=mid3;pinchAngle=null;
+      pointer=null;BUILD.ghost=null;BUILD.gladeGhost=null;joyEnd();
+      return;
+    }
     const pts=[...pinchPts.values()];
     const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
     const ang=Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0]);
@@ -8817,18 +8861,17 @@ window.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();buildRedo();return;}
   if(e.key==="+"||e.key==="="){zoomStep(1.18);return;}
   if(e.key==="-"){zoomStep(0.85);return;}
-  if(typeof fpsActive==="function"&&fpsActive()){
-    FPS.manualUntil=now()+600;
-    const fx=Math.cos(FPS.yaw),fy=Math.sin(FPS.yaw),rx=-fy,ry=fx;
-    const fwd=(e.key==="ArrowUp"||e.key==="z"||e.key==="Z")?1.6
-      :(e.key==="ArrowDown"||e.key==="s"||e.key==="S")?-1.6:0;
-    const strafe=(e.key==="d"||e.key==="D")?1.2:(e.key==="q"||e.key==="Q")?-1.2:0;
-    if(e.key==="ArrowLeft"){FPS.yaw-=0.28;return;}
-    if(e.key==="ArrowRight"){FPS.yaw+=0.28;return;}
-    if(fwd||strafe){
+  if(typeof home2dActive==="function"&&home2dActive()){
+    HOME2D.manualUntil=now()+900;HOME2D.target=null;
+    const dir2={"ArrowUp":[0,-1],"z":[0,-1],"Z":[0,-1],
+      "ArrowDown":[0,1],"s":[0,1],"S":[0,1],
+      "ArrowLeft":[-1,0],"q":[-1,0],"Q":[-1,0],
+      "ArrowRight":[1,0],"d":[1,0],"D":[1,0]}[e.key];
+    if(dir2){
+      e.preventDefault();
       S.player.path=null;
-      S.player.tx=S.player.x+fx*fwd+rx*strafe;
-      S.player.ty=S.player.y+fy*fwd+ry*strafe;
+      S.player.tx=S.player.x+dir2[0]*1.6;
+      S.player.ty=S.player.y+dir2[1]*1.6;
     }
     return;
   }
@@ -9083,7 +9126,8 @@ function frame(){
   const t=now(),dt=Math.min(0.05,(t-lastFrame)/1000);lastFrame=t;
   const pxBefore=S.player.x,pyBefore=S.player.y;
   const longTrip=S.player.path&&S.player.path.length>1;
-  movePerson(S.player,dt,(longTrip?6.4:4.3)*(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1));
+  const atHome2d=typeof home2dActive==="function"&&home2dActive();
+  movePerson(S.player,dt,(atHome2d?2.7:longTrip?6.4:4.3)*(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1));
   if(typeof asmrFootsteps==="function")asmrFootsteps(Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
   if(S.life&&S.life.inside!=="vehicule"&&S.life.inside!=="batiment"){
     const hr2=gladeRect();
@@ -9092,10 +9136,9 @@ function frame(){
     S.life.inside=inH?"maison":null;
     if(!inH)S.playerFloor=0;
   }
-  if(typeof fpsFrame==="function")
-    fpsFrame(dt,Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
-  if(CAM.follow&&S.mode==="explore"&&
-     !(typeof fpsActive==="function"&&fpsActive())){
+  if(typeof home2dFrame==="function")
+    home2dFrame(dt,Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
+  if(CAM.follow&&S.mode==="explore"&&!atHome2d){
     const pp=iso(S.player.x,S.player.y,0);
     const k=Math.min(1,dt*4.5);
     cam.ox+=(CW/2-pp[0])*k;cam.oy+=(CH*0.54-pp[1])*k;
@@ -11466,7 +11509,7 @@ function contextActions(){
   if(inHouse){
     const floors=accessibleFloors(),cur=S.playerFloor||0;
     /* Redessiner l'intérieur se fait en plan 2D, vu du dessus */
-    acts.push(["plan-2d","Plan 2D · redessiner l'intérieur"]);
+    acts.push(["plan-2d","Transformer l'intérieur · plan 2D"]);
     if(floors.some(i=>i>cur))acts.push(["floor-up","↑ Monter d'un étage"]);
     if(floors.some(i=>i<cur))acts.push(["floor-down","↓ Descendre d'un étage"]);
     if(S.basement&&cur!==-1)acts.push(["floor-basement","Aller au sous-sol"]);
@@ -12980,17 +13023,14 @@ document.addEventListener("fullscreenchange",()=>{
 const JOY={active:false,x:0,y:0,id:null};
 function joyLoop(){
   if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"&&
-     typeof fpsActive==="function"&&fpsActive()){
-    /* première personne : avancer, reculer, pas de côté, à hauteur des yeux */
-    FPS.manualUntil=now()+450;
-    const fx=Math.cos(FPS.yaw),fy=Math.sin(FPS.yaw);
-    const rx=-fy,ry=fx;
-    const mx=fx*(-JOY.y)+rx*JOY.x,my=fy*(-JOY.y)+ry*JOY.x;
-    const m=Math.hypot(mx,my)||1;
-    const speed=2.1*Math.min(1,Math.hypot(JOY.x,JOY.y)+0.25);
+     typeof home2dActive==="function"&&home2dActive()){
+    /* intérieur 2D : le pouce pousse le cube dans les axes de l'écran */
+    HOME2D.manualUntil=now()+450;HOME2D.target=null;
+    const m=Math.hypot(JOY.x,JOY.y)||1;
+    const speed=2.1*Math.min(1,m+0.25);
     S.player.path=null;
-    S.player.tx=S.player.x+mx/m*speed;
-    S.player.ty=S.player.y+my/m*speed;
+    S.player.tx=S.player.x+JOY.x/m*speed;
+    S.player.ty=S.player.y+JOY.y/m*speed;
   }else if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"){
     CAM.follow=true;
     const wx=JOY.x*0.5+JOY.y, wy=JOY.y-JOY.x*0.5;
