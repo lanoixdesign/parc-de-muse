@@ -1531,6 +1531,25 @@
   @media (prefers-color-scheme: dark){.id-code{color:#e9e2ff}}
   .id-row{display:flex;gap:8px;width:100%}
   .id-row .btn{flex:1;padding:13px;font-size:16px;border-radius:12px}
+  /* Signalisation claire quand l'identifiant est copié */
+  #btn-copy-id{transition:background .25s ease}
+  #btn-copy-id.copied{background:#0f766e;color:#fff;animation:copyPop .35s ease}
+  @keyframes copyPop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+  .id-code.copied{border-style:solid;border-color:var(--turquoise);background:#e6fbf7}
+  .copy-confirm{display:none;margin:0;width:100%;text-align:center;font-size:14.5px;
+    font-weight:700;line-height:1.4;color:#0f766e}
+  .copy-confirm.show{display:block;animation:copyFade .3s ease}
+  .copy-confirm.error{color:#c2410c}
+  @keyframes copyFade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+  @media (prefers-color-scheme: dark){
+    .id-code.copied{background:#123f3a}
+    .copy-confirm{color:#5eead4}
+    .copy-confirm.error{color:#fdba74}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #btn-copy-id{transition:none}
+    #btn-copy-id.copied,.copy-confirm.show{animation:none}
+  }
   #btn-id-play{width:100%;padding:16px;font-size:20px;font-weight:700;border-radius:14px}
   .profile-list{display:flex;flex-direction:column;gap:8px;width:100%}
   .profile-list button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel2);
@@ -1859,6 +1878,7 @@
       <div class="id-row">
         <button type="button" class="btn" id="btn-copy-id">Copier mon identifiant</button>
       </div>
+      <p class="copy-confirm" id="copy-confirm" role="status" aria-live="polite"></p>
       <button class="btn coral" id="btn-id-play">Jouer</button>
     </section>
     <section class="entry-screen" id="entry-screen-reconnect" aria-label="Retrouver mon compte">
@@ -10335,23 +10355,60 @@ function syncPlayerIdUI(){
   ACCOUNT.pseudo=cleanPseudo(ACCOUNT.pseudo)||"Mim";
   const profile=currentProfile();
   rememberProfile(profile);
-  const el=$("#player-id");if(el)el.textContent=profileId(profile);
+  const el=$("#player-id");
+  if(el){el.textContent=profileId(profile);el.classList.remove("copied");}
+  /* Chaque arrivée sur cet écran repart sans signalisation de copie. */
+  const copyBtn=$("#btn-copy-id");
+  if(copyBtn){copyBtn.textContent="Copier mon identifiant";
+    copyBtn.classList.remove("copied");copyBtn.removeAttribute("aria-label");}
+  const msg=$("#copy-confirm");
+  if(msg){msg.textContent="";msg.classList.remove("show","error");}
   const play=$("#btn-id-play");
   if(play)play.textContent="Jouer à "+entryCityName();
 }
+/* Signalisation claire de la copie : bouton « ✓ Copié ! » en turquoise,
+   message de confirmation sous le bouton, vibration légère sur mobile.
+   L'état reste affiché jusqu'à la sortie de l'écran ; retoucher le
+   bouton recopie et rejoue la signalisation. */
+function signalIdCopied(){
+  const btn=$("#btn-copy-id"),code=$("#player-id"),msg=$("#copy-confirm");
+  if(btn){
+    btn.textContent="✓ Copié !";
+    btn.classList.remove("copied");void btn.offsetWidth; /* rejoue le petit pop */
+    btn.classList.add("copied");
+    btn.setAttribute("aria-label","Identifiant copié. Toucher pour copier à nouveau");
+  }
+  if(code)code.classList.add("copied");
+  if(msg){
+    msg.textContent="✓ Identifiant copié — colle-le où tu veux le garder.";
+    msg.classList.remove("error");msg.classList.add("show");
+  }
+  try{if(navigator.vibrate)navigator.vibrate(35);}catch(e){}
+  toast("✓ Identifiant copié");
+}
+function signalIdCopyFailed(){
+  const msg=$("#copy-confirm");
+  if(msg){
+    msg.textContent="Copie impossible : note ton identifiant à la main.";
+    msg.classList.add("show","error");
+  }
+  toast("Copie impossible : note ton identifiant");
+}
 function copyPlayerId(){
   const id=playerId();
-  const done=()=>toast("Identifiant copié ✓ Note-le bien.");
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(id).then(done).catch(()=>fallbackCopyId(id,done));
-  }else fallbackCopyId(id,done);
+    navigator.clipboard.writeText(id).then(signalIdCopied)
+      .catch(()=>fallbackCopyId(id));
+  }else fallbackCopyId(id);
 }
-function fallbackCopyId(id,done){
+function fallbackCopyId(id){
   const ta=document.createElement("textarea");
   ta.value=id;ta.style.position="fixed";ta.style.opacity="0";
   document.body.appendChild(ta);ta.select();
-  try{document.execCommand("copy");done();}
-  catch(e){toast("Copie impossible : note ton identifiant.");}
+  try{
+    if(!document.execCommand("copy"))throw new Error("copy refused");
+    signalIdCopied();
+  }catch(e){signalIdCopyFailed();}
   ta.remove();
 }
 function updateEntryUI(){
