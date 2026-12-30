@@ -1570,6 +1570,10 @@
   .profile-dot{width:34px;height:34px;border-radius:10px;flex:none;border:1px solid rgba(38,28,64,.15)}
   .profile-list .p-name{font-weight:700;font-size:16px;line-height:1.2}
   .profile-list .p-city{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+  .profile-list .p-play{margin-left:auto;color:var(--violet);font-weight:800;font-size:14px;white-space:nowrap}
+  @media (prefers-color-scheme: dark){.profile-list .p-play{color:#c4b5fd}}
+  #phone-accounts{max-height:46dvh;overflow-y:auto}
+  #btn-new-account{width:100%;padding:15px;font-size:18px;font-weight:700;border-radius:14px}
   #reconnect-id{width:100%;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
     font-size:14px;padding:13px 12px}
   #btn-reconnect-go{width:100%;padding:14px;font-size:17px;font-weight:700;border-radius:14px}
@@ -2858,9 +2862,20 @@
 </div>
 
 <!-- Entrée : d'abord la ville, ensuite le pseudo et le cube -->
-<div class="overlay open" id="entry" data-screen="city">
+<div class="overlay open" id="entry" data-screen="accounts">
   <div class="sheet">
-    <section class="entry-screen on" id="entry-screen-city" aria-label="Choisis ta ville">
+    <section class="entry-screen on" id="entry-screen-accounts" aria-label="Avec quel compte veux-tu jouer ?">
+      <div class="entry-head">
+        <span aria-hidden="true"></span>
+        <h1>Qui joue ?</h1>
+        <span aria-hidden="true"></span>
+      </div>
+      <p class="entry-sub">Avec quel compte veux-tu jouer ?</p>
+      <div class="profile-list" id="phone-accounts"></div>
+      <button type="button" class="btn coral" id="btn-new-account">Nouveau compte</button>
+      <button type="button" class="entry-link" id="btn-accounts-id">J'ai un identifiant</button>
+    </section>
+    <section class="entry-screen" id="entry-screen-city" aria-label="Choisis ta ville">
       <div class="entry-head">
         <span class="entry-count">1 / 3</span>
         <h1>Choisis ta ville</h1>
@@ -2896,7 +2911,7 @@
         </button>
       </div>
       <button class="btn coral" id="btn-entry-next" disabled>Continuer</button>
-      <button type="button" class="entry-link" id="btn-open-reconnect">J'ai un identifiant</button>
+      <button type="button" class="entry-link" id="btn-city-accounts">← Qui joue ?</button>
     </section>
     <section class="entry-screen entry-one" id="entry-screen-look" aria-label="Ton pseudo et ton cube">
       <div class="entry-head">
@@ -2926,7 +2941,7 @@
     </section>
     <section class="entry-screen" id="entry-screen-reconnect" aria-label="Retrouver mon compte">
       <div class="entry-head">
-        <button type="button" class="entry-back" id="btn-reconnect-back">← Ville</button>
+        <button type="button" class="entry-back" id="btn-reconnect-back">← Comptes</button>
         <h1>Bon retour</h1>
         <span aria-hidden="true"></span>
       </div>
@@ -18779,14 +18794,14 @@ function syncEntryCityUI(){
 function showEntryScreen(screen){
   const entry=$("#entry");if(!entry)return;
   entry.dataset.screen=screen;
-  ["city","look","id","reconnect"].forEach(name=>{
+  ["accounts","city","look","id","reconnect"].forEach(name=>{
     const el=$("#entry-screen-"+name);
     if(el)el.classList.toggle("on",screen===name);
   });
   syncEntryCityUI();
   if(screen==="look"){drawAccountPreview();animateAccountPreview();}
   if(screen==="id")syncPlayerIdUI();
-  if(screen==="reconnect")renderKnownProfiles();
+  if(screen==="reconnect"||screen==="accounts")renderKnownProfiles();
 }
 /* ----- Identifiant unique, aucun mot de passe -----
    L'identifiant porte le profil (pseudo, ville, couleur, accessoire) :
@@ -18843,42 +18858,86 @@ function parsePlayerId(text){
     color:"#"+parts[2].toLowerCase(),
     accessory:ID_ACCESSORIES[Number(parts[3])]||"aucun"};
 }
-const KNOWN_PROFILES=[];
+/* Comptes existant sur ce téléphone : lus à l'ouverture et
+   proposés sur « Qui joue ? », comme l'ancienne version. Ils
+   restent sur le téléphone (même stockage local que
+   parc-machine-id) ; on relit aussi tout identifiant MIMS-…
+   laissé par une ancienne version sur ce même téléphone. */
+const ACCOUNTS_KEY="mimspark-comptes";
+function validProfile(p){
+  if(!p||typeof p!=="object")return null;
+  const pseudo=cleanPseudo(p.pseudo);
+  if(!pseudo||!/^#[0-9a-fA-F]{6}$/.test(p.color||""))return null;
+  return {pseudo:pseudo,city:p.city==="riveclaire"?"riveclaire":"valfleur",
+    color:String(p.color).toLowerCase(),
+    accessory:ID_ACCESSORIES.includes(p.accessory)?p.accessory:"aucun"};
+}
+function loadKnownProfiles(){
+  const found=[],seen=new Set();
+  const add=p=>{const v=validProfile(p);if(!v)return;
+    const id=profileId(v);if(seen.has(id))return;seen.add(id);found.push(v);};
+  try{
+    const raw=localStorage.getItem(ACCOUNTS_KEY);
+    if(raw)JSON.parse(raw).forEach(add);
+    for(let i=0;i<localStorage.length&&found.length<8;i++){
+      const key=localStorage.key(i);
+      if(!key||key===ACCOUNTS_KEY)continue;
+      const value=localStorage.getItem(key)||"";
+      (value.match(/MIMS(?:-[A-Z2-7]{4}){3,}/g)||[])
+        .forEach(code=>add(parsePlayerId(code)));
+    }
+  }catch(e){}
+  return found.slice(0,8);
+}
+const KNOWN_PROFILES=loadKnownProfiles();
 function rememberProfile(profile){
-  const id=profileId(profile);
+  const valid=validProfile(profile);if(!valid)return;
+  const id=profileId(valid);
   const existing=KNOWN_PROFILES.findIndex(p=>profileId(p)===id);
   if(existing>=0)KNOWN_PROFILES.splice(existing,1);
-  KNOWN_PROFILES.unshift(profile);
+  KNOWN_PROFILES.unshift(valid);
+  KNOWN_PROFILES.length=Math.min(KNOWN_PROFILES.length,8);
+  try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(KNOWN_PROFILES));}catch(e){}
 }
-function applyProfile(profile){
+function applyProfile(profile,playNow){
   ACCOUNT.pseudo=profile.pseudo;
   chosenCity=profile.city;entryCityChosen=true;
   const look=accountLook();
   look.outfitColor=profile.color;look.accessory=profile.accessory;
   applyAccountLook();syncAccountUI();updateEntryUI();
   rememberProfile(profile);
-  showEntryScreen("look");
   toast("Bon retour, "+profile.pseudo+" · "+entryCityName());
+  if(playNow)enterPark();
+  else showEntryScreen("look");
 }
-function renderKnownProfiles(){
-  const box=$("#known-profiles");if(!box)return;
-  const or=$("#reconnect-or");
+function fillProfileList(box,emptyText){
+  if(!box)return;
   if(!KNOWN_PROFILES.length){
-    box.innerHTML='<p class="entry-sub">Aucun profil</p>';
-    if(or)or.textContent="avec ton identifiant";
+    box.innerHTML='<p class="entry-sub"></p>';
+    box.querySelector("p").textContent=emptyText;
     return;
   }
-  if(or)or.textContent="ou avec ton identifiant";
   box.innerHTML=KNOWN_PROFILES.map((p,i)=>
-    '<button type="button" data-known-profile="'+i+'">'+
+    '<button type="button" data-known-profile="'+i+'" aria-label="Jouer avec ce compte">'+
     '<span class="profile-dot" style="background:'+p.color+'"></span>'+
     '<span><span class="p-name"></span><span class="p-city">'+
-    (p.city==="riveclaire"?"Riveclaire":"Valfleur")+'</span></span></button>').join("");
+    (p.city==="riveclaire"?"Riveclaire":"Valfleur")+'</span></span>'+
+    '<span class="p-play">Jouer ›</span></button>').join("");
   box.querySelectorAll("[data-known-profile]").forEach(btn=>{
     const profile=KNOWN_PROFILES[Number(btn.dataset.knownProfile)];
     btn.querySelector(".p-name").textContent=profile.pseudo;
-    btn.onclick=()=>applyProfile(profile);
+    btn.setAttribute("aria-label","Jouer avec "+profile.pseudo);
+    btn.onclick=()=>applyProfile(profile,true);
   });
+}
+function renderKnownProfiles(){
+  fillProfileList($("#phone-accounts"),"Aucun compte sur ce téléphone");
+  fillProfileList($("#known-profiles"),"Aucun compte sur ce téléphone");
+  const or=$("#reconnect-or");
+  if(or)or.textContent=KNOWN_PROFILES.length
+    ?"ou avec ton identifiant":"avec ton identifiant";
+  const nouveau=$("#btn-new-account");
+  if(nouveau)nouveau.className="btn"+(KNOWN_PROFILES.length?" ghost":" coral");
 }
 function syncPlayerIdUI(){
   ACCOUNT.pseudo=cleanPseudo(ACCOUNT.pseudo)||"Mim";
@@ -18953,7 +19012,7 @@ function openAccount(){
   $("#entry").classList.add("open");
   if(ACCOUNT.created){chosenCity=S.homeCityId||chosenCity;entryCityChosen=true;
     showEntryScreen("look");}
-  else showEntryScreen(entryCityChosen?"look":"city");
+  else showEntryScreen(entryCityChosen?"look":"accounts");
   updateEntryUI();
   animateAccountPreview();
 }
@@ -18962,6 +19021,7 @@ function enterPark(){
   const name=cleanPseudo(ACCOUNT.pseudo)||"Mim";
   if(typeof prepareEntryCity==="function")prepareEntryCity();
   ACCOUNT.pseudo=name;ACCOUNT.ageConfirmed=true;ENTRY_STATE.ageOk=true;
+  rememberProfile(currentProfile());
   ENTRY_STATE.charterRead=true;applyAccountLook();
   const firstEntry=!ACCOUNT.created;
   ACCOUNT.created=true;ACCOUNT.charterAccepted=true;
@@ -21572,8 +21632,13 @@ function bindCreatorUI(){
   });
   $("#btn-entry-next").onclick=()=>{if(entryCityChosen)showEntryScreen("look");};
   $("#btn-entry-back").onclick=()=>showEntryScreen("city");
-  $("#btn-open-reconnect").onclick=()=>showEntryScreen("reconnect");
-  $("#btn-reconnect-back").onclick=()=>showEntryScreen("city");
+  $("#btn-new-account").onclick=()=>{
+    ACCOUNT.pseudo="";entryCityChosen=false;syncAccountUI();
+    showEntryScreen("city");
+  };
+  $("#btn-accounts-id").onclick=()=>showEntryScreen("reconnect");
+  $("#btn-city-accounts").onclick=()=>showEntryScreen("accounts");
+  $("#btn-reconnect-back").onclick=()=>showEntryScreen("accounts");
   $("#btn-id-back").onclick=()=>showEntryScreen("look");
   $("#btn-copy-id").onclick=copyPlayerId;
   $("#btn-id-play").onclick=enterPark;
@@ -21659,6 +21724,7 @@ function bindCreatorUI(){
     else if(ASMR.enabled)ASMR.ctx.resume();
   });
   syncSoundUI();syncFounderHUD();
+  showEntryScreen("accounts");
 }
 bindCreatorUI();
 
