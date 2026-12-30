@@ -2467,6 +2467,29 @@
   @media (prefers-color-scheme:dark){
     #power-pill{background:rgba(32,23,56,.95);color:#e9e2ff}}
   @media (max-width:760px){#power-pill{left:8px;top:74px}}
+  /* Exploration par personne : % sous le nom de la ville, carte foncée
+     là où ce n'est pas encore découvert, parcelles débloquées par niveau */
+  .city-badge{cursor:pointer}
+  .city-badge small{display:block!important;font-size:10px;color:var(--muted);
+    font-weight:800;line-height:1.15;white-space:nowrap}
+  #map-expl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 10px;
+    font-size:12.5px;font-weight:800;color:var(--ink)}
+  #map-expl .chip{background:var(--chip);border:1px solid var(--line);
+    border-radius:999px;padding:4px 10px;white-space:nowrap}
+  #map-expl .chip.dark{background:#22343e;color:#e8f0ee;border-color:#22343e}
+  #map-expl .chip.open{background:#e0f5f1;color:#0f766e;border-color:#99ddd2}
+  #map-expl .chip.lock{background:#f3e8e8;color:#8a4a4a;border-color:#e3c8c8}
+  @media (prefers-color-scheme:dark){
+    #map-expl .chip.open{background:#123c36;color:#7fe0d2}
+    #map-expl .chip.lock{background:#3d2626;color:#e8b4b4}}
+  .expl-bar{height:12px;border-radius:99px;background:rgba(0,0,0,.12);
+    overflow:hidden;margin:8px 0 4px}
+  .expl-bar .fill{height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#14b8a6,#7c3aed);transition:width .6s}
+  .expl-row{display:flex;align-items:center;gap:8px;padding:6px 0;
+    border-bottom:1px dashed var(--line);font-size:13px;font-weight:700}
+  .expl-row:last-child{border-bottom:0}
+  .expl-row .who{flex:1;min-width:0;overflow-wrap:anywhere}
 
   /* ===== ? sous le T, boutons transparents au repos =====
      Le ? descend sous le T, aligné à droite, un peu plus bas
@@ -2704,6 +2727,7 @@
             <button data-step="50">+50 MC</button>
           </div>
         </div>
+        <div id="expl-parcels"></div>
         <div id="auction-cards"></div>
         <div class="label">Parcelles</div>
         <div id="parcel-values"></div>
@@ -2927,9 +2951,11 @@
     <div class="sheet-head"><h2>Valfleur</h2>
       <button class="info-btn" data-info="map" aria-label="Aide carte">i</button>
       <button class="icon-btn" id="map-close" aria-label="Fermer la carte">✕</button></div>
+    <div id="map-expl" aria-live="polite"></div>
     <canvas id="map-canvas" width="720" height="560" aria-label="Carte"></canvas>
     <div class="map-actions">
       <button class="btn ghost" id="map-home">⌂ Ma maison</button>
+      <button class="btn ghost" id="map-cabin" hidden>Cabane</button>
       <button class="btn ghost" id="map-park">Fontaine</button>
       <button class="btn" id="map-ok">Fermer</button>
     </div>
@@ -3341,6 +3367,8 @@ function freshState(cityId){
     prestigeLevel:1, homeCityId:city.id, cityVault:{},
     foreignParcel:null, /* parcelle à acquérir quand on voyage */
     homeSale:null, /* vente du titre de propriété, avant déménagement */
+    exploration:null, /* zones découvertes par cette personne, dans cette ville */
+    cabin:null, /* cabane de forêt, niveau d'exploration élevé, hors parcelle */
     dirt:{home:[],city:[],seq:0,activity:0,lastCityAt:0,lastX:12.5,lastY:16.8}, /* détritus maison + ville */
     yard:{grass:34,lastMowAt:0,absenceDays:0,awaySince:0,lastHomeAt:0} /* herbe + absence */
   };
@@ -4770,6 +4798,14 @@ function placeLabels(){
     else if(lot.status==="propose")add(cx,cy,"Parcelle commune · à proposer","rgba(240,236,220,.97)");
     else if(lot.status==="construction")add(cx,cy,BUILDINGS[lot.type].name+" · "+Math.round(lot.progress*100)+" %","rgba(240,236,220,.97)");
   });
+  if(S.cabin)add(S.cabin.x+1.5,S.cabin.y+3.1,"Ta cabane","rgba(240,232,214,.97)");
+  if(typeof nearestFarParcel==="function"){
+    const far=nearestFarParcel(20);
+    if(far)add(far.rect.x+far.rect.w/2,far.rect.y+far.rect.h+0.3,
+      far.unlocked?"Parcelle libre · "+fmt(far.price)+" MC"
+        :"Parcelle · exploration niv. "+far.required,
+      far.unlocked?"rgba(224,245,241,.97)":"rgba(243,232,232,.97)");
+  }
   return list;
 }
 function tapLabelAt(sx,sy){
@@ -4790,7 +4826,10 @@ function tapLabelAt(sx,sy){
   const near=[...S.neighbors,...NET.players.values()].map(n=>({n,p:iso(n.x,n.y,0)}))
     .filter(o=>!o.n.inside&&Math.hypot(o.p[0]-sx,o.p[1]-26*cam.scale-sy)<52)
     .sort((a,b)=>Math.hypot(a.p[0]-sx,a.p[1]-sy)-Math.hypot(b.p[0]-sx,b.p[1]-sy))[0];
-  if(near){tappedLabel={x:near.n.x,y:near.n.y,text:near.n.remote?near.n.name:speakerLabel(near.n),
+  if(near){tappedLabel={x:near.n.x,y:near.n.y,
+    text:(near.n.remote?near.n.name:speakerLabel(near.n))+
+      (near.n.remote&&Number.isFinite(near.n.explPct)
+        ?" · exploration "+explFmt(near.n.explPct)+" % · niv. "+(near.n.explLevel||1):""),
     bg:"rgba(250,248,241,.97)",until:now()+6000};return true;}
   const hit=placeLabels().map(l=>({l,p:iso(l.x,l.y,0)}))
     .filter(o=>Math.hypot(o.p[0]-sx,o.p[1]-sy)<68)
@@ -5690,6 +5729,16 @@ function draw(){
         }
       }
     }
+    /* Terrain pas encore découvert par cette personne : foncé, comme
+       sur la carte. Le voile ne couvre que le sol : arbres, rochers et
+       bordures restent nets, on ne se bloque jamais sur de l'invisible. */
+    if(S.entered&&S.mode==="explore"&&
+       !(typeof SHARE_RENDER!=="undefined"&&SHARE_RENDER)&&
+       typeof explDiscoveredAt==="function"&&!explDiscoveredAt(x+0.5,y+0.5)){
+      const nearClear=explDiscoveredAt(x-1.5,y+0.5)||explDiscoveredAt(x+1.5,y+0.5)||
+        explDiscoveredAt(x+0.5,y-1.5)||explDiscoveredAt(x+0.5,y+1.5);
+      diamond(x,y,0.9,nearClear?"rgba(18,34,40,.17)":"rgba(18,34,40,.33)");
+    }
   }
   /* bordures propres des parcelles vides */
   const parcelBorder=(r,stroke,lw,dash)=>{
@@ -5759,6 +5808,8 @@ function draw(){
         fn:()=>drawGrassTufts(r,grassLevel(),4242,null)}));
   }
   if(typeof collectWorldEntities==="function")collectWorldEntities(draws,season,treeCol);
+  if(S.cabin&&typeof drawCabin==="function")
+    draws.push({d:dep(S.cabin.x+1.5,S.cabin.y+2.6)+0.9,fn:()=>drawCabin()});
   if(typeof collectCreatorWorld==="function")collectCreatorWorld(draws);
   /* lampadaire devant la maison terminée */
   if(houseFinished()){
@@ -7589,7 +7640,8 @@ function updateHUD(){
   const coinsEl=document.querySelector(".coins");
   if(coinsEl)coinsEl.title=fmt(S.coins)+" MC"+(S.advance?" · avance "+fmt(S.advance)+" MC":"");
   $("#hud-city").textContent=city().name;
-  $("#hud-city-sub").textContent="Attractivité "+attractiveness()+" %";
+  $("#hud-city-sub").textContent=(typeof explHudText==="function"&&explHudText())||
+    "Attractivité "+attractiveness()+" %";
   $("#hud-coins").textContent=fmt(S.coins);
   const p=prestigeInfo();
   $("#hud-prestige").textContent="Niv. "+p.level;
@@ -8806,6 +8858,10 @@ const pendingOffers=new Map();
 const acceptedOffers=new Map(); /* vente acceptee, credit seulement apres paiement confirme */
 function openOffer(key){
   const rect=RECT[key];if(!rect)return;
+  if(typeof explCanBuildAt==="function"&&!explCanBuildAt(rect)){
+    toast("Exploration niv. "+explRequiredLevel(rect)+" pour bâtir si loin de la fontaine · tu es niv. "+explLevelInfo().level);
+    return;
+  }
   const owner=parcelOwner(key,rect);
   if(!owner){toast("Parcelle libre");return;}
   const v=parcelValue(rect,owner);
@@ -9053,6 +9109,8 @@ function netHandleAnnonce(m){
   return true;
 }
 function renderParcelsInfo(){
+  const ep=$("#expl-parcels");
+  if(ep&&typeof explorationCardHTML==="function")ep.innerHTML=explorationCardHTML();
   const hv=$("#house-value");if(hv)hv.innerHTML=houseValueHTML();
   const bhv=$("#build-house-value");
   if(bhv){const v=houseValue();
@@ -9091,9 +9149,12 @@ function auctionCardHTML(a){
     body='<p class="sub" style="margin:0">'+personName(a.leader)+' · '+fmt(a.current)+' MC</p>';
   }
   const av=parcelValue(a.rect,{});
+  const locked=typeof explCanBuildAt==="function"&&!explCanBuildAt(a.rect);
   return '<div class="card auction"><div class="row"><h3 class="grow">'+a.title+'</h3>'+status+'</div>'+
     '<p class="sub" style="margin:0 0 8px">'+av.surface+' m² · <b>'+
-    fmt(av.total)+' MC</b></p>'+body+'</div>';
+    fmt(av.total)+' MC</b>'+
+    (locked?' · exploration niv. '+explRequiredLevel(a.rect)+' requis':'')+
+    '</p>'+body+'</div>';
 }
 function renderAuctions(){
   renderParcelsInfo();
@@ -9143,6 +9204,10 @@ function placeBid(a,who,amount){
 function playerBid(id){
   const a=S.auctions[id];
   if(a.leader==="player")return;
+  if(typeof explCanBuildAt==="function"&&!explCanBuildAt(a.rect)){
+    toast("Exploration niv. "+explRequiredLevel(a.rect)+" pour bâtir si loin de la fontaine · tu es niv. "+explLevelInfo().level);
+    return;
+  }
   const amount=a.status==="bidding"?a.current+S.bidStep:a.startBid;
   if(S.coins<amount){toast("MC Pas assez de MC pour enchérir "+fmt(amount)+" MC.");return;}
   confirmPurchase("Enchérir ?",amount,
@@ -9158,6 +9223,10 @@ function doPlayerBid(a,amount){
 }
 function buyParcel(id){
   const a=S.auctions[id];
+  if(typeof explCanBuildAt==="function"&&!explCanBuildAt(a.rect)){
+    toast("Exploration niv. "+explRequiredLevel(a.rect)+" pour bâtir si loin de la fontaine · tu es niv. "+explLevelInfo().level);
+    return;
+  }
   confirmBox("Acheter ?","« "+a.title+" » · "+fmt(a.buyPrice)+" MC · taxe 5 % ("+
     fmt(Math.round(a.buyPrice*0.05))+" MC) en plus · solde "+fmt(S.coins)+" MC",()=>{
     if(!spend(a.buyPrice))return;
@@ -11572,6 +11641,7 @@ $("#btn-export").onclick=()=>{
     communautaire:S.lots.map(l=>({id:l.id,statut:l.status,type:l.type})),
     createurs:S.creator||null,villeOrigine:S.homeCityId||S.cityId,
     autresVilles:S.cityVault||{},parcelleEtrangere:S.foreignParcel||null,
+    exploration:S.exploration||null,cabane:S.cabin||null,
     sons:typeof ASMR!=="undefined"?{actifs:ASMR.enabled,volume:ASMR.volume}:null};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const a=document.createElement("a");
@@ -11604,6 +11674,9 @@ $("#import-file").onchange=e=>{
       if(data.villeOrigine)S.homeCityId=data.villeOrigine;
       if(data.autresVilles&&typeof data.autresVilles==="object")S.cityVault=data.autresVilles;
       if(data.parcelleEtrangere)S.foreignParcel=data.parcelleEtrangere;
+      if(data.exploration&&typeof data.exploration==="object")S.exploration=data.exploration;
+      if(data.cabane&&typeof data.cabane==="object")S.cabin=data.cabane;
+      if(typeof syncExplorationUI==="function")syncExplorationUI();
       if(data.sons&&typeof ASMR!=="undefined"){ASMR.volume=clamp(data.sons.volume==null?0.35:data.sons.volume,0,1);
         if(typeof syncSoundUI==="function")syncSoundUI();}
       if(Array.isArray(data.communautaire))data.communautaire.forEach(saved=>{
@@ -11711,6 +11784,13 @@ function solidSegments(isPlayer){
       const g2=horiz?[c+gg,a[1]]:[a[0],c+gg];
       segs.push([a,g1],[g2,b]);
     });
+  }
+  /* cabane de forêt : murs solides, porte au sud */
+  if(S.cabin){
+    const c=S.cabin,gap=0.42,cx=c.x+1.5;
+    segs.push([[c.x,c.y],[c.x+3,c.y]],[[c.x+3,c.y],[c.x+3,c.y+2.6]],
+      [[c.x,c.y],[c.x,c.y+2.6]],
+      [[c.x,c.y+2.6],[cx-gap,c.y+2.6]],[[cx+gap,c.y+2.6],[c.x+3,c.y+2.6]]);
   }
   return segs;
 }
@@ -11887,6 +11967,7 @@ function frame(){
     *(inRiver&&pwNow!=="voler"&&pwNow!=="rapide"?0.45:1)*(onBike?1.9:1)
     *(pwNow==="rapide"?2.3:pwNow==="voler"?1.9:pwNow==="toiles"?0.85:1));
   if(typeof tickPowers==="function")tickPowers(dt);
+  if(typeof tickExploration==="function")tickExploration();
   if(typeof asmrFootsteps==="function")asmrFootsteps(Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
   if(S.life&&S.life.inside!=="vehicule"&&S.life.inside!=="batiment"){
     const hr2=gladeRect();
@@ -14814,7 +14895,7 @@ function startPower(id){
   POWER.nuggets=[];POWER.trail=[];POWER.partner=null;POWER.xpAt=0;
   if(id==="or"){POWER.goldLeft=90;POWER.goldAt=0;POWER.goldTouch={};}
   bubble(S.player,d.name+" !",3600);
-  toast("La fontaine te donne : "+d.name+" · 30 minutes · costume enfilé");
+  toast("La fontaine te donne : "+d.name+" · 30 minutes · exploration plus vite");
   if(typeof burst==="function"){
     burst(17.5,12.5,["#7dd3fc","#ffffff","#f6cd78"]);
     burst(S.player.x,S.player.y,[d.color,"#ffffff","#f6cd78"]);
@@ -15052,7 +15133,14 @@ const CTX_ICON_PATHS={
   "power-share":'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M13 15.5c.8-.3 1.8-.5 3-.5 2.8 0 5 2 5 5"/><path d="M12 2l.8 1.8L14.6 4.6l-1.8.8L12 7.2l-.8-1.8-1.8-.8 1.8-.8z"/>',
   "power-carry":'<circle cx="9" cy="5" r="2.6"/><path d="M9 8v6M5 11l4-2 4 2M6 21l3-7 3 7"/><circle cx="17" cy="9" r="2.2"/><path d="M17 11.5V16M14.5 21l2.5-5 2.5 5"/>',
   "gold-touch":'<circle cx="9" cy="15" r="5"/><path d="M9 12.5v5M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8-1.8-.7 1.8-.7zM19 11l.5 1.3 1.3.5-1.3.5L19 14.6l-.5-1.3-1.3-.5 1.3-.5z"/>',
-  "change-look":'<path d="M5 4h14l-1.5 7h-11z"/><path d="M7 11l-2 9M17 11l2 9M7 15h10"/>'
+  "change-look":'<path d="M5 4h14l-1.5 7h-11z"/><path d="M7 11l-2 9M17 11l2 9M7 15h10"/>',
+  "far-parcel":'<path d="M4 20V9l8-5 8 5v11"/><path d="M2 20h20M9 20v-6h6v6"/>',
+  "far-parcel-locked":'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/>',
+  "build-cabin":'<path d="M3 20l4-9 5 5 5-9 4 13z"/><path d="M9 20v-5h5v5M12 6V3"/>',
+  "enter-cabin":'<path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-7h4v7"/>',
+  "exit-cabin":'<path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-7h4v7M15 13h6M18 10l3 3-3 3"/>',
+  "cabin-sleep":'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 18h18M5 10V7h6v3"/>',
+  "cabin-fire":'<path d="M12 3c1 4-3 5.5-3 9a3.5 3.5 0 0 0 7 0c0-2-1.5-3-2-5 2.5 1.5 4 4 4 6.5A6 6 0 0 1 6 13.5C6 8 10.5 6.5 12 3z"/>'
 };
 function ctxIcon(id){
   const kind=String(id).split(":")[0];
@@ -15115,6 +15203,12 @@ function contextActions(){
     const out=acts.slice(0,5);
     if(!out.some(a=>a[0]==="exit-inside"))out[4]=["exit-inside","Sortir"];
     return out;
+  }
+  if(typeof cabinInside==="function"&&cabinInside()){
+    acts.push(["exit-cabin","Sortir"]);
+    acts.push(["cabin-sleep","Dormir"]);
+    acts.push(["cabin-fire","Feu"]);
+    return acts;
   }
   if(L.inside){acts.push(["exit-inside","Sortir"]);return acts;}
   /* Ta maison : entrer, ou plonger la caméra dans l'intérieur */
@@ -15183,6 +15277,17 @@ function contextActions(){
   const front=typeof parcelInFront==="function"?parcelInFront():null;
   if(front)acts.unshift(["offer-buy:"+front.key,
     "Achat"]);
+  /* Parcelle des quartiers, loin de la fontaine : débloquée par le
+     niveau d'exploration de cette personne, sinon le niveau requis. */
+  if(typeof nearestFarParcel==="function"){
+    const far=nearestFarParcel(2.6);
+    if(far)acts.unshift(far.unlocked
+      ?["far-parcel:"+far.rect.x+","+far.rect.y,"Acquérir · "+fmt(far.price)+" MC"]
+      :["far-parcel-locked:"+far.rect.x+","+far.rect.y,
+        "Parcelle · niv. "+far.required]);
+  }
+  /* Cabane de forêt : niveau d'exploration élevé, hors parcelle, hors ville */
+  if(typeof cabinActions==="function")cabinActions(acts,px,py);
   /* herbe haute chez toi : Tondre, pictogramme tondeuse */
   if(inOwned(Math.floor(px),Math.floor(py))&&grassLevel()>=42)
     acts.unshift(["mow","Tondre"]);
@@ -15360,6 +15465,17 @@ function runContextAction(id){
       if(!it||!n){toast("Rien à offrir dans ton sac.");break;}
       removeItem(it.id);addFriend(n.id,7);neighborSay(n,"Oh, merci pour ce cadeau ! ");break;}
     case "offer-buy":openOffer(arg);break;
+    case "far-parcel":if(typeof buyFarParcel==="function")buyFarParcel(arg);break;
+    case "far-parcel-locked":if(typeof farParcelLocked==="function")farParcelLocked(arg);break;
+    case "build-cabin":if(typeof buildCabin==="function")buildCabin();break;
+    case "enter-cabin":if(typeof enterCabin==="function")enterCabin();break;
+    case "exit-cabin":if(typeof exitCabin==="function")exitCabin();break;
+    case "cabin-sleep":L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+20,0,100);
+      S.player.pose={kind:"dormir",until:now()+10000};
+      bubble(S.player,"",4000);toast("Dodo dans la cabane");break;
+    case "cabin-fire":L.needs.froid=100;L.needs.loisirs=clamp(L.needs.loisirs+10,0,100);
+      bubble(S.player,"",3200);toast("Feu doux · au chaud");
+      if(typeof asmrPlay==="function")asmrPlay("leaves");break;
     case "report":reportPlayer(arg,"comportement");break;
     case "block":blockPlayer(arg);break;
     case "flashlight":useItem("lampe");break;
@@ -16711,13 +16827,20 @@ function openBuild(){
   applyBuildStep(clamp(S.glade.buildStep||1,1,3));
   refreshStageSize();
   const r=S.ownedRects[0];
-  const cx=S.ownedRects.reduce((a,x)=>a+x.x+x.w/2,0)/S.ownedRects.length;
-  const cy=r.y+r.h/2;
+  /* domaine lointain débloqué par l'exploration : on cadre la parcelle
+     où se trouve le cube, pas celle du centre */
+  const farHome=S.ownedRects.some(x=>Math.hypot(x.x+x.w/2-FOUNTAIN.x,x.y+x.h/2-FOUNTAIN.y)>30);
+  const nearRect=farHome?[...S.ownedRects].sort((a,b)=>
+    Math.hypot(a.x+a.w/2-S.player.x,a.y+a.h/2-S.player.y)-
+    Math.hypot(b.x+b.w/2-S.player.x,b.y+b.h/2-S.player.y))[0]:null;
+  const cx=nearRect?nearRect.x+nearRect.w/2
+    :S.ownedRects.reduce((a,x)=>a+x.x+x.w/2,0)/S.ownedRects.length;
+  const cy=nearRect?nearRect.y+nearRect.h/2:r.y+r.h/2;
   requestAnimationFrame(()=>{
     resize();
     if(typeof planActive==="function"&&planActive()){fitPlan(true);return;}
     /* parcelle entière dans l'espace libre, au-dessus du dock */
-    const wTiles=S.ownedRects.reduce((a,x)=>a+x.w,0);
+    const wTiles=nearRect?nearRect.w:S.ownedRects.reduce((a,x)=>a+x.w,0);
     const fitW=(CW-56)/((wTiles+r.h)*32);
     const fitH=(CH-230)/((wTiles+r.h)*16+150);
     focusOn(cx,cy,clamp(Math.min(fitW,fitH),0.3,1.0));
@@ -17485,16 +17608,16 @@ const INFO_TEXT={
   city:"Villes\nValfleur et Riveclaire ouvertes dès le départ : beauté, population et attractivité les départagent. Voyage en montgolfière depuis la fontaine. Chez toi tout est gratuit ; dans l'autre ville, tout se paie en MC. Pour déménager, vends d'abord ton titre de propriété, en vente directe ou aux enchères : la nouvelle ville devient ton origine, gratuite.\n\nCité\nParcelles communautaires votées par tous, métiers exercés par de vrais joueurs (médecin, policier, restaurateur, caissier…), besoins, réputation, entraide et événements. Plus la ville est belle et répond aux besoins, plus les habitants restent et la population grandit.",
   founder:"Fondateurs\nLes 100 premiers habitants de chaque ville sont Fondateurs : parcelle près de la fontaine, badge doré sur le cube et nom gravé dans le livre de la cité, au parc.",
   contest:"Plus belle maison\nChaque semaine, inscris ta maison, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
-  parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.",
+  parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.\n\nExploration et distance\nBâtir loin de la fontaine se débloque en explorant : niveau 1, le cœur du parc ; puis les quartiers proches, les quartiers lointains, presque partout. Une parcelle verrouillée affiche le niveau requis sur la carte et sur place. Sur place, Action → Acquérir, prix validé avant tout débit.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
   life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, discret sous le T (et dans la colonne de droite en construction), ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
-  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.",
+  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
   change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
-  map:"Carte\nParc central et quartiers, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance."
+  map:"Carte\nParc central et quartiers, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance.\n\nExploration\nChaque personne a son pourcentage d'exploration, sous le nom de la ville et sur la carte : en clair les zones que tu as découvertes en marchant, en foncé celles qui restent à découvrir, sur le terrain comme sur la carte. Plus ton niveau d'exploration monte, plus tu peux bâtir loin de la fontaine : le cercle violet de la carte montre ton rayon, les parcelles des quartiers se débloquent niveau par niveau. Au niveau 5, tu peux construire une cabane dans la forêt, hors parcelle et hors ville. Pendant un super-pouvoir, la zone découverte s'élargit : l'exploration compte plus vite."
 };
 const INFO_GROUPS={
   build:["build","share"],
@@ -17797,7 +17920,7 @@ function cityStats(id){
     score:Math.round(beauty+pop*1.6+needs*14+attract*4),
     me:id===S.cityId,home:id===(S.homeCityId||"valfleur")};
 }
-const CITY_VAULT_FIELDS=["levels","basement","glade","ownedRects","apartments","lots","dirt","yard",
+const CITY_VAULT_FIELDS=["levels","basement","glade","ownedRects","apartments","lots","dirt","yard","exploration","cabin",
   "auctions","needs","job","creator","event","entraide","prestigeLevel","absent",
   "extraHouses","foreignParcel","playerFloor","level","roofInEdit","selection","visiting","neighbors"];
 function snapshotCity(){
@@ -17959,6 +18082,8 @@ function worldBlocked(x,y){
   const tx=Math.floor(x),ty=Math.floor(y);
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
     const t=treeAtTile(tx+dx,ty+dy);
+    if(t&&S.cabin&&t.x>S.cabin.x-0.7&&t.x<S.cabin.x+3.7&&
+       t.y>S.cabin.y-0.7&&t.y<S.cabin.y+3.3)continue; /* clairière de la cabane */
     if(t&&Math.hypot(x-t.x,y-t.y)<0.52)return true;
   }
   return false;
@@ -18011,9 +18136,13 @@ function collectWorldEntities(draws,season,treeCol){
     if(r.x<38&&r.x+r.w>-2&&r.y<32&&r.y+r.h>-2)continue; /* cœur historique */
     const corners=[[r.x+0.5,r.y+0.5],[r.x+r.w-0.5,r.y+0.5],[r.x+0.5,r.y+r.h-0.5],[r.x+r.w-0.5,r.y+r.h-0.5]];
     if(!corners.every(([cx,cy])=>["quartier","plain"].includes(biomeAt(cx,cy))))continue;
+    if(S.ownedRects.some(o=>o.x===r.x&&o.y===r.y))continue;
+    const farUnlocked=typeof explCanBuildAt!=="function"||explCanBuildAt(r);
     draws.push({d:-40+dep(r.x,r.y)*0.001,fn:()=>{
       ctx.save();ctx.setLineDash([7,6]);
-      rectPoly(r,2,null,"rgba(96,116,96,.5)",1.6);ctx.restore();
+      rectPoly(r,2,farUnlocked?"rgba(20,184,166,.07)":"rgba(70,80,90,.10)",
+        farUnlocked?"rgba(13,148,136,.75)":"rgba(110,90,90,.55)",1.6);
+      ctx.restore();
       [[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].forEach(([cx,cy])=>{
         const p=iso(cx,cy,2);
         ctx.fillStyle="#e9e2cf";ctx.strokeStyle="rgba(90,74,52,.5)";ctx.lineWidth=1;
@@ -18026,6 +18155,8 @@ function collectWorldEntities(draws,season,treeCol){
      sinon on se bloque contre un arbre invisible. */
   for(let y=Math.floor(y0);y<=y1;y++)for(let x=Math.floor(x0);x<=x1;x++){
     const t=treeAtTile(x,y);
+    if(t&&S.cabin&&t.x>S.cabin.x-0.7&&t.x<S.cabin.x+3.7&&
+       t.y>S.cabin.y-0.7&&t.y<S.cabin.y+3.3)continue; /* clairière dégagée */
     if(t){
       const col=season.id==="automne"?"#b07a45":season.id==="hiver"?"#5d7a68":t.color;
       draws.push({d:dep(t.x,t.y)+1.3,fn:()=>cam.scale<0.30
@@ -18225,6 +18356,455 @@ function collectCreatorWorld(draws){
     }});
   }
 }
+/* ---------- Exploration par personne, niveaux, cabane ----------
+   Chaque habitant a son pourcentage d'exploration du terrain, dans
+   chaque ville : marcher découvre les zones autour du cube, en clair
+   sur le terrain et sur la carte ; ce qui n'est pas découvert reste
+   foncé. Plus le niveau d'exploration est haut, plus on peut bâtir
+   loin de la fontaine : les parcelles des quartiers se débloquent
+   niveau par niveau. Au niveau élevé (5), une cabane dans la forêt,
+   hors parcelle, hors ville. Pendant un super-pouvoir, la zone
+   découverte s'élargit : l'exploration compte plus vite. */
+const EXPL_CELL=4; /* une zone découverte = 4 x 4 m */
+const EXPL_LEVELS=[
+  {level:1,pct:0,radius:26,name:"Près de la fontaine"},
+  {level:2,pct:3,radius:45,name:"Quartiers proches"},
+  {level:3,pct:7,radius:70,name:"Quartiers lointains"},
+  {level:4,pct:13,radius:100,name:"Presque partout"},
+  {level:5,pct:20,radius:140,name:"Forêt profonde · cabane"},
+  {level:6,pct:32,radius:999,name:"Tout le terrain"}
+];
+const EXPL_CABIN_LEVEL=5;
+const EXPL_POWER_MULT={voler:1.9,rapide:1.55,traverser:1.45,
+  invisible:1.4,toiles:1.35,or:1.3};
+const explCols=()=>Math.ceil((WORLD.maxX-WORLD.minX)/EXPL_CELL);
+const explRows=()=>Math.ceil((WORLD.maxY-WORLD.minY)/EXPL_CELL);
+const explKey=(cx,cy)=>cx+","+cy;
+function explCellCenter(cx,cy){
+  return [WORLD.minX+cx*EXPL_CELL+EXPL_CELL/2,
+          WORLD.minY+cy*EXPL_CELL+EXPL_CELL/2];
+}
+function explCellExplorable(cx,cy){
+  const c=explCellCenter(cx,cy),k=biomeAt(c[0],c[1]);
+  return k!=="sea"&&k!=="snow"; /* mer et neige éternelle ne comptent pas */
+}
+let explTotalCache=0;
+function explTotal(){
+  if(explTotalCache)return explTotalCache;
+  let n=0;
+  for(let cy=0;cy<explRows();cy++)for(let cx=0;cx<explCols();cx++)
+    if(explCellExplorable(cx,cy))n++;
+  explTotalCache=n||1;
+  return explTotalCache;
+}
+function ensureExploration(){
+  if(!S.exploration||typeof S.exploration!=="object"||
+     !S.exploration.cells||typeof S.exploration.cells!=="object")
+    S.exploration={cells:{},count:0,level:1,seeded:false};
+  const e=S.exploration;
+  if(!Number.isFinite(e.count))
+    e.count=Object.keys(e.cells).length;
+  if(!e.seeded){
+    e.seeded=true;
+    /* départ connu : la fontaine, le parc et ta parcelle */
+    explRevealAt(FOUNTAIN.x,FOUNTAIN.y,10);
+    (S.ownedRects||[]).forEach(r=>
+      explRevealAt(r.x+r.w/2,r.y+r.h/2,Math.max(r.w,r.h)*0.72));
+    e.level=explLevelInfo().level;
+  }
+  return e;
+}
+function explRevealAt(px,py,radius){
+  const e=S.exploration;
+  if(!e||!e.cells)return 0;
+  let added=0;
+  const cx0=Math.max(0,Math.floor((px-radius-WORLD.minX)/EXPL_CELL));
+  const cx1=Math.min(explCols()-1,Math.floor((px+radius-WORLD.minX)/EXPL_CELL));
+  const cy0=Math.max(0,Math.floor((py-radius-WORLD.minY)/EXPL_CELL));
+  const cy1=Math.min(explRows()-1,Math.floor((py+radius-WORLD.minY)/EXPL_CELL));
+  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){
+    const key=explKey(cx,cy);
+    if(e.cells[key])continue;
+    const c=explCellCenter(cx,cy);
+    if(Math.hypot(c[0]-px,c[1]-py)>radius)continue;
+    if(!explCellExplorable(cx,cy))continue;
+    e.cells[key]=1;added++;
+  }
+  if(added)e.count=(Number.isFinite(e.count)?e.count:0)+added;
+  return added;
+}
+function explPct(){
+  const e=ensureExploration();
+  return clamp(e.count/explTotal()*100,0,100);
+}
+function explFmt(pct){
+  const v=Number(pct)||0;
+  return (v<10?String(Math.round(v*10)/10).replace(".",",")
+    :String(Math.round(v)));
+}
+function explLevelInfo(pct){
+  const v=pct==null?explPct():pct;
+  let info=EXPL_LEVELS[0];
+  EXPL_LEVELS.forEach(l=>{if(v>=l.pct)info=l;});
+  return info;
+}
+function explNextLevel(pct){
+  const v=pct==null?explPct():pct;
+  return EXPL_LEVELS.find(l=>v<l.pct)||null;
+}
+function explDistFromFountain(rect){
+  return Math.hypot(rect.x+rect.w/2-FOUNTAIN.x,rect.y+rect.h/2-FOUNTAIN.y);
+}
+function explCanBuildAt(rect){
+  return explDistFromFountain(rect)<=explLevelInfo().radius;
+}
+function explRequiredLevel(rect){
+  const d=explDistFromFountain(rect);
+  const found=EXPL_LEVELS.find(l=>d<=l.radius);
+  return found?found.level:EXPL_LEVELS[EXPL_LEVELS.length-1].level;
+}
+function explCellDiscovered(cx,cy){
+  const e=S.exploration;
+  return !!(e&&e.cells&&e.cells[explKey(cx,cy)]);
+}
+function explDiscoveredAt(x,y){
+  if(!S.exploration||!S.exploration.cells)return true;
+  const cx=Math.floor((x-WORLD.minX)/EXPL_CELL);
+  const cy=Math.floor((y-WORLD.minY)/EXPL_CELL);
+  return explCellDiscovered(cx,cy);
+}
+function explPowerMult(){
+  const id=typeof powerActive==="function"?powerActive():null;
+  return id?(EXPL_POWER_MULT[id]||1.3):1;
+}
+function explRevealRadius(){
+  let r=11*explPowerMult();
+  if(S.life&&S.life.ridingBike)r*=1.2;
+  return r;
+}
+function explHudText(){
+  try{
+    if(!S.entered)return "";
+    const pct=explPct(),info=explLevelInfo(pct);
+    return "Exploration "+explFmt(pct)+" % · niv. "+info.level;
+  }catch(err){return "";}
+}
+function syncExplorationUI(){
+  const sub=$("#hud-city-sub");
+  if(sub&&S.entered)sub.textContent=explHudText();
+  if($("#map-overlay")&&$("#map-overlay").classList.contains("open"))
+    drawCityMap();
+  else syncMapExploration();
+}
+function syncMapExploration(){
+  const box=$("#map-expl");
+  if(box){
+    const pct=explPct(),info=explLevelInfo(pct),next=explNextLevel(pct);
+    const pw=typeof powerActive==="function"?powerActive():null;
+    box.innerHTML=
+      '<span class="chip">Exploration · '+explFmt(pct)+' % · niveau '+
+      info.level+' · '+escapeHTML(info.name)+'</span>'+
+      '<span class="chip">'+(info.radius>=900?"Bâtir partout"
+        :"Bâtir jusqu'à "+info.radius+" m de la fontaine")+'</span>'+
+      (next?'<span class="chip">Niv. '+next.level+' à '+next.pct+' %'+
+        (next.level===EXPL_CABIN_LEVEL?" · cabane en forêt":"")+'</span>':"")+
+      (pw?'<span class="chip open">Pouvoir actif · exploration plus vite</span>':"")+
+      '<span class="chip">Clair · découvert</span>'+
+      '<span class="chip dark">Foncé · à découvrir</span>'+
+
+      '<span class="chip open">Parcelle débloquée</span>'+
+      '<span class="chip lock">Parcelle verrouillée</span>';
+  }
+  const mc=$("#map-cabin");
+  if(mc)mc.hidden=!S.cabin;
+}
+function tickExploration(){
+  if(!S.entered||S.mode!=="explore")return;
+  const e=ensureExploration();
+  const before=e.level||explLevelInfo().level;
+  const added=explRevealAt(S.player.x,S.player.y,explRevealRadius());
+  if(!added)return;
+  const pct=explPct(),info=explLevelInfo(pct);
+  e.level=info.level;
+  syncExplorationUI();
+  if(info.level>before){
+    const gain=info.level>=EXPL_CABIN_LEVEL&&before<EXPL_CABIN_LEVEL
+      ?" · cabane en forêt débloquée : en forêt, Action → Cabane"
+      :info.radius>=900?" · tu peux bâtir partout"
+      :" · bâtir jusqu'à "+info.radius+" m de la fontaine";
+    toast("Exploration niveau "+info.level+" · "+explFmt(pct)+" %"+gain);
+    chatSys(pseudo()+" passe exploration niveau "+info.level+
+      " ("+explFmt(pct)+" % du terrain découvert).");
+    if(typeof burst==="function")
+      burst(S.player.x,S.player.y,["#14b8a6","#7c3aed","#f6cd78","#ffffff"]);
+    if(typeof asmrPlay==="function")asmrPlay("validate");
+    if(typeof renderParcelsInfo==="function")renderParcelsInfo();
+  }
+}
+/* Carte exploration : toi, et chaque habitant en ligne, par personne */
+function explorationCardHTML(){
+  const pct=explPct(),info=explLevelInfo(pct),next=explNextLevel(pct);
+  const pw=typeof powerActive==="function"?powerActive():null;
+  const rows=[{name:pseudo()+" (toi)",pct:pct,level:info.level,me:true}];
+  if(typeof NET!=="undefined"&&NET.online)
+    NET.players.forEach(n=>{
+      if(Number.isFinite(n.explPct))
+        rows.push({name:n.name,pct:n.explPct,level:n.explLevel||1});
+    });
+  rows.sort((a,b)=>b.pct-a.pct);
+  const nextTxt=next
+    ?"Niveau "+next.level+" à "+next.pct+" % · "+
+      (next.radius>=900?"bâtir partout":"bâtir jusqu'à "+next.radius+" m")+
+      (next.level===EXPL_CABIN_LEVEL?" · cabane en forêt":"")
+    :"Niveau maximum · tout le terrain";
+  return '<section class="card creator-card"><div class="creator-head">'+
+    '<h3>Exploration</h3><span class="tag gold">'+explFmt(pct)+' % · niv. '+
+    info.level+'</span></div>'+
+    '<div class="expl-bar" role="img" aria-label="Exploration '+
+    explFmt(pct)+' pour cent, niveau '+info.level+'">'+
+    '<div class="fill" style="width:'+Math.max(2,Math.round(pct))+'%"></div></div>'+
+    '<p class="creator-note" style="margin:4px 0">'+escapeHTML(info.name)+
+    ' · '+(info.radius>=900?"bâtir partout"
+      :"bâtir jusqu'à "+info.radius+" m de la fontaine")+' · '+nextTxt+'</p>'+
+    '<p class="creator-note" style="margin:4px 0">Zones découvertes en clair, '+
+    'zones à découvrir en foncé, sur le terrain et sur la carte.'+
+    (pw?' Pouvoir actif : exploration plus vite.':
+      ' Pendant un super-pouvoir, l\'exploration compte plus vite.')+'</p>'+
+    (S.cabin?'<p class="creator-note" style="margin:4px 0">Ta cabane est dans la forêt, hors parcelle.</p>'
+      :info.level>=EXPL_CABIN_LEVEL
+        ?'<p class="creator-note" style="margin:4px 0">Cabane débloquée : en forêt, Action → Cabane.</p>'
+        :'<p class="creator-note" style="margin:4px 0">Niveau '+EXPL_CABIN_LEVEL+
+          ' : cabane dans la forêt, hors parcelle et hors ville.</p>')+
+    rows.map(r=>'<div class="expl-row"><span class="who">'+escapeHTML(r.name)+
+      '</span><b>'+explFmt(r.pct)+' %</b><span class="tag">niv. '+r.level+
+      '</span></div>').join("")+
+    (rows.length<2?'<p class="creator-note" style="margin:6px 0 0">'+
+      'Chaque habitant aura son pourcentage ici quand il sera en ligne.</p>':"")+
+    '</section>';
+}
+/* Parcelles des quartiers, loin de la fontaine */
+let farParcelCache=null;
+function farParcelRects(){
+  if(farParcelCache)return farParcelCache;
+  const list=[];
+  for(let ix=-8;ix<=11;ix++)for(let iy=-6;iy<=7;iy++){
+    const r={x:ix*10+1,y:iy*13+5,w:8,h:11};
+    if(r.x<WORLD.minX||r.y<WORLD.minY||
+       r.x+r.w>WORLD.maxX||r.y+r.h>WORLD.maxY)continue;
+    if(r.x<38&&r.x+r.w>-2&&r.y<32&&r.y+r.h>-2)continue; /* cœur historique */
+    const corners=[[r.x+0.5,r.y+0.5],[r.x+r.w-0.5,r.y+0.5],
+      [r.x+0.5,r.y+r.h-0.5],[r.x+r.w-0.5,r.y+r.h-0.5]];
+    if(!corners.every(([cx,cy])=>["quartier","plain"].includes(biomeAt(cx,cy))))
+      continue;
+    list.push(r);
+  }
+  farParcelCache=list;
+  return list;
+}
+function farParcelPrice(rect){
+  return Math.round((360+explDistFromFountain(rect)*3)/10)*10;
+}
+function farParcelAt(x,y){
+  return farParcelRects().find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)||null;
+}
+function nearestFarParcel(maxDist){
+  const px=S.player.x,py=S.player.y;
+  let best=null;
+  farParcelRects().forEach(rect=>{
+    if(S.ownedRects.some(o=>o.x===rect.x&&o.y===rect.y))return;
+    const dx=Math.max(rect.x-px,0,px-(rect.x+rect.w));
+    const dy=Math.max(rect.y-py,0,py-(rect.y+rect.h));
+    const d=Math.hypot(dx,dy);
+    if(d>maxDist)return;
+    if(!best||d<best.d)best={rect:rect,d:d,
+      unlocked:explCanBuildAt(rect),required:explRequiredLevel(rect),
+      price:farParcelPrice(rect)};
+  });
+  return best;
+}
+function farParcelLocked(arg){
+  const parts=String(arg||"").split(",").map(Number);
+  const rect={x:parts[0],y:parts[1],w:8,h:11};
+  const req=explRequiredLevel(rect),info=explLevelInfo();
+  toast("Parcelle à "+Math.round(explDistFromFountain(rect))+
+    " m de la fontaine · exploration niv. "+req+" requis · tu es niv. "+
+    info.level+" ("+explFmt(explPct())+" %)");
+}
+function buyFarParcel(arg){
+  const parts=String(arg||"").split(",").map(Number);
+  const rect={x:parts[0],y:parts[1],w:8,h:11};
+  if(!Number.isFinite(rect.x)||!Number.isFinite(rect.y))return;
+  if(S.ownedRects.some(o=>o.x===rect.x&&o.y===rect.y)){
+    toast("Déjà à toi");return;
+  }
+  if(!explCanBuildAt(rect)){farParcelLocked(arg);return;}
+  const price=farParcelPrice(rect);
+  confirmPurchase("Acquérir cette parcelle ?",price,
+    "Quartier à "+Math.round(explDistFromFountain(rect))+
+    " m de la fontaine · exploration niv. "+explLevelInfo().level,
+    ()=>{
+      if(!spend(price,"parcelle de quartier, loin de la fontaine"))return;
+      S.ownedRects.push({...rect});
+      burst(rect.x+rect.w/2,rect.y+rect.h/2);
+      toast("Parcelle acquise · Construire pour bâtir ici");
+      chatSys(pseudo()+" acquiert une parcelle à "+
+        Math.round(explDistFromFountain(rect))+" m de la fontaine.");
+      addRep(2);
+      if(typeof renderAuctions==="function")renderAuctions();
+      if(typeof afterBuild==="function")afterBuild();
+      life().lastContext="";updateContextBar();
+    });
+}
+/* Cabane de forêt, niveau élevé, hors parcelle, hors ville */
+function cabinInside(){
+  const c=S.cabin;
+  return !!(c&&S.player.x>c.x&&S.player.x<c.x+3&&
+            S.player.y>c.y&&S.player.y<c.y+2.6);
+}
+function cabinDoorFront(){
+  const c=S.cabin;
+  return c?{x:c.x+1.5,y:c.y+3.6}:null;
+}
+function cabinActions(acts,px,py){
+  const c=S.cabin;
+  if(c){
+    const d=Math.hypot(px-(c.x+1.5),py-(c.y+2.6));
+    if(d<3.2){acts.unshift(["enter-cabin","Entrer cabane"]);return;}
+  }
+  if(biomeAt(px,py)!=="forest")return;
+  const info=explLevelInfo();
+  if(info.level>=EXPL_CABIN_LEVEL)
+    acts.unshift(["build-cabin",c?"Déplacer cabane ici":"Cabane ici"]);
+  else
+    acts.unshift(["build-cabin","Cabane · niv. "+EXPL_CABIN_LEVEL]);
+}
+function cabinSpotClear(rect){
+  const pts=[[rect.x+0.3,rect.y+0.3],[rect.x+2.7,rect.y+0.3],
+    [rect.x+0.3,rect.y+2.3],[rect.x+2.7,rect.y+2.3],
+    [rect.x+1.5,rect.y+1.3]];
+  if(!pts.every(([x,y])=>["forest","plain","foothill"].includes(biomeAt(x,y))))
+    return false;
+  /* les petits arbres sous la cabane sont dégagés : la forêt est
+     dense, on ne demande pas une clairière toute faite */
+  if(S.ownedRects.some(r=>rect.x<r.x+r.w&&rect.x+3>r.x&&
+     rect.y<r.y+r.h&&rect.y+2.6>r.y))return false;
+  return true;
+}
+function findCabinSpot(){
+  const px=S.player.x,py=S.player.y;
+  const offsets=[[0,0],[2,0],[-2,0],[0,2],[0,-2],[3,2],[-3,2],[3,-2],[-3,-2],
+    [5,0],[-5,0],[0,5],[0,-5]];
+  for(const [dx,dy] of offsets){
+    const rect={x:Math.round((px+dx-1.5)*2)/2,y:Math.round((py+dy-1.3)*2)/2,
+      w:3,h:2.6};
+    if(cabinSpotClear(rect))return rect;
+  }
+  return null;
+}
+function buildCabin(){
+  const info=explLevelInfo();
+  if(info.level<EXPL_CABIN_LEVEL){
+    toast("Cabane en forêt au niveau d'exploration "+EXPL_CABIN_LEVEL+
+      " ("+EXPL_LEVELS[EXPL_CABIN_LEVEL-1].pct+" %) · tu es niv. "+info.level+
+      " ("+explFmt(explPct())+" %)");
+    return;
+  }
+  if(biomeAt(S.player.x,S.player.y)!=="forest"){
+    toast("La cabane se construit dans la forêt, hors ville");return;
+  }
+  const spot=findCabinSpot();
+  if(!spot){toast("Pas de place ici · avance un peu dans la forêt");return;}
+  const moving=!!S.cabin;
+  confirmBox(moving?"Déplacer ta cabane ?":"Construire ta cabane ?",
+    "Dans la forêt, hors parcelle et hors ville · bois ramassé sur place, gratuit",
+    ()=>{
+      S.cabin={x:spot.x,y:spot.y,builtAt:now()};
+      const front=cabinDoorFront();
+      S.player.path=null;
+      S.player.tx=front.x;S.player.ty=front.y;
+      burst(spot.x+1.5,spot.y+1.3,["#b08968","#7fb069","#f6cd78","#ffffff"]);
+      toast(moving?"Cabane déplacée":"Cabane construite · Action → Entrer cabane");
+      chatSys(pseudo()+(moving?" déplace":" construit")+
+        " une cabane dans la forêt.");
+      addRep(3);
+      if(typeof asmrPlay==="function")asmrPlay("wood");
+      life().lastContext="";updateContextBar();
+    },{yes:moving?"Déplacer":"Construire"});
+}
+function enterCabin(){
+  const c=S.cabin;if(!c)return;
+  routeTo(c.x+1.5,c.y+1.3);
+  toast("Ta cabane · au calme, dans la forêt");
+  if(typeof asmrPlay==="function")asmrPlay("door");
+}
+function exitCabin(){
+  const front=cabinDoorFront();if(!front)return;
+  routeTo(front.x,front.y);
+  toast("Dehors · la forêt");
+}
+function drawCabin(){
+  const c=S.cabin;if(!c)return;
+  const inside=cabinInside();
+  const wallH2=2.05*M(),roofH=1.05*M();
+  ctx.save();
+  if(inside)ctx.globalAlpha=0.55;
+  /* ombre douce */
+  const sh=iso(c.x+1.7,c.y+1.5,0);
+  ctx.fillStyle="rgba(28,44,34,.22)";
+  ctx.beginPath();ctx.ellipse(sh[0]+14*cam.scale,sh[1]+4*cam.scale,
+    52*cam.scale,15*cam.scale,-0.15,0,7);ctx.fill();
+  /* murs en rondins */
+  drawBox(c.x,c.y,3,2.6,wallH2,"#9a7648",0);
+  const logLine=(x0,y0,x1,y1,z)=>{
+    const a=iso(x0,y0,z),b=iso(x1,y1,z);
+    ctx.strokeStyle="rgba(90,64,38,.45)";ctx.lineWidth=Math.max(1,2*cam.scale);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  };
+  [0.35,0.7,1.05,1.4,1.75].forEach(f=>{
+    logLine(c.x,c.y+2.6,c.x+3,c.y+2.6,wallH2*f/2.05);
+    logLine(c.x+3,c.y,c.x+3,c.y+2.6,wallH2*f/2.05);
+  });
+  /* toit en pente, faîte le long de x */
+  const sw=iso(c.x-0.25,c.y+2.85,wallH2),se=iso(c.x+3.25,c.y+2.85,wallH2);
+  const nw=iso(c.x-0.25,c.y-0.25,wallH2),ne=iso(c.x+3.25,c.y-0.25,wallH2);
+  const rw=iso(c.x-0.25,c.y+1.3,wallH2+roofH),re=iso(c.x+3.25,c.y+1.3,wallH2+roofH);
+  if(inside)ctx.globalAlpha=0.22;
+  poly([nw,ne,re,rw],"#6d4c33");
+  poly([sw,se,re,rw],"#7d5a3a");
+  poly([se,ne,re],"#8a6a4a");
+  poly([sw,nw,rw],"#75522f");
+  ctx.globalAlpha=inside?0.55:1;
+  /* porte au sud et fenêtre chaude */
+  const d0=iso(c.x+1.12,c.y+2.61,0),d1=iso(c.x+1.88,c.y+2.61,0);
+  poly([d0,d1,[d1[0],d1[1]-1.55*M()],[d0[0],d0[1]-1.55*M()]],"#5d4028");
+  const knob=iso(c.x+1.78,c.y+2.62,0.8*M());
+  ctx.fillStyle="#d9b45c";ctx.beginPath();
+  ctx.arc(knob[0],knob[1],Math.max(1.6,3*cam.scale),0,7);ctx.fill();
+  const w0=iso(c.x+2.25,c.y+2.61,1.05*M()),w1=iso(c.x+2.8,c.y+2.61,1.05*M());
+  poly([w0,w1,[w1[0],w1[1]-0.55*M()],[w0[0],w0[1]-0.55*M()]],
+    inside?"#ffd98a":"#bfe3ea","rgba(90,64,38,.7)",Math.max(1,2*cam.scale));
+  /* cheminée et fumée douce */
+  drawBox(c.x+2.35,c.y+0.55,0.42,0.42,wallH2+roofH*0.92,"#8d8578",0);
+  const top=iso(c.x+2.56,c.y+0.76,wallH2+roofH*0.92);
+  const t=now()/1400;
+  for(let i=0;i<3;i++){
+    const ph=(t+i/3)%1;
+    ctx.fillStyle="rgba(245,242,234,"+(0.35*(1-ph)).toFixed(3)+")";
+    ctx.beginPath();
+    ctx.arc(top[0]+ph*16*cam.scale,top[1]-ph*34*cam.scale,
+      (4+ph*7)*cam.scale,0,7);ctx.fill();
+  }
+  /* tas de bois devant */
+  const lx=c.x+0.35,ly=c.y+2.95;
+  [[0,0],[0.34,0],[0.17,-0.16]].forEach(([dx,dz])=>{
+    const p=iso(lx+dx,ly,0.14*M()-dz*M());
+    ctx.fillStyle="#8a6a4a";ctx.beginPath();
+    ctx.ellipse(p[0],p[1],11*cam.scale,5*cam.scale,-0.4,0,7);ctx.fill();
+    ctx.fillStyle="#d9c6a5";ctx.beginPath();
+    ctx.arc(p[0]+8*cam.scale,p[1]-2*cam.scale,3.4*cam.scale,0,7);ctx.fill();
+  });
+  ctx.restore();
+}
 /* ---------- Carte de la ville ---------- */
 function drawCityMap(){
   const cv=$("#map-canvas");if(!cv)return;
@@ -18256,13 +18836,17 @@ function drawCityMap(){
   g.moveTo(X(seaEdge(WORLD.minY)),Y(WORLD.minY));
   for(let y=WORLD.minY;y<=WORLD.maxY;y+=8)g.lineTo(X(seaEdge(y)),Y(y));
   g.lineTo(Wc,Hc);g.lineTo(Wc,0);g.closePath();g.fill();
-  /* quartiers de parcelles */
-  g.fillStyle="rgba(250,248,241,.5)";
-  for(let ix=-4;ix<=7;ix++)for(let iy=-3;iy<=4;iy++){
-    const r={x:ix*10+1,y:iy*13+5,w:8,h:11};
-    if(r.x<38&&r.x+r.w>-2&&r.y<32&&r.y+r.h>-2)continue;
-    if(!["quartier","plain"].includes(biomeAt(r.x+4,r.y+5)))continue;
-    g.fillRect(X(r.x),Y(r.y),r.w*sx,r.h*sy);}
+  /* quartiers de parcelles : clair si débloquée par ton exploration,
+     grisé si le niveau ne suffit pas encore pour bâtir si loin */
+  if(typeof farParcelRects==="function")farParcelRects().forEach(r=>{
+    const owned=S.ownedRects.some(o=>o.x===r.x&&o.y===r.y);
+    const open=typeof explCanBuildAt!=="function"||explCanBuildAt(r);
+    g.fillStyle=owned?"rgba(191,106,68,.55)"
+      :open?"rgba(20,184,166,.30)":"rgba(90,100,110,.30)";
+    g.fillRect(X(r.x),Y(r.y),r.w*sx,r.h*sy);
+    g.strokeStyle=owned?"#bf6a44":open?"rgba(13,148,136,.9)":"rgba(90,90,100,.8)";
+    g.lineWidth=1.4;g.strokeRect(X(r.x),Y(r.y),r.w*sx,r.h*sy);
+  });
   /* avenues */
   g.strokeStyle="#d8cfba";g.lineCap="round";
   g.lineWidth=5;g.beginPath();g.moveTo(X(-70),Y(17));g.lineTo(X(100),Y(17));g.stroke();
@@ -18281,15 +18865,70 @@ function drawCityMap(){
   g.fillStyle="#bf6a44";g.fillRect(X(home.x),Y(home.y),home.w*sx,home.h*sy);
   g.fillStyle="#7fc4c9";g.beginPath();g.arc(X(FOUNTAIN.x),Y(FOUNTAIN.y),6,0,7);g.fill();
   g.strokeStyle="#f5f2ea";g.lineWidth=2;g.stroke();
-  /* étiquettes minimales */
+  /* Zones non découvertes par cette personne : foncées sur la carte.
+     Le clair, c'est ce que tu as exploré ; le foncé reste à découvrir. */
+  if(typeof ensureExploration==="function"){
+    ensureExploration();
+    g.fillStyle="rgba(16,30,40,.62)";
+    g.beginPath();
+    for(let cy=0;cy<explRows();cy++)for(let cx=0;cx<explCols();cx++){
+      if(explCellDiscovered(cx,cy))continue;
+      const wx=WORLD.minX+cx*EXPL_CELL,wy=WORLD.minY+cy*EXPL_CELL;
+      g.rect(X(wx),Y(wy),EXPL_CELL*sx+0.6,EXPL_CELL*sy+0.6);
+    }
+    g.fill();
+    /* rayon où ton niveau d'exploration te laisse bâtir, depuis la fontaine */
+    const info=explLevelInfo();
+    if(info.radius<900){
+      g.save();g.setLineDash([7,6]);g.strokeStyle="rgba(124,58,237,.95)";
+      g.lineWidth=2.4;g.beginPath();
+      g.ellipse(X(FOUNTAIN.x),Y(FOUNTAIN.y),info.radius*sx,info.radius*sy,0,0,7);
+      g.stroke();g.restore();
+      g.font="800 13px 'Nunito',sans-serif";g.textAlign="center";
+      const txt="Bâtir · "+info.radius+" m";
+      const w=g.measureText(txt).width+14;
+      const lx=X(FOUNTAIN.x-info.radius),ly=Y(FOUNTAIN.y);
+      if(lx>w/2+4){g.fillStyle="rgba(239,234,253,.95)";
+        g.beginPath();g.roundRect(lx-w/2,ly-11,w,22,8);g.fill();
+        g.fillStyle="#4c1d95";g.fillText(txt,lx,ly+5);}
+    }
+    /* parcelles par-dessus le foncé : on voit où l'exploration débloque */
+    if(typeof farParcelRects==="function")farParcelRects().forEach(r=>{
+      const owned=S.ownedRects.some(o=>o.x===r.x&&o.y===r.y);
+      const open=explCanBuildAt(r);
+      g.strokeStyle=owned?"#f0a868":open?"rgba(45,212,191,.95)":"rgba(200,190,190,.75)";
+      g.lineWidth=owned?2.4:1.6;
+      g.strokeRect(X(r.x),Y(r.y),r.w*sx,r.h*sy);
+      if(!open&&r.w*sx>22){
+        g.fillStyle="rgba(240,235,235,.92)";g.font="800 11px 'Nunito',sans-serif";
+        g.textAlign="center";
+        g.fillText("niv. "+explRequiredLevel(r),X(r.x+r.w/2),Y(r.y+r.h/2)+4);
+      }
+    });
+    /* ta maison, la fontaine et ta cabane restent toujours repérables */
+    const home2=S.ownedRects[0];
+    g.fillStyle="#bf6a44";g.fillRect(X(home2.x),Y(home2.y),home2.w*sx,home2.h*sy);
+    g.fillStyle="#7fc4c9";g.beginPath();g.arc(X(FOUNTAIN.x),Y(FOUNTAIN.y),6,0,7);g.fill();
+    g.strokeStyle="#f5f2ea";g.lineWidth=2;g.stroke();
+    if(S.cabin){
+      g.fillStyle="#8a6a4a";
+      g.beginPath();g.arc(X(S.cabin.x+1.5),Y(S.cabin.y+1.3),7,0,7);g.fill();
+      g.strokeStyle="#f5f2ea";g.lineWidth=2;g.stroke();
+      g.fillStyle="#223129";g.font="800 12px 'Nunito',sans-serif";g.textAlign="center";
+      g.fillText("Cabane",X(S.cabin.x+1.5),Y(S.cabin.y+1.3)-12);
+    }
+  }
+  /* étiquettes minimales : seulement les lieux déjà découverts */
   g.fillStyle="#223129";g.font="700 15px 'Nunito',sans-serif";g.textAlign="center";
-  const label=(txt,x,y)=>{g.fillStyle="rgba(245,242,234,.88)";
+  const label=(txt,x,y,always)=>{
+    if(!always&&typeof explDiscoveredAt==="function"&&!explDiscoveredAt(x,y))return;
+    g.fillStyle="rgba(245,242,234,.88)";
     const w=g.measureText(txt).width+14;
     g.beginPath();g.roundRect(X(x)-w/2,Y(y)-11,w,22,8);g.fill();
     g.fillStyle="#223129";g.fillText(txt,X(x),Y(y)+5);};
-  label("Montagne",17,-48);label("Forêt",-52,8);label("Parc · fontaine",17.5,7);
+  label("Montagne",17,-48);label("Forêt",-52,8);label("Parc · fontaine",17.5,7,true);
   label("Quartiers",48,38);label("Rivière",64,34);label("Plage",94,8);
-  label("Plaine",17,66);label(isForeign()?"Parcelle visitée":"Ta maison",13,33);
+  label("Plaine",17,66);label(isForeign()?"Parcelle visitée":"Ta maison",13,33,true);
   /* nord */
   g.fillStyle="#223129";g.font="800 16px 'Nunito',sans-serif";
   g.fillText("N ↑",Wc-34,30);
@@ -18300,12 +18939,13 @@ function drawCityMap(){
   g.fillStyle="#223129";g.font="800 13px 'Nunito',sans-serif";
   g.fillText(pseudo(),px,py-14);
   cv._mapScale={pad,sx,sy};
+  if(typeof syncMapExploration==="function")syncMapExploration();
 }
 function openMap(){
   const title=document.querySelector("#map-overlay h2");
   if(title)title.textContent=city().name+(isForeign()?" · en visite":"");
   const cv=$("#map-canvas");
-  if(cv)cv.setAttribute("aria-label","Carte de "+city().name+" : parc central, quartiers, forêt, plaine, rivière, plage et montagne au nord. Touche un lieu pour t'y rendre.");
+  if(cv)cv.setAttribute("aria-label","Carte de "+city().name+" : zones explorées en clair, zones à découvrir en foncé, parcelles débloquées par ton niveau d'exploration. Touche un lieu pour t'y rendre.");
   const mapBtn=$("#btn-map");
   if(mapBtn){mapBtn.title="Carte de "+city().name;mapBtn.setAttribute("aria-label","Carte de "+city().name);}
   drawCityMap();
@@ -19159,7 +19799,7 @@ function renderCreatorCards(){
     :'<p class="creator-note">Inscris ta maison</p>';
   const showcase=contest.showcase&&now()<contest.showcase.until
     ?'<p class="creator-note">🏆 '+escapeHTML(contest.showcase.name)+'</p>':"";
-  host.innerHTML=
+  host.innerHTML=(typeof explorationCardHTML==="function"?explorationCardHTML():"")+
     '<section class="card creator-card"><div class="creator-head"><h3>Les villes</h3>'+infoBtn("city")+'</div>'+citiesHtml+foreignNote+homeSaleHtml()+'</section>'+
     '<section class="card creator-card"><div class="creator-head"><h3>Fondateurs de '+city().name+'</h3>'+infoBtn("founder")+'</div>'+
       founderHtml+
@@ -19219,6 +19859,16 @@ function bindCreatorUI(){
     if(e.key==="Enter")$("#btn-reconnect-go").click();
   });
   $("#btn-map").onclick=openMap;
+  {const badge=document.querySelector(".city-badge");
+   if(badge){badge.title="Carte et exploration";badge.onclick=openMap;}
+   const mc=$("#map-cabin");
+   if(mc)mc.onclick=()=>{
+     if(!S.cabin)return;
+     $("#map-overlay").classList.remove("open");
+     goMode("explore");CAM.follow=true;
+     routeTo(S.cabin.x+1.5,S.cabin.y+3.6);
+     toast("Ta cabane, dans la forêt");
+   };}
   $("#map-close").onclick=()=>$("#map-overlay").classList.remove("open");
   $("#map-home").onclick=()=>{$("#map-overlay").classList.remove("open");goHome();};
   $("#map-park").onclick=()=>{
@@ -19236,7 +19886,12 @@ function bindCreatorUI(){
     const y=clamp(WORLD.minY+(py-m.pad)/m.sy,WORLD.minY+1,WORLD.maxY-1);
     $("#map-overlay").classList.remove("open");
     goMode("explore");CAM.follow=true;routeTo(x,y);
-    toast(biomeName(biomeAt(x,y))+" · en route");
+    const far=typeof farParcelAt==="function"?farParcelAt(x,y):null;
+    if(far&&!S.ownedRects.some(o=>o.x===far.x&&o.y===far.y))
+      toast(explCanBuildAt(far)
+        ?"Parcelle débloquée · sur place, Action → Acquérir"
+        :"Parcelle verrouillée · exploration niv. "+explRequiredLevel(far)+" · en route pour explorer");
+    else toast(biomeName(biomeAt(x,y))+" · en route");
   };
   /* sons doux : coupés par défaut, geste explicite */
   $("#btn-sound").onclick=()=>{
@@ -19547,6 +20202,9 @@ function netApplyPresence(list){
     n.skin=a.peau||"#f2c9a4";
     n.hair=a.cheveuxCouleur||"#3a2a1a";
     n.action=pr.action||"debout";
+    n.explPct=Number.isFinite(Number(pr.exploration))?clamp(Number(pr.exploration),0,100):null;
+    n.explLevel=Number.isFinite(Number(pr.niveauExploration))
+      ?clamp(Math.round(Number(pr.niveauExploration)),1,6):null;
     n.zone=pr.zone||"surface";
     n.inside=!!(pr.interieur||pr.zone==="interieur"||pr.zone==="sous-sol");
     if(n.inside){n.bubble="";n.bubbleUntil=0;}
@@ -19683,7 +20341,9 @@ function netPresencePayload(){
       :(biome==="river"||biome==="sea")?"mer":"surface",
     interieur:(inHouse||L.inside)?1:0,
     yaw:Math.round(Math.atan2(S.player.face.x,S.player.face.y)*100)/100,
-    action:action,tenue:tenue};
+    action:action,tenue:tenue,
+    exploration:(typeof explPct==="function"?Math.round(explPct()*10)/10:0),
+    niveauExploration:(typeof explLevelInfo==="function"?explLevelInfo().level:1)};
 }
 async function netPresenceBeat(){
   if(!NET.online||!S.entered)return;
