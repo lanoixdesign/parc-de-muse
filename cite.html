@@ -8072,6 +8072,8 @@ function buildRestore(snap){
 }
 function markSaved(){
   const el=$("#build-saved");if(el)el.textContent="✓";
+  /* chaque geste de construction part dans la base */
+  if(typeof scheduleSave==="function")scheduleSave();
 }
 function buildCommit(fn){
   const before=buildSnapshot();
@@ -12035,6 +12037,8 @@ $("#btn-reset").onclick=()=>confirmBox("Tout effacer ?",
     waReset();
     welcomeChat();renderAll();fitWorld();setMode("explore");
     if(typeof gameMasterWelcome==="function")gameMasterWelcome();
+    /* la base suit : l'ancienne maison ne ressuscite pas */
+    if(typeof saveGame==="function")saveGame();
     toast("↺ Nouvelle partie à "+city().name+" !");
   });
 
@@ -18899,7 +18903,220 @@ function rememberProfile(profile){
   KNOWN_PROFILES.length=Math.min(KNOWN_PROFILES.length,8);
   try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(KNOWN_PROFILES));}catch(e){}
 }
+/* ===== Base de données du jeu : tout est enregistré =====
+   Avant, seul le compte (pseudo, ville, couleur, accessoire)
+   était stocké : la maison et toute la partie vivaient en
+   mémoire et disparaissaient au rechargement. Désormais chaque
+   compte a son enregistrement complet dans la base locale du
+   téléphone (même stockage que les comptes) : maison, étages,
+   sous-sol, pièces, meubles, jardin, parcelles, MC, inventaire,
+   vie, exploration, autres villes… Écriture vérifiée par
+   relecture immédiate. Quand le serveur du parc répond, le
+   même enregistrement lui est aussi envoyé (POST
+   /api/sauvegarde) et relu à l'entrée : si le serveur a une
+   version plus récente, elle gagne. Sans cet endpoint côté
+   serveur, la base locale reste la référence, rien n'est perdu
+   sur ce téléphone. */
+const GAME_DB_KEY="mimspark-base-v1";
+const SAVE_STATE={key:null,hash:"",timer:null,warned:false,
+  serverOk:null,serverHash:"",serverAt:0,restoredHouse:false};
+const gameSaveKey=profile=>
+  String(profile.pseudo||"").toLowerCase()+"|"+(profile.city||"valfleur");
+function saveHash(text){
+  let h=5381;for(let i=0;i<text.length;i++)h=((h<<5)+h+text.charCodeAt(i))|0;
+  return (h>>>0).toString(36)+":"+text.length;
+}
+function readGameDB(){
+  try{
+    const db=JSON.parse(localStorage.getItem(GAME_DB_KEY)||"null");
+    if(db&&typeof db==="object"&&db.comptes&&typeof db.comptes==="object")
+      return db;
+  }catch(e){}
+  return {version:1,comptes:{}};
+}
+function serializeGame(){
+  const partie=JSON.parse(JSON.stringify(S,(k,v)=>
+    typeof v==="function"?undefined:v));
+  /* transitoire, jamais enregistré tel quel */
+  partie.selection=null;partie.visiting=null;partie.mode="explore";
+  if(partie.player){partie.player.path=null;partie.player.bubble="";
+    partie.player.bubbleUntil=0;partie.player.pose=null;}
+  return partie;
+}
+function buildSaveRecord(){
+  const profile=currentProfile();
+  return {version:2,maj:Date.now(),identifiant:profileId(profile),
+    profil:profile,
+    compte:{look:accountLook(),created:true,
+      charterAccepted:!!ACCOUNT.charterAccepted,
+      ageConfirmed:!!ACCOUNT.ageConfirmed},
+    partie:serializeGame()};
+}
+function saveGame(){
+  if(!S.entered||!cleanPseudo(ACCOUNT.pseudo))return false;
+  try{
+    const record=buildSaveRecord();
+    const key=gameSaveKey(record.profil);
+    const hash=saveHash(JSON.stringify(record.partie)+
+      JSON.stringify(record.compte));
+    if(key===SAVE_STATE.key&&hash===SAVE_STATE.hash){
+      /* rien de nouveau en local, mais l'envoi serveur, lui,
+         est retenté tant qu'il n'a pas confirmé ce hash */
+      pushSaveToServer(record,hash);return true;}
+    const db=readGameDB();
+    db.comptes[key]=record;
+    localStorage.setItem(GAME_DB_KEY,JSON.stringify(db));
+    /* vérification : on relit la base et on contrôle
+       l'enregistrement, maison comprise, avant de dire ✓ */
+    const back=readGameDB().comptes[key];
+    const ok=!!back&&back.maj===record.maj&&
+      back.identifiant===record.identifiant&&
+      Array.isArray(back.partie&&back.partie.levels)&&
+      saveHash(JSON.stringify(back.partie)+
+        JSON.stringify(back.compte))===hash;
+    if(!ok)throw new Error("relecture");
+    SAVE_STATE.key=key;SAVE_STATE.hash=hash;SAVE_STATE.warned=false;
+    const el=$("#build-saved");
+    if(el){el.textContent="✓";
+      el.title="Enregistré · "+new Date(record.maj)
+        .toLocaleTimeString("fr-FR");}
+    pushSaveToServer(record,hash);
+    return true;
+  }catch(e){
+    if(!SAVE_STATE.warned){SAVE_STATE.warned=true;
+      toast("Sauvegarde impossible sur ce téléphone : libère de l'espace");}
+    return false;
+  }
+}
+function scheduleSave(){
+  if(SAVE_STATE.timer)return;
+  SAVE_STATE.timer=setTimeout(()=>{SAVE_STATE.timer=null;saveGame();},700);
+}
+function findSaveRecord(profile){
+  const db=readGameDB();
+  const direct=db.comptes[gameSaveKey(profile)];
+  if(direct)return direct;
+  const id=profileId(profile);
+  return Object.values(db.comptes).find(r=>r&&
+    (r.identifiant===id||(r.profil&&
+      String(r.profil.pseudo).toLowerCase()===
+        String(profile.pseudo).toLowerCase()&&
+      r.profil.city===profile.city)))||null;
+}
+function applySaveRecord(record){
+  const partie=record&&record.partie;
+  if(!partie||!Array.isArray(partie.levels)||!partie.levels.length)
+    return false;
+  const cityId=partie.homeCityId||partie.cityId||
+    (record.profil&&record.profil.city)||"valfleur";
+  S={...freshState(cityId),...partie};
+  if(!Array.isArray(S.levels)||!S.levels.length)S.levels=[emptyLevel()];
+  if(S.levels.length>MAX_FLOORS)S.levels.length=MAX_FLOORS;
+  S.levels.forEach(lv=>{if(lv&&lv.objects)sanitizeObjects(lv);});
+  if(S.basement&&S.basement.objects)sanitizeObjects(S.basement);
+  if(!Array.isArray(S.ownedRects)||!S.ownedRects.length)
+    S.ownedRects=[{...RECT.player}];
+  if(!Number.isFinite(S.coins))S.coins=3000;
+  S.level=clamp(Number.isFinite(S.level)?S.level:0,-1,S.levels.length-1);
+  S.selection=null;S.visiting=null;S.mode="explore";
+  if(!S.player||!Number.isFinite(S.player.x))
+    S.player=freshState(cityId).player;
+  S.player.path=null;S.player.tx=S.player.x;S.player.ty=S.player.y;
+  S.player.bubble="";S.player.bubbleUntil=0;S.player.pose=null;
+  ensureExtras();ensureLife();ensureCreator();ensureGlade();
+  if(record.compte&&record.compte.look)ACCOUNT.look=record.compte.look;
+  ACCOUNT.created=true;
+  ACCOUNT.charterAccepted=!!(record.compte&&
+    record.compte.charterAccepted)||ACCOUNT.charterAccepted;
+  ACCOUNT.ageConfirmed=!!(record.compte&&
+    record.compte.ageConfirmed)||ACCOUNT.ageConfirmed;
+  chosenCity=S.homeCityId||cityId;entryCityChosen=true;
+  SAVE_STATE.key=gameSaveKey(record.profil||currentProfile());
+  SAVE_STATE.hash=saveHash(JSON.stringify(serializeGame())+
+    JSON.stringify({look:accountLook(),created:true,
+      charterAccepted:!!ACCOUNT.charterAccepted,
+      ageConfirmed:!!ACCOUNT.ageConfirmed}));
+  SAVE_STATE.restoredHouse=!!(S.glade&&S.glade.rect);
+  recomputeNeeds();
+  return true;
+}
+function restoreGame(profile){
+  const record=findSaveRecord(profile);
+  return record?applySaveRecord(record):false;
+}
+/* Serveur du parc : même enregistrement, si l'endpoint existe.
+   Un 404 coupe la synchro pour la session, la base locale
+   continue seule, sans message d'erreur pour le joueur. */
+function pushSaveToServer(record,hash){
+  if(typeof netApi!=="function"||
+     typeof NET==="undefined"||!NET.online)return;
+  if(hash===SAVE_STATE.serverHash)return;
+  /* endpoint absent : on réessaie plus tard, jamais abandonné
+     pour de bon pendant la session */
+  if(SAVE_STATE.serverOk===false&&
+     Date.now()<(SAVE_STATE.serverRetryAt||0))return;
+  if(Date.now()-SAVE_STATE.serverAt<15000){
+    if(!SAVE_STATE.serverTimer)
+      SAVE_STATE.serverTimer=setTimeout(()=>{
+        SAVE_STATE.serverTimer=null;saveGame();},16000);
+    return;
+  }
+  SAVE_STATE.serverAt=Date.now();
+  netApi("POST","/api/sauvegarde",{identifiant:record.identifiant,
+    profil:record.profil,maj:record.maj,compte:record.compte,
+    partie:record.partie})
+    .then(()=>{SAVE_STATE.serverOk=true;SAVE_STATE.serverHash=hash;})
+    .catch(e=>{if(e&&(e.status===404||e.status===405)){
+      SAVE_STATE.serverOk=false;
+      SAVE_STATE.serverRetryAt=Date.now()+300000;}});
+}
+async function syncSaveWithServer(){
+  if(typeof netApi!=="function"||!S.entered)return;
+  if(SAVE_STATE.serverOk===false&&
+     Date.now()<(SAVE_STATE.serverRetryAt||0)){saveGame();return;}
+  try{
+    const profile=currentProfile();
+    const data=await netApi("GET","/api/sauvegarde?identifiant="+
+      encodeURIComponent(profileId(profile)));
+    SAVE_STATE.serverOk=true;
+    const record=data&&(data.enregistrement||data);
+    const local=findSaveRecord(profile);
+    if(record&&record.partie&&(!local||record.maj>local.maj)){
+      if(applySaveRecord(record)){
+        S.entered=true;S.charterAccepted=true;
+        applyAccountLook();updateHUD();renderAll();fitWorld();
+        toast(SAVE_STATE.restoredHouse
+          ?"Maison retrouvée sur le serveur ✓":"Partie retrouvée ✓");
+      }
+    }else saveGame();
+  }catch(e){
+    if(e&&(e.status===404||e.status===405)){
+      SAVE_STATE.serverOk=false;
+      SAVE_STATE.serverRetryAt=Date.now()+300000;}
+  }
+}
+/* Contrôle lisible : ce qui est réellement dans la base. */
+function saveCheck(){
+  const profile=currentProfile();
+  const record=findSaveRecord(profile);
+  return {compte:profile.pseudo,identifiant:profileId(profile),
+    baseLocale:!!record,
+    maison:!!(record&&record.partie&&record.partie.glade&&
+      record.partie.glade.rect),
+    etages:record&&record.partie?record.partie.levels.length:0,
+    pieces:record&&record.partie?record.partie.coins:null,
+    maj:record?new Date(record.maj).toISOString():null,
+    serveur:SAVE_STATE.serverOk};
+}
+window.MimsParkSaveCheck=saveCheck;
+setInterval(()=>{if(S.entered)saveGame();},4000);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden")saveGame();});
+window.addEventListener("pagehide",()=>saveGame());
+window.addEventListener("beforeunload",()=>saveGame());
 function applyProfile(profile,playNow){
+  /* on enregistre la partie en cours avant de changer de compte */
+  if(S.entered)saveGame();
   ACCOUNT.pseudo=profile.pseudo;
   chosenCity=profile.city;entryCityChosen=true;
   const look=accountLook();
@@ -18917,12 +19134,18 @@ function fillProfileList(box,emptyText){
     box.querySelector("p").textContent=emptyText;
     return;
   }
-  box.innerHTML=KNOWN_PROFILES.map((p,i)=>
-    '<button type="button" data-known-profile="'+i+'" aria-label="Jouer avec ce compte">'+
+  box.innerHTML=KNOWN_PROFILES.map((p,i)=>{
+    const rec=findSaveRecord(p);
+    const maison=!!(rec&&rec.partie&&rec.partie.glade&&rec.partie.glade.rect&&
+      rec.partie.levels.some(lv=>lv&&
+        (Object.keys(lv.walls||{}).length+
+         (lv.objects||[]).length)>0));
+    return '<button type="button" data-known-profile="'+i+'" aria-label="Jouer avec ce compte">'+
     '<span class="profile-dot" style="background:'+p.color+'"></span>'+
     '<span><span class="p-name"></span><span class="p-city">'+
-    (p.city==="riveclaire"?"Riveclaire":"Valfleur")+'</span></span>'+
-    '<span class="p-play">Jouer ›</span></button>').join("");
+    (p.city==="riveclaire"?"Riveclaire":"Valfleur")+
+    (maison?" · maison ✓":rec?" · partie ✓":"")+'</span></span>'+
+    '<span class="p-play">Jouer ›</span></button>';}).join("");
   box.querySelectorAll("[data-known-profile]").forEach(btn=>{
     const profile=KNOWN_PROFILES[Number(btn.dataset.knownProfile)];
     btn.querySelector(".p-name").textContent=profile.pseudo;
@@ -19019,7 +19242,11 @@ function openAccount(){
 function enterPark(){
   /* un geste : charte acceptée, on joue. Pseudo facultatif. */
   const name=cleanPseudo(ACCOUNT.pseudo)||"Mim";
-  if(typeof prepareEntryCity==="function")prepareEntryCity();
+  ACCOUNT.pseudo=name;
+  /* la partie de ce compte est relue dans la base avant tout :
+     maison, étages, meubles, MC, tout revient comme laissé */
+  const restored=restoreGame(currentProfile());
+  if(!restored&&typeof prepareEntryCity==="function")prepareEntryCity();
   ACCOUNT.pseudo=name;ACCOUNT.ageConfirmed=true;ENTRY_STATE.ageOk=true;
   rememberProfile(currentProfile());
   ENTRY_STATE.charterRead=true;applyAccountLook();
@@ -19027,7 +19254,7 @@ function enterPark(){
   ACCOUNT.created=true;ACCOUNT.charterAccepted=true;
   if(firstEntry&&typeof claimFounder==="function")claimFounder(name);
   S.entered=true;S.charterAccepted=true;S.player.name=name;
-  S.player.face={x:0.35,y:0.85};
+  if(!restored)S.player.face={x:0.35,y:0.85};
   S.pop=populationCount();
   $("#entry").classList.remove("open");
   if(firstEntry){waReset();lastChatKey="";welcomeChat();}
@@ -19036,6 +19263,11 @@ function enterPark(){
   if(firstEntry)startTutorial();
   if(typeof syncFounderHUD==="function")syncFounderHUD();
   updateHUD();renderNeighbors();renderRanks();renderCity();
+  /* enregistrement immédiat, vérifié par relecture : le compte
+     et sa maison sont dans la base dès l'entrée */
+  saveGame();
+  if(restored)toast(SAVE_STATE.restoredHouse
+    ?"Maison retrouvée ✓":"Bon retour, "+name);
   if(typeof netStart==="function")netStart();
 }
 
@@ -21633,7 +21865,8 @@ function bindCreatorUI(){
   $("#btn-entry-next").onclick=()=>{if(entryCityChosen)showEntryScreen("look");};
   $("#btn-entry-back").onclick=()=>showEntryScreen("city");
   $("#btn-new-account").onclick=()=>{
-    ACCOUNT.pseudo="";entryCityChosen=false;syncAccountUI();
+    if(S.entered)saveGame();
+    ACCOUNT.pseudo="";ACCOUNT.created=false;entryCityChosen=false;syncAccountUI();
     showEntryScreen("city");
   };
   $("#btn-accounts-id").onclick=()=>showEntryScreen("reconnect");
@@ -21830,8 +22063,11 @@ bindCreatorUI();
   $("#btn-profile-save").onclick=()=>{
     const name=ACCOUNT.pseudo.trim();
     if(!name){toast("Pseudo d'abord");input.focus();return;}
-    const data={jeu:"MimsPark-profil",version:1,pseudo:name,look:accountLook(),
-      charterAccepted:charterOkNow(),ageConfirmed:ageOkNow(),ville:chosenCity,identifiant:playerId()};
+    /* le profil exporté emporte aussi la maison et toute la partie */
+    if(S.entered)saveGame();
+    const data={jeu:"MimsPark-profil",version:2,pseudo:name,look:accountLook(),
+      charterAccepted:charterOkNow(),ageConfirmed:ageOkNow(),ville:chosenCity,identifiant:playerId(),
+      partie:S.entered?serializeGame():null};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob);a.download="mimspark-profil-"+name+".json";a.click();
@@ -21864,7 +22100,16 @@ bindCreatorUI();
         if(data.ageConfirmed){ACCOUNT.ageConfirmed=true;ENTRY_STATE.ageOk=true;ENTRY_STATE.ageRefused=false;}
         applyAccountLook();syncAccountUI();updateEntryUI();
         rememberProfile(currentProfile());
-        toast("Profil repris ✓");
+        /* maison et partie du fichier : restaurées et mises en base */
+        if(data.partie&&applySaveRecord({profil:currentProfile(),
+            identifiant:data.identifiant||playerId(),maj:Date.now(),
+            compte:{look:ACCOUNT.look,charterAccepted:ACCOUNT.charterAccepted,
+              ageConfirmed:ACCOUNT.ageConfirmed},partie:data.partie})){
+          S.entered=true;S.charterAccepted=true;saveGame();
+          updateHUD();renderAll();fitWorld();
+          toast(SAVE_STATE.restoredHouse
+            ?"Profil et maison repris ✓":"Profil repris ✓");
+        }else toast("Profil repris ✓");
       }catch(err){toast("Fichier invalide");}
     });
     e.target.value="";
@@ -22201,6 +22446,8 @@ async function netStart(){
       privAnnounce(true);privRequestKeys(true);}
     if(typeof flushAnnonces==="function")flushAnnonces();
     netApplyMonde(data);
+    /* base du serveur : relire, ou y déposer l'enregistrement */
+    if(typeof syncSaveWithServer==="function")syncSaveWithServer();
     try{netApplyMonde(await netApi("GET","/api/monde"));}catch(e){}
     netDot();
     showSysline(NET.players.size
