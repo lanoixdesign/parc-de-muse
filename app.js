@@ -202,6 +202,8 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   chasses: new Map(), // chasses au tresor des joueurs, journalisees
   chassesAtoutDernier: new Map(), // createur -> dernier atout publie (quota semaine)
   biensPublics: { villes: {}, origines: {} }, // mobilier public, registre, journalises
+  instruments: { villes: {} }, // pistes piano/batterie par objet, journalisees
+  artistes: { villes: {} }, // oeuvres maison des artistes par station, journalisees
   // v26 : date d'entrée en vigueur de la règle d'ancienneté
   // pour voter, journalisée une fois (voir plus bas). Les joueurs
   // déjà présents avant cette date gardent leur droit de vote.
@@ -3407,6 +3409,13 @@ function copiePubliqueEvenement(ev) {
         ev.action === 'signalement-joueur')
         ? undefined : ev.player };
   }
+  if (ev.type === 'instrument' || ev.type === 'artiste') {
+    // Pistes et oeuvres : seul le fait passe en diffusion publique,
+    // jamais les donnees (une image PNG ne part pas a tout le monde).
+    return { seq: ev.seq, type: ev.type, action: ev.action,
+      ville: ev.ville, objet: ev.objet, piste: ev.piste,
+      station: ev.station, player: ev.player, at: ev.at };
+  }
   if (ev.type === 'recuperation-qcm-echec' ||
       ev.type === 'recuperation-qcm-succes')
     return { seq: ev.seq, type: ev.type, at: ev.at };
@@ -4196,6 +4205,8 @@ function apply(ev) {
   }
   if (ev.type === 'chasse') appliquerChasse(ev, p);
   if (ev.type === 'bien-public') appliquerBienPublic(ev, p);
+  if (ev.type === 'instrument') appliquerInstrument(ev);
+  if (ev.type === 'artiste') appliquerArtiste(ev);
   if (ev.type === 'attraction-billet') {
     if (!Array.isArray(p.billetsAttractions)) p.billetsAttractions = [];
     const cleBillet = ev.ville + '|' + ev.attraction + '|' + ev.tourDebut;
@@ -5308,6 +5319,17 @@ const PUB_MONDE = { minX: -84, maxX: 120, minY: -66, maxY: 96 };
 const PUB_FONTAINE = { x: 17.5, y: 12.5 };
 const PUB_PORTES = { est: { x: 71, y: 17 }, ouest: { x: -35, y: 17 } };
 const PUB_MAX_ITEMS_VILLE = 160, PUB_MAX_ITEMS_JOUEUR = 40;
+// Instruments + maison des artistes : constantes avant loadJournal,
+// le replay applique les evenements journalises des le demarrage.
+const INST_OBJETS_PUBLICS = ['manoir-piano','manoir-batterie',
+  'artistes-piano','artistes-batterie'];
+const INST_MAX_OBJETS_VILLE = 500, INST_MAX_OBJETS_JOUEUR = 20;
+const ART_STATIONS_SERVEUR = {
+  peinture: { label: 'Peinture', x: 13.3, y: 37.4 },
+  dessin: { label: 'Dessin', x: 16.1, y: 36.9 },
+  bois: { label: 'Sculpture bois', x: 19.3, y: 36.9 },
+  pierre: { label: 'Sculpture pierre', x: 21.7, y: 37.7 } };
+const ART_IMAGE_MAX_OCTETS = 120 * 1024;
 loadJournal();
 
 function record(ev) {
@@ -5965,6 +5987,314 @@ function traiterAttractions(res, pseudo, body) {
     serveurMaintenant: t });
   return send(res, 200, { ok: true, debut: tour.debut,
     serveurMaintenant: t, tour: tourPublique(attraction, tour) });
+}
+
+
+
+// --- Instruments fonctionnels + maison des artistes ---
+// Contrats client : POST /api/instrument
+// {machineId,pseudo,ville,objet,piste,action,donnees}, objet =
+// manoir-piano|manoir-batterie|artistes-piano|artistes-batterie|
+// maison:<pseudo>:<etage>:<x>,<y>:piano|batterie (la forme client
+// maison:<etage>:<x>,<y>:... sans pseudo est acceptee comme la
+// maison du joueur authentifie), piste 0..2,
+// action poser|lire|effacer, donnees {v:1,pas:420,
+// gauche/droite ou frappes : 8 temps, max 3 par temps et par
+// main, MIDI 48..72, codes 0..5} ; POST /api/artistes
+// {machineId,pseudo,ville,station,action,donnees}, station =
+// peinture|dessin|bois|pierre, donnees image PNG 320x240 max,
+// 120 Ko max, ou profondeurs [80 entiers 0..4].
+// Pistes et oeuvres journalisees (types 'instrument'/'artiste'),
+// derniere version par objet+piste et par station, auteur =
+// pseudo authentifie, jamais dicte par le client. Poser remplace,
+// effacer reserve a l'auteur (chez soi : proprietaire seulement
+// pour poser/effacer). Oeuvres inscrites au registre public des
+// biens publics de la ville. Notifications SSE sans les donnees.
+function etatVilleInst(ville) {
+  if (!world.instruments.villes[ville])
+    world.instruments.villes[ville] = { objets: {} };
+  return world.instruments.villes[ville];
+}
+function etatVilleArt(ville) {
+  if (!world.artistes.villes[ville])
+    world.artistes.villes[ville] = { stations: {} };
+  return world.artistes.villes[ville];
+}
+// Objet instrument : renvoie {cle, genre, proprietaire} ou null.
+// cle = cle de stockage canonique ; proprietaire = pseudo propre
+// pour un objet de maison, null pour un objet public.
+function analyserObjetInstrument(brut, pseudoAuth) {
+  const objet = String(brut || '');
+  if (INST_OBJETS_PUBLICS.includes(objet))
+    return { cle: objet, genre: objet.endsWith('piano') ? 'piano' : 'batterie',
+      proprietaire: null };
+  let m = /^maison:([^:]{1,24}):(-?\d{1,2}):(-?\d{1,3}),(-?\d{1,3}):(piano|batterie)$/
+    .exec(objet);
+  if (m) {
+    const proprio = cleanPseudo(m[1]);
+    const etage = Number(m[2]), x = Number(m[3]), y = Number(m[4]);
+    if (!proprio || etage < -1 || etage > 10 ||
+        x < -200 || x > 200 || y < -200 || y > 200) return null;
+    return { cle: 'maison:' + clePseudo(proprio) + ':' + etage + ':' +
+        x + ',' + y + ':' + m[5],
+      genre: m[5], proprietaire: proprio };
+  }
+  m = /^maison:(-?\d{1,2}):(-?\d{1,3}),(-?\d{1,3}):(piano|batterie)$/
+    .exec(objet);
+  if (m && pseudoAuth) {
+    const etage = Number(m[1]), x = Number(m[2]), y = Number(m[3]);
+    if (etage < -1 || etage > 10 ||
+        x < -200 || x > 200 || y < -200 || y > 200) return null;
+    // Sans pseudo, l'objet ne peut designer que la maison du
+    // joueur authentifie : jamais celle d'un autre.
+    return { cle: 'maison:' + clePseudo(pseudoAuth) + ':' + etage +
+        ':' + x + ',' + y + ':' + m[4],
+      genre: m[4], proprietaire: pseudoAuth };
+  }
+  m = /^maison:(piano|batterie)$/.exec(objet);
+  if (m && pseudoAuth)
+    return { cle: 'maison:' + clePseudo(pseudoAuth) + ':0:0,0:' + m[1],
+      genre: m[1], proprietaire: pseudoAuth };
+  return null;
+}
+function validerTempsInstrument(brut, min, max) {
+  if (!Array.isArray(brut) || brut.length !== 8) return null;
+  const temps = [];
+  for (const pas of brut) {
+    if (!Array.isArray(pas) || pas.length > 3) return null;
+    const notes = [];
+    for (const n of pas) {
+      if (!Number.isInteger(n) || n < min || n > max) return null;
+      if (!notes.includes(n)) notes.push(n);
+    }
+    notes.sort((a, b) => a - b);
+    temps.push(notes);
+  }
+  return temps;
+}
+// Donnees normalisees ou null. Rien d'autre n'est conserve :
+// les champs en trop du client sont jetes, jamais journalises.
+function validerDonneesInstrument(genre, brut) {
+  if (!brut || typeof brut !== 'object' || Array.isArray(brut) ||
+      brut.v !== 1) return null;
+  const pas = brut.pas == null ? 420 : brut.pas;
+  if (!Number.isInteger(pas) || pas < 200 || pas > 1000) return null;
+  if (genre === 'piano') {
+    const gauche = validerTempsInstrument(brut.gauche, 48, 72);
+    const droite = validerTempsInstrument(brut.droite, 48, 72);
+    if (!gauche || !droite) return null;
+    return { v: 1, pas, gauche, droite };
+  }
+  const frappes = validerTempsInstrument(brut.frappes, 0, 5);
+  if (!frappes) return null;
+  return { v: 1, pas, frappes };
+}
+function appliquerInstrument(ev) {
+  // Relecture defensive : bornes et droits reverifies au replay.
+  const ville = PUB_VILLES.includes(ev.ville) ? ev.ville : null;
+  const piste = Number(ev.piste);
+  if (!ville || !Number.isInteger(piste) || piste < 0 || piste > 2)
+    return;
+  const objet = analyserObjetInstrument(ev.objet, ev.player);
+  if (!objet || objet.cle !== ev.objet) return;
+  const V = etatVilleInst(ville);
+  const t = Date.parse(ev.at) || Date.now();
+  if (ev.action === 'poser') {
+    if (objet.proprietaire &&
+        clePseudo(objet.proprietaire) !== clePseudo(ev.player)) return;
+    const donnees = validerDonneesInstrument(objet.genre, ev.donnees);
+    if (!donnees) return;
+    if (!V.objets[objet.cle]) {
+      if (Object.keys(V.objets).length >= INST_MAX_OBJETS_VILLE) return;
+      V.objets[objet.cle] = { pistes: [null, null, null] };
+    }
+    V.objets[objet.cle].pistes[piste] =
+      { par: ev.player, at: t, donnees };
+    return;
+  }
+  if (ev.action === 'effacer') {
+    const entree = V.objets[objet.cle];
+    const actuel = entree && entree.pistes[piste];
+    if (!actuel || clePseudo(actuel.par) !== clePseudo(ev.player))
+      return;
+    entree.pistes[piste] = null;
+  }
+}
+function pistesPubliquesInst(ville, cle) {
+  const entree = etatVilleInst(ville).objets[cle];
+  return [0, 1, 2].map(i => {
+    const p = entree && entree.pistes[i];
+    return p ? { par: p.par, at: p.at, donnees: p.donnees } : null;
+  });
+}
+function traiterInstrument(res, pseudo, body) {
+  const ville = String(body.ville || '');
+  const action = String(body.action || '');
+  const piste = Number(body.piste);
+  if (!PUB_VILLES.includes(ville) ||
+      !['poser','lire','effacer'].includes(action) ||
+      !Number.isInteger(piste) || piste < 0 || piste > 2)
+    return send(res, 400, { erreur: 'ville, piste 0 à 2 et action ' +
+      'poser|lire|effacer requises', code: 'E-INSTRUMENT' });
+  const objet = analyserObjetInstrument(body.objet, pseudo);
+  if (!objet)
+    return send(res, 400, { erreur: 'objet inconnu', code: 'E-INSTRUMENT-OBJET' });
+  const t = Date.now();
+  const repondre = (codeHttp, extra) => {
+    const pistes = pistesPubliquesInst(ville, objet.cle);
+    return send(res, codeHttp, { ok: codeHttp < 300,
+      serveurMaintenant: t, ville, objet: objet.cle, piste,
+      donnees: pistes[piste] ? pistes[piste].donnees : null,
+      par: pistes[piste] ? pistes[piste].par : null,
+      at: pistes[piste] ? pistes[piste].at : null,
+      pistes, ...(extra || {}) });
+  };
+  if (action === 'lire') return repondre(200);
+  if (objet.proprietaire &&
+      clePseudo(objet.proprietaire) !== clePseudo(pseudo))
+    return repondre(403, { erreur: 'chez soi, seul le propriétaire ' +
+      'enregistre ou efface', code: 'E-INSTRUMENT-PROPRIO' });
+  if (action === 'effacer') {
+    const actuel = pistesPubliquesInst(ville, objet.cle)[piste];
+    if (!actuel) return repondre(200, { deja: true });
+    if (clePseudo(actuel.par) !== clePseudo(pseudo))
+      return repondre(403, { erreur: 'seul l’auteur efface sa musique',
+        code: 'E-INSTRUMENT-AUTEUR' });
+    record({ type: 'instrument', player: pseudo, action, ville,
+      objet: objet.cle, piste });
+  } else {
+    const donnees = validerDonneesInstrument(objet.genre, body.donnees);
+    if (!donnees)
+      return repondre(400, { erreur: 'musique hors bornes : 8 temps, ' +
+        '3 notes ou frappes par temps, MIDI 48 à 72, codes 0 à 5',
+        code: 'E-INSTRUMENT-DONNEES' });
+    const V = etatVilleInst(ville);
+    if (!V.objets[objet.cle]) {
+      if (Object.keys(V.objets).length >= INST_MAX_OBJETS_VILLE)
+        return repondre(429, { erreur: 'trop d’instruments enregistrés ' +
+          'dans cette ville', code: 'E-INSTRUMENT-QUOTA' });
+      if (objet.proprietaire &&
+          Object.keys(V.objets).filter(cle =>
+            cle.startsWith('maison:' + clePseudo(pseudo) + ':')).length >=
+            INST_MAX_OBJETS_JOUEUR)
+        return repondre(429, { erreur: 'trop d’instruments chez toi',
+          code: 'E-INSTRUMENT-QUOTA' });
+    }
+    record({ type: 'instrument', player: pseudo, action, ville,
+      objet: objet.cle, piste, donnees });
+  }
+  if (objet.proprietaire)
+    diffuserPrive([objet.proprietaire, pseudo], 'instrument',
+      { ville, objet: objet.cle, piste, action, par: pseudo,
+        serveurMaintenant: t });
+  else
+    diffuser('instrument', { ville, objet: objet.cle, piste,
+      action, par: pseudo, serveurMaintenant: t });
+  return repondre(200);
+}
+function validerDonneesArtiste(station, brut) {
+  if (!brut || typeof brut !== 'object' || Array.isArray(brut) ||
+      brut.v !== 1) return null;
+  if (station === 'bois' || station === 'pierre') {
+    const prof = brut.profondeurs;
+    if (!Array.isArray(prof) || prof.length !== 80 ||
+        prof.some(n => !Number.isInteger(n) || n < 0 || n > 4))
+      return null;
+    return { v: 1, profondeurs: prof.slice() };
+  }
+  const image = brut.image;
+  if (typeof image !== 'string') return null;
+  const m = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(image);
+  if (!m || m[1].length > Math.ceil(ART_IMAGE_MAX_OCTETS / 3) * 4 + 4)
+    return null;
+  let octets;
+  try { octets = Buffer.from(m[1], 'base64'); } catch { return null; }
+  if (!octets.length || octets.length > ART_IMAGE_MAX_OCTETS)
+    return null;
+  // PNG seulement, dimensions lues dans l'en-tete IHDR.
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (octets.length < 33 ||
+      signature.some((b, i) => octets[i] !== b) ||
+      octets.toString('ascii', 12, 16) !== 'IHDR') return null;
+  const largeur = octets.readUInt32BE(16);
+  const hauteur = octets.readUInt32BE(20);
+  if (largeur < 1 || largeur > 320 || hauteur < 1 || hauteur > 240)
+    return null;
+  // Re-encodage canonique : rien d'autre que le PNG ne survit.
+  return { v: 1, image: 'data:image/png;base64,' +
+    octets.toString('base64') };
+}
+function appliquerArtiste(ev) {
+  const ville = PUB_VILLES.includes(ev.ville) ? ev.ville : null;
+  const station = String(ev.station || '');
+  if (!ville || !(station in ART_STATIONS_SERVEUR)) return;
+  const V = etatVilleArt(ville);
+  const t = Date.parse(ev.at) || Date.now();
+  const info = ART_STATIONS_SERVEUR[station];
+  const item = { type: 'artistes', id: station, x: info.x, y: info.y };
+  if (ev.action === 'poser') {
+    const donnees = validerDonneesArtiste(station, ev.donnees);
+    if (!donnees) return;
+    V.stations[station] = { par: ev.player, at: t, donnees };
+    journalPub(etatVillePub(ville), ev, 'modification', item,
+      'Œuvre posée à la maison des artistes · ' + info.label, false);
+    return;
+  }
+  if (ev.action === 'effacer') {
+    const actuel = V.stations[station];
+    if (!actuel || clePseudo(actuel.par) !== clePseudo(ev.player))
+      return;
+    V.stations[station] = null;
+    journalPub(etatVillePub(ville), ev, 'suppression', item,
+      'Œuvre retirée de la maison des artistes · ' + info.label, false);
+  }
+}
+function oeuvresPubliquesArt(ville) {
+  const V = etatVilleArt(ville);
+  const oeuvres = {};
+  for (const station of Object.keys(ART_STATIONS_SERVEUR)) {
+    const o = V.stations[station];
+    oeuvres[station] = o
+      ? { par: o.par, at: o.at, donnees: o.donnees } : null;
+  }
+  return oeuvres;
+}
+function traiterArtistes(res, pseudo, body) {
+  const ville = String(body.ville || '');
+  const station = String(body.station || '');
+  const action = String(body.action || '');
+  if (!PUB_VILLES.includes(ville) ||
+      !(station in ART_STATIONS_SERVEUR) ||
+      !['poser','lire','effacer'].includes(action))
+    return send(res, 400, { erreur: 'ville, station et action ' +
+      'poser|lire|effacer requises', code: 'E-ARTISTES' });
+  const t = Date.now();
+  const repondre = (codeHttp, extra) => {
+    const oeuvres = oeuvresPubliquesArt(ville);
+    return send(res, codeHttp, { ok: codeHttp < 300,
+      serveurMaintenant: t, ville, station,
+      oeuvre: oeuvres[station], oeuvres, ...(extra || {}) });
+  };
+  if (action === 'lire') return repondre(200);
+  if (action === 'effacer') {
+    const actuel = oeuvresPubliquesArt(ville)[station];
+    if (!actuel) return repondre(200, { deja: true });
+    if (clePseudo(actuel.par) !== clePseudo(pseudo))
+      return repondre(403, { erreur: 'seul l’auteur retire son œuvre',
+        code: 'E-ARTISTES-AUTEUR' });
+    record({ type: 'artiste', player: pseudo, action, ville, station });
+  } else {
+    const donnees = validerDonneesArtiste(station, body.donnees);
+    if (!donnees)
+      return repondre(400, { erreur: 'œuvre hors bornes : image PNG ' +
+        '320x240 et 120 Ko maximum, ou 80 profondeurs de 0 à 4',
+        code: 'E-ARTISTES-DONNEES' });
+    record({ type: 'artiste', player: pseudo, action, ville,
+      station, donnees });
+  }
+  diffuser('artistes', { ville, station, action, par: pseudo,
+    serveurMaintenant: t });
+  return repondre(200);
 }
 
 
@@ -9274,7 +9604,8 @@ const DEBITS = { // requêtes par minute et par pseudo, par famille (v27 : renfo
   visite: 30, creation: 8, apercu: 60, vote: 12, chat: 20, presence: 120,
   interaction: 240, justice: 8, recuperation: 12, transcription: 30, // v110 QCM: demarrage+reponse, bornes IP/echecs en plus economie: 30,
   participation: 12, defaut: 60, voix: 240, maitre: 4, escape: 180,
-  chasses: 60, attractions: 60, biens: 120,
+  chasses: 60, attractions: 60, biens: 120, instrument: 60,
+  artistes: 30,
 };
 function familleDebit(chemin, body) {
   // v28 : demander, ajuster ou annuler un aperçu ne crée rien et ne
@@ -9305,6 +9636,8 @@ function familleDebit(chemin, body) {
   if (chemin === '/api/chasses') return 'chasses';
   if (chemin === '/api/attractions') return 'attractions';
   if (chemin === '/api/biens-publics' || chemin === '/api/boutique') return 'biens';
+  if (chemin === '/api/instrument') return 'instrument';
+  if (chemin === '/api/artistes') return 'artistes';
   if (chemin === '/api/iso/action' && body && body.action === 'maitre-du-jeu') return 'maitre';
   if (chemin === '/api/iso/meuble' || chemin === '/api/iso/apparence' || chemin === '/api/iso/action') return 'economie';
   if (['/api/interaction', '/api/ballon', '/api/vehicule', '/api/peche',
@@ -9757,6 +10090,7 @@ const ROUTES_ENTREE127 = ['/api/ping','/api/visite',
    L'en-tete personnalise rend la requete non-simple : un site
    tiers ne peut pas la forger sans preflight CORS (refuse ici). */
 const ROUTES_GET_ENTETE_INTERDITES131 = ['/api/photo/ajouter',
+  '/api/artistes',
   '/api/iso/voix', '/api/pseudo/recuperer',
   '/api/pseudo/recuperation-qcm/repondre',
   '/api/pseudo/reinitialiser'];
@@ -10233,6 +10567,7 @@ const server = http.createServer((req, res) => {
   req.on('data', c => {
     taille += c.length;
     const limiteCorps = url.pathname === '/api/photo/ajouter' ? 300000
+      : url.pathname === '/api/artistes' ? 220000 // image PNG 120 Ko en base64
       : url.pathname === '/api/iso/voix' ? 65536 : 8192; // SDP WebRTC > 8 Ko
     if (taille > limiteCorps) { tropGros = true; return; } // on draine sans stocker
     morceaux.push(c);
@@ -13725,6 +14060,12 @@ const server = http.createServer((req, res) => {
     if (url.pathname === '/api/biens-publics' ||
         url.pathname === '/api/boutique') {
       return traiterBiensPublics(res, pseudo, body);
+    }
+    if (url.pathname === '/api/instrument') {
+      return traiterInstrument(res, pseudo, body);
+    }
+    if (url.pathname === '/api/artistes') {
+      return traiterArtistes(res, pseudo, body);
     }
     if (url.pathname === '/api/chat') {
       const sanction = sanctionActive108(pseudo);
