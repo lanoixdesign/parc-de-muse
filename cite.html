@@ -2656,6 +2656,52 @@
     .glade-acc-val{color:#c6bde4}
     .glade-acc-chev{color:#c4b5fd}}
   @media (prefers-reduced-motion:reduce){.glade-acc-chev{transition:none}}
+
+  /* ===== Packs en barre basse : le plan reste visible =====
+     Le panneau Packs ne couvre plus le plan : il vit en bas, au-dessus
+     des étages et du dock. Un titre, une ligne d'onglets, une seule
+     ligne de choix. Le plan se recadre au-dessus (fitPlan), la pièce
+     choisie y reste en pointillés rouges pendant qu'on choisit. */
+  #app.packs-open #build-bar{display:none!important}
+  #build-strip[data-strip="packs"]{left:50%;right:auto;top:auto;
+    transform:translateX(-50%);
+    bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(640px,calc(100vw - 16px));max-height:none;overflow:visible;
+    padding:0 10px 10px;border-radius:20px}
+  #build-strip[data-strip="packs"] #strip-head{margin:0 -10px 8px;
+    padding:7px 8px 6px 14px;border-radius:20px 20px 0 0}
+  #build-strip[data-strip="packs"] #strip-close{width:36px;height:36px;min-height:36px}
+  #strip-packs{padding:0}
+  .packs-tabs{display:flex;gap:5px;margin:0 0 7px}
+  .packs-tabs button{flex:1;min-width:0;min-height:38px;padding:6px 2px;
+    border:1.5px solid transparent;border-radius:12px;background:#f3f0fb;
+    color:#6f6788;font-size:12px;font-weight:900;line-height:1.1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .packs-tabs button.on{background:#fff1f2;color:#9f1239;border-color:#e11d48}
+  .packs-tabs button:active{transform:scale(.96)}
+  #strip-packs .packs-grid{grid-template-columns:repeat(6,1fr);gap:5px}
+  #strip-packs .packs-grid button{min-height:62px;padding:6px 1px 5px;
+    border-radius:13px;gap:1px;min-width:0}
+  #strip-packs .packs-grid button .fic svg{width:22px;height:22px}
+  #strip-packs .packs-grid button b{font-size:10px;line-height:1.05;
+    overflow-wrap:anywhere}
+  #strip-packs .packs-grid button small{font-size:9px;margin-top:0}
+  #strip-packs .packs-grid button.pack-variant b{font-size:11.5px}
+  #strip-packs #pack-rotate,#strip-packs #garden-rotate{width:auto;
+    margin:0;min-height:62px;padding:6px 2px;border-radius:13px;
+    font-size:12px;box-shadow:none}
+  #strip-packs .packs-actions{display:flex;gap:5px;margin:0}
+  #strip-packs .packs-actions button{flex:1;min-width:0;width:auto;
+    min-height:62px;padding:8px 6px;border-radius:13px;font-size:11.5px;
+    line-height:1.2}
+  @media (max-width:760px){
+    #build-strip[data-strip="packs"]{
+      bottom:calc(162px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .packs-tabs button{font-size:min(12px,3.2vw)}}
+  @media (prefers-color-scheme:dark){
+    .packs-tabs button{background:#2a1f4a;color:#c6bde4}
+    .packs-tabs button.on{background:#4c1225;color:#fda4af;border-color:#e11d48}}
+  @media (prefers-reduced-motion:reduce){.packs-tabs button:active{transform:none}}
 </style>
 </head>
 <body>
@@ -6368,16 +6414,22 @@ function planViewRect(){
 function fitPlan(force){
   const r=planViewRect();if(!r)return;
   const rot=interiorRot();
-  const key=[r.x,r.y,r.w,r.h,CW,CH,S.level,rot].join(",");
+  /* Packs ouvert : la barre basse occupe le bas de l'écran, le plan
+     entier se recadre au-dessus d'elle, décalé à gauche des boutons
+     zoom, pour voir la pièce qu'on est en train de meubler. */
+  const appEl=document.getElementById("app");
+  const packsOpen=!!(appEl&&appEl.classList.contains("packs-open"));
+  const key=[r.x,r.y,r.w,r.h,CW,CH,S.level,rot,packsOpen?1:0].join(",");
   if(!force&&PLAN.fitted===key)return;
   if(!force&&PLAN.user&&PLAN.fitted&&PLAN.rot===rot)return;
-  const topFree=CW<760?196:128,bottomFree=CH-158;
-  const availW=Math.max(220,CW-40);
-  const availH=Math.max(220,bottomFree-topFree);
+  const topFree=packsOpen?(CW<760?172:120):(CW<760?196:128);
+  const bottomFree=packsOpen?CH-(CW<760?330:326):CH-158;
+  const availW=Math.max(220,CW-(packsOpen?84:40));
+  const availH=Math.max(180,bottomFree-topFree);
   const dw=rot%2?r.h:r.w,dh=rot%2?r.w:r.h;
-  PLAN.scale=clamp(Math.min(availW/dw,availH/dh),24,104);
+  PLAN.scale=clamp(Math.min(availW/dw,availH/dh),18,104);
   PLAN.cx=r.x+r.w/2;PLAN.cy=r.y+r.h/2;PLAN.rot=rot;
-  PLAN.ox=CW/2;
+  PLAN.ox=packsOpen?(CW-56)/2:CW/2;
   PLAN.oy=(topFree+bottomFree)/2;
   PLAN.fitted=key;
   if(force||PLAN.user)PLAN.user=false;
@@ -6842,7 +6894,9 @@ function drawPlan2D(){
   if(S.tool==="packs"&&lv&&lv.rooms&&BUILD.packRoomIdx!=null&&
      lv.rooms[BUILD.packRoomIdx]){
     const rs=screenRectOf(planPt,lv.rooms[BUILD.packRoomIdx]);
-    ctx.save();ctx.strokeStyle="#e11d48";ctx.lineWidth=3;ctx.setLineDash([8,5]);
+    ctx.save();ctx.fillStyle="rgba(225,29,72,.10)";
+    ctx.fillRect(rs.x,rs.y,rs.w,rs.h);
+    ctx.strokeStyle="#e11d48";ctx.lineWidth=3;ctx.setLineDash([8,5]);
     ctx.strokeRect(rs.x+2,rs.y+2,rs.w-4,rs.h-4);ctx.restore();
   }
   if(typeof pointer!=="undefined"&&pointer&&pointer.startRoom){
@@ -8229,7 +8283,14 @@ function syncBuildStrip(){
   /* Meubles ouvert : tout le reste de l'interface s'efface */
   const app=$("#app");
   if(app){app.classList.toggle("catalog-open",BUILD.strip==="catalog");
-    app.classList.toggle("glade-strip-open",BUILD.strip==="glade");}
+    app.classList.toggle("glade-strip-open",BUILD.strip==="glade");
+    /* Packs s'ouvre ou se ferme : le plan se recadre dans l'espace
+       libre, au-dessus de la barre basse, puis reprend tout l'écran */
+    const wasPacks=app.classList.contains("packs-open");
+    app.classList.toggle("packs-open",BUILD.strip==="packs");
+    if(wasPacks!==(BUILD.strip==="packs")&&
+       typeof planActive==="function"&&planActive()&&
+       typeof fitPlan==="function")fitPlan(true);}
   /* Options vient de s'ouvrir : accordéon refermé, cinq lignes */
   if(BUILD.strip==="glade"&&prevStrip!=="glade")
     $$("#strip-glade .glade-acc").forEach(a=>{a.classList.remove("open");
@@ -8389,6 +8450,7 @@ function validateBuildStep(){
 function renderBuildPanel(){
   $("#app").classList.toggle("glade-on",BUILD.mode==="glade");
   $("#app").classList.toggle("catalog-open",BUILD.strip==="catalog");
+  $("#app").classList.toggle("packs-open",BUILD.strip==="packs");
   $("#app").dataset.buildStep=String(BUILD.step||1);
   const inPlan=typeof planActive==="function"&&planActive();
   $("#app").dataset.plan=inPlan?"1":"0";
@@ -11446,6 +11508,9 @@ function applyPack(kind,variantIdx){
     if(typeof tutFlag==="function")tutFlag("pack");
     toast("Pack "+pack.name+" "+variant.name+" en place"+anchorName+
       " · touche un meuble pour le changer seul");
+    /* pack posé : la barre passe aux variantes et à Pivoter, le plan
+       au-dessus montre le résultat pendant qu'on ajuste */
+    BUILD.packTab="variantes";
     renderBuildPanel();
   };
   if(typeof confirmForeignRoom==="function"&&confirmForeignRoom(roomLike,done))return;
@@ -11559,7 +11624,11 @@ function emptyRoom(){
 }
 function setPackTool(){
   if(!gladeRect()){toast("Dessine d'abord ta maison");return;}
-  S.tool="packs";BUILD.moving=null;BUILD.strip="packs";
+  S.tool="packs";BUILD.moving=null;
+  /* retoucher Packs referme la barre : le plan reprend tout l'écran,
+     toucher une pièce la rouvre sur cette pièce */
+  if(BUILD.strip==="packs"){BUILD.strip=null;BUILD.emptyArm=null;}
+  else{BUILD.strip="packs";BUILD.packTab=null;}
   syncBuildStrip();renderBuildPanel();
 }
 function renderPacksStrip(){
@@ -11572,76 +11641,109 @@ function renderPacksStrip(){
   }
   const room=sel.room,current=packInRoom(lv,room);
   const foreign=typeof isForeign==="function"&&isForeign();
-  let html='<div class="packs-head"><span>Pack par pièce</span>'+
-    '<span class="packs-room">'+escapeHTML(room.name)+' · '+room.w+' × '+room.h+
-    '</span></div>';
   const gardenObjs=typeof gardenPackObjects==="function"?gardenPackObjects():[];
   const gardenCurrent=gardenObjs.length?gardenObjs[0]:null;
-  PACK_GROUPS.forEach(group=>{
-    html+='<div class="packs-cat">'+group.name+'</div><div class="packs-grid">';
-    group.kinds.forEach(kind=>{
-      const pack=PACKS[kind];
-      const on=kind==="jardin"?!!gardenCurrent
-        :!!(current&&current.kind===kind);
-      html+='<button type="button" data-pack="'+kind+'" class="'+(on?"on":"")+
-        '" aria-pressed="'+(on?"true":"false")+'" aria-label="Pack '+pack.name+
-        '" title="Pack '+pack.name+'">'+packIcon(kind)+'<b>'+pack.name+'</b><small>'+
-        pack.pref[0]+' × '+pack.pref[1]+(on?" · en place ✓":"")+'</small></button>';
-    });
-    html+='</div>';
+  /* Titre sur une ligne : la pièce qu'on meuble, sa taille, son pack.
+     La pièce est en pointillés rouges sur le plan, au-dessus. */
+  const st=$("#strip-title");
+  if(st)st.textContent="Packs · "+room.name+" · "+room.w+" × "+room.h+
+    (current?" · "+PACKS[current.kind].name+" ✓":"");
+  /* Un seul onglet ouvert, une seule ligne de choix dessous :
+     le plan reste visible pendant qu'on choisit. */
+  if(!BUILD.packTab){
+    BUILD.packTab=current
+      ?(PACK_GROUPS[0].kinds.includes(current.kind)?"vie"
+        :PACK_GROUPS[1].kinds.includes(current.kind)?"sous":"dehors")
+      :(S.level<0?"sous":"vie");
+  }
+  if(BUILD.packTab==="variantes"&&!current)BUILD.packTab="vie";
+  const tabs=[["vie","Vie","Pièces de vie"],["sous","Sous-sol","Sous-sol · rangement"],
+    ["dehors","Dehors","Dehors · sur le plan"]];
+  if(current)tabs.push(["variantes","Variantes",
+    "Autre pack "+PACKS[current.kind].name.toLowerCase()+
+    (foreign?" · à acheter ici":" · gratuit chez toi")]);
+  tabs.push(["vider","Vider","Supprimer"]);
+  let html='<div class="packs-tabs" role="tablist" aria-label="Catégories de packs">';
+  tabs.forEach(([id,label,aria])=>{
+    html+='<button type="button" role="tab" data-pack-tab="'+id+'" class="'+
+      (BUILD.packTab===id?"on":"")+'" aria-selected="'+
+      (BUILD.packTab===id?"true":"false")+'" aria-label="'+aria+
+      '" title="'+aria+'">'+label+'</button>';
   });
-  if(current){
+  html+='</div>';
+  const packBtn=kind=>{
+    const pack=PACKS[kind];
+    const on=kind==="jardin"?!!gardenCurrent
+      :!!(current&&current.kind===kind);
+    return '<button type="button" data-pack="'+kind+'" class="'+(on?"on":"")+
+      '" aria-pressed="'+(on?"true":"false")+'" aria-label="Pack '+pack.name+
+      (on?", en place":"")+'" title="Pack '+pack.name+'">'+packIcon(kind)+
+      '<b>'+pack.name+'</b><small>'+pack.pref[0]+' × '+pack.pref[1]+
+      (on?" ✓":"")+'</small></button>';
+  };
+  if(BUILD.packTab==="vie"||BUILD.packTab==="sous"){
+    const group=PACK_GROUPS[BUILD.packTab==="vie"?0:1];
+    html+='<div class="packs-grid">'+group.kinds.map(packBtn).join("")+'</div>';
+  }else if(BUILD.packTab==="dehors"){
+    /* Jardin, ses variantes et Pivoter sur la même ligne */
+    const gpack=PACKS.jardin;
+    const cols=gardenCurrent?gpack.variants.length+2:1;
+    html+='<div class="packs-grid" style="grid-template-columns:repeat('+
+      cols+',1fr)">'+packBtn("jardin");
+    if(gardenCurrent){
+      gpack.variants.forEach((v,i)=>{
+        const price=foreign&&typeof foreignRoomPrice==="function"
+          ?foreignRoomPrice({name:gpack.name,items:gpack.layout(3,3,v.c),garden:true}):0;
+        html+='<button type="button" data-garden-variant="'+i+
+          '" class="pack-variant'+(i===(gardenCurrent.packVariant||0)?" on":"")+
+          '" aria-pressed="'+(i===(gardenCurrent.packVariant||0)?"true":"false")+
+          '" aria-label="Pack jardin '+v.name+'"><b>'+v.name+'</b><small>'+
+          (foreign?fmt(price)+" MC":"Gratuit")+'</small></button>';
+      });
+      html+='<button type="button" id="garden-rotate">⟳ Pivoter</button>';
+    }
+    html+='</div>';
+  }else if(BUILD.packTab==="variantes"&&current){
     const pack=PACKS[current.kind];
-    html+='<div class="packs-sub">Autre pack '+pack.name.toLowerCase()+
-      (foreign?" · à acheter ici":" · gratuit chez toi")+'</div>'+
-      '<div class="packs-variants">';
+    html+='<div class="packs-grid" style="grid-template-columns:repeat('+
+      (pack.variants.length+1)+',1fr)">';
     pack.variants.forEach((v,i)=>{
       const price=foreign&&typeof foreignRoomPrice==="function"
         ?foreignRoomPrice({name:pack.name,items:
           packLayoutFor(current.kind,room,i,current.rot).items,garden:false}):0;
-      html+='<button type="button" data-pack-variant="'+i+'" class="'+
-        (i===current.variant?"on":"")+'" aria-pressed="'+
-        (i===current.variant?"true":"false")+'">'+v.name+
-        '<small>'+(foreign?fmt(price)+" MC":"Gratuit")+'</small></button>';
+      html+='<button type="button" data-pack-variant="'+i+
+        '" class="pack-variant'+(i===current.variant?" on":"")+
+        '" aria-pressed="'+(i===current.variant?"true":"false")+
+        '" aria-label="Pack '+pack.name+' '+v.name+'"><b>'+v.name+
+        '</b><small>'+(foreign?fmt(price)+" MC":"Gratuit")+'</small></button>';
     });
-    html+='</div>'+
-      '<button type="button" id="pack-rotate">⟳ Pivoter</button>';
+    html+='<button type="button" id="pack-rotate">⟳ Pivoter</button></div>';
+  }else{
+    const roomCount=roomObjects(lv,room).length;
+    const armed=BUILD.emptyArm===S.level+":"+room.name&&
+      now()-(BUILD.emptyArmAt||0)<=4000;
+    const gardenOut=typeof gardenOutsideObjects==="function"
+      ?gardenOutsideObjects():[];
+    const gardenArmed=BUILD.emptyArm==="jardin"&&
+      now()-(BUILD.emptyArmAt||0)<=4000;
+    html+='<div class="packs-actions">'+
+      '<button type="button" id="pack-delete-one">Supprimer un objet…</button>'+
+      '<button type="button" id="pack-empty-room" class="'+(armed?"armed":"")+'"'+
+      (roomCount?"":" disabled")+'>'+
+      (armed?"Touche encore pour vider · "+roomCount
+        :"Vider la pièce"+(roomCount?" · "+roomCount+" objet"+
+          (roomCount>1?"s":""):" · déjà vide"))+'</button>'+
+      (gardenOut.length
+        ?'<button type="button" id="garden-empty" class="'+
+          (gardenArmed?"armed":"")+'">'+
+          (gardenArmed?"Touche encore pour vider le jardin · "+gardenOut.length
+            :"Vider le jardin · "+gardenOut.length+" objet"+
+            (gardenOut.length>1?"s":""))+'</button>':"")+
+      '</div>';
   }
-  if(gardenCurrent){
-    const gpack=PACKS.jardin;
-    html+='<div class="packs-sub">Autre pack jardin'+
-      (foreign?" · à acheter ici":" · gratuit chez toi")+'</div>'+
-      '<div class="packs-variants">';
-    gpack.variants.forEach((v,i)=>{
-      const price=foreign&&typeof foreignRoomPrice==="function"
-        ?foreignRoomPrice({name:gpack.name,items:gpack.layout(3,3,v.c),garden:true}):0;
-      html+='<button type="button" data-garden-variant="'+i+'" class="'+
-        (i===(gardenCurrent.packVariant||0)?"on":"")+'" aria-pressed="'+
-        (i===(gardenCurrent.packVariant||0)?"true":"false")+'">'+v.name+
-        '<small>'+(foreign?fmt(price)+" MC":"Gratuit")+'</small></button>';
-    });
-    html+='</div>'+
-      '<button type="button" id="garden-rotate">⟳ Pivoter</button>';
-  }
-  const roomCount=roomObjects(lv,room).length;
-  const armed=BUILD.emptyArm===S.level+":"+room.name&&
-    now()-(BUILD.emptyArmAt||0)<=4000;
-  html+='<div class="packs-sub">Supprimer</div><div class="packs-actions">'+
-    '<button type="button" id="pack-delete-one">Supprimer un objet…</button>'+
-    '<button type="button" id="pack-empty-room" class="'+(armed?"armed":"")+'"'+
-    (roomCount?"":" disabled")+'>'+
-    (armed?"Touche encore pour vider "+escapeHTML(room.name)+" ("+roomCount+")"
-      :"Vider la pièce entièrement"+(roomCount?" · "+roomCount+" objet"+
-        (roomCount>1?"s":""):" · déjà vide"))+'</button>'+
-    (typeof gardenOutsideObjects==="function"&&gardenOutsideObjects().length
-      ?'<button type="button" id="garden-empty" class="'+
-        (BUILD.emptyArm==="jardin"&&now()-(BUILD.emptyArmAt||0)<=4000?"armed":"")+'">'+
-        (BUILD.emptyArm==="jardin"&&now()-(BUILD.emptyArmAt||0)<=4000
-          ?"Touche encore pour vider le jardin ("+gardenOutsideObjects().length+")"
-          :"Vider le jardin entièrement · "+gardenOutsideObjects().length+" objet"+
-            (gardenOutsideObjects().length>1?"s":""))+'</button>':"")+
-    '</div>';
   box.innerHTML=html;
+  box.querySelectorAll("[data-pack-tab]").forEach(b=>{
+    b.onclick=()=>{BUILD.packTab=b.dataset.packTab;renderPacksStrip();};});
   const delOne=$("#pack-delete-one");
   if(delOne)delOne.onclick=()=>{
     S.tool="erase";BUILD.moving=null;BUILD.strip=null;BUILD.emptyArm=null;
@@ -11652,19 +11754,19 @@ function renderPacksStrip(){
   };
   const emptyBtn=$("#pack-empty-room");
   if(emptyBtn)emptyBtn.onclick=emptyRoom;
-  box.querySelectorAll("[data-pack]").forEach(b=>
+  box.querySelectorAll("[data-pack]").forEach(b=>{
     b.onclick=()=>applyPack(b.dataset.pack,
-      current&&current.kind===b.dataset.pack?current.variant:0));
-  box.querySelectorAll("[data-pack-variant]").forEach(b=>
-    b.onclick=()=>{if(current)applyPack(current.kind,+b.dataset.packVariant);});
+      current&&current.kind===b.dataset.pack?current.variant:0);});
+  box.querySelectorAll("[data-pack-variant]").forEach(b=>{
+    b.onclick=()=>{if(current)applyPack(current.kind,+b.dataset.packVariant);};});
   const rb=$("#pack-rotate");
   if(rb)rb.onclick=rotatePack;
-  box.querySelectorAll("[data-garden-variant]").forEach(b=>
-    b.onclick=()=>applyGardenPack(+b.dataset.gardenVariant));
+  box.querySelectorAll("[data-garden-variant]").forEach(b=>{
+    b.onclick=()=>applyGardenPack(+b.dataset.gardenVariant);});
   const gr=$("#garden-rotate");
   if(gr)gr.onclick=rotateGardenPack;
   const ge=$("#garden-empty");
-  if(ge){ge.id="garden-empty";ge.onclick=emptyGarden;
+  if(ge){ge.onclick=emptyGarden;
     if(ge.classList.contains("armed")){ge.style.background="#e11d48";ge.style.color="#fff";}}
 }
 
@@ -11834,6 +11936,7 @@ function endPointer(e,cancelled){
       const target=roomAt(lv,tile.x,tile.y);
       if(target&&lv.rooms){
         BUILD.packRoomIdx=lv.rooms.indexOf(target);BUILD.emptyArm=null;
+        BUILD.packTab=null;
         BUILD.strip="packs";syncBuildStrip();renderBuildPanel();
         toast(target.name+" · choisis un pack, il arrive entier");
       }
