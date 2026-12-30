@@ -199,6 +199,8 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   historiqueJoueurs110: new Map(),
   recuperationsQcm110: new Map(), // cle pseudo -> echecs recents
   isoMeubles: new Map(), // v51 : cle interieur|meuble -> position journalisee
+  chasses: new Map(), // chasses au tresor des joueurs, journalisees
+  chassesAtoutDernier: new Map(), // createur -> dernier atout publie (quota semaine)
   // v26 : date d'entrée en vigueur de la règle d'ancienneté
   // pour voter, journalisée une fois (voir plus bas). Les joueurs
   // déjà présents avant cette date gardent leur droit de vote.
@@ -4191,6 +4193,22 @@ function apply(ev) {
         montant: 25, soldeApres: soldeCCJoueur(p) });
     }
   }
+  if (ev.type === 'chasse') appliquerChasse(ev, p);
+  if (ev.type === 'attraction-billet') {
+    if (!Array.isArray(p.billetsAttractions)) p.billetsAttractions = [];
+    const cleBillet = ev.ville + '|' + ev.attraction + '|' + ev.tourDebut;
+    const montant = Math.max(0, Math.floor(Number(ev.montant) || 0));
+    if (!p.billetsAttractions.includes(cleBillet) && montant > 0 &&
+        soldeCCJoueur(p) >= montant) {
+      p.billetsAttractions.push(cleBillet);
+      if (p.billetsAttractions.length > 200)
+        p.billetsAttractions.splice(0, p.billetsAttractions.length - 200);
+      normaliserEconomie(p); p.ccDepenses += montant;
+      pousserHistoriqueCC(p, { type: 'attraction-billet', at: ev.at,
+        attraction: ev.attraction, montant,
+        soldeApres: soldeCCJoueur(p) });
+    }
+  }
   if (ev.type === 'exploration' && ev.zone && !p.zones.includes(ev.zone)) p.zones.push(ev.zone);
   if (ev.type === 'amitie-muse') p.amitieMuse++;
   if (ev.type === 'presence-temps') {
@@ -5440,6 +5458,492 @@ function traiterEscape(res, pseudo, body) {
   const recompense = reclamerRecompense();
   diffuserEscape(ses);
   return repondre(200, recompense ? { recompense } : null);
+}
+
+
+// --- Fete foraine + chasses au tresor des joueurs ---
+// Contrat client : POST /api/attractions {ville,action,attraction}
+//   depart|etat|billet ; POST /api/chasses {ville,action,...}
+//   creer|liste|rejoindre|etape|trouver|retirer.
+// Chasses journalisees (type 'chasse') : le prix MC ou le lot est
+// debite du solde serveur du createur a la publication et garde en
+// sequestre ; premier trouveur unique, remboursement une seule fois
+// a l'expiration ou au retrait. Atouts du jeu : un actif par
+// createur, un par semaine, jamais de debit.
+const CHASSE_VILLES = ['valfleur', 'riveclaire'];
+const CHASSE_MONDE = { minX: -84, maxX: 120, minY: -66, maxY: 96 };
+const CHASSE_FONTAINE = { x: 17.5, y: 12.5 };
+const CHASSE_LOTS = { gateau: 15, miel: 25, livre: 40, etoile: 80,
+  tresor: 150 };
+const CHASSE_ATOUTS = ['carte', 'cuisine', 'nature'];
+const CHASSE_ICONES = ['fontaine','arbre','vague','montagne','pont',
+  'maison','etoile','cle','livre','poisson','fleur','lune','roue',
+  'drapeau','tresor','coaster','manege'];
+const CHASSE_MAX_CREATEUR = 3, CHASSE_MAX_VILLE = 50;
+const ATTRACTIONS = {
+  coaster: { places: 4, duree: 27000, prix: 5 },
+  roue: { places: 8, duree: 38000, prix: 3 },
+  manege: { places: 6, duree: 24000, prix: 3 } };
+const toursAttractions = new Map(); // ville|attraction -> tour
+function diffuserPrive(pseudos, type, data) {
+  const cibles = new Set((pseudos || []).map(x => clePseudo(x)));
+  const ligne = 'event: ' + type + '\ndata: ' +
+    JSON.stringify(data) + '\n\n';
+  for (const [res, pseudoSse] of [...sseIdentites]) {
+    if (!cibles.has(clePseudo(pseudoSse))) continue;
+    try { res.write(ligne); }
+    catch { sseClients.delete(res); sseIdentites.delete(res); }
+  }
+}
+function chassePublique(c) {
+  return { uid: c.id, id: c.id, ville: c.ville,
+    createur: c.createur, titre: c.titre, icone: c.icone,
+    prix: c.prix, recompense: c.cout, debut: c.debut, fin: c.fin,
+    startAt: c.debut, endsAt: c.fin, indices: c.indices,
+    statut: c.statut, trouveur: c.trouveur || null,
+    creeLe: c.creeLe };
+}
+function lettreChasse(c, destinataire, texte) {
+  const e = world.iso52;
+  if (!e || !e.courrier || !destinataire) return;
+  const id = 'chasse-' + c.id + '-' + clePseudo(destinataire) +
+    '-' + c.statut;
+  if (e.courrier.lettres.some(l => l.id === id)) return;
+  e.courrier.compteurLettre++;
+  e.courrier.lettres.push({ id, expediteur: 'Muse',
+    destinataire, parcelleId: null,
+    texte: filtrer(nettoyerTexte(texte, 500)), signe: false,
+    creeLe: Date.now(), luLe: null, reponseA: null, montantMC: 0,
+    envoiDistance113: false, niveauPresence113: 1 });
+  if (e.courrier.lettres.length > 2000)
+    e.courrier.lettres.splice(0, e.courrier.lettres.length - 2000);
+}
+function appliquerChasse(ev, p) {
+  const c0 = ev.chasse || {};
+  if (ev.action === 'creer') {
+    if (!c0.id || world.chasses.has(c0.id)) return;
+    const cout = Math.max(0, Math.floor(Number(c0.cout) || 0));
+    if (cout > 0) {
+      if (soldeCCJoueur(p) < cout) return; // jamais de prix sans debit
+      normaliserEconomie(p); p.ccDepenses += cout;
+      pousserHistoriqueCC(p, { type: 'chasse-sequestre', at: ev.at,
+        chasseId: c0.id, montant: cout, soldeApres: soldeCCJoueur(p) });
+    }
+    const c = { id: String(c0.id).slice(0, 60), ville: c0.ville,
+      createur: ev.player, titre: String(c0.titre || '').slice(0, 40),
+      icone: c0.icone, prix: c0.prix, cout,
+      debut: Number(c0.debut), fin: Number(c0.fin),
+      indices: Array.isArray(c0.indices) ? c0.indices.slice(0, 11) : [],
+      statut: 'ouverte', trouveur: null, creeLe: Date.parse(ev.at) || Date.now(),
+      progressions: {}, participants: [] };
+    world.chasses.set(c.id, c);
+    if (c.prix && c.prix.type === 'atout')
+      world.chassesAtoutDernier.set(clePseudo(c.createur), c.creeLe);
+    return;
+  }
+  const c = world.chasses.get(String(ev.chasseId || ''));
+  if (!c) return;
+  if (ev.action === 'rejoindre' || ev.action === 'etape') {
+    const cle = String(ev.groupeCle || '');
+    if (!cle) return;
+    let prog = c.progressions[cle];
+    if (!prog) {
+      prog = { groupe: ev.groupe || cle, membres: ev.membres || [],
+        etape: 0, joueurs: [] };
+      c.progressions[cle] = prog;
+    }
+    if (!prog.joueurs.includes(ev.player)) prog.joueurs.push(ev.player);
+    if (!c.participants.includes(ev.player))
+      c.participants.push(ev.player);
+    if (ev.action === 'etape')
+      prog.etape = Math.max(prog.etape,
+        Math.min(c.indices.length, Math.floor(Number(ev.etape) || 0)));
+    return;
+  }
+  if (ev.action === 'trouver') {
+    if (c.statut !== 'ouverte') return; // premier trouveur seulement
+    c.statut = 'trouvee'; c.trouveur = ev.player;
+    c.trouveeLe = Date.parse(ev.at) || Date.now();
+    if (c.prix && c.prix.type === 'mc' && c.cout > 0) {
+      normaliserEconomie(p); p.ccRecus += c.cout;
+      pousserHistoriqueCC(p, { type: 'chasse-gain', at: ev.at,
+        chasseId: c.id, montant: c.cout, soldeApres: soldeCCJoueur(p) });
+    }
+    if (c.prix && c.prix.type === 'atout') {
+      // Atout applique cote serveur quand il a un equivalent :
+      // cuisine -> competence cuisine niveau 1, nature -> jardinage
+      // niveau 1. Carte +10 % vit dans l'exploration du client
+      // (cellules de ville), le serveur journalise l'octroi.
+      const comp = c.prix.atout === 'cuisine' ? 'cuisine'
+        : c.prix.atout === 'nature' ? 'jardinage' : null;
+      if (comp && world.iso52) {
+        if (!world.iso52.competences[ev.player])
+          world.iso52.competences[ev.player] = {};
+        const mes = world.iso52.competences[ev.player];
+        if (!mes[comp] || (mes[comp].niveau || 0) < 1)
+          mes[comp] = { niveau: 1, pratique: 0,
+            apprisLe: Date.parse(ev.at) || Date.now(),
+            dureeMinutes: 0.5 };
+      }
+      if (!Array.isArray(p.atoutsChasse)) p.atoutsChasse = [];
+      if (!p.atoutsChasse.includes(c.id)) p.atoutsChasse.push(c.id);
+    }
+    lettreChasse(c, c.createur, 'Ta chasse « ' + c.titre +
+      ' » a été trouvée par ' + ev.player + '. Bravo à lui !');
+    for (const part of c.participants)
+      if (part !== ev.player && part !== c.createur)
+        lettreChasse(c, part, 'La chasse « ' + c.titre +
+          ' » vient d’être trouvée par ' + ev.player + '.');
+    return;
+  }
+  if (ev.action === 'retirer' || ev.action === 'expire') {
+    if (c.statut !== 'ouverte') return; // remboursement une seule fois
+    c.statut = ev.action === 'expire' ? 'expiree' : 'retiree';
+    if (c.cout > 0) {
+      const createur = ev.player === c.createur ? p
+        : (world.players.get(c.createur) || p);
+      normaliserEconomie(createur); createur.ccRecus += c.cout;
+      pousserHistoriqueCC(createur, { type: 'chasse-remboursement',
+        at: ev.at, chasseId: c.id, montant: c.cout,
+        soldeApres: soldeCCJoueur(createur) });
+      world.players.set(c.createur, createur);
+    }
+    lettreChasse(c, c.createur, ev.action === 'expire'
+      ? 'Ta chasse « ' + c.titre + ' » est arrivée à son terme ' +
+        'sans trouveur : le prix t’est rendu.'
+      : 'Tu as retiré ta chasse « ' + c.titre +
+        ' » : le prix t’est rendu.');
+    for (const part of c.participants)
+      if (part !== c.createur)
+        lettreChasse(c, part, 'La chasse « ' + c.titre +
+          ' » est terminée sans trouveur.');
+  }
+}
+function expirerChasses() {
+  const t = Date.now();
+  for (const c of [...world.chasses.values()])
+    if (c.statut === 'ouverte' && t >= c.fin)
+      record({ type: 'chasse', player: c.createur,
+        action: 'expire', chasseId: c.id });
+  // Nettoyage : chasses closes de plus de 30 jours hors memoire
+  // (le journal garde l'histoire).
+  for (const [id, c] of [...world.chasses])
+    if (c.statut !== 'ouverte' && t - c.fin > 30 * 86400000)
+      world.chasses.delete(id);
+}
+setInterval(expirerChasses, 60000).unref();
+function rayonDecouverteCreateur(pseudo) {
+  // Le serveur ne connait pas les cellules de ville du client ;
+  // il connait le pourcentage d'exploration declare en presence.
+  // Proxy honnete : rayon de construction du niveau atteint.
+  const pr = presence.get(pseudo);
+  const pct = pr && Date.now() - pr.vu < 12000
+    ? Number(pr.exploration) || 0 : 0;
+  if (pct >= 32) return 999;
+  if (pct >= 20) return 140;
+  if (pct >= 13) return 100;
+  if (pct >= 7) return 70;
+  if (pct >= 3) return 45;
+  return 26;
+}
+function traiterChasses(res, pseudo, body) {
+  expirerChasses();
+  const ville = String(body.ville || '');
+  const action = String(body.action || '');
+  if (!CHASSE_VILLES.includes(ville) ||
+      !['creer','liste','rejoindre','etape','trouver','retirer']
+        .includes(action))
+    return send(res, 400, { erreur: 'ville et action valides requises',
+      code: 'E-CHASSE' });
+  const t = Date.now();
+  if (action === 'liste') {
+    const chasses = [...world.chasses.values()]
+      .filter(c => c.ville === ville && c.statut === 'ouverte')
+      .sort((a, b) => a.debut - b.debut).slice(0, CHASSE_MAX_VILLE)
+      .map(chassePublique);
+    return send(res, 200, { ok: true, serveurMaintenant: t, chasses });
+  }
+  if (action === 'creer') {
+    const titre = filtrer(nettoyerTexte(body.titre, 40)
+      .replace(/[<>]/g, '')) || 'Chasse au trésor';
+    const icone = CHASSE_ICONES.includes(body.icone)
+      ? body.icone : 'tresor';
+    const debut = Math.floor(Number(body.debut));
+    const fin = Math.floor(Number(body.fin));
+    if (!Number.isFinite(debut) || !Number.isFinite(fin) ||
+        debut < t - 60000 || debut > t + 7 * 86400000 ||
+        fin <= debut || fin - debut > 7 * 86400000 || fin <= t)
+      return send(res, 400, { erreur: 'début et fin invalides ' +
+        '(7 jours maximum)', code: 'E-CHASSE-DATES' });
+    const indicesBruts = Array.isArray(body.indices)
+      ? body.indices : [];
+    if (indicesBruts.length < 2 || indicesBruts.length > 11)
+      return send(res, 400, { erreur: 'un indice et un trésor, ' +
+        'dix indices maximum', code: 'E-CHASSE-INDICES' });
+    const rayon = rayonDecouverteCreateur(pseudo);
+    const indices = [];
+    for (const brut of indicesBruts) {
+      const x = Number(brut && brut.x), y = Number(brut && brut.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y) ||
+          x < CHASSE_MONDE.minX || x > CHASSE_MONDE.maxX ||
+          y < CHASSE_MONDE.minY || y > CHASSE_MONDE.maxY)
+        return send(res, 400, { erreur: 'indice hors de la ville',
+          code: 'E-CHASSE-ZONE' });
+      if (Math.hypot(x - CHASSE_FONTAINE.x, y - CHASSE_FONTAINE.y) >
+          rayon)
+        return send(res, 403, { erreur: 'cache ton trésor là où ' +
+          'tu as déjà découvert la carte', code: 'E-CHASSE-DECOUVERTE' });
+      indices.push({ x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
+        icon: CHASSE_ICONES.includes(brut.icon) ? brut.icon
+          : (CHASSE_ICONES.includes(brut.icone) ? brut.icone : 'etoile'),
+        text: filtrer(nettoyerTexte(brut.text || brut.texte, 90)
+          .replace(/[<>]/g, '')) });
+    }
+    const prixBrut = body.prix && typeof body.prix === 'object'
+      ? body.prix : {};
+    let prix = null, cout = 0;
+    if (prixBrut.type === 'mc') {
+      const amount = Math.floor(Number(prixBrut.amount));
+      if (!Number.isInteger(amount) || amount < 1 || amount > 1000)
+        return send(res, 400, { erreur: 'prix entre 1 et 1000 MC',
+          code: 'E-CHASSE-PRIX' });
+      prix = { type: 'mc', amount }; cout = amount;
+    } else if (prixBrut.type === 'lot') {
+      if (!(prixBrut.item in CHASSE_LOTS))
+        return send(res, 400, { erreur: 'lot inconnu',
+          code: 'E-CHASSE-PRIX' });
+      cout = CHASSE_LOTS[prixBrut.item];
+      prix = { type: 'lot', item: prixBrut.item, price: cout };
+    } else if (prixBrut.type === 'atout') {
+      if (!CHASSE_ATOUTS.includes(prixBrut.atout))
+        return send(res, 400, { erreur: 'atout inconnu',
+          code: 'E-CHASSE-PRIX' });
+      prix = { type: 'atout', atout: prixBrut.atout }; cout = 0;
+      const actif = [...world.chasses.values()].some(c =>
+        c.createur === pseudo && c.statut === 'ouverte' &&
+        c.prix && c.prix.type === 'atout');
+      const dernier = world.chassesAtoutDernier
+        .get(clePseudo(pseudo)) || 0;
+      if (actif || t - dernier < 7 * 86400000)
+        return send(res, 429, { erreur: 'un atout à la fois, ' +
+          'un par semaine', code: 'E-CHASSE-ATOUT' });
+    } else
+      return send(res, 400, { erreur: 'choisis le gain : ton argent, ' +
+        'un lot ou un atout', code: 'E-CHASSE-PRIX' });
+    const ouvertes = [...world.chasses.values()]
+      .filter(c => c.statut === 'ouverte');
+    if (ouvertes.filter(c => c.createur === pseudo).length >=
+        CHASSE_MAX_CREATEUR)
+      return send(res, 429, { erreur: 'trois chasses actives maximum',
+        code: 'E-CHASSE-QUOTA' });
+    if (ouvertes.filter(c => c.ville === ville).length >=
+        CHASSE_MAX_VILLE)
+      return send(res, 429, { erreur: 'trop de chasses dans la ville',
+        code: 'E-CHASSE-QUOTA' });
+    const joueur = world.players.get(pseudo);
+    if (cout > 0 && soldeCCJoueur(joueur) < cout)
+      return send(res, 403, { erreur: 'solde MC serveur insuffisant ' +
+        'pour ce prix', code: 'E-CHASSE-SOLDE',
+        solde: soldeCCJoueur(joueur) });
+    const chasse = { id: 'chasse-' +
+        crypto.randomBytes(9).toString('hex'),
+      ville, titre, icone, prix, cout, debut, fin, indices };
+    record({ type: 'chasse', player: pseudo, action: 'creer',
+      chasse });
+    const creee = world.chasses.get(chasse.id);
+    if (!creee)
+      return send(res, 403, { erreur: 'prix non débité, chasse ' +
+        'non publiée', code: 'E-CHASSE-SOLDE' });
+    diffuser('chasse', { chasse: chassePublique(creee),
+      serveurMaintenant: Date.now() });
+    return send(res, 201, { ok: true, serveurMaintenant: Date.now(),
+      chasse: chassePublique(creee) });
+  }
+  const c = world.chasses.get(String(body.chasseId || ''));
+  if (!c || c.ville !== ville)
+    return send(res, 404, { erreur: 'chasse introuvable',
+      code: 'E-CHASSE-ABSENTE' });
+  if (action === 'retirer') {
+    if (c.createur !== pseudo)
+      return send(res, 403, { erreur: 'seul le créateur retire sa chasse',
+        code: 'E-CHASSE-CREATEUR' });
+    if (c.statut !== 'ouverte')
+      return send(res, 409, { erreur: 'chasse déjà terminée',
+        code: 'E-CHASSE-FINIE', chasse: chassePublique(c) });
+    record({ type: 'chasse', player: pseudo, action: 'retirer',
+      chasseId: c.id });
+    diffuserPrive([c.createur, ...c.participants], 'chasse',
+      { chasse: chassePublique(c), serveurMaintenant: Date.now() });
+    return send(res, 200, { ok: true, serveurMaintenant: Date.now(),
+      chasse: chassePublique(c), remboursement: c.cout });
+  }
+  if (c.createur === pseudo)
+    return send(res, 403, { erreur: 'c’est ta chasse, les autres la jouent',
+      code: 'E-CHASSE-CREATEUR' });
+  if (c.statut !== 'ouverte')
+    return send(res, 409, { erreur: 'chasse déjà terminée',
+      code: 'E-CHASSE-FINIE', chasse: chassePublique(c),
+      serveurMaintenant: t });
+  if (t < c.debut)
+    return send(res, 409, { erreur: 'la chasse n’a pas encore commencé',
+      code: 'E-CHASSE-DEBUT', debut: c.debut, serveurMaintenant: t });
+  if (t >= c.fin)
+    return send(res, 409, { erreur: 'la chasse est terminée',
+      code: 'E-CHASSE-FINIE', chasse: chassePublique(c),
+      serveurMaintenant: t });
+  const groupe = String(body.groupe || ('solo:' + pseudo)).slice(0, 80);
+  const membresBruts = Array.isArray(body.groupeMembres)
+    ? body.groupeMembres.slice(0, 12) : [pseudo];
+  const membres = [];
+  for (const m of membresBruts) {
+    const propre = cleanPseudo(m);
+    if (propre && !membres.includes(propre)) membres.push(propre);
+  }
+  if (!membres.includes(pseudo))
+    return send(res, 403, { erreur: 'tu n’es pas dans ce groupe',
+      code: 'E-CHASSE-GROUPE' });
+  const groupeCle = ville + '|' + groupe.toLowerCase();
+  let prog = c.progressions[groupeCle];
+  if (prog && !prog.membres.includes(pseudo))
+    return send(res, 403, { erreur: 'tu n’es pas dans ce groupe',
+      code: 'E-CHASSE-GROUPE' });
+  const progressionPublique = () => ({ chasseId: c.id,
+    groupe, etape: prog ? prog.etape : 0,
+    joueurs: prog ? prog.joueurs : [],
+    indice: prog && prog.etape < c.indices.length
+      ? c.indices[prog.etape] : null });
+  if (action === 'rejoindre') {
+    if (!prog || !prog.joueurs.includes(pseudo))
+      record({ type: 'chasse', player: pseudo, action: 'rejoindre',
+        chasseId: c.id, groupe, groupeCle, membres });
+    prog = c.progressions[groupeCle];
+    return send(res, 200, { ok: true, serveurMaintenant: Date.now(),
+      chasse: chassePublique(c), progression: progressionPublique() });
+  }
+  if (!prog)
+    return send(res, 409, { erreur: 'rejoins d’abord la chasse',
+      code: 'E-CHASSE-PROGRESSION' });
+  if (action === 'etape') {
+    if (prog.etape >= c.indices.length)
+      return send(res, 200, { ok: true, serveurMaintenant: t,
+        progression: progressionPublique() });
+    const spot = c.indices[prog.etape];
+    const pr = presence.get(pseudo);
+    const px = pr ? pr.x + CHASSE_FONTAINE.x : null;
+    const py = pr ? pr.z + CHASSE_FONTAINE.y : null;
+    if (!pr || Date.now() - pr.vu > 12000 || pr.ville !== ville ||
+        Math.hypot(px - spot.x, py - spot.y) > 3.2)
+      return send(res, 403, { erreur: 'pas encore sur place',
+        code: 'E-CHASSE-PROXIMITE',
+        progression: progressionPublique() });
+    record({ type: 'chasse', player: pseudo, action: 'etape',
+      chasseId: c.id, groupe, groupeCle, membres,
+      etape: prog.etape + 1 });
+    prog = c.progressions[groupeCle];
+    diffuserPrive(prog.membres, 'chasse',
+      { chasse: chassePublique(c),
+        progression: progressionPublique(),
+        serveurMaintenant: Date.now() });
+    return send(res, 200, { ok: true, serveurMaintenant: Date.now(),
+      progression: progressionPublique() });
+  }
+  // action === 'trouver' : synchrone, premier trouveur unique.
+  if (prog.etape < c.indices.length)
+    return send(res, 409, { erreur: 'il reste des indices à suivre',
+      code: 'E-CHASSE-PROGRESSION',
+      progression: progressionPublique() });
+  const pr = presence.get(pseudo);
+  const dernier = c.indices[c.indices.length - 1];
+  if (!pr || Date.now() - pr.vu > 12000 || pr.ville !== ville ||
+      Math.hypot(pr.x + CHASSE_FONTAINE.x - dernier.x,
+        pr.z + CHASSE_FONTAINE.y - dernier.y) > 3.2)
+    return send(res, 403, { erreur: 'pas encore sur le trésor',
+      code: 'E-CHASSE-PROXIMITE' });
+  record({ type: 'chasse', player: pseudo, action: 'trouver',
+    chasseId: c.id, groupe, groupeCle });
+  if (c.trouveur !== pseudo)
+    return send(res, 409, { erreur: 'trésor déjà trouvé',
+      code: 'E-CHASSE-FINIE', chasse: chassePublique(c) });
+  diffuserPrive([c.createur, ...c.participants], 'chasse',
+    { chasse: chassePublique(c), serveurMaintenant: Date.now() });
+  return send(res, 200, { ok: true, serveurMaintenant: Date.now(),
+    chasse: chassePublique(c),
+    recompense: c.prix.type === 'mc' ? c.cout
+      : c.prix.type === 'lot' ? c.prix.item : c.prix.atout,
+    progression: progressionPublique() });
+}
+function traiterAttractions(res, pseudo, body) {
+  const ville = String(body.ville || '');
+  const action = String(body.action || '');
+  const attraction = String(body.attraction || '');
+  if (!CHASSE_VILLES.includes(ville) ||
+      !['depart','etat','billet'].includes(action) ||
+      (action !== 'etat' && !ATTRACTIONS[attraction]))
+    return send(res, 400, { erreur: 'ville, action et attraction ' +
+      'valides requises', code: 'E-ATTRACTION' });
+  const t = Date.now();
+  const tourPublique = (id, tour) => tour ? { attraction: id,
+    ville, debut: tour.debut, fin: tour.fin,
+    passagers: [...tour.passagers],
+    places: ATTRACTIONS[id].places } : null;
+  if (action === 'etat') {
+    const tours = {};
+    for (const id of Object.keys(ATTRACTIONS)) {
+      const tour = toursAttractions.get(ville + '|' + id);
+      tours[id] = tour && t < tour.fin ? tourPublique(id, tour) : null;
+    }
+    return send(res, 200, { ok: true, serveurMaintenant: t, tours });
+  }
+  const cle = ville + '|' + attraction;
+  let tour = toursAttractions.get(cle);
+  if (tour && t >= tour.fin) { toursAttractions.delete(cle); tour = null; }
+  if (action === 'billet') {
+    // Billet serveur : debite une seule fois par joueur et par tour.
+    // Le client actuel paie en local et n'appelle pas cette action ;
+    // avant de la brancher cote client, retirer le paiement local.
+    if (!tour)
+      return send(res, 409, { erreur: 'pas de tour en préparation',
+        code: 'E-ATTRACTION-TOUR' });
+    if (tour.billets.has(clePseudo(pseudo)))
+      return send(res, 200, { ok: true, dejaPaye: true,
+        serveurMaintenant: t, tour: tourPublique(attraction, tour) });
+    if (tour.passagers.size >= ATTRACTIONS[attraction].places &&
+        !tour.passagers.has(pseudo))
+      return send(res, 409, { erreur: 'attraction complète',
+        code: 'E-ATTRACTION-PLEINE' });
+    const prix = ATTRACTIONS[attraction].prix;
+    const joueur = world.players.get(pseudo);
+    if (soldeCCJoueur(joueur) < prix)
+      return send(res, 403, { erreur: 'solde MC serveur insuffisant',
+        code: 'E-ATTRACTION-SOLDE' });
+    record({ type: 'attraction-billet', player: pseudo,
+      attraction, ville, tourDebut: tour.debut, montant: prix });
+    tour.billets.add(clePseudo(pseudo));
+    tour.passagers.add(pseudo);
+    return send(res, 200, { ok: true, serveurMaintenant: Date.now(),
+      tour: tourPublique(attraction, tour) });
+  }
+  // action === 'depart'
+  if (tour)
+    return send(res, 409, { erreur: 'tour déjà en cours',
+      code: 'E-ATTRACTION-TOUR', debut: tour.debut,
+      serveurMaintenant: t, tour: tourPublique(attraction, tour) });
+  const passagers = new Set([pseudo]);
+  for (const pr of presence.values())
+    if (pr.ville === ville && pr.attraction === attraction &&
+        Date.now() - pr.vu < 12000 &&
+        passagers.size < ATTRACTIONS[attraction].places)
+      passagers.add(pr.pseudo);
+  tour = { debut: t + 900,
+    fin: t + 900 + ATTRACTIONS[attraction].duree,
+    passagers, billets: new Set() };
+  toursAttractions.set(cle, tour);
+  diffuser('attraction', { ville, attraction, debut: tour.debut,
+    fin: tour.fin, passagers: [...passagers],
+    serveurMaintenant: t });
+  return send(res, 200, { ok: true, debut: tour.debut,
+    serveurMaintenant: t, tour: tourPublique(attraction, tour) });
 }
 
 function couleurPseudo(pseudo) {
@@ -7931,6 +8435,7 @@ const DEBITS = { // requêtes par minute et par pseudo, par famille (v27 : renfo
   visite: 30, creation: 8, apercu: 60, vote: 12, chat: 20, presence: 120,
   interaction: 240, justice: 8, recuperation: 12, transcription: 30, // v110 QCM: demarrage+reponse, bornes IP/echecs en plus economie: 30,
   participation: 12, defaut: 60, voix: 240, maitre: 4, escape: 180,
+  chasses: 60, attractions: 60,
 };
 function familleDebit(chemin, body) {
   // v28 : demander, ajuster ou annuler un aperçu ne crée rien et ne
@@ -7958,6 +8463,8 @@ function familleDebit(chemin, body) {
   if (chemin === '/api/presence' || chemin === '/api/iso/presence') return 'presence';
   if (chemin === '/api/iso/voix') return 'voix';
   if (chemin === '/api/escape') return 'escape';
+  if (chemin === '/api/chasses') return 'chasses';
+  if (chemin === '/api/attractions') return 'attractions';
   if (chemin === '/api/iso/action' && body && body.action === 'maitre-du-jeu') return 'maitre';
   if (chemin === '/api/iso/meuble' || chemin === '/api/iso/apparence' || chemin === '/api/iso/action') return 'economie';
   if (['/api/interaction', '/api/ballon', '/api/vehicule', '/api/peche',
@@ -10115,6 +10622,13 @@ const server = http.createServer((req, res) => {
           geste: actionCreeeDemandee.geste } : null,
         tenue: Number.isInteger(body.tenue) ? Math.max(0, Math.min(7, body.tenue)) : 0,
         porte: typeof body.porte === 'string' ? cleanNom(body.porte).slice(0, 24) : null,
+        ville: ['valfleur','riveclaire'].includes(body.ville) ? body.ville : null,
+        attraction: ['coaster','roue','manege'].includes(body.attraction) ? body.attraction : null,
+        attractionPlace: Number.isInteger(body.attractionPlace) ? Math.max(0, Math.min(15, body.attractionPlace)) : null,
+        manoirMode: ['visite','escape'].includes(body.manoirMode) ? body.manoirMode : null,
+        escapeSession: typeof body.escapeSession === 'string' ? body.escapeSession.slice(0, 80) : null,
+        escapeGroupe: typeof body.escapeGroupe === 'string' ? body.escapeGroupe.slice(0, 80) : null,
+        exploration: Number.isFinite(Number(body.exploration)) ? Math.max(0, Math.min(100, Number(body.exploration))) : 0,
         couleur: couleurPseudo(pseudo), vu: Date.now(),
         apparence: (world.players.get(pseudo) || {}).apparence || null,
       };
@@ -12353,6 +12867,12 @@ const server = http.createServer((req, res) => {
     }
     if (url.pathname === '/api/escape') {
       return traiterEscape(res, pseudo, body);
+    }
+    if (url.pathname === '/api/chasses') {
+      return traiterChasses(res, pseudo, body);
+    }
+    if (url.pathname === '/api/attractions') {
+      return traiterAttractions(res, pseudo, body);
     }
     if (url.pathname === '/api/chat') {
       const sanction = sanctionActive108(pseudo);

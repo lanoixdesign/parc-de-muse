@@ -2878,6 +2878,67 @@
     75%{transform:translateX(7px)}}
   @media (prefers-reduced-motion:reduce){
     #manor-code.shake .sheet{animation:none}}
+  /* ===== Fête foraine, attractions, chasses au trésor ===== */
+  #hunt-chip{position:absolute;left:50%;transform:translateX(-50%);top:10px;
+    z-index:36;display:none;align-items:center;gap:7px;max-width:min(94vw,560px);
+    background:rgba(34,26,18,.88);border:1px solid rgba(232,200,122,.6);
+    border-radius:18px;padding:7px 10px;color:#f5ecd7;
+    box-shadow:0 10px 28px rgba(20,14,6,.35)}
+  #hunt-chip.show{display:flex}
+  #hunt-chip .hstep{width:32px;height:32px;border-radius:50%;display:grid;
+    place-items:center;flex:none;color:#e8dcc0;
+    border:1.5px solid rgba(232,220,192,.55)}
+  #hunt-chip .hstep svg{width:18px;height:18px}
+  #hunt-chip .hstep.done{color:#1d2b1d;background:#a8d8a8;border-color:#a8d8a8}
+  #hunt-chip .hstep.now{color:#2a2110;background:#e8c87a;border-color:#e8c87a}
+  #hunt-chip .hstep.now.near{animation:manorPulse 1s ease-in-out infinite}
+  #hunt-chip .htxt{font-size:12.5px;font-weight:700;line-height:1.25;
+    min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #hunt-chip button{flex:none;border:1px solid rgba(232,200,122,.65);
+    border-radius:999px;background:rgba(245,236,215,.12);color:#f5ecd7;
+    font:inherit;font-weight:800;font-size:12px;padding:7px 11px;
+    min-height:36px;cursor:pointer}
+  #hunt-chip button:active{transform:scale(.96)}
+  .fair-row{display:flex;align-items:center;gap:12px;padding:10px 2px;
+    border-bottom:1px dashed var(--line)}
+  .fair-row:last-child{border-bottom:0}
+  .fair-ic{width:46px;height:46px;border-radius:14px;flex:none;display:grid;
+    place-items:center;background:var(--chip);color:var(--ink)}
+  .fair-ic svg{width:27px;height:27px}
+  .fair-row .grow{flex:1;min-width:0}
+  .fair-row b{display:block}
+  .fair-icons{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+  .fair-icons button{width:46px;height:46px;border-radius:14px;cursor:pointer;
+    border:2px solid var(--line);background:var(--panel2);color:var(--ink);
+    display:grid;place-items:center}
+  .fair-icons button svg{width:25px;height:25px}
+  .fair-icons button[aria-pressed="true"]{border-color:#b08a45;
+    background:#f7ecd2;color:#5c4510}
+  .fair-rewards{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+  .fair-rewards button{border:2px solid var(--line);border-radius:999px;
+    background:var(--panel2);color:var(--ink);font:inherit;font-weight:800;
+    padding:8px 14px;min-height:42px;cursor:pointer}
+  .fair-rewards button[aria-pressed="true"]{border-color:#b08a45;
+    background:#f7ecd2;color:#5c4510}
+  #fair-game .cans{display:grid;grid-template-columns:repeat(3,54px);gap:8px;
+    justify-content:center;margin:14px 0}
+  #fair-game .can{height:58px;border-radius:10px 10px 6px 6px;display:grid;
+    place-items:center;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,#9c4a3c,#7a3049);
+    border:2px solid rgba(0,0,0,.18);transition:transform .35s,opacity .35s}
+  #fair-game .can.down{transform:rotate(72deg) translateY(14px);opacity:.35}
+  #fair-game .bar{position:relative;height:22px;border-radius:999px;
+    background:var(--chip);overflow:hidden;margin:12px 0}
+  #fair-game .bar .zone{position:absolute;top:0;bottom:0;background:#a8d8a8}
+  #fair-game .bar .cursor{position:absolute;top:0;bottom:0;width:6px;
+    background:#7a3049;border-radius:3px}
+  @media (prefers-reduced-motion:reduce){
+    #hunt-chip .hstep.now.near{animation:none;outline:3px solid #e8c87a}
+    #fair-game .can{transition:none}}
+  @media (max-width:760px){
+    #hunt-chip{top:8px;padding:6px 8px}
+    #hunt-chip .hstep{width:28px;height:28px}
+    #hunt-chip .htxt{font-size:11.5px}}
   /* ===== Micro de groupe repris de l'ancienne version (v68/v135) ===== */
   #btn-voix{width:50px;height:50px;min-height:50px;border-radius:50%;
     display:grid;place-items:center}
@@ -3023,6 +3084,7 @@
       <div id="manor-badge" role="status"><span class="manor-dot" aria-hidden="true"></span><span id="manor-badge-txt">Maison des frissons</span></div>
       <div id="manor-tools"><button type="button" id="manor-torch" aria-pressed="true" title="Lampe torche">Torche</button><button type="button" id="manor-exit" title="Sortir de la maison des frissons">Sortir</button></div>
       <div id="manor-missions" aria-label="Missions de l'escape game"></div>
+      <div id="hunt-chip" role="status" aria-label="Chasse au trésor en cours"></div>
       <div id="manor-fade" aria-hidden="true"></div>
       <div id="plan-badge" role="status"><span class="plan-dot" aria-hidden="true"></span><span id="plan-badge-txt">Plan 2D</span></div>
       <div id="build-bar"><span class="bb-title" id="build-bar-title">Maison<span class="bb-sub" id="build-bar-sub">Glisse</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span></div>
@@ -3422,6 +3484,34 @@
   </div>
 </div>
 
+<!-- Fête foraine : attractions, chasses au trésor, créateur de chasse -->
+<div class="overlay" id="fair-overlay">
+  <div class="sheet" style="max-width:560px" role="dialog" aria-modal="true" aria-labelledby="fair-title">
+    <div class="sheet-head"><h2 id="fair-title">Fête foraine</h2>
+      <button type="button" class="info-btn" data-info="fete" aria-label="Informations fête foraine et chasses au trésor">i</button>
+      <button type="button" class="icon-btn" id="fair-close" aria-label="Fermer la fête foraine">✕</button></div>
+    <div id="fair-body"></div>
+    <div class="creator-actions">
+      <button class="btn" id="fair-ok">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chamboule-tout : trois balles, viser la zone verte -->
+<div class="overlay" id="fair-game">
+  <div class="sheet" style="max-width:400px" role="dialog" aria-modal="true" aria-labelledby="fair-game-title">
+    <div class="sheet-head"><h2 id="fair-game-title">Chamboule-tout</h2>
+      <button type="button" class="icon-btn" id="fair-game-close" aria-label="Fermer le chamboule-tout">✕</button></div>
+    <p class="sub" id="fair-game-sub">Trois balles. Lance quand le trait est dans le vert.</p>
+    <div class="cans" id="fair-game-cans" aria-hidden="true"></div>
+    <div class="bar" aria-hidden="true"><div class="zone" id="fair-game-zone"></div><div class="cursor" id="fair-game-cursor"></div></div>
+    <div class="creator-actions">
+      <button class="btn coral" id="fair-game-throw">Lancer</button>
+      <button class="btn ghost" id="fair-game-ok">Fermer</button>
+    </div>
+  </div>
+</div>
+
 <!-- Carte de la grande Valfleur -->
 <div class="overlay" id="map-overlay">
   <div class="sheet" style="max-width:760px">
@@ -3434,6 +3524,7 @@
       <button class="btn ghost" id="map-home">⌂ Ma maison</button>
       <button class="btn ghost" id="map-cabin" hidden>Cabane</button>
       <button class="btn ghost" id="map-manor">Frissons</button>
+      <button class="btn ghost" id="map-fair">Fête</button>
       <button class="btn ghost" id="map-park">Fontaine</button>
       <button class="btn" id="map-ok">Fermer</button>
     </div>
@@ -3579,6 +3670,14 @@ const W=36,H=30; /* cœur historique autour du parc · 1 tuile = 1 m */
    est dessiné : le monde peut être vaste sans ralentir le jeu. */
 const WORLD={minX:-84,maxX:120,minY:-66,maxY:96};
 const FOUNTAIN={x:17.5,y:12.5};
+/* Fête foraine de chaque ville, au même endroit : sud-est, au bout
+   d'une allée depuis la grande avenue. Terrain réservé : aucune
+   parcelle, aucun arbre, aucune cabane ne s'y installe. */
+const FAIR_R={x:40,y:29,w:22,h:18};
+const FAIR_GATE={x:51,y:29.6};
+const fairInRect=(x,y,pad)=>{pad=pad||0;
+  return x>FAIR_R.x-pad&&x<FAIR_R.x+FAIR_R.w+pad&&
+    y>FAIR_R.y-pad&&y<FAIR_R.y+FAIR_R.h+pad;};
 const RECT={
   lina:{x:1,y:1,w:8,h:8}, noah:{x:10,y:1,w:8,h:8}, chloe:{x:19,y:1,w:8,h:8}, sam:{x:27,y:1,w:8,h:8},
   absent:{x:1,y:18,w:8,h:11}, player:{x:9,y:18,w:8,h:11}, libre:{x:17,y:18,w:8,h:11}, hugo:{x:26,y:18,w:8,h:11}, /* parcelles 8 x 11 m : vraie maison + jardin */
@@ -4071,6 +4170,10 @@ function groundKind(x,y){
   for(const k of ["lina","noah","chloe","sam","absent","player","libre","hugo"]) if(inRect(x,y,RECT[k])) return "parcel";
   if(inRect(x,y,RECT.commA)||inRect(x,y,RECT.commB)) return "comm";
   if(x>=0&&x<W&&y>=0&&y<H)return "lane";
+  /* fête foraine : sol de fête, allée depuis la grande avenue */
+  if(x>=FAIR_R.x&&x<FAIR_R.x+FAIR_R.w&&y>=FAIR_R.y&&y<FAIR_R.y+FAIR_R.h)
+    return (x===50||x===51||y===30||y===38)?"path":"fair";
+  if((x===50||x===51)&&y>=17&&y<FAIR_R.y)return "trail";
   /* maison des frissons : allée de pierres, clairière sombre */
   if((x===-46||x===-45)&&y>=10&&y<17)return "trail";
   if(x>=-55&&x<-35&&y>=-3&&y<13)return "forest";
@@ -6043,9 +6146,9 @@ function drawAvatar(person,isPlayer){
   const effPw=pw||sharedPw;
   /* vraie hauteur en mètres : le cube passe au-dessus des toits,
      l'ombre reste au sol et s'estompe quand ça monte */
-  const altM=(effPw==="voler"||effPw==="toiles"||
+  const altM=Math.max((effPw==="voler"||effPw==="toiles"||
     ((isPlayer||sharedPw)&&typeof POWER!=="undefined"&&POWER.landing))
-    ?powerAlt():0;
+    ?powerAlt():0,person.rideLift||0); /* passager d'une attraction */
   const lift=altM*M()+(effPw==="voler"?Math.sin(now()/380)*2.2*u:0);
   if(altM>0.15){
     const fade=1-Math.min(0.68,altM/42);
@@ -6200,6 +6303,7 @@ function draw(){
     parcel:["#8ab874","#8ab874"],comm:["#7fae7e","#7fae7e"],
     park:[rive?"#5d9c6e":"#639c58",rive?"#5d9c6e":"#639c58"],path:["#d8cfba","#d5cbb4"],plaza:["#ded3bb","#dbd0b6"],
     avenue:["#d3c6a8","#cfc09e"],trail:["#c9b995","#c4b28c"],quartier:["#86b470","#86b470"],
+    fair:["#a8bf7e","#a2b978"],
     forest:["#5d8f57","#598a54"],plain:["#93ba6d","#8fb468"],foothill:["#7d9a72","#78936d"],
     mountain:["#8d9291","#858b8c"],snow:["#eef2f0","#e8eeee"],bank:["#f3e5c3","#ecd9ae"],
     river:["#1e9bd7","#1593c9"],beach:["#fff6e0","#fdf0d2"],sea:["#0f7fc4","#0b6fb4"],
@@ -6374,6 +6478,7 @@ function draw(){
     draws.push({d:dep(S.cabin.x+1.5,S.cabin.y+2.6)+0.9,fn:()=>drawCabin()});
   if(typeof drawManorExterior==="function")
     draws.push({d:dep(-45,10)+0.9,fn:()=>drawManorExterior()});
+  if(typeof collectFair==="function")collectFair(draws);
   if(typeof collectCreatorWorld==="function")collectCreatorWorld(draws);
   /* lampadaire devant la maison terminée */
   if(houseFinished()){
@@ -12732,6 +12837,8 @@ function solidCircles(isPlayer){
   /* meubles de la maison des frissons, étage courant, dedans seulement */
   if(isPlayer&&typeof manorInside==="function"&&manorInside()&&
      typeof manorCircles==="function")circles.push(...manorCircles());
+  /* fête foraine : piliers, stands, centre du manège solides */
+  if(typeof fairCircles==="function")circles.push(...fairCircles());
   return circles;
 }
 /* Le pouvoir traverser : phaser avec la matière. */
@@ -12781,6 +12888,9 @@ function altitudeObstacles(){
       h:clamp(show.floors||1,1,3)*2.75*0.92+0.85});
   list.push({kind:"fontaine",label:"Fontaine",floors:1,
     cx:17.5,cy:12.5,rad:1.7,h:2.3});
+  /* fête foraine : on survole la grande roue et les montagnes
+     russes, on ne les traverse pas */
+  if(typeof fairObstacles==="function")list.push(...fairObstacles());
   return list;
 }
 function treeHeightAt(x,y,margin){
@@ -13123,6 +13233,8 @@ function canStand(x,y,isPlayer){
 }
 /* Itinéraire simple : portail puis porte, jamais à travers un mur */
 function routeTo(x,y){
+  if(typeof FAIR!=="undefined"&&FAIR.ride){
+    toast("Descends d'abord · Action");return;}
   /* en phase : ligne droite à travers tout, sans portail ni porte */
   if(phasing()){
     S.player.path=[{x,y}];S.player.tx=x;S.player.ty=y;return;
@@ -13267,7 +13379,9 @@ function frame(){
   const pwNow=typeof powerActive==="function"?powerActive():null;
   if(typeof tickHomeAction==="function")tickHomeAction(dt);
   if(typeof tickUndressGuard==="function")tickUndressGuard();
-  movePerson(S.player,dt,((atHome2d||atManor)?2.7:longTrip?6.4:4.3)
+  /* passager d'une attraction : la machine mène, pas le joystick */
+  const onRide=typeof fairTick==="function"&&fairTick(dt);
+  if(!onRide)movePerson(S.player,dt,((atHome2d||atManor)?2.7:longTrip?6.4:4.3)
     *(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1)
     *(inRiver&&pwNow!=="voler"&&pwNow!=="rapide"?0.45:1)*(onBike?1.9:1)
     *(pwNow==="rapide"?2.3:pwNow==="voler"?1.9:pwNow==="toiles"?0.85:1));
@@ -13287,7 +13401,7 @@ function frame(){
   if(typeof manorFrame==="function")manorFrame(dt);
   if(CAM.follow&&S.mode==="explore"&&!atHome2d&&!atManor){
     const pp=iso(S.player.x,S.player.y,0);
-    pp[1]-=powerAlt()*M()*0.82; /* la caméra monte avec le cube */
+    pp[1]-=(powerAlt()+(S.player.rideLift||0))*M()*0.82; /* la caméra monte avec le cube */
     const k=Math.min(1,dt*4.5);
     cam.ox+=(CW/2-pp[0])*k;cam.oy+=(CH*0.54-pp[1])*k;
   }
@@ -13350,6 +13464,10 @@ function frame(){
     }
   }
   if(NET.online)NET.players.forEach(n=>{
+    /* passager d'une attraction : position exacte sur la machine,
+       calculée depuis le départ partagé, hauteur comprise */
+    if(n.attraction&&typeof fairRemotePose==="function"&&fairRemotePose(n))return;
+    n.rideLift=0;
     n.x+=(n.tx-n.x)*Math.min(1,dt*3.2);
     n.y+=(n.ty-n.y)*Math.min(1,dt*3.2);
   });
@@ -17648,7 +17766,18 @@ const CTX_ICON_PATHS={
   "manor-act":'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>',
   "manor-stair":'<path d="M4 20h5v-5h5v-5h6"/><path d="M14 5h6v6"/>',
   "manor-exit":'<path d="M14 4h6v16h-6M3 12h11M11 8l4 4-4 4"/>',
-  "manor-secours":'<path d="M14 4h6v16h-6M3 12h11M11 8l4 4-4 4"/>'
+  "manor-secours":'<path d="M14 4h6v16h-6M3 12h11M11 8l4 4-4 4"/>',
+  "fair-coaster":'<path d="M3 19c4 0 4-9 8-9s4 6 7 6 3-4 3-4"/><path d="M5 19v-4M11 19v-7M17 19v-5"/>',
+  "fair-roue":'<circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="1.6"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5L7 15M8 21l4-6 4 6"/>',
+  "fair-manege":'<path d="M12 3 4 9h16z"/><path d="M6 9v8M12 9v8M18 9v8M4 20h16"/><path d="M4.5 14c1.5-1.4 3-1.4 4.5 0M14.5 14c1.5-1.4 3-1.4 4.5 0"/>',
+  "fair-depart":'<path d="M6 4v16M6 5h11l-2.5 3.5L17 12H6"/>',
+  "fair-descendre":'<path d="M14 4h6v16h-6M3 12h11M11 8l4 4-4 4"/>',
+  "fair-panel":'<path d="M4 21V9l8-5 8 5v12"/><path d="M4 9h16M9 21v-6h6v6"/>',
+  "fair-barbapapa":'<path d="M12 21v-7"/><path d="M12 14a5 5 0 1 1 5-5c0 2.8-2.2 5-5 5z"/><path d="M9.5 6.5a2.5 2.5 0 0 1 5 0"/>',
+  "fair-chamboule":'<path d="M7 20h4l-.6-6H7.6zM13 20h4l-.6-6h-2.8zM10 13h4l-.6-6h-2.8z"/><circle cx="19" cy="6" r="2.4"/>',
+  "hunt-chercher":'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>',
+  "hunt-poser":'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+  "hunt-tresor":'<rect x="4" y="10" width="16" height="10"/><path d="M4 10a8 5 0 0 1 16 0M12 10v4"/><circle cx="12" cy="15" r="1.6"/>'
 };
 function ctxIcon(id){
   const kind=String(id).split(":")[0];
@@ -17759,6 +17888,11 @@ function contextActions(){
       ?["manor-secours","Secours"]:["manor-exit","Sortir"]);
     return acts;
   }
+  /* passager d'une attraction : départ ou descendre, rien d'autre */
+  if(typeof fairRideActs==="function"){
+    const ra=fairRideActs();
+    if(ra)return ra;
+  }
   if(typeof cabinInside==="function"&&cabinInside()){
     acts.push(["exit-cabin","Sortir"]);
     acts.push(["cabin-sleep","Dormir"]);
@@ -17861,6 +17995,8 @@ function contextActions(){
   /* détritus tout près : Ramasser, en premier */
   const nearTrash=nearestCityTrash();
   if(nearTrash&&nearTrash.dist<2.6)acts.unshift(["clean-city","Ramasser"]);
+  /* fête foraine et chasses au trésor : actions du lieu, en tête */
+  if(typeof fairContextActs==="function")fairContextActs(acts,px,py);
   if(!acts.length&&typeof biomeAction==="function"){
     const ba=biomeAction(px,py);
     if(ba)acts.push([ba[0],ba[1]]);
@@ -18032,6 +18168,16 @@ function runContextAction(id){
       if(typeof manorStairs==="function")manorStairs(pM[0],pM[1],pM[2]);break;}
     case "manor-exit":if(typeof manorExitWalk==="function")manorExitWalk();break;
     case "manor-secours":if(typeof manorSecours==="function")manorSecours();break;
+    case "fair-coaster":case "fair-roue":case "fair-manege":
+      if(typeof fairBoard==="function")fairBoard(kind.slice(5));break;
+    case "fair-depart":if(typeof fairDepart==="function")fairDepart();break;
+    case "fair-descendre":if(typeof fairDescendre==="function")fairDescendre();break;
+    case "fair-panel":if(typeof openFair==="function")openFair();break;
+    case "fair-barbapapa":if(typeof fairBarbapapa==="function")fairBarbapapa();break;
+    case "fair-chamboule":if(typeof fairChamboule==="function")fairChamboule();break;
+    case "hunt-chercher":if(typeof huntChercher==="function")huntChercher();break;
+    case "hunt-poser":if(typeof huntPoser==="function")huntPoser(false);break;
+    case "hunt-tresor":if(typeof huntPoser==="function")huntPoser(true);break;
     case "report":reportPlayer(arg,"comportement");break;
     case "block":blockPlayer(arg);break;
     case "flashlight":useItem("lampe");break;
@@ -18052,7 +18198,8 @@ function updateContextBar(){
     const keep=acts.slice(0,3);
     const essential=acts.slice(3).find(a=>
       ["exit-inside","zone-home","exit-vehicle","enter-home","bike-off",
-       "manor-exit","manor-secours","enter-manor","escape-manor"]
+       "manor-exit","manor-secours","enter-manor","escape-manor",
+       "fair-descendre","fair-depart"]
         .includes(a[0].split(":")[0]));
     if(essential)keep[2]=essential;
     acts=keep;
@@ -20479,7 +20626,8 @@ const INFO_TEXT={
   change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nDans les pièces intimes seulement — chambre, bureau ou salle de bain, chez toi : Action → Se déshabiller. En slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais partout : dès que tu quittes la pièce intime, tu es rhabillé. Se rhabiller quand tu veux, par Action.\n\nFaire l'amour\nSi un homme et une femme sont nus dans une pièce intime, Action → Faire l'amour. Pas mariés : on vous prévient qu'il faut être marié ; si vous insistez, on vous laisse faire, mais la femme a un peu plus de risque d'avoir un bébé. Mariés : vous choisissez d'avoir un enfant ou non. Toujours avec l'accord des deux, refus libre. Un bébé, c'est une grossesse de 9 mois du jeu : 9 jours réels, ventre qui grandit, puis la naissance.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
-  map:"Carte\nParc central et quartiers, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance.\n\nExploration\nChaque personne a son pourcentage d'exploration, sous le nom de la ville et sur la carte : en clair les zones que tu as découvertes en marchant, en foncé celles qui restent à découvrir, sur le terrain comme sur la carte. Plus ton niveau d'exploration monte, plus tu peux bâtir loin de la fontaine : le cercle violet de la carte montre ton rayon, les parcelles des quartiers se débloquent niveau par niveau. Au niveau 5, tu peux construire une cabane dans la forêt, hors parcelle et hors ville. Pendant un super-pouvoir, la zone découverte s'élargit : l'exploration compte plus vite."
+  map:"Carte\nParc central et quartiers, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud, fête foraine au sud-est au bout de son allée, maison des frissons dans les bois à l'ouest. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance.\n\nExploration\nChaque personne a son pourcentage d'exploration, sous le nom de la ville et sur la carte : en clair les zones que tu as découvertes en marchant, en foncé celles qui restent à découvrir, sur le terrain comme sur la carte. Plus ton niveau d'exploration monte, plus tu peux bâtir loin de la fontaine : le cercle violet de la carte montre ton rayon, les parcelles des quartiers se débloquent niveau par niveau. Au niveau 5, tu peux construire une cabane dans la forêt, hors parcelle et hors ville. Pendant un super-pouvoir, la zone découverte s'élargit : l'exploration compte plus vite.",
+  fete:"Fête foraine\nChaque ville a la sienne, au sud-est, au bout de l'allée depuis la grande avenue : montagnes russes, grande roue, manège, barbe à papa, chamboule-tout. Prix validé avant tout débit, rien ne démarre tout seul : monte par Action, puis Action → Départ quand tout le monde est assis. On monte à plusieurs, on se voit sur la machine, le micro de proximité suit les passagers. Descendre avant le départ rembourse le billet ; en route, Descendre te repose à la sortie, on n'enferme jamais personne.\n\nChasses au trésor\nLa chasse du jour et la grande chasse : suis les pictogrammes, Action → Chercher sur place, chaud ou froid te guide. Récompense une seule fois par chasse.\n\nCréer ta chasse\nTon jeu à toi, en quelques gestes : un titre, un pictogramme, le prix à gagner — ton argent en MC, un lot que tu achètes, ou un atout du jeu comme +10 % de carte découverte ou la cuisine niveau 1 accomplie — puis le début et la durée maximum. Tu marches dans la ville, seulement là où tu as déjà découvert, et tu poses jusqu'à dix indices, le trésor en dernier. Validation avant tout débit. Les autres la jouent, seul ou en groupe avec progression partagée ; le premier qui trouve arrête la chasse, à la fin du temps elle s'arrête aussi et ton prix te revient si personne n'a trouvé. Tu es prévenu, les participants aussi. Textes censurés comme le reste. Quand le serveur garde la chasse, il garde aussi le prix, garantit le premier trouveur et la fin à l'heure, et remet le prix une seule fois ; sans serveur, la chasse voyage entre joueurs connectés et le prix est local, jamais présenté comme garantie."
 };
 const INFO_GROUPS={
   build:["build","share"],
@@ -20908,6 +21056,7 @@ const seaEdge=y=>102+4*Math.sin(y/22);
 const beachEdge=y=>88+4*Math.sin(y/20);
 const mountainLine=x=>-34+5*Math.sin(x/17);
 function biomeAt(x,y){
+  if(fairInRect(x,y,0.4))return "fete";
   if(y>=16&&y<18&&x>-72&&x<104)
     return Math.abs(x-riverCenter(y))<3.4?"bridge":"avenue";
   if(x>=16.8&&x<18.2&&y>-34&&y<58)return "trail";
@@ -20925,9 +21074,12 @@ function biomeAt(x,y){
 }
 const biomeName=k=>({forest:"Forêt",plain:"Plaine",river:"Rivière",bank:"Rivière",
   beach:"Plage",sea:"Mer",mountain:"Montagne",snow:"Montagne",foothill:"Montagne",
-  quartier:"Quartiers",avenue:"Grande avenue",trail:"Chemin du parc"}[k]||"Valfleur");
+  quartier:"Quartiers",avenue:"Grande avenue",trail:"Chemin du parc",
+  fete:"Fête foraine"}[k]||"Valfleur");
 function treeAtTile(x,y){
   if(x>=0&&x<W&&y>=0&&y<H)return null;
+  if(fairInRect(x+0.5,y+0.5,1.2))return null; /* terrain de la fête dégagé */
+  if((x===50||x===51)&&y>=17&&y<FAIR_R.y)return null; /* son allée aussi */
   const k=biomeAt(x+0.5,y+0.5);
   const density={forest:0.20,foothill:0.085,plain:0.026,quartier:0.016,bank:0.05}[k]||0;
   if(!density)return null;
@@ -23872,6 +24024,1582 @@ function manorRoute(x,y){
   return true;
 }
 
+/* ===== Fête foraine, attractions, chasses au trésor =====
+   Chaque ville a sa fête foraine au même endroit (sud-est, allée
+   depuis la grande avenue) : montagnes russes, grande roue,
+   manège, barbe à papa, chamboule-tout. On monte à plusieurs :
+   chacun paie son billet (validation avant débit), s'assoit, et
+   le départ ne part que par Action → Départ d'un passager —
+   rien ne démarre tout seul. Le départ est partagé (serveur si
+   /api/attractions répond, sinon message interne entre joueurs
+   connectés) : tous les passagers partent ensemble, on les voit
+   sur la machine, hauteur comprise, et le micro de proximité les
+   suit puisque leur position réelle suit la machine.
+   Chasses au trésor : chasse du jour et grande chasse du jeu,
+   et surtout le créateur de chasse des joueurs — un joueur
+   cache des indices et un trésor dans la ville, choisit
+   pictogrammes et récompense, publie, les autres jouent seul
+   ou en groupe (progression partagée), trésor trouvé une fois,
+   créateur prévenu.
+   Contrat serveur (à implémenter dans app.js, comme /api/escape) :
+   POST /api/attractions {machineId,pseudo,ville,action,attraction}
+     action "depart" : le serveur fixe l'heure de départ commune
+       (debut, serveurMaintenant) et la diffuse en SSE "attraction" ;
+       refuse un départ si un tour est déjà en cours.
+     action "etat" : tours en cours de la ville.
+   POST /api/chasses {machineId,pseudo,ville,action,...}
+     action "creer" {titre,icone,prix,recompense,debut,fin,
+       indices:[{x,y,icone,texte}]} (1 à 10 indices + trésor)
+       prix = {type:"mc",amount} l'argent du créateur, ou
+       {type:"lot",item,price} un lot qu'il achète, ou
+       {type:"atout",atout:"carte"|"cuisine"|"nature"} un atout
+       du jeu (+10 % de carte, niveau 1 de compétence accompli).
+       Le serveur débite l'argent ou le lot du solde serveur du
+       créateur (jamais de prix sans débit validé), le garde en
+       séquestre, limite les atouts (un actif par créateur, un
+       par semaine, sinon farmable par comptes secondaires),
+       censure titre et textes, refuse les indices hors ville,
+       dans une maison ou hors des zones découvertes du créateur
+       (le serveur connaît son exploration), refuse debut passé
+       et fin au-delà de 7 jours, rend {chasse}.
+     action "liste" : chasses ouvertes de la ville (sans les
+       coordonnées des indices non encore atteints).
+     action "rejoindre" {chasseId,groupe,groupeMembres} :
+       progression par joueur ou par groupe, clé ville+groupe
+       comme l'escape ; rend l'indice courant seul.
+     action "etape" {chasseId,groupe} : le serveur vérifie la
+       proximité réelle (présence) avec l'indice courant, avance
+       toute l'équipe, diffuse en SSE "chasse".
+     action "trouver" : premier trouveur seulement, entre debut
+       et fin ; le serveur verse le séquestre une seule fois au
+       trouveur (ou partage au groupe), applique le lot ou
+       l'atout côté serveur, ferme la chasse dès la première
+       trouvaille et prévient le créateur et les participants
+       (SSE + courrier).
+     action "retirer" : le créateur retire sa chasse non trouvée,
+       séquestre rendu.
+     Expiration : à fin sans trouveur, le serveur ferme la
+       chasse, rend le séquestre au créateur et prévient
+       créateur et participants ; aucune étape acceptée avant
+       debut ni après fin.
+   Tant que le serveur ne répond pas à ces endpoints, tout
+   fonctionne en local et entre joueurs connectés (messages
+   internes réservés), mais la récompense d'une chasse de joueur
+   est alors locale : elle n'est jamais présentée comme garantie
+   ni comme infalsifiable. */
+const FAIR_REDUCED=typeof matchMedia==="function"&&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FAIR_ICONS={
+  coaster:'<path d="M3 19c4 0 4-9 8-9s4 6 7 6 3-4 3-4"/><path d="M5 19v-4M11 19v-7M17 19v-5"/>',
+  roue:'<circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="1.6"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5L7 15M8 21l4-6 4 6"/>',
+  manege:'<path d="M12 3 4 9h16z"/><path d="M6 9v8M12 9v8M18 9v8M4 20h16"/>',
+  tresor:'<rect x="4" y="10" width="16" height="10"/><path d="M4 10a8 5 0 0 1 16 0M12 10v4"/><circle cx="12" cy="15" r="1.6"/>',
+  fontaine:'<path d="M12 4v7"/><path d="M7 8c1.5-2 3-3 5-3s3.5 1 5 3M5 12c2-2.4 4.5-3.5 7-3.5S17 9.6 19 12"/><path d="M3 17h18l-2 4H5z"/>',
+  arbre:'<path d="M12 21v-6"/><circle cx="12" cy="9" r="6"/><circle cx="8" cy="12" r="3.5"/><circle cx="16" cy="12" r="3.5"/>',
+  vague:'<path d="M3 10c3-3 6-3 9 0s6 3 9 0M3 16c3-3 6-3 9 0s6 3 9 0"/>',
+  montagne:'<path d="M3 20 9 6l4 7 2.5-3.5L21 20z"/><path d="M9 6l-1.6 3h3.2z"/>',
+  pont:'<path d="M3 17c6-6 12-6 18 0"/><path d="M3 21h18M6 14.5V21M12 12v9M18 14.5V21"/>',
+  maison:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10M10 20v-6h4v6"/>',
+  etoile:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>',
+  cle:'<circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8-8M16 6l3 3M13.5 8.5l2.5 2.5"/>',
+  livre:'<path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 1 2-2h12"/>',
+  poisson:'<path d="M3 12c3-4.5 7-7 11-7 3 0 5.5 2 7 7-1.5 5-4 7-7 7-4 0-8-2.5-11-7z"/><circle cx="16.5" cy="10.5" r="1.1" fill="currentColor"/>',
+  fleur:'<path d="M12 21v-8"/><circle cx="12" cy="8" r="2.2"/><circle cx="7.6" cy="10.4" r="2.2"/><circle cx="16.4" cy="10.4" r="2.2"/><circle cx="9.2" cy="5.2" r="2.2"/><circle cx="14.8" cy="5.2" r="2.2"/>',
+  lune:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  drapeau:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'};
+const fairIcon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+  'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '+
+  'aria-hidden="true">'+(FAIR_ICONS[id]||FAIR_ICONS.etoile)+'</svg>';
+const FAIR_CLUE_ICONS=["fontaine","arbre","vague","montagne","pont","maison",
+  "etoile","cle","livre","poisson","fleur","lune","roue","drapeau"];
+/* Attractions : point d'embarquement, sortie, places, durée du tour */
+const FAIR_RIDES={
+  coaster:{name:"Montagnes russes",price:5,seats:4,duree:FAIR_REDUCED?38000:27000,
+    board:{x:51,y:43.4},exit:{x:51,y:43.2},color:"#7a3049"},
+  roue:{name:"Grande roue",price:3,seats:8,duree:FAIR_REDUCED?52000:38000,
+    board:{x:45,y:38.6},exit:{x:45,y:38.8},color:"#3f7f87"},
+  manege:{name:"Manège",price:3,seats:6,duree:FAIR_REDUCED?34000:24000,
+    board:{x:57,y:37.6},exit:{x:57,y:37.9},color:"#b08a45"}};
+const FAIR_STALLS={
+  barbapapa:{x:43.6,y:31.6,name:"Barbe à papa",price:2},
+  chamboule:{x:58.4,y:31.6,name:"Chamboule-tout",price:2},
+  guichet:{x:51,y:31.4,name:"Guichet · chasses"}};
+const FAIR={ride:null,shared:{},draft:null,remoteHunts:[],serverOk:null,
+  game:null,chipSig:"",fetchAt:0};
+function fairState(){
+  if(!S.fair||typeof S.fair!=="object")
+    S.fair={done:[],myHunts:[],active:null,rides:0};
+  if(!Array.isArray(S.fair.done))S.fair.done=[];
+  if(!Array.isArray(S.fair.myHunts))S.fair.myHunts=[];
+  if(!Number.isFinite(S.fair.rides))S.fair.rides=0;
+  return S.fair;
+}
+const fairNear=(x,y,d)=>Math.hypot(S.player.x-x,S.player.y-y)<d;
+function fairCircles(){
+  const c=[[45,35,0.55],[57,34,0.85],
+    [FAIR_STALLS.barbapapa.x,FAIR_STALLS.barbapapa.y,1.05],
+    [FAIR_STALLS.chamboule.x,FAIR_STALLS.chamboule.y,1.05],
+    [FAIR_STALLS.guichet.x,FAIR_STALLS.guichet.y,0.95],
+    [47.6,29.6,0.32],[54.4,29.6,0.32]];
+  /* piliers des montagnes russes, espacés : on passe dessous
+     entre eux, on ne traverse pas un pilier */
+  coasterSupports().forEach(p=>c.push([p.x,p.y,0.30]));
+  return c;
+}
+function fairObstacles(){
+  return [
+    {kind:"roue",label:"Grande roue",floors:4,
+      rect:{x:41.6,y:33.8,w:6.8,h:2.4},h:10.2},
+    {kind:"manege",label:"Manège",floors:2,
+      cx:57,cy:34,rad:3.1,h:4.6},
+    {kind:"coaster",label:"Montagnes russes",floors:3,
+      rect:{x:41.4,y:38.2,w:19.4,h:8.6},h:9.4}];
+}
+/* ----- Montagnes russes : boucle fermée, hauteur par point ----- */
+const COASTER_PTS=[
+  [51,45.2,1.0],[45,45.8,1.2],[41.8,43.5,3.4],[42.5,39.6,7.2],
+  [46,38.8,8.8],[49.5,41.2,2.2],[53,39.4,6.2],[57.5,40.2,7.8],
+  [60.3,43.2,2.6],[57,45.8,1.2]];
+let coasterSamples=null,coasterPhaseTable=null;
+function coasterBuild(){
+  if(coasterSamples)return;
+  const pts=COASTER_PTS,n=pts.length,samples=[];
+  const cat=(p0,p1,p2,p3,t)=>{
+    const t2=t*t,t3=t2*t;
+    return [0,1,2].map(k=>0.5*((2*p1[k])+(-p0[k]+p2[k])*t+
+      (2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+
+      (-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3));};
+  for(let i=0;i<n;i++){
+    const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    for(let j=0;j<24;j++){
+      const q=cat(p0,p1,p2,p3,j/24);
+      samples.push({x:q[0],y:q[1],h:Math.max(0.85,q[2])});
+    }
+  }
+  /* longueur d'arc cumulée, pour avancer à vitesse régulière */
+  let total=0;
+  samples.forEach((s,i)=>{
+    const nx=samples[(i+1)%samples.length];
+    s.seg=Math.hypot(nx.x-s.x,nx.y-s.y,Math.abs(nx.h-s.h)*0.7);
+    total+=s.seg;s.at=total-s.seg;});
+  samples.forEach(s=>s.at/=total);
+  coasterSamples=samples;
+  /* vitesse selon la hauteur : lente en montée, vive en descente,
+     intégrée en table pour que la phase soit la même chez tous
+     les passagers à partir de la seule heure de départ */
+  const N=240,table=[0];let acc=0;
+  for(let i=0;i<N;i++){
+    const s=coasterAtPhase(i/N);
+    acc+=1/Math.sqrt(Math.max(2.2,11.5-s.h));
+    table.push(acc);
+  }
+  coasterPhaseTable=table.map(v=>v/acc);
+}
+function coasterAtPhase(ph){
+  coasterBuild();
+  ph=((ph%1)+1)%1;
+  const sm=coasterSamples;
+  let lo=0,hi=sm.length-1;
+  while(lo<hi){const mid=(lo+hi)>>1;
+    if(sm[mid].at<=ph)lo=mid+1;else hi=mid;}
+  const i=(lo-1+sm.length)%sm.length,s=sm[i],nx=sm[(i+1)%sm.length];
+  const span=(nx.at>s.at?nx.at:1)-s.at||0.001;
+  const t=clamp((ph-s.at)/span,0,1);
+  return {x:s.x+(nx.x-s.x)*t,y:s.y+(nx.y-s.y)*t,
+    h:s.h+(nx.h-s.h)*t,dx:nx.x-s.x,dy:nx.y-s.y};
+}
+function coasterPhaseAt(elapsed,duree){
+  coasterBuild();
+  const u=clamp(elapsed/duree,0,1),N=coasterPhaseTable.length-1;
+  const f=u*N,i=Math.floor(f),t=f-i;
+  return coasterPhaseTable[i]+
+    (coasterPhaseTable[Math.min(N,i+1)]-coasterPhaseTable[i])*t;
+}
+function coasterSupports(){
+  coasterBuild();
+  return coasterSamples.filter((s,i)=>i%14===0&&s.h>2.2);
+}
+/* ----- Poses des passagers, déterministes depuis le départ ----- */
+function fairRidePose(id,seat,elapsed){
+  const ride=FAIR_RIDES[id];if(!ride)return null;
+  if(elapsed<0){ /* assis, en attente du départ */
+    if(id==="coaster"){
+      const p=coasterAtPhase(-seat*0.021);
+      return {x:p.x,y:p.y,lift:p.h+0.42};
+    }
+    if(id==="roue")return {x:45+(seat%4-1.5)*0.85,
+      y:37.9+Math.floor(seat/4)*0.7,lift:0.35};
+    return {x:57+(seat%3-1)*1.1,y:36.9+Math.floor(seat/3)*0.8,lift:0.35};
+  }
+  if(elapsed>ride.duree)return null;
+  const u=elapsed/ride.duree;
+  if(id==="coaster"){
+    const ph=coasterPhaseAt(elapsed,ride.duree)-seat*0.021;
+    const p=coasterAtPhase(ph);
+    return {x:p.x,y:p.y,lift:p.h+0.42};
+  }
+  if(id==="roue"){
+    /* un tour complet, départ et arrivée en bas, en douceur */
+    const rot=(u<0.12?u*u/0.12:u>0.88?1-(1-u)*(1-u)/0.12:
+      0.12+(u-0.12)*0.76/0.76)*Math.PI*2;
+    const a=-Math.PI/2+seat*(Math.PI*2/8)+rot;
+    return {x:45+Math.cos(a)*3.0,y:35,lift:5.0+Math.sin(a)*4.4-0.55};
+  }
+  const rot=u*u*(3-2*u)*Math.PI*2*3;
+  const a=seat*(Math.PI*2/6)+rot;
+  return {x:57+Math.cos(a)*2.0,y:34+Math.sin(a)*2.0,
+    lift:0.62+Math.sin(rot*2+seat*1.7)*0.20};
+}
+function fairSharedElapsed(id){
+  const sh=FAIR.shared[id];
+  if(!sh)return null;
+  const el=now()-sh.depart;
+  if(el>FAIR_RIDES[id].duree+4000){delete FAIR.shared[id];return null;}
+  return el;
+}
+function fairSeatTaken(id,seat){
+  if(FAIR.ride&&FAIR.ride.id===id&&FAIR.ride.seat===seat)return true;
+  if(typeof NET==="undefined"||!NET.online)return false;
+  for(const n of NET.players.values())
+    if(n.attraction===id&&n.attractionPlace===seat&&
+       (!n.ville||n.ville===S.cityId))return true;
+  return false;
+}
+function fairBoard(id){
+  const ride=FAIR_RIDES[id];if(!ride||FAIR.ride)return;
+  if(typeof powerAlt==="function"&&powerAlt()>0.6){
+    toast("Descends pour monter");return;}
+  const el=fairSharedElapsed(id);
+  if(el!=null&&el>0){toast(ride.name+" · tour en cours, attends le retour");
+    return;}
+  let seat=-1;
+  for(let i=0;i<ride.seats;i++)if(!fairSeatTaken(id,i)){seat=i;break;}
+  if(seat<0){toast(ride.name+" · complet, attends le prochain tour");return;}
+  confirmPurchase(ride.name+" ?",ride.price,
+    "Assis à plusieurs · départ par Action quand tout le monde est prêt",
+    ()=>{
+      if(!spend(ride.price,ride.name+" · fête foraine"))return;
+      FAIR.ride={id:id,seat:seat,state:"attente",depart:null,
+        price:ride.price};
+      const pose=fairRidePose(id,seat,-1);
+      S.player.path=null;S.player.x=pose.x;S.player.y=pose.y;
+      S.player.tx=pose.x;S.player.ty=pose.y;
+      S.player.rideLift=pose.lift;
+      S.player.pose={kind:"assis",until:now()+ride.duree+60000};
+      life().lastContext="";updateContextBar();
+      toast(ride.name+" · Action → Départ");
+      if(typeof asmrPlay==="function")asmrPlay("door");
+    });
+}
+async function fairDepart(){
+  const r=FAIR.ride;if(!r||r.state!=="attente")return;
+  let depart=now()+900;
+  /* départ commun : le serveur fixe l'heure si l'endpoint existe */
+  if(typeof NET!=="undefined"&&NET.online){
+    try{
+      const d=await netApi("POST","/api/attractions",
+        {action:"depart",attraction:r.id,ville:S.cityId,pseudo:pseudo()});
+      if(d&&Number.isFinite(d.debut))
+        depart=d.debut+(Number.isFinite(d.serveurMaintenant)
+          ?now()-d.serveurMaintenant:0);
+    }catch(e){/* endpoint absent : départ partagé entre connectés */}
+  }
+  fairStartRide(r.id,depart,true);
+}
+function fairStartRide(id,depart,announce){
+  FAIR.shared[id]={depart:depart};
+  if(FAIR.ride&&FAIR.ride.id===id&&FAIR.ride.state==="attente"){
+    FAIR.ride.state="roule";FAIR.ride.depart=depart;
+    life().needs.loisirs=clamp(life().needs.loisirs+16,0,100);
+    bubble(S.player,"",4200);
+    life().lastContext="";updateContextBar();
+  }
+  if(announce&&typeof netSendChat==="function"&&
+     typeof NET!=="undefined"&&NET.online)
+    netSendChat("[fete-depart] "+id+" "+depart+" "+S.cityId,true)
+      .catch(()=>{});
+  toast(FAIR_RIDES[id].name+" · c'est parti");
+}
+function fairDescendre(){
+  const r=FAIR.ride;if(!r)return;
+  const ride=FAIR_RIDES[r.id];
+  if(r.state==="attente"&&r.price)earn(r.price,"billet remboursé · "+ride.name);
+  FAIR.ride=null;S.player.rideLift=0;S.player.pose=null;
+  S.player.path=null;
+  S.player.x=ride.exit.x;S.player.y=ride.exit.y;
+  S.player.tx=ride.exit.x;S.player.ty=ride.exit.y;
+  life().lastContext="";updateContextBar();
+  toast("Descendu");
+}
+function fairRideActs(){
+  const r=FAIR.ride;if(!r)return null;
+  if(r.state==="attente")
+    return [["fair-depart","Départ"],["fair-descendre","Descendre"]];
+  return [["fair-descendre","Descendre"]];
+}
+function fairTick(dt){
+  /* animation des tours partagés même sans passager local */
+  Object.keys(FAIR.shared).forEach(id=>fairSharedElapsed(id));
+  const r=FAIR.ride;
+  if(!r){if(S.player.rideLift)S.player.rideLift=0;
+    huntChipTick();return false;}
+  const ride=FAIR_RIDES[r.id];
+  const elapsed=r.state==="roule"?now()-r.depart:-1;
+  const pose=fairRidePose(r.id,r.seat,elapsed);
+  if(!pose){ /* tour terminé : retour à la sortie, en douceur */
+    FAIR.ride=null;S.player.rideLift=0;S.player.pose=null;
+    S.player.x=ride.exit.x;S.player.y=ride.exit.y;
+    S.player.tx=ride.exit.x;S.player.ty=ride.exit.y;
+    S.player.path=null;
+    fairState().rides++;scheduleSave();
+    life().needs.loisirs=clamp(life().needs.loisirs+10,0,100);
+    burst(ride.exit.x,ride.exit.y,
+      ["#e8c87a","#d9a7b8","#7fc4c9","#f5ecd7"]);
+    bubble(S.player,"",3600);
+    toast(ride.name+" · tour terminé");
+    life().lastContext="";updateContextBar();
+    huntChipTick();
+    return true;
+  }
+  S.player.x=pose.x;S.player.y=pose.y;
+  S.player.tx=pose.x;S.player.ty=pose.y;
+  S.player.rideLift=Math.max(0,pose.lift);
+  huntChipTick();
+  return true;
+}
+function fairRemotePose(n){
+  if(!n.attraction||n.ville&&n.ville!==S.cityId)return false;
+  const elapsed=n.attractionDepart?now()-n.attractionDepart:-1;
+  const pose=fairRidePose(n.attraction,n.attractionPlace||0,elapsed);
+  if(!pose)return false;
+  n.x=pose.x;n.y=pose.y;n.tx=pose.x;n.ty=pose.y;
+  n.rideLift=Math.max(0,pose.lift);
+  n.pose={kind:"assis",until:now()+4000};
+  return true;
+}
+/* ----- Dessin de la fête foraine ----- */
+function fairBulbs(a,b,sag){
+  const u=cam.scale,night=typeof dayPhase==="function"&&dayPhase().dark>0.08;
+  const cols=["#e8c87a","#d9a7b8","#7fc4c9","#f5ecd7"];
+  ctx.strokeStyle="rgba(60,44,30,.55)";ctx.lineWidth=Math.max(1,1.6*u);
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);
+  ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+sag,b[0],b[1]);ctx.stroke();
+  const dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const count=clamp(Math.round(dist/(26*u+8)),3,18);
+  for(let i=1;i<count;i++){
+    const t=i/count;
+    const x=a[0]+(b[0]-a[0])*t;
+    const y=a[1]+(b[1]-a[1])*t+Math.sin(t*Math.PI)*sag*0.92+3*u;
+    if(night){ctx.fillStyle="rgba(242,212,146,.30)";
+      ctx.beginPath();ctx.arc(x,y,7*u,0,7);ctx.fill();}
+    ctx.fillStyle=cols[i%4];
+    ctx.beginPath();ctx.arc(x,y,Math.max(1.6,2.6*u),0,7);ctx.fill();
+  }
+}
+function fairPole(x,y,h){
+  const p=iso(x,y,0),u=cam.scale;
+  ctx.strokeStyle="#5c4632";ctx.lineCap="round";
+  ctx.lineWidth=Math.max(2,4.4*u);
+  ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-h*M());ctx.stroke();
+  return [p[0],p[1]-h*M()];
+}
+function fairStall(st,color,label){
+  const u=cam.scale;
+  drawBox(st.x-1.15,st.y-0.75,2.3,1.5,1.05*M(),color,0);
+  /* auvent rayé */
+  const a=iso(st.x-1.45,st.y-1.0,0),b=iso(st.x+1.45,st.y-1.0,0);
+  const c=iso(st.x+1.45,st.y+1.05,0),d=iso(st.x-1.45,st.y+1.05,0);
+  const lift=2.25*M();
+  for(let i=0;i<6;i++){
+    const t0=i/6,t1=(i+1)/6;
+    const top0=[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0-lift];
+    const top1=[a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1-lift];
+    const bot0=[d[0]+(c[0]-d[0])*t0,d[1]+(c[1]-d[1])*t0-lift*0.82];
+    const bot1=[d[0]+(c[0]-d[0])*t1,d[1]+(c[1]-d[1])*t1-lift*0.82];
+    poly([top0,top1,bot1,bot0],i%2?"#f5ecd7":color);
+  }
+  /* comptoir et fanions */
+  const p=iso(st.x,st.y+0.85,0);
+  ctx.fillStyle="#8a6a4a";
+  ctx.beginPath();ctx.ellipse(p[0],p[1],30*u,9*u,0,0,7);ctx.fill();
+  if(cam.scale>0.42){
+    ctx.font="800 "+Math.max(10,13*u)+"px 'Nunito',sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    const w=ctx.measureText(label).width+16;
+    const top=iso(st.x,st.y,0)[1]-2.75*M();
+    ctx.fillStyle="rgba(245,236,215,.96)";
+    ctx.beginPath();ctx.roundRect(p[0]-w/2,top-11,w,22,9);ctx.fill();
+    ctx.strokeStyle="rgba(92,69,16,.45)";ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle="#4a3418";ctx.fillText(label,p[0],top+1);
+    ctx.textBaseline="alphabetic";
+  }
+}
+function fairDrawWheel(){
+  const u=cam.scale,el=fairSharedElapsed("roue");
+  const cx=45,cy=35;
+  /* supports */
+  [[cx-2.2,cy+0.9],[cx+2.2,cy+0.9],[cx-2.2,cy-0.9],[cx+2.2,cy-0.9]]
+    .forEach(([x,y])=>{
+      const p=iso(x,y,0),top=iso(cx,cy,0);
+      ctx.strokeStyle="#46617a";ctx.lineCap="round";
+      ctx.lineWidth=Math.max(2.4,5.5*u);
+      ctx.beginPath();ctx.moveTo(p[0],p[1]);
+      ctx.lineTo(top[0],top[1]-5.0*M());ctx.stroke();});
+  const center=iso(cx,cy,0);center[1]-=5.0*M();
+  /* jante et rayons, dans le plan vertical est-ouest */
+  const rim=[];
+  for(let i=0;i<=40;i++){
+    const a=i/40*Math.PI*2;
+    const p=iso(cx+Math.cos(a)*3.0,cy,0);
+    rim.push([p[0],p[1]-(5.0+Math.sin(a)*4.4)*M()]);
+  }
+  ctx.strokeStyle="#3f7f87";ctx.lineWidth=Math.max(2.4,5*u);
+  ctx.beginPath();rim.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.stroke();
+  ctx.strokeStyle="rgba(63,127,135,.65)";ctx.lineWidth=Math.max(1.4,2.6*u);
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const p=iso(cx+Math.cos(a)*3.0,cy,0);
+    ctx.beginPath();ctx.moveTo(center[0],center[1]);
+    ctx.lineTo(p[0],p[1]-(5.0+Math.sin(a)*4.4)*M());ctx.stroke();
+  }
+  ctx.fillStyle="#b08a45";ctx.beginPath();
+  ctx.arc(center[0],center[1],Math.max(3,7*u),0,7);ctx.fill();
+  /* nacelles : vides ou avec passagers (les cubes sont dessinés
+     par le rendu des avatars, à la même pose) */
+  const cols=["#7a3049","#3f7f87","#b08a45","#6d5c8d",
+    "#bf6a44","#315c49","#46617a","#9c4a3c"];
+  for(let seat=0;seat<8;seat++){
+    const pose=fairRidePose("roue",seat,el==null?-1:el);
+    if(!pose)continue;
+    const p=iso(pose.x,pose.y,0);
+    const topY=p[1]-(pose.lift+1.55)*M();
+    ctx.strokeStyle="rgba(60,44,30,.7)";ctx.lineWidth=Math.max(1.2,2.4*u);
+    ctx.beginPath();ctx.moveTo(p[0],topY);
+    ctx.lineTo(p[0]-11*u,topY+16*u);ctx.moveTo(p[0],topY);
+    ctx.lineTo(p[0]+11*u,topY+16*u);ctx.stroke();
+    ctx.fillStyle=cols[seat];
+    ctx.beginPath();
+    ctx.roundRect(p[0]-14*u,topY+14*u,28*u,17*u,5*u);ctx.fill();
+    ctx.fillStyle="rgba(245,236,215,.9)";
+    ctx.fillRect(p[0]-14*u,topY+14*u,28*u,4*u);
+  }
+  fairBulbs(rim[4],rim[12],10*u);fairBulbs(rim[12],rim[20],10*u);
+}
+function fairDrawCarousel(){
+  const u=cam.scale,el=fairSharedElapsed("manege");
+  const cx=57,cy=34;
+  /* plateforme */
+  const c=iso(cx,cy,0);
+  ctx.fillStyle="rgba(28,44,34,.18)";ctx.beginPath();
+  ctx.ellipse(c[0]+10*u,c[1]+5*u,tw()*1.55,th()*1.55,0,0,7);ctx.fill();
+  ctx.fillStyle="#8a6a4a";ctx.beginPath();
+  ctx.ellipse(c[0],c[1],tw()*1.45,th()*1.45,0,0,7);ctx.fill();
+  ctx.fillStyle="#a9744f";ctx.beginPath();
+  ctx.ellipse(c[0],c[1]-4*u,tw()*1.38,th()*1.38,0,0,7);ctx.fill();
+  /* mât central et chevaux */
+  const top=[c[0],c[1]-3.9*M()];
+  ctx.strokeStyle="#7a3049";ctx.lineCap="round";
+  ctx.lineWidth=Math.max(3,7*u);
+  ctx.beginPath();ctx.moveTo(c[0],c[1]-4*u);ctx.lineTo(top[0],top[1]);ctx.stroke();
+  const cols=["#f5ecd7","#d9a7b8","#7fc4c9","#e8c87a","#a8d8a8","#c9b8e8"];
+  for(let seat=0;seat<6;seat++){
+    const pose=fairRidePose("manege",seat,el==null?-1:el);
+    if(!pose)continue;
+    const p=iso(pose.x,pose.y,0);
+    const y=p[1]-pose.lift*M();
+    ctx.strokeStyle="rgba(176,138,69,.9)";ctx.lineWidth=Math.max(1.6,3*u);
+    ctx.beginPath();ctx.moveTo(p[0],y-52*u);ctx.lineTo(p[0],y+8*u);ctx.stroke();
+    /* cheval stylisé, élégant, sans selle de guerre */
+    ctx.fillStyle=cols[seat];
+    ctx.beginPath();ctx.ellipse(p[0],y,17*u,8*u,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(p[0]+15*u,y-9*u,8*u,5.5*u,-0.5,0,7);ctx.fill();
+    ctx.strokeStyle=cols[seat];ctx.lineWidth=Math.max(2,4*u);
+    [[-11,6],[11,6],[-7,8],[7,8]].forEach(([dx,dy])=>{
+      ctx.beginPath();ctx.moveTo(p[0]+dx*u,y+dy*u);
+      ctx.lineTo(p[0]+(dx+(dx<0?-3:3))*u,y+17*u);ctx.stroke();});
+    ctx.strokeStyle="#7a3049";ctx.lineWidth=Math.max(1.6,3.4*u);
+    ctx.beginPath();ctx.moveTo(p[0]+10*u,y-13*u);
+    ctx.quadraticCurveTo(p[0]+4*u,y-6*u,p[0]+6*u,y+1*u);ctx.stroke();
+  }
+  /* toit conique rayé */
+  const rimY=c[1]-2.9*M();
+  for(let i=0;i<10;i++){
+    const a0=i/10*Math.PI*2,a1=(i+1)/10*Math.PI*2;
+    const p0=[c[0]+Math.cos(a0)*tw()*1.5,rimY+Math.sin(a0)*th()*1.5];
+    const p1=[c[0]+Math.cos(a1)*tw()*1.5,rimY+Math.sin(a1)*th()*1.5];
+    poly([top,p0,p1],i%2?"#f5ecd7":"#7a3049");
+  }
+  ctx.fillStyle="#b08a45";ctx.beginPath();
+  ctx.arc(top[0],top[1]-4*u,Math.max(2.6,5.5*u),0,7);ctx.fill();
+  fairBulbs([c[0]-tw()*1.45,rimY],[c[0],rimY+th()*1.5],8*u);
+  fairBulbs([c[0],rimY+th()*1.5],[c[0]+tw()*1.45,rimY],8*u);
+}
+function fairDrawCoaster(){
+  const u=cam.scale;coasterBuild();
+  const sm=coasterSamples;
+  /* piliers */
+  ctx.strokeStyle="#5c6a72";ctx.lineCap="round";
+  coasterSupports().forEach(s=>{
+    const p=iso(s.x,s.y,0);
+    ctx.lineWidth=Math.max(2,4.6*u);
+    ctx.beginPath();ctx.moveTo(p[0],p[1]);
+    ctx.lineTo(p[0],p[1]-s.h*M());ctx.stroke();
+    ctx.lineWidth=Math.max(1.2,2.2*u);
+    ctx.beginPath();ctx.moveTo(p[0]-9*u,p[1]);
+    ctx.lineTo(p[0],p[1]-s.h*M()*0.72);
+    ctx.moveTo(p[0]+9*u,p[1]);ctx.lineTo(p[0],p[1]-s.h*M()*0.72);
+    ctx.stroke();
+  });
+  /* rails doubles */
+  [-0.16,0.16].forEach(off=>{
+    ctx.strokeStyle=off<0?"#7a3049":"#9c4a3c";
+    ctx.lineWidth=Math.max(1.8,3.6*u);
+    ctx.beginPath();
+    sm.forEach((s,i)=>{
+      const nx=sm[(i+1)%sm.length];
+      const dx=nx.x-s.x,dy=nx.y-s.y,m=Math.hypot(dx,dy)||1;
+      const p=iso(s.x-dy/m*off,s.y+dx/m*off,0);
+      const y=p[1]-s.h*M();
+      if(i===0)ctx.moveTo(p[0],y);else ctx.lineTo(p[0],y);
+    });
+    ctx.closePath();ctx.stroke();
+  });
+  /* traverses */
+  ctx.strokeStyle="rgba(92,70,50,.75)";ctx.lineWidth=Math.max(1.2,2.4*u);
+  sm.forEach((s,i)=>{
+    if(i%4)return;
+    const nx=sm[(i+1)%sm.length];
+    const dx=nx.x-s.x,dy=nx.y-s.y,m=Math.hypot(dx,dy)||1;
+    const a=iso(s.x+dy/m*0.24,s.y-dx/m*0.24,0);
+    const b=iso(s.x-dy/m*0.24,s.y+dx/m*0.24,0);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]-s.h*M());
+    ctx.lineTo(b[0],b[1]-s.h*M());ctx.stroke();
+  });
+  /* gare */
+  drawBox(49.2,46.0,3.6,1.1,0.55*M(),"#8a6a4a",0);
+  const gp=iso(51,46.5,0);
+  if(cam.scale>0.42){
+    ctx.font="800 "+Math.max(10,13*u)+"px 'Nunito',sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    const label="Montagnes russes";
+    const w=ctx.measureText(label).width+16;
+    const top=gp[1]-2.1*M();
+    ctx.fillStyle="rgba(245,236,215,.96)";
+    ctx.beginPath();ctx.roundRect(gp[0]-w/2,top-11,w,22,9);ctx.fill();
+    ctx.strokeStyle="rgba(122,48,73,.5)";ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle="#5c2438";ctx.fillText(label,gp[0],top+1);
+    ctx.textBaseline="alphabetic";
+  }
+}
+function fairDrawTrain(){
+  const u=cam.scale,el=fairSharedElapsed("coaster");
+  const cols=["#7a3049","#bf6a44","#3f7f87","#b08a45"];
+  for(let seat=3;seat>=0;seat--){
+    const pose=fairRidePose("coaster",seat,el==null?-1:el);
+    if(!pose)continue;
+    const p=iso(pose.x,pose.y,0);
+    const y=p[1]-(pose.lift-0.42)*M();
+    ctx.fillStyle="rgba(28,44,34,.20)";ctx.beginPath();
+    ctx.ellipse(p[0]+8*u,p[1]+3*u,20*u,6*u,0,0,7);ctx.fill();
+    ctx.fillStyle=cols[seat];
+    ctx.beginPath();ctx.roundRect(p[0]-19*u,y-16*u,38*u,17*u,6*u);ctx.fill();
+    ctx.fillStyle="rgba(245,236,215,.92)";
+    ctx.fillRect(p[0]-19*u,y-16*u,38*u,5*u);
+    ctx.fillStyle="#33413a";
+    [-11,11].forEach(dx=>{ctx.beginPath();
+      ctx.arc(p[0]+dx*u,y+2*u,4.4*u,0,7);ctx.fill();});
+  }
+}
+function collectFair(draws){
+  if(typeof VIEW!=="undefined"&&
+     (VIEW.x1<FAIR_R.x-4||VIEW.x0>FAIR_R.x+FAIR_R.w+4||
+      VIEW.y1<FAIR_R.y-4||VIEW.y0>FAIR_R.y+FAIR_R.h+4))return;
+  /* allée et terrain : guirlandes entre mâts */
+  draws.push({d:dep(51,30)+0.6,fn:()=>{
+    const tops=[[42,30.2],[47.6,29.6],[54.4,29.6],[60,30.2],
+      [42,37.6],[60,37.6]].map(([x,y])=>fairPole(x,y,3.1));
+    fairBulbs(tops[0],tops[1],16*cam.scale);
+    fairBulbs(tops[1],tops[2],20*cam.scale);
+    fairBulbs(tops[2],tops[3],16*cam.scale);
+    fairBulbs(tops[0],tops[4],14*cam.scale);
+    fairBulbs(tops[3],tops[5],14*cam.scale);
+    /* arche d'entrée */
+    const u=cam.scale;
+    if(cam.scale>0.36){
+      const p=iso(51,29.6,0);
+      ctx.font="900 "+Math.max(12,16*u)+"px 'Nunito',sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      const label="Fête foraine";
+      const w=ctx.measureText(label).width+26;
+      const top=p[1]-3.55*M();
+      ctx.fillStyle="#7a3049";
+      ctx.beginPath();ctx.roundRect(p[0]-w/2,top-14,w,28,12);ctx.fill();
+      ctx.strokeStyle="#e8c87a";ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle="#f5ecd7";ctx.fillText(label,p[0],top+1);
+      ctx.textBaseline="alphabetic";
+    }
+  }});
+  draws.push({d:dep(FAIR_STALLS.barbapapa.x,FAIR_STALLS.barbapapa.y)+1.1,
+    fn:()=>fairStall(FAIR_STALLS.barbapapa,"#c98bb0","Barbe à papa")});
+  draws.push({d:dep(FAIR_STALLS.chamboule.x,FAIR_STALLS.chamboule.y)+1.1,
+    fn:()=>fairStall(FAIR_STALLS.chamboule,"#3f7f87","Chamboule-tout")});
+  draws.push({d:dep(FAIR_STALLS.guichet.x,FAIR_STALLS.guichet.y)+1.1,
+    fn:()=>fairStall(FAIR_STALLS.guichet,"#b08a45","Chasses au trésor")});
+  draws.push({d:dep(45,35)+1.0,fn:fairDrawWheel});
+  draws.push({d:dep(57,34)+1.0,fn:fairDrawCarousel});
+  draws.push({d:dep(51,42)+0.4,fn:fairDrawCoaster});
+  const el=fairSharedElapsed("coaster");
+  const head=fairRidePose("coaster",0,el==null?-1:el);
+  if(head)draws.push({d:dep(head.x,head.y)+1.05,fn:fairDrawTrain});
+  /* drapeaux des indices posés pendant la création d'une chasse,
+     et de mes propres chasses publiées : le créateur voit son jeu */
+  const flags=[];
+  if(FAIR.draft)FAIR.draft.spots.forEach((s,i)=>
+    flags.push({x:s.x,y:s.y,last:false,n:i+1}));
+  fairState().myHunts.forEach(h=>{if(!h.found)
+    h.spots.forEach((s,i)=>flags.push({x:s.x,y:s.y,
+      last:i===h.spots.length-1,n:i+1}));});
+  flags.forEach(f=>{
+    if(f.x<VIEW.x0-2||f.x>VIEW.x1+2||f.y<VIEW.y0-2||f.y>VIEW.y1+2)return;
+    draws.push({d:dep(f.x,f.y)+0.9,fn:()=>{
+      const p=iso(f.x,f.y,0),u=cam.scale;
+      ctx.strokeStyle="#5c4632";ctx.lineWidth=Math.max(1.6,3*u);
+      ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(p[0],p[1]);
+      ctx.lineTo(p[0],p[1]-34*u);ctx.stroke();
+      ctx.fillStyle=f.last?"#b08a45":"#7a3049";
+      ctx.beginPath();ctx.moveTo(p[0],p[1]-34*u);
+      ctx.lineTo(p[0]+20*u,p[1]-28*u);ctx.lineTo(p[0],p[1]-21*u);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle="#f5ecd7";ctx.font="900 "+Math.max(9,11*u)+
+        "px 'Nunito',sans-serif";ctx.textAlign="center";
+      ctx.fillText(String(f.n),p[0]+7*u,p[1]-24*u);
+    }});
+  });
+}
+/* ----- Chasses au trésor ----- */
+const HUNT_LANDMARKS=[
+  {icon:"fontaine",x:14.8,y:13.9,text:"Près de la fontaine, là où l'eau chante"},
+  {icon:"livre",x:15.1,y:15.6,text:"Le livre de la cité garde un secret"},
+  {icon:"maison",x:-45,y:12.8,text:"Devant la maison des frissons, sans y entrer"},
+  {icon:"pont",x:68.5,y:17,text:"Au pied du pont de bois, côté ville"},
+  {icon:"vague",x:92,y:10,text:"Sur le sable blanc, face à la mer"},
+  {icon:"montagne",x:17.5,y:-23,text:"Au pied de la montagne, sur le chemin du parc"},
+  {icon:"poisson",x:64.5,y:30,text:"Sur la berge, là où l'on pêche"},
+  {icon:"arbre",x:-20,y:26,text:"À la lisière de la forêt, sous les arbres"},
+  {icon:"roue",x:45,y:38.8,text:"Sous la grande roue de la fête foraine"},
+  {icon:"fleur",x:17,y:58,text:"Dans la plaine du sud, parmi les fleurs"},
+  {icon:"etoile",x:48,y:8,text:"Dans les quartiers de l'est, sous les étoiles"},
+  {icon:"lune",x:13.9,y:13.2,text:"Près de la montgolfière amarrée"}];
+function huntSeed(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  return ()=>{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;
+    return (h>>>0)/4294967295;};
+}
+function gameHunts(){
+  const day=new Date().toISOString().slice(0,10);
+  const rnd=huntSeed(day+"|"+S.cityId);
+  const pool=HUNT_LANDMARKS.slice();
+  const spots=[];
+  for(let i=0;i<4;i++)spots.push(pool.splice(
+    Math.floor(rnd()*pool.length),1)[0]);
+  const grande=[HUNT_LANDMARKS[0],HUNT_LANDMARKS[2],HUNT_LANDMARKS[5],
+    HUNT_LANDMARKS[4],HUNT_LANDMARKS[8],HUNT_LANDMARKS[3]];
+  return [
+    {uid:"jour-"+day+"-"+S.cityId,who:"La cité",cityId:S.cityId,
+     title:"Chasse du jour",icon:"etoile",reward:40,game:true,
+     spots:spots.map(s=>({...s}))},
+    {uid:"grande-"+S.cityId,who:"La cité",cityId:S.cityId,
+     title:"La grande chasse",icon:"tresor",reward:120,game:true,
+     spots:grande.map(s=>({...s}))}];
+}
+function allHunts(){
+  const st=fairState();
+  const mine=st.myHunts.filter(h=>h.cityId===S.cityId&&!h.found)
+    .map(h=>({...h,mine:true}));
+  const remote=FAIR.remoteHunts.filter(h=>h.cityId===S.cityId&&!h.found&&
+    !mine.some(m=>m.uid===h.uid));
+  return [...gameHunts(),...remote,...mine];
+}
+function huntByUid(uid){return allHunts().find(h=>h.uid===uid)||null;}
+function huntGroupId(){
+  return typeof manorGroupe==="function"?manorGroupe().id:"solo:"+pseudo();
+}
+function huntInGroup(){
+  const L=life();return !!(L.group&&L.group.length);
+}
+async function huntServer(action,extra){
+  if(typeof NET==="undefined"||!NET.online)throw new Error("hors ligne");
+  const g=typeof manorGroupe==="function"?manorGroupe()
+    :{id:"solo:"+pseudo(),membres:[pseudo()]};
+  return netApi("POST","/api/chasses",Object.assign(
+    {action:action,pseudo:pseudo(),ville:S.cityId,groupe:g.id,
+     groupeMembres:g.membres},extra||{}));
+}
+function huntCleanText(raw,max){
+  const mod=moderateText(String(raw||"").replace(/\s+/g," ").trim());
+  if(mod.severe)return null;
+  return mod.text.slice(0,max||90);
+}
+function huntStart(hunt){
+  const st=fairState();
+  if(st.done.includes(hunt.uid)){toast("Trésor déjà trouvé");return;}
+  if(hunt.mine){toast("C'est ta chasse · les autres la jouent");return;}
+  if(hunt.startAt&&now()<hunt.startAt){
+    toast("Commence "+huntWhenLabel(hunt.startAt));return;}
+  if(hunt.endsAt&&now()>=hunt.endsAt){
+    toast("Chasse terminée");return;}
+  st.active={uid:hunt.uid,step:0,title:hunt.title,icon:hunt.icon,
+    reward:hunt.reward,prize:hunt.prize||null,
+    startAt:hunt.startAt||null,endsAt:hunt.endsAt||null,
+    who:hunt.who,game:!!hunt.game,
+    server:!!hunt.server,spots:hunt.spots,cityId:hunt.cityId,
+    groupe:huntGroupId()};
+  scheduleSave();FAIR.chipSig="";huntChipTick(true);
+  const first=hunt.spots[0];
+  toast(hunt.title+" · "+(first.text||"Premier indice"));
+  if(hunt.server)huntServer("rejoindre",{chasseId:hunt.uid})
+    .then(d=>{if(d&&d.progression)huntApplyProgress(d.progression);})
+    .catch(()=>{});
+  life().lastContext="";updateContextBar();
+}
+function huntApplyProgress(prog){
+  const st=fairState(),a=st.active;
+  if(!a||!prog||prog.chasseId!==a.uid)return;
+  const step=clamp(Math.round(Number(prog.etape)||0),0,a.spots.length);
+  if(step>a.step){
+    a.step=step;scheduleSave();FAIR.chipSig="";huntChipTick(true);
+    toast("Indice trouvé · équipe");
+    if(step>=a.spots.length)huntFinish(true);
+  }
+}
+function huntAbandon(){
+  fairState().active=null;scheduleSave();
+  FAIR.chipSig="";huntChipTick(true);
+  life().lastContext="";updateContextBar();
+  toast("Chasse abandonnée");
+}
+function huntChercher(){
+  const st=fairState(),a=st.active;
+  if(!a)return;
+  const spot=a.spots[a.step];
+  if(!spot){huntFinish(false);return;}
+  const d=Math.hypot(S.player.x-spot.x,S.player.y-spot.y);
+  if(d>2.4){
+    const dx=spot.x-S.player.x,dy=spot.y-S.player.y;
+    const arrows=["→","↘","↓","↙","←","↖","↑","↗"];
+    const arrow=arrows[Math.round(
+      ((Math.atan2(dy,dx)*180/Math.PI)+360)/45)%8];
+    toast((d<6?"Brûlant":d<14?"Chaud":d<30?"Tiède":"Froid")+
+      " · "+arrow+" "+Math.round(d)+" m");
+    bubble(S.player,d<6?"":d<14?"":"",2600);
+    return;
+  }
+  /* trouvé : le serveur valide la proximité si la chasse est à lui */
+  const advance=()=>{
+    a.step++;scheduleSave();FAIR.chipSig="";huntChipTick(true);
+    burst(spot.x,spot.y,["#e8c87a","#f5ecd7","#a8d8a8"]);
+    if(typeof asmrPlay==="function")asmrPlay("water");
+    if(a.step>=a.spots.length){huntFinish(false);return;}
+    const next=a.spots[a.step];
+    toast("Indice "+a.step+"/"+a.spots.length+" · "+
+      (next.text||"Indice suivant"));
+    if(huntInGroup()&&typeof netSendChat==="function"&&NET.online)
+      netSendChat("[chasse-progres] "+a.uid+" "+a.step+" "+
+        huntGroupId(),true).catch(()=>{});
+    life().lastContext="";updateContextBar();
+  };
+  if(a.server){
+    huntServer("etape",{chasseId:a.uid})
+      .then(d=>{if(d&&d.progression)huntApplyProgress(d.progression);
+        else advance();})
+      .catch(()=>toast("Le serveur n'a pas validé · réessaie sur place"));
+  }else advance();
+}
+async function huntFinish(fromTeam){
+  const st=fairState(),a=st.active;
+  if(!a)return;
+  const last=a.spots[a.spots.length-1];
+  st.active=null;
+  if(!st.done.includes(a.uid))st.done.push(a.uid);
+  scheduleSave();FAIR.chipSig="";huntChipTick(true);
+  burst(last.x,last.y,["#e8c87a","#d9a7b8","#7fc4c9","#f5ecd7","#a8d8a8"]);
+  bubble(S.player,"",5200);
+  life().needs.loisirs=clamp(life().needs.loisirs+22,0,100);
+  let paid=false;
+  if(a.server){
+    try{
+      const d=await huntServer("trouver",{chasseId:a.uid});
+      /* le serveur verse le séquestre une seule fois et prévient
+         le créateur ; le solde local suit sa réponse */
+      if(d&&(d.recompense||d.ok)){
+        paid=huntApplyPrize(a);
+      }
+    }catch(e){/* serveur muet : pas de gain présenté comme sûr */}
+    if(!paid)toast("Trésor trouvé · récompense en attente du serveur");
+  }else{
+    /* chasse locale ou du jeu : prix local, dit comme tel */
+    paid=huntApplyPrize(a);
+  }
+  if(paid)toast("Trésor trouvé · "+huntPrizeLabel(a));
+  chatSys(pseudo()+" trouve le trésor de « "+a.title+" »"+
+    (a.who&&a.who!=="La cité"?" · chasse de "+a.who:"")+" !");
+  if(!a.game&&typeof netSendChat==="function"&&
+     typeof NET!=="undefined"&&NET.online)
+    netSendChat("[chasse-trouvee] "+a.uid+" "+
+      encodeURIComponent(pseudo()),true).catch(()=>{});
+  FAIR.remoteHunts=FAIR.remoteHunts.filter(h=>h.uid!==a.uid);
+  life().lastContext="";updateContextBar();
+}
+/* ----- Créateur de chasse : je cache, les autres cherchent ----- */
+/* Prix d'une chasse de joueur, au choix du créateur :
+   son argent (MC débités), un lot acheté avec son argent
+   (débit validé à la publication), ou un atout proposé par le
+   jeu (carte découverte, niveau de compétence accompli) —
+   l'atout est offert par le jeu, limité à une chasse active
+   par créateur et un par semaine, pour ne pas le fabriquer. */
+const HUNT_LOTS=[
+  {item:"gateau",price:15},{item:"miel",price:25},
+  {item:"livre",price:40},{item:"etoile",price:80},
+  {item:"tresor",price:150}];
+const HUNT_ATOUTS=[
+  {id:"carte",label:"+10 % de carte découverte",icon:"montagne"},
+  {id:"cuisine",label:"Cuisine · niveau 1 accompli",icon:"fleur"},
+  {id:"nature",label:"Nature · niveau 1 accompli",icon:"arbre"}];
+function huntPrizeCost(prize){
+  if(!prize)return 0;
+  if(prize.type==="mc")return prize.amount||0;
+  if(prize.type==="lot")return prize.price||0;
+  return 0; /* atout du jeu : aucun débit, quota à la place */
+}
+function huntPrizeLabel(h){
+  const p=h.prize;
+  if(!p||p.type==="mc")return fmt(h.reward||0)+" MC";
+  if(p.type==="lot"){
+    const it=typeof ITEMS!=="undefined"&&ITEMS[p.item];
+    return "lot · "+(it?it.name:p.item);
+  }
+  const a=HUNT_ATOUTS.find(x=>x.id===p.atout);
+  return "atout · "+(a?a.label:p.atout);
+}
+function huntWhenLabel(ts){
+  const d=new Date(ts),today=new Date();
+  const hm=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  return d.toDateString()===today.toDateString()
+    ?"à "+hm:d.toLocaleDateString("fr-FR",
+      {weekday:"short",day:"numeric",month:"short"})+" à "+hm;
+}
+function huntApplyPrize(h){
+  const p=h.prize;
+  if(!p||p.type==="mc"){earn(h.reward,"trésor · "+h.title);return true;}
+  if(p.type==="lot"){
+    if(addItem(p.item))return true;
+    /* sac plein : le lot attend, réclamable au guichet */
+    fairState().pendingPrize=p.item;scheduleSave();
+    toast("Sac plein · ton lot t'attend au guichet de la fête");
+    return true;
+  }
+  if(p.atout==="carte"&&typeof ensureExploration==="function"){
+    const e=ensureExploration(),total=explTotal();
+    const target=Math.min(total,e.count+Math.round(total*0.10));
+    const cells=[];
+    for(let cy=0;cy<explRows();cy++)for(let cx=0;cx<explCols();cx++){
+      if(e.cells[explKey(cx,cy)]||!explCellExplorable(cx,cy))continue;
+      const c=explCellCenter(cx,cy);
+      cells.push({cx:cx,cy:cy,
+        d:Math.hypot(c[0]-S.player.x,c[1]-S.player.y)});
+    }
+    cells.sort((a,b)=>a.d-b.d);
+    let added=0;
+    for(const c of cells){
+      if(e.count>=target)break;
+      e.cells[explKey(c.cx,c.cy)]=1;e.count++;added++;
+    }
+    e.level=explLevelInfo().level;scheduleSave();
+    toast("Carte découverte · +"+explFmt(added/total*100)+" %");
+    return true;
+  }
+  if((p.atout==="cuisine"||p.atout==="nature")&&
+     typeof gainSkill==="function"){
+    const L=life(),cur=L.skills[p.atout]||0;
+    /* niveau 1 accompli : l'expérience du niveau est validée */
+    if(cur<25)gainSkill(p.atout,25-cur,true);
+    toast((p.atout==="cuisine"?"Cuisine":"Nature")+
+      " · niveau 1 accompli ✓");
+    return true;
+  }
+  return false;
+}
+/* Fin automatique : durée écoulée sans trouveur, la chasse
+   s'arrête, le créateur récupère son prix, les participants
+   sont prévenus. Le premier trouveur arrête aussi la chasse. */
+function huntExpireTick(){
+  const st=fairState(),t=now();
+  let changed=false;
+  st.myHunts.forEach(h=>{
+    if(h.found||h.expired||!h.endsAt||t<h.endsAt)return;
+    h.expired=true;changed=true;
+    const cost=huntPrizeCost(h.prize);
+    if(cost&&!h.server)earn(cost,"chasse terminée sans trouveur · "+h.title);
+    toast("Ta chasse « "+h.title+" » est terminée"+
+      (cost?" · prix rendu":""));
+    chatSys("La chasse « "+h.title+" » de "+pseudo()+
+      " se termine sans trouveur.");
+    if(typeof netSendChat==="function"&&NET.online)
+      netSendChat("[chasse-suppr] "+h.uid,true).catch(()=>{});
+  });
+  const before=FAIR.remoteHunts.length;
+  FAIR.remoteHunts=FAIR.remoteHunts.filter(h=>!h.endsAt||t<h.endsAt);
+  if(FAIR.remoteHunts.length!==before)changed=true;
+  if(st.active&&st.active.endsAt&&t>=st.active.endsAt){
+    toast("Chasse terminée · le temps est écoulé");
+    st.active=null;changed=true;
+    FAIR.chipSig="";life().lastContext="";updateContextBar();
+  }
+  if(changed){scheduleSave();huntChipTick(true);
+    if($("#fair-overlay").classList.contains("open"))renderFair();}
+}
+function huntDraftStart(title,icon,prize,startDelay,duree){
+  FAIR.draft={title:title,icon:icon,prize:prize,
+    reward:huntPrizeCost(prize)||prize.amount||0,
+    startDelay:startDelay||0,duree:duree||86400000,spots:[],
+    clueIcon:"etoile",clueText:""};
+  FAIR.chipSig="";huntChipTick(true);
+  toast("Marche dans la ville · pose tes indices");
+  life().lastContext="";updateContextBar();
+}
+function huntPoser(tresor){
+  const d=FAIR.draft;if(!d)return;
+  const x=Math.round(S.player.x*10)/10,y=Math.round(S.player.y*10)/10;
+  if(typeof powerAlt==="function"&&powerAlt()>0.6){
+    toast("Descends pour poser l'indice");return;}
+  const hr=typeof gladeRect==="function"?gladeRect():null;
+  if(hr&&x>hr.x&&x<hr.x+hr.w&&y>hr.y&&y<hr.y+hr.h){
+    toast("Pas dans une maison · dehors, dans la ville");return;}
+  if(x>-52&&x<-38&&y>0&&y<10){
+    toast("Pas dans la maison des frissons");return;}
+  if(typeof explDiscoveredAt==="function"&&!explDiscoveredAt(x,y)){
+    toast("Seulement un endroit que tu as déjà découvert");return;}
+  if(d.spots.some(s=>Math.hypot(s.x-x,s.y-y)<4)){
+    toast("Trop près d'un autre indice · éloigne-toi");return;}
+  if(!tresor&&d.spots.length>=10){
+    toast("Dix indices maximum · cache le trésor");return;}
+  if(tresor&&d.spots.length<1){
+    toast("Un indice au moins avant le trésor");return;}
+  const text=huntCleanText(d.clueText,90);
+  if(text===null){toast("Indice refusé par la protection du parc");return;}
+  d.spots.push({x:x,y:y,icon:d.clueIcon,
+    text:text||(tresor?"Le trésor est ici":"Un indice par ici")});
+  d.clueText="";
+  FAIR.chipSig="";huntChipTick(true);
+  burst(x,y,["#e8c87a","#f5ecd7"]);
+  toast(tresor?"Trésor caché · publie ta chasse"
+    :"Indice "+d.spots.length+" posé");
+  life().lastContext="";updateContextBar();
+  if(tresor)openFair();
+}
+async function huntPublish(){
+  const d=FAIR.draft;if(!d)return;
+  if(d.spots.length<2){toast("Un indice et un trésor, au moins");return;}
+  const prize=d.prize,cost=huntPrizeCost(prize);
+  const st=fairState();
+  if(prize.type==="atout"){
+    if(st.myHunts.some(h=>!h.found&&!h.expired&&
+       h.prize&&h.prize.type==="atout")){
+      toast("Un atout à la fois · ta chasse précédente d'abord");return;}
+    if(st.atoutUntil&&now()<st.atoutUntil){
+      toast("Atout du jeu · un par semaine");return;}
+  }
+  const startAt=now()+(d.startDelay||0);
+  const endsAt=startAt+Math.min(d.duree||86400000,7*86400000);
+  const detail=huntPrizeLabel({prize:prize,reward:cost})+
+    " · début "+(d.startDelay?huntWhenLabel(startAt):"maintenant")+
+    " · fin au plus tard "+huntWhenLabel(endsAt)+
+    " · premier trouveur seulement";
+  const publish=async ()=>{
+    if(cost&&!spend(cost,"prix de ma chasse · "+d.title))return;
+    const hunt={uid:"c"+now().toString(36)+
+        Math.floor(Math.random()*9999).toString(36),
+      who:pseudo(),cityId:S.cityId,title:d.title,icon:d.icon,
+      prize:prize,reward:cost,spots:d.spots.map(s=>({...s})),
+      at:now(),startAt:startAt,endsAt:endsAt,
+      found:false,server:false};
+    /* le serveur garde le séquestre s'il répond ; sinon la
+       chasse voyage entre joueurs connectés, prix local */
+    try{
+      const r=await huntServer("creer",{titre:hunt.title,
+        icone:hunt.icon,prix:prize,recompense:cost,
+        debut:startAt,fin:endsAt,indices:hunt.spots});
+      if(r&&r.chasse&&r.chasse.uid){
+        hunt.uid=r.chasse.uid;hunt.server=true;FAIR.serverOk=true;
+      }
+    }catch(e){FAIR.serverOk=false;}
+    st.myHunts.push(hunt);
+    st.myHunts=st.myHunts.slice(-12);
+    if(prize.type==="atout")st.atoutUntil=now()+7*86400000;
+    FAIR.draft=null;scheduleSave();
+    FAIR.chipSig="";huntChipTick(true);
+    if(!hunt.server&&typeof netSendChat==="function"&&
+       typeof NET!=="undefined"&&NET.online)
+      netSendChat(huntEncode(hunt),true).catch(()=>{});
+    chatSys(pseudo()+" publie une chasse au trésor : « "+
+      hunt.title+" » · "+huntPrizeLabel(hunt)+" à gagner !");
+    toast(hunt.server?"Chasse publiée · prix gardé par le serveur"
+      :"Chasse publiée · entre joueurs connectés");
+    renderFair();
+    life().lastContext="";updateContextBar();
+  };
+  /* validation avant tout débit d'argent ou achat de lot */
+  if(cost)confirmPurchase("Publier ta chasse ?",cost,detail,publish);
+  else confirmBox("Publier ta chasse ?",detail+" · atout offert par le jeu",
+    publish,{yes:"Publier",no:"Annuler"});
+}
+function huntPrizeCode(prize){
+  if(!prize||prize.type==="mc")return "m";
+  if(prize.type==="lot")return "l:"+prize.item;
+  return "a:"+prize.atout;
+}
+function huntEncode(h){
+  /* format compact, sous la limite des messages internes :
+     pictogrammes et positions, textes d'indices gardés côté
+     serveur ou chez le créateur */
+  const spots=h.spots.map(s=>s.x+","+s.y+","+
+    Math.max(0,FAIR_CLUE_ICONS.indexOf(s.icon))).join(";");
+  const startIn=Math.max(0,Math.round(((h.startAt||now())-now())/60000));
+  const duree=Math.max(1,Math.round(
+    ((h.endsAt||now()+86400000)-(h.startAt||now()))/60000));
+  return "[chasse] "+h.uid+" "+h.icon+" "+(h.reward||0)+" "+h.cityId+
+    " "+startIn+" "+duree+" "+huntPrizeCode(h.prize)+" "+
+    encodeURIComponent(h.title.slice(0,18))+"~"+spots;
+}
+function huntDecode(raw,who){
+  const m=/^\[chasse\]\s+(\S+)\s+(\S+)\s+(\d+)\s+(\w+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)~([\d.,;-]+)$/
+    .exec(raw);
+  if(!m)return null;
+  const [,uid,icon,reward,cityId,startIn,duree,prizeCode,
+    titleEnc,spotsRaw]=m;
+  if(!/^[a-z0-9-]{4,32}$/i.test(uid)||Number(reward)>1000||
+     !CITIES.some(c=>c.id===cityId))return null;
+  let prize={type:"mc",amount:Number(reward)};
+  if(prizeCode.startsWith("l:")){
+    const item=prizeCode.slice(2);
+    const lot=HUNT_LOTS.find(l=>l.item===item);
+    if(!lot)return null;
+    prize={type:"lot",item:item,price:lot.price};
+  }else if(prizeCode.startsWith("a:")){
+    const atout=prizeCode.slice(2);
+    if(!HUNT_ATOUTS.some(a=>a.id===atout))return null;
+    prize={type:"atout",atout:atout};
+  }else if(prizeCode!=="m"||Number(reward)<1)return null;
+  const spots=spotsRaw.split(";").slice(0,11).map(part=>{
+    const [x,y,i]=part.split(",").map(Number);
+    if(!Number.isFinite(x)||!Number.isFinite(y)||
+       x<WORLD.minX||x>WORLD.maxX||y<WORLD.minY||y>WORLD.maxY)return null;
+    return {x:x,y:y,icon:FAIR_CLUE_ICONS[clamp(i||0,0,
+      FAIR_CLUE_ICONS.length-1)],text:""};
+  });
+  if(spots.length<2||spots.some(s=>!s))return null;
+  let title="Chasse au trésor";
+  try{title=huntCleanText(decodeURIComponent(titleEnc),40)||title;}
+  catch(e){}
+  const startAt=now()+clamp(Number(startIn)||0,0,10080)*60000;
+  const endsAt=startAt+clamp(Number(duree)||1440,1,10080)*60000;
+  return {uid:uid,who:who||"Un voisin",cityId:cityId,title:title,
+    icon:FAIR_ICONS[icon]?icon:"tresor",prize:prize,
+    reward:Number(reward),spots:spots,at:now(),
+    startAt:startAt,endsAt:endsAt,found:false,server:false};
+}
+function huntRetire(uid){
+  const st=fairState();
+  const h=st.myHunts.find(x=>x.uid===uid);
+  if(!h||h.found)return;
+  confirmBox("Retirer ta chasse ?",
+    h.title+" · prix rendu : "+huntPrizeLabel(h),
+    async ()=>{
+      let refunded=!h.server;
+      if(h.server){
+        try{await huntServer("retirer",{chasseId:uid});refunded=true;}
+        catch(e){toast("Serveur muet · chasse gardée");return;}
+      }
+      st.myHunts=st.myHunts.filter(x=>x.uid!==uid);
+      if(refunded&&huntPrizeCost(h.prize))earn(huntPrizeCost(h.prize),"chasse retirée · "+h.title);
+      scheduleSave();
+      if(typeof netSendChat==="function"&&NET.online)
+        netSendChat("[chasse-suppr] "+uid,true).catch(()=>{});
+      toast("Chasse retirée");
+      renderFair();
+    },{yes:"Retirer",no:"Garder"});
+}
+/* ----- Messages internes de la fête et des chasses ----- */
+function netHandleFair(m){
+  const raw=String(m.message||"").trim();
+  let match=/^\[fete-depart\]\s+(coaster|roue|manege)\s+(\d+)\s+(\w+)$/
+    .exec(raw);
+  if(match){
+    const [,id,depart,cityId]=match;
+    if(cityId===S.cityId&&Math.abs(Number(depart)-now())<120000)
+      fairStartRide(id,Number(depart),false);
+    return true;
+  }
+  match=/^\[chasse-trouvee\]\s+(\S+)\s+(\S+)$/.exec(raw);
+  if(match){
+    const uid=match[1];
+    let finder="Un voisin";
+    try{finder=decodeURIComponent(match[2])||finder;}catch(e){}
+    const st=fairState();
+    const mine=st.myHunts.find(h=>h.uid===uid);
+    if(mine&&!mine.found){
+      mine.found=true;mine.foundBy=finder;scheduleSave();
+      toast("Ton trésor a été trouvé par "+finder+" !");
+      chatSys(finder+" trouve le trésor de ta chasse « "+
+        mine.title+" » !");
+      burst(S.player.x,S.player.y,["#e8c87a","#d9a7b8","#f5ecd7"]);
+    }
+    FAIR.remoteHunts=FAIR.remoteHunts.filter(h=>h.uid!==uid);
+    if(st.active&&st.active.uid===uid&&finder!==pseudo()){
+      toast("Trésor trouvé par "+finder);
+      huntAbandon();
+    }
+    if($("#fair-overlay").classList.contains("open"))renderFair();
+    return true;
+  }
+  match=/^\[chasse-progres\]\s+(\S+)\s+(\d+)\s+(\S+)$/.exec(raw);
+  if(match){
+    if(match[3]===huntGroupId())
+      huntApplyProgress({chasseId:match[1],etape:Number(match[2])});
+    return true;
+  }
+  match=/^\[chasse-suppr\]\s+(\S+)$/.exec(raw);
+  if(match){
+    FAIR.remoteHunts=FAIR.remoteHunts.filter(h=>h.uid!==match[1]);
+    if($("#fair-overlay").classList.contains("open"))renderFair();
+    return true;
+  }
+  if(/^\[chasse\]\s/.test(raw)){
+    const h=huntDecode(raw,m.pseudo);
+    if(h&&h.who!==pseudo()&&
+       !FAIR.remoteHunts.some(x=>x.uid===h.uid)&&
+       !fairState().done.includes(h.uid)){
+      FAIR.remoteHunts.push(h);
+      FAIR.remoteHunts=FAIR.remoteHunts.slice(-30);
+      if(h.cityId===S.cityId)
+        toast("Nouvelle chasse · "+h.title+" · "+fmt(h.reward)+" MC");
+      if($("#fair-overlay").classList.contains("open"))renderFair();
+    }
+    return true;
+  }
+  return false;
+}
+async function huntFetchServer(){
+  if(now()-FAIR.fetchAt<20000)return;
+  FAIR.fetchAt=now();
+  try{
+    const d=await huntServer("liste",{});
+    FAIR.serverOk=true;
+    const list=Array.isArray(d&&d.chasses)?d.chasses:[];
+    list.forEach(c=>{
+      if(!c||!c.uid||c.createur===pseudo())return;
+      if(FAIR.remoteHunts.some(h=>h.uid===c.uid))return;
+      if(fairState().done.includes(c.uid))return;
+      FAIR.remoteHunts.push({uid:c.uid,who:c.createur||"Un voisin",
+        cityId:c.ville||S.cityId,
+        title:huntCleanText(c.titre,40)||"Chasse au trésor",
+        icon:FAIR_ICONS[c.icone]?c.icone:"tresor",
+        reward:clamp(Number(c.recompense)||0,0,1000),
+        spots:Array.isArray(c.indices)?c.indices:[],at:now(),
+        found:false,server:true});
+    });
+    if($("#fair-overlay").classList.contains("open"))renderFair();
+  }catch(e){FAIR.serverOk=false;}
+}
+/* ----- Bandeau chasse / création, pictogrammes en haut ----- */
+function huntChipTick(force){
+  huntExpireTick();
+  const chip=$("#hunt-chip");if(!chip)return;
+  const st=fairState(),a=st.active,d=FAIR.draft;
+  if(!a&&!d){
+    if(chip.classList.contains("show"))chip.classList.remove("show");
+    FAIR.chipSig="";return;
+  }
+  let sig,html;
+  if(d){
+    sig="draft|"+d.spots.length+"|"+d.clueIcon;
+    html=d.spots.map((s,i)=>'<span class="hstep done">'+
+      fairIcon(s.icon)+'</span>').join("")+
+      '<span class="hstep now">'+fairIcon(d.clueIcon)+'</span>'+
+      '<span class="htxt">'+escapeHTML(d.title)+' · '+
+      d.spots.length+' posé'+(d.spots.length>1?"s":"")+'</span>'+
+      '<input id="hunt-chip-text" maxlength="60" placeholder="Indice…" '+
+      'aria-label="Texte de l\'indice" style="flex:1;min-width:70px;'+
+      'border:0;border-radius:999px;padding:8px 11px;font:inherit;'+
+      'font-size:12.5px;background:rgba(245,236,215,.14);color:#f5ecd7">'+
+      '<button type="button" id="hunt-chip-icons" aria-label="Pictogramme de l\'indice">◐</button>'+
+      '<button type="button" id="hunt-chip-cancel">Annuler</button>';
+  }else{
+    const spot=a.spots[a.step];
+    const dist=spot?Math.hypot(S.player.x-spot.x,S.player.y-spot.y):99;
+    sig="hunt|"+a.uid+"|"+a.step+"|"+(dist<6?"near":"far");
+    html=a.spots.map((s,i)=>'<span class="hstep '+
+      (i<a.step?"done":i===a.step?"now"+(dist<6?" near":""):"")+'">'+
+      fairIcon(i===a.spots.length-1?"tresor":s.icon)+'</span>').join("")+
+      '<span class="htxt">'+escapeHTML(spot&&spot.text?spot.text:a.title)+
+      (huntInGroup()?" · équipe":"")+'</span>'+
+      '<button type="button" id="hunt-chip-quit">✕</button>';
+  }
+  if(!force&&sig===FAIR.chipSig)return;
+  FAIR.chipSig=sig;
+  chip.innerHTML=html;
+  chip.classList.add("show");
+  const quit=$("#hunt-chip-quit");
+  if(quit)quit.onclick=()=>confirmBox("Abandonner la chasse ?",
+    "Ta progression repartira de zéro",
+    huntAbandon,{yes:"Abandonner",no:"Continuer"});
+  const cancel=$("#hunt-chip-cancel");
+  if(cancel)cancel.onclick=()=>{FAIR.draft=null;FAIR.chipSig="";
+    huntChipTick(true);life().lastContext="";updateContextBar();
+    toast("Création annulée · rien n'a été débité");};
+  const clueText=$("#hunt-chip-text");
+  if(clueText&&FAIR.draft){
+    clueText.value=FAIR.draft.clueText||"";
+    clueText.oninput=()=>{FAIR.draft.clueText=clueText.value;};
+  }
+  const icons=$("#hunt-chip-icons");
+  if(icons)icons.onclick=()=>{
+    const i=FAIR_CLUE_ICONS.indexOf(FAIR.draft.clueIcon);
+    FAIR.draft.clueIcon=
+      FAIR_CLUE_ICONS[(i+1)%FAIR_CLUE_ICONS.length];
+    FAIR.chipSig="";huntChipTick(true);
+  };
+}
+/* ----- Actions du lieu : fête, stands, chasse, création ----- */
+function fairContextActs(acts,px,py){
+  const st=fairState();
+  if(FAIR.draft){
+    acts.unshift(["hunt-tresor","Cacher le trésor"]);
+    acts.unshift(["hunt-poser","Poser l'indice"]);
+  }else if(st.active){
+    acts.unshift(["hunt-chercher","Chercher"]);
+  }
+  if(!fairInRect(px,py,2.5))return;
+  const near=[];
+  Object.keys(FAIR_RIDES).forEach(id=>{
+    const r=FAIR_RIDES[id];
+    const d=Math.hypot(px-r.board.x,py-r.board.y);
+    if(d<3.6)near.push({d:d,act:["fair-"+id,
+      r.name+" · "+r.price+" MC"]});
+  });
+  const bb=FAIR_STALLS.barbapapa,ch=FAIR_STALLS.chamboule,
+    gu=FAIR_STALLS.guichet;
+  if(Math.hypot(px-bb.x,py-bb.y)<3.4)
+    near.push({d:Math.hypot(px-bb.x,py-bb.y),
+      act:["fair-barbapapa","Barbe à papa · 2 MC"]});
+  if(Math.hypot(px-ch.x,py-ch.y)<3.4)
+    near.push({d:Math.hypot(px-ch.x,py-ch.y),
+      act:["fair-chamboule","Chamboule-tout · 2 MC"]});
+  if(Math.hypot(px-gu.x,py-gu.y)<3.8)
+    near.push({d:Math.hypot(px-gu.x,py-gu.y),
+      act:["fair-panel","Chasses au trésor"]});
+  near.sort((a,b)=>a.d-b.d);
+  /* les actions de la fête passent devant, sans doublon */
+  const seen=new Set(acts.map(a=>a[0]));
+  near.forEach(n=>{if(!seen.has(n.act[0]))acts.unshift(n.act);});
+}
+function fairBarbapapa(){
+  confirmPurchase("Barbe à papa ?",2,"Rose, légère, fête foraine",
+    ()=>{
+      if(!spend(2,"barbe à papa · fête foraine"))return;
+      const L=life();
+      eatCorpulence(L.needs.faim,18);
+      L.needs.faim=clamp(L.needs.faim+18,0,100);
+      L.needs.loisirs=clamp(L.needs.loisirs+10,0,100);
+      bubble(S.player,"",3600);
+      toast("Barbe à papa ✓");
+    });
+}
+/* Chamboule-tout : trois balles, le trait dans le vert renverse */
+function fairChamboule(){
+  confirmPurchase("Chamboule-tout ?",2,
+    "Trois balles · tout renverser gagne une étoile en bocal",
+    ()=>{
+      if(!spend(2,"chamboule-tout · fête foraine"))return;
+      FAIR.game={balls:3,down:0,pos:0,dir:1,zone:0.18+Math.random()*0.55,
+        timer:null};
+      $("#fair-game").classList.add("open");
+      fairGameRender();
+      const step=()=>{
+        const g=FAIR.game;if(!g)return;
+        g.pos+=g.dir*0.016;
+        if(g.pos>0.97){g.pos=0.97;g.dir=-1;}
+        if(g.pos<0){g.pos=0;g.dir=1;}
+        const cur=$("#fair-game-cursor");
+        if(cur)cur.style.left=(g.pos*100)+"%";
+        g.timer=requestAnimationFrame(step);
+      };
+      FAIR.game.timer=requestAnimationFrame(step);
+    });
+}
+function fairGameRender(){
+  const g=FAIR.game;if(!g)return;
+  $("#fair-game-cans").innerHTML=[0,1,2,3,4,5].map(i=>
+    '<div class="can'+(i<g.down?" down":"")+'">'+(i+1)+'</div>').join("");
+  const zone=$("#fair-game-zone");
+  zone.style.left=(g.zone*100)+"%";zone.style.width="16%";
+  $("#fair-game-sub").textContent=g.balls>0
+    ?"Balles : "+g.balls+" · boîtes renversées : "+g.down+"/6"
+    :(g.down>=6?"Tout est tombé · étoile en bocal gagnée"
+      :"Partie finie · "+g.down+"/6 boîtes");
+  $("#fair-game-throw").disabled=g.balls<=0;
+}
+function fairGameThrow(){
+  const g=FAIR.game;if(!g||g.balls<=0)return;
+  g.balls--;
+  const hit=g.pos>=g.zone&&g.pos<=g.zone+0.16;
+  if(hit)g.down=Math.min(6,g.down+2);
+  else if(Math.abs(g.pos-(g.zone+0.08))<0.16)g.down=Math.min(6,g.down+1);
+  g.zone=0.08+Math.random()*0.7;
+  if(typeof asmrPlay==="function")asmrPlay(hit?"wood":"leaves");
+  if(g.balls<=0){
+    if(g.timer)cancelAnimationFrame(g.timer);
+    if(g.down>=6){
+      if(addItem("etoile"))toast("Étoile filante en bocal · dans ton sac");
+      life().needs.loisirs=clamp(life().needs.loisirs+14,0,100);
+      burst(S.player.x,S.player.y,["#e8c87a","#f5ecd7","#d9a7b8"]);
+    }else life().needs.loisirs=clamp(life().needs.loisirs+6,0,100);
+  }
+  fairGameRender();
+}
+function fairGameClose(){
+  if(FAIR.game&&FAIR.game.timer)cancelAnimationFrame(FAIR.game.timer);
+  FAIR.game=null;
+  $("#fair-game").classList.remove("open");
+}
+/* ----- Panneau fête foraine ----- */
+let fairDraftIcon="tresor",fairDraftReward=50;
+let fairDraftPrizeType="mc",fairDraftLot="etoile",
+  fairDraftAtout="carte",fairDraftStart=0,fairDraftDuree=86400000;
+function fairDraftPrize(){
+  if(fairDraftPrizeType==="lot"){
+    const lot=HUNT_LOTS.find(l=>l.item===fairDraftLot)||HUNT_LOTS[0];
+    return {type:"lot",item:lot.item,price:lot.price};
+  }
+  if(fairDraftPrizeType==="atout")
+    return {type:"atout",atout:fairDraftAtout};
+  return {type:"mc",amount:fairDraftReward};
+}
+function openFair(){
+  huntFetchServer();
+  renderFair();
+  $("#fair-overlay").classList.add("open");
+  if(typeof asmrPlay==="function")asmrPlay("leaves");
+}
+function renderFair(){
+  const body=$("#fair-body");if(!body)return;
+  const st=fairState();
+  const rideRows=Object.keys(FAIR_RIDES).map(id=>{
+    const r=FAIR_RIDES[id];
+    const el=fairSharedElapsed(id);
+    const busy=el!=null&&el>0;
+    return '<div class="fair-row"><span class="fair-ic">'+fairIcon(id)+
+      '</span><div class="grow"><b>'+r.name+'</b>'+
+      '<span class="sub" style="margin:0">'+r.seats+' places · '+
+      (busy?"tour en cours":"prêt, départ par Action")+'</span></div>'+
+      '<button class="btn small" data-fair-ride="'+id+'">'+
+      r.price+' MC</button></div>';
+  }).join("");
+  const huntRows=allHunts().map(h=>{
+    const done=st.done.includes(h.uid);
+    const active=st.active&&st.active.uid===h.uid;
+    const mine=h.mine;
+    const badge=h.game?"la cité":h.server?"serveur":"entre joueurs";
+    return '<div class="fair-row"><span class="fair-ic">'+
+      fairIcon(h.icon)+'</span><div class="grow"><b>'+
+      escapeHTML(h.title)+'</b><span class="sub" style="margin:0">'+
+      escapeHTML(h.who)+' · '+(h.spots.length-1)+' indices · '+
+      huntPrizeLabel(h)+' · '+badge+
+      (h.startAt&&now()<h.startAt
+        ?' · commence '+huntWhenLabel(h.startAt)
+        :h.endsAt?' · fin '+huntWhenLabel(h.endsAt):'')+
+      (mine&&h.foundBy?" · trouvé par "+escapeHTML(h.foundBy):"")+
+      '</span></div>'+
+      (mine
+        ?'<button class="btn small ghost" data-hunt-retire="'+h.uid+
+          '">Retirer</button>'
+        :done?'<span class="tag">trouvé ✓</span>'
+        :active?'<span class="tag">en cours</span>'
+        :h.startAt&&now()<h.startAt?'<span class="tag">bientôt</span>'
+        :'<button class="btn small" data-hunt-play="'+h.uid+
+          '">Jouer</button>')+
+      '</div>';
+  }).join("");
+  const draft=FAIR.draft;
+  const create=draft
+    ?'<div class="label">Ta chasse en création</div>'+
+     '<p class="sub">'+escapeHTML(draft.title)+' · '+
+     draft.spots.length+' posé'+(draft.spots.length>1?"s":"")+
+     ' · '+huntPrizeLabel(draft)+'</p>'+
+     '<div class="creator-actions">'+
+     (draft.spots.length>=2
+       ?'<button class="btn coral" id="fair-publish">Publier</button>':"")+
+     '<button class="btn ghost" id="fair-draft-cancel">Annuler</button>'+
+     '</div>'
+    :'<div class="label">Créer ta chasse</div>'+
+     '<input id="fair-hunt-title" class="field" maxlength="40" '+
+     'placeholder="Titre de ta chasse" aria-label="Titre de ta chasse" '+
+     'style="width:100%">'+
+     '<div class="fair-icons" role="group" aria-label="Pictogramme">'+
+     ["tresor","etoile","cle","lune","drapeau","fleur"].map(ic=>
+       '<button type="button" data-fair-icon="'+ic+
+       '" aria-pressed="'+(fairDraftIcon===ic)+'" aria-label="'+ic+'">'+
+       fairIcon(ic)+'</button>').join("")+'</div>'+
+     '<div class="label">Le prix à gagner</div>'+
+     '<div class="fair-rewards" role="group" aria-label="Type de prix">'+
+     [["mc","Mon argent"],["lot","Un lot"],["atout","Atout du jeu"]]
+       .map(([v,label])=>'<button type="button" data-fair-prize="'+v+
+       '" aria-pressed="'+(fairDraftPrizeType===v)+'">'+label+'</button>')
+       .join("")+'</div>'+
+     (fairDraftPrizeType==="mc"
+       ?'<div class="fair-rewards" role="group" aria-label="Montant">'+
+        [10,25,50,100,200].map(v=>
+          '<button type="button" data-fair-reward="'+v+
+          '" aria-pressed="'+(fairDraftReward===v)+'">'+v+' MC</button>')
+          .join("")+'</div>'
+       :fairDraftPrizeType==="lot"
+       ?'<div class="fair-rewards" role="group" aria-label="Lot à acheter">'+
+        HUNT_LOTS.map(l=>'<button type="button" data-fair-lot="'+l.item+
+          '" aria-pressed="'+(fairDraftLot===l.item)+'">'+
+          escapeHTML(ITEMS[l.item].name)+' · '+l.price+' MC</button>')
+          .join("")+'</div>'
+       :'<div class="fair-rewards" role="group" aria-label="Atout du jeu">'+
+        HUNT_ATOUTS.map(a=>'<button type="button" data-fair-atout="'+a.id+
+          '" aria-pressed="'+(fairDraftAtout===a.id)+'">'+
+          escapeHTML(a.label)+'</button>').join("")+'</div>')+
+     '<div class="label">Début · durée maximum</div>'+
+     '<div class="fair-rewards" role="group" aria-label="Début">'+
+     [[0,"Maintenant"],[3600000,"Dans 1 h"],[86400000,"Demain"]]
+       .map(([v,label])=>'<button type="button" data-fair-start="'+v+
+       '" aria-pressed="'+(fairDraftStart===v)+'">'+label+'</button>')
+       .join("")+'</div>'+
+     '<div class="fair-rewards" role="group" aria-label="Durée maximum">'+
+     [[3600000,"1 h"],[86400000,"1 jour"],[259200000,"3 jours"],
+      [604800000,"7 jours max"]]
+       .map(([v,label])=>'<button type="button" data-fair-duree="'+v+
+       '" aria-pressed="'+(fairDraftDuree===v)+'">'+label+'</button>')
+       .join("")+'</div>'+
+     '<div class="creator-actions">'+
+     '<button class="btn coral" id="fair-draft-start">'+
+     'Placer les indices</button></div>';
+  const pending=st.pendingPrize&&ITEMS[st.pendingPrize]
+    ?'<div class="fair-row"><span class="fair-ic">'+fairIcon("tresor")+
+     '</span><div class="grow"><b>Ton lot t\'attend</b>'+
+     '<span class="sub" style="margin:0">'+
+     escapeHTML(ITEMS[st.pendingPrize].name)+'</span></div>'+
+     '<button class="btn small" id="fair-claim">Prendre</button></div>'
+    :"";
+  body.innerHTML=pending+
+    '<div class="label">Attractions</div>'+rideRows+
+    '<div class="label">Chasses au trésor</div>'+huntRows+create;
+  body.querySelectorAll("[data-fair-ride]").forEach(b=>{
+    b.onclick=()=>{
+      const id=b.dataset.fairRide,r=FAIR_RIDES[id];
+      $("#fair-overlay").classList.remove("open");
+      if(fairNear(r.board.x,r.board.y,3.6))fairBoard(id);
+      else{routeTo(r.board.x,r.board.y);
+        toast(r.name+" · Action → Monter en arrivant");}
+    };
+  });
+  body.querySelectorAll("[data-hunt-play]").forEach(b=>{
+    b.onclick=()=>{
+      const h=huntByUid(b.dataset.huntPlay);if(!h)return;
+      $("#fair-overlay").classList.remove("open");
+      huntStart(h);
+    };
+  });
+  body.querySelectorAll("[data-hunt-retire]").forEach(b=>{
+    b.onclick=()=>huntRetire(b.dataset.huntRetire);
+  });
+  body.querySelectorAll("[data-fair-icon]").forEach(b=>{
+    b.onclick=()=>{fairDraftIcon=b.dataset.fairIcon;renderFair();
+      const t=$("#fair-hunt-title");if(t)t.focus();};
+  });
+  const keepTitle=fn=>()=>{
+    const title=($("#fair-hunt-title")||{}).value||"";
+    fn();renderFair();
+    const t=$("#fair-hunt-title");if(t)t.value=title;};
+  body.querySelectorAll("[data-fair-reward]").forEach(b=>{
+    b.onclick=keepTitle(()=>fairDraftReward=Number(b.dataset.fairReward));
+  });
+  body.querySelectorAll("[data-fair-prize]").forEach(b=>{
+    b.onclick=keepTitle(()=>fairDraftPrizeType=b.dataset.fairPrize);
+  });
+  body.querySelectorAll("[data-fair-lot]").forEach(b=>{
+    b.onclick=keepTitle(()=>fairDraftLot=b.dataset.fairLot);
+  });
+  body.querySelectorAll("[data-fair-atout]").forEach(b=>{
+    b.onclick=keepTitle(()=>fairDraftAtout=b.dataset.fairAtout);
+  });
+  body.querySelectorAll("[data-fair-start]").forEach(b=>{
+    b.onclick=keepTitle(()=>fairDraftStart=Number(b.dataset.fairStart));
+  });
+  body.querySelectorAll("[data-fair-duree]").forEach(b=>{
+    b.onclick=keepTitle(()=>fairDraftDuree=Number(b.dataset.fairDuree));
+  });
+  const start=$("#fair-draft-start");
+  if(start)start.onclick=()=>{
+    const raw=($("#fair-hunt-title")||{}).value||"";
+    const title=huntCleanText(raw,40);
+    if(title===null){toast("Titre refusé par la protection du parc");return;}
+    if(title.length<3){toast("Donne un titre à ta chasse");return;}
+    const prize=fairDraftPrize(),cost=huntPrizeCost(prize);
+    if(S.coins<cost){
+      toast(fmt(cost)+" MC · solde "+fmt(S.coins)+" MC");return;}
+    $("#fair-overlay").classList.remove("open");
+    huntDraftStart(title,fairDraftIcon,prize,
+      fairDraftStart,fairDraftDuree);
+  };
+  const claim=$("#fair-claim");
+  if(claim)claim.onclick=()=>{
+    if(addItem(st.pendingPrize)){
+      st.pendingPrize=null;scheduleSave();renderFair();
+      toast("Lot dans ton sac ✓");
+    }};
+  const pub=$("#fair-publish");
+  if(pub)pub.onclick=huntPublish;
+  const cancel=$("#fair-draft-cancel");
+  if(cancel)cancel.onclick=()=>{FAIR.draft=null;FAIR.chipSig="";
+    huntChipTick(true);renderFair();
+    toast("Création annulée · rien n'a été débité");};
+}
+function fairWire(){
+  const close=()=>$("#fair-overlay").classList.remove("open");
+  const c1=$("#fair-close"),c2=$("#fair-ok");
+  if(c1)c1.onclick=close;
+  if(c2)c2.onclick=close;
+  const ov=$("#fair-overlay");
+  if(ov)ov.addEventListener("click",e=>{if(e.target===ov)close();});
+  const g1=$("#fair-game-close"),g2=$("#fair-game-ok"),
+    g3=$("#fair-game-throw");
+  if(g1)g1.onclick=fairGameClose;
+  if(g2)g2.onclick=fairGameClose;
+  if(g3)g3.onclick=fairGameThrow;
+  const mapFair=$("#map-fair");
+  if(mapFair)mapFair.onclick=()=>{
+    $("#map-overlay").classList.remove("open");
+    if(FAIR.ride){toast("Tu es sur une attraction");return;}
+    /* par le portail, la grande avenue, puis l'allée de la fête :
+       routeTo connaît la bordure et ne fonce jamais dedans */
+    CAM.follow=true;
+    routeTo(FAIR_GATE.x,FAIR_GATE.y+1.2);
+    toast("Vers la fête foraine");
+  };
+  /* chasse en cours retrouvée après rechargement */
+  huntChipTick(true);
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",fairWire);
+else fairWire();
+
 /* ---------- Carte de la ville ---------- */
 function drawCityMap(){
   const cv=$("#map-canvas");if(!cv)return;
@@ -23924,6 +25652,16 @@ function drawCityMap(){
     const px=X(riverCenter(y)),py=Y(y);
     if(y===-38)g.moveTo(px,py);else g.lineTo(px,py);}
   g.stroke();
+  /* fête foraine et son allée */
+  g.fillStyle="#c9a86a";
+  g.fillRect(X(50),Y(17),2*sx,(FAIR_R.y-17)*sy);
+  g.fillStyle="#a8bf7e";
+  g.fillRect(X(FAIR_R.x),Y(FAIR_R.y),FAIR_R.w*sx,FAIR_R.h*sy);
+  g.strokeStyle="#7a3049";g.lineWidth=1.8;
+  g.strokeRect(X(FAIR_R.x),Y(FAIR_R.y),FAIR_R.w*sx,FAIR_R.h*sy);
+  g.fillStyle="#7a3049";g.beginPath();
+  g.arc(X(45),Y(35),4.5,0,7);g.fill();
+  g.beginPath();g.arc(X(57),Y(34),4.5,0,7);g.fill();
   /* cœur : parc, fontaine, ta parcelle */
   g.fillStyle="#639c58";g.fillRect(X(RECT.park.x),Y(RECT.park.y),RECT.park.w*sx,RECT.park.h*sy);
   g.strokeStyle="rgba(34,49,41,.35)";g.lineWidth=1.4;
@@ -23995,6 +25733,7 @@ function drawCityMap(){
     g.fillStyle="#223129";g.fillText(txt,X(x),Y(y)+5);};
   label("Montagne",17,-48);label("Forêt",-58,26);label("Parc · fontaine",17.5,7,true);
   label("Maison des frissons",-45,13.8);
+  label("Fête foraine",51,27.6);
   label("Quartiers",48,38);label("Rivière",64,34);label("Plage",94,8);
   label("Plaine",17,66);label(isForeign()?"Parcelle visitée":"Ta maison",13,33,true);
   /* nord */
@@ -25298,6 +27037,13 @@ function netApplyPresence(list){
     n.explLevel=Number.isFinite(Number(pr.niveauExploration))
       ?clamp(Math.round(Number(pr.niveauExploration)),1,6):null;
     n.zone=pr.zone||"surface";
+    n.attraction=["coaster","roue","manege"].includes(pr.attraction)
+      ?pr.attraction:null;
+    n.attractionPlace=Number.isFinite(Number(pr.attractionPlace))
+      ?clamp(Math.round(Number(pr.attractionPlace)),0,11):0;
+    n.attractionDepart=Number.isFinite(Number(pr.attractionDepart))&&
+      Number(pr.attractionDepart)>0?Number(pr.attractionDepart):null;
+    n.ville=pr.ville||null;
     n.manoirMode=pr.manoirMode||null;
     n.escapeSession=pr.escapeSession||null;
     n.escapeGroupe=pr.escapeGroupe||null;
@@ -25329,6 +27075,8 @@ function netApplyChatMsg(m,prime){
       if(!(typeof netHandleKey==="function"&&netHandleKey(m,false))&&
          typeof netHandleLove==="function")netHandleLove(m);
     }
+    NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
+  if(typeof netHandleFair==="function"&&netHandleFair(m)){
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
   if(typeof netHandleAnnonce==="function"&&netHandleAnnonce(m)){
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
@@ -25450,6 +27198,13 @@ function netPresencePayload(){
      et se parler dedans ; les bulles restent entre occupants */
   const inManor=L.inside==="manoir";
   return {pseudo:pseudo(),x:pos.x,z:pos.z,
+    /* fête foraine : attraction, place et départ partagé, pour
+       voir les passagers sur la machine et les entendre de près */
+    attraction:(typeof FAIR!=="undefined"&&FAIR.ride)?FAIR.ride.id:null,
+    attractionPlace:(typeof FAIR!=="undefined"&&FAIR.ride)?FAIR.ride.seat:null,
+    attractionDepart:(typeof FAIR!=="undefined"&&FAIR.ride&&
+      FAIR.ride.state==="roule")?FAIR.ride.depart:null,
+    ville:S.cityId,
     manoirMode:inManor?(MANOR.mode==="escape"?"escape":"visite"):null,
     escapeSession:inManor&&MANOR.mode==="escape"?MANOR_TEAM.sessionId:null,
     escapeGroupe:inManor&&MANOR.mode==="escape"?manorGroupe().id:null,
@@ -25489,7 +27244,7 @@ async function netPresenceBeat(){
    du jeu, jamais d'un texte tape par un joueur. */
 async function netSendChat(text,internal){
   text=String(text||"").slice(0,400);
-  if(!internal&&/^\[(offre-|annonce\]|annonce-|signalement\]|idee-maitre\]|moment\]|moment-|cle\]|cle\?\])/i.test(text.trim()))
+  if(!internal&&/^\[(offre-|annonce\]|annonce-|signalement\]|idee-maitre\]|moment\]|moment-|cle\]|cle\?\]|chasse\]|chasse-|fete-)/i.test(text.trim()))
     throw new Error("protocole reserve");
   const msg=await netApi("POST","/api/chat",
     {pseudo:pseudo(),message:String(text||"").slice(0,180)});
