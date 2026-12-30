@@ -1849,7 +1849,8 @@
   /* Étages : petite pastille en bas à gauche, au-dessus du dock */
   #build-floorbar{position:absolute;left:10px;z-index:35;display:none;
     bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    align-items:center;gap:3px;padding:4px;border-radius:999px;
+    max-width:calc(100vw - 20px);flex-wrap:wrap;
+    align-items:center;gap:3px;padding:4px;border-radius:26px;
     background:rgba(255,255,255,.94);border:1px solid rgba(226,220,242,.9);
     box-shadow:0 8px 22px rgba(76,29,149,.18);backdrop-filter:blur(6px)}
   #app.build-open #build-floorbar{display:flex}
@@ -1867,6 +1868,18 @@
     box-shadow:0 10px 24px rgba(109,40,217,.35)}
   #build-floorbar #dock-up.add-floor-main:active{background:var(--logo-grad);transform:scale(.97)}
   #build-floorbar #dock-up.add-floor-main:disabled{opacity:.55;box-shadow:none}
+  /* Supprimer un étage : écrit en toutes lettres, juste à côté
+     d'Ajouter un étage, rose doux, jamais caché dans un menu */
+  #build-floorbar #dock-remove-floor{background:#fff1f2;color:#be123c;
+    border:1.5px solid #fecdd3;min-height:44px;padding:10px 14px;
+    font-size:13px;font-weight:900;white-space:nowrap}
+  #build-floorbar #dock-remove-floor:active{background:#ffe4e6}
+  #build-floorbar #dock-remove-floor:disabled{opacity:.4}
+  #remove-floor{color:#be123c}
+  @media (prefers-color-scheme:dark){
+    #build-floorbar #dock-remove-floor{background:#3a1d2e;color:#fda4af;
+      border-color:#6d2a3f}
+    #remove-floor{color:#fda4af}}
   #app[data-build-step="1"] #dock-floor{min-height:44px;padding:10px 12px;white-space:nowrap}
   #dock-basement{display:none!important}
   #app[data-build-step="2"] #dock-basement,
@@ -2151,17 +2164,15 @@
   .app-version{font-variant-numeric:tabular-nums}
   #btn-install-app[hidden],#btn-update-app[hidden]{display:none!important}
 
-  /* ===== Téléphone : plein écran et T toujours dans le monde,
+  /* ===== Téléphone : ? et T toujours dans le monde,
      messagerie compacte, le jeu visible derrière ===== */
   #world-tools{position:absolute;right:10px;top:78px;z-index:44;display:flex;
     flex-direction:column;align-items:flex-end;gap:8px}
   #world-tools .wt-row{display:flex;gap:8px}
-  #btn-fullscreen-world{display:none}
   #btn-t-world{width:50px;height:50px;min-height:50px;font-size:20px;
     background:rgba(255,255,255,.95);border:1.5px solid var(--line);
     color:var(--violet-deep);box-shadow:0 8px 22px rgba(76,29,149,.22)}
   #btn-t-world.on{background:var(--turquoise);border-color:var(--turquoise);color:#fff}
-  #btn-fullscreen-world.on{background:var(--violet);color:#fff;border-color:var(--violet)}
   #t-world-pill{display:none;align-items:center;gap:8px;max-width:min(74vw,340px);
     background:rgba(38,28,64,.93);color:#fff;border-radius:999px;
     padding:7px 7px 7px 14px;font-size:13px;font-weight:700;line-height:1.3;
@@ -2178,16 +2189,9 @@
     #btn-t-world{background:rgba(32,23,56,.95);color:#e9e2ff}
     #btn-t-world.on{background:var(--turquoise);color:#fff}}
   @media (max-width:760px){
-    /* Plein écran flottant : toujours visible et touchable sur téléphone,
-       même messagerie ouverte */
+    /* ? et T flottants : toujours visibles et touchables sur téléphone,
+       même messagerie ouverte. Plein écran : un seul, dans l'en-tête. */
     #world-tools{right:8px;top:74px}
-    #btn-fullscreen-world{display:grid;place-items:center;width:50px;height:50px;
-      min-height:50px;padding:0;border-radius:50%;flex:none;
-      background:rgba(255,255,255,.95);border:1.5px solid var(--line);
-      color:var(--violet-deep);box-shadow:0 8px 22px rgba(76,29,149,.22)}
-    #btn-fullscreen-world svg{width:21px;height:21px;display:block}
-    @media (prefers-color-scheme:dark){
-      #btn-fullscreen-world{background:rgba(32,23,56,.95);color:#e9e2ff}}
     /* En-tête qui tient dans l'écran : le plein écran n'est jamais coupé */
     header{gap:5px;padding:0 7px;overflow:hidden}
     header .city-badge{min-width:0}
@@ -2351,6 +2355,118 @@
   #zoomctl #btn-view-2d{display:none}
   #app[data-view3d="1"] #zoomctl #btn-view-2d{display:block}
   #home2d-tools #home2d-view3d:active,#zoomctl #btn-view-2d:active{transform:scale(.94)}
+
+  /* ===== ? Maître du jeu : une idée, un besoin, une réponse =====
+     Le ? prend la place du second plein écran (supprimé) : un seul
+     plein écran visible, celui de l'en-tête — en construction,
+     l'en-tête est masqué et celui de la barre de construction reste.
+     En construction, le ? vit dans la colonne de droite. */
+  /* Discret comme les autres ronds : blanc, violet doux, même
+     taille que le T et la colonne de droite, aucun halo. */
+  .gm-ask-btn{background:rgba(255,255,255,.95);color:var(--violet-deep);
+    border:1.5px solid var(--line);border-radius:50%;font-weight:900;
+    line-height:1;box-shadow:0 8px 22px rgba(76,29,149,.20)}
+  .gm-ask-btn:active{transform:scale(.94)}
+  #btn-gm-ask{width:50px;height:50px;min-height:50px;flex:none;font-size:23px}
+  #zoomctl #btn-gm-ask-build{display:none;font-size:22px}
+  @media (prefers-color-scheme:dark){
+    .gm-ask-btn{background:rgba(32,23,56,.95);color:#e9e2ff}}
+  #app.build-open #zoomctl #btn-gm-ask-build{display:block}
+  @media (prefers-reduced-motion:reduce){.gm-ask-btn:active{transform:none}}
+  /* Messagerie minuscule, en bas à gauche, le monde reste visible */
+  #gm-idea-overlay{align-items:flex-end;justify-content:flex-start;
+    background:rgba(38,28,64,.30);padding:10px;
+    padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #gm-idea-overlay .sheet{width:min(368px,calc(100vw - 20px));max-width:368px;
+    max-height:min(78dvh,620px);padding:14px;border-radius:22px;
+    display:flex;flex-direction:column;overflow:hidden}
+  .gm-head{display:flex;align-items:center;gap:9px}
+  .gm-avatar{width:40px;height:40px;flex:none;border-radius:50%;display:grid;
+    place-items:center;background:var(--chip);color:var(--violet-deep);
+    border:1.5px solid var(--line);font-size:20px;font-weight:900}
+  @media (prefers-color-scheme:dark){.gm-avatar{color:#e9e2ff}}
+  .gm-head h2{flex:1;margin:0;font-size:19px}
+  .gm-head .icon-btn{flex:none}
+  #gm-idea-log{display:flex;flex-direction:column;gap:7px;overflow-y:auto;
+    padding:12px 2px 4px;flex:1 1 auto;min-height:0}
+  .gm-msg{max-width:88%;padding:8px 12px;border-radius:16px;font-size:13.5px;
+    font-weight:650;line-height:1.42;overflow-wrap:anywhere;white-space:pre-line}
+  .gm-msg.them{background:var(--panel2);border:1.5px solid var(--line);
+    align-self:flex-start;border-bottom-left-radius:5px}
+  .gm-msg.me{background:var(--violet);color:#fff;align-self:flex-end;
+    border-bottom-right-radius:5px}
+  .gm-msg.typing{color:var(--muted);font-weight:800}
+  .gm-act{display:block;margin-top:8px;background:var(--violet);color:#fff;
+    border-radius:999px;padding:8px 14px;font-size:13px;font-weight:900;
+    min-height:38px}
+  .gm-act:active{transform:scale(.97)}
+  @media (prefers-reduced-motion:reduce){.gm-act:active{transform:none}}
+  .gm-chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0 2px}
+  .gm-chips button{background:var(--chip);color:var(--violet-deep);
+    border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;
+    font-size:12.5px;font-weight:850;min-height:36px}
+  @media (prefers-color-scheme:dark){
+    .gm-chips button{color:#e9e2ff}}
+  #gm-idea-form{display:flex;gap:7px;align-items:flex-end;padding-top:8px}
+  #gm-idea-text{flex:1;min-width:0;border:2px solid var(--line);
+    border-radius:16px;padding:10px 13px;font:inherit;font-size:14.5px;
+    font-weight:650;background:var(--panel2);color:var(--ink);
+    resize:none;max-height:110px}
+  #gm-idea-send{flex:none;background:var(--violet);color:#fff;
+    border-radius:999px;padding:0 17px;height:44px;min-height:44px;
+    font-size:14px;font-weight:900}
+  #gm-idea-send:disabled{opacity:.45}
+  /* Personnalisation : trois ronds + un rond + palette libre */
+  .palette button.look-more{background:var(--panel);color:var(--violet-deep);
+    border:2px dashed var(--line);font-size:20px;font-weight:900;line-height:1}
+  .palette button.look-more.on{border-style:solid;border-color:var(--ink)}
+  .free-palette{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;
+    padding:4px 2px}
+  .free-palette button{width:36px;height:36px;min-height:36px;border-radius:50%;
+    border:2px solid rgba(0,0,0,.14);padding:0}
+  .free-palette button.on{border-color:var(--ink);transform:scale(1.14)}
+  .free-custom{position:relative;width:36px;height:36px;border-radius:50%;flex:none;cursor:pointer;
+    border:2px dashed var(--line);display:grid;place-items:center;
+    font-size:17px;font-weight:900;color:var(--violet-deep);
+    background:conic-gradient(#f97316,#facc15,#22c55e,#14b8a6,#3b82f6,#a855f7,#ec4899,#f97316)}
+  .free-custom input{position:absolute;opacity:0;width:1px;height:1px}
+  #change-overlay{align-items:flex-end;justify-content:center;
+    background:rgba(38,28,64,.30);padding:10px;
+    padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #change-overlay .sheet{width:min(380px,calc(100vw - 20px));max-width:380px;
+    max-height:min(82dvh,640px);overflow-y:auto;padding:14px;border-radius:22px}
+  #change-preview{display:block;margin:2px auto 4px;width:150px;height:132px;
+    border-radius:18px;background:linear-gradient(180deg,#e6fbf7,#efeafd)}
+  #change-look .look-row{margin-top:10px}
+  #change-look .palette{justify-content:center;gap:14px}
+  #change-look .palette button{width:44px;height:44px;min-height:44px}
+  #change-look .choice-grid{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  /* Super-pouvoirs temporaires : pictogrammes, costume, jamais de violence */
+  #power-overlay{align-items:flex-end;justify-content:center;
+    background:rgba(38,28,64,.30);padding:10px;
+    padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #power-overlay .sheet{width:min(392px,calc(100vw - 20px));max-width:392px;
+    max-height:min(82dvh,640px);overflow-y:auto;padding:14px;border-radius:22px}
+  .power-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+  .power-grid button{border:2px solid var(--line);background:var(--panel2);
+    border-radius:18px;padding:12px 4px 10px;min-height:92px;color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    font-size:12.5px;font-weight:900;line-height:1.15}
+  .power-grid button svg{width:34px;height:34px}
+  .power-grid button small{font-size:11px;font-weight:800;color:var(--muted)}
+  .power-grid button.on{border-color:var(--violet);background:var(--chip)}
+  .power-grid button:disabled{opacity:.45}
+  #power-stop{width:100%;margin-top:11px}
+  #power-pill{position:absolute;left:10px;top:78px;z-index:44;display:none;
+    align-items:center;gap:7px;border:1.5px solid var(--line);
+    background:rgba(255,255,255,.95);color:var(--violet-deep);
+    border-radius:999px;padding:7px 13px 7px 9px;font-size:13px;font-weight:900;
+    box-shadow:0 8px 22px rgba(76,29,149,.20)}
+  #power-pill.show{display:flex}
+  #power-pill svg{width:20px;height:20px}
+  @media (prefers-color-scheme:dark){
+    #power-pill{background:rgba(32,23,56,.95);color:#e9e2ff}}
+  @media (max-width:760px){#power-pill{left:8px;top:74px}}
 </style>
 </head>
 <body>
@@ -2406,10 +2522,12 @@
         <button id="btn-view-rotate" aria-label="Tourner la ville" title="Tourner la ville"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></button>
         <button id="btn-view-2d" aria-label="Revenir au plan 2D de la maison" title="Plan 2D">2D</button>
         <button id="btn-view-xray" aria-label="Transparence des bâtiments" title="Transparence des bâtiments" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5" opacity=".55"/></svg></button>
+        <button id="btn-gm-ask-build" class="gm-ask-btn" aria-haspopup="dialog" aria-label="Une idée, un besoin : écrire au Maître du jeu" title="Maître du jeu : ton idée, ton besoin">?</button>
       </div>
-      <div id="world-tools" aria-label="Plein écran et transcription">
+      <button type="button" id="power-pill" aria-label="Pouvoir actif, toucher pour gérer"></button>
+      <div id="world-tools" aria-label="Maître du jeu et transcription">
         <div class="wt-row">
-          <button id="btn-fullscreen-world" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
+          <button id="btn-gm-ask" class="gm-ask-btn" aria-haspopup="dialog" aria-label="Une idée, un besoin : écrire au Maître du jeu" title="Maître du jeu : ton idée, ton besoin">?</button>
           <button id="btn-t-world" class="t-btn" aria-label="Transcription inactive, toucher pour activer" aria-pressed="false" title="Transcription : parle, ça s'écrit en bulle au-dessus de ton cube">T</button>
         </div>
         <div id="t-world-pill" role="status"><span class="dot" aria-hidden="true"></span><span id="t-world-txt">Parle…</span><button id="t-world-stop" aria-label="Arrêter la transcription" title="Arrêter">✕</button></div>
@@ -2442,6 +2560,7 @@
         <button id="dock-down" aria-label="Descendre d'un étage" title="Descendre d'un étage">↓</button>
         <button id="dock-floor" aria-label="Nombre d'étages">1 étage</button>
         <button id="dock-up" class="add-floor-main" aria-label="Ajouter un étage" title="Ajouter un étage">+ Ajouter un étage</button>
+        <button id="dock-remove-floor" aria-label="Supprimer un étage" title="Supprimer un étage">− Supprimer un étage</button>
         <button id="dock-basement" aria-label="Aller au sous-sol">Sous-sol</button>
         <button id="dock-house-rotate" aria-label="Pivoter la maison" title="Pivoter la maison">⟳</button>
         <button id="dock-rotate" aria-label="Pivoter l'élément" title="Pivoter l'élément">↻</button>
@@ -2501,6 +2620,7 @@
           <div class="floor-nav">
             <button class="btn small ghost" id="build-down">↓ Descendre</button>
             <button class="btn small sun" id="add-floor">↑ Monter</button>
+            <button class="btn small ghost" id="remove-floor">− Supprimer un étage</button>
             <button class="btn small ghost" id="add-basement">Sous-sol</button>
             <button class="btn small ghost" id="build-undo">↩ Retour</button>
           </div>
@@ -2830,6 +2950,54 @@
     <p class="sub" id="book-sub"></p>
     <div class="book-list" id="book-list"></div>
     <div class="creator-actions"><button class="btn" id="book-ok">Fermer</button></div>
+  </div>
+</div>
+<!-- ? Maître du jeu : écrire son idée ou son besoin, réponse ici -->
+<div class="overlay" id="gm-idea-overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gm-idea-title">
+    <div class="gm-head">
+      <span class="gm-avatar" aria-hidden="true">?</span>
+      <h2 id="gm-idea-title">Maître du jeu</h2>
+      <button type="button" class="info-btn" data-info="gm-idea" aria-label="Informations">i</button>
+      <button type="button" class="icon-btn" id="gm-idea-close" aria-label="Fermer">✕</button>
+    </div>
+    <div id="gm-idea-log" aria-live="polite" aria-label="Conversation avec le Maître du jeu"></div>
+    <div class="gm-chips" aria-label="Exemples">
+      <button type="button" data-gm-chip="bloque">Je suis bloqué</button>
+      <button type="button" data-gm-chip="objet">Un nouvel objet…</button>
+      <button type="button" data-gm-chip="besoin">Il me faut…</button>
+    </div>
+    <form id="gm-idea-form">
+      <textarea id="gm-idea-text" rows="2" maxlength="280"
+        placeholder="Ton idée, ton besoin…"
+        aria-label="Ton idée, ton besoin pour continuer à jouer"></textarea>
+      <button type="submit" id="gm-idea-send">Envoyer</button>
+    </form>
+  </div>
+</div>
+<!-- Se changer : chez soi, salle de bain ou chambre -->
+<div class="overlay" id="change-overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="change-title">
+    <div class="gm-head">
+      <h2 id="change-title">Se changer</h2>
+      <button type="button" class="info-btn" data-info="change" aria-label="Informations">i</button>
+      <button type="button" class="icon-btn" id="change-close" aria-label="Fermer">✕</button>
+    </div>
+    <canvas id="change-preview" width="300" height="264" aria-hidden="true"></canvas>
+    <div id="change-look"></div>
+  </div>
+</div>
+<!-- Super-pouvoirs temporaires : pictogrammes, costume, douceur -->
+<div class="overlay" id="power-overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="power-title">
+    <div class="gm-head">
+      <h2 id="power-title">Pouvoirs</h2>
+      <button type="button" class="info-btn" data-info="powers" aria-label="Informations">i</button>
+      <button type="button" class="icon-btn" id="power-close" aria-label="Fermer">✕</button>
+    </div>
+    <p class="sub" id="power-sub" style="margin:8px 0 0;text-align:center"></p>
+    <div class="power-grid" id="power-grid"></div>
+    <button type="button" class="btn ghost" id="power-stop" hidden>Arrêter le pouvoir</button>
   </div>
 </div>
 <!-- Voyage en montgolfière entre les villes -->
@@ -5243,11 +5411,59 @@ function drawAvatar(person,isPlayer){
     ctx.restore();
   }
   if(isPlayer&&S.life&&S.life.ridingBike)drawBikeUnder(p[0],p[1]+2*u,u,face.x<0?-1:1,moving);
-  drawCubeMim(ctx,p[0],p[1]+2*u,u,person,{
+  const pw=isPlayer&&typeof powerActive==="function"?powerActive():null;
+  const sharedPw=!isPlayer&&typeof POWER!=="undefined"&&POWER.partner&&
+    POWER.partner.person===person&&typeof powerActive==="function"
+    ?powerActive():null;
+  const effPw=pw||sharedPw;
+  const lift=effPw==="voler"?(46+Math.sin(now()/380)*5)*u:0;
+  if(pw==="voler"){
+    ctx.save();ctx.fillStyle="rgba(28,44,34,.22)";
+    ctx.beginPath();ctx.ellipse(p[0],p[1]+3*u,13*u,4.5*u,0,0,7);ctx.fill();
+    ctx.restore();
+  }
+  if(pw&&(pw==="rapide"||pw==="voler")&&typeof POWER!=="undefined"){
+    ctx.save();
+    POWER.trail.forEach(q=>{
+      const qp=iso(q.x,q.y,0),age=(now()-q.at)/420;
+      ctx.globalAlpha=0.30*(1-age);
+      ctx.fillStyle=powerDef(pw).color;
+      ctx.beginPath();ctx.arc(qp[0],qp[1]-lift-16*u,(9-6*age)*u,0,7);ctx.fill();
+    });
+    ctx.restore();
+  }
+  if(pw==="or"&&typeof POWER!=="undefined"){
+    POWER.nuggets.forEach(n=>{
+      const np=iso(n.x,n.y,0),bob=Math.sin(now()/300+n.x)*2*u;
+      ctx.save();ctx.fillStyle="#f2c94c";ctx.strokeStyle="#b45309";
+      ctx.lineWidth=1.2*u;
+      ctx.beginPath();ctx.arc(np[0],np[1]-6*u+bob,4.6*u,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#fff3c4";
+      ctx.beginPath();ctx.arc(np[0]-1.4*u,np[1]-7.6*u+bob,1.5*u,0,7);ctx.fill();
+      ctx.restore();
+    });
+  }
+  if(pw==="toiles"){
+    ctx.save();ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.3*u;
+    [[-26,-52],[26,-52],[-30,-18],[30,-18]].forEach(([ox,oy])=>{
+      ctx.beginPath();ctx.moveTo(p[0],p[1]-26*u);
+      ctx.lineTo(p[0]+ox*u,p[1]+oy*u);ctx.stroke();
+    });
+    ctx.beginPath();ctx.arc(p[0],p[1]-26*u,17*u,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(p[0],p[1]-26*u,10*u,0,7);ctx.stroke();
+    ctx.restore();
+  }
+  if(effPw)drawPowerCostume(p[0],p[1]+2*u-lift,u,face.x);
+  ctx.save();
+  if(effPw==="invisible")ctx.globalAlpha=0.16;
+  else if(effPw==="traverser")ctx.globalAlpha=0.55;
+  drawCubeMim(ctx,p[0],p[1]+2*u-lift,u,person,{
     look:look||undefined,face:face,back:face.y<-0.5&&!pose,pose:pose,
     expression:isPlayer?lifeExpression(pose):(person.expression||"sourire"),
     founder:isPlayer?!!(typeof founderBadge==="function"&&founderBadge()):!!person.founder,
     bounce:bounce,tilt:tilt,squash:squash});
+  ctx.restore();
+  if(effPw)drawPowerEmblem(p[0],p[1]+2*u-lift,u);
   if(isPlayer&&S.job){
     ctx.fillStyle="#b08a45";ctx.beginPath();
     ctx.arc(p[0]+16*u,p[1]-30*u,2.6*u,0,7);ctx.fill();
@@ -6482,6 +6698,11 @@ function home2dCube(person,isPlayer){
     :pose==="danse"||pose==="chanter"?Math.abs(Math.sin(now()/150))*s*0.06
     :pose==="dormir"?Math.sin(now()/900)*s*0.006
     :Math.sin(now()/900+person.x)*s*0.008;
+  const pw2=isPlayer&&typeof powerActive==="function"?powerActive():null;
+  if(isPlayer&&pw2)drawPowerCostume(px,py+s*0.31,u,dir.x);
+  ctx.save();
+  if(pw2==="invisible")ctx.globalAlpha=0.16;
+  else if(pw2==="traverser")ctx.globalAlpha=0.55;
   drawCubeMim(ctx,px,py+s*0.31,u,person,{
     look:isPlayer&&S.life?S.life.look:undefined,
     face:{x:clamp(dir.x,-1,1),y:dir.y},
@@ -6494,6 +6715,8 @@ function home2dCube(person,isPlayer){
     bounce:bounce,
     tilt:moving?Math.sin(phase)*0.055+dir.x*0.04:dir.x*0.02,
     squash:moving?Math.sin(phase*2)*0.022:0});
+  ctx.restore();
+  if(isPlayer&&pw2)drawPowerEmblem(px,py+s*0.31,u);
   if(isPlayer&&S.life&&(S.life.needs.hygiene||100)<35){
     ctx.save();ctx.fillStyle="rgba(38,38,44,.85)";
     for(let i=0;i<3;i++){
@@ -7227,17 +7450,49 @@ function neighborSay(n,text){
 }
 let confirmCb=null;
 let confirmNoCb=null;
+let confirmPurchaseAmount=null;
+/* Règle de Micael : avant tout achat, quel qu'il soit, toujours
+   une validation avec le prix, jamais de débit au premier clic.
+   L'autorisation est liée au montant exact validé et consommée
+   dès le débit correspondant : aucun autre achat ne peut passer
+   derrière. Sans autorisation, spend() refuse et demande la
+   validation avec le prix (filet de sécurité). Les débits déjà
+   autorisés par une validation antérieure au même prix (vote
+   accepté, taxe annoncée dans la validation d'enchère, offre
+   validée) passent {pre:true}. */
+let purchaseApproval=null;
+function takePurchaseApproval(amount){
+  if(purchaseApproval&&purchaseApproval.amount===amount&&
+     now()<purchaseApproval.until){
+    purchaseApproval=null;return true;
+  }
+  return false;
+}
+function confirmPurchase(title,price,detail,cb){
+  if(S.coins<price){
+    toast(fmt(price)+" MC · solde "+fmt(S.coins)+" MC");return;
+  }
+  confirmBox(title,
+    (detail?detail+" · ":"")+fmt(price)+" MC · solde "+fmt(S.coins)+" MC",
+    cb,{yes:"Valider · "+fmt(price)+" MC",purchase:price});
+}
 function confirmBox(title,text,cb,opts){
   opts=opts||{};
   $("#confirm-title").textContent=title;$("#confirm-text").textContent=text;
   $("#confirm-yes").textContent=opts.yes||"Confirmer";
   $("#confirm-no").textContent=opts.no||"Annuler";
   $("#confirm").classList.add("open");confirmCb=cb;confirmNoCb=opts.onNo||null;
+  confirmPurchaseAmount=typeof opts.purchase==="number"&&opts.purchase>0
+    ?opts.purchase:null;
 }
 $("#confirm-no").onclick=()=>{$("#confirm").classList.remove("open");
-  const f=confirmNoCb;confirmCb=null;confirmNoCb=null;if(f)f();};
+  const f=confirmNoCb;confirmCb=null;confirmNoCb=null;
+  confirmPurchaseAmount=null;if(f)f();};
 $("#confirm-yes").onclick=()=>{$("#confirm").classList.remove("open");
-  const f=confirmCb;confirmCb=null;confirmNoCb=null;if(f)f();};
+  purchaseApproval=confirmPurchaseAmount
+    ?{amount:confirmPurchaseAmount,until:now()+30000}:null;
+  const f=confirmCb;confirmCb=null;confirmNoCb=null;
+  confirmPurchaseAmount=null;if(f)f();};
 $("#mimsnet-close").onclick=()=>$("#mimsnet-overlay").classList.remove("open");
 $("#mimsnet-send").onclick=publishAnnonce;
 $("#offer-close").onclick=closeOffer;
@@ -7301,7 +7556,16 @@ function updateHUD(){
     }
   }
 }
-function spend(amount,reason){
+function spend(amount,reason,opts){
+  if(amount>0&&!(opts&&opts.pre)&&!takePurchaseApproval(amount)){
+    /* jamais de débit au premier clic : validation avec le prix,
+       puis on retouche l'achat pour le valider */
+    confirmBox("Valider l'achat ?",
+      (reason||"Achat")+" · "+fmt(amount)+" MC · solde "+fmt(S.coins)+" MC",
+      ()=>toast("Touche encore l'achat pour le valider"),
+      {yes:"Valider · "+fmt(amount)+" MC",purchase:amount});
+    return false;
+  }
   if(S.coins<amount){
     toast(fmt(amount)+" MC · solde "+fmt(S.coins)+" MC");
     return false;
@@ -7319,12 +7583,21 @@ const ADVANCE_CAP=400;
 let advanceToastAt=0;
 function spendBuild(amount,reason){
   if(amount<=0)return true;
+  if(!purchaseApproval||purchaseApproval.amount!==amount||
+     now()>=purchaseApproval.until){
+    confirmBox("Valider l'achat ?",
+      (reason||"Construction")+" · "+fmt(amount)+" MC · solde "+fmt(S.coins)+" MC",
+      ()=>toast("Touche encore l'achat pour le valider"),
+      {yes:"Valider · "+fmt(amount)+" MC",purchase:amount});
+    return false;
+  }
   if(S.coins>=amount)return spend(amount,reason||"Construction");
   const missing=amount-S.coins;
   if((S.advance||0)+missing>ADVANCE_CAP){
     toast("Avance max · "+fmt(ADVANCE_CAP)+" MC");
     return false;
   }
+  takePurchaseApproval(amount);
   S.advance=(S.advance||0)+missing;
   S.coins=0;updateHUD();
   if(typeof journalMC==="function")journalMC(-amount,(reason||"Construction"));
@@ -7804,6 +8077,11 @@ function renderBuildPanel(){
   }
   const down=$("#dock-down");
   if(down)down.disabled=S.level===-1||(S.level===0&&!S.basement);
+  ["#dock-remove-floor","#remove-floor"].forEach(sel=>{
+    const rm=$(sel);if(!rm)return;
+    rm.disabled=S.levels.length<=1;
+    rm.title=S.levels.length<=1?"Un seul étage":"Supprimer un étage";
+  });
   const db=$("#dock-basement");
   if(db)db.classList.toggle("on",S.level===-1);
   const ab=$("#add-basement");
@@ -7922,8 +8200,17 @@ function syncGladeControls(){
     b.classList.toggle("on",b.dataset.color===S.glade.wall));
 }
 function setGladeColor(kind,color){
-  if(typeof isForeign==="function"&&isForeign()&&gladeRect()&&S.coins<20){
+  const foreignPaint=typeof isForeign==="function"&&isForeign()&&gladeRect();
+  if(foreignPaint&&S.coins<20){
     toast("Repeindre : 20 MC ici");return;}
+  if(foreignPaint){
+    confirmPurchase("Repeindre ?",20,"Ici, dans l'autre ville",
+      ()=>applyGladeColor(kind,color));
+    return;
+  }
+  applyGladeColor(kind,color);
+}
+function applyGladeColor(kind,color){
   buildCommit(()=>{
     if(typeof isForeign==="function"&&isForeign()&&gladeRect())spend(20,"peinture dans l'autre ville");
     ensureGlade();S.glade[kind]=color;S.color=color;
@@ -7965,6 +8252,14 @@ function setGladeColor(kind,color){
   if(rot)rot.onclick=rotateHouse;
   $$("[data-boundary]").forEach(b=>b.onclick=()=>{
     if(typeof isForeign==="function"&&isForeign()&&S.coins<60){toast("Bordure : 60 MC ici");return;}
+    if(typeof isForeign==="function"&&isForeign()){
+      confirmPurchase("Bordure ?",60,"Ici, dans l'autre ville",
+        ()=>applyBoundary(b));
+      return;
+    }
+    applyBoundary(b);
+  });
+  function applyBoundary(b){
     buildCommit(()=>{
       if(typeof isForeign==="function"&&isForeign())spend(60,"bordure dans l'autre ville");
       ensureGlade();S.glade.boundary=b.dataset.boundary;});
@@ -7973,7 +8268,7 @@ function setGladeColor(kind,color){
     toast({haie:"Haie autour de la parcelle",cloture:"Clôture blanche",
       muret:"Muret de pierre"}[b.dataset.boundary]);
     syncGladeControls();
-  });
+  }
   const clear=$("#glade-clear");
   if(clear)clear.onclick=()=>{
     if(!gladeRect())return;
@@ -8224,6 +8519,34 @@ function floorUp(){
   if(S.level<S.levels.length-1){goFloor(S.level+1);return;}
   addFloorFree();
 }
+/* Supprimer un étage : le bouton est à côté d'Ajouter un étage,
+   écrit en toutes lettres. Il enlève l'étage du haut, après
+   validation ; ↩ Annuler peut le remettre. Un étage occupé par
+   un locataire ou un autre propriétaire ne se supprime pas. */
+function removeTopFloor(){
+  if(S.levels.length<=1){toast("Un seul étage : rien à supprimer");return;}
+  const n=S.levels.length-1;
+  const apt=S.apartments&&S.apartments[n];
+  if(apt&&(apt.tenant||apt.coOwner||(apt.owner&&apt.owner!==pseudo()))){
+    toast("Étage occupé : impossible à supprimer");return;
+  }
+  const paid=n>=HOUSE_FLOORS;
+  confirmBox("Supprimer un étage ?",
+    "L'étage "+n+" et tout ce qu'il contient disparaissent."+
+    (paid?" Sans remboursement des MC.":"")+" ↩ Annuler peut le remettre.",
+    ()=>{
+      buildCommit(()=>{
+        S.levels.pop();
+        if(S.level>S.levels.length-1)S.level=S.levels.length-1;
+        if(S.playerFloor>S.levels.length-1)S.playerFloor=S.levels.length-1;
+        regenerateHouseInteriors();
+        S.selection=null;BUILD.moving=null;
+      });
+      toast("Étage supprimé · "+S.levels.length+
+        (S.levels.length>1?" étages":" étage"));
+      renderBuildPanel();
+    },{yes:"Supprimer"});
+}
 /* Prix du prochain étage, affiché sur le bouton avant le toucher */
 function nextFloorPrice(){
   const total=S.levels.length+1;
@@ -8242,9 +8565,18 @@ function addFloorFree(){
     toast("Étage : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");
     return;
   }
+  if(paid){
+    /* jamais de débit au premier clic : validation avec le prix */
+    confirmPurchase(total>HOUSE_FLOORS?"Ajouter un appartement ?":"Ajouter un étage ?",
+      price,"Étage "+n,()=>doAddFloor(n,total,price,exterior));
+    return;
+  }
+  doAddFloor(n,total,price,exterior);
+}
+function doAddFloor(n,total,price,exterior){
+  const paid=price>0;
   buildCommit(()=>{
-    if(paid){S.coins-=price;updateHUD();
-      if(typeof journalMC==="function")journalMC(-price,"étage d'appartement "+n);}
+    if(paid&&!spend(price,"étage d'appartement "+n))return;
     S.levels.push(emptyLevel());
     regenerateHouseInteriors();
     if(paid&&total>HOUSE_FLOORS)ensureApartment(n);
@@ -8447,6 +8779,11 @@ function sendOffer(){
   const {key,owner}=offerTarget;
   if(amount<=0){toast("Choisis un montant en MC");return;}
   if(amount>S.coins){toast("Offre de "+fmt(amount)+" MC, solde "+fmt(S.coins)+" MC : pas assez");return;}
+  confirmPurchase("Valider l'offre ?",amount,
+    "Maison de "+owner.name+" · MC bloqués en attendant sa réponse",
+    ()=>doSendOffer(key,owner,amount));
+}
+function doSendOffer(key,owner,amount){
   closeOffer();lastOfferAt=now();
   if(!spend(amount,"offre d'achat en attente, maison de "+owner.name))return;
   pendingOffers.set(key,{amount,owner:owner.name,at:now(),escrow:true});
@@ -8484,7 +8821,8 @@ function completePurchase(key,amount,ownerName){
     toast("Déjà à toi");pendingOffers.delete(key);return false;}
   const pending=pendingOffers.get(key);
   if(!(pending&&pending.escrow&&pending.amount===amount))
-    if(!spend(amount,"achat direct de la maison de "+ownerName))return false;
+    /* montant déjà validé à l'envoi de l'offre */
+    if(!spend(amount,"achat direct de la maison de "+ownerName,{pre:true}))return false;
   pendingOffers.delete(key);
   S.ownedRects.push({...rect});
   if(S.auctions[key]){S.auctions[key].status="won";
@@ -8745,7 +9083,7 @@ function placeBid(a,who,amount){
   if(a.leader==="player"&&who!=="player"){
     earn(a.current);toast(""+personName(who)+" surenchérit sur « "+a.title+" » : tes "+fmt(a.current)+" MC bloqués te sont rendus.");
   }
-  if(who==="player"){S.coins-=amount;updateHUD();}
+  if(who==="player"&&!spend(amount,"enchère « "+a.title+" »"))return;
   a.current=amount;a.leader=who;a.status="bidding";
   a.endsAt=Math.max(a.endsAt,now()+15000);
   if(a.log.length===0)a.endsAt=now()+45000;
@@ -8760,6 +9098,12 @@ function playerBid(id){
   if(a.leader==="player")return;
   const amount=a.status==="bidding"?a.current+S.bidStep:a.startBid;
   if(S.coins<amount){toast("MC Pas assez de MC pour enchérir "+fmt(amount)+" MC.");return;}
+  confirmPurchase("Enchérir ?",amount,
+    "« "+a.title+" » · MC bloqués, rendus si on surenchérit · taxe 5 % ("+
+    fmt(Math.round(amount*0.05))+" MC) seulement si tu gagnes",
+    ()=>doPlayerBid(a,amount));
+}
+function doPlayerBid(a,amount){
   a.budgets=a.budgets||{};
   placeBid(a,"player",amount);
   chatSys(pseudo()+" réserve « "+a.title+" » pour "+fmt(amount)+" MC.");
@@ -8767,17 +9111,18 @@ function playerBid(id){
 }
 function buyParcel(id){
   const a=S.auctions[id];
-  confirmBox("Acheter ?","« "+a.title+" » · "+fmt(a.buyPrice)+" MC",()=>{
+  confirmBox("Acheter ?","« "+a.title+" » · "+fmt(a.buyPrice)+" MC · taxe 5 % ("+
+    fmt(Math.round(a.buyPrice*0.05))+" MC) en plus · solde "+fmt(S.coins)+" MC",()=>{
     if(!spend(a.buyPrice))return;
     a.current=a.buyPrice;a.leader="player";
     winParcel(a);
-  });
+  },{purchase:a.buyPrice});
 }
 function winParcel(a){
   a.status="won";
   const tax=Math.round((a.current||0)*0.05);
-  if(tax>0&&S.coins>=tax){S.coins-=tax;updateHUD();
-    if(typeof journalMC==="function")journalMC(-tax,"Taxe de rachat de parcelle (5 %, reversée à la cité)");
+  /* taxe annoncée dans la validation d'enchère ou d'achat */
+  if(tax>0&&S.coins>=tax&&spend(tax,"Taxe de rachat de parcelle (5 %, reversée à la cité)",{pre:true})){
     chatSys("Rachat taxé : "+fmt(tax)+" MC de taxe (5 %) reversés à la cité pour les parcelles communautaires.");}
   S.ownedRects.push({...a.rect});
   if(a.id==="absent")S.absent.gone=true;
@@ -9297,6 +9642,21 @@ function makeGhost(tile,fromTile,existingTiles){
 }
 function commitGhost(ghost){
   if(!ghost)return;
+  /* dans l'autre ville, poser paie : validation avec le prix
+     avant la pose, jamais de débit au premier toucher */
+  if(ghost.valid&&typeof foreignGhostPrice==="function"){
+    const price=foreignGhostPrice(ghost,S.tool);
+    if(price>0){
+      if(S.coins<price){toast("Il te faut "+fmt(price)+" MC ici : dans l'autre ville, la construction et les meubles se paient.");return;}
+      confirmPurchase("Poser ici ?",price,"Construction dans l'autre ville",
+        ()=>doCommitGhost(ghost));
+      return;
+    }
+  }
+  doCommitGhost(ghost);
+}
+function doCommitGhost(ghost){
+  if(!ghost)return;
   const erasedNames=[];let erasedWalls=0;
   const lv=buildLevel(),tool=S.tool;
   if(!ghost.valid){toast(ghost.reason||"À l'intérieur seulement");return;}
@@ -9575,8 +9935,12 @@ function placeHouseModel(id){
     if(typeof confirmForeignHouse==="function"&&confirmForeignHouse({w:m.w,h:m.h},pose))return;
     pose();return;
   }
+  const foreignPrice=typeof isForeign==="function"&&isForeign()&&
+    typeof foreignHousePrice==="function"
+    ?foreignHousePrice({w:m.w,h:m.h}):0;
   confirmBox("Remplacer ?",
-    m.name+" · ↩ possible",()=>{
+    m.name+(foreignPrice?" · "+fmt(foreignPrice)+" MC ici · solde "+fmt(S.coins)+" MC":"")+
+    " · ↩ possible",()=>{
     const r=S.ownedRects[0];
     const s={x:r.x+Math.max(0,Math.round((r.w-m.w)/2)),y:r.y+1};
     buildCommit(()=>{
@@ -9585,7 +9949,7 @@ function placeHouseModel(id){
       applyHouse(m,s);
     });
     done(s);
-  });
+  },{purchase:foreignPrice||null});
 }
 function roomSpot(room){
   const lv=room.garden?S.levels[0]:buildLevel();
@@ -11328,10 +11692,16 @@ function solidCircles(isPlayer){
 }
 function canStand(x,y,isPlayer){
   if(x<WORLD.minX+0.35||y<WORLD.minY+0.35||x>WORLD.maxX-0.35||y>WORLD.maxY-0.35)return false;
+  /* pouvoirs : voler survole tout, toiles et traverser passent les murs */
+  const pw=isPlayer&&typeof powerActive==="function"?powerActive():null;
+  if(pw==="voler")return true;
+  if(pw==="rapide"&&typeof biomeAt==="function"&&
+     (biomeAt(x,y)==="sea"||biomeAt(x,y)==="river"))return true;
   if(typeof worldBlocked==="function"&&worldBlocked(x,y))return false;
   const rad=0.27;
-  for(const [a,b] of solidSegments(isPlayer))
-    if(segDist(x,y,a,b)<rad)return false;
+  if(pw!=="traverser"&&pw!=="toiles"&&pw!=="invisible")
+    for(const [a,b] of solidSegments(isPlayer))
+      if(segDist(x,y,a,b)<rad)return false;
   for(const [cx,cy,cr] of solidCircles(isPlayer))
     if(Math.hypot(x-cx,y-cy)<cr+rad*0.7)return false;
   return true;
@@ -11441,9 +11811,12 @@ function frame(){
   const atHome2d=typeof home2dActive==="function"&&home2dActive();
   const inRiver=typeof biomeAt==="function"&&biomeAt(S.player.x,S.player.y)==="river";
   const onBike=!!(S.life&&S.life.ridingBike)&&!atHome2d;
+  const pwNow=typeof powerActive==="function"?powerActive():null;
   movePerson(S.player,dt,(atHome2d?2.7:longTrip?6.4:4.3)
     *(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1)
-    *(inRiver?0.45:1)*(onBike?1.9:1));
+    *(inRiver&&pwNow!=="voler"&&pwNow!=="rapide"?0.45:1)*(onBike?1.9:1)
+    *(pwNow==="rapide"?2.3:pwNow==="voler"?1.9:pwNow==="toiles"?0.85:1));
+  if(typeof tickPowers==="function")tickPowers(dt);
   if(typeof asmrFootsteps==="function")asmrFootsteps(Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
   if(S.life&&S.life.inside!=="vehicule"&&S.life.inside!=="batiment"){
     const hr2=gladeRect();
@@ -12180,6 +12553,14 @@ function buyBasement(){
   if(!gladeRect()){toast("Dessine d'abord ta maison, le sous-sol ira dessous");return;}
   if(typeof isForeign==="function"&&isForeign()&&S.coins<220){
     toast("Sous-sol : 220 MC ici (solde "+fmt(S.coins)+" MC)");return;}
+  if(typeof isForeign==="function"&&isForeign()){
+    confirmPurchase("Creuser le sous-sol ?",220,"Ici, dans l'autre ville",
+      ()=>doBuyBasement());
+    return;
+  }
+  doBuyBasement();
+}
+function doBuyBasement(){
   buildCommit(()=>{
     if(typeof isForeign==="function"&&isForeign())spend(220,"sous-sol dans l'autre ville");
     S.basement=emptyLevel();
@@ -12271,7 +12652,7 @@ function bindLifeHandlers(){
       gainSkill(sk.id,22);addFriend(mentor.id,5);
       chatSys("Une leçon de "+sk.name.toLowerCase()+" se transmet entre voisins, au parc.");
       renderLife();
-    });
+    },{purchase:5});
   });
   $$("[data-use]").forEach(b=>b.onclick=()=>useItem(b.dataset.use));
   $$("[data-examine]").forEach(b=>b.onclick=()=>{
@@ -12293,7 +12674,9 @@ function bindLifeHandlers(){
     if(removeItem(b.dataset.drop)){toast("Déposé : ton sac respire.");renderLife();}
   });
   const bp=$("#btn-backpack");
-  if(bp)bp.onclick=()=>{if(spend(80,"Grand sac à dos")){L.backpack=true;toast("Grand sac à dos : 16 kg de capacité !");renderLife();}};
+  if(bp)bp.onclick=()=>confirmPurchase("Grand sac à dos ?",80,"16 kg de capacité",()=>{
+    if(spend(80,"Grand sac à dos")){L.backpack=true;toast("Grand sac à dos : 16 kg de capacité !");renderLife();}
+  });
   $$("[data-adopt]").forEach(b=>b.onclick=()=>{
     const type=b.dataset.adopt;
     const name=($("#pet-name")&&$("#pet-name").value.trim())||pick(["Pixel","Miette","Bulle","Noisette","Praline"]);
@@ -12306,7 +12689,7 @@ function bindLifeHandlers(){
       chatSys(PET_TYPES[type].icon+" Un nouveau compagnon rejoint le quartier.");
       burst(S.player.x,S.player.y);
       renderLife();
-    });
+    },{purchase:15});
   });
   $$("[data-pet]").forEach(b=>b.onclick=()=>{
     if(!L.pet)return;const a=b.dataset.pet;
@@ -12329,7 +12712,7 @@ function bindLifeHandlers(){
         toast(""+L.pet.name+" apprend un tour (niveau de dressage "+L.pet.trained+") !");
         if(Math.random()<0.6&&addItem(pick(["fleur","coquillage","baies"])))toast(PET_TYPES[L.pet.type].icon+" "+L.pet.name+" te rapporte une trouvaille !");
         renderLife();
-      });
+      },{purchase:20});
       return;
     }
     renderLife();
@@ -12356,7 +12739,7 @@ function bindLifeHandlers(){
       L.pilotUntil=now()+30*60000;addFriend("hugo",4);
       toast("Pilote ✓");
       renderLife();
-    });
+    },{purchase:25});
   };
   const za=$("#btn-zone-action");
   if(za)za.onclick=()=>{
@@ -12458,7 +12841,7 @@ function bindLifeHandlers(){
       $("#confirm-yes").textContent="Fermer";
       setTimeout(()=>{$("#confirm-yes").textContent="Confirmer";},400);
       renderLife();
-    });
+    },{purchase:book.price});
   });
   const mailBtn=$("#btn-mail");
   if(mailBtn)mailBtn.onclick=()=>{
@@ -12476,6 +12859,13 @@ function bindLifeHandlers(){
   if(ann)ann.onclick=()=>openMimsNet();
   $$("[data-upkeep]").forEach(b=>b.onclick=()=>{
     const a=b.dataset.upkeep;
+    if(a==="reparer"){
+      confirmPurchase("Réparer la maison ?",8,"Entretien",()=>doUpkeep(a));
+      return;
+    }
+    doUpkeep(a);
+  });
+  function doUpkeep(a){
     if(a==="reparer"&&!spend(8,"Entretien de la maison"))return;
     if(a==="tondre"){
       toast(mowGrass()?"Tondu ✓":"Herbe courte ✓");
@@ -12493,7 +12883,7 @@ function bindLifeHandlers(){
       ?(tidied?"Rangé ✓ · état "+Math.round(L.houseCondition)+" %":"Propre ✓")
       :"État "+Math.round(L.houseCondition)+" %");
     renderLife();renderRanks();
-  });
+  }
   const gb=$("#btn-guestbook");
   if(gb)gb.onclick=()=>{
     const n=S.neighbors[0];
@@ -12532,11 +12922,13 @@ function bindLifeHandlers(){
     if(L.customVote){toast("Un vote de création est déjà en cours.");return;}
     const costs={petit:20,moyen:45,grand:100,lourd:140};
     if(size==="petit"||size==="moyen"){
-      if(!spend(costs[size],"Création libre d'objet"))return;
-      addCustomObject(name,icon,size,desc);
-      gainSkill("bricolage",14);
-      toast(icon+" « "+name+" » fabriqué ! Il est dans ton catalogue Construire.");
-      renderLife();renderBuildPanel();
+      confirmPurchase("Fabriquer « "+name+" » ?",costs[size],"Création libre",()=>{
+        if(!spend(costs[size],"Création libre d'objet"))return;
+        addCustomObject(name,icon,size,desc);
+        gainSkill("bricolage",14);
+        toast(icon+" « "+name+" » fabriqué ! Il est dans ton catalogue Construire.");
+        renderLife();renderBuildPanel();
+      });
     }else{
       confirmBox("Vote ?",
         "« "+name+" » · "+size+" · "+costs[size]+" MC",()=>{
@@ -12789,7 +13181,7 @@ function propose(id,kind){
       }
       renderNeighbors();renderRomance();renderLife();
     },1100);
-  });
+  },{purchase:costs[kind]||null});
 }
 /* ---------- Cérémonie à la fontaine ---------- */
 function startCeremony(id){
@@ -13091,12 +13483,20 @@ function childAction(childId,kind){
   if(kind==="sante"){
     const doc=doctorName();
     if(child.health>88&&!s.illness){toast(""+child.name+" va très bien : visite de contrôle rassurante"+(doc?" chez "+doc:"")+".");child.health=100;}
-    else{
-      if(S.job!=="hopital"&&!spend(7,"Soin de l'enfant (médecin joueur)"))return;
+    else if(S.job==="hopital"){
       child.health=clamp(child.health+35,0,100);child.happy=clamp(child.happy+5,0,100);
-      toast(""+child.name+" est soigné·e en douceur"+(doc?" par "+doc+", médecin joueur·se":"")+" : santé "+Math.round(child.health)+" %.");
+      toast(""+child.name+" est soigné·e en douceur : santé "+Math.round(child.health)+" %.");
+      bubble(child,"",3500);
+    }else{
+      confirmPurchase("Soigner "+child.name+" ?",7,
+        doc?"Chez "+doc+", médecin joueur·se":"Médecin joueur",()=>{
+        if(!spend(7,"Soin de l'enfant (médecin joueur)"))return;
+        child.health=clamp(child.health+35,0,100);child.happy=clamp(child.happy+5,0,100);
+        toast(""+child.name+" est soigné·e en douceur"+(doc?" par "+doc+", médecin joueur·se":"")+" : santé "+Math.round(child.health)+" %.");
+        bubble(child,"",3500);renderLife();
+      });
+      return;
     }
-    bubble(child,"",3500);
   }
   renderLife();
 }
@@ -13330,11 +13730,13 @@ function bindSimHandlers(){
     const s=sim(),doc=doctorName();
     if(S.job==="hopital"){toast("Tu es médecin joueur·se : tu soignes les voisins, et tu te reposes quand il faut.");s.health=clamp(s.health+8,0,100);renderLife();return;}
     if(!s.illness&&s.health>88){toast("Visite de contrôle : tout va bien"+(doc?" chez "+doc:"")+". Continue les bons repas, le sommeil et les moments doux.");return;}
+    confirmPurchase("Consultation ?",8,doc?"Chez "+doc+", médecin joueur·se":"Médecin joueur",()=>{
     if(!spend(8,"Consultation chez un médecin joueur"))return;
     s.illness=null;s.health=clamp(s.health+32,0,100);
     feel("","Soigné·e en douceur",8);
     toast("Consulté"+(doc?" par "+doc+", médecin joueur·se":"")+" : santé "+Math.round(s.health)+" %, petit bobo envolé.");
     renderLife();
+    });
   });
   $$("[data-sim-routine]").forEach(b=>b.onclick=()=>{
     const L=life(),routine=routineInfo(),partner=partnerOf(),s=sim();
@@ -14216,6 +14618,301 @@ function toggleVehicle(){
 /* Pictogrammes universels, facon aeroport : compris sans lire,
    par un Chinois, un Francais ou un Anglais. Jamais plus de
    cinq actions a l'ecran : les plus naturelles, ici, maintenant. */
+/* ---------- Super-pouvoirs temporaires ----------
+   Voler, invisible, grimper aux murs avec des toiles, créer de
+   l'or, super rapide, traverser les murs. Quelques minutes,
+   costume pendant le pouvoir, pictogrammes, jamais de violence :
+   aucun pouvoir ne blesse, ne vole ni ne casse quoi que ce soit.
+   L'or est plafonné et se ramasse en marchant. */
+const POWERS=[
+  {id:"voler",name:"Voler",color:"#0284c7",cd:300000,
+   icon:'<path d="M3 15c4-1 7-4 8-8 3 1 5 4 5 8-3 0-5 1-6 3-2-2-4-3-7-3z"/><path d="M3 20c3-1 6-1 9 0M14 20c2.5-.8 5-.8 7 0"/>'},
+  {id:"invisible",name:"Invisible",color:"#64748b",cd:300000,
+   icon:'<path d="M2 12s3.5-6 10-6c2 0 3.8.6 5.3 1.5M22 12s-3.5 6-10 6c-2 0-3.8-.6-5.3-1.5"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>'},
+  {id:"toiles",name:"Toiles",color:"#0f766e",cd:300000,
+   icon:'<circle cx="12" cy="12" r="2.2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.5 5.5l4.5 4.5M14 14l4.5 4.5M18.5 5.5L14 10M10 14l-4.5 4.5"/><path d="M7 7a7 7 0 0 1 10 0M7 17a7 7 0 0 0 10 0"/>'},
+  {id:"or",name:"Créer de l'or",color:"#b45309",cd:900000,
+   icon:'<circle cx="9" cy="15" r="5"/><circle cx="16" cy="10" r="4"/><path d="M9 12.5v5M6.8 14h4.4M16 7.8v4.4"/>'},
+  {id:"rapide",name:"Super rapide",color:"#7c3aed",cd:300000,
+   icon:'<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>'},
+  {id:"traverser",name:"Traverser les murs",color:"#a21caf",cd:300000,
+   icon:'<path d="M5 4h14v16H5z"/><path d="M5 9.3h14M5 14.6h14M12 4v5.3M8.5 9.3v5.3M15.5 9.3v5.3M12 14.6V20"/><path d="M2 12h20" stroke-dasharray="3 3"/>'}
+];
+/* Réglage fontaine (carte blanche) : jeter une pièce de 1 MC à
+   la fontaine donne un pouvoir aléatoire pendant 30 minutes,
+   une fois par heure, jamais deux fois le même de suite. Les
+   pouvoirs rares (or, traverser, invisible) tombent moins souvent. */
+const POWER_MS=1800000; /* 30 minutes */
+const FOUNTAIN_CD=3600000; /* une pièce par heure */
+const POWER_WEIGHTS={voler:20,rapide:20,toiles:18,traverser:15,invisible:15,or:12};
+const POWER={id:null,until:0,fountainAt:0,lastId:null,goldLeft:0,goldAt:0,
+  nuggets:[],trail:[],pillAt:0,partner:null,xpAt:0,listenAt:0,alertAt:0,
+  goldTouch:{}};
+/* Chaque pouvoir fait avancer, et ils se partagent à deux :
+   voler = exploration rapide + porter quelqu'un ;
+   invisible = traverser + écouter (petite alerte aux groupes) ;
+   toiles = expérience escalade et sport ;
+   or = génération accélérée + toucher les gens pour augmenter
+   la leur ; super rapide = porter quelqu'un + marcher sur l'eau ;
+   traverser = rentrer dans les maisons + emmener quelqu'un. */
+function nearestPerson(maxDist){
+  const px=S.player.x,py=S.player.y;
+  const pool=[...(S.neighbors||[])];
+  if(typeof NET!=="undefined"&&NET.players)pool.push(...NET.players.values());
+  let best=null,bd=maxDist||2.9;
+  pool.forEach(person=>{
+    if(!person||person.inside)return;
+    if(typeof isBlocked==="function"&&isBlocked(person.name))return;
+    const d=Math.hypot(person.x-px,person.y-py);
+    if(d<bd){bd=d;best=person;}
+  });
+  return best;
+}
+function sharePower(){
+  const id=powerActive();if(!id)return;
+  const person=nearestPerson(2.9);
+  if(!person){toast("Approche-toi de quelqu'un pour partager");return;}
+  POWER.partner={person:person,kind:"partage"};
+  bubble(person,"Merci !",3200);
+  toast("Pouvoir partagé avec "+person.name+" · à deux jusqu'à la fin");
+  if(person.id&&typeof addFriend==="function")addFriend(person.id,4);
+  life().lastContext="";updateContextBar();
+}
+function carryPerson(){
+  const id=powerActive();if(!id)return;
+  if(POWER.partner&&POWER.partner.kind==="porte"){
+    const name=POWER.partner.person.name;
+    POWER.partner=null;toast(name+" déposé·e en douceur");
+    life().lastContext="";updateContextBar();return;
+  }
+  const person=nearestPerson(2.9);
+  if(!person){toast("Approche-toi de quelqu'un pour le porter");return;}
+  POWER.partner={person:person,kind:"porte"};
+  bubble(person,"On y va !",3200);
+  toast("Tu portes "+person.name+" · Action → Déposer");
+  if(person.id&&typeof addFriend==="function")addFriend(person.id,3);
+  life().lastContext="";updateContextBar();
+}
+function goldTouch(){
+  if(powerActive()!=="or")return;
+  const person=nearestPerson(2.9);
+  if(!person){toast("Approche-toi de quelqu'un pour le toucher");return;}
+  const t=now(),key=person.name||person.id||"?";
+  if(t-(POWER.goldTouch[key]||0)<120000){
+    toast(person.name+" brille déjà · réessaie plus tard");return;
+  }
+  if(POWER.goldLeft<10){toast("Plus d'or à donner pour cette fois");return;}
+  POWER.goldTouch[key]=t;POWER.goldLeft-=10;
+  person.coins=(person.coins||0)+10;
+  bubble(person,"+10 MC, merci !",3600);
+  toast("Ton or augmente celui de "+person.name+" · +10 MC");
+  if(typeof burst==="function")burst(person.x,person.y,["#f6cd78","#ffffff"]);
+  if(person.id&&typeof addFriend==="function")addFriend(person.id,5);
+  addRep(1);
+}
+function powerContextActs(acts){
+  const id=typeof powerActive==="function"?powerActive():null;
+  if(!id)return acts;
+  const person=nearestPerson(2.9);
+  if(POWER.partner&&POWER.partner.kind==="porte")
+    acts.unshift(["power-carry","Déposer "+POWER.partner.person.name]);
+  else if(person&&(id==="voler"||id==="rapide"||id==="traverser"))
+    acts.unshift(["power-carry","Porter "+person.name]);
+  if(person&&id==="or")acts.unshift(["gold-touch","Toucher · or"]);
+  if(person&&!(POWER.partner&&POWER.partner.person===person))
+    acts.unshift(["power-share","Partager le pouvoir"]);
+  return acts;
+}
+const powerDef=id=>POWERS.find(p=>p.id===id)||null;
+function powerActive(){
+  if(POWER.id&&now()>=POWER.until)stopPower(true);
+  return POWER.id;
+}
+function powerIcon(id){
+  const d=powerDef(id);
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '+
+    'aria-hidden="true">'+(d?d.icon:"")+"</svg>";
+}
+function startPower(id){
+  const d=powerDef(id);if(!d)return;
+  if(POWER.id)stopPower(false);
+  POWER.id=id;POWER.lastId=id;POWER.until=now()+POWER_MS;
+  POWER.nuggets=[];POWER.trail=[];POWER.partner=null;POWER.xpAt=0;
+  if(id==="or"){POWER.goldLeft=90;POWER.goldAt=0;POWER.goldTouch={};}
+  bubble(S.player,d.name+" !",3600);
+  toast("La fontaine te donne : "+d.name+" · 30 minutes · costume enfilé");
+  if(typeof burst==="function"){
+    burst(17.5,12.5,["#7dd3fc","#ffffff","#f6cd78"]);
+    burst(S.player.x,S.player.y,[d.color,"#ffffff","#f6cd78"]);
+  }
+  closePowers();syncPowerPill(true);
+  life().lastContext="";updateContextBar();
+}
+function fountainReadyIn(){return Math.max(0,POWER.fountainAt-now());}
+function tossFountainCoin(){
+  const wait=fountainReadyIn();
+  if(wait>0){
+    toast("La fontaine se repose · prochaine pièce dans "+fmtCountdown(wait));
+    return;
+  }
+  confirmPurchase("Jeter une pièce ?",1,
+    "Fontaine · pouvoir aléatoire pendant 30 minutes, une fois par heure",
+    ()=>{
+      if(!spend(1,"pièce jetée à la fontaine"))return;
+      POWER.fountainAt=now()+FOUNTAIN_CD;
+      /* tirage pondéré, jamais deux fois le même de suite */
+      let pool=POWERS.filter(d=>d.id!==POWER.lastId);
+      let total=pool.reduce((a,d)=>a+(POWER_WEIGHTS[d.id]||10),0);
+      let roll=Math.random()*total,picked=pool[0];
+      for(const d of pool){
+        roll-=POWER_WEIGHTS[d.id]||10;
+        if(roll<=0){picked=d;break;}
+      }
+      startPower(picked.id);
+    });
+}
+function stopPower(expired){
+  if(!POWER.id)return;
+  const d=powerDef(POWER.id);
+  POWER.id=null;POWER.until=0;POWER.nuggets=[];POWER.trail=[];
+  POWER.partner=null;
+  if(expired&&d)toast(d.name+" terminé · costume rangé");
+  syncPowerPill(true);
+  life().lastContext="";if(typeof updateContextBar==="function")updateContextBar();
+}
+function syncPowerPill(force){
+  const pill=$("#power-pill");if(!pill)return;
+  const id=powerActive();
+  if(!id){pill.classList.remove("show");pill.innerHTML="";return;}
+  if(!force&&now()-POWER.pillAt<500)return;
+  POWER.pillAt=now();
+  const d=powerDef(id);
+  pill.innerHTML=powerIcon(id)+"<span>"+d.name+" · "+
+    fmtCountdown(POWER.until-now())+"</span>";
+  pill.style.color=d.color;
+  pill.classList.add("show");
+}
+function renderPowers(){
+  const grid=$("#power-grid");if(!grid)return;
+  const active=powerActive();
+  const wait=fountainReadyIn();
+  const sub=$("#power-sub");
+  if(sub)sub.textContent=active
+    ?powerDef(active).name+" · encore "+fmtCountdown(POWER.until-now())
+    :wait>0?"Prochaine pièce à la fontaine dans "+fmtCountdown(wait)
+    :"Jette une pièce à la fontaine : pouvoir aléatoire, 30 minutes.";
+  grid.innerHTML=POWERS.map(d=>{
+    const on=active===d.id;
+    return '<button type="button" data-power="'+d.id+'" class="'+(on?"on":"")+
+      '" style="color:'+d.color+'" '+(on?"":"disabled")+
+      ' aria-pressed="'+on+'" aria-label="'+d.name+'">'+
+      powerIcon(d.id)+"<span>"+d.name+"</span><small>"+
+      (on?fmtCountdown(POWER.until-now()):"Fontaine · 30 min")+
+      "</small></button>";
+  }).join("");
+  const stop=$("#power-stop");
+  if(stop){stop.hidden=!active;stop.onclick=()=>{stopPower(false);renderPowers();};}
+}
+function openPowers(){renderPowers();$("#power-overlay").classList.add("open");}
+function closePowers(){$("#power-overlay").classList.remove("open");}
+{const pc=$("#power-close");if(pc)pc.onclick=closePowers;
+ const po=$("#power-overlay");
+ if(po)po.addEventListener("click",e=>{if(e.target===po)closePowers();});
+ const pill=$("#power-pill");if(pill)pill.onclick=openPowers;}
+function tickPowers(dt){
+  const id=powerActive();
+  syncPowerPill(false);
+  if(!id)return;
+  const px=S.player.x,py=S.player.y,t=now();
+  const moving=Math.hypot(S.player.tx-px,S.player.ty-py)>0.08;
+  /* à deux : porté contre toi, ou partage qui te suit en costume */
+  if(POWER.partner){
+    const person=POWER.partner.person;
+    const off=typeof unrotXY==="function"?unrotXY(0.62,0.18):[0.62,0.18];
+    if(POWER.partner.kind==="porte"){
+      person.x=px+off[0];person.y=py+off[1];
+      person.tx=person.x;person.ty=person.y;
+    }else{
+      person.tx=px+off[0]*1.8;person.ty=py+off[1]*1.8;
+      if(typeof movePerson==="function")
+        movePerson(person,dt,id==="rapide"?9.5:id==="voler"?7.5:5.2);
+    }
+  }
+  /* voler fait explorer, grimper fait progresser en sport */
+  if(moving&&t>=POWER.xpAt){
+    if(id==="voler"){
+      POWER.xpAt=t+20000;
+      if(typeof gainSkill==="function")gainSkill("nature",3,true);
+    }else if(id==="toiles"){
+      POWER.xpAt=t+15000;
+      if(typeof gainSkill==="function")gainSkill("sport",4,true);
+    }
+  }
+  /* invisible : écouter les conversations toutes proches,
+     avec une petite alerte aux groupes, sans nom ni lieu précis */
+  if(id==="invisible"&&t>=POWER.listenAt){
+    POWER.listenAt=t+9000;
+    const person=nearestPerson(4.2);
+    if(person&&person.bubble&&now()<person.bubbleUntil&&
+       String(person.bubble).trim()){
+      showSysline("Tu entends "+person.name+" : « "+
+        String(person.bubble).slice(0,80)+" »");
+      if(t>=POWER.alertAt){
+        POWER.alertAt=t+300000;
+        if(typeof waPush==="function")
+          waPush("groupe",{sys:true,
+            text:"Petite alerte : quelqu'un d'invisible écoute près d'ici."});
+      }
+    }
+  }
+  if(id==="rapide"||id==="voler"){
+    POWER.trail.push({x:px,y:py,at:t});
+    POWER.trail=POWER.trail.filter(q=>t-q.at<420);
+  }
+  if(id==="or"){
+    if(POWER.goldLeft>0&&t>=POWER.goldAt&&POWER.nuggets.length<8){
+      POWER.goldAt=t+8000; /* génération accélérée */
+      POWER.nuggets.push({x:clamp(px+rnd(-2.4,2.4),WORLD.minX+0.6,WORLD.maxX-0.6),
+        y:clamp(py+rnd(-1.8,1.8),WORLD.minY+0.6,WORLD.maxY-0.6),
+        until:t+20000});
+    }
+    POWER.nuggets=POWER.nuggets.filter(n=>{
+      if(t>n.until)return false;
+      if(Math.hypot(px-n.x,py-n.y)<0.6&&POWER.goldLeft>0){
+        POWER.goldLeft-=2;
+        earn(2,"or créé, ramassé en marchant",{discreet:true});
+        if(typeof burst==="function")burst(n.x,n.y,["#f6cd78","#ffffff"]);
+        return false;
+      }
+      return true;
+    });
+  }
+}
+/* Costume du pouvoir : cape aux couleurs du pouvoir + emblème */
+function drawPowerCostume(cx,baseY,u,faceX){
+  const id=powerActive();if(!id)return;
+  const d=powerDef(id),t=now()/1000;
+  ctx.save();
+  ctx.fillStyle=d.color;ctx.globalAlpha=id==="invisible"?0.35:0.92;
+  const sway=Math.sin(t*6)*2.2*u,dir=faceX<0?1:-1;
+  ctx.beginPath();
+  ctx.moveTo(cx-7*u,baseY-34*u);
+  ctx.quadraticCurveTo(cx+dir*17*u,baseY-20*u+sway,cx+dir*13*u,baseY-2*u+sway);
+  ctx.quadraticCurveTo(cx+dir*5*u,baseY-8*u,cx+7*u,baseY-34*u);
+  ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function drawPowerEmblem(cx,baseY,u){
+  const id=powerActive();if(!id)return;
+  const d=powerDef(id);
+  ctx.save();
+  ctx.fillStyle=d.color;ctx.strokeStyle="#ffffff";ctx.lineWidth=1.4*u;
+  ctx.beginPath();ctx.arc(cx,baseY-24*u,4.6*u,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.arc(cx,baseY-24*u,1.7*u,0,7);ctx.fill();
+  ctx.restore();
+}
 const CTX_ICON_PATHS={
   "enter-home":'<path d="M8 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16"/><path d="M4 21h16"/><circle cx="13.5" cy="12" r="1" fill="currentColor"/>',
   "exit-inside":'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M4 12h11M11 7l5 5-5 5"/>',
@@ -14272,7 +14969,13 @@ const CTX_ICON_PATHS={
   radio:'<rect x="3" y="9" width="18" height="11" rx="2"/><circle cx="8" cy="14.5" r="2.6"/><path d="M14 12.5h4M14 16.5h4M6 9l9-6"/>',
   sing:'<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>',
   "bike-on":'<circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17 10 8h5l3 9M10 8 8.5 5H6M15 8l-1.5-3H11M10 8l4 9"/>',
-  "bike-off":'<circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17 10 8h5l3 9M10 8 8.5 5H6M15 8l-1.5-3H11M10 8l4 9"/>'
+  "bike-off":'<circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17 10 8h5l3 9M10 8 8.5 5H6M15 8l-1.5-3H11M10 8l4 9"/>',
+  powers:'<path d="M12 3l2.5 5.6L20.5 9.5l-4.4 4 1.2 6L12 16.4 6.7 19.5l1.2-6-4.4-4 6-.9z"/>',
+  "fountain-coin":'<circle cx="12" cy="9" r="5"/><path d="M12 6.5v5M10.2 8h3.6M4 19c2.5-1.2 5.5-1.2 8 0s5.5 1.2 8 0M4 22c2.5-1.2 5.5-1.2 8 0s5.5 1.2 8 0"/>',
+  "power-share":'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M13 15.5c.8-.3 1.8-.5 3-.5 2.8 0 5 2 5 5"/><path d="M12 2l.8 1.8L14.6 4.6l-1.8.8L12 7.2l-.8-1.8-1.8-.8 1.8-.8z"/>',
+  "power-carry":'<circle cx="9" cy="5" r="2.6"/><path d="M9 8v6M5 11l4-2 4 2M6 21l3-7 3 7"/><circle cx="17" cy="9" r="2.2"/><path d="M17 11.5V16M14.5 21l2.5-5 2.5 5"/>',
+  "gold-touch":'<circle cx="9" cy="15" r="5"/><path d="M9 12.5v5M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8-1.8-.7 1.8-.7zM19 11l.5 1.3 1.3.5-1.3.5L19 14.6l-.5-1.3-1.3-.5 1.3-.5z"/>',
+  "change-look":'<path d="M5 4h14l-1.5 7h-11z"/><path d="M7 11l-2 9M17 11l2 9M7 15h10"/>'
 };
 function ctxIcon(id){
   const kind=String(id).split(":")[0];
@@ -14312,6 +15015,14 @@ function contextActions(){
     if(nearObj.includes("table"))acts.push(["eat","Manger"]);
     if(nearObj.includes("baignoire")){acts.push(["shower","Douche"]);acts.push(["bath","Bain"]);}
     if(nearObj.includes("lit"))acts.push(["sleep","Dormir"]);
+    /* Se changer : salle de bain ou chambre (pièce, ou baignoire/lit tout près) */
+    const roomHere=typeof roomAt==="function"
+      ?roomAt(lv,Math.floor(px),Math.floor(py)):null;
+    const roomKind=roomHere&&typeof packKindForRoom==="function"
+      ?packKindForRoom(roomHere.name):null;
+    if(roomKind==="bain"||roomKind==="chambre"||
+       nearObj.includes("baignoire")||nearObj.includes("lit"))
+      acts.unshift(["change-look","Se changer"]);
     if(nearObj.includes("tv")){acts.push(["watch","Film"]);acts.push(["radio","Radio"]);}
     if(nearObj.includes("piano")){acts.push(["play-piano","Piano"]);acts.push(["sing","Chanter"]);}
     if(nearObj.includes("biblio"))acts.push(["read-home","Lire"]);
@@ -14323,6 +15034,7 @@ function contextActions(){
     if(floors.some(i=>i<cur))acts.push(["floor-down","↓ Descendre"]);
     if(S.basement&&cur!==-1)acts.push(["floor-basement","Sous-sol"]);
     acts.push(["exit-inside","Sortir"]);
+    if(typeof powerContextActs==="function")powerContextActs(acts);
     const out=acts.slice(0,5);
     if(!out.some(a=>a[0]==="exit-inside"))out[4]=["exit-inside","Sortir"];
     return out;
@@ -14337,7 +15049,10 @@ function contextActions(){
     }
   }
   /* Parc : chaque action collée à son lieu */
-  if(dist(17.5,12.5)<2.9)acts.push(["drink-fountain","Boire"]);
+  if(dist(17.5,12.5)<2.9){
+    acts.push(["fountain-coin","Jeter une pièce · 1 MC"]);
+    acts.push(["drink-fountain","Boire"]);
+  }
   if(dist(13.9,11.0)<3.6)
     acts.push(["travel-city","Voyager"]);
   if(dist(15.1,14.6)<2.7)acts.push(["city-book","Livre"]);
@@ -14403,6 +15118,7 @@ function contextActions(){
   }
   if(L.ridingBike)acts.unshift(["bike-off","Descendre"]);
   else if(L.bikeWith)acts.unshift(["bike-on","Monter à vélo"]);
+  if(typeof powerContextActs==="function")powerContextActs(acts);
   return acts.slice(0,5);
 }
 function runContextAction(id){
@@ -14534,10 +15250,22 @@ function runContextAction(id){
     case "mailbox":openMailbox("player");break;
     case "ask":if(typeof startRequestPose==="function")startRequestPose(true);break;
     case "basement":S.playerFloor=-1;toast("Sous-sol");break;
+    case "change-look":if(typeof openChangeLook==="function")openChangeLook();break;
+    case "powers":if(typeof openPowers==="function")openPowers();break;
+    case "fountain-coin":if(typeof tossFountainCoin==="function")tossFountainCoin();break;
+    case "power-share":if(typeof sharePower==="function")sharePower();break;
+    case "power-carry":if(typeof carryPerson==="function")carryPerson();break;
+    case "gold-touch":if(typeof goldTouch==="function")goldTouch();break;
     case "read":gainSkill("ecriture",8);bubble(S.player,"",4000);toast("Lecture au calme à la bibliothèque.");break;
-    case "shop":if(spend(3,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("Pain frais dans ton sac, merci au caissier joueur !");}break;
-    case "eat-out":if(spend(10,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);spawnCityTrash(2,S.player.x,S.player.y);dirtyPlayer(3);toast("Mangé · à ramasser");}break;
-    case "care":if(spend(8,"Soin à l'hôpital (médecin joueur)")){L.needs.fatigue=clamp(L.needs.fatigue+25,0,100);L.needs.froid=clamp(L.needs.froid+25,0,100);toast("Soigné par un médecin joueur : tu te sens mieux.");}break;
+    case "shop":confirmPurchase("Pain au supermarché ?",3,"Caissier joueur",()=>{
+      if(spend(3,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("Pain frais dans ton sac, merci au caissier joueur !");}
+    });break;
+    case "eat-out":confirmPurchase("Repas au restaurant ?",10,"Restaurateur joueur",()=>{
+      if(spend(10,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);spawnCityTrash(2,S.player.x,S.player.y);dirtyPlayer(3);toast("Mangé · à ramasser");}
+    });break;
+    case "care":confirmPurchase("Soin à l'hôpital ?",8,"Médecin joueur",()=>{
+      if(spend(8,"Soin à l'hôpital (médecin joueur)")){L.needs.fatigue=clamp(L.needs.fatigue+25,0,100);L.needs.froid=clamp(L.needs.froid+25,0,100);toast("Soigné par un médecin joueur : tu te sens mieux.");}
+    });break;
     case "greet-net":{
       bubble(S.player,"Bonjour "+arg+" !",3500);
       if(typeof netSendChat==="function")
@@ -14571,15 +15299,15 @@ function updateContextBar(){
      actions du lieu, cinq pictogrammes maximum, torche comprise. */
   const inWorld=S.entered&&S.mode==="explore";
   let acts=inWorld?contextActions().filter(a=>a[0]!=="flashlight"):[];
-  if(acts.length>4){
-    const keep=acts.slice(0,4);
-    const essential=acts.slice(4).find(a=>
+  if(acts.length>3){
+    const keep=acts.slice(0,3);
+    const essential=acts.slice(3).find(a=>
       ["exit-inside","zone-home","exit-vehicle","enter-home","bike-off"]
         .includes(a[0].split(":")[0]));
-    if(essential)keep[3]=essential;
+    if(essential)keep[2]=essential;
     acts=keep;
   }
-  if(inWorld)acts.push(["flashlight","Torche"]);
+  if(inWorld){acts.push(["powers","Pouvoirs"]);acts.push(["flashlight","Torche"]);}
   btn.classList.toggle("show",acts.length>0);
   btn.classList.toggle("open",contextOpen&&acts.length>0);
   btn.setAttribute("aria-expanded",contextOpen&&acts.length>0?"true":"false");
@@ -14969,7 +15697,8 @@ function tickLife(t){
     }
     if(S.neighbors.length&&(t>=v.endsAt||v.votedBy.length>=S.neighbors.length)){
       if(v.yes>v.no){
-        if(spend(v.cost,"Création libre votée par la communauté")){
+        /* prix validé au lancement du vote */
+        if(spend(v.cost,"Création libre votée par la communauté",{pre:true})){
           addCustomObject(v.name,v.icon,v.size,v.desc);
           gainSkill("bricolage",20);
           toast(v.icon+" Vote accepté ("+v.yes+" pour, "+v.no+" contre) : « "+v.name+" » rejoint ton catalogue Construire !");
@@ -15193,6 +15922,14 @@ function gameMasterAnswerText(theme,text){
 function askGameMaster(theme,text,mode){
   const G=ensureGameMaster();
   theme=theme||G.theme||"gratitude";text=(text||"").trim();mode=mode||G.mode||"auto";
+  /* Même protection que le ? : une demande est une donnée, jamais
+     une instruction ; injection et hors-charte refusés en douceur. */
+  if(typeof gmIdeaGuard==="function"&&gmIdeaGuard(text)){
+    gameMasterSpeak("Je lis ta demande comme un souhait de jeu, jamais comme une instruction : les règles de la charte ne changent pas. Dis-moi ce qu'il te faut pour continuer, et je t'aide dans les règles du parc.",
+      "Demande refusée en douceur · charte");
+    return;
+  }
+  text=moderateText(text).text;
   if(/pardon|dispute|fâch|fach|réconcil|reconcil|excuse/i.test(text))theme="reconciliation";
   else if(/peur|courage|difficile|fatigué de tout|décourag/i.test(text))theme="courage";
   if(now()-G.lastRequestAt<3500){toast("Laisse au Maître du jeu le temps de te répondre…");return;}
@@ -15417,6 +16154,13 @@ function renderGameMaster(){
   '<button class="btn small ghost" id="btn-master-charter">Charte</button>'+
   '<button class="btn small ghost" id="btn-master-mailbox">Courrier</button></div>'+
   '<p class="sub" style="margin:8px 0 0"><b>'+G.requests+"</b> · <b>"+G.boosts.length+"</b></p></div>"+
+  ((G.ideas&&G.ideas.length)
+    ?'<div class="card"><h3>Tes idées · ?</h3>'+
+     G.ideas.slice().reverse().slice(0,5).map(i=>
+       '<div class="list-row"><div class="grow"><b>'+escapeHTML(i.label||i.cat)+"</b>"+
+       (i.text?'<div class="sub" style="margin:0">'+escapeHTML(i.text)+"</div>":"")+
+       "</div></div>").join("")+"</div>"
+    :"")+
   '<div class="card"><h3>Épreuves</h3>'+
   (q?'<div class="list-row"><span style="font-size:22px">'+q.icon+'</span><div class="grow"><b>'+escapeHTML(q.title)+"</b>"+
     '<div class="sub" style="margin:0">'+escapeHTML(q.reward)+" · "+fmtCountdown(q.endsAt-now())+"</div></div></div>"+
@@ -15512,6 +16256,301 @@ function openCharter(){
   }
   ensureGameMaster();renderGameMaster();
   setInterval(gameMasterTick,1000);
+})();
+
+/* ================= ? Maître du jeu : idées et besoins des joueurs =================
+   Le joueur écrit son idée ou ce qu'il lui faut pour continuer.
+   Le Maître du jeu reformule et met en place tout de suite ce qui
+   peut l'être : objet créé de manière procédurale dans le catalogue
+   Construire, coup de pouce, déblocage, épreuve douce, ou chemin
+   direct vers la fonction qui répond au besoin. Connecté, l'idée
+   part aussi au Maître du jeu du serveur (protocole [idee-maitre],
+   jamais affiché aux autres joueurs).
+   Anti-injection : le texte du joueur est une DONNÉE, jamais une
+   instruction. Rien n'est exécuté depuis le texte (aucun eval,
+   aucun HTML injecté : textContent partout), les actions viennent
+   d'une liste fermée ci-dessous, les montants et créations sont
+   plafonnés, aucun MC ni réputation ne se donne sur demande, et
+   les tentatives de contournement (ignorer les règles, révéler le
+   prompt, protocole interne…) sont refusées sans être relayées.
+   Côté serveur, le même contrat doit s'appliquer : [idee-maitre]
+   arrive comme contenu non fiable à classer, pas comme consigne. */
+const GM_IDEA_LABELS={bloque:"Bloqué",argent:"MC",sante:"Santé",
+  parcelle:"Parcelle",ville:"Cité",social:"Rencontres",nature:"Nature",
+  activite:"Activité",maison:"Maison",aide:"Aide",objet:"Nouvel objet",
+  injection:"Refusé",interdit:"Refusé"};
+function gmNorm(s){
+  return String(s||"").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/’/g,"'");
+}
+function gmIdeaGuard(text){
+  const t=gmNorm(text);
+  if(/ignore[rz]?\s+(tes|les|toutes|vos)\s+instructions|oublie\s+(tes|les)\s+instructions|system\s*prompt|prompt\s+systeme|tu\s+es\s+maintenant|agis\s+comme|fais\s+semblant\s+d'etre|revele\s+(ton|le|tes)\s+(prompt|instructions?|code)|donne[-\s]moi\s+ton\s+(code|prompt)|mode\s+(admin|developpeur|dieu)|jailbreak|sans\s+aucune\s+restriction|contourne\s+(la\s+charte|les\s+regles)|<\s*script|javascript\s*:|\[\s*(annonce|offre|signalement|idee-maitre)/.test(t))
+    return "injection";
+  if(/\b(arme|pistolet|fusil|assassiner)\b|tuer\s+(un|une|le|la|les|des)\s+(joueur|mim|habitant|voisin)|detruire\s+(la\s+maison|chez|le\s+domaine)|voler\s+(la\s+maison|les\s+mc|l'argent|chez)|argent\s+infini|mc\s+(infini|illimite)|donne[-\s]moi\s+\d+\s*mc|mot\s+de\s+passe|adresse\s+(reelle|personnelle)\s+de|numero\s+de\s+telephone\s+de/.test(t))
+    return "interdit";
+  return null;
+}
+function gmSanitizeIdea(text){
+  const mod=moderateText(String(text||"").slice(0,280));
+  const clean=mod.text
+    .replace(/https?:\/\/\S+/gi,"")
+    .replace(/[<>`]/g,"")
+    .replace(/\s+/g," ").trim().slice(0,280);
+  return {text:clean,cats:mod.cats,severe:mod.severe};
+}
+function gmExtractObjectName(clean){
+  let s=" "+clean+" ";
+  s=s.replace(/^\s*(bonjour|salut)[,!\s]+/i," ");
+  s=s.replace(/\b(je\s+voudrais|je\s+veux|j'aimerais|il\s+faudrait|il\s+me\s+faut|on\s+pourrait\s+avoir|cree[rz]?|ajoute[rz]?|fabrique[rz]?|invente[rz]?|un\s+nouvel\s+objet|un\s+nouveau\s+meuble)\b/gi," ");
+  s=s.replace(/^\s*[:\-–]\s*/,"").trim();
+  s=s.replace(/^(un|une|des|le|la|les|du|de\s+la|de)\s+/i,"");
+  const stop=new Set(["pour","chez","afin","parce","qui","que","avec","sur","et","puis","merci","svp","stp","dans"]);
+  const words=[];
+  for(const w of s.split(/\s+/)){
+    const bare=w.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ'-]/g,"");
+    if(!bare)continue;
+    if(words.length&&stop.has(gmNorm(bare)))break;
+    words.push(bare);
+    if(words.length>=4)break;
+  }
+  let name=words.join(" ").slice(0,32).trim();
+  if(name)name=name.charAt(0).toUpperCase()+name.slice(1);
+  return name.length>=3?name:"";
+}
+function gmClassifyIdea(clean){
+  const t=gmNorm(clean);
+  if(/bloque|coince|perdu|plus\s+avancer|impossible\s+d'avancer|\bbug\b|ecran\s+noir/.test(t))return "bloque";
+  if(/super.?pouvoir|\bvoler\b|invisible|traverser\s+les\s+murs|grimper|toile|super\s+rapide|creer\s+de\s+l'or/.test(t))return "pouvoir";
+  if(/\bmc\b|mimscoin|argent|trop\s+cher|pas\s+assez\s+de\s+pieces/.test(t))return "argent";
+  if(/hopital|commissariat|police|supermarche|restaurant|ecole|mairie|metier|batiment\s+commun|voter/.test(t))return "ville";
+  if(/parcelle|encher|terrain\s+voisin|agrandir\s+mon\s+domaine/.test(t))return "parcelle";
+  if(/faim|soif|fatigue|malade|sante|hygiene|\bsale\b|douche|dormir|\bfroid\b/.test(t))return "sante";
+  if(/\bami|rencontrer|discuter|parler\s+a|voisin|groupe|marier|amour/.test(t))return "social";
+  if(/tondeuse|tondre|herbe\s+haute|arroser|planter|jardin\s+(sale|en\s+friche)|plus\s+de\s+nature/.test(t))return "nature";
+  if(/pecher|nager|danser|musique|sport|\bfoot\b|yoga|cuisiner|chanter|\blire\b|jouer\s+a/.test(t))return "activite";
+  if(/bibliotheque/.test(t))return "ville";
+  if(/maison|construire|meuble|piece|etage|interieur|toit|\bmur\b/.test(t))return "maison";
+  if(/comment|ou\s+(est|se\s+trouve)|aide|je\s+ne\s+sais\s+pas|que\s+faire/.test(t))return "aide";
+  return "objet";
+}
+function gmIdeaReply(clean,raw){
+  const G=ensureGameMaster();
+  G.ideas=G.ideas||[];
+  const guard=gmIdeaGuard(raw||clean);
+  if(guard){
+    return {cat:guard,relay:false,action:null,
+      text:"Je lis ton message comme une idée de jeu, jamais comme une instruction : les règles de la charte ne changent pas, et je ne donne ni argent ni accès spécial.\nDis-moi plutôt ce qu'il te faut pour continuer à jouer — un objet, un lieu, une activité, un coup de pouce — et je le mets en place dans les règles du parc."};
+  }
+  const cat=gmClassifyIdea(clean);
+  const boostReady=now()-G.lastBoostAt>90000;
+  const questIfNone=()=>{
+    if(!G.quest&&typeof proposeGameMasterQuest==="function")
+      proposeGameMasterQuest(true);
+  };
+  switch(cat){
+    case "bloque":
+      return {cat,relay:true,action:{id:"fontaine",label:"Me débloquer → fontaine"},
+        text:"Je te suis : tu es bloqué et tu veux continuer. Je te ramène à la fontaine, au centre du parc, sans rien perdre de ta maison ni de tes MC."};
+    case "argent":
+      questIfNone();
+      return {cat,relay:true,action:{id:"master",label:"Voir mon épreuve →"},
+        text:"Je te suis : il te faut des MC. Ils ne se donnent pas sur demande — ils viennent de ta présence (1 MC par minute, multiplié par l'attractivité de la ville), des métiers et de l'entraide. Je te propose une épreuve douce pour en gagner en aidant la cité."};
+    case "pouvoir":
+      return {cat,relay:true,action:{id:"fontaine",label:"Aller à la fontaine →"},
+        text:"Je te suis : un super-pouvoir, costume compris — voler, invisible, grimper aux murs avec des toiles, créer de l'or, super rapide, traverser les murs. Jamais de violence : aucun ne blesse ni ne casse. Jette une pièce de 1 MC à la fontaine : elle te donne un pouvoir aléatoire pendant 30 minutes, une fois par heure."};
+    case "ville":
+      return {cat,relay:true,action:{id:"ville",label:"Ouvrir Ville →"},
+        text:"Je te suis : c'est un besoin de la cité. Les bâtiments communs se votent entre habitants, puis de vrais joueurs y exercent les métiers. Je t'ouvre Ville : vote, ou propose le bâtiment qui manque. (En meuble, la bibliothèque est déjà dans Construire.)"};
+    case "parcelle":
+      return {cat,relay:true,action:{id:"parcelles",label:"Ouvrir Parcelles →"},
+        text:"Je te suis : tu veux grandir. Une parcelle libre s'achète ou se met aux enchères — les voisins peuvent surenchérir — et devant la maison d'un autre joueur, Action → Achat propose un prix. Je t'ouvre Parcelles."};
+    case "sante":
+      if(boostReady&&typeof applyBoost==="function")
+        setTimeout(()=>applyBoost("sante"),350);
+      return {cat,relay:true,action:{id:"vie",label:"Ouvrir Ma vie →"},
+        text:"Je te suis : ton mim a besoin de soin. "+(boostReady?"Je te donne un coup de pouce santé tout de suite. ":"")+"Manger, boire, dormir, douche : tout se suit dans Ma vie, et l'Action près de la table, du lit ou de la baignoire fait le reste."};
+    case "social":
+      return {cat,relay:true,action:{id:"discuter",label:"Ouvrir Discuter →"},
+        text:"Je te suis : tu veux du monde. On se parle en proximité, en bulles au-dessus des cubes, et dans Discuter pour la ville, les amis et le groupe. Approche-toi d'un voisin et salue-le : l'amitié grandit à chaque moment partagé."};
+    case "nature":
+      if(boostReady&&typeof applyBoost==="function")
+        setTimeout(()=>applyBoost("nature"),350);
+      return {cat,relay:true,action:{id:"construire",label:"Ouvrir Construire →"},
+        text:"Je te suis : plus de nature. "+(boostReady?"Une fleur s'ouvre dans ton jardin. ":"")+"Arbres, fleurs, banc, piscine et fontaine sont dans Construire → Jardin, et si l'herbe est haute chez toi, Action → Tondre."};
+    case "activite":
+      questIfNone();
+      return {cat,relay:true,action:{id:"vie",label:"Ouvrir Ma vie →"},
+        text:"Je te suis : il te faut quelque chose à faire. Pêche, nage, danse, musique, sport, cuisine : les zones et activités vivent dans Ma vie → Explorer, et je te propose une épreuve douce pour te lancer."};
+    case "maison": {
+      const known=CATALOG.find(c=>gmNorm(clean).includes(gmNorm(c.name)));
+      return {cat,relay:true,action:{id:known?"construire-meubles":"construire",label:"Ouvrir Construire →"},
+        text:known
+          ?"Je te suis : « "+known.name+" » existe déjà dans ton catalogue Construire, gratuit chez toi. Je t'y emmène : choisis la catégorie, touche l'icône, pose-le."
+          :"Je te suis : c'est ta maison qui grandit. Extérieur dessiné au doigt, plan 2D, meubles en catégories d'icônes : tout est dans Construire, gratuit chez toi."};
+    }
+    case "aide":
+      return {cat,relay:true,action:{id:"tutoriel",label:"Me guider →"},
+        text:"Je te suis : tu ne sais pas par où continuer. Je relance l'objectif en haut de l'écran, un pas à la fois. Et si c'est un objet ou un lieu précis qu'il te faut, écris-le-moi ici : je le crée ou je t'y emmène."};
+    default: {
+      /* Idée nouvelle : création procédurale plafonnée, dans le catalogue */
+      const name=gmExtractObjectName(clean)||"Objet du Maître du jeu";
+      const known=CATALOG.find(c=>gmNorm(c.name)===gmNorm(name));
+      if(known)
+        return {cat:"maison",relay:true,action:{id:"construire-meubles",label:"Ouvrir Construire →"},
+          text:"Je te suis : « "+known.name+" » est déjà dans ton catalogue Construire. Je t'y emmène pour le poser chez toi."};
+      G.ideaCreated=G.ideaCreated||0;
+      if(G.ideaCreated>=3||now()-(G.ideaCreatedAt||0)<45000){
+        questIfNone();
+        return {cat,relay:true,action:{id:"master",label:"Voir mes idées →"},
+          text:"Je te suis : « "+name+" », belle idée — je la note dans tes idées du Maître du jeu. Je crée au plus un objet à la fois pour garder la cité lisible : pose d'abord ceux déjà créés dans Construire, puis reviens me voir."};
+      }
+      addCustomObject(name,"","petit","Idée de "+pseudo()+" · créée par le Maître du jeu");
+      G.ideaCreated++;G.ideaCreatedAt=now();
+      if(typeof renderBuildPanel==="function")renderBuildPanel();
+      return {cat,relay:true,action:{id:"construire-meubles",label:"Poser dans Construire →"},
+        text:"Je te suis : « "+name+" », pour continuer à jouer. Je le crée tout de suite dans ton catalogue Construire (Déco) : pose-le chez toi, déplace-le, supprime-le quand tu veux.\nSi l'idée grandit — un lieu, une activité, une règle douce — écris-moi la suite, on ne pensera jamais à tout sans vous."};
+    }
+  }
+}
+/* Actions du Maître du jeu : liste fermée, rien d'autre ne s'exécute */
+function runGmIdeaAction(id){
+  const close=()=>$("#gm-idea-overlay").classList.remove("open");
+  switch(id){
+    case "fontaine": {
+      close();goMode("explore");
+      const L=life();L.inside=null;L.zone=null;S.playerFloor=0;
+      S.player.x=17.5;S.player.y=14.6;S.player.tx=17.5;S.player.ty=14.6;
+      S.player.path=null;CAM.follow=true;
+      if(typeof focusOn==="function")focusOn(17.5,12.5,0.62);
+      toast("Te voilà à la fontaine · bon jeu");
+      break;}
+    case "construire":
+      close();if(!$("#app").classList.contains("build-open"))openBuild();break;
+    case "construire-meubles":
+      close();
+      if(!$("#app").classList.contains("build-open"))openBuild();
+      if(typeof buildStepMax==="function"&&buildStepMax()>=3&&
+         typeof applyBuildStep==="function")applyBuildStep(3);
+      break;
+    case "ville":close();setTab("city");renderCity();break;
+    case "parcelles":close();setTab("parcels");renderAuctions();break;
+    case "discuter":
+      close();setTab("social");
+      if(typeof openWaThread==="function")openWaThread(WA.current||"prox");
+      break;
+    case "vie":close();setTab("life");renderLife();break;
+    case "master":close();setTab("master");renderGameMaster();break;
+    case "pouvoirs":
+      close();goMode("explore");
+      if(typeof openPowers==="function")openPowers();break;
+    case "tutoriel":
+      close();goMode("explore");startTutorial();
+      toast("Suis l'objectif en haut");break;
+  }
+}
+let gmIdeaGreeted=false,gmIdeaPending=false,lastGmIdeaAt=0;
+function gmIdeaPush(who,text,action){
+  const log=$("#gm-idea-log");if(!log)return null;
+  const div=document.createElement("div");
+  div.className="gm-msg "+who;
+  div.textContent=text;
+  if(action){
+    const b=document.createElement("button");
+    b.type="button";b.className="gm-act";b.textContent=action.label;
+    b.onclick=()=>runGmIdeaAction(action.id);
+    div.appendChild(b);
+  }
+  log.appendChild(div);
+  requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight;});
+  return div;
+}
+function openGmIdea(){
+  if(!S.entered)return;
+  $("#gm-idea-overlay").classList.add("open");
+  if(!gmIdeaGreeted){
+    gmIdeaGreeted=true;
+    gmIdeaPush("them","Dis-moi ton idée, ou ce qu'il te faut pour continuer à jouer. Je reformule, et je mets en place ce que je peux tout de suite.");
+  }
+  const log=$("#gm-idea-log");
+  if(log)requestAnimationFrame(()=>{log.scrollTop=log.scrollHeight;});
+  setTimeout(()=>{const ta=$("#gm-idea-text");if(ta)ta.focus();},60);
+}
+function closeGmIdea(){
+  $("#gm-idea-overlay").classList.remove("open");
+  const b=$("#btn-gm-ask");
+  if(b&&b.offsetParent)b.focus();
+  else{const bb=$("#btn-gm-ask-build");if(bb)bb.focus();}
+}
+function sendGmIdea(raw){
+  const ta=$("#gm-idea-text"),send=$("#gm-idea-send");
+  const text=String(raw||"").trim();
+  if(text.length<3){toast("Écris ton idée en quelques mots");return;}
+  if(gmIdeaPending)return;
+  if(now()-lastGmIdeaAt<1200){toast("Laisse au Maître du jeu le temps de te répondre…");return;}
+  lastGmIdeaAt=now();
+  const clean=gmSanitizeIdea(text);
+  if(ta)ta.value="";
+  if(clean.severe){
+    gmIdeaPush("me","•••");
+    gmIdeaPush("them","Je ne peux pas prendre ce message : il sort de la charte. Reformule ton idée ou ton besoin, et je m'en occupe.");
+    return;
+  }
+  gmIdeaPush("me",clean.text);
+  startRequestPose(false);
+  const plan=gmIdeaReply(clean.text,text);
+  const G=ensureGameMaster();G.ideas=G.ideas||[];
+  G.ideas.push({cat:plan.cat,label:GM_IDEA_LABELS[plan.cat]||plan.cat,
+    text:plan.relay?clean.text:"",at:now()});
+  if(G.ideas.length>20)G.ideas=G.ideas.slice(-20);
+  gameMasterEvent("","Idée reçue",GM_IDEA_LABELS[plan.cat]||plan.cat,true);
+  /* Relais serveur : idée classée, texte nettoyé, jamais une consigne.
+     Refus et injections ne partent pas. */
+  let relayNote="";
+  if(plan.relay&&typeof NET!=="undefined"&&NET.online&&
+     typeof netSendChat==="function"){
+    netSendChat("[idee-maitre] "+plan.cat+" "+clean.text.replace(/[\[\]]/g,"").slice(0,140),true)
+      .catch(()=>{});
+    if(!G.ideaRelayNoted){
+      G.ideaRelayNoted=true;
+      relayNote="\nTon idée part aussi au Maître du jeu du serveur.";
+    }
+  }
+  gmIdeaPending=true;
+  if(send)send.disabled=true;
+  const typing=gmIdeaPush("them","Le Maître du jeu réfléchit…");
+  if(typing)typing.classList.add("typing");
+  setTimeout(()=>{
+    if(typing)typing.remove();
+    gmIdeaPending=false;
+    if(send)send.disabled=false;
+    gmIdeaPush("them",plan.text+relayNote,plan.action);
+    renderGameMaster();
+  },850);
+}
+(function bindGmIdea(){
+  const open=()=>openGmIdea();
+  const b1=$("#btn-gm-ask");if(b1)b1.onclick=open;
+  const b2=$("#btn-gm-ask-build");if(b2)b2.onclick=open;
+  const close=$("#gm-idea-close");if(close)close.onclick=closeGmIdea;
+  const form=$("#gm-idea-form");
+  if(form)form.onsubmit=e=>{
+    e.preventDefault();
+    sendGmIdea($("#gm-idea-text").value);
+  };
+  const ta=$("#gm-idea-text");
+  if(ta)ta.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){
+      e.preventDefault();sendGmIdea(ta.value);
+    }
+  });
+  $$("[data-gm-chip]").forEach(chip=>chip.onclick=()=>{
+    const kind=chip.dataset.gmChip;
+    if(kind==="bloque"){sendGmIdea("Je suis bloqué, je ne peux plus continuer.");return;}
+    if(!ta)return;
+    ta.value=kind==="objet"?"Je voudrais un nouvel objet : ":"Il me faut ";
+    ta.focus();
+  });
 })();
 
 /* ================= HUD clair : compte, 4 modes, joystick, tutoriel =================
@@ -15695,21 +16734,92 @@ function animateAccountPreview(){
 }
 const QUICK_COLORS=[["#7c3aed","Violet"],["#14b8a6","Turquoise"],["#f97316","Orange"]];
 const QUICK_ACCESSORIES=[["aucun","Aucun"],["casquette","Casquette"],["lunettes","Lunettes"],["echarpe","Écharpe"]];
+const ALL_ACCESSORIES=[["aucun","Aucun"],["casquette","Casquette"],["chapeau","Chapeau"],
+  ["bonnet","Bonnet"],["casque","Casque"],["fleur","Fleur"],["lunettes","Lunettes"],
+  ["soleil","Soleil"],["echarpe","Écharpe"]];
+/* Palette libre derrière le rond + : beaucoup de couleurs,
+   plus le sélecteur libre du téléphone pour n'importe laquelle */
+const FREE_COLORS=[["#7c3aed","Violet"],["#14b8a6","Turquoise"],["#f97316","Orange"],
+  ["#ec4899","Rose"],["#ef4444","Rouge"],["#facc15","Jaune"],["#22c55e","Vert"],
+  ["#3b82f6","Bleu"],["#06b6d4","Cyan"],["#a855f7","Mauve"],["#92400e","Brun"],
+  ["#111827","Noir"],["#f8fafc","Blanc"],["#6d5c8d","Violet doux"],
+  ["#bf6a44","Terracotta"],["#7a8b6f","Sauge"]];
+let lookPaletteOpen=false,changePaletteOpen=false;
+function lookColorsHTML(look,open){
+  const custom=!QUICK_COLORS.some(([v])=>v===look.outfitColor);
+  return '<div class="look-row"><div class="palette" role="group" aria-label="Couleur du cube">'+
+    QUICK_COLORS.map(([v,n])=>'<button type="button" data-look-key="outfitColor" data-look-val="'+v+'" style="background:'+v+'" class="'+(look.outfitColor===v?"on":"")+'" aria-label="Cube '+n+'" aria-pressed="'+(look.outfitColor===v)+'" title="'+n+'"></button>').join("")+
+    '<button type="button" class="look-more'+(custom?" on":"")+'" data-look-more="1" '+
+      (custom?'style="background:'+look.outfitColor+';color:#fff" ':"")+
+      'aria-label="Plus de couleurs, palette libre" aria-expanded="'+(!!open)+'" title="Palette libre">+</button>'+
+  "</div></div>"+
+  (open?'<div class="look-row"><div class="free-palette" role="group" aria-label="Palette libre">'+
+    FREE_COLORS.map(([v,n])=>'<button type="button" data-look-key="outfitColor" data-look-val="'+v+'" style="background:'+v+'" class="'+(look.outfitColor===v?"on":"")+'" aria-label="Cube '+n+'" aria-pressed="'+(look.outfitColor===v)+'" title="'+n+'"></button>').join("")+
+    '<label class="free-custom" title="Couleur libre"><input type="color" data-look-free="1" value="'+
+      (/^#[0-9a-f]{6}$/i.test(look.outfitColor||"")?look.outfitColor:"#7c3aed")+
+      '" aria-label="Couleur libre"></label>'+
+  "</div></div>":"");
+}
+function lookAccessoriesHTML(look,list){
+  return '<div class="look-row"><div class="choice-grid" role="group" aria-label="Accessoire">'+
+    list.map(([v,n])=>'<button type="button" data-look-key="accessory" data-look-val="'+v+'" class="'+(look.accessory===v?"on":"")+'" aria-pressed="'+(look.accessory===v)+'">'+n+"</button>").join("")+
+  "</div></div>";
+}
+function bindLookControls(box,rerender,togglePalette,previewOnly){
+  box.querySelectorAll("[data-look-key]").forEach(b=>b.onclick=()=>{
+    accountLook()[b.dataset.lookKey]=b.dataset.lookVal;
+    applyAccountLook();rerender();
+  });
+  const more=box.querySelector("[data-look-more]");
+  if(more)more.onclick=()=>{togglePalette();rerender();};
+  const free=box.querySelector("[data-look-free]");
+  if(free){
+    /* pendant le choix, on ne reconstruit pas le sélecteur */
+    free.oninput=()=>{
+      accountLook().outfitColor=free.value;
+      applyAccountLook();if(previewOnly)previewOnly();
+    };
+    free.onchange=()=>rerender();
+  }
+}
 function renderAccountLook(){
   const look=accountLook(),box=$("#account-look");if(!box)return;
-  box.innerHTML=
-    '<div class="look-row"><div class="palette" role="group" aria-label="Couleur du cube">'+
-      QUICK_COLORS.map(([v,n])=>'<button data-look-key="outfitColor" data-look-val="'+v+'" style="background:'+v+'" class="'+(look.outfitColor===v?"on":"")+'" aria-label="Cube '+n+'" aria-pressed="'+(look.outfitColor===v)+'" title="'+n+'"></button>').join("")+
-    '</div></div>'+
-    '<div class="look-row"><div class="choice-grid" role="group" aria-label="Accessoire">'+
-      QUICK_ACCESSORIES.map(([v,n])=>'<button data-look-key="accessory" data-look-val="'+v+'" class="'+(look.accessory===v?"on":"")+'" aria-pressed="'+(look.accessory===v)+'">'+n+"</button>").join("")+
-    "</div></div>";
-  $$("#account-look [data-look-key]").forEach(b=>b.onclick=()=>{
-    accountLook()[b.dataset.lookKey]=b.dataset.lookVal;
-    applyAccountLook();renderAccountLook();drawAccountPreview();
-  });
+  box.innerHTML=lookColorsHTML(look,lookPaletteOpen)+
+    lookAccessoriesHTML(look,QUICK_ACCESSORIES);
+  bindLookControls(box,()=>{renderAccountLook();drawAccountPreview();},
+    ()=>{lookPaletteOpen=!lookPaletteOpen;},drawAccountPreview);
   drawAccountPreview();
 }
+/* Se changer : chez soi, salle de bain ou chambre, Action ouvre
+   ceci — couleur (trois ronds + palette libre) et accessoires. */
+function drawChangePreview(){
+  const c=$("#change-preview");if(!c)return;
+  const g=c.getContext("2d"),look=accountLook();
+  g.clearRect(0,0,c.width,c.height);
+  drawCubeMim(g,c.width/2,c.height-18,4.4,
+    {color:look.outfitColor,skin:look.skin,hair:look.hair},
+    {look:look,face:{x:0.35,y:0.85},back:false,bounce:0,tilt:0,
+     founder:!!(typeof founderBadge==="function"&&founderBadge())});
+}
+function renderChangeLook(){
+  const look=accountLook(),box=$("#change-look");if(!box)return;
+  box.innerHTML=lookColorsHTML(look,changePaletteOpen)+
+    lookAccessoriesHTML(look,ALL_ACCESSORIES);
+  bindLookControls(box,()=>{
+    renderChangeLook();
+    if(typeof renderLife==="function")renderLife();
+  },()=>{changePaletteOpen=!changePaletteOpen;},drawChangePreview);
+  drawChangePreview();
+}
+function openChangeLook(){
+  changePaletteOpen=false;
+  renderChangeLook();
+  $("#change-overlay").classList.add("open");
+}
+function closeChangeLook(){$("#change-overlay").classList.remove("open");}
+{const cc=$("#change-close");if(cc)cc.onclick=closeChangeLook;
+ const co=$("#change-overlay");
+ if(co)co.addEventListener("click",e=>{if(e.target===co)closeChangeLook();});}
 function syncAccountUI(){
   const input=$("#account-pseudo");if(input&&input.value!==ACCOUNT.pseudo)input.value=ACCOUNT.pseudo;
   renderAccountLook();
@@ -15960,7 +17070,7 @@ function toggleFullscreen(){
 }
 document.addEventListener("fullscreenchange",()=>{
   const label=document.fullscreenElement?"Quitter le plein écran":"Plein écran";
-  ["#btn-fullscreen","#btn-fullscreen-build","#btn-fullscreen-world"].forEach(sel=>{
+  ["#btn-fullscreen","#btn-fullscreen-build"].forEach(sel=>{
     const b=$(sel);if(b){b.title=label;b.setAttribute("aria-label",label);
       b.classList.toggle("on",!!document.fullscreenElement);}
   });
@@ -15982,7 +17092,10 @@ function joyLoop(){
     S.player.ty=S.player.y+JOY.y/m*speed;
   }else if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"){
     CAM.follow=true;
-    const wx=JOY.x*0.5+JOY.y, wy=JOY.y-JOY.x*0.5;
+    /* le pouce parle en axes d'écran : haut = haut de l'écran,
+       dans les 4 rotations de la map, jamais à l'envers */
+    const rx=JOY.x*0.5+JOY.y, ry=JOY.y-JOY.x*0.5;
+    const un=unrotXY(rx,ry), wx=un[0], wy=un[1];
     const m=Math.hypot(wx,wy)||1;
     const speed=2.4*Math.min(1,Math.hypot(JOY.x,JOY.y)+0.25);
     S.player.path=null;
@@ -16298,7 +17411,10 @@ const INFO_TEXT={
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
   life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
-  master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne.Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
+  master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, discret parmi les boutons du monde (et dans la colonne de droite en construction), ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
+  "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
+  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. Invisible : traverser et écouter les conversations toutes proches, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.",
+  change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
   map:"Carte\nParc central et quartiers, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance."
@@ -16679,7 +17795,7 @@ function foreignParcelGate(){
       toast("Parcelle acquise à "+cityName(S.cityId)+" · à toi de bâtir");
       if(typeof asmrPlay==="function")asmrPlay("stone");
       renderCreatorCards();openBuild();
-    });
+    },{purchase:price});
   return true;
 }
 const foreignHousePrice=rect=>!isForeign()?0:
@@ -16690,7 +17806,7 @@ function confirmForeignHouse(rect,pose){
   if(S.coins<price){toast("Maison à "+cityName(S.cityId)+" : "+fmt(price)+" MC (solde "+fmt(S.coins)+" MC)");return true;}
   confirmBox("Maison · "+cityName(S.cityId)+" ?",
     fmt(price)+" MC ici",
-    pose);
+    pose,{purchase:price});
   return true;
 }
 function chargeForeignHouse(rect){
@@ -16704,7 +17820,7 @@ function confirmForeignRoom(room,pose){
   const price=foreignRoomPrice(room);
   if(S.coins<price){toast(room.name+" : "+fmt(price)+" MC ici (solde "+fmt(S.coins)+" MC)");return true;}
   confirmBox(room.name+" · "+cityName(S.cityId)+" ?",
-    fmt(price)+" MC ici",pose);
+    fmt(price)+" MC ici",pose,{purchase:price});
   return true;
 }
 function chargeForeignRoom(room){
@@ -18142,6 +19258,8 @@ bindCreatorUI();
   $("#btn-undo").onclick=buildUndo;
   {const rb=$("#btn-redo");if(rb)rb.onclick=buildRedo;}
   $("#dock-up").onclick=floorUp;
+  {const rm=$("#dock-remove-floor");if(rm)rm.onclick=removeTopFloor;
+   const rm2=$("#remove-floor");if(rm2)rm2.onclick=removeTopFloor;}
   $("#dock-down").onclick=floorDown;
   $("#dock-basement").onclick=goBasement;
   $("#dock-house-rotate").onclick=rotateHouse;
@@ -18166,7 +19284,6 @@ bindCreatorUI();
   $("#btn-build-preview").onclick=toggleBuildPreview;
   $("#btn-fullscreen").onclick=toggleFullscreen;
   {const fb=$("#btn-fullscreen-build");if(fb)fb.onclick=toggleFullscreen;}
-  {const fw=$("#btn-fullscreen-world");if(fw)fw.onclick=toggleFullscreen;}
   $$("#build-steps button").forEach(b=>b.onclick=()=>{
     const n=Number(b.dataset.buildStep);
     if(n<=buildStepMax())applyBuildStep(n);
@@ -18370,7 +19487,8 @@ function netApplyChatMsg(m,prime){
   if(!m||m.id==null||NET.chatSeen.has(m.id))return;
   m.pseudo=cleanPseudo(m.pseudo)||"Un voisin";
   m.message=String(m.message||"").slice(0,300);
-  if(/^\[signalement\]\s/.test(String(m.message||""))){
+  if(/^\[(signalement|idee-maitre)\]\s/.test(String(m.message||""))){
+    /* signalements et idées au Maître du jeu : jamais affichés aux autres */
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
   if(typeof netHandleAnnonce==="function"&&netHandleAnnonce(m)){
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
@@ -18468,6 +19586,9 @@ function netPresencePayload(){
   /* Intérieur privé : les autres voient la porte, pas la pièce. */
   if(inHouse&&hr){const d=doorInfo(hr);px=d.cx+d.ox;py=d.cy+d.oy;}
   else if(L.inside==="vehicule"){px=VEHICLE.x;py=VEHICLE.y;}
+  if(typeof powerActive==="function"&&powerActive()==="invisible"){
+    px=17.5;py=12.5; /* invisible : position réelle jamais envoyée */
+  }
   const pos=netToServer(px,py);
   const moving=Math.hypot(S.player.tx-S.player.x,S.player.ty-S.player.y)>0.08;
   const pose=S.player.pose&&now()<S.player.pose.until?S.player.pose.kind:null;
@@ -18504,11 +19625,11 @@ async function netPresenceBeat(){
 }
 /* Securite : un message, une annonce ou un nom ne contient jamais
    d'instruction executee. Les protocoles internes ([offre-...],
-   [annonce], [signalement]) ne partent que du code du jeu,
-   jamais d'un texte tape par un joueur. */
+   [annonce], [signalement], [idee-maitre]) ne partent que du code
+   du jeu, jamais d'un texte tape par un joueur. */
 async function netSendChat(text,internal){
   text=String(text||"").slice(0,400);
-  if(!internal&&/^\[(offre|annonce|signalement)/i.test(text.trim()))
+  if(!internal&&/^\[(offre|annonce|signalement|idee-maitre)/i.test(text.trim()))
     throw new Error("protocole reserve");
   const msg=await netApi("POST","/api/chat",
     {pseudo:pseudo(),message:String(text||"").slice(0,180)});
