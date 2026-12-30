@@ -2479,6 +2479,21 @@
   #power-pill .pw-time,#power-pill .pw-stat{flex:none}
   #alt-ctl{display:none;align-items:center;gap:5px;flex:none}
   #alt-ctl.show{display:flex}
+  /* Petite icône pause sur la ligne du pouvoir : l'effet se met
+     en pause, le compteur continue. En pause, elle devient ▶. */
+  #power-pause{display:none;align-items:center;justify-content:center;
+    width:40px;height:40px;min-height:40px;padding:0;flex:none;
+    border:1.5px solid var(--line);background:rgba(255,255,255,.95);
+    color:var(--violet-deep);border-radius:50%;
+    box-shadow:0 8px 22px rgba(76,29,149,.20)}
+  #power-pause.show{display:flex}
+  #power-pause svg{width:16px;height:16px}
+  #power-pause.on{background:var(--violet);color:#fff}
+  #power-pill.paused{opacity:.72}
+  #power-pill .pw-pause{display:inline-flex;flex:none}
+  #power-pill .pw-pause svg{width:13px;height:13px}
+  #power-pause-btn{width:100%;margin-top:11px}
+  #power-stop{margin-top:7px}
   #alt-ctl button{display:flex;align-items:center;justify-content:center;
     width:40px;height:40px;min-height:40px;padding:0;flex:none;
     border:1.5px solid var(--line);background:rgba(255,255,255,.95);
@@ -2490,7 +2505,7 @@
   #alt-ctl button.on{background:var(--violet);color:#fff}
   #alt-ctl button:disabled{opacity:.45}
   @media (prefers-color-scheme:dark){
-    #power-pill,#alt-ctl button{background:rgba(32,23,56,.95);color:#e9e2ff}
+    #power-pill,#alt-ctl button,#power-pause{background:rgba(32,23,56,.95);color:#e9e2ff}
     #alt-ctl button:active,#alt-ctl button.held,
     #alt-ctl button.on{background:var(--violet);color:#fff}}
   @media (max-width:760px){
@@ -2498,7 +2513,7 @@
     #power-pill{gap:5px;padding:6px 10px 6px 8px;font-size:12px}
     #power-pill svg{width:18px;height:18px}
     #alt-ctl{gap:4px}
-    #alt-ctl button{width:35px;height:35px;min-height:35px;font-size:18px}}
+    #alt-ctl button,#power-pause{width:35px;height:35px;min-height:35px;font-size:18px}}
   /* Barre d'action maison : la stat qui monte, visible pendant
      l'action même si les stats sont cachées ailleurs. */
   #home-act{position:absolute;left:50%;transform:translateX(-50%);
@@ -2699,6 +2714,7 @@
       </div>
       <div id="power-line">
         <button type="button" id="power-pill" aria-label="Pouvoir actif, toucher pour gérer"></button>
+        <button type="button" id="power-pause" aria-label="Mettre le pouvoir en pause" aria-pressed="false" title="Pause : l'effet s'arrête, le temps continue"></button>
         <div id="alt-ctl" role="group" aria-label="Hauteur : monter, descendre, revenir au sol">
           <button type="button" id="alt-up" aria-label="Monter en hauteur, toucher pour un étage, maintenir pour monter">+</button>
           <button type="button" id="alt-down" aria-label="Descendre, toucher pour un étage, maintenir pour descendre">−</button>
@@ -3212,6 +3228,7 @@
     </div>
     <p class="sub" id="power-sub" style="margin:8px 0 0;text-align:center"></p>
     <div class="power-grid" id="power-grid"></div>
+    <button type="button" class="btn ghost" id="power-pause-btn" hidden>Mettre en pause</button>
     <button type="button" class="btn ghost" id="power-stop" hidden>Arrêter le pouvoir</button>
   </div>
 </div>
@@ -5601,8 +5618,8 @@ function lifeExpression(pose){
    de proximite et dans les maisons est ephemere et purgee. */
 function personInHouse(person){
   if(!person)return false;
-  if(person===S.player&&typeof powerAlt==="function"&&powerAlt()>0.6)
-    return false; /* au-dessus du toit, pas dedans */
+  if(person===S.player&&typeof powerAlt==="function"&&powerAlt()>0.15)
+    return false; /* sur le toit ou en vol, pas dedans */
   if(person.inside)return true;
   const r=typeof gladeRect==="function"?gladeRect():null;
   return !!(r&&person.x>r.x&&person.x<r.x+r.w&&person.y>r.y&&person.y<r.y+r.h);
@@ -6069,19 +6086,27 @@ function draw(){
     }
   });
   const gRect=(typeof BUILD!=="undefined"&&BUILD.gladeGhost)||gladeRect();
+  /* En hauteur, on est sur le toit ou au-dessus, jamais dedans :
+     le grimpeur (toiles) et celui qui vole voient la maison
+     entière, toit fermé, même au-dessus de son emprise et même
+     en zoomant fort. Seul celui qui traverse les murs rentre,
+     au sol, par la matière ; les autres rentrent par la porte. */
+  const airborne=typeof powerAlt==="function"&&powerAlt()>0.15;
+  let interiorShown=false;
   if(gRect&&!(S.mode==="build"&&typeof BUILD!=="undefined"&&BUILD.mode!=="glade")&&
      !(S.mode==="build"&&S.level===-1&&S.basement)){
     /* dessin doux : maison générée, jardin, clôture, chemin de pierres */
     const ghosting=typeof BUILD!=="undefined"&&!!BUILD.gladeGhost;
-    const inside=S.player.x>gRect.x&&S.player.x<gRect.x+gRect.w&&
+    const inside=!airborne&&S.player.x>gRect.x&&S.player.x<gRect.x+gRect.w&&
                  S.player.y>gRect.y&&S.player.y<gRect.y+gRect.h;
     const inBasement=S.mode!=="build"&&inside&&S.playerFloor===-1&&S.basement;
     /* Zoomer fort sur la maison ouvre le toit : l'intérieur se
-       révèle et la caméra le suit, sans devoir entrer d'abord. */
+       révèle et la caméra le suit, sans devoir entrer d'abord.
+       Jamais depuis le toit ni en vol : là, le toit reste fermé. */
     const viewC=worldAt(CW/2,CH/2);
     const focusInHouse=viewC.x>gRect.x-0.7&&viewC.x<gRect.x+gRect.w+0.7&&
                        viewC.y>gRect.y-0.7&&viewC.y<gRect.y+gRect.h+0.7;
-    const reveal=!ghosting&&cam.scale>=0.92&&(inside||focusInHouse);
+    const reveal=!airborne&&!ghosting&&cam.scale>=0.92&&(inside||focusInHouse);
     /* Étape 1 Extérieur : jamais d'intérieur, même après avoir
        ajouté des étages. L'intérieur ne s'ouvre qu'à l'étape 2,
        une fois l'extérieur validé. */
@@ -6104,8 +6129,10 @@ function draw(){
     if(Math.hypot(corners[0]-gRect.x-gRect.w/2,corners[1]-gRect.y-gRect.h/2)>3.4)
       draws.push({d:dep(corners[0],corners[1])+1.2,fn:()=>drawTree(corners[0],corners[1],0,"#4d7d55",1.02)});
     if(inBasement){
+      interiorShown=true;
       collectLevel(draws,S.basement,0,{cutaway:true,roof:false,rooms:true});
     }else if(cut&&!ghosting){
+      interiorShown=true;
       const cur=S.mode==="build"?clamp(S.level,0,S.levels.length-1)
         :clamp(S.playerFloor||0,0,S.levels.length-1);
       const lv=S.levels[cur];
@@ -6127,18 +6154,22 @@ function draw(){
           fn:()=>drawGladeFenceSide(parcel2,side,gladeRect())});
       });
     }
+    interiorShown=true;
     collectLevel(draws,S.basement,0,{cutaway:true,roof:false,rooms:true});
   }else if(S.mode==="build"){
+    interiorShown=true;
     S.levels.forEach((lv,i)=>{
       if(i<S.level)collectLevel(draws,lv,i,{cutaway:true,wallAlpha:0.4,roof:false});
       else if(i===S.level)collectLevel(draws,lv,i,{cutaway:true,roof:S.roofInEdit,roofZ:S.levels.length*wallH(),roofAlpha:0.92});
     });
   }else{
     draws.push({d:-60,fn:()=>S.levels.forEach(lv=>buildingShadow(lv))});
-    /* Chez toi, le toit s'efface et les murs se coupent bas :
-       on voit l'intérieur et ton cube. Dehors, maison entière. */
+    /* Chez toi, au sol, le toit s'efface et les murs se coupent
+       bas : on voit l'intérieur et ton cube. Dehors, ou en
+       hauteur sur le toit / en vol, maison entière toit fermé. */
     const pKey=Math.floor(S.player.x)+","+Math.floor(S.player.y);
-    const insideOwn=S.levels.some(lv=>lv.floors[pKey]);
+    const insideOwn=!airborne&&S.levels.some(lv=>lv.floors[pKey]);
+    interiorShown=insideOwn;
     S.levels.forEach((lv,i)=>collectLevel(draws,lv,i,{
       cutaway:insideOwn,
       roof:!insideOwn&&i===S.levels.length-1,roofZ:S.levels.length*wallH()}));
@@ -6157,13 +6188,21 @@ function draw(){
   };
   const partnerPerson=(typeof POWER!=="undefined"&&POWER.partner)
     ?POWER.partner.person:null;
-  S.neighbors.forEach(n=>draws.push({
+  /* Dedans, on ne se voit que de dedans : toit fermé (dehors, sur
+     le toit, en vol), les occupants restent invisibles, comme
+     leurs bulles. Intérieur ouvert, ils paraissent. Le compagnon
+     porté ou en partage reste visible : il est avec toi, en
+     hauteur comme au sol. */
+  const personShown=n=>n===partnerPerson||interiorShown||
+    !personInHouse(n);
+  S.neighbors.forEach(n=>{if(personShown(n))draws.push({
     d:dep(n.x,n.y)+1.15+(n===partnerPerson?airBonus(n.x,n.y):0),
-    fn:()=>drawAvatar(n,false)}));
-  if(NET.online)NET.players.forEach(n=>draws.push({
+    fn:()=>drawAvatar(n,false)});});
+  if(NET.online)NET.players.forEach(n=>{if(personShown(n))draws.push({
     d:dep(n.x,n.y)+1.15+(n===partnerPerson?airBonus(n.x,n.y):0),
-    fn:()=>drawAvatar(n,false)}));
-  if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>draws.push({d:c.x+c.y+1.15,fn:()=>drawAvatar(c,false)}));
+    fn:()=>drawAvatar(n,false)});});
+  if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>{
+    if(personShown(c))draws.push({d:c.x+c.y+1.15,fn:()=>drawAvatar(c,false)});});
   draws.push({d:dep(S.player.x,S.player.y)+1.15+
     airBonus(S.player.x,S.player.y),
     fn:()=>drawAvatar(S.player,true)});
@@ -6849,7 +6888,9 @@ const HOME2D={inside:false,fade:0,stairDir:1,stairCooldown:0,manualUntil:0,manua
   dir:{x:0,y:1},walk:0,lx:null,ly:null,px:null,py:null,vx:0,vy:0,
   target:null,lastTap:0};
 function home2dActive(){
-  if(typeof powerAlt==="function"&&powerAlt()>0.6)return false;
+  /* en hauteur (toit, vol), jamais le plan intérieur : seul le
+     passe-muraille rentre, au sol, comme par la porte */
+  if(typeof powerAlt==="function"&&powerAlt()>0.15)return false;
   if(HOME2D.manual3d)return false; /* vue 3D demandée par le rond 3D */
   if(S.mode!=="explore"||!S.entered)return false;
   const r=gladeRect();if(!r)return false;
@@ -12374,14 +12415,26 @@ function tickAltitude(dt){
   const mode=altitudeActive();
   if(!mode){syncAltCtl();return;}
   const id=mode==="landing"?null:mode;
+  const px=S.player.x,py=S.player.y;
+  /* Dedans, on ne décolle pas à travers le plafond : voler et
+     grimper ne prennent de la hauteur que dehors, puis passent
+     sur le toit sans jamais voir ni traverser l'intérieur. Seul
+     le passe-muraille rentre par la matière. airFromOutside
+     distingue le grimpeur arrivé par la façade, déjà en hauteur
+     au-dessus du toit, de celui qui est au sol dans la maison. */
+  const hr=typeof gladeRect==="function"?gladeRect():null;
+  const inRect=!!((hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h)||
+    (S.cabin&&px>S.cabin.x&&px<S.cabin.x+3&&
+     py>S.cabin.y&&py<S.cabin.y+2.6));
+  if(!inRect)POWER.airFromOutside=(POWER.alt||0)>0.05;
   /* dedans ou en construction : pas d'altitude, on est au sol */
   if(S.mode!=="explore"||
      (typeof home2dActive==="function"&&home2dActive())||
-     (typeof planActive==="function"&&planActive())){
+     (typeof planActive==="function"&&planActive())||
+     (inRect&&!POWER.airFromOutside)){
     POWER.alt=0;POWER.cruise=0;POWER.landing=false;
     syncAltCtl();return;
   }
-  const px=S.player.x,py=S.player.y;
   const dx=S.player.tx-px,dy=S.player.ty-py;
   const dist=Math.hypot(dx,dy);
   const intent=dist>0.08||(S.player.path&&S.player.path.length>0);
@@ -12518,6 +12571,37 @@ function standBlocked(x,y,isPlayer,pw){
     if(Math.hypot(x-cx,y-cy)<cr+rad*0.7)return true;
   return false;
 }
+/* Murs extérieurs seuls, porte exceptée : le grimpeur franchit
+   la bordure et les cloisons, mais au sol il ne traverse pas le
+   mur de la maison ni celui de la cabane. Il monte le long de
+   la façade et passe sur le toit, toit fermé. Rentrer par la
+   matière, c'est le passe-muraille, et lui seul. */
+function perimeterBlocked(x,y){
+  const segs=[],r=gladeRect();
+  if(r){
+    const d=doorInfo(r),gap=0.52;
+    const sides=[
+      [[r.x,r.y+r.h],[r.x+r.w,r.y+r.h],"south"],
+      [[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],"east"],
+      [[r.x,r.y],[r.x+r.w,r.y],"north"],
+      [[r.x,r.y],[r.x,r.y+r.h],"west"]];
+    sides.forEach(([a,b,side])=>{
+      if(side!==d.side){segs.push([a,b]);return;}
+      const horiz=side==="south"||side==="north";
+      const c=horiz?d.cx:d.cy;
+      const g1=horiz?[c-gap,a[1]]:[a[0],c-gap];
+      const g2=horiz?[c+gap,a[1]]:[a[0],c+gap];
+      segs.push([a,g1],[g2,b]);
+    });
+  }
+  if(S.cabin){
+    const c=S.cabin,gap=0.42,cx=c.x+1.5;
+    segs.push([[c.x,c.y],[c.x+3,c.y]],[[c.x+3,c.y],[c.x+3,c.y+2.6]],
+      [[c.x,c.y],[c.x,c.y+2.6]],
+      [[c.x,c.y+2.6],[cx-gap,c.y+2.6]],[[cx+gap,c.y+2.6],[c.x+3,c.y+2.6]]);
+  }
+  return segs.some(([a,b])=>segDist(x,y,a,b)<0.27);
+}
 function canStand(x,y,isPlayer){
   if(x<WORLD.minX+0.35||y<WORLD.minY+0.35||x>WORLD.maxX-0.35||y>WORLD.maxY-0.35)return false;
   const pw=isPlayer&&typeof powerActive==="function"?powerActive():null;
@@ -12539,7 +12623,12 @@ function canStand(x,y,isPlayer){
       const info=obstacleInfoAt(x,y,0);
       if(info.h>1.6&&!info.enterable)return false;
       if(pw==="toiles")
+        /* bordure et cloisons oui, mur extérieur non : au sol,
+           on rentre par la porte, ou on grimpe la façade.
+           Déjà collé au mur, on peut toujours s'en écarter. */
         return !(typeof worldBlocked==="function"&&worldBlocked(x,y))&&
+          (!perimeterBlocked(x,y)||
+           perimeterBlocked(S.player.x,S.player.y))&&
           !solidCircles(true).some(([cx,cy,cr])=>
             Math.hypot(x-cx,y-cy)<cr+0.27*0.7);
       return !standBlocked(x,y,true,pw)||
@@ -12722,7 +12811,7 @@ function frame(){
     const hr2=gladeRect();
     const inH=hr2&&S.player.x>hr2.x&&S.player.x<hr2.x+hr2.w&&
       S.player.y>hr2.y&&S.player.y<hr2.y+hr2.h;
-    S.life.inside=(inH&&powerAlt()<=0.6)?"maison":null;
+    S.life.inside=(inH&&powerAlt()<=0.15)?"maison":null;
     if(!inH)S.playerFloor=0;
   }
   if(typeof home2dFrame==="function")
@@ -15859,7 +15948,7 @@ const POWERS=[
 const POWER_MS=1800000; /* 30 minutes */
 const FOUNTAIN_CD=3600000; /* une pièce par heure */
 const POWER_WEIGHTS={voler:20,rapide:20,toiles:18,traverser:15,invisible:15,or:12};
-const POWER={id:null,until:0,fountainAt:0,lastId:null,goldLeft:0,goldAt:0,
+const POWER={id:null,until:0,paused:false,fountainAt:0,lastId:null,goldLeft:0,goldAt:0,
   nuggets:[],trail:[],pillAt:0,partner:null,xpAt:0,listenAt:0,alertAt:0,
   goldTouch:{},alt:0,cruise:0,landing:false,altToastAt:0};
 /* Chaque pouvoir fait avancer, et ils se partagent à deux :
@@ -15928,6 +16017,10 @@ function goldTouch(){
   addRep(1);
 }
 function powerContextActs(acts){
+  const held=typeof powerHeld==="function"?powerHeld():null;
+  if(!held)return acts;
+  acts.unshift(["power-pause",POWER.paused
+    ?"Reprendre le pouvoir":"Mettre le pouvoir en pause"]);
   const id=typeof powerActive==="function"?powerActive():null;
   if(!id)return acts;
   const person=nearestPerson(2.9);
@@ -15941,9 +16034,44 @@ function powerContextActs(acts){
   return acts;
 }
 const powerDef=id=>POWERS.find(p=>p.id===id)||null;
-function powerActive(){
+/* Pouvoir détenu : le temps court toujours, même en pause.
+   Pouvoir actif : l'effet, seulement hors pause. Tout ce qui
+   agit (vol, phase, vitesse, costume, or, écoute, exploration)
+   passe par powerActive ; l'affichage et le compteur passent
+   par powerHeld, pour rester visibles pendant la pause. */
+function powerHeld(){
   if(POWER.id&&now()>=POWER.until)stopPower(true);
   return POWER.id;
+}
+function powerActive(){
+  const id=powerHeld();
+  return POWER.paused?null:id;
+}
+const PAUSE_ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
+const PLAY_ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15c0 .8.9 1.3 1.6.9l11-7.5c.6-.4.6-1.4 0-1.8l-11-7.5C7.9 3.2 7 3.7 7 4.5z"/></svg>';
+function togglePowerPause(){
+  const id=powerHeld();if(!id)return;
+  const d=powerDef(id);
+  POWER.paused=!POWER.paused;
+  if(POWER.paused){
+    /* effet coupé net, compteur intact : en l'air, on se pose
+       en douceur, porté compris, jamais à travers un toit */
+    POWER.trail=[];
+    if((POWER.alt||0)>0.15){POWER.landing=true;POWER.cruise=0;}
+    else{POWER.alt=0;POWER.cruise=0;}
+    toast(d.name+" en pause · le temps continue");
+  }else{
+    POWER.landing=false;
+    if(id==="voler")
+      POWER.cruise=Math.max(2.4,Math.min(POWER.alt||0,ALT_MAX));
+    else if(id==="toiles")POWER.cruise=0;
+    toast(d.name+" reprend · encore "+fmtCountdown(POWER.until-now()));
+  }
+  syncPowerPill(true);
+  if(typeof syncAltCtl==="function")syncAltCtl();
+  if(typeof renderPowers==="function")renderPowers();
+  life().lastContext="";
+  if(typeof updateContextBar==="function")updateContextBar();
 }
 function powerIcon(id){
   const d=powerDef(id);
@@ -15954,7 +16082,7 @@ function powerIcon(id){
 function startPower(id){
   const d=powerDef(id);if(!d)return;
   if(POWER.id)stopPower(false);
-  POWER.id=id;POWER.lastId=id;POWER.until=now()+POWER_MS;
+  POWER.id=id;POWER.lastId=id;POWER.until=now()+POWER_MS;POWER.paused=false;
   POWER.nuggets=[];POWER.trail=[];POWER.partner=null;POWER.xpAt=0;
   POWER.landing=false;
   if(id==="voler"){POWER.cruise=Math.max(2.4,Math.min(POWER.alt||0,ALT_MAX));}
@@ -15998,7 +16126,7 @@ function tossFountainCoin(){
 function stopPower(expired){
   if(!POWER.id)return;
   const d=powerDef(POWER.id);
-  POWER.id=null;POWER.until=0;POWER.nuggets=[];POWER.trail=[];
+  POWER.id=null;POWER.until=0;POWER.paused=false;POWER.nuggets=[];POWER.trail=[];
   /* en l'air à la fin du pouvoir : on se pose en douceur,
      porté compris, jamais de chute à travers un toit */
   if((POWER.alt||0)>0.15){POWER.landing=true;POWER.cruise=0;}
@@ -16010,8 +16138,14 @@ function stopPower(expired){
 }
 function syncPowerPill(force){
   const pill=$("#power-pill");if(!pill)return;
-  const id=powerActive();
-  if(!id){pill.classList.remove("show");pill.innerHTML="";return;}
+  const pauseBtn=$("#power-pause");
+  const id=powerHeld();
+  if(!id){
+    pill.classList.remove("show","paused");pill.innerHTML="";
+    if(pauseBtn){pauseBtn.classList.remove("show","on");
+      pauseBtn.dataset.state="";}
+    return;
+  }
   if(!force&&now()-POWER.pillAt<500)return;
   POWER.pillAt=now();
   const d=powerDef(id);
@@ -16022,7 +16156,9 @@ function syncPowerPill(force){
      dans le déplacement) ou le multiplicateur de pièces
      (or, ×2 MC/min appliqué au gain de présence). */
   let stat="",statLabel="";
-  if(id==="voler"||id==="toiles"){
+  if(POWER.paused){
+    stat="· Pause";statLabel=", en pause, le temps continue";
+  }else if(id==="voler"||id==="toiles"){
     const m=Math.round(typeof powerAlt==="function"?powerAlt():0);
     stat="· "+m+" m";statLabel=", hauteur "+m+" mètres";
   }else if(id==="rapide"){
@@ -16032,19 +16168,38 @@ function syncPowerPill(force){
   }
   pill.innerHTML=powerIcon(id)+'<span class="pw-name">'+d.name+
     '</span><span class="pw-time">· '+left+"</span>"+
-    (stat?'<span class="pw-stat">'+stat+"</span>":"");
+    (stat?'<span class="pw-stat">'+stat+"</span>":"")+
+    (POWER.paused?'<span class="pw-pause">'+PAUSE_ICON+"</span>":"");
   pill.setAttribute("aria-label",d.name+", encore "+left+
     statLabel+", toucher pour gérer");
   pill.style.color=d.color;
+  pill.classList.toggle("paused",!!POWER.paused);
   pill.classList.add("show");
+  if(pauseBtn){
+    const state=POWER.paused?"paused":"active";
+    if(pauseBtn.dataset.state!==state){
+      pauseBtn.dataset.state=state;
+      pauseBtn.innerHTML=POWER.paused?PLAY_ICON:PAUSE_ICON;
+      pauseBtn.setAttribute("aria-label",POWER.paused
+        ?"Reprendre le pouvoir":"Mettre le pouvoir en pause");
+      pauseBtn.setAttribute("aria-pressed",POWER.paused?"true":"false");
+      pauseBtn.title=POWER.paused
+        ?"Reprendre le pouvoir · le temps a continué"
+        :"Pause : l'effet s'arrête, le temps continue";
+    }
+    pauseBtn.classList.toggle("on",!!POWER.paused);
+    pauseBtn.classList.add("show");
+  }
 }
 function renderPowers(){
   const grid=$("#power-grid");if(!grid)return;
-  const active=powerActive();
+  const active=powerHeld();
   const wait=fountainReadyIn();
   const sub=$("#power-sub");
   if(sub)sub.textContent=active
-    ?powerDef(active).name+" · encore "+fmtCountdown(POWER.until-now())
+    ?powerDef(active).name+(POWER.paused?" · en pause":"")+
+      " · encore "+fmtCountdown(POWER.until-now())+
+      (POWER.paused?" · le temps continue":"")
     :wait>0?"Prochaine pièce à la fontaine dans "+fmtCountdown(wait)
     :"Jette une pièce à la fontaine : pouvoir aléatoire, 30 minutes.";
   grid.innerHTML=POWERS.map(d=>{
@@ -16053,9 +16208,17 @@ function renderPowers(){
       '" style="color:'+d.color+'" '+(on?"":"disabled")+
       ' aria-pressed="'+on+'" aria-label="'+d.name+'">'+
       powerIcon(d.id)+"<span>"+d.name+"</span><small>"+
-      (on?fmtCountdown(POWER.until-now()):"Fontaine · 30 min")+
+      (on?(POWER.paused?"Pause · ":"")+fmtCountdown(POWER.until-now())
+         :"Fontaine · 30 min")+
       "</small></button>";
   }).join("");
+  const pauseBtn=$("#power-pause-btn");
+  if(pauseBtn){
+    pauseBtn.hidden=!active;
+    pauseBtn.textContent=POWER.paused
+      ?"Reprendre le pouvoir":"Mettre en pause · le temps continue";
+    pauseBtn.onclick=()=>{togglePowerPause();renderPowers();};
+  }
   const stop=$("#power-stop");
   if(stop){stop.hidden=!active;stop.onclick=()=>{stopPower(false);renderPowers();};}
 }
@@ -16064,7 +16227,10 @@ function closePowers(){$("#power-overlay").classList.remove("open");}
 {const pc=$("#power-close");if(pc)pc.onclick=closePowers;
  const po=$("#power-overlay");
  if(po)po.addEventListener("click",e=>{if(e.target===po)closePowers();});
- const pill=$("#power-pill");if(pill)pill.onclick=openPowers;}
+ const pill=$("#power-pill");if(pill)pill.onclick=openPowers;
+ const pp=$("#power-pause");
+ if(pp)pp.onclick=e=>{e.preventDefault();e.stopPropagation();
+   togglePowerPause();};}
 function tickPowers(dt){
   const id=powerActive();
   syncPowerPill(false);
@@ -16380,7 +16546,7 @@ function tickHomeAction(dt){
    par Action. */
 function inOwnHouseNow(){
   const r=gladeRect();
-  return !!(r&&S.mode==="explore"&&powerAlt()<=0.6&&
+  return !!(r&&S.mode==="explore"&&powerAlt()<=0.15&&
     S.player.x>r.x&&S.player.x<r.x+r.w&&
     S.player.y>r.y&&S.player.y<r.y+r.h);
 }
@@ -16935,6 +17101,7 @@ const CTX_ICON_PATHS={
   powers:'<path d="M12 3l2.5 5.6L20.5 9.5l-4.4 4 1.2 6L12 16.4 6.7 19.5l1.2-6-4.4-4 6-.9z"/>',
   "fountain-coin":'<circle cx="12" cy="9" r="5"/><path d="M12 6.5v5M10.2 8h3.6M4 19c2.5-1.2 5.5-1.2 8 0s5.5 1.2 8 0M4 22c2.5-1.2 5.5-1.2 8 0s5.5 1.2 8 0"/>',
   "power-share":'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M13 15.5c.8-.3 1.8-.5 3-.5 2.8 0 5 2 5 5"/><path d="M12 2l.8 1.8L14.6 4.6l-1.8.8L12 7.2l-.8-1.8-1.8-.8 1.8-.8z"/>',
+  "power-pause":'<path d="M8 5v14M16 5v14"/>',
   "power-carry":'<circle cx="9" cy="5" r="2.6"/><path d="M9 8v6M5 11l4-2 4 2M6 21l3-7 3 7"/><circle cx="17" cy="9" r="2.2"/><path d="M17 11.5V16M14.5 21l2.5-5 2.5 5"/>',
   "gold-touch":'<circle cx="9" cy="15" r="5"/><path d="M9 12.5v5M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8-1.8-.7 1.8-.7zM19 11l.5 1.3 1.3.5-1.3.5L19 14.6l-.5-1.3-1.3-.5 1.3-.5z"/>',
   "change-look":'<path d="M5 4h14l-1.5 7h-11z"/><path d="M7 11l-2 9M17 11l2 9M7 15h10"/>',
@@ -16971,7 +17138,8 @@ function contextActions(){
   }
   if(L.inside==="vehicule"){acts.push(["exit-vehicle","Descendre"]);return acts;}
   const hr=gladeRect();
-  const inHouse=hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h;
+  const inHouse=hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h&&
+    (typeof powerAlt!=="function"||powerAlt()<=0.15);
   if(inHouse){
     const floors=accessibleFloors(),cur=S.playerFloor||0;
     const dirtyHere=dirtHomeCount(cur)>0;
@@ -17267,6 +17435,7 @@ function runContextAction(id){
     case "fountain-coin":if(typeof tossFountainCoin==="function")tossFountainCoin();break;
     case "power-share":if(typeof sharePower==="function")sharePower();break;
     case "power-carry":if(typeof carryPerson==="function")carryPerson();break;
+    case "power-pause":if(typeof togglePowerPause==="function")togglePowerPause();break;
     case "gold-touch":if(typeof goldTouch==="function")goldTouch();break;
     case "read":gainSkill("ecriture",8);bubble(S.player,"",4000);toast("Lecture au calme à la bibliothèque.");break;
     case "shop":confirmPurchase("Pain au supermarché ?",3,"Caissier joueur",()=>{
@@ -19720,7 +19889,7 @@ const INFO_TEXT={
   life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : c'est toi qui déclenches, en cliquant sur Action près de l'objet puis sur l'action voulue. Rien ne démarre en s'approchant, en touchant l'objet ou en se plaçant dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nInventaire\nCinq éléments maximum par personnage, en cinq pictogrammes, dans Ma vie. Cueille et ramasse des choses trouvées : Action → Cueillir en forêt et dans la plaine, Pêcher à la rivière, Ramasser à la plage et en montagne, ou les zones d'Explorer. Revends chaque élément en MC, offre-le, ou jette-le pour libérer un emplacement. Une fleur ramassée peut s'offrir à une femme tout près, se revendre, ou se replanter dans ton jardin.\n\nTorche\nLa torche, dans Action ou dans l'inventaire, allume ou éteint la lampe.\n\nTemps du jeu\nCalendrier interne, affiché sous le nom de la ville : jour, mois, année et saison du jeu. 1 heure réelle = 1 jour, 24 heures = 1 mois, 1 jour réel = 1 mois, 12 jours réels = 1 an. Les âges, les saisons et les grossesses suivent cette échelle : une saison dure 3 jours réels, une grossesse 9 mois du jeu, soit 9 jours réels.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, en haut de la messagerie Discuter à côté des conversations, ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
-  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, ligne en haut à gauche avec le nom du pouvoir, le temps restant et, selon le pouvoir, la hauteur en mètres, la vitesse ou le multiplicateur de pièces.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Sur la même ligne que le pouvoir et son compteur, les ronds + − 0 pendant le vol et la grimpée : + monte, − descend (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier), 0 te repose au sol ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, ×2 MC/min, toucher les gens pour augmenter la leur. Super rapide : vitesse ×2,3, porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
+  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, ligne en haut à gauche avec le nom du pouvoir, le temps restant et, selon le pouvoir, la hauteur en mètres, la vitesse ou le multiplicateur de pièces. La petite icône pause sur cette ligne met l'effet en pause : le temps continue de courir, et ▶ le relance s'il en reste.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Sur la même ligne que le pouvoir et son compteur, les ronds + − 0 pendant le vol et la grimpée : + monte, − descend (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier), 0 te repose au sol ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, ×2 MC/min, toucher les gens pour augmenter la leur. Super rapide : vitesse ×2,3, porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
   change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nDans les pièces intimes seulement — chambre, bureau ou salle de bain, chez toi : Action → Se déshabiller. En slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais partout : dès que tu quittes la pièce intime, tu es rhabillé. Se rhabiller quand tu veux, par Action.\n\nFaire l'amour\nSi un homme et une femme sont nus dans une pièce intime, Action → Faire l'amour. Pas mariés : on vous prévient qu'il faut être marié ; si vous insistez, on vous laisse faire, mais la femme a un peu plus de risque d'avoir un bébé. Mariés : vous choisissez d'avoir un enfant ou non. Toujours avec l'accord des deux, refus libre. Un bébé, c'est une grossesse de 9 mois du jeu : 9 jours réels, ventre qui grandit, puis la naissance.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
@@ -20766,7 +20935,7 @@ function buyFarParcel(arg){
 /* Cabane de forêt, niveau élevé, hors parcelle, hors ville */
 function cabinInside(){
   const c=S.cabin;
-  if(typeof powerAlt==="function"&&powerAlt()>0.6)return false;
+  if(typeof powerAlt==="function"&&powerAlt()>0.15)return false;
   return !!(c&&S.player.x>c.x&&S.player.x<c.x+3&&
             S.player.y>c.y&&S.player.y<c.y+2.6);
 }
@@ -22459,7 +22628,8 @@ function netPresencePayload(){
   const L=life();
   let px=S.player.x,py=S.player.y;
   const hr=gladeRect();
-  const inHouse=hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h;
+  const inHouse=hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h&&
+    (typeof powerAlt!=="function"||powerAlt()<=0.15);
   /* Intérieur privé : les autres voient la porte, pas la pièce. */
   if(inHouse&&hr){const d=doorInfo(hr);px=d.cx+d.ox;py=d.cy+d.oy;}
   else if(L.inside==="vehicule"){px=VEHICLE.x;py=VEHICLE.y;}
