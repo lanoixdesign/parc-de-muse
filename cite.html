@@ -2467,6 +2467,44 @@
   @media (prefers-color-scheme:dark){
     #power-pill{background:rgba(32,23,56,.95);color:#e9e2ff}}
   @media (max-width:760px){#power-pill{left:8px;top:74px}}
+
+  /* ===== ? sous le T, boutons transparents au repos =====
+     Le ? descend sous le T, aligné à droite, un peu plus bas
+     que la rangée d'avant. Et les boutons flottants sur le
+     monde, quand on ne s'en sert pas depuis quelques secondes,
+     deviennent transparents : le parc respire, on les devine
+     encore, un toucher les réveille et agit quand même.
+     Restent nets : le T qui écoute, un outil actif, le menu
+     Action ouvert, le bouton survolé ou au clavier. */
+  #world-tools .wt-row{flex-direction:column;align-items:flex-end}
+  #world-tools .wt-row button,#zoomctl button,#btn-actions,
+  #home2d-tools button,#build-top .bt-round,#build-floorbar{
+    transition:opacity .7s ease}
+  #app.hud-idle #world-tools .wt-row button,
+  #app.hud-idle #zoomctl button,
+  #app.hud-idle #btn-actions,
+  #app.hud-idle #home2d-tools button,
+  #app.hud-idle #build-top .bt-round,
+  #app.hud-idle #build-floorbar{opacity:.3}
+  #app.hud-idle #btn-t-world.on,
+  #app.hud-idle #zoomctl button.on,
+  #app.hud-idle #btn-actions.open,
+  #app.hud-idle #world-tools .wt-row button:hover,
+  #app.hud-idle #zoomctl button:hover,
+  #app.hud-idle #btn-actions:hover,
+  #app.hud-idle #home2d-tools button:hover,
+  #app.hud-idle #build-top .bt-round:hover,
+  #app.hud-idle #build-floorbar:hover,
+  #app.hud-idle #world-tools .wt-row button:focus-visible,
+  #app.hud-idle #zoomctl button:focus-visible,
+  #app.hud-idle #btn-actions:focus-visible,
+  #app.hud-idle #home2d-tools button:focus-visible,
+  #app.hud-idle #build-top .bt-round:focus-visible,
+  #app.hud-idle #build-floorbar:focus-within{opacity:1}
+  @media (prefers-reduced-motion:reduce){
+    #world-tools .wt-row button,#zoomctl button,#btn-actions,
+    #home2d-tools button,#build-top .bt-round,#build-floorbar{
+      transition:none}}
 </style>
 </head>
 <body>
@@ -2527,8 +2565,8 @@
       <button type="button" id="power-pill" aria-label="Pouvoir actif, toucher pour gérer"></button>
       <div id="world-tools" aria-label="Maître du jeu et transcription">
         <div class="wt-row">
-          <button id="btn-gm-ask" class="gm-ask-btn" aria-haspopup="dialog" aria-label="Une idée, un besoin : écrire au Maître du jeu" title="Maître du jeu : ton idée, ton besoin">?</button>
           <button id="btn-t-world" class="t-btn" aria-label="Transcription inactive, toucher pour activer" aria-pressed="false" title="Transcription : parle, ça s'écrit en bulle au-dessus de ton cube">T</button>
+          <button id="btn-gm-ask" class="gm-ask-btn" aria-haspopup="dialog" aria-label="Une idée, un besoin : écrire au Maître du jeu" title="Maître du jeu : ton idée, ton besoin">?</button>
         </div>
         <div id="t-world-pill" role="status"><span class="dot" aria-hidden="true"></span><span id="t-world-txt">Parle…</span><button id="t-world-stop" aria-label="Arrêter la transcription" title="Arrêter">✕</button></div>
       </div>
@@ -17411,7 +17449,7 @@ const INFO_TEXT={
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
   life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
-  master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, discret parmi les boutons du monde (et dans la colonne de droite en construction), ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
+  master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, discret sous le T (et dans la colonne de droite en construction), ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
   powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. Invisible : traverser et écouter les conversations toutes proches, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.",
   change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.",
@@ -19829,6 +19867,56 @@ setInterval(tick,400);
       /* sw.js absent ou contexte non sécurisé : le jeu continue en version web */
     });
   });
+})();
+</script>
+<script>
+/* Boutons flottants transparents au repos : après 5 secondes
+   sans les toucher, ils s'estompent (classe hud-idle sur #app).
+   Marcher au joystick ne les réveille pas ; les toucher, les
+   survoler à la souris ou les atteindre au clavier les réveille,
+   et le toucher agit quand même (aucun geste perdu). Pendant
+   un panneau, un catalogue ou une fenêtre ouverte, ils
+   restent nets. */
+(function(){
+  var app=document.getElementById("app");
+  if(!app)return;
+  var TARGETS="#world-tools .wt-row,#zoomctl,#btn-actions,"+
+    "#home2d-tools,#build-top,#build-floorbar";
+  var idleFor=0;
+  function inTargets(el){
+    return !!(el&&el.closest&&el.closest(TARGETS));
+  }
+  function busy(){
+    return app.classList.contains("panel-open")||
+      app.classList.contains("catalog-open")||
+      app.classList.contains("drawer-open")||
+      !!document.querySelector(".overlay.open")||
+      inTargets(document.activeElement);
+  }
+  function wake(){
+    idleFor=0;
+    app.classList.remove("hud-idle");
+  }
+  document.addEventListener("pointerdown",function(e){
+    if(inTargets(e.target))wake();
+  },true);
+  document.addEventListener("focusin",function(e){
+    if(inTargets(e.target))wake();
+  });
+  document.addEventListener("pointerover",function(e){
+    if(e.pointerType==="mouse"&&inTargets(e.target))wake();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="+"||e.key==="="||e.key==="-")wake();
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible")wake();
+  });
+  setInterval(function(){
+    if(document.hidden||busy()){idleFor=0;return;}
+    idleFor++;
+    if(idleFor>=5)app.classList.add("hud-idle");
+  },1000);
 })();
 </script>
 </body>
