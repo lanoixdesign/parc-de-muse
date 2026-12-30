@@ -6179,7 +6179,39 @@ function pickTile(sx,sy){
    chevauche, on voit toutes les pièces d'un coup. Les meubles
    (étape 3) se posent sur le même plan. Vivre dedans se fait
    dans le même dessus, en jeu 2D, le cube marche dans les pièces. */
-const PLAN={scale:56,ox:0,oy:0,fitted:"",user:false};
+/* Orientation du plan intérieur, verrouillée à l'entrée :
+   on rentre de gauche vers la droite, l'entrée reste à gauche ;
+   de droite vers la gauche, à droite ; du bas vers le haut, en
+   bas ; du haut vers le bas, en haut. Le sens de marche initial
+   se prolonge donc dans la maison, sans ressortir. Sans marche
+   d'entrée (chargement, Transformer), entrée en bas par défaut.
+   rot = quarts de tour horaires appliqués au monde pour l'écran. */
+let INTERIOR_ROT_LOCK=null; /* {rot,orient} posé en franchissant la porte */
+function interiorVec(x,y,rot){
+  rot=((rot||0)%4+4)%4;
+  if(rot===1)return[-y,x];
+  if(rot===2)return[-x,-y];
+  if(rot===3)return[y,-x];
+  return[x,y];
+}
+const interiorVecInv=(x,y,rot)=>interiorVec(x,y,(4-(((rot||0)%4)+4)%4)%4);
+function interiorRot(){
+  const o=houseOrient();
+  /* entrée en bas : rot = orient amène le côté de la porte en bas */
+  if(INTERIOR_ROT_LOCK&&INTERIOR_ROT_LOCK.orient===o)
+    return INTERIOR_ROT_LOCK.rot;
+  return o;
+}
+/* rectangle monde -> rectangle écran aligné, sous un point transformé */
+function screenRectOf(pt,rect){
+  const pts=[[rect.x,rect.y],[rect.x+rect.w,rect.y],
+    [rect.x,rect.y+rect.h],[rect.x+rect.w,rect.y+rect.h]]
+    .map(q=>pt(q[0],q[1]));
+  const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);
+  const x=Math.min(...xs),y=Math.min(...ys);
+  return{x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};
+}
+const PLAN={scale:56,ox:0,oy:0,cx:0,cy:0,rot:0,fitted:"",user:false};
 function planActive(){
   return S.mode==="build"&&(BUILD.step||1)>=2&&!!gladeRect()&&
     !(typeof UI!=="undefined"&&UI.preview);
@@ -6201,21 +6233,31 @@ function planViewRect(){
 }
 function fitPlan(force){
   const r=planViewRect();if(!r)return;
-  const key=[r.x,r.y,r.w,r.h,CW,CH,S.level].join(",");
+  const rot=interiorRot();
+  const key=[r.x,r.y,r.w,r.h,CW,CH,S.level,rot].join(",");
   if(!force&&PLAN.fitted===key)return;
-  if(!force&&PLAN.user&&PLAN.fitted)return;
+  if(!force&&PLAN.user&&PLAN.fitted&&PLAN.rot===rot)return;
   const topFree=CW<760?196:128,bottomFree=CH-158;
   const availW=Math.max(220,CW-40);
   const availH=Math.max(220,bottomFree-topFree);
-  PLAN.scale=clamp(Math.min(availW/r.w,availH/r.h),24,104);
-  PLAN.ox=CW/2-(r.x+r.w/2)*PLAN.scale;
-  PLAN.oy=(topFree+bottomFree)/2-(r.y+r.h/2)*PLAN.scale;
+  const dw=rot%2?r.h:r.w,dh=rot%2?r.w:r.h;
+  PLAN.scale=clamp(Math.min(availW/dw,availH/dh),24,104);
+  PLAN.cx=r.x+r.w/2;PLAN.cy=r.y+r.h/2;PLAN.rot=rot;
+  PLAN.ox=CW/2;
+  PLAN.oy=(topFree+bottomFree)/2;
   PLAN.fitted=key;
-  if(force)PLAN.user=false;
+  if(force||PLAN.user)PLAN.user=false;
 }
-const planPt=(x,y)=>[PLAN.ox+x*PLAN.scale,PLAN.oy+y*PLAN.scale];
+const planPt=(x,y)=>{
+  const v=interiorVec(x-PLAN.cx,y-PLAN.cy,PLAN.rot);
+  return[PLAN.ox+v[0]*PLAN.scale,PLAN.oy+v[1]*PLAN.scale];
+};
+const planTileScreen=(x,y)=>screenRectOf(planPt,{x,y,w:1,h:1});
 function planPick(sx,sy){
-  const fx=(sx-PLAN.ox)/PLAN.scale,fy=(sy-PLAN.oy)/PLAN.scale;
+  fitPlan(false);
+  const dv=[(sx-PLAN.ox)/PLAN.scale,(sy-PLAN.oy)/PLAN.scale];
+  const wv=interiorVecInv(dv[0],dv[1],PLAN.rot);
+  const fx=PLAN.cx+wv[0],fy=PLAN.cy+wv[1];
   const x=Math.floor(fx),y=Math.floor(fy),lx=fx-x,ly=fy-y;
   const side=[["x0",lx],["y0",ly],["x1",1-lx],["y1",1-ly]]
     .sort((p,q)=>p[1]-q[1])[0][0];
@@ -6286,8 +6328,9 @@ function drawPlanObject(o){
   const c=planPt(o.x+0.5,o.y+0.5);
   if(c[0]<-s||c[0]>CW+s||c[1]<-s||c[1]>CH+s)return;
   const surf=o.layer==="surface";
-  ctx.save();ctx.translate(c[0]+(surf?s*0.20:0),c[1]+(surf?-s*0.20:0));
-  ctx.rotate(((o.rot||0)%4)*Math.PI/2);
+  const surfOff=surf?interiorVec(0.20,-0.20,PLAN.rot):[0,0];
+  ctx.save();ctx.translate(c[0]+surfOff[0]*s,c[1]+surfOff[1]*s);
+  ctx.rotate((((o.rot||0)+(PLAN.rot||0))%4)*Math.PI/2);
   if(surf)ctx.scale(0.62,0.62);
   const col=o.color||"#8a5a3b";
   const rr=(x,y,w,h,rad,fill,stroke)=>{
@@ -6429,8 +6472,9 @@ function drawPlanObject(o){
   ctx.restore();
   if(o.anchor&&!PLAN.game){
     /* ancre du pack : lit ou cuisinière, place initiale fixe */
+    const anch=interiorVec(-0.36,-0.36,PLAN.rot);
     ctx.save();ctx.beginPath();
-    ctx.arc(c[0]-s*0.36,c[1]-s*0.36,Math.max(4,s*0.09),0,7);
+    ctx.arc(c[0]+anch[0]*s,c[1]+anch[1]*s,Math.max(4,s*0.09),0,7);
     ctx.fillStyle="#7c3aed";ctx.fill();
     ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();ctx.restore();
   }
@@ -6464,24 +6508,27 @@ function drawPlan2D(){
     for(let x=parcel.x;x<parcel.x+parcel.w;x++)
       for(let y=parcel.y;y<parcel.y+parcel.h;y++){
         if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)continue;
-        const [tx,ty]=planPt(x,y);
+        const tile=planTileScreen(x,y),tx=tile.x,ty=tile.y;
         ctx.fillStyle=(x+y)%2?"#a8c69a":"#9dbb8d";
         ctx.fillRect(tx,ty,s,s);
         ctx.strokeStyle="rgba(49,92,73,.16)";ctx.lineWidth=1;
         ctx.strokeRect(tx+0.5,ty+0.5,s-1,s-1);
       }
     const d0=doorInfo(gladeRect());
+    const out0=interiorVec(d0.ox,d0.oy,PLAN.rot);
     ctx.save();ctx.fillStyle="rgba(240,232,214,.95)";
     for(let i=1;i<=6;i++){
       const gx=d0.cx+d0.ox*(0.4+i*0.85),gy=d0.cy+d0.oy*(0.4+i*0.85);
       if(gx<parcel.x||gx>parcel.x+parcel.w||gy<parcel.y||gy>parcel.y+parcel.h)break;
       const [sx2,sy2]=planPt(gx,gy);
-      ctx.beginPath();ctx.ellipse(sx2,sy2,s*0.30,s*0.20,0,0,7);ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(sx2,sy2,s*0.30,s*0.20,Math.abs(out0[0])?Math.PI/2:0,0,7);
+      ctx.fill();
     }
     ctx.restore();
-    const [px0,py0]=planPt(parcel.x,parcel.y);
+    const parcelScr=screenRectOf(planPt,parcel);
     ctx.save();ctx.strokeStyle="rgba(49,92,73,.65)";ctx.lineWidth=2.4;
-    ctx.strokeRect(px0,py0,parcel.w*s,parcel.h*s);
+    ctx.strokeRect(parcelScr.x,parcelScr.y,parcelScr.w,parcelScr.h);
     /* etiquette Jardin dans un coin libre de la parcelle */
     const corners=[[parcel.x,parcel.y],[parcel.x+parcel.w-1,parcel.y],
       [parcel.x,parcel.y+parcel.h-1],[parcel.x+parcel.w-1,parcel.y+parcel.h-1]];
@@ -6497,12 +6544,14 @@ function drawPlan2D(){
     }
     ctx.restore();
   }else if(parcel){
-    const [px0,py0]=planPt(parcel.x,parcel.y);
+    const parcelScr=screenRectOf(planPt,parcel);
     ctx.save();ctx.setLineDash([7,6]);
     ctx.strokeStyle="rgba(49,92,73,.55)";ctx.lineWidth=2;
-    ctx.strokeRect(px0,py0,parcel.w*s,parcel.h*s);ctx.restore();
+    ctx.strokeRect(parcelScr.x,parcelScr.y,parcelScr.w,parcelScr.h);
+    ctx.restore();
   }
-  const [hx,hy]=planPt(r.x,r.y),hw=r.w*s,hh=r.h*s;
+  const houseScr=screenRectOf(planPt,r);
+  const hx=houseScr.x,hy=houseScr.y,hw=houseScr.w,hh=houseScr.h;
   /* ombre douce puis feuille du plan */
   ctx.save();ctx.shadowColor="rgba(38,28,64,.28)";ctx.shadowBlur=26;
   ctx.shadowOffsetY=10;ctx.fillStyle="#faf8f1";
@@ -6510,7 +6559,7 @@ function drawPlan2D(){
   /* sols, case par case, grille légère */
   for(let x=r.x;x<r.x+r.w;x++)for(let y=r.y;y<r.y+r.h;y++){
     const f=lv&&lv.floors[x+","+y];
-    const [tx,ty]=planPt(x,y);
+    const tile=planTileScreen(x,y),tx=tile.x,ty=tile.y;
     ctx.fillStyle=f?f.color:"#e8dcc4";
     ctx.fillRect(tx,ty,s,s);
     ctx.strokeStyle="rgba(76,29,149,.12)";ctx.lineWidth=1;
@@ -6522,12 +6571,12 @@ function drawPlan2D(){
   }
   /* pièces : nom et surface, lisibles d'un coup d'œil */
   if(lv&&lv.rooms)lv.rooms.forEach(room=>{
-    const [rx,ry]=planPt(room.x,room.y);
-    const cx=rx+room.w*s/2,cy=ry+room.h*s/2;
+    const [cx,cy]=planPt(room.x+room.w/2,room.y+room.h/2);
+    const roomScrW=(PLAN.rot%2?room.h:room.w)*s;
     let fs=clamp(s*0.30,10,15);
     ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.font="800 "+fs+"px 'Nunito',sans-serif";
-    while(ctx.measureText(room.name).width>room.w*s-10&&fs>8.5){
+    while(ctx.measureText(room.name).width>roomScrW-10&&fs>8.5){
       fs-=0.5;ctx.font="800 "+fs+"px 'Nunito',sans-serif";}
     const tw2=ctx.measureText(room.name).width;
     ctx.fillStyle="rgba(250,248,241,.78)";
@@ -6540,13 +6589,18 @@ function drawPlan2D(){
   });
   /* escalier : marches et flèche, en plan */
   if(lv&&lv.stairs&&(S.levels.length>1||S.basement)){
-    const [sx,sy]=planPt(lv.stairs.x,lv.stairs.y);
+    const stairTile=planTileScreen(lv.stairs.x,lv.stairs.y);
+    const sx=stairTile.x,sy=stairTile.y;
     ctx.save();ctx.fillStyle="rgba(138,106,74,.30)";
     ctx.fillRect(sx+3,sy+3,s-6,s-6);
     ctx.strokeStyle="rgba(90,64,38,.75)";ctx.lineWidth=1.6;
     for(let i=1;i<5;i++){
-      ctx.beginPath();ctx.moveTo(sx+4,sy+s*i/5);
-      ctx.lineTo(sx+s-4,sy+s*i/5);ctx.stroke();}
+      ctx.beginPath();
+      if(PLAN.rot%2){ctx.moveTo(sx+s*i/5,sy+4);
+        ctx.lineTo(sx+s*i/5,sy+s-4);}
+      else{ctx.moveTo(sx+4,sy+s*i/5);
+        ctx.lineTo(sx+s-4,sy+s*i/5);}
+      ctx.stroke();}
     ctx.fillStyle="#5a4026";ctx.font="800 "+clamp(s*0.34,11,18)+"px sans-serif";
     ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText(S.level===-1?"↑":"↓",sx+s/2,sy+s/2);
@@ -6589,7 +6643,7 @@ function drawPlan2D(){
   ctx.moveTo(hx,dimY-5);ctx.lineTo(hx,dimY+5);
   ctx.moveTo(hx+hw,dimY-5);ctx.lineTo(hx+hw,dimY+5);ctx.stroke();
   ctx.fillStyle="#e7ecdd";
-  const wLab=r.w+" m",wLabW=ctx.measureText(wLab).width+10;
+  const wLab=(PLAN.rot%2?r.h:r.w)+" m",wLabW=ctx.measureText(wLab).width+10;
   ctx.fillRect(hx+hw/2-wLabW/2,dimY-8,wLabW,16);
   ctx.fillStyle="#5b4a7a";ctx.fillText(wLab,hx+hw/2,dimY+0.5);
   const dimX=hx-Math.max(18,s*0.42);
@@ -6597,19 +6651,24 @@ function drawPlan2D(){
   ctx.moveTo(dimX-5,hy);ctx.lineTo(dimX+5,hy);
   ctx.moveTo(dimX-5,hy+hh);ctx.lineTo(dimX+5,hy+hh);ctx.stroke();
   ctx.save();ctx.translate(dimX,hy+hh/2);ctx.rotate(-Math.PI/2);
-  const hLab=r.h+" m",hLabW=ctx.measureText(hLab).width+10;
+  const hLab=(PLAN.rot%2?r.w:r.h)+" m",hLabW=ctx.measureText(hLab).width+10;
   ctx.fillStyle="#e7ecdd";ctx.fillRect(-hLabW/2,-8,hLabW,16);
   ctx.fillStyle="#5b4a7a";ctx.fillText(hLab,0,0.5);ctx.restore();
-  /* nord : le haut du plan est toujours le nord */
+  /* nord : il tourne avec le plan, l'entrée garde son côté */
   const nx=clamp(hx+hw+34,30,CW-30),ny=clamp(hy-6,120,CH-170);
+  const north=interiorVec(0,-1,PLAN.rot);
+  const perp=[-north[1],north[0]];
   ctx.beginPath();ctx.arc(nx,ny,16,0,7);
   ctx.fillStyle="rgba(255,255,255,.92)";ctx.fill();
   ctx.strokeStyle="rgba(76,29,149,.4)";ctx.stroke();
   ctx.fillStyle="#7c3aed";ctx.beginPath();
-  ctx.moveTo(nx,ny-11);ctx.lineTo(nx+5,ny+4);ctx.lineTo(nx,ny+1);
-  ctx.lineTo(nx-5,ny+4);ctx.closePath();ctx.fill();
+  ctx.moveTo(nx+north[0]*11,ny+north[1]*11);
+  ctx.lineTo(nx-north[0]*4+perp[0]*5,ny-north[1]*4+perp[1]*5);
+  ctx.lineTo(nx-north[0]*1,ny-north[1]*1);
+  ctx.lineTo(nx-north[0]*4-perp[0]*5,ny-north[1]*4-perp[1]*5);
+  ctx.closePath();ctx.fill();
   ctx.font="800 10px 'Nunito',sans-serif";ctx.fillStyle="#453a5e";
-  ctx.fillText("N",nx,ny+11);
+  ctx.fillText("N",nx-north[0]*11,ny-north[1]*11);
   ctx.restore();
   /* ton cube, si tu es à cet étage : un repère, pas un relief */
   if((S.playerFloor||0)===S.level&&
@@ -6629,7 +6688,7 @@ function drawPlan2D(){
   }
   /* survol, pièce tenue, fantôme : tout reste à plat */
   const tileOutline=(x,y,col,lw,dash)=>{
-    const [tx,ty]=planPt(x,y);
+    const tile=planTileScreen(x,y),tx=tile.x,ty=tile.y;
     ctx.save();if(dash)ctx.setLineDash(dash);
     ctx.strokeStyle=col;ctx.lineWidth=lw||2.4;
     ctx.strokeRect(tx+2,ty+2,s-4,s-4);ctx.restore();
@@ -6637,25 +6696,25 @@ function drawPlan2D(){
   if((S.tool==="rooms"||S.tool==="packs")&&lv&&hover){
     const room=typeof roomAt==="function"?roomAt(lv,hover.x,hover.y):null;
     if(room){
-      const [rx,ry]=planPt(room.x,room.y);
+      const rs=screenRectOf(planPt,room);
       ctx.save();ctx.fillStyle="rgba(124,58,237,.16)";
-      ctx.fillRect(rx,ry,room.w*s,room.h*s);
+      ctx.fillRect(rs.x,rs.y,rs.w,rs.h);
       ctx.strokeStyle="#7c3aed";ctx.lineWidth=2.6;
-      ctx.strokeRect(rx+1.5,ry+1.5,room.w*s-3,room.h*s-3);ctx.restore();
+      ctx.strokeRect(rs.x+1.5,rs.y+1.5,rs.w-3,rs.h-3);ctx.restore();
     }
   }else if(hover&&S.mode==="build"&&
       (insideHouseTile(hover.x,hover.y)||S.tool==="object"||S.tool==="erase"))
     tileOutline(hover.x,hover.y,"rgba(124,58,237,.75)",2.2);
   if(S.tool==="packs"&&lv&&lv.rooms&&BUILD.packRoomIdx!=null&&
      lv.rooms[BUILD.packRoomIdx]){
-    const room=lv.rooms[BUILD.packRoomIdx],[rx,ry]=planPt(room.x,room.y);
+    const rs=screenRectOf(planPt,lv.rooms[BUILD.packRoomIdx]);
     ctx.save();ctx.strokeStyle="#e11d48";ctx.lineWidth=3;ctx.setLineDash([8,5]);
-    ctx.strokeRect(rx+2,ry+2,room.w*s-4,room.h*s-4);ctx.restore();
+    ctx.strokeRect(rs.x+2,rs.y+2,rs.w-4,rs.h-4);ctx.restore();
   }
   if(typeof pointer!=="undefined"&&pointer&&pointer.startRoom){
-    const room=pointer.startRoom,[rx,ry]=planPt(room.x,room.y);
+    const rs=screenRectOf(planPt,pointer.startRoom);
     ctx.save();ctx.strokeStyle="#ea580c";ctx.lineWidth=3;ctx.setLineDash([7,5]);
-    ctx.strokeRect(rx+2,ry+2,room.w*s-4,room.h*s-4);ctx.restore();
+    ctx.strokeRect(rs.x+2,rs.y+2,rs.w-4,rs.h-4);ctx.restore();
   }
   if(BUILD.moving)tileOutline(BUILD.moving.x,BUILD.moving.y,"#ea580c",3,[7,5]);
   if(S.selection&&S.selection.kind==="object")
@@ -6672,7 +6731,7 @@ function drawPlan2D(){
       ctx.restore();
     });
     else ghost.items.forEach(t=>{
-      const [tx,ty]=planPt(t.x,t.y);
+      const tile=planTileScreen(t.x,t.y),tx=tile.x,ty=tile.y;
       ctx.save();ctx.fillStyle=erasing?"rgba(225,29,72,.30)"
         :ok?"rgba(13,148,136,.35)":"rgba(225,29,72,.32)";
       ctx.fillRect(tx+2,ty+2,s-4,s-4);
@@ -6706,8 +6765,9 @@ function drawPlan2D(){
    marcher, pincer pour zoomer. Transformer ouvre le même dessus
    en plan d'édition ; ressortir par la porte rend le parc. */
 const HOME2D={inside:false,fade:0,stairDir:1,stairCooldown:0,manualUntil:0,manual3d:false,
-  badge:"",room:"",scale:56,ox:0,oy:0,zoom:1,panX:0,panY:0,
-  dir:{x:0,y:1},walk:0,lx:null,ly:null,target:null,lastTap:0};
+  badge:"",room:"",scale:56,ox:0,oy:0,cx:0,cy:0,rot:0,zoom:1,panX:0,panY:0,
+  dir:{x:0,y:1},walk:0,lx:null,ly:null,px:null,py:null,vx:0,vy:0,
+  target:null,lastTap:0};
 function home2dActive(){
   if(typeof powerAlt==="function"&&powerAlt()>0.6)return false;
   if(HOME2D.manual3d)return false; /* vue 3D demandée par le rond 3D */
@@ -6722,6 +6782,35 @@ function home2dLevel(){
   return fl===-1?S.basement:S.levels[fl];
 }
 function home2dEnter(){
+  /* Le plan s'oriente selon le sens de marche initial : l'entrée
+     reste du côté d'où l'on arrive, on avance dans la maison en
+     gardant le même geste, on ne ressort pas. Gauche vers droite :
+     entrée à gauche ; droite vers gauche : à droite ; bas vers
+     haut : en bas ; haut vers bas : en haut. */
+  let dir=null;
+  if(typeof JOY!=="undefined"&&JOY.active&&(JOY.x||JOY.y))
+    dir={x:JOY.x,y:JOY.y};
+  else if(Math.hypot(HOME2D.vx,HOME2D.vy)>0.001){
+    const w=rotXY(HOME2D.vx,HOME2D.vy);
+    dir={x:w[0]-w[1],y:(w[0]+w[1])*0.5};
+  }else{
+    const dx=S.player.tx-S.player.x,dy=S.player.ty-S.player.y;
+    if(Math.hypot(dx,dy)>0.08){
+      const w=rotXY(dx,dy);
+      dir={x:w[0]-w[1],y:(w[0]+w[1])*0.5};
+    }
+  }
+  const r0=gladeRect();
+  if(dir&&r0&&Math.hypot(dir.x,dir.y)>0.05){
+    const inward=Math.abs(dir.x)>Math.abs(dir.y)
+      ?[Math.sign(dir.x),0]:[0,Math.sign(dir.y)];
+    const d0=doorInfo(r0);
+    for(let rot=0;rot<4;rot++){
+      const v=interiorVec(-d0.ox,-d0.oy,rot);
+      if(v[0]===inward[0]&&v[1]===inward[1]){
+        INTERIOR_ROT_LOCK={rot,orient:houseOrient()};break;}
+    }
+  }
   HOME2D.inside=true;HOME2D.fade=1;HOME2D.zoom=1;
   HOME2D.panX=0;HOME2D.panY=0;HOME2D.target=null;HOME2D.room="";
   HOME2D.stairCooldown=now()+900;
@@ -6781,6 +6870,12 @@ function home2dTakeStairs(){
   if(typeof renderLife==="function")renderLife();
 }
 function home2dFrame(dt,moved){
+  /* vitesse réelle, pour orienter le plan au franchissement */
+  if(HOME2D.px!=null){
+    HOME2D.vx=S.player.x-HOME2D.px;
+    HOME2D.vy=S.player.y-HOME2D.py;
+  }
+  HOME2D.px=S.player.x;HOME2D.py=S.player.y;
   /* sorti de la maison en vue 3D : la bascule se réarme en 2D */
   if(HOME2D.manual3d){
     const r3=gladeRect();
@@ -6836,15 +6931,31 @@ function home2dFit(){
   const top=58,bottom=88,side=16;
   const availW=Math.max(220,CW-side*2);
   const availH=Math.max(220,CH-top-bottom);
-  const base=clamp(Math.min(availW/(r.w+0.55),availH/(r.h+0.85)),24,94);
+  const rot=interiorRot();
+  const dw=rot%2?r.h:r.w,dh=rot%2?r.w:r.h;
+  const d=doorInfo(r),out=interiorVec(d.ox,d.oy,rot);
+  const sideEntry=Math.abs(out[0])>0;
+  const base=clamp(Math.min(
+    availW/(dw+(sideEntry?0.95:0.55)),
+    availH/(dh+(sideEntry?0.55:0.85))),24,94);
   HOME2D.scale=base*HOME2D.zoom;
-  HOME2D.ox=CW/2-(r.x+r.w/2)*HOME2D.scale+HOME2D.panX;
-  HOME2D.oy=(top+CH-bottom)/2-(r.y+r.h/2+0.10)*HOME2D.scale+HOME2D.panY;
+  HOME2D.cx=r.x+r.w/2;HOME2D.cy=r.y+r.h/2;HOME2D.rot=rot;
+  HOME2D.ox=CW/2+HOME2D.panX;
+  HOME2D.oy=(top+CH-bottom)/2-0.10*HOME2D.scale+HOME2D.panY;
 }
-const home2dPt=(x,y)=>[HOME2D.ox+x*HOME2D.scale,HOME2D.oy+y*HOME2D.scale];
+const home2dPt=(x,y)=>{
+  const v=interiorVec(x-HOME2D.cx,y-HOME2D.cy,HOME2D.rot);
+  return[HOME2D.ox+v[0]*HOME2D.scale,HOME2D.oy+v[1]*HOME2D.scale];
+};
+const home2dTileScreen=(x,y)=>screenRectOf(home2dPt,{x,y,w:1,h:1});
+/* profondeur à l'écran, pour trier meubles et cubes du fond au devant */
+const home2dDepth=(x,y)=>
+  interiorVec(x-HOME2D.cx,y-HOME2D.cy,HOME2D.rot)[1];
 function home2dPick(sx,sy){
   home2dFit();
-  return {x:(sx-HOME2D.ox)/HOME2D.scale,y:(sy-HOME2D.oy)/HOME2D.scale};
+  const dv=[(sx-HOME2D.ox)/HOME2D.scale,(sy-HOME2D.oy)/HOME2D.scale];
+  const wv=interiorVecInv(dv[0],dv[1],HOME2D.rot);
+  return{x:HOME2D.cx+wv[0],y:HOME2D.cy+wv[1]};
 }
 function home2dZoomAt(sx,sy,factor){
   const w=home2dPick(sx,sy);
@@ -6939,6 +7050,8 @@ function home2dCube(person,isPlayer){
     person._lx=person.x;person._ly=person.y;
     phase=person._walk*5.4;
   }
+  const dirScr=interiorVec(dir.x,dir.y,HOME2D.rot);
+  dir={x:dirScr[0],y:dirScr[1]};
   /* ombre au sol, puis le petit cube, visage vers sa marche */
   ctx.save();ctx.fillStyle="rgba(58,44,40,.26)";
   ctx.beginPath();ctx.ellipse(px,py+s*0.31,s*0.30,s*0.10,0,0,7);ctx.fill();
@@ -7036,12 +7149,21 @@ function drawHome2D(){
   ctx.fillStyle="rgba(250,248,241,.10)";
   for(let gx=16;gx<CW;gx+=30)for(let gy=16;gy<CH;gy+=30){
     ctx.beginPath();ctx.arc(gx,gy,1.2,0,7);ctx.fill();}
-  const [hx,hy]=home2dPt(r.x,r.y),hw=r.w*s,hh=r.h*s;
-  const bandN=s*0.52,bandS=s*0.20,bandX=s*0.24;
+  const houseScr=screenRectOf(home2dPt,r);
+  const hx=houseScr.x,hy=houseScr.y,hw=houseScr.w,hh=houseScr.h;
+  /* épaisseur des murs : épaisse au fond, fine côté entrée,
+     quel que soit le côté où l'entrée se trouve à l'écran */
+  const door0=doorInfo(r);
+  const outScr=interiorVec(door0.ox,door0.oy,HOME2D.rot);
+  const bandT=s*(outScr[1]>0?0.52:outScr[1]<0?0.20:0.24);
+  const bandB=s*(outScr[1]<0?0.52:outScr[1]>0?0.20:0.24);
+  const bandL=s*(outScr[0]>0?0.52:outScr[0]<0?0.20:0.24);
+  const bandR=s*(outScr[0]<0?0.52:outScr[0]>0?0.20:0.24);
   /* le jardin autour, en maison de poupée : chemin de pierres depuis
      la porte, fleurs et arbres aux coins, jamais par-dessus la pièce */
   if(!basement){
-    const slab={x0:hx-bandX-14,y0:hy-bandN-14,x1:hx+hw+bandX+14,y1:hy+hh+bandS+14};
+    const slab={x0:hx-bandL-14,y0:hy-bandT-14,
+      x1:hx+hw+bandR+14,y1:hy+hh+bandB+14};
     const outside=(x,y)=>x<slab.x0||x>slab.x1||y<slab.y0||y>slab.y1;
     const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;
       return v-Math.floor(v);};
@@ -7062,14 +7184,15 @@ function drawHome2D(){
     if((S.playerFloor||0)===0){
       const d0=doorInfo(r),dc=home2dPt(d0.cx,d0.cy);
       for(let k=1;k<14;k++){
-        const px2=dc[0]+d0.ox*s*(0.55+k*0.52);
-        const py2=dc[1]+d0.oy*s*(0.55+k*0.52);
+        const px2=dc[0]+outScr[0]*s*(0.55+k*0.52);
+        const py2=dc[1]+outScr[1]*s*(0.55+k*0.52);
         if(px2<-30||px2>CW+30||py2<-30||py2>CH+30)break;
         if(!outside(px2,py2))continue;
         ctx.fillStyle=k%2?"#d8cfba":"#cfc3aa";
         ctx.strokeStyle="rgba(90,74,52,.4)";ctx.lineWidth=1;
         ctx.beginPath();
-        ctx.ellipse(px2,py2,s*0.34,s*0.20,d0.ox?Math.PI/2:0,0,7);
+        ctx.ellipse(px2,py2,s*0.34,s*0.20,
+          Math.abs(outScr[0])?Math.PI/2:0,0,7);
         ctx.fill();ctx.stroke();
       }
     }
@@ -7094,11 +7217,11 @@ function drawHome2D(){
   ctx.save();ctx.shadowColor="rgba(10,18,14,.5)";ctx.shadowBlur=30;
   ctx.shadowOffsetY=12;ctx.fillStyle=shade(wallCol,basement?0.62:0.84);
   ctx.beginPath();
-  ctx.roundRect(hx-bandX,hy-bandN,hw+bandX*2,hh+bandN+bandS,s*0.16);
+  ctx.roundRect(hx-bandL,hy-bandT,hw+bandL+bandR,hh+bandT+bandB,s*0.16);
   ctx.fill();ctx.restore();
   ctx.save();ctx.strokeStyle="rgba(69,58,94,.55)";ctx.lineWidth=2;
   ctx.beginPath();
-  ctx.roundRect(hx-bandX,hy-bandN,hw+bandX*2,hh+bandN+bandS,s*0.16);
+  ctx.roundRect(hx-bandL,hy-bandT,hw+bandL+bandR,hh+bandT+bandB,s*0.16);
   ctx.stroke();ctx.restore();
   /* sols pièce par pièce : carrelage cuisine/bain, bois ailleurs */
   for(let x=Math.round(r.x);x<r.x+r.w;x++)
@@ -7106,7 +7229,7 @@ function drawHome2D(){
       const f=lv.floors[x+","+y];
       const room=typeof roomAt==="function"?roomAt(lv,x,y):null;
       const name=room?room.name:(f&&f.room)||"";
-      const [tx,ty]=home2dPt(x,y);
+      const tile=home2dTileScreen(x,y),tx=tile.x,ty=tile.y;
       let base=f?f.color:"#d9c6a5";
       if(basement)base=shade(base,0.86);
       const tiled=/Cuisine|Salle de bain|Salle d'eau|Buanderie/.test(name);
@@ -7133,17 +7256,23 @@ function drawHome2D(){
     }
   /* escalier : marches en bois, flèche et destination */
   if(lv.stairs&&(S.levels.length>1||S.basement)){
-    const [sx,sy]=home2dPt(lv.stairs.x,lv.stairs.y);
+    const stairTile=home2dTileScreen(lv.stairs.x,lv.stairs.y);
+    const sx=stairTile.x,sy=stairTile.y;
     ctx.save();
     ctx.fillStyle="rgba(58,44,40,.22)";
     ctx.fillRect(sx+3,sy+s*0.86,s-6,s*0.10);
     for(let i=0;i<5;i++){
       ctx.fillStyle=shade("#a8845c",0.82+i*0.07);
-      ctx.fillRect(sx+3,sy+3+i*(s-6)/5,s-6,(s-6)/5-1.5);
+      if(HOME2D.rot%2)
+        ctx.fillRect(sx+3+i*(s-6)/5,sy+3,(s-6)/5-1.5,s-6);
+      else
+        ctx.fillRect(sx+3,sy+3+i*(s-6)/5,s-6,(s-6)/5-1.5);
     }
     ctx.strokeStyle="#6d4c33";ctx.lineWidth=Math.max(2,s*0.05);
     ctx.lineCap="round";ctx.beginPath();
-    ctx.moveTo(sx+5,sy+s-5);ctx.lineTo(sx+5,sy+5);ctx.stroke();
+    if(HOME2D.rot%2){ctx.moveTo(sx+5,sy+5);ctx.lineTo(sx+s-5,sy+5);}
+    else{ctx.moveTo(sx+5,sy+s-5);ctx.lineTo(sx+5,sy+5);}
+    ctx.stroke();
     ctx.restore();
     const st=home2dStairTarget();
     if(st)home2dPill(sx+s/2,sy+s+13,
@@ -7154,7 +7283,7 @@ function drawHome2D(){
   if((S.playerFloor||0)===0){
     const d0=doorInfo(r);
     const mc=home2dPt(d0.cx-d0.ox*0.42,d0.cy-d0.oy*0.42);
-    const horiz0=d0.oy!==0;
+    const horiz0=Math.abs(outScr[1])>0;
     ctx.save();ctx.fillStyle="#b06a4a";
     ctx.beginPath();
     ctx.roundRect(mc[0]-(horiz0?s*0.36:s*0.20),mc[1]-(horiz0?s*0.20:s*0.36),
@@ -7171,13 +7300,17 @@ function drawHome2D(){
   });
   /* meubles et habitants triés du fond vers le devant, comme en 2D :
      un meuble au sud passe devant les pieds du cube, jamais son visage */
-  PLAN.scale=s;PLAN.ox=HOME2D.ox;PLAN.oy=HOME2D.oy;PLAN.game=true;
+  const savedPlan={scale:PLAN.scale,ox:PLAN.ox,oy:PLAN.oy,
+    cx:PLAN.cx,cy:PLAN.cy,rot:PLAN.rot};
+  PLAN.scale=s;PLAN.ox=HOME2D.ox;PLAN.oy=HOME2D.oy;
+  PLAN.cx=HOME2D.cx;PLAN.cy=HOME2D.cy;PLAN.rot=HOME2D.rot;
+  PLAN.game=true;
   const objects=(lv.objects||[]).filter(o=>!o.garden&&
     o.x>=r.x-0.5&&o.x<r.x+r.w+0.5&&o.y>=r.y-0.5&&o.y<r.y+r.h+0.5);
   objects.filter(o=>o.type==="tapis").forEach(drawPlanObject);
   const draws=[];
   objects.filter(o=>o.type!=="tapis").forEach(o=>draws.push({
-    y:o.y+(o.layer==="surface"?0.15:0.55),
+    y:home2dDepth(o.x+0.5,o.y+0.5)+(o.layer==="surface"?-0.4:0.05),
     /* vue de dessus 2D : aucun ovale d'ombre sous les objets */
     fn:()=>drawPlanObject(o)}));
   const people=[];
@@ -7189,20 +7322,24 @@ function drawHome2D(){
     S.life.sim.children.forEach(c=>{
       if(c.x>r.x&&c.x<r.x+r.w&&c.y>r.y&&c.y<r.y+r.h)people.push(c);});
   ensureDirt().home.filter(t=>t.floor===(S.playerFloor||0))
-    .forEach(tr=>draws.push({y:tr.y+0.42,fn:()=>drawTrashTop(tr,home2dPt,s)}));
-  people.forEach(n=>draws.push({y:n.y+0.31,fn:()=>home2dCube(n,false)}));
-  draws.push({y:S.player.y+0.31,fn:()=>home2dCube(S.player,true)});
+    .forEach(tr=>draws.push({y:home2dDepth(tr.x,tr.y)+0.42,
+      fn:()=>drawTrashTop(tr,home2dPt,s)}));
+  people.forEach(n=>draws.push({y:home2dDepth(n.x,n.y)+0.31,
+    fn:()=>home2dCube(n,false)}));
+  draws.push({y:home2dDepth(S.player.x,S.player.y)+0.31,
+    fn:()=>home2dCube(S.player,true)});
   draws.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
   PLAN.game=false;
+  Object.assign(PLAN,savedPlan);
   /* noms des pièces, en coin, sans cacher le jeu */
   if(lv.rooms)lv.rooms.forEach(room=>{
     if(room.w<2||room.h<1)return;
     if(S.player.x>=room.x&&S.player.x<room.x+room.w&&
        S.player.y>=room.y&&S.player.y<room.y+room.h)return;
-    const [rx,ry]=home2dPt(room.x,room.y);
+    const rs=screenRectOf(home2dPt,room),rx=rs.x,ry=rs.y;
     ctx.save();ctx.font="800 10.5px 'Nunito',sans-serif";
     const w=ctx.measureText(room.name).width+12;
-    if(w>room.w*s-8){ctx.restore();return;}
+    if(w>rs.w-8){ctx.restore();return;}
     ctx.fillStyle="rgba(250,248,241,.68)";
     ctx.beginPath();ctx.roundRect(rx+5,ry+5,w,18,9);ctx.fill();
     ctx.fillStyle="#453a5e";ctx.textAlign="center";ctx.textBaseline="middle";
@@ -7223,18 +7360,19 @@ function drawHome2D(){
     const interior=typeof interiorSegment==="function"
       ?interiorSegment(w):!!w.interior;
     if(interior)return;
-    if(w.side==="y0"&&Math.round(w.y)===Math.round(r.y)){
-      const [wx]=home2dPt(w.x,w.y);
-      glass(wx+s*0.14,hy-bandN+s*0.10,s*0.72,bandN-s*0.20);
-    }else if(w.side==="y0"&&Math.round(w.y)===Math.round(r.y+r.h)){
-      const [wx]=home2dPt(w.x,w.y);
-      glass(wx+s*0.16,hy+hh+s*0.035,s*0.68,bandS-s*0.07);
-    }else if(w.side==="x0"&&Math.round(w.x)===Math.round(r.x)){
-      const [,wy]=home2dPt(w.x,w.y);
-      glass(hx-bandX+s*0.035,wy+s*0.16,bandX-s*0.07,s*0.68);
-    }else if(w.side==="x0"&&Math.round(w.x)===Math.round(r.x+r.w)){
-      const [,wy]=home2dPt(w.x,w.y);
-      glass(hx+hw+s*0.035,wy+s*0.16,bandX-s*0.07,s*0.68);
+    const a=home2dPt(w.x,w.y);
+    const b=w.side==="x0"?home2dPt(w.x,w.y+1):home2dPt(w.x+1,w.y);
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    if(Math.abs(a[1]-b[1])<1){ /* segment horizontal à l'écran */
+      if(Math.abs(my-hy)<2)
+        glass(mx-s*0.36,hy-bandT+s*0.10,s*0.72,Math.max(4,bandT-s*0.20));
+      else if(Math.abs(my-(hy+hh))<2)
+        glass(mx-s*0.34,hy+hh+s*0.035,s*0.68,Math.max(4,bandB-s*0.07));
+    }else{
+      if(Math.abs(mx-hx)<2)
+        glass(hx-bandL+s*0.035,my-s*0.34,Math.max(4,bandL-s*0.07),s*0.68);
+      else if(Math.abs(mx-(hx+hw))<2)
+        glass(hx+hw+s*0.035,my-s*0.34,Math.max(4,bandR-s*0.07),s*0.68);
     }
   });
   /* plinthe intérieure, puis la porte d'entrée et son paillasson */
@@ -7243,21 +7381,24 @@ function drawHome2D(){
   if((S.playerFloor||0)===0){
     const d=doorInfo(r);
     const [dcx,dcy]=home2dPt(d.cx,d.cy);
-    const horiz=d.oy!==0;
-    const ow=s*0.86,oh=horiz?(d.oy<0?bandN:bandS):bandX;
+    const horiz=Math.abs(outScr[1])>0;
+    const ow=s*0.86;
+    const oh=horiz?(outScr[1]<0?bandT:bandB)
+      :(outScr[0]<0?bandL:bandR);
     ctx.save();
     ctx.fillStyle=dark>0.25?"#3d5a4c":"#8ab874";
-    if(horiz)ctx.fillRect(dcx-ow/2,d.oy<0?hy-bandN:hy+hh,ow,oh);
-    else ctx.fillRect(d.ox<0?hx-bandX:hx+hw,dcy-ow/2,oh,ow);
+    if(horiz)ctx.fillRect(dcx-ow/2,outScr[1]<0?hy-bandT:hy+hh,ow,oh);
+    else ctx.fillRect(outScr[0]<0?hx-bandL:hx+hw,dcy-ow/2,oh,ow);
     /* battant ouvert vers l'intérieur */
     ctx.strokeStyle="#8a5a3b";ctx.lineWidth=Math.max(3,s*0.09);ctx.lineCap="round";
+    const tang=[outScr[1],-outScr[0]];
+    const hx2=dcx-tang[0]*ow/2,hy2=dcy-tang[1]*ow/2;
     ctx.beginPath();
-    const hx2=dcx-(horiz?ow/2:0),hy2=dcy-(horiz?0:ow/2);
     ctx.moveTo(hx2,hy2);
-    ctx.lineTo(hx2-d.ox*s*0.72+(horiz?s*0.14:0),
-               hy2-d.oy*s*0.72+(horiz?0:s*0.14));
+    ctx.lineTo(hx2-outScr[0]*s*0.72+tang[0]*s*0.14,
+               hy2-outScr[1]*s*0.72+tang[1]*s*0.14);
     ctx.stroke();ctx.restore();
-    home2dPill(dcx+d.ox*s*0.85,dcy+d.oy*s*0.85,"Entrée · parc",
+    home2dPill(dcx+outScr[0]*s*0.85,dcy+outScr[1]*s*0.85,"Entrée · parc",
       "#7c3aed","#fff",11);
   }
   /* case visée : petit anneau, on sait où le cube va */
@@ -11779,9 +11920,11 @@ window.addEventListener("keydown",e=>{
     if(dir2){
       e.preventDefault();
       if(typeof cancelHomeAction==="function")cancelHomeAction();
+      /* flèches en axes de l'écran, dans l'orientation du plan */
+      const wv=interiorVecInv(dir2[0],dir2[1],interiorRot());
       S.player.path=null;
-      S.player.tx=S.player.x+dir2[0]*1.6;
-      S.player.ty=S.player.y+dir2[1]*1.6;
+      S.player.tx=S.player.x+wv[0]*1.6;
+      S.player.ty=S.player.y+wv[1]*1.6;
     }
     return;
   }
@@ -18862,13 +19005,16 @@ function joyLoop(){
      typeof cancelHomeAction==="function")cancelHomeAction();
   if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"&&
      typeof home2dActive==="function"&&home2dActive()){
-    /* intérieur 2D : le pouce pousse le cube dans les axes de l'écran */
+    /* intérieur 2D : le pouce pousse le cube dans les axes de
+       l'écran, quelle que soit l'orientation du plan — le geste
+       qui a fait entrer continue d'avancer dans la maison */
     HOME2D.manualUntil=now()+450;HOME2D.target=null;
     const m=Math.hypot(JOY.x,JOY.y)||1;
     const speed=2.1*Math.min(1,m+0.25);
+    const wv=interiorVecInv(JOY.x/m,JOY.y/m,interiorRot());
     S.player.path=null;
-    S.player.tx=S.player.x+JOY.x/m*speed;
-    S.player.ty=S.player.y+JOY.y/m*speed;
+    S.player.tx=S.player.x+wv[0]*speed;
+    S.player.ty=S.player.y+wv[1]*speed;
   }else if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"){
     CAM.follow=true;
     /* le pouce parle en axes d'écran : haut = haut de l'écran,
