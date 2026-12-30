@@ -2815,6 +2815,118 @@
     #zoomctl button{width:40px;height:40px;min-height:40px}}
   @media (prefers-reduced-motion:reduce){
     #zoomctl,#zoomctl.snapping{transition:none}}
+
+  /* ===== Maison des frissons : badge, missions pictogrammes, code ===== */
+  #manor-badge{position:absolute;left:10px;top:10px;z-index:35;display:none;
+    align-items:center;gap:7px;max-width:min(56vw,430px);padding:8px 13px;
+    border-radius:999px;background:rgba(16,20,34,.92);
+    border:1px solid rgba(190,170,120,.55);color:#f0e6cc;
+    font-size:12.5px;font-weight:900;line-height:1.3;pointer-events:none;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #manor-badge .manor-dot{width:9px;height:9px;border-radius:50%;flex:none;
+    background:#e8c87a;box-shadow:0 0 8px rgba(232,200,122,.9)}
+  #manor-tools{position:absolute;right:10px;top:10px;z-index:36;display:none;gap:6px}
+  #manor-tools button{border:1px solid rgba(190,170,120,.55);border-radius:999px;
+    background:rgba(16,20,34,.92);color:#f0e6cc;font-size:12.5px;font-weight:900;
+    padding:9px 14px;min-height:40px}
+  #manor-tools button.on{background:#e8c87a;color:#2a2110}
+  #manor-tools button:active{transform:scale(.96)}
+  #app[data-manor="1"] #manor-badge{display:flex}
+  #app[data-manor="1"] #manor-tools{display:flex}
+  #app[data-manor="1"] #zoomctl,#app[data-manor="1"] #objective,
+  #app[data-manor="1"] #hint{display:none!important}
+  #manor-missions{position:absolute;left:50%;transform:translateX(-50%);
+    top:56px;z-index:35;display:none;align-items:center;gap:5px;
+    background:rgba(16,20,34,.88);border:1px solid rgba(190,170,120,.45);
+    border-radius:999px;padding:6px 10px;max-width:96vw}
+  #app[data-manor="1"] #manor-missions.escape{display:flex}
+  #manor-missions .mstep{width:34px;height:34px;border-radius:50%;display:grid;
+    place-items:center;color:#8d94ad;border:2px solid rgba(190,170,120,.35);
+    position:relative;flex:none}
+  #manor-missions .mstep svg{width:19px;height:19px}
+  #manor-missions .mstep.done{color:#1d2b1d;background:#a8d8a8;border-color:#a8d8a8}
+  #manor-missions .mstep.now{color:#2a2110;background:#e8c87a;border-color:#e8c87a;
+    animation:manorPulse 1.2s ease-in-out infinite}
+  #manor-missions .mclue{display:flex;gap:3px;align-items:center;
+    border-left:1px solid rgba(190,170,120,.4);padding-left:8px;margin-left:3px}
+  #manor-missions .mclue span{width:26px;height:26px;border-radius:8px;display:grid;
+    place-items:center;background:rgba(240,230,204,.14);color:#f0e6cc}
+  #manor-missions .mclue svg{width:16px;height:16px}
+  #manor-missions .mtime{color:#f0e6cc;font-weight:900;font-size:12.5px;
+    padding-left:4px;white-space:nowrap}
+  @keyframes manorPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,200,122,.7)}
+    50%{box-shadow:0 0 0 7px rgba(232,200,122,0)}}
+  @media (prefers-reduced-motion:reduce){
+    #manor-missions .mstep.now{animation:none;outline:3px solid #e8c87a}}
+  #manor-fade{position:absolute;inset:0;background:#05070f;opacity:0;
+    pointer-events:none;transition:opacity .7s ease;z-index:44}
+  #manor-code .code-slots{display:flex;gap:10px;justify-content:center;margin:14px 0}
+  #manor-code .code-slot{width:58px;height:58px;border-radius:16px;display:grid;
+    place-items:center;border:2px dashed var(--line);color:var(--ink);
+    background:var(--panel2)}
+  #manor-code .code-slot svg{width:30px;height:30px}
+  #manor-code .code-slot.filled{border-style:solid;border-color:var(--sun);
+    background:#fff6dd;color:#5c4a1e}
+  #manor-code .code-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #manor-code .code-grid button{min-height:56px;border-radius:14px;
+    border:2px solid var(--line);background:var(--panel2);color:var(--ink);
+    display:grid;place-items:center}
+  #manor-code .code-grid button svg{width:28px;height:28px}
+  #manor-code .code-grid button:active{transform:scale(.95)}
+  #manor-code.shake .sheet{animation:manorShake .4s ease}
+  @keyframes manorShake{0%,100%{transform:none}25%{transform:translateX(-7px)}
+    75%{transform:translateX(7px)}}
+  @media (prefers-reduced-motion:reduce){
+    #manor-code.shake .sheet{animation:none}}
+  /* ===== Micro de groupe repris de l'ancienne version (v68/v135) ===== */
+  #btn-voix{width:50px;height:50px;min-height:50px;border-radius:50%;
+    display:grid;place-items:center}
+  #btn-voix svg{width:24px;height:24px}
+  #btn-voix.actif{background:#1d9e75!important;border-color:#1d9e75!important;color:#fff!important}
+  #btn-voix.parle{animation:voixPulse .7s ease-in-out infinite alternate}
+  @keyframes voixPulse{from{box-shadow:0 0 0 0 rgba(29,158,117,.55)}
+    to{box-shadow:0 0 0 12px rgba(29,158,117,0)}}
+  @media (prefers-reduced-motion:reduce){#btn-voix.parle{animation:none;
+    outline:3px solid #1d9e75}}
+  .voix-modes135{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+  .voix-modes135 button{border:2px solid var(--line);border-radius:14px;
+    padding:10px 5px;background:var(--panel2);color:var(--ink);
+    font:inherit;font-weight:800;cursor:pointer;min-height:48px}
+  .voix-modes135 button[aria-pressed="true"]{border-color:#1d9e75;
+    background:#e2f4ec;color:#0d5c43}
+  #voix-proches{list-style:none;margin:8px 0;padding:0}
+  #voix-proches li{display:flex;align-items:center;gap:8px;padding:7px 0;
+    font-size:14px;border-bottom:1px dashed var(--line)}
+  #voix-proches li:last-child{border-bottom:0}
+  .voix-point{width:11px;height:11px;border-radius:50%;background:#c3d2de;flex:none}
+  .voix-point.parle{background:#1d9e75;box-shadow:0 0 0 5px rgba(29,158,117,.25)}
+  .voix-proche-texte{flex:1;min-width:0;font-weight:700}
+  .voix-haut-parleur{flex:none;border:0;border-radius:999px;padding:7px 12px;
+    font-weight:800;background:var(--chip);color:var(--ink);min-height:36px}
+  .voix-haut-parleur.coupe{background:#64748b;color:#fff}
+  @media (max-width:760px){
+    #manor-badge{left:8px;top:8px;font-size:11.5px;padding:7px 11px;max-width:46vw}
+    #manor-tools{right:8px;top:8px}
+    #manor-tools button{font-size:12px;padding:8px 11px;min-height:38px}
+    #manor-missions{top:52px;padding:5px 8px}
+    #manor-missions .mstep{width:29px;height:29px}
+    #manor-missions .mstep svg{width:16px;height:16px}
+    .voix-modes135{grid-template-columns:1fr}}
+  #manor-badge-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #btn-voix{background:rgba(255,255,255,.95);border:1.5px solid var(--line);
+    color:var(--violet-deep);box-shadow:0 8px 22px rgba(76,29,149,.22)}
+  .voix-proche{display:flex;align-items:center;gap:8px;padding:7px 0;
+    font-size:14px;border-bottom:1px dashed var(--line)}
+  .voix-proche:last-child{border-bottom:0}
+  .voix-nom{flex:1;min-width:0;font-weight:800;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .voix-dist{color:var(--muted);font-weight:700;white-space:nowrap}
+  .voix-hp{flex:none;border:0;border-radius:999px;padding:7px 12px;
+    font-weight:800;background:var(--chip);color:var(--ink);min-height:36px}
+  .voix-hp.coupe{background:#64748b;color:#fff}
+  .voix-vide{color:var(--muted);font-size:14px;margin:6px 0}
+  #voix-statut{font-weight:900}
+
 </style>
 </head>
 <body>
@@ -2883,6 +2995,7 @@
       <div id="world-tools" aria-label="Transcription">
         <div class="wt-row">
           <button id="btn-t-world" class="t-btn" aria-label="Transcription inactive, toucher pour activer" aria-pressed="false" title="Transcription : parle, ça s'écrit en bulle au-dessus de ton cube">T</button>
+          <button id="btn-voix" aria-label="Micro de groupe" aria-pressed="false" title="Micro de groupe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
         </div>
         <div id="t-world-pill" role="status"><span class="dot" aria-hidden="true"></span><span id="t-world-txt">Parle…</span><button id="t-world-stop" aria-label="Arrêter la transcription" title="Arrêter">✕</button></div>
       </div>
@@ -2907,6 +3020,10 @@
       </div>
       <div id="home2d-badge" role="status"><span class="home2d-dot" aria-hidden="true"></span><span id="home2d-badge-txt">Chez toi</span></div>
       <div id="home2d-tools"><button type="button" id="home2d-view3d" title="Voir la maison en 3D" aria-label="Voir la maison en 3D">3D</button><button type="button" id="home2d-transform" title="Plan 2D">Transformer</button><button type="button" id="home2d-exit" title="Sortir par la porte, retour au parc">Sortir</button></div>
+      <div id="manor-badge" role="status"><span class="manor-dot" aria-hidden="true"></span><span id="manor-badge-txt">Maison des frissons</span></div>
+      <div id="manor-tools"><button type="button" id="manor-torch" aria-pressed="true" title="Lampe torche">Torche</button><button type="button" id="manor-exit" title="Sortir de la maison des frissons">Sortir</button></div>
+      <div id="manor-missions" aria-label="Missions de l'escape game"></div>
+      <div id="manor-fade" aria-hidden="true"></div>
       <div id="plan-badge" role="status"><span class="plan-dot" aria-hidden="true"></span><span id="plan-badge-txt">Plan 2D</span></div>
       <div id="build-bar"><span class="bb-title" id="build-bar-title">Maison<span class="bb-sub" id="build-bar-sub">Glisse</span></span><span id="build-saved" title="Enregistré" aria-label="Enregistré"></span></div>
       <div id="build-floorbar" aria-label="Étage en cours">
@@ -3270,6 +3387,41 @@
 <div class="overlay" id="mailbox-overlay">
   <div class="sheet" style="max-width:560px"><div id="mailbox-content"></div></div>
 </div>
+<!-- Micro de groupe : voix pair à pair reprise de l'ancienne version -->
+<div class="overlay" id="voix-overlay">
+  <div class="sheet" style="max-width:460px">
+    <div class="sheet-head"><h2>Micro de groupe</h2>
+      <button class="icon-btn" id="voix-fermer" aria-label="Fermer le panneau micro">✕</button></div>
+    <p class="sub">Ton micro ne s'ouvre qu'avec ton accord. Les proches du même lieu t'entendent, plus fort quand ils sont près. Rien n'est enregistré, et tu coupes d'un geste.</p>
+    <div class="voix-modes135" role="group" aria-label="Mode du micro">
+      <button type="button" id="voix-mode-voix135" aria-pressed="true">Voix</button>
+      <button type="button" id="voix-mode-transcription135" aria-pressed="false">Transcription</button>
+      <button type="button" id="voix-mode-deux135" aria-pressed="false">Les deux</button>
+    </div>
+    <p class="sub" id="voix-statut" role="status">Micro fermé</p>
+    <div id="voix-proches" aria-label="Proches qui parlent"></div>
+    <div class="creator-actions">
+      <button class="btn" id="voix-basculer">Activer le micro</button>
+      <button class="btn ghost" id="voix-tout-basculer">Couper toutes les voix</button>
+    </div>
+  </div>
+</div>
+
+<!-- Coffre-fort de la maison des frissons : trois signes -->
+<div class="overlay" id="manor-code">
+  <div class="sheet" style="max-width:400px">
+    <div class="sheet-head"><h2>Coffre-fort</h2>
+      <button class="icon-btn" id="manor-code-close" aria-label="Fermer le coffre-fort">✕</button></div>
+    <p class="sub">Trois signes, dans l'ordre de l'indice.</p>
+    <div class="mclue" id="manor-code-clue" style="display:flex;gap:6px;justify-content:center"></div>
+    <div class="code-slots" id="manor-code-slots"></div>
+    <div class="code-grid"><button type="button" data-code-sym="moon" aria-label="Lune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button><button type="button" data-code-sym="bell" aria-label="Cloche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></button><button type="button" data-code-sym="tower" aria-label="Tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V9l3-6 3 6v12"/><path d="M6 21h12M12 12v3"/></svg></button><button type="button" data-code-sym="star" aria-label="Étoile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg></button><button type="button" data-code-sym="key" aria-label="Clé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8-8M16 6l3 3M13.5 8.5l2.5 2.5"/></svg></button><button type="button" data-code-sym="clock" aria-label="Horloge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></button></div>
+    <div class="creator-actions">
+      <button class="btn ghost" id="manor-code-clear">Effacer</button>
+    </div>
+  </div>
+</div>
+
 <!-- Carte de la grande Valfleur -->
 <div class="overlay" id="map-overlay">
   <div class="sheet" style="max-width:760px">
@@ -3281,6 +3433,7 @@
     <div class="map-actions">
       <button class="btn ghost" id="map-home">⌂ Ma maison</button>
       <button class="btn ghost" id="map-cabin" hidden>Cabane</button>
+      <button class="btn ghost" id="map-manor">Frissons</button>
       <button class="btn ghost" id="map-park">Fontaine</button>
       <button class="btn" id="map-ok">Fermer</button>
     </div>
@@ -3918,6 +4071,9 @@ function groundKind(x,y){
   for(const k of ["lina","noah","chloe","sam","absent","player","libre","hugo"]) if(inRect(x,y,RECT[k])) return "parcel";
   if(inRect(x,y,RECT.commA)||inRect(x,y,RECT.commB)) return "comm";
   if(x>=0&&x<W&&y>=0&&y<H)return "lane";
+  /* maison des frissons : allée de pierres, clairière sombre */
+  if((x===-46||x===-45)&&y>=10&&y<17)return "trail";
+  if(x>=-55&&x<-35&&y>=-3&&y<13)return "forest";
   return typeof biomeAt==="function"?biomeAt(x+0.5,y+0.5):"meadow";
 }
 const tileHash=(x,y)=>{let h=(x*374761393+y*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return ((h^(h>>16))>>>0)/4294967295;};
@@ -5125,6 +5281,7 @@ function placeLabels(){
     else if(lot.status==="construction")add(cx,cy,BUILDINGS[lot.type].name+" · "+Math.round(lot.progress*100)+" %","rgba(240,236,220,.97)");
   });
   if(S.cabin)add(S.cabin.x+1.5,S.cabin.y+3.1,"Ta cabane","rgba(240,232,214,.97)");
+  add(-45,12.9,"Maison des frissons","rgba(240,232,214,.97)");
   if(typeof nearestFarParcel==="function"){
     const far=nearestFarParcel(20);
     if(far)add(far.rect.x+far.rect.w/2,far.rect.y+far.rect.h+0.3,
@@ -5792,6 +5949,8 @@ function personInHouse(person){
   if(person===S.player&&typeof powerAlt==="function"&&powerAlt()>0.15)
     return false; /* sur le toit ou en vol, pas dedans */
   if(person.inside)return true;
+  /* maison des frissons : dedans aussi, bulles entre occupants */
+  if(person.x>-52&&person.x<-38&&person.y>0&&person.y<10)return true;
   const r=typeof gladeRect==="function"?gladeRect():null;
   return !!(r&&person.x>r.x&&person.x<r.x+r.w&&person.y>r.y&&person.y<r.y+r.h);
 }
@@ -6018,6 +6177,7 @@ function draw(){
   /* Intérieur en édition : plan 2D pur, vu du dessus. Aucun mur en
      relief, aucun demi-mur qui se chevauche : on redessine à plat.
      Intérieur en vie : même dessus, en jeu 2D, le cube marche dedans. */
+  if(typeof manorActive==="function"&&manorActive()){drawManorInterior();return;}
   if(typeof planActive==="function"&&planActive()){drawPlan2D();return;}
   if(typeof home2dActive==="function"&&home2dActive()){drawHome2D();return;}
   signRects=zoomReservedRects(); /* étiquettes jamais sous les boutons zoom */
@@ -6212,6 +6372,8 @@ function draw(){
   if(typeof collectWorldEntities==="function")collectWorldEntities(draws,season,treeCol);
   if(S.cabin&&typeof drawCabin==="function")
     draws.push({d:dep(S.cabin.x+1.5,S.cabin.y+2.6)+0.9,fn:()=>drawCabin()});
+  if(typeof drawManorExterior==="function")
+    draws.push({d:dep(-45,10)+0.9,fn:()=>drawManorExterior()});
   if(typeof collectCreatorWorld==="function")collectCreatorWorld(draws);
   /* lampadaire devant la maison terminée */
   if(houseFinished()){
@@ -11899,7 +12061,11 @@ canvas.addEventListener("pointerdown",e=>{
     /* chez soi en 2D : toucher une case pour y marcher, glisser pour cadrer */
     pointer.home=true;
   }
-  if(S.mode==="explore"&&!pointer.joy&&!pointer.home){
+  if(S.mode==="explore"&&typeof manorActive==="function"&&manorActive()&&!pointer.joy){
+    /* maison des frissons : toucher pour marcher, glisser pour cadrer */
+    pointer.manor=true;
+  }
+  if(S.mode==="explore"&&!pointer.joy&&!pointer.home&&!pointer.manor){
     /* toucher maintenu : la perspective s'arme, puis glisser vertical */
     const pt=pointer;
     pt.longTimer=setTimeout(()=>{
@@ -11957,6 +12123,13 @@ canvas.addEventListener("pointermove",e=>{
     }
     pointer.x=x;pointer.y=y;return;
   }
+  if(pointer.manor){
+    if(pointer.moved&&typeof MANOR!=="undefined"){
+      MANOR.panX=clamp(MANOR.panX+dx,-CW*0.4,CW*0.4);
+      MANOR.panY=clamp(MANOR.panY+dy,-CH*0.4,CH*0.4);
+    }
+    pointer.x=x;pointer.y=y;return;
+  }
   if(pointer.tiltDrag){
     /* perspective : glisser vers le haut redresse, vers le bas aplatit */
     const c=worldAt(CW/2,CH/2);
@@ -11998,6 +12171,8 @@ function endPointer(e,cancelled){
     pointer=null;joyEnd();
     if(!quick||cancelled||S.mode!=="explore")return;
     /* toucher bref : chez soi, le cube marche jusqu'à la case visée */
+    if(typeof manorActive==="function"&&manorActive()){
+      handleManorTap(jx,jy);return;}
     if(typeof home2dActive==="function"&&home2dActive()){
       handleHomeTap(jx,jy);return;}
     if(handleExploreTap(jx,jy))return;
@@ -12101,6 +12276,10 @@ function endPointer(e,cancelled){
     if(buildDrag){const ghost=BUILD.ghost;BUILD.ghost=null;commitGhost(ghost);}
     return;
   }
+  if(typeof manorActive==="function"&&manorActive()){
+    if(!cancelled&&wasClick)handleManorTap(x,y);
+    return;
+  }
   if(typeof home2dActive==="function"&&home2dActive()){
     if(!cancelled&&wasClick)handleHomeTap(x,y);
     return;
@@ -12109,6 +12288,8 @@ function endPointer(e,cancelled){
   handleExploreTap(x,y);
 }
 function handleExploreTap(x,y){
+  if(typeof manorActive==="function"&&manorActive())
+    return handleManorTap(x,y);
   /* double-toucher : plonger vers le point touché, ou ressortir */
   const t=now();
   if(lastTap&&t-lastTap.t<380&&Math.hypot(x-lastTap.x,y-lastTap.y)<64){
@@ -12165,6 +12346,8 @@ function zoomToAnimated(sx,sy,target){
   requestAnimationFrame(anim);
 }
 function zoomStep(f){
+  if(typeof manorActive==="function"&&manorActive()){
+    manorZoomAt(CW/2,CH/2,f);return;}
   if(typeof home2dActive==="function"&&home2dActive()){
     home2dZoomAt(CW/2,CH/2,f);return;}
   if(typeof planActive==="function"&&planActive()){
@@ -12192,6 +12375,7 @@ wireZoom("#zoom-out",0.86);
 {const zh=$("#zoom-home");if(zh){zh.title="Cadrer ta maison";zh.setAttribute("aria-label","Cadrer ta maison");
   zh.onclick=()=>{
     zoomTarget=null;
+    if(typeof manorActive==="function"&&manorActive()){manorResetView();return;}
     if(typeof home2dActive==="function"&&home2dActive()){home2dResetView();return;}
     if(typeof planActive==="function"&&planActive()){fitPlan(true);return;}
     const r=gladeRect();
@@ -12204,6 +12388,8 @@ canvas.addEventListener("wheel",e=>{
   const x=e.clientX-r.left,y=e.clientY-r.top;
   if(typeof planActive==="function"&&planActive()){
     planZoomAt(x,y,PLAN.scale*(e.deltaY<0?1.13:0.885));return;}
+  if(typeof manorActive==="function"&&manorActive()){
+    manorZoomAt(x,y,e.deltaY<0?1.13:0.885);return;}
   if(typeof home2dActive==="function"&&home2dActive()){
     home2dZoomAt(x,y,e.deltaY<0?1.13:0.885);return;}
   zoomTarget=null;zoomFollowCheck(x,y);
@@ -12215,6 +12401,21 @@ canvas.addEventListener("pointermove",e=>{
   if(!pinchPts.has(e.pointerId))return;
   pinchPts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinchPts.size===2){
+    if(typeof manorActive==="function"&&manorActive()){
+      const ptsM=[...pinchPts.values()];
+      const dM=Math.hypot(ptsM[0][0]-ptsM[1][0],ptsM[0][1]-ptsM[1][1]);
+      const rectM=canvas.getBoundingClientRect();
+      const midM=[(ptsM[0][0]+ptsM[1][0])/2-rectM.left,
+                  (ptsM[0][1]+ptsM[1][1])/2-rectM.top];
+      if(pinchDist>0&&pinchMid){
+        MANOR.panX=clamp(MANOR.panX+midM[0]-pinchMid[0],-CW*0.4,CW*0.4);
+        MANOR.panY=clamp(MANOR.panY+midM[1]-pinchMid[1],-CH*0.4,CH*0.4);
+        manorZoomAt(midM[0],midM[1],dM/pinchDist);
+      }
+      pinchDist=dM;pinchMid=midM;pinchAngle=null;
+      pointer=null;BUILD.ghost=null;BUILD.gladeGhost=null;joyEnd();
+      return;
+    }
     if(typeof home2dActive==="function"&&home2dActive()){
       const pts2=[...pinchPts.values()];
       const d2=Math.hypot(pts2[0][0]-pts2[1][0],pts2[0][1]-pts2[1][1]);
@@ -12282,6 +12483,20 @@ window.addEventListener("keydown",e=>{
     if(typeof adjustCruise==="function"){
       e.preventDefault();
       adjustCruise(e.key==="PageUp"?1:-1,ALT_FLOOR_M);
+    }
+    return;
+  }
+  if(typeof manorActive==="function"&&manorActive()){
+    const dirM={"ArrowUp":[0,-1],"z":[0,-1],"Z":[0,-1],
+      "ArrowDown":[0,1],"s":[0,1],"S":[0,1],
+      "ArrowLeft":[-1,0],"q":[-1,0],"Q":[-1,0],
+      "ArrowRight":[1,0],"d":[1,0],"D":[1,0]}[e.key];
+    if(dirM){
+      e.preventDefault();
+      if(typeof cancelHomeAction==="function")cancelHomeAction();
+      S.player.path=null;
+      S.player.tx=S.player.x+dirM[0]*1.6;
+      S.player.ty=S.player.y+dirM[1]*1.6;
     }
     return;
   }
@@ -12479,6 +12694,14 @@ function solidSegments(isPlayer){
       [[c.x,c.y],[c.x,c.y+2.6]],
       [[c.x,c.y+2.6],[cx-gap,c.y+2.6]],[[cx+gap,c.y+2.6],[c.x+3,c.y+2.6]]);
   }
+  /* maison des frissons : périmètre toujours solide, murs et
+     cloisons de l'étage seulement quand on est dedans */
+  if(typeof manorSegments==="function"){
+    if(isPlayer&&typeof manorInside==="function"&&manorInside())
+      segs.push(...manorSegments());
+    else segs.push([[-52,0],[-38,0]],[[-38,0],[-38,10]],[[-52,0],[-52,10]],
+      [[-52,10],[-45.55,10]],[[-44.45,10],[-38,10]]);
+  }
   return segs;
 }
 function solidCircles(isPlayer){
@@ -12504,6 +12727,9 @@ function solidCircles(isPlayer){
       if(o.type==="arbre")circles.push([o.x+0.5,o.y+0.5,0.34]);
     });
   }
+  /* meubles de la maison des frissons, étage courant, dedans seulement */
+  if(isPlayer&&typeof manorInside==="function"&&manorInside()&&
+     typeof manorCircles==="function")circles.push(...manorCircles());
   return circles;
 }
 /* Le pouvoir traverser : phaser avec la matière. */
@@ -12544,6 +12770,8 @@ function altitudeObstacles(){
   });
   if(S.cabin)list.push({kind:"cabane",label:"Cabane",floors:1,enterable:true,
     rect:{x:S.cabin.x-0.25,y:S.cabin.y-0.25,w:3.5,h:3.1},h:3.1});
+  list.push({kind:"manoir",label:"Maison des frissons",floors:3,enterable:true,
+    rect:{x:-52.4,y:-0.4,w:14.8,h:10.8},h:11.6});
   const show=S.creator&&S.creator.contest&&S.creator.contest.showcase;
   if(show&&now()<show.until)
     list.push({kind:"vitrine",label:"Vitrine",floors:clamp(show.floors||1,1,3),
@@ -12651,11 +12879,13 @@ function tickAltitude(dt){
   const hr=typeof gladeRect==="function"?gladeRect():null;
   const inRect=!!((hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h)||
     (S.cabin&&px>S.cabin.x&&px<S.cabin.x+3&&
-     py>S.cabin.y&&py<S.cabin.y+2.6));
+     py>S.cabin.y&&py<S.cabin.y+2.6)||
+    (px>-52&&px<-38&&py>0&&py<10));
   if(!inRect)POWER.airFromOutside=(POWER.alt||0)>0.05;
   /* dedans ou en construction : pas d'altitude, on est au sol */
   if(S.mode!=="explore"||
      (typeof home2dActive==="function"&&home2dActive())||
+     (typeof manorActive==="function"&&manorActive())||
      (typeof planActive==="function"&&planActive())||
      (inRect&&!POWER.airFromOutside)){
     POWER.alt=0;POWER.cruise=0;POWER.landing=false;
@@ -12826,6 +13056,12 @@ function perimeterBlocked(x,y){
       [[c.x,c.y],[c.x,c.y+2.6]],
       [[c.x,c.y+2.6],[cx-gap,c.y+2.6]],[[cx+gap,c.y+2.6],[c.x+3,c.y+2.6]]);
   }
+  /* maison des frissons : le grimpeur monte la façade, la porte
+     reste le seul passage au sol, verrouillée pendant l'escape */
+  segs.push([[-52,0],[-38,0]],[[-38,0],[-38,10]],[[-52,0],[-52,10]]);
+  if(typeof manorLocked==="function"&&manorLocked())
+    segs.push([[-52,10],[-38,10]]);
+  else segs.push([[-52,10],[-45.55,10]],[[-44.45,10],[-38,10]]);
   return segs.some(([a,b])=>segDist(x,y,a,b)<0.27);
 }
 function canStand(x,y,isPlayer){
@@ -12890,6 +13126,7 @@ function routeTo(x,y){
     S.player.path=[{x,y}];S.player.tx=x;S.player.ty=y;return;
   }
   if(typeof cancelHomeAction==="function")cancelHomeAction();
+  if(typeof manorRoute==="function"&&manorRoute(x,y))return;
   const altMode=typeof altitudeActive==="function"?altitudeActive():null;
   if(altMode){
     const r0=gladeRect();
@@ -12994,11 +13231,12 @@ function movePerson(p,dt,speed){
   if(canStand(nx,ny,isPlayer)){p.x=nx;p.y=ny;}
   else if(canStand(nx,p.y,isPlayer)){p.x=nx;}
   else if(canStand(p.x,ny,isPlayer)){p.y=ny;}
-  else if(isPlayer&&dist<1.6&&
-      solidCircles(true).some(([cx,cy,cr])=>
-        Math.hypot(nx-cx,ny-cy)<cr+0.25)&&
-      /* collé à un meuble : on glisse le long, on ne reste
-         pas planté devant en poussant au joystick */
+  else if(isPlayer&&
+      (solidCircles(true).some(([cx,cy,cr])=>
+        Math.hypot(nx-cx,ny-cy)<cr+0.25)||
+       (typeof worldBlocked==="function"&&worldBlocked(nx,ny)))&&
+      /* collé à un meuble ou à un arbre : on glisse le long, on
+         ne reste pas planté devant, même en plein long trajet */
       [[p.x-dy/dist*step*0.85,p.y+dx/dist*step*0.85],
        [p.x+dy/dist*step*0.85,p.y-dx/dist*step*0.85]]
         .some(([sx,sy])=>{
@@ -13021,19 +13259,21 @@ function frame(){
   const pxBefore=S.player.x,pyBefore=S.player.y;
   const longTrip=S.player.path&&S.player.path.length>1;
   const atHome2d=typeof home2dActive==="function"&&home2dActive();
+  const atManor=typeof manorActive==="function"&&manorActive();
   const inRiver=typeof biomeAt==="function"&&biomeAt(S.player.x,S.player.y)==="river";
-  const onBike=!!(S.life&&S.life.ridingBike)&&!atHome2d;
+  const onBike=!!(S.life&&S.life.ridingBike)&&!atHome2d&&!atManor;
   const pwNow=typeof powerActive==="function"?powerActive():null;
   if(typeof tickHomeAction==="function")tickHomeAction(dt);
   if(typeof tickUndressGuard==="function")tickUndressGuard();
-  movePerson(S.player,dt,(atHome2d?2.7:longTrip?6.4:4.3)
+  movePerson(S.player,dt,((atHome2d||atManor)?2.7:longTrip?6.4:4.3)
     *(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1)
     *(inRiver&&pwNow!=="voler"&&pwNow!=="rapide"?0.45:1)*(onBike?1.9:1)
     *(pwNow==="rapide"?2.3:pwNow==="voler"?1.9:pwNow==="toiles"?0.85:1));
   if(typeof tickPowers==="function")tickPowers(dt);
   if(typeof tickExploration==="function")tickExploration();
   if(typeof asmrFootsteps==="function")asmrFootsteps(Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
-  if(S.life&&S.life.inside!=="vehicule"&&S.life.inside!=="batiment"){
+  if(S.life&&S.life.inside!=="vehicule"&&S.life.inside!=="batiment"&&
+     S.life.inside!=="manoir"){
     const hr2=gladeRect();
     const inH=hr2&&S.player.x>hr2.x&&S.player.x<hr2.x+hr2.w&&
       S.player.y>hr2.y&&S.player.y<hr2.y+hr2.h;
@@ -13042,7 +13282,8 @@ function frame(){
   }
   if(typeof home2dFrame==="function")
     home2dFrame(dt,Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
-  if(CAM.follow&&S.mode==="explore"&&!atHome2d){
+  if(typeof manorFrame==="function")manorFrame(dt);
+  if(CAM.follow&&S.mode==="explore"&&!atHome2d&&!atManor){
     const pp=iso(S.player.x,S.player.y,0);
     pp[1]-=powerAlt()*M()*0.82; /* la caméra monte avec le cube */
     const k=Math.min(1,dt*4.5);
@@ -17399,7 +17640,13 @@ const CTX_ICON_PATHS={
   "enter-cabin":'<path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-7h4v7"/>',
   "exit-cabin":'<path d="M4 20V10l8-6 8 6v10"/><path d="M10 20v-7h4v7M15 13h6M18 10l3 3-3 3"/>',
   "cabin-sleep":'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 18h18M5 10V7h6v3"/>',
-  "cabin-fire":'<path d="M12 3c1 4-3 5.5-3 9a3.5 3.5 0 0 0 7 0c0-2-1.5-3-2-5 2.5 1.5 4 4 4 6.5A6 6 0 0 1 6 13.5C6 8 10.5 6.5 12 3z"/>'
+  "cabin-fire":'<path d="M12 3c1 4-3 5.5-3 9a3.5 3.5 0 0 0 7 0c0-2-1.5-3-2-5 2.5 1.5 4 4 4 6.5A6 6 0 0 1 6 13.5C6 8 10.5 6.5 12 3z"/>',
+  "enter-manor":'<path d="M5 21V10l7-6 7 6v11"/><path d="M10 21v-7h4v7M12 4V2"/>',
+  "escape-manor":'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/>',
+  "manor-act":'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>',
+  "manor-stair":'<path d="M4 20h5v-5h5v-5h6"/><path d="M14 5h6v6"/>',
+  "manor-exit":'<path d="M14 4h6v16h-6M3 12h11M11 8l4 4-4 4"/>',
+  "manor-secours":'<path d="M14 4h6v16h-6M3 12h11M11 8l4 4-4 4"/>'
 };
 function ctxIcon(id){
   const kind=String(id).split(":")[0];
@@ -17494,6 +17741,22 @@ function contextActions(){
     if(!out.some(a=>a[0]==="exit-inside"))out[4]=["exit-inside","Sortir"];
     return out;
   }
+  if(typeof manorActive==="function"&&manorActive()){
+    const nearM=manorInteracts()
+      .map(o=>({id:o.id,label:o.label,d:dist(o.x,o.y)}))
+      .filter(o=>o.d<2.3).sort((a,b)=>a.d-b.d)[0];
+    if(nearM)acts.push(["manor-act:"+nearM.id,nearM.label]);
+    const stM=manorFloorData().stairs
+      .map(st=>({to:st.to,tx:st.tx,ty:st.ty,label:st.label,
+        trap:st.trap,tower:st.tower,d:dist(st.x,st.y)}))
+      .filter(st=>st.d<1.7).sort((a,b)=>a.d-b.d)[0];
+    if(stM&&!(stM.trap&&!MANOR.trapOpen)&&
+       !(stM.tower&&MANOR.mode==="escape"&&!MANOR.towerOpen))
+      acts.push(["manor-stair:"+stM.to+","+stM.tx+","+stM.ty,stM.label]);
+    acts.push(MANOR.mode==="escape"
+      ?["manor-secours","Secours"]:["manor-exit","Sortir"]);
+    return acts;
+  }
   if(typeof cabinInside==="function"&&cabinInside()){
     acts.push(["exit-cabin","Sortir"]);
     acts.push(["cabin-sleep","Dormir"]);
@@ -17575,6 +17838,12 @@ function contextActions(){
       ?["far-parcel:"+far.rect.x+","+far.rect.y,"Acquérir · "+fmt(far.price)+" MC"]
       :["far-parcel-locked:"+far.rect.x+","+far.rect.y,
         "Parcelle · niv. "+far.required]);
+  }
+  /* Maison des frissons : visiter librement, ou l'escape game */
+  if(typeof manorNearDoor==="function"&&manorNearDoor(px,py)&&
+     (typeof powerAlt!=="function"||powerAlt()<=0.6)){
+    acts.unshift(["escape-manor","Escape game"]);
+    acts.unshift(["enter-manor","Visiter"]);
   }
   /* Cabane de forêt : niveau d'exploration élevé, hors parcelle, hors ville */
   if(typeof cabinActions==="function")cabinActions(acts,px,py);
@@ -17754,6 +18023,13 @@ function runContextAction(id){
     case "exit-cabin":if(typeof exitCabin==="function")exitCabin();break;
     case "cabin-sleep":startHomeAction("cabin-sleep");break;
     case "cabin-fire":startHomeAction("cabin-fire");break;
+    case "enter-manor":if(typeof manorEnter==="function")manorEnter("visit");break;
+    case "escape-manor":if(typeof manorEnter==="function")manorEnter("escape");break;
+    case "manor-act":if(typeof manorInteract==="function")manorInteract(arg);break;
+    case "manor-stair":{const pM=String(arg).split(",").map(Number);
+      if(typeof manorStairs==="function")manorStairs(pM[0],pM[1],pM[2]);break;}
+    case "manor-exit":if(typeof manorExitWalk==="function")manorExitWalk();break;
+    case "manor-secours":if(typeof manorSecours==="function")manorSecours();break;
     case "report":reportPlayer(arg,"comportement");break;
     case "block":blockPlayer(arg);break;
     case "flashlight":useItem("lampe");break;
@@ -17773,7 +18049,8 @@ function updateContextBar(){
   if(acts.length>3){
     const keep=acts.slice(0,3);
     const essential=acts.slice(3).find(a=>
-      ["exit-inside","zone-home","exit-vehicle","enter-home","bike-off"]
+      ["exit-inside","zone-home","exit-vehicle","enter-home","bike-off",
+       "manor-exit","manor-secours","enter-manor","escape-manor"]
         .includes(a[0].split(":")[0]));
     if(essential)keep[2]=essential;
     acts=keep;
@@ -19852,6 +20129,14 @@ function joyLoop(){
   if(JOY.active&&(JOY.x||JOY.y)&&
      typeof cancelHomeAction==="function")cancelHomeAction();
   if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"&&
+     typeof manorActive==="function"&&manorActive()){
+    /* maison des frissons : axes de l'écran, comme le plan 2D */
+    const mM=Math.hypot(JOY.x,JOY.y)||1;
+    const speedM=2.1*Math.min(1,mM+0.25);
+    S.player.path=null;
+    S.player.tx=S.player.x+JOY.x/mM*speedM;
+    S.player.ty=S.player.y+JOY.y/mM*speedM;
+  }else if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"&&
      typeof home2dActive==="function"&&home2dActive()){
     /* intérieur 2D : le pouce pousse le cube dans les axes de
        l'écran, quelle que soit l'orientation du plan — le geste
@@ -20053,7 +20338,9 @@ function syncTButtons(){
   if(pill)pill.classList.toggle("show",TRANSCRIPT.on);
   if(TRANSCRIPT.on){const pt=$("#t-world-txt");
     if(pt&&!TRANSCRIPT.interim)pt.textContent="Écoute…";}
-  const L=S.life;if(L)L.micOn=TRANSCRIPT.on;
+  const L=S.life;
+  if(L)L.micOn=TRANSCRIPT.on||
+    !!(document.body&&document.body.dataset.voix==="1");
 }
 function syncWaComposer(){
   const send=$("#wa-send");
@@ -20522,6 +20809,7 @@ function restoreCity(id){
   S.player.x=FOUNTAIN.x;S.player.y=15.4;S.player.tx=FOUNTAIN.x;S.player.ty=15.4;
   S.player.path=null;S.playerFloor=0;
   if(S.life)S.life.inside=null;
+  if(typeof manorReset==="function")manorReset();
   recomputeNeeds();syncFounderHUD();updateHUD();
 }
 function switchCity(id,quiet){
@@ -20657,6 +20945,8 @@ function worldBlocked(x,y){
     const t=treeAtTile(tx+dx,ty+dy);
     if(t&&S.cabin&&t.x>S.cabin.x-0.7&&t.x<S.cabin.x+3.7&&
        t.y>S.cabin.y-0.7&&t.y<S.cabin.y+3.3)continue; /* clairière de la cabane */
+    if(t&&((t.x>-55.5&&t.x<-34.5&&t.y>-3.5&&t.y<13.5)||
+       (t.x>-46.8&&t.x<-43.2&&t.y>=10&&t.y<17.5)))continue; /* clairière des frissons */
     if(t&&Math.hypot(x-t.x,y-t.y)<0.52)return true;
   }
   return false;
@@ -20730,6 +21020,8 @@ function collectWorldEntities(draws,season,treeCol){
     const t=treeAtTile(x,y);
     if(t&&S.cabin&&t.x>S.cabin.x-0.7&&t.x<S.cabin.x+3.7&&
        t.y>S.cabin.y-0.7&&t.y<S.cabin.y+3.3)continue; /* clairière dégagée */
+    if(t&&((t.x>-55.5&&t.x<-34.5&&t.y>-3.5&&t.y<13.5)||
+       (t.x>-46.8&&t.x<-43.2&&t.y>=10&&t.y<17.5)))continue; /* clairière des frissons */
     if(t){
       const col=season.id==="automne"?"#b07a45":season.id==="hiver"?"#5d7a68":t.color;
       draws.push({d:dep(t.x,t.y)+1.3,fn:()=>cam.scale<0.30
@@ -21241,6 +21533,8 @@ function cabinDoorFront(){
   return c?{x:c.x+1.5,y:c.y+3.6}:null;
 }
 function cabinActions(acts,px,py){
+  /* pas de cabane dans la clairière de la maison des frissons */
+  if(px>-56&&px<-34&&py>-4&&py<14)return;
   const c=S.cabin;
   if(c){
     const d=Math.hypot(px-(c.x+1.5),py-(c.y+2.6));
@@ -21380,6 +21674,1994 @@ function drawCabin(){
   });
   ctx.restore();
 }
+
+/* ===== Maison des frissons : manoir dans les bois, escape game =====
+   Chaque ville a le sien, au même endroit de la forêt, loin des
+   maisons des joueurs et différent de toutes : pierre sombre,
+   toit d'ardoise pentu, tour au nord-ouest. Dedans, il fait
+   toujours nuit : lampe torche nécessaire, cône de lumière,
+   craquements, portes qui grincent, meubles qui bougent tout
+   seuls (courants d'air, vieille maison qui travaille, horloge,
+   tuyaux) — suspense seulement, aucun fantôme, aucun occulte,
+   aucune horreur. Plusieurs joueurs peuvent y entrer ensemble :
+   on se voit, on s'entend en voix de proximité, les bulles
+   restent dedans. Deux façons d'entrer : Visiter librement, ou
+   l'escape game (missions en pictogrammes : bibliothèque,
+   horloge, sous-sol et coffre-fort, étage et coffre-fort, tour,
+   sommet, saut de foi, réveil dans son lit ou à la fontaine).
+   Pendant l'escape, la porte se verrouille, mais la sortie de
+   secours reste toujours visible et possible d'un geste. */
+const MANOR_R={x:-52,y:0,w:14,h:10};
+const MANOR_DOOR={cx:-45,cy:10,frontY:11.7};
+const MANOR_TOWER={x:-52,y:0,w:5,h:5};
+const MANOR_CLEAR={x:-55,y:-3,w:20,h:16};
+const MANOR_REDUCED=typeof matchMedia==="function"&&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MANOR_ICONS={
+  book:'<path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 1 2-2h12"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+  safe:'<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="3.6"/><path d="M12 8.4V6M12 18v-2.4M8.4 12H6M18 12h-2.4"/>',
+  key:'<circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8-8M16 6l3 3M13.5 8.5l2.5 2.5"/>',
+  tower:'<path d="M9 21V9l3-6 3 6v12"/><path d="M6 21h12M12 12v3"/>',
+  crank:'<circle cx="8" cy="16" r="3.4"/><path d="M8 16V7h7M15 7v4"/><circle cx="15" cy="13" r="1.8"/>',
+  leap:'<path d="M4 4h7v7"/><path d="M11 11c3 1 5 3 6 6M14 20l3-3 3 3"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+  star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>',
+  torch:'<path d="M9 3h6l1 5H8z"/><path d="M10 8v13h4V8M12 13v3"/>',
+  exit:'<path d="M14 4h6v16h-6M3 12h11M11 8l4 4-4 4"/>',
+  stairs:'<path d="M4 20h5v-5h5v-5h6"/><path d="M4 20v-3"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>',
+  piano:'<path d="M4 5h16v6c0 5-4 7-8 7H4z"/><path d="M7 11v4M11 11v4M15 11v4"/>',
+  door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><circle cx="15" cy="12" r="1" fill="currentColor"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/>',
+  check:'<path d="m5 13 4.5 4.5L19 8"/>'};
+const manorIcon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+  'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '+
+  'aria-hidden="true">'+(MANOR_ICONS[id]||MANOR_ICONS.door)+'</svg>';
+/* Pièces, murs (segments, portes déjà ouvertes dans les segments),
+   meubles [type,x,y,largeur,profondeur], fenêtres, tableaux. */
+const MANOR_FLOORS={
+ "-1":{name:"Sous-sol",rect:MANOR_R,stone:true,
+  rooms:[["Cave",-52,0,5,10,"#3d3833"],["Réserve",-47,0,4,10,"#423d36"],
+    ["Coffre-fort",-43,0,5,10,"#38342f"]],
+  walls:[[-47,0,-47,4.6],[-47,5.4,-47,10],[-43,0,-43,4.6],[-43,5.4,-43,10]],
+  doors:[[-47,5,"v"],[-43,5,"v"]],
+  windows:[[-50,0,"n"],[-40,0,"n"]],paintings:[],
+  furn:[["tonneau",-51.2,1.4,.9,.9],["tonneau",-51.2,2.7,.9,.9],
+    ["tonneau",-51.2,4,.9,.9],["tonneau",-49.9,1.4,.9,.9],
+    ["tonneau",-49.9,8.6,.9,.9],["tonneau",-51.2,8.6,.9,.9],
+    ["caisse",-46.2,1.6,1.1,1.1],["caisse",-44.9,1.6,1.1,1.1],
+    ["caisse",-46.2,6.8,1.1,1.1],["plante",-44,9.3,.7,.7],
+    ["coffre",-39,1.3,1.5,1.1],["chaudiere",-39.2,8.5,1.7,1.5],
+    ["caisse",-41.8,8.8,1.1,1.1],["biblio",-38.6,4.6,.7,1.8]],
+  stairs:[{x:-46.5,y:8.6,to:0,tx:-46.5,ty:7.6,label:"Remonter"}]},
+ "0":{name:"Rez-de-chaussée",rect:MANOR_R,
+  rooms:[["Bibliothèque",-52,0,5,6,"#4a3a2c"],["Salon",-52,6,5,4,"#503c30"],
+    ["Hall",-47,0,4,10,"#45404a"],["Salle à manger",-43,0,5,5,"#4a3a2c"],
+    ["Cuisine",-43,5,5,5,"#3f4438"]],
+  walls:[[-47,0,-47,2.6],[-47,3.4,-47,7.6],[-47,8.4,-47,10],
+    [-43,0,-43,2.1],[-43,2.9,-43,7.1],[-43,7.9,-43,10],
+    [-52,6,-49.9,6],[-49.1,6,-47,6],[-43,5,-40.9,5],[-40.1,5,-38,5]],
+  doors:[[-47,3,"v"],[-47,8,"v"],[-43,2.5,"v"],[-43,7.5,"v"],
+    [-49.5,6,"h"],[-40.5,5,"h"]],
+  windows:[[-50.5,0,"n"],[-40.5,0,"n"],[-52,3,"w"],[-52,8,"w"],
+    [-38,2.5,"e"],[-38,7.5,"e"],[-49.5,10,"s"],[-40.5,10,"s"]],
+  paintings:[[-45,0,"n","p1"],[-43,5,"v","p2"]],
+  furn:[["biblio",-51.55,1.2,.7,1.9],["biblio",-51.55,3.3,.7,1.9],
+    ["biblio",-50.2,.55,1.9,.7],["biblio",-48.1,.55,1.9,.7],
+    ["table",-49.5,3.7,1.7,1.1],["chaise",-49.5,4.65,.55,.55,"chair1"],
+    ["fauteuil",-48,5.2,.9,.9],["plante",-47.6,1,.7,.7],
+    ["piano",-50.1,8.7,1.9,1.5],["canape",-49.2,7.15,2.1,.95],
+    ["cheminee",-51.6,8.1,.75,1.7],["tapis",-49.5,8,2.6,1.8],
+    ["horloge",-43.45,4.9,.65,1.15],["console",-46.55,5.6,.6,1.6],
+    ["lustre",-45,5,1,1],["plante",-43.7,9.3,.7,.7],
+    ["table",-40.5,2.5,2.6,1.4],["chaise",-41.6,1.45,.55,.55],
+    ["chaise",-39.4,1.45,.55,.55],["chaise",-41.6,3.55,.55,.55],
+    ["chaise",-39.4,3.55,.55,.55,"chair2"],["buffet",-38.55,1,.7,1.8],
+    ["cuisine",-38.55,6.6,.7,2.2],["cuisiniere",-38.55,8.9,.7,1.1],
+    ["table",-40.7,7.6,1.6,1.1],["chaise",-40.7,8.55,.55,.55],
+    ["caisse",-42.2,9.3,1,1]],
+  stairs:[{x:-45.9,y:1.5,to:1,tx:-45.9,ty:2.9,label:"Monter"},
+    {x:-46.5,y:8.6,to:-1,tx:-46.5,ty:7.6,label:"Descendre",trap:true}]},
+ "1":{name:"Premier étage",rect:MANOR_R,
+  rooms:[["Bureau",-52,0,5,6,"#46382e"],["Chambre",-52,6,5,4,"#4c3a3e"],
+    ["Palier",-47,0,4,10,"#45404a"],["Chambre",-43,0,5,5,"#463e4a"],
+    ["Salle de bain",-43,5,5,5,"#39424a"]],
+  walls:[[-47,0,-47,2.6],[-47,3.4,-47,7.6],[-47,8.4,-47,10],
+    [-43,0,-43,2.1],[-43,2.9,-43,7.1],[-43,7.9,-43,10],
+    [-52,6,-49.9,6],[-49.1,6,-47,6],[-43,5,-40.9,5],[-40.1,5,-38,5],
+    [-49.6,0,-49.6,2.6],[-52,2.6,-50.65,2.6],[-49.95,2.6,-49.6,2.6]],
+  doors:[[-47,3,"v"],[-47,8,"v"],[-43,2.5,"v"],[-43,7.5,"v"],
+    [-49.5,6,"h"],[-40.5,5,"h"],[-50.3,2.6,"h","tower"]],
+  windows:[[-48.5,0,"n"],[-40.5,0,"n"],[-52,4.5,"w"],[-52,8,"w"],
+    [-38,2.5,"e"],[-38,7.5,"e"],[-49.5,10,"s"],[-40.5,10,"s"]],
+  paintings:[[-45,0,"n","p3"],[-47,5.5,"v","p4"]],
+  furn:[["biblio",-51.55,4.4,.7,1.9],["biblio",-48.1,.55,1.9,.7],
+    ["bureau",-48.7,3.6,1.8,1],["chaise",-48.7,4.5,.55,.55],
+    ["coffre",-47.75,1.35,1.4,1.05],["fauteuil",-48,5.3,.9,.9],
+    ["lit",-50.9,7.3,1.5,2.2],["table",-49.3,6.7,.8,.8],
+    ["biblio",-51.55,9.3,.7,1.2],["tapis",-49.5,8.3,2.4,1.6],
+    ["lustre",-45,5,1,1],["console",-46.55,6.4,.6,1.6],
+    ["lit",-41.8,1.4,1.6,2.3],["bureau",-39.2,1,1.6,.95],
+    ["biblio",-38.55,3.6,.7,1.7],["fauteuil",-40.2,4,.9,.9],
+    ["baignoire",-39.6,6.3,1.1,2.2],["lavabo",-38.6,8.8,.7,1.1],
+    ["plante",-42.3,9.3,.7,.7]],
+  stairs:[{x:-45.9,y:1.5,to:0,tx:-45.9,ty:2.9,label:"Descendre"},
+    {x:-50.8,y:1.3,to:2,tx:-50.8,ty:2.5,label:"Monter la tour",tower:true}]},
+ "2":{name:"Tour",rect:MANOR_TOWER,
+  rooms:[["Tour",-52,0,5,5,"#443830"]],
+  walls:[],doors:[],windows:[[-49.5,0,"n"],[-52,2.5,"w"]],
+  paintings:[[-47,2.5,"e","p5"]],
+  furn:[["fauteuil",-48.3,3.9,.95,.95,"rocker"],["malle",-51.2,4.2,1.3,.9],
+    ["biblio",-51.55,3.1,.7,1.4],["table",-49.4,2.6,1.1,1.1],
+    ["chaise",-49.4,3.55,.55,.55,"chair3"],["plante",-47.7,.8,.7,.7]],
+  stairs:[{x:-50.8,y:1.4,to:1,tx:-50.8,ty:1.9,label:"Descendre"},
+    {x:-48.2,y:1.2,to:3,tx:-48.2,ty:2.3,label:"Sommet"}]},
+ "3":{name:"Sommet de la tour",rect:MANOR_TOWER,
+  rooms:[["Sommet",-52,0,5,5,"#3e3644"]],
+  walls:[],doors:[],windows:[[-49.5,0,"n"],[-52,2.5,"w"],[-47,2.5,"e"]],
+  paintings:[],
+  furn:[["telescope",-50.9,1.2,1.1,1.1],["malle",-51.2,4.2,1.3,.9],
+    ["table",-48.1,3.4,1.1,1.1],["chaise",-48.1,4.35,.55,.55],
+    ["biblio",-47.55,1.4,.7,1.6],["plante",-51.4,2.8,.7,.7]],
+  stairs:[{x:-48.2,y:1.2,to:2,tx:-48.2,ty:2.3,label:"Descendre"}]}
+};
+const MANOR_STEPS=[
+  {id:"biblio",icon:"book",label:"Bibliothèque"},
+  {id:"horloge",icon:"clock",label:"Horloge"},
+  {id:"coffre1",icon:"safe",label:"Sous-sol"},
+  {id:"coffre2",icon:"safe",label:"Étage"},
+  {id:"tour",icon:"tower",label:"Tour"},
+  {id:"sommet",icon:"crank",label:"Sommet"},
+  {id:"saut",icon:"leap",label:"Saut de foi"}];
+const MANOR_CLUE1=["moon","bell","tower"];
+const MANOR_CLUE2=["star","key","moon"];
+const MANOR={mode:null,step:0,startedAt:0,locked:false,entered:false,
+  clue1:false,clue2:false,key:false,crank:false,trapOpen:false,
+  towerOpen:false,shutterOpen:false,safe1:false,safe2:false,
+  zoom:1,panX:0,panY:0,scale:56,ox:0,oy:0,dir:{x:0,y:-1},walk:0,
+  lx:null,ly:null,lastTap:0,eventAt:0,anim:[],chairOff:{},paintTilt:{},
+  drawerOpen:0,bookDown:false,torchFlickerUntil:0,leap:null,fade:0,
+  badge:"",codeFor:null,codeEntry:[],windowLitUntil:0,doorSwingAt:0};
+function manorFloor(){return clamp(S.playerFloor||0,-1,3);}
+function manorFloorData(){return MANOR_FLOORS[String(manorFloor())];}
+function manorInRect(x,y){
+  return x>MANOR_R.x&&x<MANOR_R.x+MANOR_R.w&&y>MANOR_R.y&&y<MANOR_R.y+MANOR_R.h;
+}
+function manorInside(){
+  if(typeof powerAlt==="function"&&powerAlt()>0.15)return false;
+  return !!(S.entered&&S.mode==="explore"&&manorInRect(S.player.x,S.player.y));
+}
+function manorActive(){return manorInside();}
+function manorLocked(){
+  return MANOR.mode==="escape"&&MANOR.locked&&!MANOR.leap;
+}
+function manorNearDoor(px,py){
+  return Math.hypot(px-MANOR_DOOR.cx,py-(MANOR_DOOR.cy+0.8))<3.8;
+}
+function manorReset(){
+  MANOR.mode=null;MANOR.step=0;MANOR.locked=false;MANOR.entered=false;
+  MANOR.clue1=false;MANOR.clue2=false;MANOR.key=false;MANOR.crank=false;
+  MANOR.trapOpen=false;MANOR.towerOpen=false;MANOR.shutterOpen=false;
+  MANOR.safe1=false;MANOR.safe2=false;MANOR.leap=null;MANOR.codeFor=null;
+  MANOR.codeEntry=[];MANOR.anim=[];MANOR.bookDown=false;MANOR.drawerOpen=0;
+  MANOR.chairOff={};MANOR.paintTilt={};
+  const app=$("#app");if(app)app.dataset.manor="0";
+  const m=$("#manor-missions");if(m)m.classList.remove("escape");
+}
+function manorSegments(){
+  const segs=[],f=manorFloorData(),r=f.rect;
+  const gapSouth=manorFloor()===0&&!manorLocked();
+  segs.push([[r.x,r.y],[r.x+r.w,r.y]],[[r.x+r.w,r.y],[r.x+r.w,r.y+r.h]],
+    [[r.x,r.y],[r.x,r.y+r.h]]);
+  if(gapSouth)segs.push([[r.x,r.y+r.h],[MANOR_DOOR.cx-0.55,r.y+r.h]],
+    [[MANOR_DOOR.cx+0.55,r.y+r.h],[r.x+r.w,r.y+r.h]]);
+  else segs.push([[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]]);
+  f.walls.forEach(w=>segs.push([[w[0],w[1]],[w[2],w[3]]]));
+  /* porte de la tour verrouillée pendant l'escape, avant la clé */
+  if(manorFloor()===1&&MANOR.mode==="escape"&&!MANOR.towerOpen)
+    segs.push([[-50.65,2.6],[-49.95,2.6]]);
+  return segs;
+}
+function manorCircles(){
+  const f=manorFloorData(),out=[];
+  f.furn.forEach(o=>{
+    const type=o[0];if(type==="tapis"||type==="lustre")return;
+    const off=(o[5]&&MANOR.chairOff[o[5]])||{x:0,y:0};
+    const rad=type==="chaise"||type==="plante"?0.17
+      :clamp(Math.min(o[3],o[4])*0.42,0.2,0.44);
+    out.push([o[1]+off.x,o[2]+off.y,rad]);
+    if(Math.max(o[3],o[4])>1.25){
+      const along=o[3]>o[4]?[o[3]/4,0]:[0,o[4]/4];
+      out.push([o[1]+off.x-along[0],o[2]+off.y-along[1],rad]);
+      out.push([o[1]+off.x+along[0],o[2]+off.y+along[1],rad]);
+    }
+  });
+  return out;
+}
+function manorPathTo(tx,ty,from){
+  /* itinéraire case par case dans l'étage, autour des meubles */
+  const r=manorFloorData().rect,step=0.5;
+  const nx=Math.round(r.w/step),ny=Math.round(r.h/step);
+  const cell=(cx,cy)=>({x:r.x+(cx+0.5)*step,y:r.y+(cy+0.5)*step});
+  const sx0=from?from.x:S.player.x,sy0=from?from.y:S.player.y;
+  const start={cx:clamp(Math.floor((sx0-r.x)/step),0,nx-1),
+    cy:clamp(Math.floor((sy0-r.y)/step),0,ny-1)};
+  const goal={cx:clamp(Math.floor((tx-r.x)/step),0,nx-1),
+    cy:clamp(Math.floor((ty-r.y)/step),0,ny-1)};
+  const key=(cx,cy)=>cx+","+cy;
+  const free=(cx,cy)=>{
+    if(cx<0||cy<0||cx>=nx||cy>=ny)return false;
+    const c=cell(cx,cy);
+    return !standBlocked(c.x,c.y,true,null);
+  };
+  const prev=new Map(),queue=[start];prev.set(key(start.cx,start.cy),null);
+  while(queue.length){
+    const cur=queue.shift();
+    if(cur.cx===goal.cx&&cur.cy===goal.cy)break;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{
+      const cx=cur.cx+dx,cy=cur.cy+dy,k=key(cx,cy);
+      if(prev.has(k)||!free(cx,cy))return;
+      prev.set(k,cur);queue.push({cx,cy});
+    });
+  }
+  /* cible collée à un meuble : on vise la case libre la plus
+     proche, on ne fonce pas dans la table */
+  let best=null,bestD=1e9;
+  prev.forEach((p,k)=>{
+    const [cx,cy]=k.split(",").map(Number),c=cell(cx,cy);
+    const d=Math.hypot(c.x-tx,c.y-ty);
+    if(d<bestD){bestD=d;best={cx:cx,cy:cy};}
+  });
+  if(!best||bestD>1.9)return null;
+  const path=[];let cur=best;
+  while(cur){path.unshift(cell(cur.cx,cur.cy));cur=prev.get(key(cur.cx,cur.cy));}
+  path.shift();
+  if(!standBlocked(tx,ty,true,null))path.push({x:tx,y:ty});
+  return path.length?path:[{x:tx,y:ty}];
+}
+
+/* ---------- Sons de la maison : craquements, horloge, tuyaux ----------
+   Même moteur que les sons doux. Si le joueur a coupé les sons,
+   on respecte son choix ; sinon la visite (un geste explicite)
+   ouvre le contexte audio. Aucun son enregistré, tout est
+   généré dans le navigateur. */
+function manorAudioInit(){
+  if(typeof ASMR==="undefined")return false;
+  if(ASMR.ctx&&!ASMR.enabled)return false; /* coupés par le joueur */
+  if(!asmrInit())return false;
+  if(ASMR.ctx.state==="suspended")ASMR.ctx.resume();
+  return ASMR.ctx.state==="running";
+}
+function manorSound(kind){
+  if(typeof ASMR==="undefined"||!ASMR.ctx||ASMR.ctx.state!=="running")return;
+  if(ASMR.ctx&&!ASMR.enabled&&MANOR.audioMutedByUser)return;
+  const r=Math.random;
+  switch(kind){
+    case "creak": /* parquet / porte qui grince, lentement */
+      asmrNoise(0.85,{freq:340+r()*160,q:6,type:"bandpass",gain:0.055,
+        sweep:190+r()*90});
+      asmrTone(92+r()*30,0.7,{type:"sine",gain:0.018,slide:64});
+      break;
+    case "thud": /* porte qui se referme, livre qui tombe */
+      asmrTone(74,0.32,{gain:0.11,slide:48});
+      asmrNoise(0.22,{freq:300,q:0.7,gain:0.09,sweep:150});
+      break;
+    case "scrape": /* chaise qui glisse sur le parquet */
+      asmrNoise(0.55,{freq:900,q:2.4,type:"bandpass",gain:0.05,sweep:520});
+      asmrNoise(0.4,{freq:420,q:1.4,type:"bandpass",gain:0.035,at:0.08,sweep:300});
+      break;
+    case "piano": /* une note grave, toute seule */
+      asmrTone(110,2.6,{type:"triangle",gain:0.075});
+      asmrTone(220,2.0,{type:"sine",gain:0.035,at:0.01});
+      asmrTone(330,1.2,{type:"sine",gain:0.016,at:0.02});
+      break;
+    case "clockTick":
+      for(let i=0;i<4;i++)
+        asmrNoise(0.05,{freq:2100,q:2,type:"bandpass",gain:0.03,at:i*0.5});
+      break;
+    case "chime": /* l'horloge sonne */
+      for(let i=0;i<3;i++){
+        asmrTone(392,1.5,{type:"triangle",gain:0.06,at:i*0.85});
+        asmrTone(587,1.0,{type:"sine",gain:0.025,at:i*0.85});
+      }
+      break;
+    case "shutter": /* volet qui claque dans le vent */
+      asmrNoise(0.16,{freq:800,q:1,gain:0.10,sweep:300});
+      asmrTone(130,0.2,{gain:0.06,slide:80});
+      asmrNoise(0.7,{freq:600,q:0.6,type:"bandpass",gain:0.045,at:0.1,sweep:380});
+      break;
+    case "wind": /* courant d'air, rideau, cheminée */
+      asmrNoise(1.8,{freq:520,q:0.7,type:"bandpass",gain:0.06,sweep:300});
+      asmrNoise(1.4,{freq:1100,q:1.2,type:"bandpass",gain:0.025,at:0.25,sweep:700});
+      break;
+    case "pipes": /* tuyaux qui gargouillent */
+      for(let i=0;i<4;i++)
+        asmrTone(180+r()*160,0.22,{gain:0.03,at:i*0.28,slide:120});
+      asmrNoise(1.1,{freq:700,q:0.8,type:"bandpass",gain:0.03,sweep:450});
+      break;
+    case "drawer":
+      asmrNoise(0.7,{freq:650,q:1.6,type:"bandpass",gain:0.045,sweep:420});
+      asmrTone(196,0.4,{type:"sine",gain:0.02,slide:150});
+      break;
+    case "lock":
+      asmrNoise(0.09,{freq:2400,q:2,gain:0.07});
+      asmrTone(880,0.1,{type:"triangle",gain:0.04,at:0.07});
+      asmrNoise(0.14,{freq:900,q:1.4,type:"bandpass",gain:0.06,at:0.16});
+      break;
+    case "safeOpen":
+      for(let i=0;i<3;i++)
+        asmrNoise(0.08,{freq:1600+i*300,q:2,gain:0.055,at:i*0.22});
+      asmrNoise(0.9,{freq:300,q:5,type:"bandpass",gain:0.05,at:0.7,sweep:170});
+      asmrTone(98,0.5,{gain:0.05,at:1.45,slide:66});
+      break;
+    case "safeWrong":
+      asmrTone(147,0.3,{type:"square",gain:0.022,slide:110});
+      asmrNoise(0.18,{freq:500,q:1,gain:0.05,sweep:260});
+      break;
+    case "crank": /* manivelle à cliquet */
+      for(let i=0;i<9;i++)
+        asmrNoise(0.05,{freq:1900,q:2.4,type:"bandpass",gain:0.045,at:i*0.16});
+      asmrNoise(1.3,{freq:340,q:4,type:"bandpass",gain:0.045,at:0.2,sweep:210});
+      break;
+    case "stairs": /* marches qui craquent, une à une */
+      for(let i=0;i<4;i++){
+        asmrNoise(0.4,{freq:360-i*30,q:5,type:"bandpass",gain:0.04,
+          at:i*0.42,sweep:200});
+        asmrTone(96-i*6,0.3,{gain:0.02,at:i*0.42,slide:70});
+      }
+      break;
+    case "leapWind":
+      asmrNoise(2.2,{freq:900,q:0.5,type:"bandpass",gain:0.13,sweep:240});
+      asmrTone(196,1.8,{type:"sine",gain:0.03,slide:392});
+      break;
+    case "wake":
+      asmrTone(523,0.7,{type:"triangle",gain:0.04});
+      asmrTone(784,0.9,{type:"triangle",gain:0.035,at:0.18});
+      asmrNoise(0.8,{freq:2600,q:0.6,type:"bandpass",gain:0.03,at:0.1,sweep:1900});
+      break;
+    case "heart": /* deux battements, juste avant le saut */
+      [0,0.32].forEach(at=>{
+        asmrTone(58,0.16,{gain:0.12,at:at,slide:44});
+        asmrTone(52,0.14,{gain:0.09,at:at+0.16,slide:42});
+      });
+      break;
+  }
+}
+/* ---------- Événements inattendus, en douceur ---------- */
+function manorAnim(kind,x,y,dur){
+  MANOR.anim.push({kind:kind,x:x,y:y,at:now(),dur:dur||2200});
+}
+function manorAnimOf(kind){
+  const t=now();
+  return MANOR.anim.find(a=>a.kind===kind&&t<a.at+a.dur)||null;
+}
+function manorEvent(force){
+  if(!manorInside())return;
+  const fl=manorFloor(),t=now();
+  const pool=["creak","wind","torch","door","painting"];
+  if(fl===0)pool.push("chair","book","piano","clock","chandelier","drawer","curtain");
+  if(fl===-1)pool.push("pipes","shutter","chair");
+  if(fl===1)pool.push("curtain","drawer","book","shutter");
+  if(fl>=2)pool.push("shutter","rocker","curtain","stairs");
+  const kind=force||pick(pool);
+  switch(kind){
+    case "creak":manorSound("creak");
+      manorAnim("creak",S.player.x+rnd(-3,3),S.player.y+rnd(-3,3),900);break;
+    case "wind":manorSound("wind");manorAnim("curtain",0,0,2600);break;
+    case "curtain":manorSound("wind");manorAnim("curtain",0,0,2600);break;
+    case "torch":
+      if(!MANOR_REDUCED)MANOR.torchFlickerUntil=t+1300;
+      manorSound("creak");break;
+    case "door":manorSound("creak");MANOR.doorSwingAt=t;
+      manorAnim("door",0,0,2400);break;
+    case "painting":manorSound("creak");
+      MANOR.paintTilt.p1=MANOR.paintTilt.p1?0:0.14;
+      MANOR.paintTilt.p3=MANOR.paintTilt.p3?0:-0.12;break;
+    case "chair":{
+      manorSound("scrape");
+      const id=fl===0?"chair2":"chair3";
+      const cur=MANOR.chairOff[id]||{x:0,y:0};
+      MANOR.chairOff[id]=cur.x?{x:0,y:0}:{x:0.42,y:0.18};
+      manorAnim("chair",0,0,900);break;}
+    case "book":manorSound("thud");MANOR.bookDown=true;
+      manorAnim("book",-50.6,2.2,700);break;
+    case "piano":manorSound("piano");manorAnim("piano",-50.1,8.7,2600);break;
+    case "clock":manorSound("clockTick");manorAnim("clock",-43.45,4.9,2200);break;
+    case "chandelier":manorSound("creak");manorAnim("chandelier",-45,5,3400);break;
+    case "drawer":manorSound("drawer");
+      MANOR.drawerOpen=MANOR.drawerOpen?0:1;break;
+    case "pipes":manorSound("pipes");break;
+    case "shutter":manorSound("shutter");manorAnim("shutter",0,0,1200);break;
+    case "rocker":manorSound("creak");manorAnim("rocker",-48.3,3.9,3600);break;
+    case "stairs":manorSound("stairs");break;
+  }
+  MANOR.eventAt=t+rnd(15000,32000);
+}
+/* ---------- Entrer, visiter, escape, secours ---------- */
+function manorEnter(mode){
+  manorAudioInit();
+  MANOR.mode=mode;MANOR.entered=false;
+  MANOR.zoom=1;MANOR.panX=0;MANOR.panY=0;
+  if(mode==="escape"){
+    MANOR.step=0;MANOR.locked=false;MANOR.startedAt=now();
+    MANOR.clue1=false;MANOR.clue2=false;MANOR.key=false;MANOR.crank=false;
+    MANOR.trapOpen=false;MANOR.towerOpen=false;MANOR.shutterOpen=false;
+    MANOR.safe1=false;MANOR.safe2=false;MANOR.bookDown=false;
+    MANOR.drawerOpen=0;MANOR.chairOff={};MANOR.paintTilt={};
+  }else{
+    MANOR.trapOpen=true;MANOR.towerOpen=true;
+  }
+  const L=life();L.flashlight=true; /* la torche de l'entrée */
+  S.playerFloor=0;
+  CAM.follow=true;
+  routeTo(-45,8.4);
+  toast(mode==="escape"?"Escape game · lampe torche":"Maison des frissons · lampe torche");
+  life().lastContext="";updateContextBar();
+}
+function manorExitWalk(){
+  if(manorLocked()){toast("Porte verrouillée · sortie de secours en haut");return;}
+  routeTo(MANOR_DOOR.cx,MANOR_DOOR.frontY+0.6);
+}
+function manorSecours(){
+  const wasEscape=MANOR.mode==="escape";
+  confirmBox("Sortie de secours ?",
+    wasEscape?"Tu quittes l'escape game, la mission repartira de zéro."
+      :"Tu sors de la maison des frissons.",
+    ()=>{
+      manorFadeTeleport(MANOR_DOOR.cx,MANOR_DOOR.frontY+0.4,0,()=>{
+        manorReset();S.playerFloor=0;
+        if(S.life)S.life.inside=null;
+        CAM.follow=true;centerOnPlayer();
+        toast("Dehors · la forêt");
+        life().lastContext="";updateContextBar();
+      });
+    },{yes:"Sortir"});
+}
+function manorFadeTeleport(x,y,floor,after){
+  const fade=$("#manor-fade");
+  if(fade)fade.style.opacity="1";
+  setTimeout(()=>{
+    S.player.x=x;S.player.y=y;S.player.tx=x;S.player.ty=y;S.player.path=null;
+    if(floor!=null)S.playerFloor=floor;
+    MANOR.lx=x;MANOR.ly=y;
+    if(after)after();
+    setTimeout(()=>{if(fade)fade.style.opacity="0";},120);
+  },MANOR_REDUCED?60:650);
+}
+function manorStairs(to,tx,ty){
+  manorAudioInit();manorSound("stairs");
+  manorFadeTeleport(tx,ty,to,()=>{
+    toast(MANOR_FLOORS[String(to)].name);
+    manorSyncUI();life().lastContext="";updateContextBar();
+  });
+}
+/* ---------- Missions ---------- */
+function manorStepDone(step){
+  MANOR.step=Math.max(MANOR.step,step);
+  manorSyncUI();life().lastContext="";updateContextBar();
+}
+function manorInteracts(){
+  const fl=manorFloor(),list=[],esc=MANOR.mode==="escape";
+  const add=(id,x,y,label,icon)=>list.push({id:id,x:x,y:y,label:label,icon:icon});
+  if(fl===0){
+    if(!esc||MANOR.step===0)add("biblio",-49.5,3.1,"Chercher","search");
+    if(!esc||MANOR.step===1)add("horloge",-44.1,4.9,"Remonter","clock");
+    add("piano",-49.6,8.2,"Une note","piano");
+  }
+  if(fl===-1&&(!esc||MANOR.step===2))add("coffre1",-39.6,2.2,"Coffre-fort","safe");
+  if(fl===1){
+    if(!esc||MANOR.step===3)add("coffre2",-48.4,2.1,"Coffre-fort","safe");
+    if(esc&&MANOR.step===4&&!MANOR.towerOpen)
+      add("tour-door",-50.3,3.3,"Déverrouiller","key");
+  }
+  if(fl===3){
+    if(!MANOR.shutterOpen)add("volet",-48.9,4.3,
+      esc?"Manivelle":"Ouvrir le volet","crank");
+    else add("saut",-49.5,4.4,"Saut de foi","leap");
+  }
+  return list;
+}
+function manorObjectivePoint(){
+  if(MANOR.mode!=="escape")return null;
+  const pts={0:[-49.5,3.1,0],1:[-44.1,4.9,0],2:[-39.6,2.2,-1],
+    3:[-48.4,2.1,1],4:[-50.3,3.3,1],5:[-48.9,4.3,3],6:[-49.5,4.4,3]};
+  const p=pts[MANOR.step];
+  return p&&p[2]===manorFloor()?{x:p[0],y:p[1]}:null;
+}
+function manorInteract(id){
+  manorAudioInit();
+  const esc=MANOR.mode==="escape";
+  if(id==="biblio"){
+    manorSound("thud");MANOR.bookDown=true;manorAnim("book",-50.6,2.2,700);
+    if(esc&&MANOR.step===0){
+      MANOR.clue1=true;manorStepDone(1);
+      toast("Un livre tombe · trois signes");
+    }else toast("Des livres anciens, rien d'autre");
+  }
+  else if(id==="horloge"){
+    manorSound("chime");manorAnim("clock",-43.45,4.9,3000);
+    if(esc&&MANOR.step===1){
+      setTimeout(()=>{manorSound("creak");},2600);
+      MANOR.trapOpen=true;manorStepDone(2);
+      toast("La trappe du sous-sol s'ouvre");
+    }else toast("L'horloge sonne");
+  }
+  else if(id==="piano"){manorSound("piano");manorAnim("piano",-50.1,8.7,2600);}
+  else if(id==="coffre1"||id==="coffre2"){
+    if((id==="coffre1"&&MANOR.safe1)||(id==="coffre2"&&MANOR.safe2)){
+      toast("Coffre déjà ouvert");return;
+    }
+    if(!esc){manorSound("safeOpen");toast("Un coffre vide, de la poussière");return;}
+    manorOpenCode(id);
+  }
+  else if(id==="tour-door"){
+    if(!MANOR.key){toast("Il faut une clé");manorSound("lock");return;}
+    manorSound("lock");setTimeout(()=>manorSound("creak"),350);
+    MANOR.towerOpen=true;manorStepDone(5);
+    toast("La tour s'ouvre · monte");
+  }
+  else if(id==="volet"){
+    if(esc&&!MANOR.crank){toast("Il faut une manivelle");return;}
+    manorSound("crank");setTimeout(()=>manorSound("wind"),1500);
+    MANOR.shutterOpen=true;
+    if(esc)manorStepDone(6);
+    toast("Le volet s'ouvre sur la nuit");
+    manorSyncUI();life().lastContext="";updateContextBar();
+  }
+  else if(id==="saut")manorLeapConfirm();
+}
+function manorOpenCode(which){
+  MANOR.codeFor=which;MANOR.codeEntry=[];
+  const ov=$("#manor-code");if(!ov)return;
+  ov.classList.add("open");ov.classList.remove("shake");
+  manorSyncCode();
+}
+function manorSyncCode(){
+  const slots=$("#manor-code-slots");if(!slots)return;
+  slots.innerHTML=[0,1,2].map(i=>{
+    const s=MANOR.codeEntry[i];
+    return '<div class="code-slot'+(s?" filled":"")+'">'+
+      (s?manorIcon(s):"")+"</div>";
+  }).join("");
+  const clue=$("#manor-code-clue");
+  if(clue){
+    const signs=MANOR.codeFor==="coffre1"?MANOR_CLUE1:MANOR_CLUE2;
+    clue.innerHTML=signs.map(s=>'<span>'+manorIcon(s)+"</span>").join("");
+  }
+}
+function manorCodeTap(sym){
+  if(!MANOR.codeFor||MANOR.codeEntry.length>=3)return;
+  manorAudioInit();
+  MANOR.codeEntry.push(sym);manorSyncCode();
+  asmrToneSafe(660+MANOR.codeEntry.length*110);
+  if(MANOR.codeEntry.length<3)return;
+  const want=MANOR.codeFor==="coffre1"?MANOR_CLUE1:MANOR_CLUE2;
+  const ok=MANOR.codeEntry.every((s,i)=>s===want[i]);
+  setTimeout(()=>{
+    if(!ok){
+      manorSound("safeWrong");
+      const ov=$("#manor-code");
+      if(ov){ov.classList.remove("shake");void ov.offsetWidth;
+        ov.classList.add("shake");}
+      MANOR.codeEntry=[];manorSyncCode();
+      toast("Le coffre reste fermé");
+      return;
+    }
+    const which=MANOR.codeFor;
+    MANOR.codeFor=null;MANOR.codeEntry=[];
+    const ov=$("#manor-code");if(ov)ov.classList.remove("open");
+    manorSound("safeOpen");
+    if(which==="coffre1"){
+      MANOR.safe1=true;MANOR.key=true;MANOR.clue2=true;manorStepDone(3);
+      toast("Clé de la tour · trois nouveaux signes");
+    }else{
+      MANOR.safe2=true;MANOR.crank=true;manorStepDone(4);
+      toast("Manivelle · à la tour");
+    }
+  },420);
+}
+function asmrToneSafe(freq){
+  if(typeof ASMR!=="undefined"&&ASMR.ctx&&ASMR.ctx.state==="running")
+    asmrTone(freq,0.18,{type:"triangle",gain:0.035});
+}
+function manorLeapConfirm(){
+  manorAudioInit();manorSound("heart");
+  confirmBox("Saut de foi ?",
+    "En bas, la nuit. Tu te réveilleras dans ton lit, ou à la fontaine si tu n'as pas encore de maison.",
+    manorLeap,{yes:"Sauter",no:"Pas encore"});
+}
+function manorLeap(){
+  if(MANOR.leap)return;
+  const wasEscape=MANOR.mode==="escape";
+  const startedAt=MANOR.startedAt;
+  MANOR.leap={at:now()};
+  manorSound("leapWind");
+  const fade=$("#manor-fade");
+  if(fade){fade.style.transition="opacity 1.5s ease";fade.style.opacity="1";}
+  setTimeout(()=>{
+    /* réveil : dans son lit si maison, sinon à la fontaine */
+    const r=typeof gladeRect==="function"?gladeRect():null;
+    let woke="fontaine";
+    manorReset();
+    if(r){
+      if(typeof ensureDefaultPacksAll==="function")ensureDefaultPacksAll();
+      let bed=null,bedFloor=0;
+      S.levels.forEach((lv,i)=>{
+        if(bed||!lv)return;
+        const b=lv.objects.find(o=>o.type==="lit");
+        if(b){bed=b;bedFloor=i;}
+      });
+      if(bed){
+        S.player.x=bed.x+0.5;S.player.y=bed.y+0.5;S.playerFloor=bedFloor;
+        woke="lit";
+      }else{
+        S.player.x=r.x+r.w/2;S.player.y=r.y+r.h/2;S.playerFloor=0;
+        woke="maison";
+      }
+    }else{
+      S.player.x=FOUNTAIN.x;S.player.y=15.6;S.playerFloor=0;
+    }
+    S.player.tx=S.player.x;S.player.ty=S.player.y;S.player.path=null;
+    S.player.pose={kind:"dormir",until:now()+4200};
+    if(S.life)S.life.inside=null;
+    CAM.follow=true;centerOnPlayer();
+    if(fade){fade.style.transition="opacity 1.1s ease";
+      setTimeout(()=>{fade.style.opacity="0";},250);}
+    manorSound("wake");
+    if(wasEscape){
+      const secs=Math.max(1,Math.round((now()-startedAt)/1000));
+      const L=life();
+      const best=L.manorBest&&L.manorBest>0?Math.min(L.manorBest,secs):secs;
+      L.manorBest=best;L.manorEscapes=(L.manorEscapes||0)+1;
+      earn(25,"escape game maison des frissons");
+      addRep(3);
+      toast((woke==="lit"?"Réveillé dans ton lit":
+        woke==="maison"?"Réveillé chez toi":"Réveillé à la fontaine")+
+        " · "+Math.floor(secs/60)+":"+
+        String(secs%60).padStart(2,"0")+" · +25 MC");
+      chatSys(pseudo()+" a terminé l'escape game de la maison des frissons.");
+    }else{
+      toast(woke==="lit"?"Réveillé dans ton lit":
+        woke==="maison"?"Réveillé chez toi":"Réveillé à la fontaine");
+    }
+    life().lastContext="";updateContextBar();
+  },MANOR_REDUCED?500:1900);
+}
+
+/* ---------- Cadre, badge, missions ---------- */
+function manorSyncUI(){
+  const app=$("#app");if(!app)return;
+  const inside=manorActive();
+  app.dataset.manor=inside?"1":"0";
+  const badge=$("#manor-badge-txt");
+  if(badge&&inside){
+    const f=manorFloorData();
+    const room=f.rooms.find(rm=>S.player.x>=rm[1]&&S.player.x<rm[1]+rm[3]&&
+      S.player.y>=rm[2]&&S.player.y<rm[2]+rm[4]);
+    let text="Maison des frissons · "+(room?room[0]:f.name);
+    if(MANOR.mode==="escape"&&MANOR.locked){
+      const secs=Math.max(0,Math.floor((now()-MANOR.startedAt)/1000));
+      text+=" · "+Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");
+    }
+    if(text!==MANOR.badge){MANOR.badge=text;badge.textContent=text;}
+  }
+  const torch=$("#manor-torch");
+  if(torch){
+    const on=!!(S.life&&S.life.flashlight);
+    torch.classList.toggle("on",on);
+    torch.setAttribute("aria-pressed",on?"true":"false");
+  }
+  const exit=$("#manor-exit");
+  if(exit)exit.textContent=MANOR.mode==="escape"?"Secours":"Sortir";
+  const strip=$("#manor-missions");
+  if(strip){
+    const esc=inside&&MANOR.mode==="escape";
+    strip.classList.toggle("escape",esc);
+    if(esc){
+      const clue=MANOR.step===2&&MANOR.clue1?MANOR_CLUE1
+        :MANOR.step===3&&MANOR.clue2?MANOR_CLUE2:null;
+      const secs=Math.max(0,Math.floor((now()-MANOR.startedAt)/1000));
+      const sig=MANOR.step+"|"+(clue?clue.join(","):"")+"|"+secs+
+        "|"+(MANOR.key?"k":"")+(MANOR.crank?"c":"");
+      if(sig!==MANOR.stripSig){
+        MANOR.stripSig=sig;
+        strip.innerHTML=MANOR_STEPS.map((s,i)=>
+          '<span class="mstep '+(i<MANOR.step?"done":i===MANOR.step?"now":"")+
+          '" title="'+s.label+'" aria-label="'+s.label+'">'+
+          manorIcon(i<MANOR.step?"check":s.icon)+"</span>").join("")+
+          (clue?'<span class="mclue">'+clue.map(c=>
+            "<span>"+manorIcon(c)+"</span>").join("")+"</span>":"")+
+          (MANOR.key&&MANOR.step<5?'<span class="mclue"><span>'+
+            manorIcon("key")+"</span></span>":"")+
+          (MANOR.crank&&MANOR.step<6?'<span class="mclue"><span>'+
+            manorIcon("crank")+"</span></span>":"")+
+          '<span class="mtime">'+Math.floor(secs/60)+":"+
+          String(secs%60).padStart(2,"0")+"</span>";
+      }
+    }
+  }
+}
+function manorFrame(dt){
+  const inside=manorActive();
+  if(inside&&!MANOR.entered){
+    MANOR.entered=true;
+    if(!MANOR.mode)MANOR.mode="visit";
+    if(MANOR.mode==="visit"){MANOR.trapOpen=true;MANOR.towerOpen=true;}
+    MANOR.eventAt=now()+rnd(7000,14000);
+    MANOR.lx=S.player.x;MANOR.ly=S.player.y;
+    if(MANOR.mode==="escape"&&!MANOR.locked){
+      MANOR.locked=true;
+      setTimeout(()=>{manorSound("thud");setTimeout(()=>manorSound("lock"),420);},350);
+      toast("La porte se verrouille · secours en haut");
+    }
+    life().lastContext="";updateContextBar();
+  }
+  if(!inside&&MANOR.entered){
+    MANOR.entered=false;
+    if(MANOR.mode==="visit"&&!manorInRect(S.player.x,S.player.y)){
+      manorReset();
+      if(S.life&&S.life.inside==="manoir")S.life.inside=null;
+      S.playerFloor=0;CAM.follow=true;centerOnPlayer();
+      toast("Dehors · la forêt");
+    }
+    life().lastContext="";updateContextBar();
+  }
+  if(inside){
+    if(S.life)S.life.inside="manoir";
+    const dx=S.player.x-(MANOR.lx==null?S.player.x:MANOR.lx);
+    const dy=S.player.y-(MANOR.ly==null?S.player.y:MANOR.ly);
+    const d=Math.hypot(dx,dy);
+    if(d>0.002){MANOR.dir={x:dx/d,y:dy/d};MANOR.walk+=d;
+      /* parquet qui craque parfois sous les pas */
+      if(Math.random()<d*0.10)manorSound("creak");
+    }
+    MANOR.lx=S.player.x;MANOR.ly=S.player.y;
+    if(now()>MANOR.eventAt)manorEvent();
+    /* dedans, le vent du dehors se tait */
+    if(typeof ASMR!=="undefined"&&ASMR.outGain&&ASMR.ctx)
+      ASMR.outGain.gain.setTargetAtTime(0,ASMR.ctx.currentTime,0.4);
+  }
+  manorSyncUI();
+}
+function manorFit(){
+  const r=manorFloorData().rect;
+  const top=MANOR.mode==="escape"?118:64,bottom=92,side=14;
+  const availW=Math.max(220,CW-side*2),availH=Math.max(220,CH-top-bottom);
+  const base=clamp(Math.min(availW/(r.w+0.7),availH/(r.h+0.7)),24,96);
+  MANOR.scale=base*MANOR.zoom;
+  MANOR.ox=CW/2-(r.x+r.w/2)*MANOR.scale+MANOR.panX;
+  MANOR.oy=(top+CH-bottom)/2-(r.y+r.h/2)*MANOR.scale+MANOR.panY;
+}
+const manorPt=(x,y)=>[MANOR.ox+x*MANOR.scale,MANOR.oy+y*MANOR.scale];
+function manorPick(sx,sy){
+  manorFit();
+  return {x:(sx-MANOR.ox)/MANOR.scale,y:(sy-MANOR.oy)/MANOR.scale};
+}
+function manorZoomAt(sx,sy,factor){
+  const w=manorPick(sx,sy);
+  MANOR.zoom=clamp(MANOR.zoom*factor,0.65,2.4);
+  manorFit();
+  const p=manorPt(w.x,w.y);
+  MANOR.panX=clamp(MANOR.panX+sx-p[0],-CW*0.4,CW*0.4);
+  MANOR.panY=clamp(MANOR.panY+sy-p[1],-CH*0.4,CH*0.4);
+  manorFit();
+}
+function manorResetView(){MANOR.zoom=1;MANOR.panX=0;MANOR.panY=0;}
+function handleManorTap(sx,sy){
+  const t=now();
+  if(t-MANOR.lastTap<360){MANOR.lastTap=0;manorResetView();
+    toast("Maison entière à l'écran");return true;}
+  MANOR.lastTap=t;
+  const w=manorPick(sx,sy),r=manorFloorData().rect;
+  if(typeof cancelHomeAction==="function")cancelHomeAction();
+  if(w.x>r.x-0.2&&w.x<r.x+r.w+0.2&&w.y>r.y-0.2&&w.y<r.y+r.h+0.2){
+    const tx=clamp(w.x,r.x+0.45,r.x+r.w-0.45);
+    const ty=clamp(w.y,r.y+0.45,r.y+r.h-0.45);
+    const path=manorPathTo(tx,ty);
+    if(path&&path.length){
+      S.player.path=path;S.player.tx=path[0].x;S.player.ty=path[0].y;
+    }else{S.player.path=null;S.player.tx=tx;S.player.ty=ty;}
+  }else if(manorLocked()){
+    toast("Porte verrouillée · secours en haut");
+  }else manorExitWalk();
+  return true;
+}
+/* ---------- Extérieur : pierre sombre, ardoise, tour ---------- */
+function drawManorExterior(){
+  const r=MANOR_R,u=cam.scale;
+  const wallH2=5.6*M(),roofH=2.6*M();
+  ctx.save();
+  /* clairière, allée de pierres vers l'avenue, muret et portail */
+  rectPoly({x:r.x-2.4,y:r.y-2.4,w:r.w+4.8,h:r.h+4.8},1,
+    "rgba(38,58,44,.35)");
+  for(let i=0;i<7;i++){
+    const p=iso(MANOR_DOOR.cx+(i%2?0.32:-0.32),r.y+r.h+0.7+i*0.95,2);
+    ctx.fillStyle=i%2?"#b8ab90":"#a89a7e";
+    ctx.beginPath();ctx.ellipse(p[0],p[1],17*u,7*u,0.5,0,7);ctx.fill();
+  }
+  const wallSeg=(x1,y1,x2,y2)=>{
+    const a=iso(x1,y1,0),b=iso(x2,y2,0);
+    ctx.strokeStyle="#6e675c";ctx.lineWidth=Math.max(2,7*u);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(a[0],a[1]-8*u);ctx.lineTo(b[0],b[1]-8*u);ctx.stroke();
+    ctx.strokeStyle="#8d8578";ctx.lineWidth=Math.max(1.4,4*u);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]-13*u);ctx.lineTo(b[0],b[1]-13*u);ctx.stroke();
+  };
+  wallSeg(r.x-2.4,r.y+r.h+2.4,MANOR_DOOR.cx-1.1,r.y+r.h+2.4);
+  wallSeg(MANOR_DOOR.cx+1.1,r.y+r.h+2.4,r.x+r.w+2.4,r.y+r.h+2.4);
+  wallSeg(r.x-2.4,r.y-2.4,r.x-2.4,r.y+r.h+2.4);
+  wallSeg(r.x+r.w+2.4,r.y-2.4,r.x+r.w+2.4,r.y+r.h+2.4);
+  /* ombre portée */
+  const sh=iso(r.x+r.w/2+1,r.y+r.h/2+1,0);
+  ctx.fillStyle="rgba(20,32,26,.28)";
+  ctx.beginPath();ctx.ellipse(sh[0]+30*u,sh[1]+10*u,150*u,42*u,-0.18,0,7);ctx.fill();
+  /* corps principal : pierre sombre, deux étages */
+  drawBox(r.x,r.y,r.w,r.h,wallH2,"#5d564e",0);
+  /* assises de pierre sur les faces visibles */
+  const stoneLines=(x1,y1,x2,y2)=>{
+    for(let i=1;i<7;i++){
+      const z=wallH2*i/7,a=iso(x1,y1,z),b=iso(x2,y2,z);
+      ctx.strokeStyle="rgba(30,28,26,.35)";ctx.lineWidth=Math.max(1,1.6*u);
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    }
+  };
+  stoneLines(r.x,r.y+r.h,r.x+r.w,r.y+r.h);
+  stoneLines(r.x+r.w,r.y,r.x+r.w,r.y+r.h);
+  /* toit d'ardoise très pentu, faîte le long de x */
+  const sw=iso(r.x-0.45,r.y+r.h+0.45,wallH2),se=iso(r.x+r.w+0.45,r.y+r.h+0.45,wallH2);
+  const nw=iso(r.x-0.45,r.y-0.45,wallH2),ne=iso(r.x+r.w+0.45,r.y-0.45,wallH2);
+  const rw=iso(r.x+1.1,r.y+r.h/2,wallH2+roofH),re2=iso(r.x+r.w-1.1,r.y+r.h/2,wallH2+roofH);
+  poly([nw,ne,re2,rw],"#333a47");
+  poly([sw,se,re2,rw],"#3d4656");
+  poly([se,ne,re2],"#4a423c");
+  poly([sw,nw,rw],"#443c36");
+  ctx.strokeStyle="rgba(16,20,28,.6)";ctx.lineWidth=Math.max(1.4,3*u);
+  ctx.beginPath();ctx.moveTo(rw[0],rw[1]);ctx.lineTo(re2[0],re2[1]);ctx.stroke();
+  /* lucarnes */
+  [-49.5,-45,-40.5].forEach(cx=>{
+    const a=iso(cx-0.55,r.y+r.h+0.1,wallH2*0.98);
+    const b=iso(cx+0.55,r.y+r.h+0.1,wallH2*0.98);
+    const top=iso(cx,r.y+r.h-0.9,wallH2+roofH*0.62);
+    poly([a,b,top],"#2c333f");
+    const w0=iso(cx-0.3,r.y+r.h+0.16,wallH2*0.99);
+    const w1=iso(cx+0.3,r.y+r.h+0.16,wallH2*0.99);
+    poly([w0,w1,[w1[0],w1[1]-34*u],[w0[0],w0[1]-34*u]],"#141c28",
+      "rgba(190,170,120,.5)",Math.max(1,1.6*u));
+  });
+  /* tour nord-ouest : cylindre de pierre, toit conique, volet du sommet */
+  const tc=iso(-49.5,2.5,0),towerH=10.6*M(),towerR=2.55*tw()/2;
+  ctx.fillStyle="#554e46";
+  ctx.beginPath();
+  ctx.moveTo(tc[0]-towerR,tc[1]);
+  ctx.lineTo(tc[0]-towerR,tc[1]-towerH);
+  ctx.ellipse(tc[0],tc[1]-towerH,towerR,towerR*0.42,0,Math.PI,0);
+  ctx.lineTo(tc[0]+towerR,tc[1]);
+  ctx.ellipse(tc[0],tc[1],towerR,towerR*0.42,0,0,Math.PI);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(255,246,220,.10)";
+  ctx.beginPath();ctx.ellipse(tc[0]-towerR*0.42,tc[1]-towerH*0.55,
+    towerR*0.34,towerH*0.42,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(30,28,26,.4)";ctx.lineWidth=Math.max(1,1.6*u);
+  for(let i=1;i<10;i++){
+    const yy=tc[1]-towerH*i/10;
+    ctx.beginPath();ctx.ellipse(tc[0],yy,towerR,towerR*0.42,0,0.15,Math.PI-0.15);
+    ctx.stroke();
+  }
+  /* fenêtres de la tour, une lueur parfois, puis plus rien */
+  const lit=now()<MANOR.windowLitUntil;
+  [[-0.35,0.82],[0.3,0.62],[-0.2,0.42]].forEach(([fx,fy],i)=>{
+    const wx=tc[0]+fx*towerR,wy=tc[1]-towerH*fy;
+    ctx.fillStyle=lit&&i===1?"#e8c87a":"#141c28";
+    ctx.beginPath();ctx.roundRect(wx-7*u,wy-16*u,14*u,32*u,7*u);ctx.fill();
+    ctx.strokeStyle="rgba(190,170,120,.55)";ctx.lineWidth=Math.max(1,1.6*u);
+    ctx.stroke();
+    ctx.beginPath();ctx.moveTo(wx,wy-16*u);ctx.lineTo(wx,wy+16*u);ctx.stroke();
+  });
+  /* volet du sommet, face sud */
+  const vx=tc[0]+towerR*0.18,vy=tc[1]-towerH*0.94;
+  ctx.fillStyle=MANOR.shutterOpen?"#0d1420":"#4a3a2c";
+  ctx.beginPath();ctx.roundRect(vx-13*u,vy-20*u,26*u,40*u,4*u);ctx.fill();
+  ctx.strokeStyle="rgba(190,170,120,.6)";ctx.lineWidth=Math.max(1,1.8*u);ctx.stroke();
+  if(!MANOR.shutterOpen){
+    ctx.beginPath();ctx.moveTo(vx,vy-20*u);ctx.lineTo(vx,vy+20*u);ctx.stroke();
+  }
+  /* toit conique */
+  const apex=[tc[0],tc[1]-towerH-3.1*M()];
+  ctx.fillStyle="#2c333f";
+  ctx.beginPath();
+  ctx.moveTo(tc[0]-towerR*1.14,tc[1]-towerH);
+  ctx.quadraticCurveTo(tc[0]-towerR*0.4,tc[1]-towerH-1.9*M(),apex[0],apex[1]);
+  ctx.quadraticCurveTo(tc[0]+towerR*0.4,tc[1]-towerH-1.9*M(),
+    tc[0]+towerR*1.14,tc[1]-towerH);
+  ctx.ellipse(tc[0],tc[1]-towerH,towerR*1.14,towerR*0.48,0,0,Math.PI);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#b08a45";ctx.beginPath();
+  ctx.arc(apex[0],apex[1]-4*u,4.5*u,0,7);ctx.fill();
+  ctx.strokeStyle="#b08a45";ctx.lineWidth=Math.max(1.2,2.4*u);
+  ctx.beginPath();ctx.moveTo(apex[0],apex[1]);ctx.lineTo(apex[0],apex[1]-22*u);ctx.stroke();
+  /* tourelle est, plus basse */
+  const ec=iso(-38.6,1.6,0),eH=7.4*M(),eR=1.35*tw()/2;
+  ctx.fillStyle="#5d564e";
+  ctx.beginPath();
+  ctx.moveTo(ec[0]-eR,ec[1]);ctx.lineTo(ec[0]-eR,ec[1]-eH);
+  ctx.ellipse(ec[0],ec[1]-eH,eR,eR*0.42,0,Math.PI,0);
+  ctx.lineTo(ec[0]+eR,ec[1]);
+  ctx.ellipse(ec[0],ec[1],eR,eR*0.42,0,0,Math.PI);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#333a47";
+  ctx.beginPath();
+  ctx.moveTo(ec[0]-eR*1.15,ec[1]-eH);
+  ctx.lineTo(ec[0],ec[1]-eH-2.1*M());
+  ctx.lineTo(ec[0]+eR*1.15,ec[1]-eH);
+  ctx.ellipse(ec[0],ec[1]-eH,eR*1.15,eR*0.48,0,0,Math.PI);
+  ctx.closePath();ctx.fill();
+  /* hautes fenêtres sombres, face sud et est */
+  const winS=(cx,floor)=>{
+    const z0=(floor?3.1:0.75)*M(),z1=z0+1.9*M();
+    const a=iso(cx-0.42,r.y+r.h+0.02,z0),b=iso(cx+0.42,r.y+r.h+0.02,z0);
+    poly([a,b,[b[0],b[1]-(z1-z0)],[a[0],a[1]-(z1-z0)]],"#141c28",
+      "rgba(190,170,120,.45)",Math.max(1,1.6*u));
+    const m=iso(cx,r.y+r.h+0.03,z0);
+    ctx.strokeStyle="rgba(190,170,120,.4)";ctx.lineWidth=Math.max(1,1.4*u);
+    ctx.beginPath();ctx.moveTo(m[0],m[1]);ctx.lineTo(m[0],m[1]-(z1-z0));ctx.stroke();
+  };
+  [-50.6,-48.4,-41.6,-39.4].forEach(cx=>{winS(cx,0);winS(cx,1);});
+  /* porche, double porte, lanternes */
+  const porchZ=2.9*M();
+  const pa=iso(MANOR_DOOR.cx-1.5,r.y+r.h+1.15,porchZ);
+  const pb=iso(MANOR_DOOR.cx+1.5,r.y+r.h+1.15,porchZ);
+  const pc=iso(MANOR_DOOR.cx,r.y+r.h-0.2,porchZ+0.85*M());
+  poly([pa,pb,pc],"#2c333f");
+  [[MANOR_DOOR.cx-1.35],[MANOR_DOOR.cx+1.35]].forEach(([cx])=>{
+    const a=iso(cx,r.y+r.h+1.05,0),b=iso(cx,r.y+r.h+1.05,porchZ);
+    ctx.strokeStyle="#4a3a2c";ctx.lineWidth=Math.max(2,6*u);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  });
+  const d0=iso(MANOR_DOOR.cx-0.85,r.y+r.h+0.03,0);
+  const d1=iso(MANOR_DOOR.cx+0.85,r.y+r.h+0.03,0);
+  poly([d0,d1,[d1[0],d1[1]-2.45*M()],[d0[0],d0[1]-2.45*M()]],"#3a2c20",
+    "rgba(190,170,120,.55)",Math.max(1.2,2*u));
+  const dm=iso(MANOR_DOOR.cx,r.y+r.h+0.04,0);
+  ctx.strokeStyle="rgba(190,170,120,.5)";ctx.lineWidth=Math.max(1,1.8*u);
+  ctx.beginPath();ctx.moveTo(dm[0],dm[1]);ctx.lineTo(dm[0],dm[1]-2.45*M());ctx.stroke();
+  [-0.22,0.22].forEach(off=>{
+    const k=iso(MANOR_DOOR.cx+off,r.y+r.h+0.05,1.05*M());
+    ctx.fillStyle="#d9b45c";ctx.beginPath();
+    ctx.arc(k[0],k[1],Math.max(1.8,3.4*u),0,7);ctx.fill();
+  });
+  [-1.75,1.75].forEach(off=>{
+    const lp=iso(MANOR_DOOR.cx+off,r.y+r.h+0.9,2.15*M());
+    const flick=0.82+Math.sin(now()/130+off*7)*0.10+
+      (Math.random()<0.02?-0.35:0);
+    const g=ctx.createRadialGradient(lp[0],lp[1],2,lp[0],lp[1],52*u);
+    g.addColorStop(0,"rgba(232,200,122,"+(0.55*flick).toFixed(3)+")");
+    g.addColorStop(1,"rgba(232,200,122,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(lp[0],lp[1],52*u,0,7);ctx.fill();
+    ctx.fillStyle="#2c2620";ctx.beginPath();
+    ctx.roundRect(lp[0]-6*u,lp[1]-10*u,12*u,20*u,3*u);ctx.fill();
+    ctx.fillStyle="rgba(255,226,160,"+flick.toFixed(3)+")";ctx.beginPath();
+    ctx.roundRect(lp[0]-3.6*u,lp[1]-7*u,7.2*u,14*u,2*u);ctx.fill();
+  });
+  /* panneau en bois près du portail */
+  const sp=iso(MANOR_DOOR.cx+2.1,r.y+r.h+2.5,0);
+  ctx.strokeStyle="#5d4630";ctx.lineWidth=Math.max(2,5*u);ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(sp[0],sp[1]);ctx.lineTo(sp[0],sp[1]-42*u);ctx.stroke();
+  ctx.fillStyle="#6d5138";ctx.beginPath();
+  ctx.roundRect(sp[0]-52*u,sp[1]-66*u,104*u,30*u,5*u);ctx.fill();
+  ctx.strokeStyle="rgba(40,28,16,.6)";ctx.lineWidth=Math.max(1,1.6*u);ctx.stroke();
+  if(u>0.34){
+    ctx.fillStyle="#f0e6cc";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font="800 "+Math.max(9,15*u)+"px 'Nunito',sans-serif";
+    ctx.fillText("Maison des frissons",sp[0],sp[1]-51*u);
+    ctx.textBaseline="alphabetic";
+  }
+  /* grands pins sombres autour */
+  [[-54.5,-1.5,1.5],[-54.8,5,1.35],[-54.2,11,1.45],[-35.8,-1,1.4],
+   [-35.5,6,1.3],[-36,12.5,1.5],[-49,-3.4,1.25],[-41,-3.6,1.35]]
+   .forEach(([x,y,s])=>drawTree(x,y,0,"#2f4f3a",s));
+  ctx.restore();
+}
+
+/* ---------- Intérieur : nuit, torche, meubles qui bougent ---------- */
+function manorCube(person,isPlayer){
+  const s=MANOR.scale,[px,py]=manorPt(person.x,person.y);
+  if(px<-s||px>CW+s||py<-s||py>CH+s)return;
+  let dir,moving,phase;
+  if(isPlayer){
+    dir=MANOR.dir;
+    moving=Math.hypot(S.player.tx-S.player.x,S.player.ty-S.player.y)>0.06;
+    phase=MANOR.walk*5.4;
+  }else{
+    const dx=(person.tx!=null?person.tx:person.x)-person.x;
+    const dy=(person.ty!=null?person.ty:person.y)-person.y;
+    const d=Math.hypot(dx,dy);moving=d>0.06;
+    dir=moving?{x:dx/d,y:dy/d}:(person.face2d||{x:0,y:1});
+    if(moving)person.face2d=dir;
+    if(person._lx==null){person._lx=person.x;person._ly=person.y;person._walk=0;}
+    person._walk+=Math.hypot(person.x-person._lx,person.y-person._ly);
+    person._lx=person.x;person._ly=person.y;phase=person._walk*5.4;
+  }
+  ctx.save();ctx.fillStyle="rgba(0,0,0,.4)";
+  ctx.beginPath();ctx.ellipse(px,py+s*0.31,s*0.30,s*0.10,0,0,7);ctx.fill();
+  ctx.restore();
+  const u=s*0.0245*(person.scale||1);
+  const pose=isPlayer&&person.pose&&now()<person.pose.until?person.pose.kind:null;
+  const bounce=moving?Math.abs(Math.sin(phase))*s*0.045
+    :Math.sin(now()/900+person.x)*s*0.008;
+  drawCubeMim(ctx,px,py+s*0.31,u,person,{
+    look:isPlayer&&S.life?S.life.look:undefined,
+    face:{x:clamp(dir.x,-1,1),y:dir.y},
+    back:!pose&&dir.y<-0.4&&Math.abs(dir.y)>=Math.abs(dir.x),
+    pose:pose,
+    expression:isPlayer?"neutre":(person.expression||"neutre"),
+    bounce:bounce,tilt:moving?Math.sin(phase)*0.055+dir.x*0.04:dir.x*0.02,
+    squash:moving?Math.sin(phase*2)*0.022:0});
+}
+function manorPill(cx,cy,text,bg,fg){
+  ctx.save();ctx.font="800 11px 'Nunito',sans-serif";
+  const w=ctx.measureText(text).width+16;
+  const x=clamp(cx,6+w/2,CW-6-w/2),y=clamp(cy,14,CH-14);
+  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-11,w,22,11);ctx.fill();
+  ctx.strokeStyle="rgba(190,170,120,.5)";ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=fg;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(text,x,y+0.5);ctx.restore();
+}
+function drawManorFurn(o){
+  const s=MANOR.scale,type=o[0];
+  const off=(o[5]&&MANOR.chairOff[o[5]])||{x:0,y:0};
+  const animChair=manorAnimOf("chair");
+  let ox=off.x,oy=off.y;
+  if(animChair&&o[5]&&(o[5]==="chair2"||o[5]==="chair3")){
+    const p=clamp((now()-animChair.at)/animChair.dur,0,1);
+    ox=off.x*(0.4+0.6*p);oy=off.y*(0.4+0.6*p);
+  }
+  const [cx,cy]=manorPt(o[1]+ox,o[2]+oy);
+  const w=o[3]*s,d=o[4]*s;
+  const box=(x,y,ww,dd,fill,rad)=>{
+    ctx.fillStyle=fill;ctx.beginPath();
+    ctx.roundRect(cx+x*s,cy+y*s,ww*s,dd*s,rad==null?4:rad);ctx.fill();};
+  ctx.save();
+  if(type!=="tapis"&&type!=="lustre"){
+    ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();
+    ctx.ellipse(cx+3,cy+d*0.42,w*0.52,d*0.16,0,0,7);ctx.fill();
+  }
+  switch(type){
+    case "tapis":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#5e2f38",8);
+      box(-o[3]/2+0.14,-o[4]/2+0.14,o[3]-0.28,o[4]-0.28,"#6e3a44",6);
+      box(-o[3]/2+0.3,-o[4]/2+0.3,o[3]-0.6,o[4]-0.6,"#5e2f38",5);break;
+    case "biblio":{
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#3d2c1e",4);
+      const horiz=o[3]>o[4],n=Math.max(3,Math.round((horiz?o[3]:o[4])*4));
+      for(let i=0;i<n;i++){
+        ctx.fillStyle=["#7a3049","#315c49","#46617a","#b08a45","#6d5c8d","#9c4a3c"][i%6];
+        if(horiz)ctx.fillRect(cx-w/2+4+i*(w-8)/n,cy-d/2+4,(w-8)/n-2,d-8);
+        else ctx.fillRect(cx-w/2+4,cy-d/2+4+i*(d-8)/n,w-8,(d-8)/n-2);
+      }break;}
+    case "table":case "bureau":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#5d4630",5);
+      box(-o[3]/2+0.07,-o[4]/2+0.07,o[3]-0.14,o[4]-0.14,"#6d5138",4);
+      if(type==="bureau"){box(-0.3,-0.18,0.6,0.36,"#e9e2cf",2);
+        ctx.strokeStyle="rgba(90,74,52,.7)";ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.moveTo(cx-0.22*s,cy);ctx.lineTo(cx+0.22*s,cy);ctx.stroke();}
+      break;
+    case "chaise":
+      box(-0.27,-0.27,0.54,0.54,"#6d5138",5);
+      box(-0.27,-0.27,0.54,0.16,"#4a3826",4);break;
+    case "fauteuil":{
+      const rock=o[5]==="rocker"&&manorAnimOf("rocker");
+      if(rock)ctx.translate(cx,cy),ctx.rotate(Math.sin(now()/260)*0.06),
+        ctx.translate(-cx,-cy);
+      box(-0.45,-0.45,0.9,0.9,"#5e3a4a",10);
+      box(-0.33,-0.33,0.66,0.62,"#6e4658",8);
+      box(-0.45,0.28,0.9,0.17,"#4a2e3c",5);break;}
+    case "canape":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#3f4a5e",10);
+      box(-o[3]/2+0.12,-o[4]/2+0.2,o[3]-0.24,o[4]-0.32,"#4c5a72",8);
+      box(-o[3]/2,-o[4]/2,0.24,o[4],"#354154",7);
+      box(o[3]/2-0.24,-o[4]/2,0.24,o[4],"#354154",7);break;
+    case "piano":{
+      const lid=manorAnimOf("piano");
+      ctx.fillStyle="#191922";ctx.beginPath();
+      ctx.moveTo(cx-w/2,cy-d/2);ctx.lineTo(cx+w/2,cy-d/2);
+      ctx.quadraticCurveTo(cx+w/2,cy+d*0.28,cx+w*0.08,cy+d/2);
+      ctx.lineTo(cx-w/2,cy+d/2);ctx.closePath();ctx.fill();
+      ctx.strokeStyle="rgba(220,200,160,.5)";ctx.lineWidth=1.4;ctx.stroke();
+      if(lid){ctx.strokeStyle="rgba(232,200,122,.8)";
+        ctx.beginPath();ctx.moveTo(cx-w/2,cy-d/2);
+        ctx.quadraticCurveTo(cx,cy-d/2-14-Math.sin(now()/90)*3,cx+w/2,cy-d/2);
+        ctx.stroke();}
+      ctx.fillStyle="#f2ede0";ctx.fillRect(cx-w/2+4,cy+d/2-9,w-8,6);
+      ctx.fillStyle="#191922";
+      for(let i=0;i<9;i++)ctx.fillRect(cx-w/2+7+i*(w-14)/9,cy+d/2-9,3,4);
+      break;}
+    case "cheminee":{
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#4c4640",4);
+      const flick=0.7+Math.sin(now()/180)*0.18+Math.random()*0.08;
+      ctx.fillStyle="rgba(240,140,60,"+flick.toFixed(2)+")";
+      ctx.beginPath();ctx.ellipse(cx+0.1*s,cy,s*0.16,s*0.42,0,0,7);ctx.fill();
+      ctx.fillStyle="rgba(255,210,130,"+flick.toFixed(2)+")";
+      ctx.beginPath();ctx.ellipse(cx+0.12*s,cy,s*0.08,s*0.24,0,0,7);ctx.fill();
+      break;}
+    case "horloge":{
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#3d2c1e",5);
+      ctx.fillStyle="#e9e2cf";ctx.beginPath();
+      ctx.arc(cx,cy-d*0.28,s*0.21,0,7);ctx.fill();
+      ctx.strokeStyle="#3d2c1e";ctx.lineWidth=1.6;
+      const swing=manorAnimOf("clock")?0.5:0.28;
+      const ang=Math.sin(now()/620)*swing;
+      ctx.beginPath();ctx.moveTo(cx,cy-d*0.28);
+      ctx.lineTo(cx+Math.sin(ang)*s*0.16,cy-d*0.28-Math.cos(ang)*s*0.16);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx,cy-d*0.28);
+      ctx.lineTo(cx+s*0.1,cy-d*0.34);ctx.stroke();
+      const px2=cx+Math.sin(ang)*s*0.3;
+      ctx.strokeStyle="#b08a45";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(cx,cy-d*0.05);ctx.lineTo(px2,cy+d*0.3);ctx.stroke();
+      ctx.fillStyle="#d9b45c";ctx.beginPath();
+      ctx.arc(px2,cy+d*0.34,s*0.09,0,7);ctx.fill();
+      break;}
+    case "lustre":{
+      const sway=manorAnimOf("chandelier");
+      const dx=sway?Math.sin(now()/420)*s*0.16:Math.sin(now()/1600)*s*0.03;
+      ctx.strokeStyle="rgba(190,170,120,.8)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(cx+dx,cy,s*0.42,0,7);ctx.stroke();
+      for(let i=0;i<8;i++){
+        const a=i/8*Math.PI*2+now()/4000;
+        const fx=cx+dx+Math.cos(a)*s*0.42,fy=cy+Math.sin(a)*s*0.42;
+        const fl=0.75+Math.sin(now()/140+i*2.1)*0.25;
+        ctx.fillStyle="rgba(255,226,160,"+fl.toFixed(2)+")";
+        ctx.beginPath();ctx.arc(fx,fy,3.2,0,7);ctx.fill();
+      }
+      break;}
+    case "console":case "buffet":{
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#4a3826",4);
+      if(type==="buffet"&&MANOR.drawerOpen)
+        box(-o[3]/2-0.34,-0.3,0.34,0.6,"#6d5138",3);
+      ctx.strokeStyle="rgba(220,200,160,.45)";ctx.lineWidth=1.3;
+      ctx.strokeRect(cx-w/2+4,cy-d/2+4,w-8,d-8);break;}
+    case "cuisine":case "cuisiniere":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#3a4148",4);
+      ctx.fillStyle="#22262c";
+      [[-0.14,-0.2],[0.14,-0.2],[-0.14,0.2],[0.14,0.2]].forEach(([dx,dy])=>{
+        ctx.beginPath();ctx.arc(cx+dx*s,cy+dy*s,s*0.11,0,7);ctx.fill();});
+      break;
+    case "tonneau":
+      ctx.fillStyle="#5d4630";ctx.beginPath();
+      ctx.ellipse(cx,cy,w/2,d/2,0,0,7);ctx.fill();
+      ctx.strokeStyle="rgba(30,20,12,.65)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(cx,cy,w*0.36,d*0.36,0,0,7);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(cx,cy,w*0.18,d*0.18,0,0,7);ctx.stroke();
+      break;
+    case "caisse":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#6d5a40",3);
+      ctx.strokeStyle="rgba(40,28,16,.6)";ctx.lineWidth=1.6;
+      ctx.strokeRect(cx-w/2+3,cy-d/2+3,w-6,d-6);
+      ctx.beginPath();ctx.moveTo(cx-w/2,cy-d/2);ctx.lineTo(cx+w/2,cy+d/2);
+      ctx.moveTo(cx+w/2,cy-d/2);ctx.lineTo(cx-w/2,cy+d/2);ctx.stroke();break;
+    case "coffre":{
+      const open=(manorFloor()===-1&&MANOR.safe1)||
+        (manorFloor()===1&&MANOR.safe2);
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#2e343c",6);
+      ctx.strokeStyle="#8d94ad";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(cx,cy,s*0.3,0,7);ctx.stroke();
+      for(let i=0;i<4;i++){
+        const a=i*Math.PI/2+(open?0.7:0.2);
+        ctx.beginPath();ctx.moveTo(cx,cy);
+        ctx.lineTo(cx+Math.cos(a)*s*0.3,cy+Math.sin(a)*s*0.3);ctx.stroke();
+      }
+      ctx.fillStyle=open?"#a8d8a8":"#e8c87a";ctx.beginPath();
+      ctx.arc(cx,cy,3.4,0,7);ctx.fill();break;}
+    case "chaudiere":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#3c3a38",10);
+      ctx.fillStyle="rgba(240,140,60,.85)";ctx.beginPath();
+      ctx.ellipse(cx,cy+d*0.18,s*0.2,s*0.13,0,0,7);ctx.fill();
+      ctx.strokeStyle="#6e675c";ctx.lineWidth=Math.max(3,s*0.09);
+      ctx.beginPath();ctx.moveTo(cx+w*0.3,cy-d/2);
+      ctx.lineTo(cx+w*0.3,cy-d/2-s*0.5);ctx.stroke();break;
+    case "lit":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#4a3826",6);
+      box(-o[3]/2+0.08,-o[4]/2+0.08,o[3]-0.16,o[4]-0.16,"#d8d2c4",5);
+      box(-o[3]/2+0.08,-o[4]/2+0.55,o[3]-0.16,o[4]-0.63,"#5e4a6e",5);
+      box(-o[3]/2+0.16,-o[4]/2+0.14,o[3]-0.32,0.34,"#f2ede0",5);break;
+    case "baignoire":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#c9cdd2",14);
+      box(-o[3]/2+0.12,-o[4]/2+0.12,o[3]-0.24,o[4]-0.24,"#7fa8b8",11);break;
+    case "lavabo":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#c9cdd2",6);
+      ctx.fillStyle="#8d94ad";ctx.beginPath();
+      ctx.ellipse(cx,cy,w*0.3,d*0.3,0,0,7);ctx.fill();break;
+    case "malle":
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#4a3826",6);
+      ctx.strokeStyle="#b08a45";ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(cx-w/2,cy);ctx.lineTo(cx+w/2,cy);ctx.stroke();
+      ctx.fillStyle="#d9b45c";ctx.fillRect(cx-4,cy-5,8,10);break;
+    case "telescope":
+      ctx.strokeStyle="#8d94ad";ctx.lineWidth=Math.max(3,s*0.1);ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(cx-s*0.3,cy+s*0.3);ctx.lineTo(cx+s*0.34,cy-s*0.34);ctx.stroke();
+      ctx.strokeStyle="#5d4630";ctx.lineWidth=2.4;
+      [[-0.3,0.45],[0.3,0.45],[0,0.5]].forEach(([dx,dy])=>{
+        ctx.beginPath();ctx.moveTo(cx,cy+s*0.05);
+        ctx.lineTo(cx+dx*s,cy+dy*s);ctx.stroke();});break;
+    case "plante":
+      ctx.fillStyle="#7a4a34";ctx.beginPath();ctx.arc(cx,cy,s*0.2,0,7);ctx.fill();
+      ctx.fillStyle="#2f4f3a";
+      for(let i=0;i<6;i++){
+        const a=i/6*Math.PI*2;
+        ctx.beginPath();
+        ctx.ellipse(cx+Math.cos(a)*s*0.2,cy+Math.sin(a)*s*0.2,s*0.17,s*0.1,a,0,7);
+        ctx.fill();
+      }break;
+    default:
+      box(-o[3]/2,-o[4]/2,o[3],o[4],"#5d4630",5);
+  }
+  ctx.restore();
+}
+let manorDarkCanvas=null;
+function drawManorInterior(){
+  const f=manorFloorData(),r=f.rect,fl=manorFloor();
+  manorFit();
+  const s=MANOR.scale;
+  /* nuit dehors, lune pâle */
+  const bg=ctx.createRadialGradient(CW/2,CH*0.42,Math.min(CW,CH)*0.2,
+    CW/2,CH*0.5,Math.max(CW,CH)*0.8);
+  bg.addColorStop(0,"#131a2c");bg.addColorStop(1,"#05070f");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,CW,CH);
+  ctx.fillStyle="rgba(240,238,220,.8)";
+  for(let i=0;i<70;i++){
+    ctx.globalAlpha=0.25+((i*37)%60)/110;
+    ctx.beginPath();ctx.arc((i*173)%Math.max(CW,1),(i*97)%Math.max(CH,1),1.2,0,7);
+    ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  const [hx,hy]=manorPt(r.x,r.y),hw=r.w*s,hh=r.h*s;
+  /* ombre et épaisseur des murs */
+  ctx.save();ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=34;
+  ctx.shadowOffsetY=14;ctx.fillStyle="#241e18";
+  ctx.beginPath();ctx.roundRect(hx-s*0.34,hy-s*0.34,hw+s*0.68,hh+s*0.68,s*0.18);
+  ctx.fill();ctx.restore();
+  /* sols pièce par pièce */
+  f.rooms.forEach(rm=>{
+    const [rx,ry]=manorPt(rm[1],rm[2]);
+    ctx.fillStyle=rm[5];ctx.fillRect(rx,ry,rm[3]*s,rm[4]*s);
+    ctx.save();ctx.beginPath();ctx.rect(rx,ry,rm[3]*s,rm[4]*s);ctx.clip();
+    if(f.stone){
+      ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=1.4;
+      for(let x=0;x<=rm[3];x++){ctx.beginPath();
+        ctx.moveTo(rx+x*s,ry);ctx.lineTo(rx+x*s,ry+rm[4]*s);ctx.stroke();}
+      for(let y=0;y<=rm[4];y++){ctx.beginPath();
+        ctx.moveTo(rx,ry+y*s);ctx.lineTo(rx+rm[3]*s,ry+y*s);ctx.stroke();}
+    }else if(rm[0]==="Hall"||rm[0]==="Palier"){
+      for(let x=0;x<rm[3];x++)for(let y=0;y<rm[4];y++){
+        if((x+y)%2)continue;
+        ctx.fillStyle="rgba(230,224,210,.13)";
+        ctx.fillRect(rx+x*s,ry+y*s,s,s);
+      }
+    }else{
+      ctx.strokeStyle="rgba(0,0,0,.34)";ctx.lineWidth=1.3;
+      for(let y=0;y<=rm[4]*2;y++){ctx.beginPath();
+        ctx.moveTo(rx,ry+y*s/2);ctx.lineTo(rx+rm[3]*s,ry+y*s/2);ctx.stroke();}
+      for(let x=0;x<rm[3];x++)for(let y=0;y<rm[4]*2;y++){
+        const seam=rx+(x+((x*7+y*3)%3)/3+0.16)*s;
+        ctx.beginPath();ctx.moveTo(seam,ry+y*s/2);
+        ctx.lineTo(seam,ry+(y+1)*s/2);ctx.stroke();
+      }
+    }
+    ctx.restore();
+  });
+  /* escaliers et trappe */
+  f.stairs.forEach(st=>{
+    const [sx,sy]=manorPt(st.x-0.55,st.y-0.75);
+    ctx.save();
+    if(st.trap){
+      ctx.fillStyle=MANOR.trapOpen?"#0a0d16":"#4a3826";
+      ctx.beginPath();ctx.roundRect(sx,sy,s*1.1,s*1.5,4);ctx.fill();
+      ctx.strokeStyle="rgba(190,170,120,.6)";ctx.lineWidth=2;ctx.stroke();
+      if(MANOR.trapOpen){
+        ctx.fillStyle="#5d4630";ctx.beginPath();
+        ctx.roundRect(sx-s*0.5,sy,s*0.46,s*1.5,4);ctx.fill();
+        ctx.strokeStyle="rgba(232,200,122,.75)";
+        ctx.beginPath();ctx.moveTo(sx+s*0.55,sy+s*0.35);
+        ctx.lineTo(sx+s*0.55,sy+s*1.05);
+        ctx.moveTo(sx+s*0.35,sy+s*0.85);ctx.lineTo(sx+s*0.55,sy+s*1.1);
+        ctx.lineTo(sx+s*0.75,sy+s*0.85);ctx.stroke();
+      }else{
+        ctx.strokeStyle="rgba(0,0,0,.5)";
+        for(let i=1;i<4;i++){ctx.beginPath();
+          ctx.moveTo(sx+4,sy+s*1.5*i/4);ctx.lineTo(sx+s*1.1-4,sy+s*1.5*i/4);
+          ctx.stroke();}
+      }
+    }else{
+      for(let i=0;i<5;i++){
+        ctx.fillStyle=shade("#6d5138",0.75+i*0.09);
+        ctx.fillRect(sx+3,sy+3+i*(s*1.5-6)/5,s*1.1-6,(s*1.5-6)/5-1.5);
+      }
+      ctx.strokeStyle="rgba(232,200,122,.8)";ctx.lineWidth=2.4;ctx.lineCap="round";
+      const up=st.to>fl;
+      ctx.beginPath();
+      ctx.moveTo(sx+s*0.55,sy+s*(up?1.15:0.35));
+      ctx.lineTo(sx+s*0.55,sy+s*(up?0.4:1.1));
+      ctx.moveTo(sx+s*0.35,sy+s*(up?0.6:0.9));
+      ctx.lineTo(sx+s*0.55,sy+s*(up?0.35:1.15));
+      ctx.lineTo(sx+s*0.75,sy+s*(up?0.6:0.9));ctx.stroke();
+    }
+    ctx.restore();
+  });
+  /* volet du sommet */
+  if(fl===3){
+    const [vx,vy]=manorPt(-50.1,5);
+    ctx.save();
+    ctx.fillStyle=MANOR.shutterOpen?"#0d1830":"#4a3a2c";
+    ctx.beginPath();ctx.roundRect(vx,vy-s*0.16,s*1.2,s*0.34,4);ctx.fill();
+    ctx.strokeStyle="rgba(190,170,120,.7)";ctx.lineWidth=2;ctx.stroke();
+    if(MANOR.shutterOpen){
+      ctx.fillStyle="rgba(240,238,220,.9)";
+      for(let i=0;i<5;i++){ctx.beginPath();
+        ctx.arc(vx+s*(0.18+i*0.22),vy+s*0.01,1.6,0,7);ctx.fill();}
+      ctx.strokeStyle="rgba(232,200,122,.9)";ctx.lineWidth=2.6;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(vx+s*0.6,vy-s*0.55);
+      ctx.lineTo(vx+s*0.6,vy+s*0.28);
+      ctx.moveTo(vx+s*0.4,vy+s*0.05);ctx.lineTo(vx+s*0.6,vy+s*0.32);
+      ctx.lineTo(vx+s*0.8,vy+s*0.05);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  /* tapis, puis meubles et habitants triés du fond au devant */
+  f.furn.filter(o=>o[0]==="tapis").forEach(drawManorFurn);
+  if(MANOR.bookDown&&fl===0){
+    const [bx,by]=manorPt(-50.6,2.2);
+    ctx.save();ctx.translate(bx,by);ctx.rotate(0.6);
+    ctx.fillStyle="#7a3049";ctx.fillRect(-s*0.22,-s*0.15,s*0.44,s*0.3);
+    ctx.fillStyle="#e9e2cf";ctx.fillRect(-s*0.18,-s*0.11,s*0.36,s*0.22);
+    ctx.restore();
+  }
+  const draws=[];
+  f.furn.filter(o=>o[0]!=="tapis").forEach(o=>draws.push({
+    y:o[2]+o[4]/2,fn:()=>drawManorFurn(o)}));
+  const people=[];
+  if(typeof NET!=="undefined"&&NET.online)NET.players.forEach(n=>{
+    if(manorInRect(n.x,n.y)&&(n.floor==null?0:n.floor)===fl)people.push(n);
+  });
+  people.forEach(n=>draws.push({y:n.y+0.31,fn:()=>manorCube(n,false)}));
+  draws.push({y:S.player.y+0.31,fn:()=>manorCube(S.player,true)});
+  draws.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
+  /* murs intérieurs et périmètre, épais et lisibles */
+  const wallDraw=(x1,y1,x2,y2)=>{
+    const a=manorPt(x1,y1),b=manorPt(x2,y2);
+    ctx.save();ctx.lineCap="round";
+    ctx.strokeStyle="rgba(8,8,14,.85)";ctx.lineWidth=s*0.24;
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    ctx.strokeStyle=f.stone?"#554e46":"#5d4a3a";ctx.lineWidth=s*0.17;
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    ctx.strokeStyle="rgba(240,230,204,.22)";ctx.lineWidth=s*0.05;
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    ctx.restore();
+  };
+  f.walls.forEach(w=>wallDraw(w[0],w[1],w[2],w[3]));
+  wallDraw(r.x,r.y,r.x+r.w,r.y);
+  wallDraw(r.x+r.w,r.y,r.x+r.w,r.y+r.h);
+  wallDraw(r.x,r.y,r.x,r.y+r.h);
+  if(fl===0&&!manorLocked()){
+    wallDraw(r.x,r.y+r.h,MANOR_DOOR.cx-0.55,r.y+r.h);
+    wallDraw(MANOR_DOOR.cx+0.55,r.y+r.h,r.x+r.w,r.y+r.h);
+  }else wallDraw(r.x,r.y+r.h,r.x+r.w,r.y+r.h);
+  /* battants de porte, un qui bouge tout seul parfois */
+  f.doors.forEach((d,i)=>{
+    const [dx,dy]=manorPt(d[0],d[1]);
+    const swing=manorAnimOf("door")&&i===0
+      ?Math.sin((now()-MANOR.doorSwingAt)/380)*0.7:0;
+    const base=d[2]==="v"?0.5:1.1;
+    const ang=base+swing;
+    const locked=d[3]==="tower"&&MANOR.mode==="escape"&&!MANOR.towerOpen;
+    ctx.save();ctx.strokeStyle=locked?"#6e3a34":"#7a5a3c";
+    ctx.lineWidth=Math.max(3,s*0.09);ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(dx,dy);
+    ctx.lineTo(dx+Math.cos(ang)*s*0.78,dy+Math.sin(ang)*s*0.78);ctx.stroke();
+    ctx.fillStyle=locked?"#e8c87a":"#d9b45c";ctx.beginPath();
+    ctx.arc(dx+Math.cos(ang)*s*0.66,dy+Math.sin(ang)*s*0.66,3,0,7);ctx.fill();
+    ctx.restore();
+  });
+  /* fenêtres : lune, rideaux qui bougent */
+  f.windows.forEach(w=>{
+    const [wx,wy]=manorPt(w[0],w[1]);
+    const horiz=w[2]==="n"||w[2]==="s";
+    const sway=manorAnimOf("curtain")?Math.sin(now()/300+w[0])*s*0.06:0;
+    ctx.save();
+    ctx.fillStyle="#9db8cc";
+    ctx.beginPath();
+    if(horiz)ctx.roundRect(wx-s*0.5,wy-s*0.11,s,s*0.22,3);
+    else ctx.roundRect(wx-s*0.11,wy-s*0.5,s*0.22,s,3);
+    ctx.fill();
+    ctx.fillStyle="rgba(94,58,74,.92)";
+    if(horiz){
+      ctx.fillRect(wx-s*0.52+sway,wy-s*0.13,s*0.24,s*0.26);
+      ctx.fillRect(wx+s*0.28-sway,wy-s*0.13,s*0.24,s*0.26);
+    }else{
+      ctx.fillRect(wx-s*0.13,wy-s*0.52+sway,s*0.26,s*0.24);
+      ctx.fillRect(wx-s*0.13,wy+s*0.28-sway,s*0.26,s*0.24);
+    }
+    ctx.restore();
+  });
+  /* tableaux, un de travers parfois */
+  f.paintings.forEach(p=>{
+    const [px,py]=manorPt(p[0],p[1]);
+    const tilt=MANOR.paintTilt[p[3]]||0;
+    ctx.save();ctx.translate(px,py);ctx.rotate(tilt);
+    ctx.fillStyle="#b08a45";ctx.beginPath();
+    if(p[2]==="n")ctx.roundRect(-s*0.55,-s*0.13,s*1.1,s*0.26,3);
+    else ctx.roundRect(-s*0.13,-s*0.55,s*0.26,s*1.1,3);
+    ctx.fill();
+    ctx.fillStyle="#31404e";ctx.beginPath();
+    if(p[2]==="n")ctx.roundRect(-s*0.46,-s*0.08,s*0.92,s*0.16,2);
+    else ctx.roundRect(-s*0.08,-s*0.46,s*0.16,s*0.92,2);
+    ctx.fill();ctx.restore();
+  });
+  /* nom des pièces, en coin */
+  f.rooms.forEach(rm=>{
+    if(rm[3]<3)return;
+    const [rx,ry]=manorPt(rm[1],rm[2]);
+    ctx.save();ctx.font="800 10.5px 'Nunito',sans-serif";
+    const w=ctx.measureText(rm[0]).width+12;
+    if(w>rm[3]*s-8){ctx.restore();return;}
+    ctx.fillStyle="rgba(16,20,34,.55)";ctx.beginPath();
+    ctx.roundRect(rx+5,ry+5,w,18,9);ctx.fill();
+    ctx.fillStyle="#e9e2cf";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(rm[0],rx+5+w/2,ry+14.5);ctx.restore();
+  });
+  /* ---------- obscurité et torches ---------- */
+  if(!manorDarkCanvas)manorDarkCanvas=document.createElement("canvas");
+  const dc=manorDarkCanvas;
+  if(dc.width!==canvas.width||dc.height!==canvas.height){
+    dc.width=canvas.width;dc.height=canvas.height;
+  }
+  const g=dc.getContext("2d");
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.globalCompositeOperation="source-over";
+  g.clearRect(0,0,CW,CH);
+  g.fillStyle="rgba(3,5,12,0.945)";g.fillRect(0,0,CW,CH);
+  g.globalCompositeOperation="destination-out";
+  const light=(x,y,rad,alpha)=>{
+    const p=manorPt(x,y);
+    const gr=g.createRadialGradient(p[0],p[1],2,p[0],p[1],rad*s);
+    gr.addColorStop(0,"rgba(0,0,0,"+alpha+")");
+    gr.addColorStop(0.55,"rgba(0,0,0,"+(alpha*0.72)+")");
+    gr.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=gr;g.beginPath();g.arc(p[0],p[1],rad*s,0,7);g.fill();
+  };
+  const cone=(x,y,dir,rad,alpha)=>{
+    const p=manorPt(x,y);
+    const ang=Math.atan2(dir.y,dir.x),spread=0.62;
+    const gr=g.createRadialGradient(p[0],p[1],2,p[0],p[1],rad*s);
+    gr.addColorStop(0,"rgba(0,0,0,"+alpha+")");
+    gr.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=gr;g.beginPath();g.moveTo(p[0],p[1]);
+    g.arc(p[0],p[1],rad*s,ang-spread,ang+spread);g.closePath();g.fill();
+  };
+  /* lune aux fenêtres, braises, lustre : des halos faibles */
+  f.windows.forEach(w=>light(w[0],w[1],1.7,0.34));
+  if(fl===0){
+    light(-51.2,8.1,1.9,0.5);
+    const flick=0.42+Math.sin(now()/150)*0.07+
+      (manorAnimOf("chandelier")?Math.sin(now()/70)*0.16:0);
+    light(-45,5,3.1,clamp(flick,0.18,0.62));
+    light(MANOR_DOOR.cx,9.7,1.5,0.4);
+  }
+  if(fl===1)light(-45,5,2.4,0.3);
+  if(fl===-1)light(-39.2,8.5,1.7,0.42);
+  if(fl===3&&MANOR.shutterOpen)light(-49.5,4.8,2.2,0.55);
+  /* torches des autres visiteurs du même étage */
+  people.forEach(n=>{
+    const dir=n.face2d||{x:0,y:1};
+    light(n.x,n.y,1.5,0.85);cone(n.x,n.y,dir,4.6,0.9);
+  });
+  /* ma torche : cône devant, halo autour, vacille parfois */
+  const torchOn=!!(S.life&&S.life.flashlight);
+  let flick=1;
+  if(now()<MANOR.torchFlickerUntil&&!MANOR_REDUCED)
+    flick=0.35+Math.abs(Math.sin(now()/55))*0.65;
+  if(torchOn){
+    light(S.player.x,S.player.y,1.65*flick,0.96);
+    cone(S.player.x,S.player.y,MANOR.dir,5.4*flick,0.97);
+  }else{
+    light(S.player.x,S.player.y,0.85,0.55);
+  }
+  ctx.drawImage(dc,0,0,CW,CH);
+  /* chaleur de la torche par-dessus */
+  if(torchOn){
+    const p=manorPt(S.player.x,S.player.y);
+    const gr=ctx.createRadialGradient(p[0],p[1],2,p[0],p[1],3.4*s*flick);
+    gr.addColorStop(0,"rgba(255,226,160,.20)");
+    gr.addColorStop(1,"rgba(255,226,160,0)");
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(p[0],p[1],3.4*s*flick,0,7);ctx.fill();
+    /* la torche dans la main du cube */
+    const hx2=p[0]+MANOR.dir.x*s*0.34,hy2=p[1]+MANOR.dir.y*s*0.2+s*0.08;
+    ctx.save();ctx.translate(hx2,hy2);
+    ctx.rotate(Math.atan2(MANOR.dir.y,MANOR.dir.x));
+    ctx.fillStyle="#2c2620";ctx.fillRect(-3,-4,13,8);
+    ctx.fillStyle="rgba(255,240,190,.95)";ctx.beginPath();
+    ctx.arc(11,0,3.6,0,7);ctx.fill();ctx.restore();
+  }
+  /* objectif : un petit éclat, rien de plus */
+  const obj=manorObjectivePoint();
+  if(obj){
+    const p=manorPt(obj.x,obj.y);
+    const pulse=0.55+Math.sin(now()/420)*0.35;
+    ctx.save();ctx.strokeStyle="rgba(232,200,122,"+pulse.toFixed(2)+")";
+    ctx.lineWidth=2.4;ctx.beginPath();
+    ctx.arc(p[0],p[1],s*0.42+Math.sin(now()/420)*3,0,7);ctx.stroke();
+    ctx.fillStyle="rgba(255,240,190,.95)";ctx.beginPath();
+    ctx.arc(p[0],p[1]-s*0.55,3,0,7);ctx.fill();ctx.restore();
+  }
+  /* noms et bulles des visiteurs, lisibles dans le noir */
+  people.forEach(n=>{
+    const p=manorPt(n.x,n.y);
+    if(n.name)manorPill(p[0],p[1]-s*0.55,n.name,
+      "rgba(250,248,241,.94)","#223129");
+    if(n.bubble&&now()<n.bubbleUntil&&String(n.bubble).trim())
+      manorPill(p[0],p[1]-s*0.92,String(n.bubble).slice(0,42),
+        "rgba(250,248,241,.97)","#223129");
+    if(typeof voixParleDe==="function"&&voixParleDe(n.name)){
+      ctx.save();ctx.strokeStyle="rgba(29,158,117,.95)";ctx.lineWidth=2.6;
+      ctx.beginPath();ctx.arc(p[0],p[1]-s*0.12,s*0.42+Math.sin(now()/150)*3,0,7);
+      ctx.stroke();ctx.restore();
+    }
+  });
+  if(S.player.bubble&&now()<S.player.bubbleUntil&&
+     String(S.player.bubble).trim()){
+    const p=manorPt(S.player.x,S.player.y);
+    manorPill(p[0],p[1]-s*0.72,String(S.player.bubble).slice(0,42),
+      "rgba(250,248,241,.97)","#223129");
+  }
+}
+
+/* ============================================================
+   Micro de groupe — repris de l'ancienne version Node.js
+   (iso.html v68/v135, serveur app.js v146), même mécanique :
+   - voix pair à pair entre navigateurs (WebRTC), le serveur
+     ne voit que la signalisation éphémère /api/iso/voix ;
+   - micro seulement après consentement explicite, coupable
+     d'un geste, aucun enregistrement, rien n'est conservé ;
+   - voix seulement pour les proches du même lieu (rayon 12,
+     volume selon la distance) ; le plus petit pseudo appelle ;
+   - voyant quand on parle, couper un haut-parleur ou toutes
+     les voix ; modes voix / transcription / les deux.
+   La transcription est celle du jeu actuel (bouton T), combinée
+   au même panneau. Le battement /api/iso/presence ne tourne que
+   micro ouvert, avec enMarche:false et sans apparence, pour ne
+   pas toucher comptes, sauvegardes ni positions du jeu actuel.
+   ============================================================ */
+let voixActive=false,voixFlux=null,voixParleLocal=false,voixErreur="";
+let voixPairs=new Map(),voixProchesActuels=[],voixHautParleursCoupes=new Set();
+let voixToutesCoupees=false,voixModeMicro135="voix";
+let voixContexteAudio=null,voixAnalyseurLocal=null,voixBoucleNiveau=null;
+let voixBattementTimer=null,voixPresenceRecue=[];
+const VOIX_RAYON=12;
+function voixVolume(distance){
+  if(distance<=2)return 1;
+  if(distance>=VOIX_RAYON)return 0;
+  const t=1-(distance-2)/(VOIX_RAYON-2);
+  return t*t;
+}
+function voixEscapeHtml(t){
+  return String(t==null?"":t).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function voixLieu(){
+  if(manorActive())return manorFloor()===-1
+    ?"interieur:batiment-999001:sous-sol":"interieur:batiment-999001";
+  if(S.player.x<-30||(typeof biomeAt==="function"&&
+     (biomeAt(S.player.x,S.player.y)==="forest"||
+      biomeAt(S.player.x,S.player.y)==="deepforest")))return "foret";
+  return "dehors";
+}
+function voixPosition(){
+  /* coordonnées serveur du jeu actuel : fontaine = origine */
+  return {x:S.player.x-FOUNTAIN.x,y:S.player.y-FOUNTAIN.y};
+}
+function voixPseudo(){
+  return typeof pseudo==="function"?pseudo():"";
+}
+function majBoutonVoix(){
+  const b=$("#btn-voix");if(!b)return;
+  b.classList.toggle("actif",voixActive);
+  b.classList.toggle("parle",voixActive&&voixParleLocal);
+  if(document.body)document.body.dataset.voix=voixActive?"1":"0";
+  b.setAttribute("aria-pressed",voixActive?"true":"false");
+  b.title=voixActive?"Couper le micro":"Micro de groupe";
+  const st=$("#voix-statut");
+  if(st){
+    st.textContent=voixErreur?voixErreur
+      :voixActive?(voixParleLocal?"On t'entend · proches seulement"
+        :"Micro ouvert · proches seulement")
+      :"Micro fermé";
+  }
+  const btn=$("#voix-basculer");
+  if(btn)btn.textContent=voixActive?"Couper le micro":"Activer le micro";
+  const tout=$("#voix-tout-basculer");
+  if(tout)tout.textContent=voixToutesCoupees
+    ?"Réactiver les voix":"Couper toutes les voix";
+  const L=life();
+  L.micOn=voixActive||!!(typeof TRANSCRIPT!=="undefined"&&TRANSCRIPT.on);
+  L.speaking=(voixActive&&voixParleLocal)||
+    !!(typeof TRANSCRIPT!=="undefined"&&TRANSCRIPT.interim);
+}
+function choisirModeMicro135(mode){
+  if(!["voix","transcription","deux"].includes(mode))return;
+  voixModeMicro135=mode;
+  ["voix","transcription","deux"].forEach(m=>{
+    const b=$("#voix-mode-"+m+"135");
+    if(b){b.classList.toggle("choisi",m===mode);
+      b.setAttribute("aria-pressed",m===mode?"true":"false");}
+  });
+  const veutVoix=mode==="voix"||mode==="deux";
+  const veutTranscription=mode==="transcription"||mode==="deux";
+  if(veutVoix&&!voixActive)demarrerVoixAudio135();
+  if(!veutVoix&&voixActive)couperVoixAudio135(true);
+  if(typeof TRANSCRIPT!=="undefined"&&typeof toggleTranscription==="function"){
+    if(veutTranscription&&!TRANSCRIPT.on)toggleTranscription();
+    if(!veutTranscription&&TRANSCRIPT.on)toggleTranscription();
+  }
+  majBoutonVoix();majListeVoixProches();
+}
+async function envoyerSignalVoix(type,cible,donnees){
+  try{
+    await netApi("POST","/api/iso/voix",{type:type,cible:cible,donnees:donnees});
+  }catch(e){/* hors ligne : la voix attendra le serveur */}
+}
+function niveauAnalyseur(analyseur){
+  if(!analyseur)return 0;
+  const data=new Uint8Array(analyseur.fftSize);
+  analyseur.getByteTimeDomainData(data);
+  let somme=0;
+  for(let i=0;i<data.length;i++){
+    const v=(data[i]-128)/128;somme+=v*v;
+  }
+  return Math.sqrt(somme/data.length);
+}
+function creerPairVoix(pseudoAutre){
+  const pc=new RTCPeerConnection({iceServers:[
+    {urls:"stun:stun.l.google.com:19302"},
+    {urls:"stun:stun1.l.google.com:19302"}]});
+  const audio=document.createElement("audio");
+  audio.autoplay=true;audio.playsInline=true;audio.hidden=true;
+  document.body.appendChild(audio);
+  const pair={pc:pc,audio:audio,analyseur:null,parle:false,
+    fileCandidats:[],descriptionDistante:false};
+  voixPairs.set(pseudoAutre,pair);
+  if(voixFlux)voixFlux.getAudioTracks().forEach(piste=>{
+    pc.addTrack(piste,voixFlux);
+  });
+  pc.onicecandidate=event=>{
+    if(event.candidate)
+      envoyerSignalVoix("candidat",pseudoAutre,event.candidate.toJSON());
+  };
+  pc.ontrack=event=>{
+    audio.srcObject=event.streams[0];
+    audio.volume=voixToutesCoupees||voixHautParleursCoupes.has(pseudoAutre)?0:1;
+    audio.play().catch(()=>{});
+    try{
+      if(voixContexteAudio){
+        const source=voixContexteAudio.createMediaStreamSource(event.streams[0]);
+        pair.analyseur=voixContexteAudio.createAnalyser();
+        pair.analyseur.fftSize=512;
+        source.connect(pair.analyseur);
+      }
+    }catch(e){}
+  };
+  pc.onconnectionstatechange=()=>{
+    if(["failed","closed","disconnected"].includes(pc.connectionState))
+      fermerPairVoix(pseudoAutre,false);
+  };
+  return pair;
+}
+function fermerPairVoix(pseudoAutre,annoncerFin){
+  const pair=voixPairs.get(pseudoAutre);if(!pair)return;
+  voixPairs.delete(pseudoAutre);
+  if(annoncerFin)envoyerSignalVoix("fin",pseudoAutre,null);
+  try{pair.pc.close();}catch(e){}
+  try{pair.audio.pause();pair.audio.srcObject=null;pair.audio.remove();}catch(e){}
+}
+async function appelerPairVoix(pseudoAutre){
+  if(voixPairs.has(pseudoAutre))return;
+  const pair=creerPairVoix(pseudoAutre);
+  try{
+    const offre=await pair.pc.createOffer();
+    await pair.pc.setLocalDescription(offre);
+    envoyerSignalVoix("offre",pseudoAutre,offre);
+  }catch(e){fermerPairVoix(pseudoAutre,false);}
+}
+async function traiterSignauxVoix(signaux){
+  if(!voixActive||!Array.isArray(signaux))return;
+  for(const signal of signaux){
+    const de=signal&&signal.de;if(!de)continue;
+    try{
+      if(signal.type==="fin"){fermerPairVoix(de,false);continue;}
+      let pair=voixPairs.get(de);
+      if(signal.type==="offre"){
+        if(!pair)pair=creerPairVoix(de);
+        await pair.pc.setRemoteDescription(new RTCSessionDescription(signal.donnees));
+        pair.descriptionDistante=true;
+        for(const c of pair.fileCandidats)
+          await pair.pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+        pair.fileCandidats=[];
+        const reponse=await pair.pc.createAnswer();
+        await pair.pc.setLocalDescription(reponse);
+        envoyerSignalVoix("reponse",de,reponse);
+      }else if(signal.type==="reponse"&&pair){
+        await pair.pc.setRemoteDescription(new RTCSessionDescription(signal.donnees));
+        pair.descriptionDistante=true;
+        for(const c of pair.fileCandidats)
+          await pair.pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+        pair.fileCandidats=[];
+      }else if(signal.type==="candidat"&&pair&&signal.donnees){
+        if(pair.descriptionDistante)
+          await pair.pc.addIceCandidate(new RTCIceCandidate(signal.donnees)).catch(()=>{});
+        else pair.fileCandidats.push(signal.donnees);
+      }
+    }catch(e){/* un signal abîmé ne casse pas la voix des autres */}
+  }
+}
+function majVoixProximite(presence,lieu){
+  if(!voixActive)return;
+  const moi=voixPseudo(),pos=voixPosition();
+  const proches=[];
+  (presence||[]).forEach(pr=>{
+    if(!pr||pr.pseudo===moi)return;
+    if(pr.voix!==true)return;
+    if(pr.lieu!==lieu)return;
+    const distance=Math.hypot((pr.x||0)-pos.x,(pr.y||0)-pos.y);
+    if(distance>VOIX_RAYON)return;
+    proches.push({pseudo:pr.pseudo,distance:distance,
+      parle:pr.voixParle===true});
+  });
+  voixProchesActuels=proches;
+  const pseudos=new Set(proches.map(p=>p.pseudo));
+  [...voixPairs.keys()].forEach(p=>{
+    if(!pseudos.has(p))fermerPairVoix(p,true);
+  });
+  proches.forEach(p=>{
+    /* le plus petit pseudo appelle, l'autre répond : pas d'offres croisées */
+    if(moi<p.pseudo&&!voixPairs.has(p.pseudo))appelerPairVoix(p.pseudo);
+    const pair=voixPairs.get(p.pseudo);
+    if(pair)pair.audio.volume=(voixToutesCoupees||
+      voixHautParleursCoupes.has(p.pseudo))?0:voixVolume(p.distance);
+  });
+  majListeVoixProches();
+}
+function voixParleDe(nom){
+  if(!voixActive||!nom)return false;
+  const pair=voixPairs.get(nom);
+  if(pair&&pair.parle)return true;
+  const proche=voixProchesActuels.find(p=>p.pseudo===nom);
+  return !!(proche&&proche.parle);
+}
+function majListeVoixProches(){
+  const zone=$("#voix-proches");if(!zone)return;
+  if(!voixActive){
+    zone.innerHTML='<p class="voix-vide">Personne à portée pour le moment.</p>';
+    return;
+  }
+  if(!voixProchesActuels.length){
+    zone.innerHTML='<p class="voix-vide">Micro ouvert. Les proches qui '+
+      "activent aussi leur micro apparaîtront ici.</p>";
+    return;
+  }
+  zone.innerHTML=voixProchesActuels.map(p=>{
+    const coupe=voixHautParleursCoupes.has(p.pseudo);
+    const parle=voixParleDe(p.pseudo);
+    return '<div class="voix-proche"><span class="voix-point'+
+      (parle?" parle":"")+'"></span><span class="voix-nom">'+
+      voixEscapeHtml(p.pseudo)+'</span><span class="voix-dist">'+
+      Math.max(1,Math.round(p.distance))+' m</span>'+
+      '<button type="button" class="voix-hp'+(coupe?" coupe":"")+
+      '" data-voix-hp="'+voixEscapeHtml(p.pseudo)+'">'+
+      (coupe?"Réactiver":"Couper")+"</button></div>";
+  }).join("");
+  zone.querySelectorAll("[data-voix-hp]").forEach(b=>{
+    b.onclick=()=>basculerHautParleurVoix(b.dataset.voixHp);
+  });
+}
+function basculerHautParleurVoix(pseudoAutre){
+  if(voixHautParleursCoupes.has(pseudoAutre))
+    voixHautParleursCoupes.delete(pseudoAutre);
+  else voixHautParleursCoupes.add(pseudoAutre);
+  const pair=voixPairs.get(pseudoAutre);
+  if(pair)pair.audio.volume=voixHautParleursCoupes.has(pseudoAutre)||
+    voixToutesCoupees?0:1;
+  majListeVoixProches();
+}
+function basculerToutesVoix(){
+  voixToutesCoupees=!voixToutesCoupees;
+  voixPairs.forEach(pair=>{pair.audio.volume=voixToutesCoupees?0:1;});
+  majBoutonVoix();
+}
+async function battementVoix(dernier){
+  const pos=voixPosition(),lieu=voixLieu();
+  try{
+    const data=await netApi("POST","/api/iso/presence",{
+      pseudo:voixPseudo(),lieu:lieu,x:pos.x,y:pos.y,
+      direction:"sud",frame:0,enMarche:false,
+      voix:!dernier&&voixActive,voixParle:voixParleLocal,
+      transcription:!!(typeof TRANSCRIPT!=="undefined"&&TRANSCRIPT.on)});
+    if(data&&Array.isArray(data.voix))traiterSignauxVoix(data.voix);
+    if(data&&Array.isArray(data.presenceIso)){
+      voixPresenceRecue=data.presenceIso;
+      majVoixProximite(data.presenceIso,lieu);
+    }
+  }catch(e){/* serveur injoignable : le micro reste ouvert, sans pairs */}
+}
+async function demarrerVoixAudio135(){
+  if(voixActive)return;
+  voixErreur="";
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
+     typeof RTCPeerConnection==="undefined"){
+    voixErreur="Micro non disponible sur cet appareil.";
+    majBoutonVoix();return;
+  }
+  try{
+    voixFlux=await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+      video:false});
+  }catch(e){
+    voixErreur="Micro refusé. Rien n'est envoyé.";
+    majBoutonVoix();return;
+  }
+  voixActive=true;voixParleLocal=false;
+  try{
+    voixContexteAudio=voixContexteAudio||new (window.AudioContext||
+      window.webkitAudioContext)();
+    if(voixContexteAudio.state==="suspended")voixContexteAudio.resume();
+    const source=voixContexteAudio.createMediaStreamSource(voixFlux);
+    voixAnalyseurLocal=voixContexteAudio.createAnalyser();
+    voixAnalyseurLocal.fftSize=512;
+    source.connect(voixAnalyseurLocal);
+  }catch(e){voixAnalyseurLocal=null;}
+  if(voixBoucleNiveau)clearInterval(voixBoucleNiveau);
+  voixBoucleNiveau=setInterval(()=>{
+    if(!voixActive)return;
+    const parle=niveauAnalyseur(voixAnalyseurLocal)>0.045;
+    if(parle!==voixParleLocal){voixParleLocal=parle;majBoutonVoix();}
+    voixPairs.forEach((pair,pseudoAutre)=>{
+      const p=niveauAnalyseur(pair.analyseur)>0.045;
+      if(p!==pair.parle){pair.parle=p;majListeVoixProches();}
+    });
+  },300);
+  battementVoix(false);
+  if(voixBattementTimer)clearInterval(voixBattementTimer);
+  voixBattementTimer=setInterval(()=>battementVoix(false),1500);
+  majBoutonVoix();majListeVoixProches();
+  toast("Micro ouvert · proches seulement");
+}
+function couperVoixAudio135(annoncerFin){
+  if(!voixActive&&!voixFlux)return;
+  voixActive=false;voixParleLocal=false;
+  [...voixPairs.keys()].forEach(p=>fermerPairVoix(p,annoncerFin));
+  if(voixFlux){voixFlux.getTracks().forEach(piste=>piste.stop());voixFlux=null;}
+  voixAnalyseurLocal=null;voixProchesActuels=[];
+  if(voixBoucleNiveau){clearInterval(voixBoucleNiveau);voixBoucleNiveau=null;}
+  if(voixBattementTimer){clearInterval(voixBattementTimer);voixBattementTimer=null;}
+  battementVoix(true);
+  majBoutonVoix();majListeVoixProches();
+}
+function ouvrirPanneauVoix(){
+  const ov=$("#voix-overlay");if(!ov)return;
+  ov.classList.add("open");
+  majBoutonVoix();majListeVoixProches();
+}
+/* ---------- Câblage des boutons ---------- */
+function manorWire(){
+  const torch=$("#manor-torch");
+  if(torch)torch.onclick=()=>{
+    const L=life();L.flashlight=!L.flashlight;
+    manorAudioInit();asmrToneSafe(L.flashlight?880:520);
+    manorSyncUI();life().lastContext="";updateContextBar();
+  };
+  const exit=$("#manor-exit");
+  if(exit)exit.onclick=()=>{
+    if(MANOR.mode==="escape")manorSecours();else manorExitWalk();
+  };
+  const codeClose=$("#manor-code-close");
+  if(codeClose)codeClose.onclick=()=>{
+    MANOR.codeFor=null;MANOR.codeEntry=[];
+    const ov=$("#manor-code");if(ov)ov.classList.remove("open");
+  };
+  const codeClear=$("#manor-code-clear");
+  if(codeClear)codeClear.onclick=()=>{
+    MANOR.codeEntry.pop();manorSyncCode();
+  };
+  document.querySelectorAll("[data-code-sym]").forEach(b=>{
+    b.onclick=()=>manorCodeTap(b.dataset.codeSym);
+  });
+  const btnVoix=$("#btn-voix");
+  if(btnVoix)btnVoix.onclick=()=>{
+    if(voixActive){couperVoixAudio135(true);toast("Micro coupé");}
+    else ouvrirPanneauVoix();
+  };
+  const fermer=$("#voix-fermer");
+  if(fermer)fermer.onclick=()=>{
+    const ov=$("#voix-overlay");if(ov)ov.classList.remove("open");
+  };
+  const basculer=$("#voix-basculer");
+  if(basculer)basculer.onclick=()=>{
+    if(voixActive)couperVoixAudio135(true);
+    else choisirModeMicro135(voixModeMicro135);
+  };
+  const tout=$("#voix-tout-basculer");
+  if(tout)tout.onclick=basculerToutesVoix;
+  ["voix","transcription","deux"].forEach(m=>{
+    const b=$("#voix-mode-"+m+"135");
+    if(b)b.onclick=()=>choisirModeMicro135(m);
+  });
+  const mapManor=$("#map-manor");
+  if(mapManor)mapManor.onclick=()=>{
+    $("#map-overlay").classList.remove("open");
+    if(manorInside()){toast("Tu es dans la maison des frissons");return;}
+    /* par la grande avenue, puis l'allée de pierres : jamais en
+       diagonale à travers les arbres des quartiers */
+    if(Math.hypot(S.player.x-MANOR_DOOR.cx,S.player.y-12)<9)
+      routeTo(MANOR_DOOR.cx,MANOR_DOOR.frontY+0.6);
+    else{
+      S.player.path=[{x:S.player.x,y:17},{x:MANOR_DOOR.cx,y:17},
+        {x:MANOR_DOOR.cx,y:MANOR_DOOR.frontY+0.6}];
+      S.player.tx=S.player.path[0].x;S.player.ty=S.player.path[0].y;
+      CAM.follow=true;
+    }
+    toast("Vers la maison des frissons");
+  };
+  majBoutonVoix();
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",manorWire);
+else manorWire();
+/* Itinéraire manoir : par la porte, jamais à travers un mur.
+   Dedans, case par case ; dehors vers dedans, allée puis porte
+   puis hall ; escape verrouillé, aucune sortie par la porte
+   (la sortie de secours reste le geste de sortie). */
+function manorRoute(x,y){
+  const destIn=manorInRect(x,y),selfIn=manorInside();
+  if(!destIn&&!selfIn)return false;
+  if(typeof cancelHomeAction==="function")cancelHomeAction();
+  if(destIn&&!selfIn&&typeof powerAlt==="function"&&powerAlt()>0.6){
+    if(typeof POWER!=="undefined")POWER.cruise=0;
+    S.player.path=[{x:MANOR_DOOR.cx,y:MANOR_DOOR.frontY+0.6}];
+    S.player.tx=MANOR_DOOR.cx;S.player.ty=MANOR_DOOR.frontY+0.6;
+    toast("Descends pour rentrer");
+    return true;
+  }
+  if(selfIn&&destIn){
+    const path=manorPathTo(x,y);
+    S.player.path=path&&path.length?path:[{x:x,y:y}];
+  }else if(selfIn&&!destIn){
+    if(manorLocked()){
+      toast("Porte verrouillée · secours en haut");
+      S.player.path=null;S.player.tx=S.player.x;S.player.ty=S.player.y;
+      return true;
+    }
+    const inside=manorPathTo(MANOR_DOOR.cx,9.2)||[{x:MANOR_DOOR.cx,y:9.2}];
+    const pts=[...inside,{x:MANOR_DOOR.cx,y:MANOR_DOOR.frontY}];
+    if(typeof worldWaypoints==="function")
+      pts.push(...worldWaypoints(MANOR_DOOR.cx,MANOR_DOOR.frontY,x,y));
+    pts.push({x:x,y:y});
+    S.player.path=pts;
+  }else{
+    const pts=[];
+    /* de loin : grande avenue puis allée, pas de diagonale
+       à travers les arbres */
+    if(Math.hypot(S.player.x-MANOR_DOOR.cx,S.player.y-12)>10)
+      pts.push({x:S.player.x,y:17},{x:MANOR_DOOR.cx,y:17});
+    pts.push({x:MANOR_DOOR.cx,y:MANOR_DOOR.frontY+0.4},
+      {x:MANOR_DOOR.cx,y:8.4});
+    const inside=manorPathTo(x,y,{x:MANOR_DOOR.cx,y:8.4});
+    if(inside&&inside.length)pts.push(...inside);
+    else pts.push({x:x,y:y});
+    S.player.path=pts;
+  }
+  if(S.player.path&&S.player.path.length){
+    S.player.tx=S.player.path[0].x;S.player.ty=S.player.path[0].y;
+  }
+  return true;
+}
+
 /* ---------- Carte de la ville ---------- */
 function drawCityMap(){
   const cv=$("#map-canvas");if(!cv)return;
@@ -21501,7 +23783,8 @@ function drawCityMap(){
     const w=g.measureText(txt).width+14;
     g.beginPath();g.roundRect(X(x)-w/2,Y(y)-11,w,22,8);g.fill();
     g.fillStyle="#223129";g.fillText(txt,X(x),Y(y)+5);};
-  label("Montagne",17,-48);label("Forêt",-52,8);label("Parc · fontaine",17.5,7,true);
+  label("Montagne",17,-48);label("Forêt",-58,26);label("Parc · fontaine",17.5,7,true);
+  label("Maison des frissons",-45,13.8);
   label("Quartiers",48,38);label("Rivière",64,34);label("Plage",94,8);
   label("Plaine",17,66);label(isForeign()?"Parcelle visitée":"Ta maison",13,33,true);
   /* nord */
@@ -22805,6 +25088,8 @@ function netApplyPresence(list){
     n.explLevel=Number.isFinite(Number(pr.niveauExploration))
       ?clamp(Math.round(Number(pr.niveauExploration)),1,6):null;
     n.zone=pr.zone||"surface";
+    n.floor=Number.isFinite(Number(pr.y))
+      ?clamp(Math.round(Number(pr.y)/2.75),-1,10):0;
     n.inside=!!(pr.interieur||pr.zone==="interieur"||pr.zone==="sous-sol");
     if(n.inside){n.bubble="";n.bubbleUntil=0;}
     n.pose=(pr.action==="assis"||pr.action==="allonge")
@@ -22945,12 +25230,16 @@ function netPresencePayload(){
   const tenue=Math.max(0,["uni","raye","etoile","veste","carreaux"]
     .indexOf(look.outfit||"uni"));
   const biome=(typeof biomeAt==="function")?biomeAt(S.player.x,S.player.y):"";
+  /* maison des frissons : position réelle et étage, pour se voir
+     et se parler dedans ; les bulles restent entre occupants */
+  const inManor=L.inside==="manoir";
   return {pseudo:pseudo(),x:pos.x,z:pos.z,
     y:Math.round((S.playerFloor||0)*2.75*10)/10,
-    zone:(S.playerFloor===-1)?"sous-sol"
+    zone:inManor?"surface"
+      :(S.playerFloor===-1)?"sous-sol"
       :(inHouse||L.inside)?"interieur"
       :(biome==="river"||biome==="sea")?"mer":"surface",
-    interieur:(inHouse||L.inside)?1:0,
+    interieur:(!inManor&&(inHouse||L.inside))?1:0,
     yaw:Math.round(Math.atan2(S.player.face.x,S.player.face.y)*100)/100,
     action:action,tenue:tenue,
     /* apparence visible seulement : jamais l'état déshabillé,
