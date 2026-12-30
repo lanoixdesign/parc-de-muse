@@ -6532,7 +6532,9 @@ function draw(){
   S.neighbors.forEach(n=>{if(personShown(n))draws.push({
     d:dep(n.x,n.y)+1.15+(n===partnerPerson?airBonus(n.x,n.y):0),
     fn:()=>drawAvatar(n,false)});});
-  if(NET.online)NET.players.forEach(n=>{if(personShown(n))draws.push({
+  if(NET.online)NET.players.forEach(n=>{
+    if(personShown(n)&&(typeof manorSameInstance!=="function"||
+       manorSameInstance(n)))draws.push({
     d:dep(n.x,n.y)+1.15+(n===partnerPerson?airBonus(n.x,n.y):0),
     fn:()=>drawAvatar(n,false)});});
   if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>{
@@ -21715,7 +21717,8 @@ const MANOR_ICONS={
   piano:'<path d="M4 5h16v6c0 5-4 7-8 7H4z"/><path d="M7 11v4M11 11v4M15 11v4"/>',
   door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><circle cx="15" cy="12" r="1" fill="currentColor"/>',
   lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/>',
-  check:'<path d="m5 13 4.5 4.5L19 8"/>'};
+  check:'<path d="m5 13 4.5 4.5L19 8"/>',
+  team:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.3.2 3.7 1.6 4.2 4"/>'};
 const manorIcon=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
   'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '+
   'aria-hidden="true">'+(MANOR_ICONS[id]||MANOR_ICONS.door)+'</svg>';
@@ -21847,6 +21850,7 @@ function manorReset(){
   MANOR.safe1=false;MANOR.safe2=false;MANOR.leap=null;MANOR.codeFor=null;
   MANOR.codeEntry=[];MANOR.anim=[];MANOR.bookDown=false;MANOR.drawerOpen=0;
   MANOR.chairOff={};MANOR.paintTilt={};
+  if(typeof manorTeamReset==="function")manorTeamReset();
   const app=$("#app");if(app)app.dataset.manor="0";
   const m=$("#manor-missions");if(m)m.classList.remove("escape");
 }
@@ -22090,6 +22094,8 @@ function manorEnter(mode){
     MANOR.trapOpen=false;MANOR.towerOpen=false;MANOR.shutterOpen=false;
     MANOR.safe1=false;MANOR.safe2=false;MANOR.bookDown=false;
     MANOR.drawerOpen=0;MANOR.chairOff={};MANOR.paintTilt={};
+    manorTeamReset();
+    manorTeamJoin(); /* session partagée de la ville, si le serveur la sert */
   }else{
     MANOR.trapOpen=true;MANOR.towerOpen=true;
   }
@@ -22107,9 +22113,12 @@ function manorExitWalk(){
 function manorSecours(){
   const wasEscape=MANOR.mode==="escape";
   confirmBox("Sortie de secours ?",
-    wasEscape?"Tu quittes l'escape game, la mission repartira de zéro."
+    wasEscape?(MANOR_TEAM.on&&MANOR_TEAM.joueurs.length>1
+        ?"Tu quittes l'équipe, elle continue sans toi."
+        :"Tu quittes l'escape game, la mission repartira de zéro.")
       :"Tu sors de la maison des frissons.",
     ()=>{
+      manorTeamLeave();
       manorFadeTeleport(MANOR_DOOR.cx,MANOR_DOOR.frontY+0.4,0,()=>{
         manorReset();S.playerFloor=0;
         if(S.life)S.life.inside=null;
@@ -22141,6 +22150,166 @@ function manorStairs(to,tx,ty){
 function manorStepDone(step){
   MANOR.step=Math.max(MANOR.step,step);
   manorSyncUI();life().lastContext="";updateContextBar();
+}
+/* ---------- Escape en équipe : progression partagée côté serveur ----------
+   Contrat client <-> serveur (à implémenter dans app.js) :
+   POST /api/escape  {machineId, pseudo, ville, groupe, groupeMembres,
+     action, sessionId?, etape?, code?}
+     Décision : visite libre commune (même manoir, on se croise), escape
+     par groupe. La session est clé par ville+groupe : plusieurs groupes
+     jouent en même temps, chacun ses coffres, sa progression, son chrono,
+     sa récompense, sans se voir ni s'entendre. "groupe" est l'identité
+     stable du groupe (membres triés, hachés) ; sans groupe, "solo:<pseudo>".
+     Le serveur refuse un pseudo absent de groupeMembres et ne fusionne
+     jamais deux groupes. La présence (/api/presence) porte manoirMode
+     ("visite"|"escape"|null), escapeSession et escapeGroupe : le serveur
+     ne diffuse un joueur en escape qu'aux membres de sa session, et la
+     voix utilise un lieu distinct par session d'escape (voixLieu).
+     action "rejoindre" : rejoint la session en cours de CE groupe dans
+       la ville, ou en crée une (étape 0, chrono démarré côté serveur).
+     action "etat"      : relit la session (poll 1,5 s + événement SSE "escape").
+     action "etape"     : etape = biblio|horloge|coffre1|coffre2|tour|volet|saut,
+       code = [3 symboles] pour les coffres. Le serveur valide l'ordre,
+       refuse tout saut d'étape ou code faux (409 + session courante).
+     action "quitter"   : départ / sortie de secours ; si l'équipe est vide,
+       le serveur termine et remet la session à zéro pour la suivante.
+   Réponse : {ok, serveurMaintenant, recompense?, session:{id, ville, groupe, etape,
+     debut, joueurs:[pseudos], clue1, clue2, key, crank, trapOpen, towerOpen,
+     shutterOpen, safe1, safe2, termine}}.
+   "recompense" n'est vrai qu'une fois par joueur et par session, quand la
+   partie est terminée : jamais de +25 MC en double. Le serveur diffuse aussi
+   la session en SSE sous l'événement "escape" à chaque changement.
+   Tant que le serveur ne répond pas à /api/escape, l'escape reste solo
+   local et n'est jamais présenté comme partagé. */
+const MANOR_TEAM={on:false,sessionId:null,joueurs:[],poll:null,busy:false,
+  offset:0,finished:false,rewarded:false,fails:0};
+function manorTeamReset(){
+  if(MANOR_TEAM.poll){clearInterval(MANOR_TEAM.poll);MANOR_TEAM.poll=null;}
+  MANOR_TEAM.on=false;MANOR_TEAM.sessionId=null;MANOR_TEAM.joueurs=[];
+  MANOR_TEAM.busy=false;MANOR_TEAM.finished=false;MANOR_TEAM.rewarded=false;
+  MANOR_TEAM.fails=0;
+}
+function manorGroupe(){
+  /* identité stable du groupe : moi + les membres de mon groupe,
+     triés ; deux coéquipiers qui se sont mutuellement dans leur
+     groupe obtiennent la même clé, un autre groupe une autre.
+     Sans groupe : session solo, jamais fusionnée avec une autre. */
+  const L=life();
+  const membres=[...new Set([pseudo(),...(L.group||[])
+    .map(x=>String(x)).filter(x=>x&&x!==pseudo())])].sort();
+  if(membres.length<2)return{id:"solo:"+pseudo(),membres:membres};
+  let h=5381;const txt=membres.join("|");
+  for(let i=0;i<txt.length;i++)h=((h<<5)+h+txt.charCodeAt(i))>>>0;
+  return{id:"g"+h.toString(36)+"-"+membres.length,membres:membres};
+}
+function manorTeamCall(action,extra){
+  const g=manorGroupe();
+  return netApi("POST","/api/escape",Object.assign(
+    {action:action,pseudo:pseudo(),ville:S.cityId,groupe:g.id,
+     groupeMembres:g.membres,sessionId:MANOR_TEAM.sessionId},extra||{}));
+}
+/* Même instance du manoir ? Visite libre : tout le monde ensemble.
+   Escape : seuls les coéquipiers de ma session ; les autres groupes
+   et les visiteurs ne voient ni les joueurs ni l'avancement. */
+function manorSameInstance(n){
+  if(!n||!manorInRect(n.x,n.y))return true; /* hors manoir : normal */
+  const mine=MANOR.mode==="escape"&&manorInside();
+  if(mine)return n.manoirMode==="escape"&&
+    ((MANOR_TEAM.sessionId&&n.escapeSession===MANOR_TEAM.sessionId)||
+     n.escapeGroupe===manorGroupe().id);
+  if(manorInside())return n.manoirMode!=="escape"; /* visite commune */
+  return n.manoirMode!=="escape"; /* dehors : l'escape reste invisible */
+}
+function manorTeamApply(d,source){
+  if(!d||!d.session||typeof d.session!=="object")return false;
+  const ses=d.session;
+  if(ses.groupe&&ses.groupe!==manorGroupe().id)return false;
+  if(MANOR_TEAM.sessionId&&ses.id&&ses.id!==MANOR_TEAM.sessionId&&
+     source==="poll")return false; /* autre session : on ignore */
+  MANOR_TEAM.on=true;
+  MANOR_TEAM.sessionId=ses.id||MANOR_TEAM.sessionId;
+  MANOR_TEAM.joueurs=Array.isArray(ses.joueurs)?ses.joueurs.slice(0,12):[];
+  if(Number.isFinite(d.serveurMaintenant))
+    MANOR_TEAM.offset=Date.now()-d.serveurMaintenant;
+  if(Number.isFinite(ses.debut)&&ses.debut>0)
+    MANOR.startedAt=ses.debut+MANOR_TEAM.offset; /* même chrono pour tous */
+  const prev=MANOR.step;
+  MANOR.step=clamp(Math.round(Number(ses.etape)||0),0,7);
+  MANOR.clue1=!!ses.clue1;MANOR.clue2=!!ses.clue2;
+  MANOR.key=!!ses.key;MANOR.crank=!!ses.crank;
+  MANOR.trapOpen=!!ses.trapOpen;MANOR.towerOpen=!!ses.towerOpen;
+  MANOR.shutterOpen=!!ses.shutterOpen;
+  MANOR.safe1=!!ses.safe1;MANOR.safe2=!!ses.safe2;
+  if(MANOR.safe1&&MANOR.codeFor==="coffre1"||
+     MANOR.safe2&&MANOR.codeFor==="coffre2"){
+    MANOR.codeFor=null;MANOR.codeEntry=[];
+    const ov=$("#manor-code");if(ov)ov.classList.remove("open");
+  }
+  if(MANOR.step>prev&&source==="poll"){
+    /* un coéquipier vient de réussir : on voit l'étape avancer */
+    manorSound(MANOR.step>=5?"lock":"chime");
+    toast("✓ "+(MANOR_STEPS[prev]?MANOR_STEPS[prev].label:"Étape")+
+      " · équipe");
+  }
+  if(d.recompense)MANOR_TEAM.rewarded=true;
+  if(ses.termine&&!MANOR_TEAM.finished){
+    MANOR_TEAM.finished=true;
+    /* même fin pour toute l'équipe : réveil, sans refaire le saut */
+    if(source==="poll"&&MANOR.mode==="escape"&&manorInside()&&!MANOR.leap)
+      manorLeap(true);
+  }
+  manorSyncUI();life().lastContext="";updateContextBar();
+  return true;
+}
+async function manorTeamJoin(){
+  if(typeof NET==="undefined"||!NET.online)return;
+  try{
+    const d=await manorTeamCall("rejoindre");
+    if(!manorTeamApply(d,"join"))return;
+    MANOR_TEAM.fails=0;
+    if(!MANOR_TEAM.poll)MANOR_TEAM.poll=setInterval(manorTeamPoll,1500);
+    toast(MANOR_TEAM.joueurs.length>1
+      ?"Escape en équipe · "+MANOR_TEAM.joueurs.length+" joueurs"
+      :"Escape en équipe");
+  }catch(e){
+    /* serveur pas encore branché sur /api/escape : solo local,
+       jamais présenté comme partagé */
+    manorTeamReset();
+  }
+}
+async function manorTeamPoll(){
+  if(!MANOR_TEAM.on||MANOR.mode!=="escape")return;
+  try{
+    const d=await manorTeamCall("etat");
+    MANOR_TEAM.fails=0;
+    manorTeamApply(d,"poll");
+  }catch(e){
+    MANOR_TEAM.fails++;
+    if(MANOR_TEAM.fails>=8&&MANOR_TEAM.poll){
+      clearInterval(MANOR_TEAM.poll);MANOR_TEAM.poll=null;
+    }
+  }
+}
+async function manorTeamStep(etape,extra){
+  if(!MANOR_TEAM.on||MANOR_TEAM.busy)return false;
+  MANOR_TEAM.busy=true;
+  try{
+    const d=await manorTeamCall("etape",
+      Object.assign({etape:etape},extra||{}));
+    manorTeamApply(d,"self");
+    return true;
+  }catch(e){
+    /* refus du serveur (saut d'étape, code faux, session finie) :
+       on resynchronise sur sa session, on n'avance pas tout seul */
+    if(e&&e.data&&e.data.session)manorTeamApply(e.data,"self");
+    return false;
+  }finally{MANOR_TEAM.busy=false;}
+}
+function manorTeamLeave(){
+  if(!MANOR_TEAM.on)return;
+  const call=manorTeamCall("quitter");
+  manorTeamReset();
+  if(call&&call.catch)call.catch(()=>{});
 }
 function manorInteracts(){
   const fl=manorFloor(),list=[],esc=MANOR.mode==="escape";
@@ -22175,6 +22344,7 @@ function manorInteract(id){
   const esc=MANOR.mode==="escape";
   if(id==="biblio"){
     manorSound("thud");MANOR.bookDown=true;manorAnim("book",-50.6,2.2,700);
+    if(esc&&MANOR_TEAM.on){manorTeamStep("biblio");return;}
     if(esc&&MANOR.step===0){
       MANOR.clue1=true;manorStepDone(1);
       toast("Un livre tombe · trois signes");
@@ -22182,6 +22352,7 @@ function manorInteract(id){
   }
   else if(id==="horloge"){
     manorSound("chime");manorAnim("clock",-43.45,4.9,3000);
+    if(esc&&MANOR_TEAM.on){manorTeamStep("horloge");return;}
     if(esc&&MANOR.step===1){
       setTimeout(()=>{manorSound("creak");},2600);
       MANOR.trapOpen=true;manorStepDone(2);
@@ -22198,12 +22369,14 @@ function manorInteract(id){
   }
   else if(id==="tour-door"){
     if(!MANOR.key){toast("Il faut une clé");manorSound("lock");return;}
+    if(MANOR_TEAM.on){manorSound("lock");manorTeamStep("tour");return;}
     manorSound("lock");setTimeout(()=>manorSound("creak"),350);
     MANOR.towerOpen=true;manorStepDone(5);
     toast("La tour s'ouvre · monte");
   }
   else if(id==="volet"){
     if(esc&&!MANOR.crank){toast("Il faut une manivelle");return;}
+    if(esc&&MANOR_TEAM.on){manorSound("crank");manorTeamStep("volet");return;}
     manorSound("crank");setTimeout(()=>manorSound("wind"),1500);
     MANOR.shutterOpen=true;
     if(esc)manorStepDone(6);
@@ -22237,6 +22410,26 @@ function manorCodeTap(sym){
   MANOR.codeEntry.push(sym);manorSyncCode();
   asmrToneSafe(660+MANOR.codeEntry.length*110);
   if(MANOR.codeEntry.length<3)return;
+  if(MANOR_TEAM.on){
+    const which=MANOR.codeFor,code=MANOR.codeEntry.slice();
+    manorTeamStep(which,{code:code}).then(ok=>{
+      if(ok){
+        MANOR.codeFor=null;MANOR.codeEntry=[];
+        const ov=$("#manor-code");if(ov)ov.classList.remove("open");
+        manorSound("safeOpen");
+        toast(which==="coffre1"?"Clé de la tour · trois nouveaux signes"
+          :"Manivelle · à la tour");
+      }else{
+        manorSound("safeWrong");
+        const ov=$("#manor-code");
+        if(ov){ov.classList.remove("shake");void ov.offsetWidth;
+          ov.classList.add("shake");}
+        MANOR.codeEntry=[];manorSyncCode();
+        toast("Le coffre reste fermé");
+      }
+    });
+    return;
+  }
   const want=MANOR.codeFor==="coffre1"?MANOR_CLUE1:MANOR_CLUE2;
   const ok=MANOR.codeEntry.every((s,i)=>s===want[i]);
   setTimeout(()=>{
@@ -22272,10 +22465,18 @@ function manorLeapConfirm(){
     "En bas, la nuit. Tu te réveilleras dans ton lit, ou à la fontaine si tu n'as pas encore de maison.",
     manorLeap,{yes:"Sauter",no:"Pas encore"});
 }
-function manorLeap(){
+async function manorLeap(sharedEnd){
   if(MANOR.leap)return;
   const wasEscape=MANOR.mode==="escape";
   const startedAt=MANOR.startedAt;
+  const teamOn=MANOR_TEAM.on;
+  if(teamOn&&wasEscape&&!sharedEnd&&!MANOR_TEAM.finished){
+    /* le serveur clôt la session pour toute l'équipe et dit si
+       la récompense est due à ce joueur, une seule fois */
+    await manorTeamStep("saut");
+  }
+  const teamRewarded=MANOR_TEAM.rewarded;
+  if(MANOR.leap)return;
   MANOR.leap={at:now()};
   manorSound("leapWind");
   const fade=$("#manor-fade");
@@ -22315,12 +22516,13 @@ function manorLeap(){
       const L=life();
       const best=L.manorBest&&L.manorBest>0?Math.min(L.manorBest,secs):secs;
       L.manorBest=best;L.manorEscapes=(L.manorEscapes||0)+1;
-      earn(25,"escape game maison des frissons");
+      if(!teamOn||teamRewarded)earn(25,"escape game maison des frissons");
       addRep(3);
       toast((woke==="lit"?"Réveillé dans ton lit":
         woke==="maison"?"Réveillé chez toi":"Réveillé à la fontaine")+
         " · "+Math.floor(secs/60)+":"+
-        String(secs%60).padStart(2,"0")+" · +25 MC");
+        String(secs%60).padStart(2,"0")+
+        ((!teamOn||teamRewarded)?" · +25 MC":""));
       chatSys(pseudo()+" a terminé l'escape game de la maison des frissons.");
     }else{
       toast(woke==="lit"?"Réveillé dans ton lit":
@@ -22364,7 +22566,8 @@ function manorSyncUI(){
         :MANOR.step===3&&MANOR.clue2?MANOR_CLUE2:null;
       const secs=Math.max(0,Math.floor((now()-MANOR.startedAt)/1000));
       const sig=MANOR.step+"|"+(clue?clue.join(","):"")+"|"+secs+
-        "|"+(MANOR.key?"k":"")+(MANOR.crank?"c":"");
+        "|"+(MANOR.key?"k":"")+(MANOR.crank?"c":"")+
+        "|"+(MANOR_TEAM.on?MANOR_TEAM.joueurs.length:0);
       if(sig!==MANOR.stripSig){
         MANOR.stripSig=sig;
         strip.innerHTML=MANOR_STEPS.map((s,i)=>
@@ -22377,6 +22580,9 @@ function manorSyncUI(){
             manorIcon("key")+"</span></span>":"")+
           (MANOR.crank&&MANOR.step<6?'<span class="mclue"><span>'+
             manorIcon("crank")+"</span></span>":"")+
+          (MANOR_TEAM.on?'<span class="mclue" title="Équipe"><span>'+
+            manorIcon("team")+"</span></span>"+
+            '<span class="mtime">'+MANOR_TEAM.joueurs.length+"</span>":"")+
           '<span class="mtime">'+Math.floor(secs/60)+":"+
           String(secs%60).padStart(2,"0")+"</span>";
       }
@@ -23020,7 +23226,8 @@ function drawManorInterior(){
     y:o[2]+o[4]/2,fn:()=>drawManorFurn(o)}));
   const people=[];
   if(typeof NET!=="undefined"&&NET.online)NET.players.forEach(n=>{
-    if(manorInRect(n.x,n.y)&&(n.floor==null?0:n.floor)===fl)people.push(n);
+    if(manorInRect(n.x,n.y)&&(n.floor==null?0:n.floor)===fl&&
+       manorSameInstance(n))people.push(n);
   });
   people.forEach(n=>draws.push({y:n.y+0.31,fn:()=>manorCube(n,false)}));
   draws.push({y:S.player.y+0.31,fn:()=>manorCube(S.player,true)});
@@ -23247,6 +23454,9 @@ function voixEscapeHtml(t){
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function voixLieu(){
+  if(manorActive()&&MANOR.mode==="escape")
+    return "interieur:batiment-999001:escape:"+
+      (MANOR_TEAM.sessionId||manorGroupe().id);
   if(manorActive())return manorFloor()===-1
     ?"interieur:batiment-999001:sous-sol":"interieur:batiment-999001";
   if(S.player.x<-30||(typeof biomeAt==="function"&&
@@ -25088,6 +25298,9 @@ function netApplyPresence(list){
     n.explLevel=Number.isFinite(Number(pr.niveauExploration))
       ?clamp(Math.round(Number(pr.niveauExploration)),1,6):null;
     n.zone=pr.zone||"surface";
+    n.manoirMode=pr.manoirMode||null;
+    n.escapeSession=pr.escapeSession||null;
+    n.escapeGroupe=pr.escapeGroupe||null;
     n.floor=Number.isFinite(Number(pr.y))
       ?clamp(Math.round(Number(pr.y)/2.75),-1,10):0;
     n.inside=!!(pr.interieur||pr.zone==="interieur"||pr.zone==="sous-sol");
@@ -25128,7 +25341,8 @@ function netApplyChatMsg(m,prime){
   if(!text)return;
   if(m.pseudo===pseudo())return; /* deja affiche en direct, jamais recharge */
   const sender=NET.players.get(m.pseudo);
-  const acrossWalls=sender&&personInHouse(sender)!==selfInHouse();
+  const acrossWalls=sender&&(personInHouse(sender)!==selfInHouse()||
+    (typeof manorSameInstance==="function"&&!manorSameInstance(sender)));
   if(!acrossWalls)waPush("ville",{who:who,text:text,color:"#0d9488"});
   if(!prime&&sender&&!acrossWalls&&
      Math.hypot(sender.x-S.player.x,sender.y-S.player.y)<11){
@@ -25205,6 +25419,8 @@ function netStartEvents(){
     on("chat",m=>netApplyChatMsg(m,false));
     on("presence",list=>netApplyPresence(list));
     on("meteo",m=>netApplyMeteo(m));
+    on("escape",d=>{if(typeof MANOR_TEAM!=="undefined"&&MANOR_TEAM.on)
+      manorTeamApply(d,"poll");});
     source.onerror=()=>{netStartPolling();};
   }catch(e){netStartPolling();}
 }
@@ -25234,6 +25450,9 @@ function netPresencePayload(){
      et se parler dedans ; les bulles restent entre occupants */
   const inManor=L.inside==="manoir";
   return {pseudo:pseudo(),x:pos.x,z:pos.z,
+    manoirMode:inManor?(MANOR.mode==="escape"?"escape":"visite"):null,
+    escapeSession:inManor&&MANOR.mode==="escape"?MANOR_TEAM.sessionId:null,
+    escapeGroupe:inManor&&MANOR.mode==="escape"?manorGroupe().id:null,
     y:Math.round((S.playerFloor||0)*2.75*10)/10,
     zone:inManor?"surface"
       :(S.playerFloor===-1)?"sous-sol"

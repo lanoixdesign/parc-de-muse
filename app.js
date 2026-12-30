@@ -4177,6 +4177,20 @@ function apply(ev) {
       p.derniereConnexion = ev.at;
   }
   if (ev.type === 'visite') p.visites++;
+  // Escape Maison des frissons : +25 MC une fois par joueur et par
+  // session, journalise et idempotent au replay (sessionId garde).
+  if (ev.type === 'escape-recompense' &&
+      typeof ev.sessionId === 'string' && ev.sessionId) {
+    if (!Array.isArray(p.escapeRecompenses)) p.escapeRecompenses = [];
+    if (!p.escapeRecompenses.includes(ev.sessionId)) {
+      p.escapeRecompenses.push(ev.sessionId);
+      if (p.escapeRecompenses.length > 200)
+        p.escapeRecompenses.splice(0, p.escapeRecompenses.length - 200);
+      normaliserEconomie(p); p.ccRecus += 25;
+      pousserHistoriqueCC(p, { type: 'escape-recompense', at: ev.at,
+        montant: 25, soldeApres: soldeCCJoueur(p) });
+    }
+  }
   if (ev.type === 'exploration' && ev.zone && !p.zones.includes(ev.zone)) p.zones.push(ev.zone);
   if (ev.type === 'amitie-muse') p.amitieMuse++;
   if (ev.type === 'presence-temps') {
@@ -5280,6 +5294,154 @@ function diffuser(type, data) {
   const ligne = 'event: ' + type + '\ndata: ' + JSON.stringify(data) + '\n\n';
   for (const res of [...sseClients]) { try { res.write(ligne); } catch { sseClients.delete(res); } }
 }
+// --- Escape Maison des frissons : sessions par ville + groupe ---
+// Plusieurs groupes jouent en meme temps sans se rencontrer ; les
+// coequipiers partagent etape, coffres, cle, manivelle, chrono, fin.
+// Le serveur valide l'ordre et les codes (ceux du client construit).
+// Sessions ephemeres en memoire : un redemarrage les remet a zero,
+// la recompense journalisee reste idempotente par sessionId.
+const sessionsEscape = new Map(); // cle ville|groupe -> session
+const sseIdentites = new Map(); // res SSE -> pseudo (si identifie)
+const ESCAPE_ETAPES = ['biblio','horloge','coffre1','coffre2','tour','volet','saut'];
+const ESCAPE_CODES = { coffre1: ['moon','bell','tower'],
+  coffre2: ['star','key','moon'] };
+const ESCAPE_TTL_MS = 90 * 60 * 1000;      // inactivite
+const ESCAPE_TTL_FIN_MS = 30 * 60 * 1000;  // apres la fin
+function nettoyerSessionsEscape() {
+  const t = Date.now();
+  for (const [cle, ses] of [...sessionsEscape]) {
+    const ttl = ses.termine ? ESCAPE_TTL_FIN_MS : ESCAPE_TTL_MS;
+    if (t - ses.maj > ttl || ses.joueurs.size === 0)
+      sessionsEscape.delete(cle);
+  }
+}
+setInterval(nettoyerSessionsEscape, 5 * 60 * 1000).unref();
+function sessionEscapePublique(ses) {
+  return { id: ses.id, ville: ses.ville, groupe: ses.groupe,
+    etape: ses.etape, debut: ses.debut, joueurs: [...ses.joueurs],
+    clue1: ses.clue1, clue2: ses.clue2, key: ses.key,
+    crank: ses.crank, trapOpen: ses.trapOpen,
+    towerOpen: ses.towerOpen, shutterOpen: ses.shutterOpen,
+    safe1: ses.safe1, safe2: ses.safe2, termine: ses.termine };
+}
+function diffuserEscape(ses) {
+  // Aux seuls membres identifies sur leur flux SSE (pseudo+machine
+  // valides a l'ouverture de /api/evenements). Un client non
+  // identifie ne recoit rien ici ; il se synchronise par action=etat.
+  const ligne = 'event: escape\ndata: ' + JSON.stringify(
+    { session: sessionEscapePublique(ses),
+      serveurMaintenant: Date.now() }) + '\n\n';
+  for (const [res, pseudoSse] of [...sseIdentites]) {
+    if (!ses.membres.has(clePseudo(pseudoSse))) continue;
+    try { res.write(ligne); }
+    catch { sseClients.delete(res); sseIdentites.delete(res); }
+  }
+}
+function traiterEscape(res, pseudo, body) {
+  nettoyerSessionsEscape();
+  const ville = cleanNom(body.ville).slice(0, 40);
+  const groupe = String(body.groupe || '').trim().slice(0, 80);
+  const action = String(body.action || '');
+  if (!ville || !groupe ||
+      !['rejoindre','etat','etape','quitter'].includes(action))
+    return send(res, 400, { erreur: 'ville, groupe et action valides requis',
+      code: 'E-ESCAPE' });
+  const membresBruts = Array.isArray(body.groupeMembres)
+    ? body.groupeMembres.slice(0, 12) : [];
+  const membres = new Map(); // clePseudo -> pseudo propre
+  for (const m of membresBruts) {
+    const propre = cleanPseudo(m);
+    if (propre) membres.set(clePseudo(propre), propre);
+  }
+  if (!membres.has(clePseudo(pseudo)))
+    return send(res, 403, { erreur: 'tu n’es pas dans ce groupe',
+      code: 'E-ESCAPE-GROUPE' });
+  const cle = ville.toLowerCase() + '|' + groupe.toLowerCase();
+  let ses = sessionsEscape.get(cle);
+  if (!ses) {
+    if (action !== 'rejoindre')
+      return send(res, 404, { erreur: 'aucune partie en cours pour ce groupe',
+        code: 'E-ESCAPE-ABSENTE' });
+    if (sessionsEscape.size >= 200)
+      return send(res, 429, { erreur: 'trop de parties en cours, réessaie dans un instant',
+        code: 'E-ESCAPE-PLEIN' });
+    ses = { id: 'escape-' + crypto.randomBytes(9).toString('hex'),
+      ville, groupe, etape: 0, debut: Date.now(), maj: Date.now(),
+      membres, joueurs: new Set(), recompenses: new Set(),
+      clue1: false, clue2: false, key: false, crank: false,
+      trapOpen: false, towerOpen: false, shutterOpen: false,
+      safe1: false, safe2: false, termine: false };
+    sessionsEscape.set(cle, ses);
+  }
+  // Jamais de fusion : la liste du premier groupe fait foi, un
+  // arrivant hors de cette liste est refuse meme s'il se declare.
+  if (!ses.membres.has(clePseudo(pseudo)))
+    return send(res, 403, { erreur: 'tu n’es pas dans ce groupe',
+      code: 'E-ESCAPE-GROUPE' });
+  if (body.sessionId && String(body.sessionId) !== ses.id)
+    return send(res, 409, { erreur: 'cette partie n’est plus la même',
+      code: 'E-ESCAPE-SESSION',
+      session: sessionEscapePublique(ses),
+      serveurMaintenant: Date.now() });
+  ses.maj = Date.now();
+  const repondre = (codeHttp, extra) => send(res, codeHttp,
+    { ok: codeHttp < 300, serveurMaintenant: Date.now(),
+      session: sessionEscapePublique(ses), ...(extra || {}) });
+  const reclamerRecompense = () => {
+    if (!ses.termine || ses.recompenses.has(clePseudo(pseudo))) return 0;
+    ses.recompenses.add(clePseudo(pseudo));
+    const deja = (world.players.get(pseudo) || {}).escapeRecompenses;
+    if (Array.isArray(deja) && deja.includes(ses.id)) return 0;
+    record({ type: 'escape-recompense', player: pseudo,
+      sessionId: ses.id, ville: ses.ville, montant: 25 });
+    return 25;
+  };
+  if (action === 'quitter') {
+    ses.joueurs.delete(pseudo);
+    if (ses.joueurs.size === 0) sessionsEscape.delete(cle);
+    else diffuserEscape(ses);
+    return repondre(200);
+  }
+  ses.joueurs.add(pseudo);
+  if (action === 'rejoindre' || action === 'etat') {
+    const recompense = reclamerRecompense();
+    diffuserEscape(ses);
+    return repondre(200, recompense ? { recompense } : null);
+  }
+  // action === 'etape'
+  if (ses.termine)
+    return repondre(409, { erreur: 'la partie est terminée',
+      code: 'E-ESCAPE-FINIE' });
+  const etape = String(body.etape || '');
+  const index = ESCAPE_ETAPES.indexOf(etape);
+  if (index < 0)
+    return repondre(400, { erreur: 'étape inconnue', code: 'E-ESCAPE-ETAPE' });
+  if (index < ses.etape) return repondre(200); // deja faite par un coequipier
+  if (index > ses.etape)
+    return repondre(409, { erreur: 'pas encore : une énigme avant celle-ci',
+      code: 'E-ESCAPE-ORDRE' });
+  if (ESCAPE_CODES[etape]) {
+    const code = Array.isArray(body.code)
+      ? body.code.slice(0, 3).map(x => String(x)) : [];
+    const attendu = ESCAPE_CODES[etape];
+    if (code.length !== 3 || code.some((x, i) => x !== attendu[i]))
+      return repondre(403, { erreur: 'le coffre reste fermé',
+        code: 'E-ESCAPE-CODE' });
+  }
+  if (etape === 'biblio') ses.clue1 = true;
+  else if (etape === 'horloge') ses.trapOpen = true;
+  else if (etape === 'coffre1') { ses.safe1 = true; ses.key = true; ses.clue2 = true; }
+  else if (etape === 'coffre2') { ses.safe2 = true; ses.crank = true; }
+  else if (etape === 'tour') ses.towerOpen = true;
+  else if (etape === 'volet') ses.shutterOpen = true;
+  else if (etape === 'saut') ses.termine = true;
+  ses.etape = index + 1;
+  ses.maj = Date.now();
+  const recompense = reclamerRecompense();
+  diffuserEscape(ses);
+  return repondre(200, recompense ? { recompense } : null);
+}
+
 function couleurPseudo(pseudo) {
   let h = 0; for (const ch of pseudo) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return [0x35a7e8,0xff5d8f,0x2f9e4f,0x9b5de5,0xffd23f,0x00b8a9,0xef476f,0x118ab2][h % 8];
@@ -5455,7 +5617,7 @@ function etatEphemere() {
   for (const pr of presenceFraiche()) {
     fatigues[pr.pseudo] = etatFatigue(pr.pseudo);
     santes[pr.pseudo] = etatSante(pr.pseudo);
-    chronoscoins[pr.pseudo] = etatChronoscoin(pr.pseudo);
+    mimscoins[pr.pseudo] = etatChronoscoin(pr.pseudo);
   }
   return { presence: presenceFraiche(), chat: chatMessages.slice(-30), ballon, meteo: meteo(), chatSeq,
     demolitions: demolitionsFraiches(), ouvertures: Object.fromEntries(ouvertures),
@@ -7768,7 +7930,7 @@ function debitOk(cle, maxParMinute) {
 const DEBITS = { // requêtes par minute et par pseudo, par famille (v27 : renforcés)
   visite: 30, creation: 8, apercu: 60, vote: 12, chat: 20, presence: 120,
   interaction: 240, justice: 8, recuperation: 12, transcription: 30, // v110 QCM: demarrage+reponse, bornes IP/echecs en plus economie: 30,
-  participation: 12, defaut: 60, voix: 240, maitre: 4,
+  participation: 12, defaut: 60, voix: 240, maitre: 4, escape: 180,
 };
 function familleDebit(chemin, body) {
   // v28 : demander, ajuster ou annuler un aperçu ne crée rien et ne
@@ -7795,6 +7957,7 @@ function familleDebit(chemin, body) {
   if (chemin === '/api/evenement/participer') return 'participation';
   if (chemin === '/api/presence' || chemin === '/api/iso/presence') return 'presence';
   if (chemin === '/api/iso/voix') return 'voix';
+  if (chemin === '/api/escape') return 'escape';
   if (chemin === '/api/iso/action' && body && body.action === 'maitre-du-jeu') return 'maitre';
   if (chemin === '/api/iso/meuble' || chemin === '/api/iso/apparence' || chemin === '/api/iso/action') return 'economie';
   if (['/api/interaction', '/api/ballon', '/api/vehicule', '/api/peche',
@@ -8673,8 +8836,17 @@ const server = http.createServer((req, res) => {
     const depuis = Number(url.searchParams.get('depuis') || 0);
     for (const ev of recentEvents) if (ev.seq > depuis) res.write('event: monde\ndata: ' + JSON.stringify(ev) + '\n\n');
     sseClients.add(res);
+    { // Identite optionnelle du flux, pour les evenements prives
+      // (escape) : pseudo lie a cette machine, rien d'autre.
+      const pseudoSse = cleanPseudo(url.searchParams.get('pseudo') || '');
+      const machineSse = url.searchParams.get('machineId') || '';
+      const liaisonSse = pseudoSse ? liaisonPourPseudo(pseudoSse) : null;
+      if (liaisonSse && machineIdValide(machineSse) &&
+          machineLiee112(liaisonSse, empreinteParc(machineSse)))
+        sseIdentites.set(res, liaisonSse.pseudo);
+    }
     const battement = setInterval(() => { try { res.write(': battement\n\n'); } catch {} }, 20000);
-    req.on('close', () => { clearInterval(battement); sseClients.delete(res); });
+    req.on('close', () => { clearInterval(battement); sseClients.delete(res); sseIdentites.delete(res); });
     return;
   }
 
@@ -12178,6 +12350,9 @@ const server = http.createServer((req, res) => {
         fw: Math.round(fw * 100) / 100, fh: Math.round(fh * 100) / 100 });
       return send(res, 200, { ok: true, meublesIso: [...world.isoMeubles.values()],
         message: '🪑 Mobilier déplacé et sauvegardé pour tout le monde.' });
+    }
+    if (url.pathname === '/api/escape') {
+      return traiterEscape(res, pseudo, body);
     }
     if (url.pathname === '/api/chat') {
       const sanction = sanctionActive108(pseudo);
