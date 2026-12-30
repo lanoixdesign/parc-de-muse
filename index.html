@@ -16302,12 +16302,15 @@ function doMakeLove(cand,mode){
     if(!(typeof NET!=="undefined"&&NET.online)){
       toast("Hors ligne");return;}
     LOVE.pendingRemote={name:cand.name,mode:mode,at:now()};
-    netSendChat("[moment-demande] "+encodeURIComponent(cand.name)+
-      " "+({enfant:0,sans:1,risque:2}[mode]||1),true)
+    loveSendPrivate(cand.name,"demande",mode)
       .then(()=>toast("Demande envoyée à "+cand.name+
         " · en attente de sa réponse"))
-      .catch(()=>{LOVE.pendingRemote=null;
-        toast("Demande non envoyée");});
+      .catch(e=>{LOVE.pendingRemote=null;
+        toast(e&&e.code==="no-key"
+          ?"Connexion privée en préparation, réessaie dans un instant"
+          :e&&e.code==="no-crypto"
+          ?"Demande privée indisponible sur cette connexion"
+          :"Demande non envoyée");});
     setTimeout(()=>{
       if(LOVE.pendingRemote&&LOVE.pendingRemote.name===cand.name&&
          now()-LOVE.pendingRemote.at>30000)LOVE.pendingRemote=null;
@@ -16372,56 +16375,250 @@ function loveBabyRoll(cand,mode){
        motherIsPlayer:playerFemme()});
   }else toast("Pas de bébé cette fois");
 }
-function netHandleLove(m){
-  const match=/^\[moment-(demande|oui|non)\]\s+(\S+)(?:\s+([012]))?$/
-    .exec(String(m.message||"").trim());
-  if(!match)return false;
-  const [,kind,targetRaw,modeCode]=match;
-  const modeRaw=["enfant","sans","risque"][+modeCode||1];
-  let target=targetRaw;
-  try{target=decodeURIComponent(targetRaw);}catch(e){}
-  if(target!==pseudo()||m.pseudo===pseudo())return true;
-  const sender=m.pseudo;
-  if(kind==="oui"||kind==="non"){
-    const p=LOVE.pendingRemote;
-    if(!p||p.name!==sender||now()-p.at>30000)return true;
-    LOVE.pendingRemote=null;
-    if(kind==="non"){
-      toast(sender+" refuse en douceur, sans conséquence");
-      return true;
-    }
-    const cand=loveCandidate();
-    if(cand&&cand.remote&&cand.name===sender)
-      playLoveMoment(cand,p.mode);
-    else toast("Plus dans la même pièce");
+/* ===== Demande intime privée : chiffrement de bout en bout =====
+   La demande, le oui et le non ne circulent plus en clair sur le
+   canal général. Chaque session génère une paire de clés ECDH
+   P-256 éphémère ; seule la clé publique est annoncée ([cle]),
+   la clé privée ne quitte jamais le navigateur. Le message
+   [moment] est chiffré en AES-GCM pour le seul destinataire :
+   ni les autres joueurs, ni le serveur, ni l'historique du chat
+   ne peuvent lire à qui il s'adresse, ni la réponse, ni le mode
+   (enfant ou non). Tous les messages font la même taille.
+   Sans chiffrement possible (connexion non sécurisée) ou sans
+   clé du destinataire, on n'envoie rien : jamais de repli en
+   clair. L'ancien format [moment-demande] en clair est ignoré. */
+const PRIV={pair:null,ready:null,pub:null,keys:new Map(),
+  nonces:new Set(),attempts:{},lastAnnounce:0,lastRequest:0};
+function privSubtle(){
+  return (window.isSecureContext&&window.crypto&&crypto.subtle)
+    ?crypto.subtle:null;
+}
+function b64uEnc(bytes){
+  let s="";bytes.forEach(b=>{s+=String.fromCharCode(b);});
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_")
+    .replace(/=+$/,"");
+}
+function b64uDec(str){
+  str=String(str).replace(/-/g,"+").replace(/_/g,"/");
+  while(str.length%4)str+="=";
+  const bin=atob(str),out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+/* Clé publique P-256 compressée : 33 octets au lieu de 65,
+   pour tenir dans la limite des messages du serveur. */
+function privCompress(raw){
+  const out=new Uint8Array(33);
+  out[0]=0x02|(raw[64]&1);out.set(raw.subarray(1,33),1);
+  return out;
+}
+function privDecompress(comp){
+  if(comp.length!==33||(comp[0]!==2&&comp[0]!==3))
+    throw new Error("clé illisible");
+  const P=(1n<<256n)-(1n<<224n)+(1n<<192n)+(1n<<96n)-1n;
+  const B=0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
+  let x=0n;for(let i=1;i<33;i++)x=(x<<8n)|BigInt(comp[i]);
+  if(x>=P)throw new Error("clé illisible");
+  const mod=v=>((v%P)+P)%P;
+  const y2=mod(x*x*x-3n*x+B);
+  let y=1n,base=y2,exp=(P+1n)/4n;
+  while(exp>0n){if(exp&1n)y=mod(y*base);base=mod(base*base);exp>>=1n;}
+  if(mod(y*y)!==y2)throw new Error("clé illisible");
+  if(Number(y&1n)!==(comp[0]&1))y=P-y;
+  const raw=new Uint8Array(65);raw[0]=4;
+  const put=(v,off)=>{for(let i=31;i>=0;i--){raw[off+i]=Number(v&255n);v>>=8n;}};
+  put(x,1);put(y,33);
+  return raw;
+}
+function privEnsureKey(){
+  if(PRIV.ready)return PRIV.ready;
+  const subtle=privSubtle();
+  if(!subtle){const e=new Error("crypto indisponible");
+    e.code="no-crypto";return Promise.reject(e);}
+  PRIV.ready=(async()=>{
+    PRIV.pair=await subtle.generateKey(
+      {name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);
+    const raw=new Uint8Array(
+      await subtle.exportKey("raw",PRIV.pair.publicKey));
+    PRIV.pub=b64uEnc(privCompress(raw));
+  })();
+  return PRIV.ready;
+}
+function privAnnounce(force){
+  /* annonce notre clé publique (elle peut être lue par tous) */
+  if(typeof NET==="undefined"||!NET.online||!privSubtle())return;
+  if(!force&&now()-PRIV.lastAnnounce<8000)return;
+  PRIV.lastAnnounce=now();
+  privEnsureKey()
+    .then(()=>netSendChat("[cle] "+PRIV.pub,true))
+    .catch(()=>{});
+}
+function privRequestKeys(force){
+  /* demande générique, sans destinataire : chacun ré-annonce
+     sa clé publique, rien ne dit pourquoi on la demande */
+  if(typeof NET==="undefined"||!NET.online||!privSubtle())return;
+  if(!force&&now()-PRIV.lastRequest<20000)return;
+  PRIV.lastRequest=now();
+  netSendChat("[cle?]",true).catch(()=>{});
+}
+function netHandleKey(m,prime){
+  const msg=String(m.message||"").trim();
+  if(msg==="[cle?]"){
+    if(!prime&&m.pseudo!==pseudo())privAnnounce(false);
     return true;
   }
-  /* demande : seulement si les deux sont nus dans la pièce,
-     sinon rien ne s'affiche, jamais de proposition forcée */
-  const cand=loveCandidate();
-  if(!cand||!cand.remote||cand.name!==sender)return true;
-  if(now()-(LOVE.lastPromptAt[sender]||0)<20000)return true;
-  LOVE.lastPromptAt[sender]=now();
-  const mode=cand.married
-    ?(modeRaw==="enfant"?"enfant":"sans"):"risque";
-  const text=cand.married
-    ?sender+" · vous êtes mariés · "+
-      (mode==="enfant"?"avec un enfant":"sans enfant")
-    :"Il faut être marié pour faire l'amour. Si vous insistez, "+
-      "on vous laisse faire, mais la femme aura un peu plus de "+
-      "risque d'avoir un bébé.";
-  confirmBox("Faire l'amour ?",text,
-    ()=>{
-      const again=loveCandidate();
-      if(!again||!again.remote||again.name!==sender){
-        toast("Plus dans la même pièce");return;}
-      netSendChat("[moment-oui] "+encodeURIComponent(sender)+
-        " "+({enfant:0,sans:1,risque:2}[mode]||1),true).catch(()=>{});
-      playLoveMoment(again,mode);
-    },
-    {yes:cand.married?"Accepter":"Insister",no:"Refuser",
-     onNo:()=>{netSendChat("[moment-non] "+
-       encodeURIComponent(sender),true).catch(()=>{});}});
+  const mm=/^\[cle\]\s+([A-Za-z0-9_-]{40,60})$/.exec(msg);
+  if(!mm)return false;
+  if(m.pseudo===pseudo())return true;
+  let bytes;try{bytes=b64uDec(mm[1]);}catch(e){return true;}
+  if(bytes.length!==33||(bytes[0]!==2&&bytes[0]!==3))return true;
+  const known=PRIV.keys.get(m.pseudo);
+  PRIV.keys.set(m.pseudo,mm[1]);
+  /* nouvel arrivant ou clé renouvelée : il apprend la nôtre */
+  if(!prime&&known!==mm[1])privAnnounce(false);
+  return true;
+}
+async function privDerive(subtle,shared,salt){
+  const hkdf=await subtle.importKey("raw",shared,"HKDF",false,
+    ["deriveBits"]);
+  const bits=new Uint8Array(await subtle.deriveBits(
+    {name:"HKDF",hash:"SHA-256",salt:salt,
+     info:new TextEncoder().encode("mimspark-moment-v1")},
+    hkdf,352));
+  const key=await subtle.importKey("raw",bits.subarray(0,32),
+    {name:"AES-GCM"},false,["encrypt","decrypt"]);
+  return {key:key,iv:bits.subarray(32,44)};
+}
+async function loveSendPrivate(target,kind,mode){
+  const subtle=privSubtle();
+  if(!subtle){const e=new Error("crypto indisponible");
+    e.code="no-crypto";throw e;}
+  await privEnsureKey();
+  const peerB64=PRIV.keys.get(target);
+  if(!peerB64){privRequestKeys(false);
+    const e=new Error("clé du destinataire inconnue");
+    e.code="no-key";throw e;}
+  const peerPub=await subtle.importKey("raw",
+    privDecompress(b64uDec(peerB64)),
+    {name:"ECDH",namedCurve:"P-256"},false,[]);
+  const eph=await subtle.generateKey(
+    {name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);
+  const ephComp=privCompress(new Uint8Array(
+    await subtle.exportKey("raw",eph.publicKey)));
+  const shared=await subtle.deriveBits(
+    {name:"ECDH",public:peerPub},eph.privateKey,256);
+  const d=await privDerive(subtle,shared,ephComp);
+  /* taille fixe : demande, oui et non sont indiscernables */
+  const plain=new Uint8Array(24);
+  plain.set([0x4d,0x50,0x4d,0x31]); /* MPM1 */
+  plain[4]=kind==="demande"?0:kind==="oui"?1:2;
+  plain[5]=mode==="enfant"?0:mode==="risque"?2:1;
+  const ts=Math.floor(Date.now()/1000);
+  plain[6]=ts>>>24;plain[7]=ts>>>16;plain[8]=ts>>>8;plain[9]=ts;
+  crypto.getRandomValues(plain.subarray(10,24));
+  const aad=new TextEncoder().encode(
+    "mimspark-moment|"+pseudo()+"|"+target);
+  const ct=new Uint8Array(await subtle.encrypt(
+    {name:"AES-GCM",iv:d.iv,additionalData:aad},d.key,plain));
+  const wire=new Uint8Array(ephComp.length+ct.length);
+  wire.set(ephComp);wire.set(ct,ephComp.length);
+  await netSendChat("[moment] "+b64uEnc(wire),true);
+}
+async function loveDecryptPrivate(sender,payload){
+  const subtle=privSubtle();
+  if(!subtle)return null;
+  await privEnsureKey();
+  let wire;try{wire=b64uDec(payload);}catch(e){return null;}
+  if(wire.length!==73)return null;
+  const ephComp=wire.subarray(0,33),ct=wire.subarray(33);
+  try{
+    const ephPub=await subtle.importKey("raw",
+      privDecompress(ephComp),
+      {name:"ECDH",namedCurve:"P-256"},false,[]);
+    const shared=await subtle.deriveBits(
+      {name:"ECDH",public:ephPub},PRIV.pair.privateKey,256);
+    const d=await privDerive(subtle,shared,ephComp);
+    const aad=new TextEncoder().encode(
+      "mimspark-moment|"+sender+"|"+pseudo());
+    const plain=new Uint8Array(await subtle.decrypt(
+      {name:"AES-GCM",iv:d.iv,additionalData:aad},d.key,ct));
+    if(plain.length!==24||plain[0]!==0x4d||plain[1]!==0x50||
+       plain[2]!==0x4d||plain[3]!==0x31||
+       plain[4]>2||plain[5]>2)return null;
+    const ts=plain[6]*16777216+plain[7]*65536+plain[8]*256+plain[9];
+    if(Math.abs(Date.now()/1000-ts)>180)return null;
+    const nonce=sender+"|"+b64uEnc(plain.subarray(10,18));
+    if(PRIV.nonces.has(nonce))return null; /* rejeu refusé */
+    PRIV.nonces.add(nonce);
+    if(PRIV.nonces.size>300)
+      PRIV.nonces.delete(PRIV.nonces.values().next().value);
+    return {kind:["demande","oui","non"][plain[4]],
+            mode:["enfant","sans","risque"][plain[5]]};
+  }catch(e){return null;}
+}
+function netHandleLove(m){
+  const msg=String(m.message||"").trim();
+  /* ancien format en clair : ignoré, jamais de réponse en clair */
+  if(/^\[moment-(demande|oui|non)\]/.test(msg))return true;
+  const mm=/^\[moment\]\s+([A-Za-z0-9_-]+)$/.exec(msg);
+  if(!mm)return false;
+  const sender=m.pseudo;
+  if(sender===pseudo()||isBlocked(sender))return true;
+  /* anti-spam : peu de tentatives de déchiffrement par joueur */
+  const att=PRIV.attempts[sender]||(PRIV.attempts[sender]=[]);
+  while(att.length&&now()-att[0]>60000)att.shift();
+  if(att.length>=8)return true;
+  att.push(now());
+  loveDecryptPrivate(sender,mm[1]).then(dec=>{
+    if(!dec)return; /* pas pour nous, ou illisible : silence */
+    const kind=dec.kind,modeRaw=dec.mode;
+    if(kind==="oui"||kind==="non"){
+      const p=LOVE.pendingRemote;
+      if(!p||p.name!==sender||now()-p.at>30000)return;
+      LOVE.pendingRemote=null;
+      if(kind==="non"){
+        toast(sender+" refuse en douceur, sans conséquence");
+        return;
+      }
+      const cand=loveCandidate();
+      if(cand&&cand.remote&&cand.name===sender)
+        playLoveMoment(cand,p.mode);
+      else toast("Plus dans la même pièce");
+      return;
+    }
+    /* demande : seulement si les deux sont nus dans la pièce,
+       sinon rien ne s'affiche, jamais de proposition forcée */
+    const cand=loveCandidate();
+    if(!cand||!cand.remote||cand.name!==sender)return;
+    if(now()-(LOVE.lastPromptAt[sender]||0)<20000)return;
+    LOVE.lastPromptAt[sender]=now();
+    const mode=cand.married
+      ?(modeRaw==="enfant"?"enfant":"sans"):"risque";
+    const text=cand.married
+      ?sender+" · vous êtes mariés · "+
+        (mode==="enfant"?"avec un enfant":"sans enfant")
+      :"Il faut être marié pour faire l'amour. Si vous insistez, "+
+        "on vous laisse faire, mais la femme aura un peu plus de "+
+        "risque d'avoir un bébé.";
+    confirmBox("Faire l'amour ?",text,
+      ()=>{
+        const again=loveCandidate();
+        if(!again||!again.remote||again.name!==sender){
+          toast("Plus dans la même pièce");return;}
+        loveSendPrivate(sender,"oui",mode)
+          .then(()=>{
+            const here=loveCandidate();
+            if(here&&here.remote&&here.name===sender)
+              playLoveMoment(here,mode);
+            else toast("Plus dans la même pièce");
+          })
+          .catch(()=>toast(
+            "Réponse privée impossible, réessaie dans un instant"));
+      },
+      {yes:cand.married?"Accepter":"Insister",no:"Refuser",
+       onNo:()=>{loveSendPrivate(sender,"non",mode)
+         .catch(()=>{});}});
+  }).catch(()=>{});
   return true;
 }
 const CTX_ICON_PATHS={
@@ -21612,8 +21809,13 @@ function netApplyChatMsg(m,prime){
   if(/^\[(signalement|idee-maitre)\]\s/.test(String(m.message||""))){
     /* signalements et idées au Maître du jeu : jamais affichés aux autres */
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
-  if(/^\[moment-(demande|oui|non)\]\s/.test(String(m.message||""))){
-    if(!prime&&typeof netHandleLove==="function")netHandleLove(m);
+  if(/^\[(moment\]|moment-|cle\]|cle\?\])/.test(String(m.message||""))){
+    /* clés publiques et demandes chiffrées : jamais affichés,
+       seul le destinataire peut lire un [moment] */
+    if(!prime){
+      if(!(typeof netHandleKey==="function"&&netHandleKey(m,false))&&
+         typeof netHandleLove==="function")netHandleLove(m);
+    }
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
   if(typeof netHandleAnnonce==="function"&&netHandleAnnonce(m)){
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
@@ -21638,11 +21840,14 @@ function netApplyChatList(list){
   if(!Array.isArray(list))return;
   if(!NET.chatPrimed){
     NET.chatPrimed=true;
-    /* aucun historique charge cote client : on marque vu, sans afficher */
+    /* aucun historique charge cote client : on marque vu, sans
+       afficher ; seules les clés publiques sont apprises, pour
+       pouvoir écrire en privé aux joueurs déjà là */
     list.forEach(m=>{if(m&&m.id!=null){
-      NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);}});
-    list.forEach(m=>{if(m&&m.id!=null){
-      NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);}});
+      NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);
+      if(typeof netHandleKey==="function")
+        netHandleKey({pseudo:cleanPseudo(m.pseudo)||"Un voisin",
+          message:String(m.message||"").slice(0,300)},true);}});
   }else list.forEach(m=>netApplyChatMsg(m,false));
 }
 function netApplyEphemeral(d){
@@ -21755,11 +21960,11 @@ async function netPresenceBeat(){
 }
 /* Securite : un message, une annonce ou un nom ne contient jamais
    d'instruction executee. Les protocoles internes ([offre-...],
-   [annonce], [signalement], [idee-maitre], [moment-...]) ne partent que du code
+   [annonce], [signalement], [idee-maitre], [cle], [moment]) ne partent que du code
    du jeu, jamais d'un texte tape par un joueur. */
 async function netSendChat(text,internal){
   text=String(text||"").slice(0,400);
-  if(!internal&&/^\[(offre|annonce|signalement|idee-maitre|moment)/i.test(text.trim()))
+  if(!internal&&/^\[(offre-|annonce\]|annonce-|signalement\]|idee-maitre\]|moment\]|moment-|cle\]|cle\?\])/i.test(text.trim()))
     throw new Error("protocole reserve");
   const msg=await netApi("POST","/api/chat",
     {pseudo:pseudo(),message:String(text||"").slice(0,180)});
@@ -21780,6 +21985,8 @@ async function netStart(){
       S.player.name=ACCOUNT.pseudo;
     }
     NET.online=true;NET.fails=0;NET.offlineNoted=false;
+    if(typeof privAnnounce==="function"){
+      privAnnounce(true);privRequestKeys(true);}
     if(typeof flushAnnonces==="function")flushAnnonces();
     netApplyMonde(data);
     try{netApplyMonde(await netApi("GET","/api/monde"));}catch(e){}
