@@ -2455,20 +2455,24 @@
   .power-grid button.on{border-color:var(--violet);background:var(--chip)}
   .power-grid button:disabled{opacity:.45}
   #power-stop{width:100%;margin-top:11px}
-  /* Une seule ligne : le pouvoir, son compteur, et pour voler /
-     grimper les trois ronds + − 0 (monter, descendre, au sol).
-     Aucun texte : on touche, on comprend. */
+  /* Une seule ligne : le nom du pouvoir, son compteur, et pour
+     voler / grimper les trois ronds + − 0 (monter, descendre,
+     au sol, sans texte : on touche, on comprend). Le nom reste
+     toujours sur la ligne, même sur petit écran : la pastille
+     se resserre, les ronds ne rétrécissent jamais. */
   #power-line{position:absolute;left:10px;top:78px;z-index:44;
     display:flex;align-items:center;gap:6px;
     max-width:calc(100vw - 20px)}
   #power-pill{display:none;align-items:center;gap:7px;min-height:40px;
-    border:1.5px solid var(--line);
+    min-width:0;border:1.5px solid var(--line);
     background:rgba(255,255,255,.95);color:var(--violet-deep);
     border-radius:999px;padding:7px 13px 7px 9px;font-size:13px;font-weight:900;
     box-shadow:0 8px 22px rgba(76,29,149,.20);white-space:nowrap}
   #power-pill.show{display:flex}
   #power-pill svg{width:20px;height:20px;flex:none}
-  #alt-ctl{display:none;align-items:center;gap:5px}
+  #power-pill .pw-name{overflow:hidden;text-overflow:ellipsis}
+  #power-pill .pw-time,#power-pill .pw-stat{flex:none}
+  #alt-ctl{display:none;align-items:center;gap:5px;flex:none}
   #alt-ctl.show{display:flex}
   #alt-ctl button{display:flex;align-items:center;justify-content:center;
     width:40px;height:40px;min-height:40px;padding:0;flex:none;
@@ -2485,8 +2489,11 @@
     #alt-ctl button:active,#alt-ctl button.held,
     #alt-ctl button.on{background:var(--violet);color:#fff}}
   @media (max-width:760px){
-    #power-line{left:8px;top:74px;max-width:calc(100vw - 16px)}
-    #alt-ctl button{width:38px;height:38px;min-height:38px}}
+    #power-line{left:8px;top:74px;gap:5px;max-width:calc(100vw - 16px)}
+    #power-pill{gap:5px;padding:6px 10px 6px 8px;font-size:12px}
+    #power-pill svg{width:18px;height:18px}
+    #alt-ctl{gap:4px}
+    #alt-ctl button{width:35px;height:35px;min-height:35px;font-size:18px}}
   /* Barre d'action maison : la stat qui monte, visible pendant
      l'action même si les stats sont cachées ailleurs. */
   #home-act{position:absolute;left:50%;transform:translateX(-50%);
@@ -15430,8 +15437,26 @@ function syncPowerPill(force){
   if(!force&&now()-POWER.pillAt<500)return;
   POWER.pillAt=now();
   const d=powerDef(id);
-  pill.innerHTML=powerIcon(id)+"<span>"+d.name+" · "+
-    fmtCountdown(POWER.until-now())+"</span>";
+  const left=fmtCountdown(POWER.until-now());
+  /* Sur la même ligne, toujours : le nom du pouvoir, son
+     compteur, et selon le pouvoir la hauteur en mètres
+     (voler, grimper), la vitesse (super rapide, ×2,3 comme
+     dans le déplacement) ou le multiplicateur de pièces
+     (or, ×2 MC/min appliqué au gain de présence). */
+  let stat="",statLabel="";
+  if(id==="voler"||id==="toiles"){
+    const m=Math.round(typeof powerAlt==="function"?powerAlt():0);
+    stat="· "+m+" m";statLabel=", hauteur "+m+" mètres";
+  }else if(id==="rapide"){
+    stat="· ×2,3";statLabel=", vitesse multipliée par 2,3";
+  }else if(id==="or"){
+    stat="· ×2 MC";statLabel=", pièces multipliées par 2";
+  }
+  pill.innerHTML=powerIcon(id)+'<span class="pw-name">'+d.name+
+    '</span><span class="pw-time">· '+left+"</span>"+
+    (stat?'<span class="pw-stat">'+stat+"</span>":"");
+  pill.setAttribute("aria-label",d.name+", encore "+left+
+    statLabel+", toucher pour gérer");
   pill.style.color=d.color;
   pill.classList.add("show");
 }
@@ -16518,9 +16543,13 @@ function tickPresence(t){
       const minutes=fullMin-L.presenceCreditedMin;
       L.presenceCreditedMin=fullMin;
       const mult=mcMultiplier();
-      const gain=Math.round(minutes*mult*100)/100;
+      /* pouvoir or : génération de pièces ×2, affiché sur la
+         ligne du pouvoir */
+      const goldMult=(typeof powerActive==="function"&&
+        powerActive()==="or")?2:1;
+      const gain=Math.round(minutes*mult*goldMult*100)/100;
       L.presenceCoins+=gain;
-      earn(gain,"présence réelle ("+minutes+" minute(s) connectée(s) "+fmtMult(mult)+", sans plafond)",{discreet:true});
+      earn(gain,"présence réelle ("+minutes+" minute(s) connectée(s) "+fmtMult(mult)+(goldMult>1?" · or ×2":"")+", sans plafond)",{discreet:true});
     }
   }
   const tag=$("#presence-tag");
@@ -18373,7 +18402,7 @@ const INFO_TEXT={
   life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : Action près de l'objet, toucher l'objet, ou se placer dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, en haut de la messagerie Discuter à côté des conversations, ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
-  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Sur la même ligne que le pouvoir et son compteur, les ronds + − 0 pendant le vol et la grimpée : + monte, − descend (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier), 0 te repose au sol ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
+  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, ligne en haut à gauche avec le nom du pouvoir, le temps restant et, selon le pouvoir, la hauteur en mètres, la vitesse ou le multiplicateur de pièces.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Sur la même ligne que le pouvoir et son compteur, les ronds + − 0 pendant le vol et la grimpée : + monte, − descend (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier), 0 te repose au sol ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, ×2 MC/min, toucher les gens pour augmenter la leur. Super rapide : vitesse ×2,3, porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
   change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nChez toi seulement, Action → Se déshabiller : en slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais dehors : dès que tu franchis la porte, tu es rhabillé. Se rhabiller quand tu veux, par Action.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
