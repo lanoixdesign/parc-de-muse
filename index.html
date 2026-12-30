@@ -2164,7 +2164,7 @@
   .app-version{font-variant-numeric:tabular-nums}
   #btn-install-app[hidden],#btn-update-app[hidden]{display:none!important}
 
-  /* ===== Téléphone : ? et T toujours dans le monde,
+  /* ===== Téléphone : T toujours dans le monde,
      messagerie compacte, le jeu visible derrière ===== */
   #world-tools{position:absolute;right:10px;top:78px;z-index:44;display:flex;
     flex-direction:column;align-items:flex-end;gap:8px}
@@ -2189,7 +2189,7 @@
     #btn-t-world{background:rgba(32,23,56,.95);color:#e9e2ff}
     #btn-t-world.on{background:var(--turquoise);color:#fff}}
   @media (max-width:760px){
-    /* ? et T flottants : toujours visibles et touchables sur téléphone,
+    /* T flottant : toujours visible et touchable sur téléphone,
        même messagerie ouverte. Plein écran : un seul, dans l'en-tête. */
     #world-tools{right:8px;top:74px}
     /* En-tête qui tient dans l'écran : le plein écran n'est jamais coupé */
@@ -2357,21 +2357,19 @@
   #home2d-tools #home2d-view3d:active,#zoomctl #btn-view-2d:active{transform:scale(.94)}
 
   /* ===== ? Maître du jeu : une idée, un besoin, une réponse =====
-     Le ? prend la place du second plein écran (supprimé) : un seul
-     plein écran visible, celui de l'en-tête — en construction,
-     l'en-tête est masqué et celui de la barre de construction reste.
-     En construction, le ? vit dans la colonne de droite. */
-  /* Discret comme les autres ronds : blanc, violet doux, même
-     taille que le T et la colonne de droite, aucun halo. */
+     Le ? ne flotte plus sur le monde (il se superposait au +) :
+     il vit directement dans la messagerie, en haut de Discuter,
+     à droite des conversations, même rond discret que les autres. */
   .gm-ask-btn{background:rgba(255,255,255,.95);color:var(--violet-deep);
     border:1.5px solid var(--line);border-radius:50%;font-weight:900;
     line-height:1;box-shadow:0 8px 22px rgba(76,29,149,.20)}
   .gm-ask-btn:active{transform:scale(.94)}
-  #btn-gm-ask{width:50px;height:50px;min-height:50px;flex:none;font-size:23px}
-  #zoomctl #btn-gm-ask-build{display:none;font-size:22px}
+  #wa-top{display:flex;align-items:flex-start;gap:6px;padding-right:10px}
+  #wa-top #wa-threads{flex:1;min-width:0;flex-wrap:wrap}
+  #btn-gm-ask{width:40px;height:40px;min-height:40px;flex:none;
+    margin-top:8px;padding:0;font-size:20px;box-shadow:none}
   @media (prefers-color-scheme:dark){
     .gm-ask-btn{background:rgba(32,23,56,.95);color:#e9e2ff}}
-  #app.build-open #zoomctl #btn-gm-ask-build{display:block}
   @media (prefers-reduced-motion:reduce){.gm-ask-btn:active{transform:none}}
   /* Messagerie minuscule, en bas à gauche, le monde reste visible */
   #gm-idea-overlay{align-items:flex-end;justify-content:flex-start;
@@ -2535,9 +2533,8 @@
   .expl-row:last-child{border-bottom:0}
   .expl-row .who{flex:1;min-width:0;overflow-wrap:anywhere}
 
-  /* ===== ? sous le T, boutons transparents au repos =====
-     Le ? descend sous le T, aligné à droite, un peu plus bas
-     que la rangée d'avant. Et les boutons flottants sur le
+  /* ===== Boutons transparents au repos =====
+     Les boutons flottants sur le
      monde, quand on ne s'en sert pas depuis quelques secondes,
      deviennent transparents : le parc respire, on les devine
      encore, un toucher les réveille et agit quand même.
@@ -2628,7 +2625,6 @@
         <button id="btn-view-rotate" aria-label="Tourner la ville" title="Tourner la ville"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg></button>
         <button id="btn-view-2d" aria-label="Revenir au plan 2D de la maison" title="Plan 2D">2D</button>
         <button id="btn-view-xray" aria-label="Transparence des bâtiments" title="Transparence des bâtiments" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5" opacity=".55"/></svg></button>
-        <button id="btn-gm-ask-build" class="gm-ask-btn" aria-haspopup="dialog" aria-label="Une idée, un besoin : écrire au Maître du jeu" title="Maître du jeu : ton idée, ton besoin">?</button>
       </div>
       <button type="button" id="power-pill" aria-label="Pouvoir actif, toucher pour gérer"></button>
       <div id="alt-ctl" aria-label="Hauteur : monter ou descendre">
@@ -2638,10 +2634,9 @@
         <button type="button" id="alt-down" aria-label="Descendre, toucher pour un étage, maintenir pour descendre">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>Descendre</button>
       </div>
-      <div id="world-tools" aria-label="Maître du jeu et transcription">
+      <div id="world-tools" aria-label="Transcription">
         <div class="wt-row">
           <button id="btn-t-world" class="t-btn" aria-label="Transcription inactive, toucher pour activer" aria-pressed="false" title="Transcription : parle, ça s'écrit en bulle au-dessus de ton cube">T</button>
-          <button id="btn-gm-ask" class="gm-ask-btn" aria-haspopup="dialog" aria-label="Une idée, un besoin : écrire au Maître du jeu" title="Maître du jeu : ton idée, ton besoin">?</button>
         </div>
         <div id="t-world-pill" role="status"><span class="dot" aria-hidden="true"></span><span id="t-world-txt">Parle…</span><button id="t-world-stop" aria-label="Arrêter la transcription" title="Arrêter">✕</button></div>
       </div>
@@ -2796,7 +2791,10 @@
       <!-- DISCUSSION : petite boîte, presque aucun texte -->
       <div class="tabpage" id="tab-social">
         <div id="wa">
-          <div id="wa-threads" aria-label="Conversations"></div>
+          <div id="wa-top">
+            <div id="wa-threads" aria-label="Conversations"></div>
+            <button type="button" id="btn-gm-ask" class="gm-ask-btn" aria-haspopup="dialog" aria-label="Une idée, un besoin : écrire au Maître du jeu" title="Maître du jeu : ton idée, ton besoin">?</button>
+          </div>
           <div id="wa-conv-view">
             <div id="chatlog" aria-label="Messages"></div>
             <div id="wa-reply-bar" hidden><div id="wa-reply-txt"></div><button id="wa-reply-cancel" aria-label="Annuler">✕</button></div>
@@ -17423,7 +17421,6 @@ function closeGmIdea(){
   $("#gm-idea-overlay").classList.remove("open");
   const b=$("#btn-gm-ask");
   if(b&&b.offsetParent)b.focus();
-  else{const bb=$("#btn-gm-ask-build");if(bb)bb.focus();}
 }
 function sendGmIdea(raw){
   const ta=$("#gm-idea-text"),send=$("#gm-idea-send");
@@ -17474,7 +17471,6 @@ function sendGmIdea(raw){
 (function bindGmIdea(){
   const open=()=>openGmIdea();
   const b1=$("#btn-gm-ask");if(b1)b1.onclick=open;
-  const b2=$("#btn-gm-ask-build");if(b2)b2.onclick=open;
   const close=$("#gm-idea-close");if(close)close.onclick=closeGmIdea;
   const form=$("#gm-idea-form");
   if(form)form.onsubmit=e=>{
@@ -18363,7 +18359,7 @@ const INFO_TEXT={
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.\n\nExploration et distance\nBâtir loin de la fontaine se débloque en explorant : niveau 1, le cœur du parc ; puis les quartiers proches, les quartiers lointains, presque partout. Une parcelle verrouillée affiche le niveau requis sur la carte et sur place. Sur place, Action → Acquérir, prix validé avant tout débit.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
   life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : Action près de l'objet, toucher l'objet, ou se placer dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
-  master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, discret sous le T (et dans la colonne de droite en construction), ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
+  master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, en haut de la messagerie Discuter à côté des conversations, ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
   powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Boutons Monter / Descendre à gauche pendant le vol et la grimpée (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier) ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
   change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nChez toi seulement, Action → Se déshabiller : en slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais dehors : dès que tu franchis la porte, tu es rhabillé. Se rhabiller quand tu veux, par Action.",
