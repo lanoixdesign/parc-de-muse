@@ -2663,11 +2663,22 @@
      ligne de choix. Le plan se recadre au-dessus (fitPlan), la pièce
      choisie y reste en pointillés rouges pendant qu'on choisit. */
   #app.packs-open #build-bar{display:none!important}
-  #build-strip[data-strip="packs"]{left:50%;right:auto;top:auto;
+  /* Sélecteur renforcé : la règle mobile du plan (#app[data-plan="1"]
+     #build-strip{top:190px}) gagnait sur top:auto, et avec le bottom
+     ci-dessous le panneau s'étirait entre les deux, grand vide blanc
+     sous les choix, plan caché. Ici top:auto gagne : la hauteur est
+     celle du contenu, rien de plus. */
+  #app.build-open #build-strip[data-strip="packs"]{left:50%;right:auto;
+    top:auto;height:fit-content;min-height:0;
     transform:translateX(-50%);
     bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    width:min(640px,calc(100vw - 16px));max-height:none;overflow:visible;
+    width:min(640px,calc(100vw - 16px));
+    max-height:min(46dvh,260px);overflow-y:auto;overscroll-behavior:contain;
     padding:0 10px 10px;border-radius:20px}
+  /* Seul le contenu Packs vit dans la barre : aucun sous-menu voisin
+     ne peut lui ajouter de hauteur invisible */
+  #build-strip[data-strip="packs"]>div:not(#strip-head):not(#strip-packs){
+    display:none!important}
   #build-strip[data-strip="packs"] #strip-head{margin:0 -10px 8px;
     padding:7px 8px 6px 14px;border-radius:20px 20px 0 0}
   #build-strip[data-strip="packs"] #strip-close{width:36px;height:36px;min-height:36px}
@@ -2695,7 +2706,7 @@
     min-height:62px;padding:8px 6px;border-radius:13px;font-size:11.5px;
     line-height:1.2}
   @media (max-width:760px){
-    #build-strip[data-strip="packs"]{
+    #app.build-open #build-strip[data-strip="packs"]{top:auto;
       bottom:calc(162px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .packs-tabs button{font-size:min(12px,3.2vw)}}
   @media (prefers-color-scheme:dark){
