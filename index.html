@@ -213,6 +213,7 @@
   select.field{appearance:auto}
   .stars{color:var(--sun);letter-spacing:2px;font-size:15px}
   .stars .off{color:rgba(0,0,0,.18)}
+  .inv-pic{display:inline-flex;flex:none}.inv-pic svg{width:24px;height:24px}
   .inv-row,.list-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:700}
   .inv-row:last-child,.list-row:last-child{border-bottom:0}
   #sysline{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:16;max-width:min(94%,720px);
@@ -2580,6 +2581,12 @@
     #world-tools .wt-row button,#zoomctl button,#btn-actions,
     #home2d-tools button,#build-top .bt-round,#build-floorbar,#alt-ctl{
       transition:none}}
+  /* Calendrier interne du jeu, sous le nom de la ville :
+     jour, mois, année et saison, jamais rognés */
+  header{height:auto;min-height:46px;padding-top:4px;padding-bottom:4px}
+  .city-badge small{line-height:1.15}
+  #hud-calendar{color:var(--violet-deep);font-weight:900}
+  @media (prefers-color-scheme:dark){#hud-calendar{color:#c6bde4}}
 </style>
 </head>
 <body>
@@ -2592,7 +2599,7 @@
 <div id="app">
   <header>
     <div class="city-badge"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14c-3.5 0-6-2.4-6-5.5C6 5 8.7 3 12 3s6 2 6 5.5c0 3.1-2.5 5.5-6 5.5Z"/><path d="M5 21h14"/></svg>
-      <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">Attractivité</small></span>
+      <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">Attractivité</small><small id="hud-calendar"></small></span>
     </div>
     <div class="coins" title="MC"><span id="hud-coins">3 000</span> <small>MC</small><span id="mc-float" role="status" aria-live="polite"></span></div>
     <span id="hud-founder" title="Fondateur de Valfleur"><span class="medal" aria-hidden="true">F</span><span class="founder-word">Fondateur</span><span id="hud-founder-rank"></span></span>
@@ -5002,6 +5009,15 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     g.moveTo(c[0],c[1]-4.5*u);g.lineTo(c[0]+3.2*u,c[1]);g.lineTo(c[0],c[1]+4.5*u);g.lineTo(c[0]-3.2*u,c[1]);
     g.closePath();g.fill();
   }
+  /* ventre de grossesse, petit et doux, qui grandit au fil des mois */
+  if(opts.pregnant>0&&!back){
+    const bp=clamp(opts.pregnant,0,1),bc=fpb(0,0.20);
+    g.fillStyle=shade(naked?skin:body,1.06);
+    g.strokeStyle="rgba(28,40,34,.18)";g.lineWidth=1.4*u;
+    g.beginPath();
+    g.ellipse(bc[0],bc[1],(5+5*bp)*u,(4.5+4*bp)*u,0,0,7);
+    g.fill();g.stroke();
+  }
   /* finition du dessus : cheveux */
   if(accessory!=="chauve"&&hairStyle!=="aucun"){
     if(hairStyle==="long"){
@@ -5477,6 +5493,7 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
 }
 function lifeExpression(pose){
   const L=S.life;if(!L)return "sourire";
+  if(pose==="amour")return "amoureux";
   if(pose==="salut")return "saluer";
   if(pose==="danse"||pose==="chanter"||pose==="radio")return "rire";
   if(pose==="dormir")return "endormi";
@@ -5650,7 +5667,8 @@ function drawAvatar(person,isPlayer){
   else if(effPw==="traverser")ctx.globalAlpha=0.55;
   drawCubeMim(ctx,p[0],p[1]+2*u-lift,u,person,{
     look:look||undefined,face:face,back:face.y<-0.5&&!pose,pose:pose,
-    naked:isPlayer&&typeof isNaked==="function"&&isNaked(),
+    naked:isPlayer?(typeof isNaked==="function"&&isNaked()):(!!person.naked&&typeof inOwnHouseNow==="function"&&inOwnHouseNow()),
+    pregnant:typeof pregnantAmount==="function"?pregnantAmount(person,isPlayer):0,
     expression:isPlayer?lifeExpression(pose):(person.expression||"sourire"),
     founder:isPlayer?!!(typeof founderBadge==="function"&&founderBadge()):!!person.founder,
     bounce:bounce,tilt:tilt,squash:squash});
@@ -6939,7 +6957,8 @@ function home2dCube(person,isPlayer){
   if(pw2==="invisible")ctx.globalAlpha=0.16;
   else if(pw2==="traverser")ctx.globalAlpha=0.55;
   drawCubeMim(ctx,px,py+s*0.31,u,person,{
-    naked:isPlayer&&typeof isNaked==="function"&&isNaked(),
+    naked:isPlayer?(typeof isNaked==="function"&&isNaked()):(!!person.naked&&typeof inOwnHouseNow==="function"&&inOwnHouseNow()),
+    pregnant:typeof pregnantAmount==="function"?pregnantAmount(person,isPlayer):0,
     look:isPlayer&&S.life?S.life.look:undefined,
     face:{x:clamp(dir.x,-1,1),y:dir.y},
     back:!pose&&dir.y<-0.4&&Math.abs(dir.y)>=Math.abs(dir.x),
@@ -7780,6 +7799,9 @@ function updateHUD(){
   $("#hud-city").textContent=city().name;
   $("#hud-city-sub").textContent=(typeof explHudText==="function"&&explHudText())||
     "Attractivité "+attractiveness()+" %";
+  const cal=$("#hud-calendar");
+  if(cal&&typeof gameDateShort==="function")
+    cal.textContent=gameDateShort();
   $("#hud-coins").textContent=fmt(S.coins);
   const p=prestigeInfo();
   $("#hud-prestige").textContent="Niv. "+p.level;
@@ -12662,7 +12684,7 @@ function ensureLife(){
     look:{skin:"#e8c39a",hair:"#3a2a1a",hairStyle:"court",outfitColor:"#14b8a6",outfit:"uni",accessory:"aucun",expression:"sourire"},
     needs:{faim:82,soif:78,fatigue:88,froid:92,hygiene:86,social:72,loisirs:66},
     skills:{},skillCd:{},mentorCd:0,
-    inventory:[{id:"lampe",n:1},{id:"pomme",n:2},{id:"bouteille",n:1},{id:"livre",n:1}],
+    inventory:[{id:"lampe",n:1},{id:"pomme",n:1},{id:"bouteille",n:1}],
     backpack:false,flashlight:false,
     sessionStart:now(),presenceCoins:0,presenceVisibleSec:0,presenceCreditedMin:0,lastPresenceTick:now(),
     friendship:{},pet:null,zone:null,zoneLog:"Destination ?",
@@ -12779,18 +12801,121 @@ function gainSkill(id,xp,silent){
     toast(sk.icon+" "+sk.name+" +"+xp+" XP (niveau "+after+" / 5)");
   }
 }
-/* ---------- Inventaire ---------- */
-const invWeight=()=>life().inventory.reduce((a,it)=>a+ITEMS[it.id].kg*it.n,0);
-const invCapacity=()=>life().backpack?16:8;
+/* ---------- Inventaire : cinq éléments maximum, pictogrammes ----------
+   Par personnage, cinq éléments en tout, affichés en cinq
+   pictogrammes. Cueillir et ramasser des choses trouvées les
+   met dans l'inventaire ; on peut les revendre, les offrir,
+   replanter une fleur, ou jeter un élément. Au-delà de cinq,
+   rien ne rentre. */
+const INV_MAX=5;
+const ITEM_PRICE={pomme:3,pain:3,gateau:5,champignon:7,poisson:9,
+  baies:4,bouteille:2,the:5,lampe:12,livre:15,coquillage:6,
+  fleur:5,bois:6,pierre:8,tresor:30,etoile:40,miel:10};
+const ITEM_ICON_PATHS={
+  pomme:'<path d="M12 8c-4-3-9 0-9 5 0 4 3 8 6 8 1.5 0 1.5-.6 3-.6s1.5.6 3 .6c3 0 6-4 6-8 0-5-5-8-9-5z"/><path d="M12 8c0-2.5 1.5-4 4-4.5C16 6 14.5 7.5 12 8z"/>',
+  pain:'<path d="M4 10a8 5.5 0 0 1 16 0c0 2-1 3-2 3.5V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19v-5.5C5 13 4 12 4 10z"/><path d="M9 8.5l2 2M13.5 8.5l2 2"/>',
+  gateau:'<path d="M4 21h16M5 21v-6h14v6"/><path d="M5 15c2 1.6 4-1.6 7 0s5-1.6 7 0"/><path d="M12 11V8"/><circle cx="12" cy="6" r="1.8"/>',
+  champignon:'<path d="M3 12a9 7 0 0 1 18 0z"/><path d="M9 12l-1 8h8l-1-8"/><circle cx="9" cy="8.5" r="1.2"/><circle cx="15" cy="7.5" r="1.4"/>',
+  poisson:'<path d="M3 12c3-4.5 7-7 11-7 3 0 5.5 2 7 7-1.5 5-4 7-7 7-4 0-8-2.5-11-7z"/><circle cx="16.5" cy="10.5" r="1.1" fill="currentColor"/><path d="M3 12l-1-4M3 12l-1 4"/>',
+  baies:'<circle cx="8" cy="14" r="3.4"/><circle cx="15.5" cy="15.5" r="3.4"/><circle cx="12" cy="9" r="3.4"/><path d="M12 6c.5-2 2-3 4-3.5C15.5 4.5 14 5.8 12 6z"/>',
+  bouteille:'<path d="M10 3h4M10.5 3v4L8 10v10a1.5 1.5 0 0 0 1.5 1.5h5A1.5 1.5 0 0 0 16 20V10l-2.5-3V3"/><path d="M8 14h8"/>',
+  the:'<path d="M5 10h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h2a3 3 0 0 1 0 6h-2.4"/><path d="M8.5 6.5c0-1.5 1.5-1.5 1.5-3M12.5 6.5c0-1.5 1.5-1.5 1.5-3"/>',
+  lampe:'<path d="M9 3h6l1 5H8z"/><path d="M10 8v13h4V8M12 13v3"/>',
+  livre:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  coquillage:'<path d="M12 20L4.5 10a8.5 8.5 0 0 1 15 0z"/><path d="M12 20L8 6.5M12 20V4.5M12 20l4-13.5"/>',
+  fleur:'<path d="M12 21v-8"/><path d="M12 16c-3 0-5-2-5.5-5C9.5 11.5 11.5 13 12 16z"/><circle cx="12" cy="8" r="2.2"/><circle cx="7.6" cy="10.4" r="2.2"/><circle cx="16.4" cy="10.4" r="2.2"/><circle cx="9.2" cy="5.2" r="2.2"/><circle cx="14.8" cy="5.2" r="2.2"/>',
+  bois:'<path d="M4 17L17 4l3 3L7 20z"/><path d="M14 7l3 3M9 12l3 3"/>',
+  pierre:'<path d="M5 19l-2-7 5-6h8l5 6-2 7z"/><path d="M3 12h18M8 6l3 6 3-6"/>',
+  tresor:'<rect x="4" y="10" width="16" height="10"/><path d="M4 10a8 5 0 0 1 16 0M12 10v4"/><circle cx="12" cy="15" r="1.6"/>',
+  etoile:'<path d="M12 3l2.5 5.6L20.5 9.5l-4.4 4 1.2 6L12 16.4 6.7 19.5l1.2-6-4.4-4 6-.9z"/>',
+  miel:'<path d="M7 8h10l1 12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20z"/><path d="M6 8a6 3.5 0 0 1 12 0z"/><path d="M7.5 14h9"/>'
+};
+function itemIcon(id){
+  const path=ITEM_ICON_PATHS[id]||'<circle cx="12" cy="12" r="8"/>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '+
+    'aria-hidden="true">'+path+'</svg>';
+}
+const invCount=()=>life().inventory.reduce((a,it)=>a+it.n,0);
+const invFree=()=>Math.max(0,INV_MAX-invCount());
 function addItem(id,n){
   n=n||1;const L=life();
-  if(invWeight()+ITEMS[id].kg*n>invCapacity()+0.001){
-    toast("Sac trop lourd ("+invWeight().toFixed(1)+" / "+invCapacity()+" kg) : dépose ou offre quelque chose, ou achète le grand sac à dos.");
+  if(invCount()+n>INV_MAX){
+    toast("Inventaire plein · "+INV_MAX+" éléments maximum : "+
+      "revends, offre ou jette quelque chose.");
     return false;
   }
   const ex=L.inventory.find(it=>it.id===id);
   if(ex)ex.n+=n;else L.inventory.push({id,n,acquiredAt:now()});
   return true;
+}
+function sellItem(id){
+  const d=ITEMS[id],price=ITEM_PRICE[id]||3;
+  confirmBox("Revendre ?",
+    d.name+" · "+price+" MC",
+    ()=>{
+      if(!removeItem(id))return;
+      earn(price,"revente : "+d.name);
+      toast(d.name+" revendu · +"+price+" MC · inventaire "+
+        invCount()+" / "+INV_MAX);
+      bubble(S.player,"+"+price+" MC",3000);
+      renderLife();
+    },{yes:"Vendre · "+price+" MC",no:"Garder"});
+}
+function throwItem(id){
+  const d=ITEMS[id];
+  if(!removeItem(id))return;
+  burst(S.player.x,S.player.y,["#c9c2b4","#ffffff"]);
+  toast(d.name+" jeté · inventaire "+invCount()+" / "+INV_MAX);
+  renderLife();
+}
+function replantFlower(){
+  if(!life().inventory.some(it=>it.id==="fleur"))return;
+  if(typeof addGardenFlower==="function"&&addGardenFlower()){
+    removeItem("fleur");
+    burst(S.player.x,S.player.y,["#e88ca0","#f6c6d9","#ffffff"]);
+    toast("Fleur replantée dans ton jardin");
+    renderLife();renderRanks();
+  }else toast("Pas de place libre dans ton jardin");
+}
+let GATHER_UNTIL=0;
+const GATHER_FINDS={
+  forest:{label:"Cueilli",find:["champignon","baies","fleur","bois"]},
+  plain:{label:"Cueilli",find:["fleur","fleur","baies"]},
+  quartier:{label:"Cueilli",find:["fleur","baies"]},
+  river:{label:"Pêché",find:["poisson","poisson","pierre"]},
+  bank:{label:"Ramassé",find:["pierre","fleur","bois"]},
+  beach:{label:"Ramassé",find:["coquillage","coquillage","bois","tresor"]},
+  mountain:{label:"Ramassé",find:["pierre","fleur","tresor"]},
+  foothill:{label:"Cueilli",find:["fleur","champignon","pierre"]},
+  snow:{label:"Ramassé",find:["pierre","etoile"]}
+};
+function gatherFound(kind){
+  const g=GATHER_FINDS[kind];
+  if(!g)return;
+  if(now()<GATHER_UNTIL){toast("Un moment, ça repousse");return;}
+  if(invFree()<=0){
+    toast("Inventaire plein · "+INV_MAX+" éléments maximum : "+
+      "revends, offre ou jette quelque chose.");
+    return;
+  }
+  GATHER_UNTIL=now()+6000;
+  const L=life();
+  L.needs.fatigue=clamp(L.needs.fatigue-2,0,100);
+  gainSkill("nature",6,true);
+  if(Math.random()<0.82){
+    const found=pick(g.find);
+    if(addItem(found)){
+      toast(g.label+" : "+ITEMS[found].name+
+        " · inventaire "+invCount()+" / "+INV_MAX);
+      bubble(S.player,ITEMS[found].name,3200);
+      burst(S.player.x,S.player.y,["#7fb069","#f6c6d9","#ffffff"]);
+    }
+  }else{
+    toast("Rien trouvé cette fois");
+    bubble(S.player,"Rien",2600);
+  }
+  L.lastContext="";updateContextBar();
 }
 function removeItem(id){
   const L=life(),ex=L.inventory.find(it=>it.id===id);
@@ -12902,20 +13027,28 @@ function renderLife(){
       (mentor?'<button class="btn small" data-mentor="'+sk.id+'">Apprendre</button>':"")+"</div>";
   }).join("")+"</div>"+
 
-  '<div class="card"><div class="row"><h3 class="grow">'+(L.backpack?"Grand sac à dos":"Sac à dos")+'</h3>'+
-  '<span class="tag gold">'+invWeight().toFixed(1)+" / "+invCapacity()+" kg</span></div>"+
-  '<div class="meter" style="margin:6px 0"><div class="fill" style="width:'+clamp(invWeight()/invCapacity()*100,0,100)+'%;background:var(--green)"></div></div>'+
+  '<div class="card"><div class="row"><h3 class="grow">Inventaire</h3>'+
+  '<span class="tag gold">'+invCount()+" / "+INV_MAX+" éléments</span></div>"+
+  '<div class="inv-slots" role="list" aria-label="Inventaire, cinq éléments maximum">'+
+  Array.from({length:INV_MAX},(_,i)=>{
+    const flat=L.inventory.flatMap(it=>Array(it.n).fill(it.id));
+    const id=flat[i];
+    if(!id)return '<div class="inv-slot empty" role="listitem" aria-label="Emplacement libre">'+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>Libre</small></div>';
+    return '<div class="inv-slot" role="listitem" aria-label="'+ITEMS[id].name+'">'+
+      itemIcon(id)+"<small>"+ITEMS[id].name+"</small></div>";
+  }).join("")+"</div>"+
   (L.inventory.length?L.inventory.map(it=>{
     const d=ITEMS[it.id];
-    return '<div class="inv-row"><span style="font-size:20px">'+d.icon+'</span><div class="grow"><b>'+d.name+"</b> × "+it.n+
-      '<div class="sub" style="margin:0">'+(d.kg*it.n).toFixed(1)+" kg · <b>"+itemValueIndex(it)+"</b></div></div>"+
-          '<button class="btn small ghost" data-examine="'+it.id+'">Examiner</button>'+
-      (it.id==="lampe"?'<button class="btn small '+(L.flashlight?"sun":"ghost")+'" data-use="lampe" aria-label="Torche" title="Torche"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 5H8z"/><path d="M10 8v13h4V8M12 13v3"/></svg></button>'
-        :d.use||it.id==="tresor"?'<button class="btn small" data-use="'+it.id+'">'+({manger:"Manger",boire:"Boire",lire:"Lire"}[d.use]||"Vendre")+"</button>":"")+
+    return '<div class="inv-row"><span class="inv-pic">'+itemIcon(it.id)+'</span><div class="grow"><b>'+d.name+"</b> × "+it.n+
+      '<div class="sub" style="margin:0">Revente · '+(ITEM_PRICE[it.id]||3)+" MC</div></div>"+
+      (it.id==="lampe"?'<button class="btn small '+(L.flashlight?"sun":"ghost")+'" data-use="lampe" aria-label="Torche" title="Torche">'+itemIcon("lampe")+"</button>"
+        :d.use?'<button class="btn small" data-use="'+it.id+'">'+({manger:"Manger",boire:"Boire",lire:"Lire"}[d.use]||"Utiliser")+"</button>":"")+
+      '<button class="btn small" data-sell="'+it.id+'">Revendre</button>'+
       '<button class="btn small ghost" data-gift="'+it.id+'">Offrir</button>'+
-      '<button class="btn small ghost" data-drop="'+it.id+'">Déposer</button></div>';
-  }).join(""):'<p class="sub">Sac vide</p>')+
-  (L.backpack?"":'<button class="btn small sun" id="btn-backpack" style="margin-top:8px">Grand sac · 80 MC</button>')+
+      (it.id==="fleur"?'<button class="btn small ghost" data-replant>Replanter</button>':"")+
+      '<button class="btn small ghost" data-drop="'+it.id+'">Jeter</button></div>';
+  }).join(""):'<p class="sub">Inventaire vide · cueille et ramasse des choses trouvées</p>')+
   "</div>"+
 
   '<div class="card"><h3>Compagnon</h3>'+petHTML(L)+"</div>"+
@@ -13287,23 +13420,34 @@ function bindLifeHandlers(){
     const d=ITEMS[it.id];
     toast(d.icon+" "+d.name+" — rareté "+itemRarity(it.id)+" × ancienneté "+itemAgeDays(it).toFixed(1)+" jour(s) = indice de valeur "+itemValueIndex(it)+". Poids "+d.kg+" kg.");
   });
+  $$("[data-sell]").forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
+  $$("[data-replant]").forEach(b=>b.onclick=()=>replantFlower());
   $$("[data-gift]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.gift;
     const near=nearbyNeighbors();
-    const n=near.length?pick(near):S.neighbors[0];
-    if(!n){toast("Personne");return;}
-    if(!removeItem(b.dataset.gift))return;
-    addFriend(n.id,7);gainSkill("amitie",5,true);
-    neighborSay(n,"Oh, merci pour ce cadeau ! ");
-    toast("Offert à un voisin proche : l'amitié grandit.");
+    /* une fleur s'offre à une femme, tout près */
+    const n=id==="fleur"
+      ?near.find(x=>typeof personFemme==="function"&&personFemme(x))
+      :(near.length?pick(near):S.neighbors[0]);
+    if(!n){
+      toast(id==="fleur"
+        ?"Aucune femme à côté pour offrir la fleur"
+        :"Personne à côté");
+      return;
+    }
+    if(!removeItem(id))return;
+    addFriend(n.id,id==="fleur"?12:7);
+    gainSkill("amitie",5,true);
+    neighborSay(n,id==="fleur"
+      ?"Oh, une fleur ! Merci, elle est magnifique."
+      :"Oh, merci pour ce cadeau !");
+    bubble(S.player,id==="fleur"?"Pour toi":"",3500);
+    toast(id==="fleur"
+      ?"Fleur offerte à "+speakerLabel(n)
+      :"Offert à un voisin proche : l'amitié grandit.");
     renderLife();
   });
-  $$("[data-drop]").forEach(b=>b.onclick=()=>{
-    if(removeItem(b.dataset.drop)){toast("Déposé : ton sac respire.");renderLife();}
-  });
-  const bp=$("#btn-backpack");
-  if(bp)bp.onclick=()=>confirmPurchase("Grand sac à dos ?",80,"16 kg de capacité",()=>{
-    if(spend(80,"Grand sac à dos")){L.backpack=true;toast("Grand sac à dos : 16 kg de capacité !");renderLife();}
-  });
+  $$("[data-drop]").forEach(b=>b.onclick=()=>throwItem(b.dataset.drop));
   $$("[data-adopt]").forEach(b=>b.onclick=()=>{
     const type=b.dataset.adopt;
     const name=($("#pet-name")&&$("#pet-name").value.trim())||pick(["Pixel","Miette","Bulle","Noisette","Praline"]);
@@ -13379,7 +13523,7 @@ function bindLifeHandlers(){
     if(Math.random()<0.78){
       const found=pick(z.find);
       if(addItem(found))L.zoneLog=ITEMS[found].name+" ✓";
-      else L.zoneLog=ITEMS[found].name+" · sac plein";
+      else L.zoneLog=ITEMS[found].name+" · inventaire plein · 5 / 5";
     }else L.zoneLog=z.icon+" Rien";
     renderLife();
   };
@@ -13394,7 +13538,7 @@ function bindLifeHandlers(){
       const share=Math.round(total/(1+companions*0.5));
       earn(share,"récompense de trésor partagée ("+total+" MC au total, partagée avec tes compagnons)");
       if(addItem("tresor"))L.zoneLog="Trésor · +"+share+" MC";
-      else L.zoneLog="Trésor · +"+share+" MC · sac plein";
+      else L.zoneLog="Trésor · +"+share+" MC · inventaire plein · 5 / 5";
       burst(S.player.x,S.player.y,["#f4d35e","#ffffff","#38b6e3"]);
       chatSys("Un trésor a été découvert autour de la cité, récompense partagée entre compagnons !");
     }else L.zoneLog=" Pas de trésor";
@@ -13635,12 +13779,33 @@ function ensureSim(){
       festivalDone:"",routineAt:0,ancestor:null,lastBirthdayYear:0};
   }
   const sim=L.sim;
+  /* Temps du jeu : 1 heure réelle = 1 jour, 24 heures = 1 mois,
+     1 jour réel = 1 mois, 12 jours réels = 1 an. Mois de
+     24 jours, année de 288 jours, saison de 3 mois (3 jours
+     réels), grossesse de 9 mois (9 jours réels). Au départ,
+     le calendrier du jeu part de la date réelle du jour. */
+  if(sim.gameDays==null){
+    const base=new Date(Date.now()+(sim.dateOffsetDays||0)*86400000);
+    sim.gameDays=base.getFullYear()*288+base.getMonth()*24+
+      Math.min(base.getDate()-1,23)+
+      (base.getHours()+base.getMinutes()/60)/24;
+    sim.clockAt=Date.now();
+    sim.appliedGameDays=sim.gameDays;
+    sim.dateOffsetDays=0;
+  }
+  if(sim.clockAt==null)sim.clockAt=Date.now();
+  if(sim.appliedGameDays==null)
+    sim.appliedGameDays=sim.gameDays+
+      (Date.now()-sim.clockAt)/3600000;
+  if(sim.pregnancy===undefined)sim.pregnancy=null;
+  if(sim.birthday)sim.birthday.d=Math.min(sim.birthday.d||1,24);
   if(!sim.children)sim.children=[];
   if(!sim.cityBook)sim.cityBook=[];
   if(!sim.emotions)sim.emotions=[];
   S.neighbors.forEach(n=>{
     if(n.age==null)n.age=NEIGHBOR_AGES[n.id]||28;
-    if(!n.birthday){const b=NEIGHBOR_BIRTHDAYS[n.id]||[1,1];n.birthday={m:b[0],d:b[1]};}
+    if(!n.birthday){const b=NEIGHBOR_BIRTHDAYS[n.id]||[1,1];
+      n.birthday={m:b[0],d:Math.min(b[1],24)};}
   });
 }
 const romance=()=>life().romance;
@@ -13655,9 +13820,41 @@ function stageOfAge(age){
   if(age<65)return{id:"adulte",name:"Adulte",icon:""};
   return{id:"vieillesse",name:"Vieillesse",icon:""};
 }
+const GAME_DAYS_PER_MONTH=24,GAME_MONTHS_PER_YEAR=12;
+const GAME_DAYS_PER_YEAR=GAME_DAYS_PER_MONTH*GAME_MONTHS_PER_YEAR;
+const GAME_MS_PER_DAY=3600000; /* 1 heure réelle = 1 jour du jeu */
+const PREGNANCY_GAME_DAYS=9*GAME_DAYS_PER_MONTH; /* 9 mois = 9 jours réels */
+const GAME_MONTHS_SHORT=["janv.","févr.","mars","avr.","mai","juin",
+  "juil.","août","sept.","oct.","nov.","déc."];
+function gameDaysNow(){
+  const s=S.life&&S.life.sim;
+  if(!s||s.gameDays==null)return 0;
+  return s.gameDays+(Date.now()-(s.clockAt||Date.now()))/GAME_MS_PER_DAY;
+}
+function gameCalendar(gd){
+  gd=gd==null?gameDaysNow():gd;
+  const months=Math.floor(gd/GAME_DAYS_PER_MONTH);
+  return {year:Math.floor(months/GAME_MONTHS_PER_YEAR),
+    month:months%GAME_MONTHS_PER_YEAR,
+    day:Math.floor(gd%GAME_DAYS_PER_MONTH)+1,
+    dayOfYear:Math.floor(gd%GAME_DAYS_PER_YEAR),months:months};
+}
 function simDate(){
-  const d=new Date(Date.now()+(S.life&&S.life.sim?S.life.sim.dateOffsetDays:0)*86400000);
-  return d;
+  const c=gameCalendar();
+  return new Date(c.year,c.month,c.day);
+}
+function gameDaysUntil(month,day){
+  const c=gameCalendar();
+  const target=(month-1)*GAME_DAYS_PER_MONTH+
+    Math.min(day,GAME_DAYS_PER_MONTH)-1;
+  let diff=target-c.dayOfYear;
+  if(diff<0)diff+=GAME_DAYS_PER_YEAR;
+  return diff;
+}
+function gameDateShort(){
+  const c=gameCalendar();
+  return c.day+" "+GAME_MONTHS_SHORT[c.month]+" "+c.year+
+    " · "+seasonOf().name.toLowerCase();
 }
 function seasonOf(d){
   const m=(d||simDate()).getMonth()+1;
@@ -13667,13 +13864,14 @@ function seasonOf(d){
   return{id:"hiver",name:"Hiver",icon:"",tree:"#5b8e7d",desc:"Froid · fêtes"};
 }
 function nextFestival(){
-  const d=simDate(),today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const c=gameCalendar();
   let best=null;
   FESTIVALS.forEach(f=>{
-    [d.getFullYear(),d.getFullYear()+1].forEach(y=>{
-      const fd=new Date(y,f.m-1,f.d),days=Math.round((fd-today)/86400000);
-      if(days>=-3&&(!best||days<best.days))best={...f,days,year:y};
-    });
+    const fdoy=(f.m-1)*GAME_DAYS_PER_MONTH+
+      Math.min(f.d,GAME_DAYS_PER_MONTH)-1;
+    let diff=fdoy-c.dayOfYear,year=c.year;
+    if(diff<-3){diff+=GAME_DAYS_PER_YEAR;year++;}
+    if(!best||diff<best.days)best={...f,days:diff,year:year};
   });
   return best;
 }
@@ -14047,31 +14245,105 @@ function doctorName(){
   const d=S.neighbors.find(n=>n.job==="hopital");
   return d?speakerLabel(d):null;
 }
+function addChildToFamily(otherName,otherPerson,opts){
+  opts=opts||{};
+  const s=sim(),L=life();
+  if(s.children.length>=4)return null;
+  const nameEl=$("#child-name");
+  const name=opts.name||(nameEl&&nameEl.value.trim())||
+    pick(["Lila","Noé","Mila","Jules","Alba","Élio","Rose","Milo"]);
+  s.childSeq++;
+  const other=otherPerson||{};
+  const child={id:"enfant-"+s.childSeq,name,age:0,education:0,happy:92,health:95,school:false,
+    x:S.player.x+0.8,y:S.player.y+0.8,tx:S.player.x+0.8,ty:S.player.y+0.8,bubble:"",bubbleUntil:0,
+    color:pick(["#f4b942","#6aa9e9","#e88ca0","#7fb069","#9b7ede"]),
+    hair:Math.random()<0.5?L.look.hair:(other.hair||L.look.hair),
+    skin:Math.random()<0.5?L.look.skin:(other.skin||L.look.skin),scale:0.52};
+  s.children.push(child);
+  S.pop+=1;
+  if(otherPerson&&!otherPerson.remote)
+    bubble(otherPerson,"Bienvenue "+name+" !",6000);
+  bubble(S.player,name,6000);
+  if(opts.announce){
+    chatSys("Naissance dans le quartier : "+pseudo()+" et "+otherName+" accueillent "+name+" ! La ville grandit.");
+    announce(pseudo()+" & "+otherName,"Bienvenue à "+name+" dans notre famille et dans le quartier ! Merci pour vos messages doux.");
+  }else{
+    chatSys("Naissance dans le quartier : "+name+" arrive dans la famille de "+pseudo()+". La ville grandit.");
+  }
+  cityBookAdd("","Naissance de "+name,"Enfant de "+pseudo()+" et "+otherName+", accueilli avec amour à "+city().name+".");
+  feel("","Parent de "+name,18);
+  addRep(6);burst(S.player.x,S.player.y,["#f6c6d9","#ffffff","#f4d35e"]);
+  renderLife();renderRanks();updateHUD();
+  return child;
+}
+function startPregnancy(otherName,otherPerson,opts){
+  opts=opts||{};
+  const s=sim();
+  if(s.pregnancy){
+    toast("Bébé déjà en route · dans "+
+      pregnancyMonthsLeft()+" mois");return false;}
+  if(s.children.length>=4){toast("Famille complète");return false;}
+  const gd=gameDaysNow();
+  s.pregnancy={otherName:otherName,
+    otherPerson:otherPerson?{name:otherPerson.name||otherName,
+      hair:otherPerson.hair||"",skin:otherPerson.skin||"",
+      remote:!!otherPerson.remote}:null,
+    married:!!opts.married,name:opts.name||"",
+    motherName:opts.motherName||pseudo(),
+    motherIsPlayer:opts.motherIsPlayer!==false,
+    startedGameDays:gd,dueGameDays:gd+PREGNANCY_GAME_DAYS};
+  toast("Grossesse · bébé dans 9 mois · 9 jours réels");
+  feel("","Grossesse, bébé dans 9 mois",14);
+  bubble(S.player,"Un bébé dans 9 mois",5000);
+  if(otherPerson&&!otherPerson.remote)
+    bubble(otherPerson,"Un bébé !",5000);
+  renderLife();
+  return true;
+}
+function pregnancyProgress(){
+  const s=S.life&&S.life.sim;
+  if(!s||!s.pregnancy)return 0;
+  return clamp((gameDaysNow()-s.pregnancy.startedGameDays)/
+    PREGNANCY_GAME_DAYS,0,1);
+}
+function pregnancyMonthsLeft(){
+  const s=S.life&&S.life.sim;
+  if(!s||!s.pregnancy)return 0;
+  return Math.max(0,Math.ceil(
+    (s.pregnancy.dueGameDays-gameDaysNow())/GAME_DAYS_PER_MONTH));
+}
+function pregnantAmount(person,isPlayer){
+  const s=S.life&&S.life.sim;
+  if(!s||!s.pregnancy)return 0;
+  if(isPlayer)return s.pregnancy.motherIsPlayer?pregnancyProgress():0;
+  return person&&!s.pregnancy.motherIsPlayer&&
+    s.pregnancy.motherName===person.name?pregnancyProgress():0;
+}
+function checkPregnancyBirth(){
+  const s=S.life&&S.life.sim;
+  if(!s||!s.pregnancy)return false;
+  if(gameDaysNow()<s.pregnancy.dueGameDays)return false;
+  const preg=s.pregnancy;s.pregnancy=null;
+  const child=addChildToFamily(preg.otherName,preg.otherPerson,
+    {announce:preg.married,name:preg.name||undefined});
+  if(child)toast("Naissance : "+child.name+" est là");
+  renderLife();
+  return true;
+}
 function welcomeChild(){
-  const n=partnerOf(),r=romance(),s=sim(),L=life();
+  const n=partnerOf(),r=romance(),s=sim();
   if(r.stage!=="marie"||!n){toast("Après le mariage");return;}
   if(s.children.length>=4){toast("Famille complète");return;}
   const nameEl=$("#child-name");
-  const name=(nameEl&&nameEl.value.trim())||pick(["Lila","Noé","Mila","Jules","Alba","Élio","Rose","Milo"]);
-  confirmBox("Un enfant ?",
-    name,
-    ()=>{
-      s.childSeq++;
-      const child={id:"enfant-"+s.childSeq,name,age:0,education:0,happy:92,health:95,school:false,
-        x:S.player.x+0.8,y:S.player.y+0.8,tx:S.player.x+0.8,ty:S.player.y+0.8,bubble:"",bubbleUntil:0,
-        color:pick(["#f4b942","#6aa9e9","#e88ca0","#7fb069","#9b7ede"]),
-        hair:Math.random()<0.5?L.look.hair:n.hair,skin:Math.random()<0.5?L.look.skin:n.skin,scale:0.52};
-      s.children.push(child);
-      S.pop+=1;
-      bubble(n," Bienvenue "+name+" !",6000);
-      bubble(S.player,""+name,6000);
-      chatSys("Naissance dans le quartier : "+pseudo()+" et "+n.name+" accueillent "+name+" ! La ville grandit.");
-      announce(""+pseudo()+" & "+n.name," Bienvenue à "+name+" dans notre famille et dans le quartier ! Merci pour vos messages doux. ");
-      cityBookAdd("","Naissance de "+name,"Enfant de "+pseudo()+" et "+n.name+", accueilli avec amour à "+city().name+".");
-      feel("","Parent de "+name,18);
-      addRep(6);burst(S.player.x,S.player.y,["#f6c6d9","#ffffff","#f4d35e"]);
-      renderLife();renderRanks();updateHUD();
-    });
+  const name=(nameEl&&nameEl.value.trim())||
+    pick(["Lila","Noé","Mila","Jules","Alba","Élio","Rose","Milo"]);
+  if(s.pregnancy){
+    toast("Bébé déjà en route · dans "+
+      pregnancyMonthsLeft()+" mois");return;}
+  confirmBox("Un enfant ?",name+" · grossesse de 9 mois",
+    ()=>startPregnancy(n.name,n,{married:true,name:name,
+      motherName:playerFemme()?pseudo():n.name,
+      motherIsPlayer:playerFemme()}));
 }
 function childAction(childId,kind){
   const s=sim(),L=life(),child=s.children.find(c=>c.id===childId);if(!child)return;
@@ -14133,12 +14405,12 @@ function advanceSim(days){
   const L=life(),s=sim(),r=romance();
   const beforeStage=stageOfAge(s.age).id;
   const beforeSeason=seasonOf().id;
-  s.dateOffsetDays+=days;
+  s.gameDays=gameDaysNow()+days;s.clockAt=Date.now();
   ensureYard().grass=clamp(ensureYard().grass+days*3.5,0,100);
   L.houseCondition=clamp(L.houseCondition-Math.min(18,days*0.06),18,100);
   S.lots.forEach(lot=>{if(lot.status==="built"&&S.job!==lot.type)
     lot.absenceDays=(lot.absenceDays||0)+days;});
-  const years=days/365;
+  const years=days/GAME_DAYS_PER_YEAR;
   s.age+=years;
   S.neighbors.forEach(n=>{n.age=(n.age||28)+years;});
   s.children.forEach(c=>{
@@ -14150,13 +14422,15 @@ function advanceSim(days){
     c.education+=(c.school?10:4)*years*4;
     c.happy=clamp(c.happy+rnd(-4,6),20,100);
   });
+  s.appliedGameDays=gameDaysNow();
   const season=seasonOf(),fest=nextFestival();
+  s.lastSeasonId=season.id;
   if(season.id!==beforeSeason){
     chatSys(season.icon+" Nouvelle saison à "+city().name+" : "+season.name.toLowerCase()+". "+season.desc);
     feel(season.icon,"Nouvelle saison : "+season.name.toLowerCase(),4);
   }
-  if(days>=80){
-    /* anniversaires de la saison écoulée */
+  if(days>=72){
+    /* anniversaires de la saison écoulée (3 mois du jeu) */
     const bdNeighbor=S.neighbors[0];
     chatSys("Anniversaires dans le quartier : on a fêté "+speakerLabel(bdNeighbor)+" et les voisins de la saison. Gâteaux et chansons au parc !");
     addFriend(bdNeighbor.id,3);
@@ -14168,7 +14442,7 @@ function advanceSim(days){
       if(s.children.length)cityBookAdd("","Anniversaire de "+pseudo()+"",Math.floor(s.age)+" ans, fêté en famille à "+city().name+".");
     }
   }
-  if(s.career.retired&&days>=80){
+  if(s.career.retired&&days>=72){
     earn(60,"retraite douce versée par la cité");
     toast("Retraite · 60 MC");
   }
@@ -14207,7 +14481,62 @@ function advanceSim(days){
   if(fest&&fest.days<=10&&fest.days>=-3){
     toast(fest.icon+" "+fest.name+" "+(fest.days===0?"c'est aujourd'hui":fest.days<0?"vient d'avoir lieu, la fête de saison continue":"approche, dans "+fest.days+" jour(s)")+" : prépare la fête dans le panneau Ma vie !");
   }
+  checkPregnancyBirth();
   renderLife();renderNeighbors();renderRomance();renderRanks();updateHUD();
+}
+/* Le temps passe tout seul, à l'échelle du jeu : âges des
+   habitants et des enfants, saisons, anniversaires, grossesse
+   et naissance, même entre deux visites si la partie est
+   rechargée depuis une sauvegarde. */
+function tickGameTime(){
+  const s=S.life&&S.life.sim;
+  if(!s||s.gameDays==null)return;
+  const gd=gameDaysNow();
+  if(s.appliedGameDays==null)s.appliedGameDays=gd;
+  const delta=gd-s.appliedGameDays;
+  if(delta<0){s.appliedGameDays=gd;return;}
+  const season=seasonOf();
+  if(s.lastSeasonId&&s.lastSeasonId!==season.id&&S.entered){
+    chatSys("Nouvelle saison à "+city().name+" : "+
+      season.name.toLowerCase()+". "+season.desc);
+    feel(season.icon,"Nouvelle saison : "+season.name.toLowerCase(),4);
+  }
+  s.lastSeasonId=season.id;
+  const dayChanged=Math.floor(gd)!==Math.floor(s.appliedGameDays);
+  if(delta>0){
+    s.appliedGameDays=gd;
+    const years=delta/GAME_DAYS_PER_YEAR;
+    const beforeAge=s.age;
+    s.age+=years;
+    S.neighbors.forEach(n=>{n.age=(n.age||28)+years;});
+    s.children.forEach(c=>{
+      const was=c.age;c.age+=years;
+      c.scale=clamp(0.52+c.age*0.028,0.52,0.98);
+      if(was<3&&c.age>=3){
+        chatSys(c.name+" a 3 ans : l'école peut commencer, "+
+          "avec des enseignants joueurs.");
+        cityBookAdd("","Rentrée de "+c.name,
+          c.name+" entre dans l'enfance et découvre l'école.");}
+      if(was<12&&c.age>=12)
+        chatSys(c.name+" entre dans l'adolescence : "+
+          "passions, amis et premiers projets.");
+      if(was<18&&c.age>=18){
+        chatSys(c.name+" devient adulte : métier, maison et "+
+          "vie propre dans la cité !");
+        cityBookAdd("",c.name+" devient adulte",
+          "La nouvelle génération prend sa place à "+city().name+".");
+        S.pop+=2;}
+    });
+    if(Math.floor(s.age)>Math.floor(beforeAge)&&S.entered){
+      s.lastBirthdayYear=Math.floor(s.age);
+      chatSys("Joyeux anniversaire "+pseudo()+" : "+
+        Math.floor(s.age)+" ans, entouré·e de tes voisins !");
+      feel("","Anniversaire entouré·e des voisins",10);
+      burst(S.player.x,S.player.y);
+    }
+  }
+  checkPregnancyBirth();
+  if(dayChanged){updateHUD();if(S.entered)renderLife();}
 }
 function passGeneration(){
   const L=life(),s=sim(),r=romance(),partner=partnerOf();
@@ -14236,7 +14565,7 @@ function passGeneration(){
       s.career={level:1,services:0,retired:false,jobName:""};
       S.job=null;
       s.school={enrolled:s.age<18,xp:0,level:1};
-      s.health=94;s.mood=74;s.illness=null;
+      s.health=94;s.mood=74;s.illness=null;s.pregnancy=null;
       const bd=new Date(Date.now()+30*86400000);s.birthday={m:bd.getMonth()+1,d:bd.getDate()};
       s.lastBirthdayYear=Math.floor(s.age);
       S.pop+=10;
@@ -14265,9 +14594,11 @@ function simHTML(L){
   /* Étapes de vie + temps */
   html+='<div class="card"><div class="row"><h3 class="grow">'+stage.icon+" Vie · génération "+s.generation+'</h3><span class="tag gold">'+Math.floor(s.age)+" ans</span></div>"+
     '<div class="stage-path">'+[[" Enfance",s.age<12],[" Adolescence",s.age>=12&&s.age<18],[" Adulte",s.age>=18&&s.age<65],[" Vieillesse",s.age>=65]].map(([label,on])=>'<span class="'+(on?"on":"")+'">'+label+"</span>").join("")+"</div>"+
-    '<p class="sub">'+dateLabel+" · "+season.icon+" "+season.name+"</p>"+
-    '<div class="row"><button class="btn small" data-sim-advance="91">Saison</button>'+
-    '<button class="btn small ghost" data-sim-advance="365">Année</button>'+
+    '<p class="sub">'+dateLabel+" · "+season.icon+" "+season.name+
+    "<br>1 heure réelle = 1 jour · 1 jour réel = 1 mois · "+
+    "12 jours réels = 1 an</p>"+
+    '<div class="row"><button class="btn small" data-sim-advance="72">Saison</button>'+
+    '<button class="btn small ghost" data-sim-advance="288">Année</button>'+
     (s.age>=60?'<button class="btn small sun" data-sim-generation>Flambeau</button>':"")+"</div>"+
     "</div>";
   /* Émotions, santé, routine */
@@ -14289,6 +14620,16 @@ function simHTML(L){
     html+='<p class="sub">'+pseudo()+' &amp; '+partner.name+"</p>"+
       '<div class="row"><input class="field grow" id="child-name" maxlength="20" placeholder="Prénom" style="width:auto;margin:0">'+
       '<button class="btn small coral" data-sim-child>Enfant</button></div>';
+  }
+  if(s.pregnancy){
+    const left=pregnancyMonthsLeft();
+    const month=Math.min(9,10-left);
+    html+='<p class="sub"><b>Grossesse</b> · '+
+      (s.pregnancy.motherIsPlayer?"tu es enceinte"
+        :escapeHTML(s.pregnancy.motherName)+" est enceinte")+
+      " · mois "+month+" / 9 · bébé dans "+left+" mois"+
+      " · ~"+left+" jour"+(left>1?"s":"")+" réel"+
+      (left>1?"s":"")+"</p>";
   }
   if(s.children.length){
     html+=s.children.map(c=>{
@@ -14319,12 +14660,9 @@ function simHTML(L){
       :s.age<18?"École":"Sans métier")+"</div></div>"+
     (!s.career.retired&&S.job&&s.age>=55?'<button class="btn small sun" data-sim-retire>Retraite</button>':"")+"</div></div>";
   /* Saisons, fêtes, anniversaires */
-  const upcomingBirthdays=S.neighbors.map(n=>{
-    const today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
-    let bd=new Date(d.getFullYear(),n.birthday.m-1,n.birthday.d);
-    if(bd<today)bd=new Date(d.getFullYear()+1,n.birthday.m-1,n.birthday.d);
-    return{n,days:Math.round((bd-today)/86400000)};
-  }).sort((a,b)=>a.days-b.days).slice(0,3);
+  const upcomingBirthdays=S.neighbors.map(n=>({n:n,
+    days:gameDaysUntil(n.birthday.m,n.birthday.d)})
+  ).sort((a,b)=>a.days-b.days).slice(0,3);
   html+='<div class="card"><h3>'+season.icon+" Fêtes</h3>"+
     '<p class="sub">'+season.icon+" <b>"+season.name+"</b>"+
     (fest?"<br>"+fest.icon+" <b>"+fest.name+"</b> "+(fest.days===0?"aujourd'hui":fest.days<0?"il y a "+(-fest.days)+" j":"dans "+fest.days+" j"):"")+
@@ -14432,12 +14770,9 @@ function bindSimHandlers(){
     renderLife();renderNeighbors();
   });
   $$("[data-sim-birthday]").forEach(b=>b.onclick=()=>{
-    const d=simDate(),today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
-    const next=S.neighbors.map(n=>{
-      let bd=new Date(d.getFullYear(),n.birthday.m-1,n.birthday.d);
-      if(bd<today)bd=new Date(d.getFullYear()+1,n.birthday.m-1,n.birthday.d);
-      return{n,days:Math.round((bd-today)/86400000)};
-    }).sort((a,b2)=>a.days-b2.days)[0];
+    const next=S.neighbors.map(n=>({n:n,
+      days:gameDaysUntil(n.birthday.m,n.birthday.d)})
+    ).sort((a,b2)=>a.days-b2.days)[0];
     if(!next)return;
     const n=next.n;
     approachNeighbor(n.id,true);
@@ -15809,6 +16144,14 @@ function intimateRoomNow(){
 }
 const isNaked=()=>!!(S.life&&S.life.naked&&intimateRoomNow());
 function tickUndressGuard(){
+  /* le partenaire présent dans la pièce intime se déshabille
+     aussi ; dès qu'on quitte la pièce, il se rhabille */
+  if(S.life&&S.life.naked&&intimateRoomNow()&&
+     typeof lovePartnerUndress==="function")lovePartnerUndress(true);
+  S.neighbors.forEach(n=>{
+    if(n.naked&&!(S.life&&S.life.naked&&intimateRoomNow()&&
+       typeof loveNeighborHere==="function"&&loveNeighborHere(n)))
+      n.naked=false;});
   /* une animation maison en cours (bain…) ne rhabille pas en
      plein glissement vers l'objet ; sinon, quitter la pièce
      intime rhabille tout de suite */
@@ -15825,6 +16168,7 @@ function setNaked(on){
     toast("Chambre, bureau ou salle de bain seulement");return;
   }
   L.naked=!!on;
+  if(typeof lovePartnerUndress==="function")lovePartnerUndress(!!on);
   if(on){
     const look=L.look||{};
     const femme=look.hairStyle==="long"||look.hairStyle==="chignon";
@@ -15833,6 +16177,252 @@ function setNaked(on){
     bubble(S.player,"!",2600);
   }else toast("Rhabillé·e");
   L.lastContext="";updateContextBar();
+}
+/* ===== Faire l'amour : un homme et une femme nus, pièce intime =====
+   Si un homme et une femme sont nus dans une pièce intime
+   (chambre, bureau, salle de bain, chez soi), l'action
+   « Faire l'amour » apparaît dans le menu Action. S'ils ne
+   sont pas mariés, on les prévient qu'il faut être marié ;
+   s'ils insistent, on les laisse faire, mais la femme a un
+   peu plus de risque d'avoir un bébé. S'ils sont mariés, ils
+   choisissent d'avoir un enfant ou non. Toujours avec
+   l'accord des deux : refus libre, sans conséquence. Moment
+   doux et privé : cœurs, rien de grossier, rien ne se voit
+   depuis l'extérieur de la maison. */
+const LOVE={cooldownUntil:0,pendingRemote:null,lastPromptAt:{}};
+const LOVE_BABY_RISK=0.18; /* un peu plus de risque, pas mariés */
+function playerFemme(){
+  const look=(S.life&&S.life.look)||{};
+  return look.hairStyle==="long"||look.hairStyle==="chignon";
+}
+function personFemme(p){
+  if(!p)return false;
+  if(p.hairStyle)return p.hairStyle==="long"||p.hairStyle==="chignon";
+  return p.id==="lina"||p.id==="chloe";
+}
+function loveRoomAt(x,y){
+  const lv=(S.playerFloor||0)===-1?S.basement:S.levels[S.playerFloor||0];
+  return lv&&typeof roomAt==="function"
+    ?roomAt(lv,Math.floor(x),Math.floor(y)):null;
+}
+function loveChildInRoom(){
+  const s=S.life&&S.life.sim;
+  if(!s||!s.children)return false;
+  const room=loveRoomAt(S.player.x,S.player.y);
+  return s.children.some(c=>{
+    if(Math.hypot(c.x-S.player.x,c.y-S.player.y)>3.2)return false;
+    const cr=loveRoomAt(c.x,c.y);
+    return !room||!cr||cr.name===room.name;});
+}
+function loveNeighborHere(n){
+  const r=gladeRect();if(!r||!n)return false;
+  if(!(n.x>r.x&&n.x<r.x+r.w&&n.y>r.y&&n.y<r.y+r.h))return false;
+  const room=loveRoomAt(S.player.x,S.player.y),nr=loveRoomAt(n.x,n.y);
+  if(room&&nr)return nr.name===room.name;
+  return Math.hypot(n.x-S.player.x,n.y-S.player.y)<2.2;
+}
+function loveCandidate(){
+  /* les deux nus, dans la même pièce intime, un homme et une femme */
+  if(!isNaked())return null;
+  const s=S.life&&S.life.sim;
+  if(s&&s.age!=null&&s.age<18)return null;
+  if(loveChildInRoom())return null;
+  const pf=playerFemme(),L=life();
+  const n=S.neighbors.find(x=>x.naked&&personFemme(x)!==pf&&
+    (x.age==null||x.age>=18)&&loveNeighborHere(x)&&
+    (isPartner(x.id)||(L.friendship[x.id]||0)>=55));
+  if(n)return {person:n,name:n.name,remote:false,
+    married:isSpouse(n.id),femme:personFemme(n)};
+  if(typeof NET!=="undefined"&&NET.online){
+    /* vrai joueur : son état déshabillé n'est jamais diffusé.
+       Chacun vérifie chez lui qu'il est nu dans la pièce :
+       la demande n'est affichée que si c'est le cas des deux. */
+    const rp=[...NET.players.values()].find(x=>x.inside&&
+      personFemme(x)!==pf&&!isBlocked(x.name)&&
+      Math.hypot(x.x-S.player.x,x.y-S.player.y)<6.5);
+    if(rp){
+      const r=romance();
+      return {person:rp,name:rp.name,remote:true,
+        married:r.stage==="marie"&&r.partnerId===rp.name,
+        femme:personFemme(rp)};
+    }
+  }
+  return null;
+}
+function lovePartnerUndress(on){
+  /* ton partenaire, dans la même pièce intime, se déshabille
+     aussi quand tu te déshabilles ; il se rhabille avec toi */
+  const pf=playerFemme(),L=life();
+  S.neighbors.forEach(n=>{
+    if(personFemme(n)===pf)return;
+    if(!(isPartner(n.id)||(L.friendship[n.id]||0)>=55))return;
+    if(on&&loveNeighborHere(n)){
+      const was=n.naked;n.naked=true;
+      if(!was)bubble(n,"!",2600);
+    }else if(!on)n.naked=false;
+  });
+}
+function startMakeLove(){
+  const cand=loveCandidate();
+  if(!cand){
+    toast("Un homme et une femme nus, dans une pièce intime");return;}
+  if(now()<LOVE.cooldownUntil){toast("Un moment pour souffler");return;}
+  if(cand.married){
+    confirmBox("Faire l'amour ?",
+      cand.name+" · vous êtes mariés",
+      ()=>{
+        confirmBox("Un enfant ?",
+          sim().pregnancy
+            ?"Bébé déjà en route · dans "+
+              pregnancyMonthsLeft()+" mois"
+            :sim().children.length>=4
+            ?"Famille complète · sans enfant"
+            :"Vous choisissez ensemble · grossesse de 9 mois",
+          ()=>doMakeLove(cand,"enfant"),
+          {yes:"Avec un enfant",no:"Sans enfant",
+           onNo:()=>doMakeLove(cand,"sans")});
+      },{yes:"Continuer",no:"Annuler"});
+  }else{
+    /* pas mariés : on prévient, insister reste possible */
+    confirmBox("Pas mariés",
+      "Il faut être marié pour faire l'amour. Si vous insistez, "+
+      "on vous laisse faire, mais la femme aura un peu plus de "+
+      "risque d'avoir un bébé.",
+      ()=>doMakeLove(cand,"risque"),
+      {yes:"Insister",no:"Renoncer"});
+  }
+}
+function doMakeLove(cand,mode){
+  const here=loveCandidate();
+  if(!here||here.name!==cand.name){
+    toast("Plus dans la même pièce");return;}
+  cand=here;
+  if(cand.remote){
+    /* vrai joueur : demande privée, il accepte ou refuse librement */
+    if(!(typeof NET!=="undefined"&&NET.online)){
+      toast("Hors ligne");return;}
+    LOVE.pendingRemote={name:cand.name,mode:mode,at:now()};
+    netSendChat("[moment-demande] "+encodeURIComponent(cand.name)+
+      " "+({enfant:0,sans:1,risque:2}[mode]||1),true)
+      .then(()=>toast("Demande envoyée à "+cand.name+
+        " · en attente de sa réponse"))
+      .catch(()=>{LOVE.pendingRemote=null;
+        toast("Demande non envoyée");});
+    setTimeout(()=>{
+      if(LOVE.pendingRemote&&LOVE.pendingRemote.name===cand.name&&
+         now()-LOVE.pendingRemote.at>30000)LOVE.pendingRemote=null;
+    },31000);
+    return;
+  }
+  const n=cand.person,L=life();
+  const accept=cand.married||isPartner(n.id)||
+    (L.friendship[n.id]||0)>=68||Math.random()<0.5;
+  bubble(S.player,"Je t'aime",3500);
+  setTimeout(()=>{
+    if(!accept){
+      bubble(n,"Pas ce soir, d'accord ?",4500);
+      toast(n.name+" refuse en douceur, sans conséquence");
+      return;
+    }
+    playLoveMoment(cand,mode);
+  },900);
+}
+function playLoveMoment(cand,mode){
+  LOVE.cooldownUntil=now()+45000;
+  const L=life(),n=cand.person;
+  S.player.pose={kind:"amour",until:now()+6500};
+  S.player.expressionKind="amoureux";
+  S.player.expressionUntil=now()+6500;
+  bubble(S.player,"Je t'aime",5000);
+  if(n){
+    n.expression="amoureux";
+    setTimeout(()=>{if(n.expression==="amoureux")n.expression="sourire";},
+      6500);
+    bubble(n,"Je t'aime aussi",5000);
+    if(!cand.remote){
+      n.tx=S.player.x+0.55;n.ty=S.player.y+0.25;
+      n.wanderAt=now()+20000;
+    }
+  }
+  [0,700,1400].forEach((d,i)=>setTimeout(()=>
+    burst(S.player.x+(i-1)*0.4,S.player.y,
+      ["#e88ca0","#f6c6d9","#d64550","#ffffff"]),d));
+  L.needs.social=clamp(L.needs.social+18,0,100);
+  L.needs.loisirs=clamp(L.needs.loisirs+14,0,100);
+  L.needs.fatigue=clamp(L.needs.fatigue-4,0,100);
+  if(!cand.remote){
+    addFriend(n.id,6);
+    if(isPartner(n.id))romance().coupleActs++;
+  }
+  feel("","Moment à deux avec "+cand.name,12);
+  toast("Moment à deux avec "+cand.name);
+  setTimeout(()=>loveBabyRoll(cand,mode),3000);
+  renderLife();
+}
+function loveBabyRoll(cand,mode){
+  /* le bébé arrive chez la femme : en ligne, c'est son client
+     qui l'accueille dans sa famille */
+  if(cand.remote&&!playerFemme())return;
+  if(mode==="sans"){toast("Sans enfant, comme choisi");return;}
+  if(sim().children.length>=4){toast("Famille complète");return;}
+  if(mode==="enfant"||Math.random()<LOVE_BABY_RISK){
+    startPregnancy(cand.name,cand.person,
+      {married:cand.married,
+       motherName:playerFemme()?pseudo():cand.name,
+       motherIsPlayer:playerFemme()});
+  }else toast("Pas de bébé cette fois");
+}
+function netHandleLove(m){
+  const match=/^\[moment-(demande|oui|non)\]\s+(\S+)(?:\s+([012]))?$/
+    .exec(String(m.message||"").trim());
+  if(!match)return false;
+  const [,kind,targetRaw,modeCode]=match;
+  const modeRaw=["enfant","sans","risque"][+modeCode||1];
+  let target=targetRaw;
+  try{target=decodeURIComponent(targetRaw);}catch(e){}
+  if(target!==pseudo()||m.pseudo===pseudo())return true;
+  const sender=m.pseudo;
+  if(kind==="oui"||kind==="non"){
+    const p=LOVE.pendingRemote;
+    if(!p||p.name!==sender||now()-p.at>30000)return true;
+    LOVE.pendingRemote=null;
+    if(kind==="non"){
+      toast(sender+" refuse en douceur, sans conséquence");
+      return true;
+    }
+    const cand=loveCandidate();
+    if(cand&&cand.remote&&cand.name===sender)
+      playLoveMoment(cand,p.mode);
+    else toast("Plus dans la même pièce");
+    return true;
+  }
+  /* demande : seulement si les deux sont nus dans la pièce,
+     sinon rien ne s'affiche, jamais de proposition forcée */
+  const cand=loveCandidate();
+  if(!cand||!cand.remote||cand.name!==sender)return true;
+  if(now()-(LOVE.lastPromptAt[sender]||0)<20000)return true;
+  LOVE.lastPromptAt[sender]=now();
+  const mode=cand.married
+    ?(modeRaw==="enfant"?"enfant":"sans"):"risque";
+  const text=cand.married
+    ?sender+" · vous êtes mariés · "+
+      (mode==="enfant"?"avec un enfant":"sans enfant")
+    :"Il faut être marié pour faire l'amour. Si vous insistez, "+
+      "on vous laisse faire, mais la femme aura un peu plus de "+
+      "risque d'avoir un bébé.";
+  confirmBox("Faire l'amour ?",text,
+    ()=>{
+      const again=loveCandidate();
+      if(!again||!again.remote||again.name!==sender){
+        toast("Plus dans la même pièce");return;}
+      netSendChat("[moment-oui] "+encodeURIComponent(sender)+
+        " "+({enfant:0,sans:1,risque:2}[mode]||1),true).catch(()=>{});
+      playLoveMoment(again,mode);
+    },
+    {yes:cand.married?"Accepter":"Insister",no:"Refuser",
+     onNo:()=>{netSendChat("[moment-non] "+
+       encodeURIComponent(sender),true).catch(()=>{});}});
+  return true;
 }
 const CTX_ICON_PATHS={
   "enter-home":'<path d="M8 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16"/><path d="M4 21h16"/><circle cx="13.5" cy="12" r="1" fill="currentColor"/>',
@@ -15879,6 +16469,8 @@ const CTX_ICON_PATHS={
   "exit-vehicle":'<path d="M5 16l1.5-6A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 2L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.6"/><circle cx="16.5" cy="20" r="1.6"/>',
   vehicle:'<path d="M5 16l1.5-6A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 2L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.6"/><circle cx="16.5" cy="20" r="1.6"/>',
   biome:'<path d="M12 21V10M12 10C12 6 9 3 5 3c0 4 3 7 7 7zm0 0c0-4 3-7 7-7 0 4-3 7-7 7z"/>',
+  "gather-flower":'<path d="M12 21v-8"/><circle cx="12" cy="8" r="2.2"/><circle cx="7.6" cy="10.4" r="2.2"/><circle cx="16.4" cy="10.4" r="2.2"/><circle cx="9.2" cy="5.2" r="2.2"/><circle cx="14.8" cy="5.2" r="2.2"/>',
+  "replant-flower":'<path d="M4 20h16M7 20c0-3 2-5 5-5s5 2 5 5"/><path d="M12 15v-5"/><circle cx="12" cy="7" r="2.4"/>',
   report:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
   block:'<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>',
   ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.7"/><circle cx="12" cy="16" r=".6" fill="currentColor"/>',
@@ -15898,6 +16490,7 @@ const CTX_ICON_PATHS={
   "gold-touch":'<circle cx="9" cy="15" r="5"/><path d="M9 12.5v5M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8-1.8-.7 1.8-.7zM19 11l.5 1.3 1.3.5-1.3.5L19 14.6l-.5-1.3-1.3-.5 1.3-.5z"/>',
   "change-look":'<path d="M5 4h14l-1.5 7h-11z"/><path d="M7 11l-2 9M17 11l2 9M7 15h10"/>',
   undress:'<path d="M8 4 4 8l3 2v10h10V10l3-2-4-4a4 4 0 0 1-8 0z"/><path d="M7 15h10"/>',
+  "make-love":'<path d="M12 20s-7-4.5-9-9C1.5 7.5 4 4 7.5 4c2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21 11c-2 4.5-9 9-9 9z"/>',
   dress:'<path d="M8 4 4 8l3 2v10h10V10l3-2-4-4a4 4 0 0 1-8 0z"/><path d="m9.5 14 2 2 3.5-4"/>',
   warm:'<path d="M12 3c1 4-3 5.5-3 9a3.5 3.5 0 0 0 7 0c0-2-1.5-3-2-5 2.5 1.5 4 4 4 6.5A6 6 0 0 1 6 13.5C6 8 10.5 6.5 12 3z"/>',
   "far-parcel":'<path d="M4 20V9l8-5 8 5v11"/><path d="M2 20h20M9 20v-6h6v6"/>',
@@ -15945,6 +16538,12 @@ function contextActions(){
        bureau, salle de bain. Jamais partout. */
     const intimate=roomKind==="chambre"||roomKind==="bureau"||
       roomKind==="bain";
+    /* un homme et une femme nus dans la pièce intime :
+       Faire l'amour, Se rhabiller, Sortir */
+    if(intimate&&L.naked&&typeof loveCandidate==="function"&&
+       loveCandidate())
+      return [["make-love","Faire l'amour"],
+        ["dress","Se rhabiller"],["exit-inside","Sortir"]];
     /* Les actions de l'objet le plus proche d'abord : c'est le
        joueur qui les déclenche en cliquant sur Action — Bain
        près de la baignoire, Lire près des livres — rien ne
@@ -16078,6 +16677,12 @@ function contextActions(){
   }
   /* Cabane de forêt : niveau d'exploration élevé, hors parcelle, hors ville */
   if(typeof cabinActions==="function")cabinActions(acts,px,py);
+  /* dans ton jardin : cueillir une fleur, ou replanter celle du sac */
+  if(inOwned(Math.floor(px),Math.floor(py))){
+    acts.unshift(["gather-flower","Cueillir une fleur"]);
+    if(L.inventory.some(it=>it.id==="fleur"))
+      acts.unshift(["replant-flower","Replanter"]);
+  }
   /* herbe haute chez toi : Tondre, pictogramme tondeuse */
   if(inOwned(Math.floor(px),Math.floor(py))&&grassLevel()>=42)
     acts.unshift(["mow","Tondre"]);
@@ -16142,6 +16747,7 @@ function runContextAction(id){
     case "warm":startHomeAction("warm");break;
     case "undress":setNaked(true);break;
     case "dress":setNaked(false);break;
+    case "make-love":startMakeLove();break;
     case "bike-on":L.ridingBike=true;L.bikeWith=true;S.player.pose=null;
       if(typeof asmrPlay==="function")asmrPlay("bikeBell");
       toast("En selle · plus vite en ville");break;
@@ -16190,6 +16796,8 @@ function runContextAction(id){
     case "travel-city":if(typeof travelToCity==="function")travelToCity(S.cityId==="valfleur"?"riveclaire":"valfleur");break;
     case "showcase":{setTab("city");renderCity();break;}
     case "biome":if(typeof runBiomeAction==="function")runBiomeAction(arg);break;
+    case "gather-flower":gatherFound("quartier");break;
+    case "replant-flower":replantFlower();break;
     case "drink-fountain":L.needs.soif=100;L.needs.hygiene=clamp(L.needs.hygiene+3,0,100);bubble(S.player,"",3500);if(typeof asmrPlay==="function")asmrPlay("water");toast("Eau fraîche ✓");break;
     case "sit":{
       const hr2=gladeRect();
@@ -16554,6 +17162,7 @@ function tickLife(t){
   if(!S.life)return;
   const L=S.life;
   tickPresence(t);
+  if(typeof tickGameTime==="function")tickGameTime();
   updateWeatherUI();
   if(!L.weatherAt||t-L.weatherAt>600000){L.weatherAt=t;fetchWeather();}
   const dt=Math.min(2,(t-(L.lastNeedTick||t))/1000);
@@ -18383,11 +18992,11 @@ const INFO_TEXT={
   contest:"Plus belle maison\nChaque semaine, inscris ta maison, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.\n\nExploration et distance\nBâtir loin de la fontaine se débloque en explorant : niveau 1, le cœur du parc ; puis les quartiers proches, les quartiers lointains, presque partout. Une parcelle verrouillée affiche le niveau requis sur la carte et sur place. Sur place, Action → Acquérir, prix validé avant tout débit.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
-  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : c'est toi qui déclenches, en cliquant sur Action près de l'objet puis sur l'action voulue. Rien ne démarre en s'approchant, en touchant l'objet ou en se plaçant dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
+  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : c'est toi qui déclenches, en cliquant sur Action près de l'objet puis sur l'action voulue. Rien ne démarre en s'approchant, en touchant l'objet ou en se plaçant dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nInventaire\nCinq éléments maximum par personnage, en cinq pictogrammes, dans Ma vie. Cueille et ramasse des choses trouvées : Action → Cueillir en forêt et dans la plaine, Pêcher à la rivière, Ramasser à la plage et en montagne, ou les zones d'Explorer. Revends chaque élément en MC, offre-le, ou jette-le pour libérer un emplacement. Une fleur ramassée peut s'offrir à une femme tout près, se revendre, ou se replanter dans ton jardin.\n\nTorche\nLa torche, dans Action ou dans l'inventaire, allume ou éteint la lampe.\n\nTemps du jeu\nCalendrier interne, affiché sous le nom de la ville : jour, mois, année et saison du jeu. 1 heure réelle = 1 jour, 24 heures = 1 mois, 1 jour réel = 1 mois, 12 jours réels = 1 an. Les âges, les saisons et les grossesses suivent cette échelle : une saison dure 3 jours réels, une grossesse 9 mois du jeu, soit 9 jours réels.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, en haut de la messagerie Discuter à côté des conversations, ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
   powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, ligne en haut à gauche avec le nom du pouvoir, le temps restant et, selon le pouvoir, la hauteur en mètres, la vitesse ou le multiplicateur de pièces.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Sur la même ligne que le pouvoir et son compteur, les ronds + − 0 pendant le vol et la grimpée : + monte, − descend (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier), 0 te repose au sol ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, ×2 MC/min, toucher les gens pour augmenter la leur. Super rapide : vitesse ×2,3, porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
-  change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nDans les pièces intimes seulement — chambre, bureau ou salle de bain, chez toi : Action → Se déshabiller. En slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais partout : dès que tu quittes la pièce intime, tu es rhabillé. Se rhabiller quand tu veux, par Action.",
+  change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nDans les pièces intimes seulement — chambre, bureau ou salle de bain, chez toi : Action → Se déshabiller. En slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais partout : dès que tu quittes la pièce intime, tu es rhabillé. Se rhabiller quand tu veux, par Action.\n\nFaire l'amour\nSi un homme et une femme sont nus dans une pièce intime, Action → Faire l'amour. Pas mariés : on vous prévient qu'il faut être marié ; si vous insistez, on vous laisse faire, mais la femme a un peu plus de risque d'avoir un bébé. Mariés : vous choisissez d'avoir un enfant ou non. Toujours avec l'accord des deux, refus libre. Un bébé, c'est une grossesse de 9 mois du jeu : 9 jours réels, ventre qui grandit, puis la naissance.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
   map:"Carte\nParc central et quartiers, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance.\n\nExploration\nChaque personne a son pourcentage d'exploration, sous le nom de la ville et sur la carte : en clair les zones que tu as découvertes en marchant, en foncé celles qui restent à découvrir, sur le terrain comme sur la carte. Plus ton niveau d'exploration monte, plus tu peux bâtir loin de la fontaine : le cercle violet de la carte montre ton rayon, les parcelles des quartiers se débloquent niveau par niveau. Au niveau 5, tu peux construire une cabane dans la forêt, hors parcelle et hors ville. Pendant un super-pouvoir, la zone découverte s'élargit : l'exploration compte plus vite."
@@ -19001,23 +19610,21 @@ function collectWorldEntities(draws,season,treeCol){
   }
 }
 function biomeAction(px,py){
-  if(inRect(px,py,RECT.park))return null;
   const k=biomeAt(px,py);
-  if(k==="river"||k==="bank")return ["biome:river","Écouter la rivière"];
-  if(k==="beach"||k==="sea")return ["biome:beach","Marcher sur la plage"];
-  if(k==="forest")return ["biome:forest","Écouter la forêt"];
-  if(k==="mountain"||k==="foothill"||k==="snow")return ["biome:mountain","Regarder la montagne"];
-  if(k==="plain")return ["biome:plain","Respirer la plaine"];
+  /* cueillir et ramasser des choses trouvées, dans l'inventaire de cinq */
+  if(k==="forest"||k==="foothill")return ["biome:"+k,"Cueillir"];
+  if(k==="plain"||k==="quartier")return ["biome:"+k,"Cueillir des fleurs"];
+  if(k==="river")return ["biome:river","Pêcher"];
+  if(k==="bank"||k==="beach"||k==="mountain"||k==="snow")
+    return ["biome:"+k,"Ramasser"];
   return null;
 }
 function runBiomeAction(kind){
-  const texts={river:"La rivière chante doucement.",beach:"Sable doux, mer au loin.",
-    forest:"Vent dans les arbres, oiseaux au loin.",mountain:"La montagne veille au nord.",
-    plain:"La plaine respire, fleurs partout."};
-  bubble(S.player,texts[kind]||"",3800);
   if(typeof asmrPlay==="function")
-    asmrPlay(kind==="river"?"water":kind==="beach"?"waves":kind==="forest"?"leaves":"birds");
-  life().needs.loisirs=clamp(life().needs.loisirs+8,0,100);
+    asmrPlay(kind==="river"?"water":kind==="beach"?"waves":
+      kind==="forest"?"leaves":"birds");
+  life().needs.loisirs=clamp(life().needs.loisirs+4,0,100);
+  gatherFound(kind);
 }
 function goHome(){
   if(S.cityId!==(S.homeCityId||"valfleur")){
@@ -19265,6 +19872,9 @@ function explHudText(){
 function syncExplorationUI(){
   const sub=$("#hud-city-sub");
   if(sub&&S.entered)sub.textContent=explHudText();
+  const cal=$("#hud-calendar");
+  if(cal&&typeof gameDateShort==="function")
+    cal.textContent=gameDateShort();
   if($("#map-overlay")&&$("#map-overlay").classList.contains("open"))
     drawCityMap();
   else syncMapExploration();
@@ -20976,6 +21586,9 @@ function netApplyPresence(list){
     n.skin=a.peau||"#f2c9a4";
     n.hair=a.cheveuxCouleur||"#3a2a1a";
     n.action=pr.action||"debout";
+    /* aucun état intime n'est diffusé : ni nu, ni conjoint.
+       Seule l'apparence visible du cube circule. */
+    n.hairStyle=a.styleCheveux||pr.styleCheveux||n.hairStyle||"court";
     n.explPct=Number.isFinite(Number(pr.exploration))?clamp(Number(pr.exploration),0,100):null;
     n.explLevel=Number.isFinite(Number(pr.niveauExploration))
       ?clamp(Math.round(Number(pr.niveauExploration)),1,6):null;
@@ -20998,6 +21611,9 @@ function netApplyChatMsg(m,prime){
   m.message=String(m.message||"").slice(0,300);
   if(/^\[(signalement|idee-maitre)\]\s/.test(String(m.message||""))){
     /* signalements et idées au Maître du jeu : jamais affichés aux autres */
+    NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
+  if(/^\[moment-(demande|oui|non)\]\s/.test(String(m.message||""))){
+    if(!prime&&typeof netHandleLove==="function")netHandleLove(m);
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
   if(typeof netHandleAnnonce==="function"&&netHandleAnnonce(m)){
     NET.chatSeen.add(m.id);NET.lastChat=Math.max(NET.lastChat,m.id);return;}
@@ -21116,6 +21732,9 @@ function netPresencePayload(){
     interieur:(inHouse||L.inside)?1:0,
     yaw:Math.round(Math.atan2(S.player.face.x,S.player.face.y)*100)/100,
     action:action,tenue:tenue,
+    /* apparence visible seulement : jamais l'état déshabillé,
+       jamais le conjoint, dans la présence diffusée à tous */
+    styleCheveux:look.hairStyle||"court",
     exploration:(typeof explPct==="function"?Math.round(explPct()*10)/10:0),
     niveauExploration:(typeof explLevelInfo==="function"?explLevelInfo().level:1)};
 }
@@ -21136,11 +21755,11 @@ async function netPresenceBeat(){
 }
 /* Securite : un message, une annonce ou un nom ne contient jamais
    d'instruction executee. Les protocoles internes ([offre-...],
-   [annonce], [signalement], [idee-maitre]) ne partent que du code
+   [annonce], [signalement], [idee-maitre], [moment-...]) ne partent que du code
    du jeu, jamais d'un texte tape par un joueur. */
 async function netSendChat(text,internal){
   text=String(text||"").slice(0,400);
-  if(!internal&&/^\[(offre|annonce|signalement|idee-maitre)/i.test(text.trim()))
+  if(!internal&&/^\[(offre|annonce|signalement|idee-maitre|moment)/i.test(text.trim()))
     throw new Error("protocole reserve");
   const msg=await netApi("POST","/api/chat",
     {pseudo:pseudo(),message:String(text||"").slice(0,180)});
