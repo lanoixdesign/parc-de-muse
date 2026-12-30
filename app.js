@@ -201,6 +201,7 @@ const world = { objects: new Map(), elements: new Map(), players: new Map(), clo
   isoMeubles: new Map(), // v51 : cle interieur|meuble -> position journalisee
   chasses: new Map(), // chasses au tresor des joueurs, journalisees
   chassesAtoutDernier: new Map(), // createur -> dernier atout publie (quota semaine)
+  biensPublics: { villes: {}, origines: {} }, // mobilier public, registre, journalises
   // v26 : date d'entrée en vigueur de la règle d'ancienneté
   // pour voter, journalisée une fois (voir plus bas). Les joueurs
   // déjà présents avant cette date gardent leur droit de vote.
@@ -4194,6 +4195,7 @@ function apply(ev) {
     }
   }
   if (ev.type === 'chasse') appliquerChasse(ev, p);
+  if (ev.type === 'bien-public') appliquerBienPublic(ev, p);
   if (ev.type === 'attraction-billet') {
     if (!Array.isArray(p.billetsAttractions)) p.billetsAttractions = [];
     const cleBillet = ev.ville + '|' + ev.attraction + '|' + ev.tourDebut;
@@ -5287,6 +5289,25 @@ function loadJournal() {
 // Défini avant la relecture du journal : filtrer() sert aussi à
 // nettoyer les pages de livre et les titres relus au démarrage.
 const MOTS_GROSSIERS = ['merde','putain','connard','connasse','salope','encule','enculé','bite','couille','couilles','nique','fdp','pute','batard','bâtard','chier','bordel','con','conne','abruti','abrutie','debile','débile','imbecile','imbécile','ordure','enfoire','enfoiré','salaud','pouffiasse','branleur','branleuse','couillon','couillonne','trouduc','trou du cul','fils de pute','ta gueule','ferme ta gueule','fuck','fucking','shit','bitch','asshole','bastard','dick','pussy','whore','slut','motherfucker'];
+const PUB_VILLES = ['valfleur', 'riveclaire'];
+const PUB_TYPES_SERVEUR = ['lampadaire','banc','poubelle','feu',
+  'jardiniere','table','tapis','bras'];
+const PUB_NOMS = { lampadaire: 'Lampadaire', banc: 'Banc',
+  poubelle: 'Poubelle', feu: 'Feu de camp', jardiniere: 'Jardinière',
+  table: 'Table', tapis: 'Tapis automatique', bras: 'Bras robotisé',
+  incinerateur: 'Incinérateur' };
+const PUB_OUTILS = { hache: 60, pioche: 55, canne: 50, pelle: 40,
+  arrosoir: 30, marteau: 45, brouette: 70, seau: 20, corde: 35,
+  bras: 150, torche: 25 };
+const PUB_DOUCEURS = { bonbon: 3, chocolat: 8, sandwich: 16,
+  soupe: 13, fromage: 11, jus: 8, cafe: 7, limonade: 7, pomme: 5,
+  pain: 9, gateau: 12, miel: 14 };
+const PUB_COULEURS = ['#8a5a3b','#315c49','#46617a','#7a3049',
+  '#b08a45','#e9e2cf'];
+const PUB_MONDE = { minX: -84, maxX: 120, minY: -66, maxY: 96 };
+const PUB_FONTAINE = { x: 17.5, y: 12.5 };
+const PUB_PORTES = { est: { x: 71, y: 17 }, ouest: { x: -35, y: 17 } };
+const PUB_MAX_ITEMS_VILLE = 160, PUB_MAX_ITEMS_JOUEUR = 40;
 loadJournal();
 
 function record(ev) {
@@ -5945,6 +5966,824 @@ function traiterAttractions(res, pseudo, body) {
   return send(res, 200, { ok: true, debut: tour.debut,
     serveurMaintenant: t, tour: tourPublique(attraction, tour) });
 }
+
+
+// --- Biens publics, boutique d'outils et douceurs ---
+// Contrat client : POST /api/biens-publics et POST /api/boutique
+// {machineId,pseudo,ville,action,...} (le client construit envoie
+// tout a /api/biens-publics, les deux routes partagent ce handler).
+// Mobilier, registre public, kit tapis, bras, feu, pollution,
+// sanctions et comptes outils/sac sont journalises (type
+// 'bien-public') et survivent au redemarrage. L'historique public
+// n'est jamais efface : retirer un bien y reste inscrit, avec qui.
+// Population d'une ville = comptes dont c'est la ville d'origine
+// (premiere ville declaree, immuable ensuite) ; debloquages :
+// kit tapis des 2 habitants, carres moins chers des 10, bras des
+// 10, paquebot horizon affiche a 100, aucun achat possible.
+function etatVillePub(ville) {
+  if (!world.biensPublics.villes[ville])
+    world.biensPublics.villes[ville] = { items: {}, log: [], seq: 0,
+      pollution: 0, pollutionAt: 0, rainUntil: 0, rainDanceAt: 0,
+      reports: {}, sanctions: {}, examens: {}, discovered: {} };
+  return world.biensPublics.villes[ville];
+}
+function comptePub(p) {
+  if (!p.biensCompte || typeof p.biensCompte !== 'object')
+    p.biensCompte = { kit: false, carres: 0,
+      origines: { kit: 0, achat: 0, fer: 0 }, outils: {}, sac: {},
+      recolteAt: {} };
+  const c = p.biensCompte;
+  if (!c.origines) c.origines = { kit: 0, achat: 0, fer: 0 };
+  if (!c.outils) c.outils = {};
+  if (!c.sac) c.sac = {};
+  if (!c.recolteAt) c.recolteAt = {};
+  if (!Number.isFinite(c.carres) || c.carres < 0) c.carres = 0;
+  return c;
+}
+function populationVillePub(ville) {
+  let n = 0;
+  for (const v of Object.values(world.biensPublics.origines))
+    if (v === ville) n++;
+  return n;
+}
+function pollutionPub(V, t) {
+  const mins = Math.max(0, (t - (V.pollutionAt || t)) / 60000);
+  if (mins > 0) {
+    const pluie = V.rainUntil > t;
+    V.pollution = Math.max(0, Math.min(100,
+      (V.pollution || 0) - mins * (pluie ? 0.9 : 0.22)));
+    V.pollutionAt = t;
+  }
+  return Math.round((V.pollution || 0) * 10) / 10;
+}
+function journalPub(V, ev, act, item, detail, bad) {
+  V.log.push({ id: ++V.seq, at: Date.parse(ev.at) || Date.now(),
+    who: ev.player, act, type: item ? item.type : null,
+    itemId: item ? item.id : null,
+    x: item ? Math.round(item.x * 10) / 10 : null,
+    y: item ? Math.round(item.y * 10) / 10 : null,
+    detail: filtrer(nettoyerTexte(detail, 140).replace(/[<>]/g, '')),
+    bad: !!bad });
+  if (V.log.length > 5000) V.log.splice(0, V.log.length - 5000);
+}
+function appliquerBienPublic(ev, p) {
+  // Relecture defensive : bornes reverifiees, jamais de debit sans
+  // solde, jamais de kit en double, historique jamais efface.
+  p.biensCompte = JSON.parse(JSON.stringify(p.biensCompte || {}));
+  const compte = comptePub(p);
+  const ville = PUB_VILLES.includes(ev.ville) ? ev.ville : null;
+  if (ev.action === 'origine') {
+    if (ville && !world.biensPublics.origines[clePseudo(ev.player)])
+      world.biensPublics.origines[clePseudo(ev.player)] = ville;
+    return;
+  }
+  if (!ville) return;
+  const V = etatVillePub(ville);
+  const t = Date.parse(ev.at) || Date.now();
+  const item = ev.itemId ? V.items[ev.itemId] : null;
+  const debiter = (montant, typeHist) => {
+    montant = Math.max(0, Math.floor(Number(montant) || 0));
+    if (montant > 0 && soldeCCJoueur(p) < montant) return false;
+    if (montant > 0) {
+      normaliserEconomie(p); p.ccDepenses += montant;
+      pousserHistoriqueCC(p, { type: typeHist, at: ev.at, montant,
+        soldeApres: soldeCCJoueur(p) });
+    }
+    return true;
+  };
+  if (ev.action === 'kit-tapis') {
+    if (compte.kit) return; // un seul kit par compte, atomique
+    compte.kit = true; compte.carres += 10; compte.origines.kit += 10;
+    journalPub(V, ev, 'participation', null,
+      'Kit tapis récupéré à la boutique · 10 carrés + interrupteur',
+      false);
+    return;
+  }
+  if (ev.action === 'acheter-carres') {
+    const n = Math.max(1, Math.min(20, Math.floor(Number(ev.n) || 0)));
+    if (ev.origine === 'fer') {
+      if ((compte.sac.fer || 0) < n) return;
+      compte.sac.fer -= n; compte.origines.fer += n;
+    } else {
+      if (!debiter(ev.montant, 'boutique-carres')) return;
+      compte.origines.achat += n;
+    }
+    compte.carres += n;
+    journalPub(V, ev, 'participation', null,
+      n + ' carré(s) de tapis · ' +
+      (ev.origine === 'fer' ? 'fer de la mine' : 'boutique'), false);
+    return;
+  }
+  if (ev.action === 'acheter-outil') {
+    const outil = String(ev.outil || '');
+    if (!(outil in PUB_OUTILS) || compte.outils[outil]) return;
+    if (!debiter(PUB_OUTILS[outil], 'boutique-outil')) return;
+    compte.outils[outil] = t;
+    return;
+  }
+  if (ev.action === 'acheter-douceur') {
+    const objet = String(ev.objet || '');
+    if (!(objet in PUB_DOUCEURS)) return;
+    if (!debiter(PUB_DOUCEURS[objet], 'boutique-douceur')) return;
+    compte.sac[objet] = (compte.sac[objet] || 0) + 1;
+    return;
+  }
+  if (ev.action === 'acheter-buche') {
+    if (!debiter(6, 'boutique-buche')) return;
+    compte.sac.buche = (compte.sac.buche || 0) + 1;
+    return;
+  }
+  if (ev.action === 'recolter') {
+    const quoi = ev.quoi === 'fer' ? 'fer' : 'buche';
+    const plafond = quoi === 'fer' ? 20 : 10;
+    if ((compte.sac[quoi] || 0) >= plafond) return;
+    compte.sac[quoi] = (compte.sac[quoi] || 0) + 1;
+    compte.recolteAt[quoi] = t;
+    return;
+  }
+  if (ev.action === 'creer' && ev.item &&
+      typeof ev.item === 'object') {
+    const brut = ev.item;
+    if (!PUB_TYPES_SERVEUR.includes(brut.type) ||
+        V.items[brut.id]) return;
+    const it = { id: String(brut.id).slice(0, 60), type: brut.type,
+      x: Number(brut.x), y: Number(brut.y),
+      rot: [0,1,2,3].includes(brut.rot) ? brut.rot : 0,
+      color: PUB_COULEURS.includes(brut.color) ? brut.color
+        : PUB_COULEURS[0],
+      by: ev.player, at: t, size: 1, fuelUntil: 0, trash: 0,
+      smokeUntil: 0 };
+    if (!Number.isFinite(it.x) || !Number.isFinite(it.y)) return;
+    if (it.type === 'tapis') {
+      it.x2 = Number(brut.x2); it.y2 = Number(brut.y2);
+      it.carres = Math.ceil(Math.hypot(it.x2 - it.x, it.y2 - it.y));
+      if (!Number.isFinite(it.x2) || !Number.isFinite(it.y2) ||
+          it.carres < 2 || compte.carres < it.carres) return;
+      compte.carres -= it.carres;
+      it.sens = 0; it.obj = null; it.objT = 0; it.objAt = 0;
+    }
+    if (it.type === 'bras') {
+      it.ax = Number(brut.ax); it.ay = Number(brut.ay);
+      it.x2 = Number(brut.x2); it.y2 = Number(brut.y2);
+      if (![it.ax, it.ay, it.x2, it.y2].every(Number.isFinite)) return;
+      it.on = false; it.carry = null; it.phase = 0; it.angle = 0;
+      it.onAt = 0;
+    }
+    V.items[it.id] = it;
+    journalPub(V, ev, 'creation', it,
+      PUB_NOMS[it.type] + ' créé' +
+      (it.type === 'tapis' ? ' · ' + it.carres + ' carrés' : ''), false);
+    return;
+  }
+  if (!item && !['signaler','examen','decision','chemin']
+      .includes(ev.action)) return;
+  if (ev.action === 'deplacer' && item) {
+    const de = { x: item.x, y: item.y };
+    const nx = Number(ev.x), ny = Number(ev.y);
+    if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
+    if (item.type === 'tapis') {
+      const nx2 = Number(ev.x2), ny2 = Number(ev.y2);
+      if (!Number.isFinite(nx2) || !Number.isFinite(ny2)) return;
+      const carres = Math.ceil(Math.hypot(nx2 - nx, ny2 - ny));
+      const diff = carres - (item.carres || 0);
+      if (carres < 2) return;
+      if (diff > 0) {
+        if (compte.carres < diff) return;
+        compte.carres -= diff;
+      } else if (diff < 0 && item.by === ev.player)
+        compte.carres += -diff;
+      item.x2 = nx2; item.y2 = ny2; item.carres = carres;
+      item.sens = 0;
+    }
+    if (item.type === 'bras') {
+      const dx = nx - item.x, dy = ny - item.y;
+      item.ax += dx; item.ay += dy; item.x2 += dx; item.y2 += dy;
+      item.on = false;
+    }
+    item.x = nx; item.y = ny;
+    const autre = item.by && item.by !== ev.player;
+    journalPub(V, ev, 'deplacement', item,
+      (autre ? 'Bien de ' + item.by + ' · ' : '') + 'de (' +
+      Math.round(de.x) + ', ' + Math.round(de.y) + ') à (' +
+      Math.round(nx) + ', ' + Math.round(ny) + ')', autre);
+    return;
+  }
+  if (ev.action === 'modifier' && item) {
+    const autre = item.by && item.by !== ev.player;
+    if (ev.type === 'incinerateur') {
+      if (item.type !== 'feu') return;
+      item.type = 'incinerateur';
+      V.discovered.incinerateur = true;
+      journalPub(V, ev, 'modification', item,
+        'Feu de camp devenu incinérateur, loin des habitants', autre);
+      return;
+    }
+    if ([0,1,2,3].includes(ev.rot)) item.rot = ev.rot;
+    if (PUB_COULEURS.includes(ev.color)) item.color = ev.color;
+    journalPub(V, ev, 'modification', item,
+      'Modifié' + (autre ? ' · bien de ' + item.by : ''), autre);
+    return;
+  }
+  if (ev.action === 'retirer' && item) {
+    const autre = item.by && item.by !== ev.player;
+    if (item.type === 'tapis' && !autre)
+      compte.carres += item.carres || 0;
+    delete V.items[item.id];
+    journalPub(V, ev, 'suppression', item,
+      'Retiré' + (autre ? ' · bien de ' + item.by : ''), autre);
+    return;
+  }
+  if (ev.action === 'participer' && item) {
+    const quoi = String(ev.quoi || '');
+    if (quoi === 'buche' &&
+        ['feu','incinerateur'].includes(item.type)) {
+      if ((compte.sac.buche || 0) > 0) compte.sac.buche--;
+      const allume = (item.fuelUntil || 0) > t;
+      item.fuelUntil = Math.max(t, item.fuelUntil || 0) + 18 * 60000;
+      item.size = Math.max(1, Math.min(5,
+        (allume ? (item.size || 1) + 1 : 1)));
+      journalPub(V, ev, 'participation', item,
+        allume ? 'Bûche ajoutée, feu niveau ' + item.size
+          : 'Feu allumé', false);
+    } else if (quoi === 'pluie' &&
+        ['feu','incinerateur'].includes(item.type)) {
+      V.rainDanceAt = t; V.rainUntil = t + 10 * 60000;
+      journalPub(V, ev, 'participation', item, 'Danse de la pluie',
+        false);
+    } else if (quoi === 'ordures' &&
+        ['feu','incinerateur'].includes(item.type)) {
+      const n = Math.max(1, Math.min(3, Math.floor(Number(ev.n) || 1)));
+      item.trash = (item.trash || 0) + n;
+      item.smokeUntil = t + 90000;
+      const dF = Math.hypot(item.x - PUB_FONTAINE.x,
+        item.y - PUB_FONTAINE.y);
+      const facteur = item.type === 'incinerateur' ? 0.35
+        : dF < 14 ? 1.4 : dF < 26 ? 1 : 0.55;
+      pollutionPub(V, t);
+      const ajout = Math.round(n * 3.2 * facteur * 10) / 10;
+      V.pollution = Math.max(0, Math.min(100, V.pollution + ajout));
+      V.pollutionAt = t;
+      journalPub(V, ev, 'participation', item,
+        n + ' ordure(s) brûlée(s) · pollution +' + ajout +
+        ' (' + pollutionPub(V, t) + ' / 100)', false);
+    } else if (quoi === 'arroser' && item.type === 'jardiniere') {
+      journalPub(V, ev, 'participation', item, 'Jardinière arrosée',
+        false);
+    } else if (quoi === 'jeter' && item.type === 'poubelle') {
+      journalPub(V, ev, 'participation', item,
+        'Détritus à la poubelle', false);
+    }
+    return;
+  }
+  if (ev.action === 'tapis' && item && item.type === 'tapis') {
+    if (item.by !== ev.player) return;
+    item.sens = [-1,0,1].includes(ev.sens) ? ev.sens : 0;
+    item.objAt = t;
+    journalPub(V, ev, 'modification', item,
+      'Tapis ' + (item.sens > 0 ? '+ avance'
+        : item.sens < 0 ? '− recule' : '0 arrêté'), false);
+    return;
+  }
+  if (ev.action === 'tapis-objet' && item && item.type === 'tapis') {
+    item.obj = typeof ev.objet === 'string' && ev.objet
+      ? ev.objet.slice(0, 30) : null;
+    item.objT = Number.isFinite(Number(ev.objT))
+      ? Math.max(0, Math.min(1, Number(ev.objT))) : 0;
+    item.objAt = t;
+    journalPub(V, ev, 'participation', item,
+      item.obj ? 'Objet posé sur le tapis' : 'Objet repris du tapis',
+      false);
+    return;
+  }
+  if (ev.action === 'bras' && item && item.type === 'bras') {
+    if (item.by !== ev.player) return;
+    item.on = !!ev.on; item.onAt = t; item.phase = 0;
+    journalPub(V, ev, 'participation', item,
+      item.on ? 'Bras robotisé actionné · boucle A → B'
+        : 'Bras robotisé arrêté', false);
+    return;
+  }
+  if (ev.action === 'bras-objet' && item && item.type === 'bras') {
+    item.carry = ev.quoi === 'attrape' && typeof ev.objet === 'string'
+      ? ev.objet.slice(0, 30) : null;
+    return;
+  }
+  if (ev.action === 'signaler') {
+    const cible = cleanPseudo(ev.cible);
+    const entryId = Math.floor(Number(ev.entryId) || 0);
+    if (!cible || cible === ev.player) return;
+    if (!V.reports[cible]) V.reports[cible] = [];
+    if (V.reports[cible].some(r => r.by === ev.player &&
+        r.entryId === entryId)) return;
+    V.reports[cible].push({ by: ev.player, entryId, at: t });
+    journalPub(V, ev, 'signalement', null,
+      'Signalement de ' + cible + ' · fait n°' + entryId, false);
+    return;
+  }
+  if (ev.action === 'examen') {
+    const cible = cleanPseudo(ev.cible) || ev.player;
+    if (!V.examens[cible])
+      V.examens[cible] = { at: t, bad: Math.floor(Number(ev.bad) || 0),
+        reporters: Math.floor(Number(ev.reporters) || 0) };
+    journalPub(V, ev, 'moderation', null,
+      'Examen ouvert : ' + cible + ' · aucune sanction sans décision',
+      false);
+    return;
+  }
+  if (ev.action === 'decision') {
+    const cible = cleanPseudo(ev.cible) || ev.player;
+    const niveau = [1,2,3].includes(ev.niveau) ? ev.niveau : 2;
+    V.sanctions[cible] = { level: niveau,
+      until: t + Math.min(7 * 86400000,
+        Math.max(3600000, Number(ev.dureeMs) || 86400000)),
+      at: t, par: 'Maître du jeu',
+      raison: filtrer(nettoyerTexte(ev.raison, 140)
+        .replace(/[<>]/g, '')) };
+    journalPub(V, ev, 'moderation', null,
+      'Décision du Maître du jeu : ' + cible + ' · niveau ' + niveau +
+      ' · réversible, appel par le ?', false);
+    return;
+  }
+  if (ev.action === 'chemin') {
+    journalPub(V, ev, 'participation', null,
+      'Passage par le chemin vers ' + String(ev.vers || ''), false);
+    return;
+  }
+}
+function etatPubliquePub(ville, pseudo) {
+  const V = etatVillePub(ville), t = Date.now();
+  const items = Object.values(V.items).map(it => {
+    const copie = { ...it };
+    if (copie.type === 'tapis' && copie.obj && copie.sens) {
+      const len = Math.hypot(copie.x2 - copie.x, copie.y2 - copie.y) || 1;
+      copie.objT = Math.max(0, Math.min(1, (copie.objT || 0) +
+        copie.sens * 0.85 * ((t - (copie.objAt || t)) / 1000) / len));
+    }
+    if (copie.type === 'bras' && copie.on)
+      copie.phase = ((t - (copie.onAt || t)) / 1000) % 4.4;
+    return copie;
+  });
+  const joueur = world.players.get(pseudo);
+  const compte = joueur ? comptePub(joueur) : null;
+  return { items, log: V.log.slice(-2000),
+    pollution: pollutionPub(V, t), sanctions: V.sanctions,
+    discovered: V.discovered, rainUntil: V.rainUntil,
+    population: populationVillePub(ville),
+    compte: compte ? { kit: !!compte.kit, carres: compte.carres,
+      origines: compte.origines, outils: compte.outils,
+      sac: compte.sac,
+      solde: soldeCCJoueur(joueur) } : null };
+}
+function standingPub(V, nom) {
+  const bad = V.log.filter(e => e.who === nom && e.bad).length;
+  const reporters = new Set((V.reports[nom] || [])
+    .map(r => r.by)).size;
+  let level = 0;
+  if (reporters >= 3 || bad >= 3) level = 1;
+  if (reporters >= 5 || bad >= 6) level = 2;
+  if (reporters >= 8 || bad >= 10) level = 3;
+  const sanction = V.sanctions[nom] || null;
+  return { bad, reporters, level,
+    sanction: sanction && sanction.until > Date.now()
+      ? sanction : null };
+}
+function traiterBiensPublics(res, pseudo, body) {
+  const ville = String(body.ville || '');
+  const action = String(body.action || '');
+  const ACTIONS = ['etat','creer','deplacer','modifier','retirer',
+    'participer','signaler','examen','decision','chemin',
+    'kit-tapis','acheter-carres','acheter-outil','acheter',
+    'acheter-douceur','acheter-buche','recolter','tapis',
+    'tapis-objet','bras','bras-objet'];
+  if (!PUB_VILLES.includes(ville) || !ACTIONS.includes(action))
+    return send(res, 400, { erreur: 'ville et action valides requises',
+      code: 'E-BIENS' });
+  const t = Date.now();
+  // Ville d'origine : premiere declaree, immuable ensuite.
+  const origineDeclaree = PUB_VILLES.includes(body.villeOrigine)
+    ? body.villeOrigine : PUB_VILLES.includes(body.homeCityId)
+    ? body.homeCityId : ville;
+  if (!world.biensPublics.origines[clePseudo(pseudo)])
+    record({ type: 'bien-public', player: pseudo, action: 'origine',
+      ville: origineDeclaree });
+  const V = etatVillePub(ville);
+  const pop = populationVillePub(ville);
+  const joueur = world.players.get(pseudo);
+  const compte = joueur ? comptePub(joueur) : comptePub({});
+  const repondre = (codeHttp, extra) => send(res, codeHttp,
+    { ok: codeHttp < 300, serveurMaintenant: Date.now(),
+      etat: etatPubliquePub(ville, pseudo), ...(extra || {}) });
+  const erreur = (codeHttp, message, code) =>
+    repondre(codeHttp, { erreur: message, code });
+  const sanction = standingPub(V, pseudo).sanction;
+  const bloque = sanction && sanction.level >= 2;
+  const MODIFIE = ['creer','deplacer','modifier','retirer',
+    'participer','tapis','bras'];
+  if (bloque && MODIFIE.includes(action))
+    return erreur(403, 'écart temporaire des biens publics · ' +
+      'décision au registre · ? pour contester', 'E-BIENS-SANCTION');
+  const presenceProche = (x, y, rayon) => {
+    const pr = presence.get(pseudo);
+    if (!pr || Date.now() - pr.vu > 12000 || pr.ville !== ville)
+      return false;
+    return Math.hypot(pr.x + PUB_FONTAINE.x - x,
+      pr.z + PUB_FONTAINE.y - y) <= (rayon || 8.5);
+  };
+  const solPublic = (x, y, ignoreId) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y) ||
+        x < PUB_MONDE.minX + 1 || x > PUB_MONDE.maxX - 1 ||
+        y < PUB_MONDE.minY + 1 || y > PUB_MONDE.maxY - 1)
+      return 'trop loin';
+    if (Math.hypot(x - PUB_FONTAINE.x, y - PUB_FONTAINE.y) < 3.1)
+      return 'laisse la fontaine respirer';
+    if (x >= -56 && x < -34 && y >= -4 && y < 18)
+      return 'pas dans les bois des frissons';
+    if (Object.values(V.items).some(it => it.id !== ignoreId &&
+        Math.floor(it.x) === Math.floor(x) &&
+        Math.floor(it.y) === Math.floor(y) && it.type !== 'tapis'))
+      return 'case occupée';
+    return null;
+  };
+  if (action === 'etat') return repondre(200);
+  if (action === 'kit-tapis') {
+    if (compte.kit)
+      return erreur(409, 'kit déjà récupéré · un seul par joueur',
+        'E-BIENS-KIT');
+    if (pop < 2)
+      return erreur(403, 'kit tapis dès 2 habitants · ville ' +
+        pop + ' / 2', 'E-BIENS-POPULATION');
+    record({ type: 'bien-public', player: pseudo, action, ville });
+    diffuser('biens-publics', { ville, serveurMaintenant: t });
+    return repondre(200, { kit: true, carres: 10 });
+  }
+  if (action === 'acheter-carres') {
+    const n = Math.floor(Number(body.n) || 0);
+    if (n < 1 || n > 20)
+      return erreur(400, 'nombre de carrés invalide', 'E-BIENS-CARRES');
+    if (body.origine === 'fer') {
+      if ((compte.sac.fer || 0) < n) {
+        // Recolte implicite bornee : pioche possedee, un lingot,
+        // refroidissement de la mine, comme le geste du client.
+        const dernier = compte.recolteAt.fer || 0;
+        if (n === 1 && compte.outils.pioche && t - dernier >= 7000) {
+          record({ type: 'bien-public', player: pseudo,
+            action: 'recolter', ville, quoi: 'fer' });
+        } else
+          return erreur(403, 'il faut ' + n +
+            ' lingot(s) · mine de fer, pioche en main',
+            'E-BIENS-FER');
+      }
+      record({ type: 'bien-public', player: pseudo, action, ville,
+        n, origine: 'fer' });
+    } else {
+      const prix = n === 5 ? (pop >= 10 ? 30 : 60)
+        : n * (pop >= 10 ? 6 : 12);
+      if (soldeCCJoueur(joueur) < prix)
+        return erreur(403, 'solde MC serveur insuffisant',
+          'E-BIENS-SOLDE');
+      record({ type: 'bien-public', player: pseudo, action, ville,
+        n, origine: 'achat', montant: prix });
+    }
+    return repondre(200);
+  }
+  if (action === 'acheter-outil' || action === 'acheter') {
+    const outil = String(body.outil || body.objet || '');
+    if (outil === 'paquebot')
+      return erreur(403, 'paquebot : horizon à 100 habitants, ' +
+        'pas encore navigable', 'E-BIENS-POPULATION');
+    if (!(outil in PUB_OUTILS))
+      return erreur(400, 'outil inconnu · demande-le au Maître ' +
+        'du jeu par le ?', 'E-BIENS-OUTIL');
+    if (compte.outils[outil]) return repondre(200, { deja: true });
+    if (outil === 'bras' && pop < 10)
+      return erreur(403, 'bras robotisé dès 10 habitants · ville ' +
+        pop + ' / 10', 'E-BIENS-POPULATION');
+    if (soldeCCJoueur(joueur) < PUB_OUTILS[outil])
+      return erreur(403, 'solde MC serveur insuffisant',
+        'E-BIENS-SOLDE');
+    record({ type: 'bien-public', player: pseudo,
+      action: 'acheter-outil', ville, outil });
+    return repondre(200, { outil, prix: PUB_OUTILS[outil] });
+  }
+  if (action === 'acheter-douceur') {
+    const objet = String(body.objet || '');
+    if (!(objet in PUB_DOUCEURS))
+      return erreur(400, 'douceur inconnue', 'E-BIENS-DOUCEUR');
+    if (soldeCCJoueur(joueur) < PUB_DOUCEURS[objet])
+      return erreur(403, 'solde MC serveur insuffisant',
+        'E-BIENS-SOLDE');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      objet });
+    return repondre(200, { objet, prix: PUB_DOUCEURS[objet] });
+  }
+  if (action === 'acheter-buche') {
+    if (soldeCCJoueur(joueur) < 6)
+      return erreur(403, 'solde MC serveur insuffisant',
+        'E-BIENS-SOLDE');
+    record({ type: 'bien-public', player: pseudo, action, ville });
+    return repondre(200, { objet: 'buche', prix: 6 });
+  }
+  if (action === 'recolter') {
+    const quoi = body.quoi === 'fer' ? 'fer' : 'buche';
+    const outilRequis = quoi === 'fer' ? 'pioche' : 'hache';
+    if (!compte.outils[outilRequis])
+      return erreur(403, 'il faut une ' + outilRequis +
+        ' · boutique du Maître du jeu', 'E-BIENS-OUTIL');
+    if (t - (compte.recolteAt[quoi] || 0) < 7000)
+      return erreur(429, 'un moment, ça repousse', 'E-BIENS-RECOLTE');
+    const pr = presence.get(pseudo);
+    if (!pr || Date.now() - pr.vu > 12000 || pr.ville !== ville)
+      return erreur(403, 'sois présent dans la ville pour récolter',
+        'E-BIENS-PROXIMITE');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      quoi });
+    return repondre(200, { recolte: quoi });
+  }
+  if (action === 'chemin') {
+    const vers = String(body.vers || '');
+    const porte = String(body.porte || '');
+    if (!PUB_VILLES.includes(vers) || vers === ville ||
+        !(porte in PUB_PORTES))
+      return erreur(400, 'chemin invalide', 'E-BIENS-CHEMIN');
+    const g = PUB_PORTES[porte];
+    if (!presenceProche(g.x, g.y, 4))
+      return erreur(403, 'sois à la porte du chemin pour partir',
+        'E-BIENS-PROXIMITE');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      vers, porte });
+    const arrivee = porte === 'est' ? { x: -33.4, y: 17 }
+      : { x: 69.4, y: 17 };
+    const pr = presence.get(pseudo);
+    if (pr) {
+      pr.ville = vers;
+      pr.x = arrivee.x - PUB_FONTAINE.x;
+      pr.z = arrivee.y - PUB_FONTAINE.y;
+      pr.vu = Date.now();
+    }
+    diffuserPrive([pseudo], 'biens-publics',
+      { ville: vers, chemin: true, serveurMaintenant: t });
+    return send(res, 200, { ok: true, serveurMaintenant: t,
+      vers, arrivee, etat: etatPubliquePub(vers, pseudo) });
+  }
+  if (action === 'signaler') {
+    const cible = cleanPseudo(body.cible);
+    const entryId = Math.floor(Number(body.entryId) || 0);
+    if (!cible || cible === pseudo)
+      return erreur(400, 'signalement invalide', 'E-BIENS-SIGNALEMENT');
+    if ((V.reports[cible] || []).some(r => r.by === pseudo &&
+        r.entryId === entryId))
+      return repondre(200, { deja: true });
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      cible, entryId,
+      raison: filtrer(nettoyerTexte(body.raison, 90)
+        .replace(/[<>]/g, '')) });
+    return repondre(200);
+  }
+  if (action === 'examen' || action === 'decision') {
+    const cible = cleanPseudo(body.cible) || pseudo;
+    const st = standingPub(V, cible);
+    if (action === 'examen') {
+      if (st.level < 2)
+        return erreur(409, 'seuils non atteints, aucun examen',
+          'E-BIENS-EXAMEN');
+      if (!V.examens[cible])
+        record({ type: 'bien-public', player: pseudo, action, ville,
+          cible, bad: st.bad, reporters: st.reporters });
+      return repondre(200, { examen: V.examens[cible] });
+    }
+    // Decision : jamais sur simple accusation, jamais dictee par le
+    // client. Examen ouvert, recidive journalisee depuis, seuils
+    // atteints : le serveur decide, trace et borne la duree.
+    const exam = V.examens[cible];
+    if (!exam || st.level < 2 || st.bad <= exam.bad)
+      return erreur(409, 'aucune décision sans examen et récidive ' +
+        'journalisée', 'E-BIENS-DECISION');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      cible, niveau: 2, dureeMs: 86400000,
+      raison: 'récidive après examen · ' + st.bad +
+        ' faits journalisés, ' + st.reporters + ' signalement(s)' });
+    diffuserPrive([cible], 'biens-publics',
+      { ville, sanction: true, serveurMaintenant: t });
+    return repondre(200, { decision: V.sanctions[cible] });
+  }
+  if (action === 'creer') {
+    const type = String(body.type || '');
+    const x = Number(body.x), y = Number(body.y);
+    if (!PUB_TYPES_SERVEUR.includes(type))
+      return erreur(400, 'type de mobilier inconnu', 'E-BIENS-TYPE');
+    const refusSol = solPublic(x, y, null);
+    if (refusSol) return erreur(403, refusSol, 'E-BIENS-SOL');
+    if (!presenceProche(x, y))
+      return erreur(403, 'approche-toi de l’endroit',
+        'E-BIENS-PROXIMITE');
+    const items = Object.values(V.items);
+    if (items.length >= PUB_MAX_ITEMS_VILLE)
+      return erreur(429, 'la ville est pleine de mobilier',
+        'E-BIENS-QUOTA');
+    if (items.filter(it => it.by === pseudo).length >=
+        PUB_MAX_ITEMS_JOUEUR)
+      return erreur(429, 'trop de mobilier posé par toi',
+        'E-BIENS-QUOTA');
+    const item = { id: 'pub-' + crypto.randomBytes(9).toString('hex'),
+      type, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10,
+      rot: [0,1,2,3].includes(body.rot) ? body.rot : 0,
+      color: PUB_COULEURS.includes(body.color) ? body.color
+        : PUB_COULEURS[0] };
+    if (type === 'tapis') {
+      item.x2 = Number(body.x2); item.y2 = Number(body.y2);
+      const carres = Math.ceil(Math.hypot(item.x2 - x, item.y2 - y));
+      if (!Number.isFinite(item.x2) || !Number.isFinite(item.y2) ||
+          carres < 2)
+        return erreur(400, 'tapis de 2 cases au moins', 'E-BIENS-TAPIS');
+      const refusB = solPublic(item.x2, item.y2, null);
+      if (refusB) return erreur(403, refusB, 'E-BIENS-SOL');
+      if (compte.carres < carres)
+        return erreur(403, carres + ' carrés · stock ' +
+          compte.carres + ' · boutique ou fer de la mine',
+          'E-BIENS-CARRES');
+    }
+    if (type === 'bras') {
+      if (pop < 10)
+        return erreur(403, 'bras robotisé dès 10 habitants · ville ' +
+          pop + ' / 10', 'E-BIENS-POPULATION');
+      if (!compte.outils.bras)
+        return erreur(403, 'achète d’abord le bras à la boutique',
+          'E-BIENS-OUTIL');
+      if (items.filter(it => it.type === 'bras' &&
+          it.by === pseudo).length >= 4)
+        return erreur(429, 'quatre bras par joueur', 'E-BIENS-QUOTA');
+      item.ax = Number(body.ax); item.ay = Number(body.ay);
+      item.x2 = Number(body.x2); item.y2 = Number(body.y2);
+      if (![item.ax, item.ay, item.x2, item.y2]
+          .every(Number.isFinite) ||
+          Math.hypot(item.ax - x, item.ay - y) > 4.5 ||
+          Math.hypot(item.x2 - x, item.y2 - y) > 4.5)
+        return erreur(400, 'A et B à portée du bras · 4 cases',
+          'E-BIENS-BRAS');
+    }
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      item });
+    if (!V.items[item.id])
+      return erreur(403, 'pose refusée par le serveur', 'E-BIENS-POSE');
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(201, { item: V.items[item.id] });
+  }
+  const item = V.items[String(body.itemId || '')];
+  if (!item)
+    return erreur(404, 'bien public introuvable', 'E-BIENS-ABSENT');
+  if (action === 'deplacer') {
+    const x = Number(body.x), y = Number(body.y);
+    const refusSol = solPublic(x, y, item.id);
+    if (refusSol) return erreur(403, refusSol, 'E-BIENS-SOL');
+    if (!presenceProche(item.x, item.y) && !presenceProche(x, y))
+      return erreur(403, 'approche-toi du bien public',
+        'E-BIENS-PROXIMITE');
+    const ev = { type: 'bien-public', player: pseudo, action, ville,
+      itemId: item.id, x, y };
+    if (item.type === 'tapis') {
+      ev.x2 = Number(body.x2); ev.y2 = Number(body.y2);
+      const carres = Math.ceil(Math.hypot(ev.x2 - x, ev.y2 - y));
+      if (!Number.isFinite(ev.x2) || !Number.isFinite(ev.y2) ||
+          carres < 2)
+        return erreur(400, 'tapis de 2 cases au moins', 'E-BIENS-TAPIS');
+      if (carres - (item.carres || 0) > compte.carres)
+        return erreur(403, 'pas assez de carrés pour agrandir',
+          'E-BIENS-CARRES');
+    }
+    record(ev);
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(200, { item: V.items[item.id] });
+  }
+  if (action === 'modifier') {
+    if (!presenceProche(item.x, item.y))
+      return erreur(403, 'approche-toi du bien public',
+        'E-BIENS-PROXIMITE');
+    if (body.type === 'incinerateur') {
+      if (item.type !== 'feu')
+        return erreur(409, 'seul un feu devient incinérateur',
+          'E-BIENS-INCINERATEUR');
+      if (Math.hypot(item.x - PUB_FONTAINE.x,
+          item.y - PUB_FONTAINE.y) < 22)
+        return erreur(403, 'l’incinérateur se bâtit loin des ' +
+          'habitants', 'E-BIENS-INCINERATEUR');
+      if ((item.trash || 0) < 6)
+        return erreur(409, 'ce feu n’a pas encore assez brûlé ' +
+          'd’ordures', 'E-BIENS-INCINERATEUR');
+      if (!compte.outils.marteau)
+        return erreur(403, 'il faut un marteau · boutique du ' +
+          'Maître du jeu', 'E-BIENS-OUTIL');
+    }
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      itemId: item.id, rot: body.rot, color: body.color,
+      type: body.type === 'incinerateur' ? 'incinerateur' : undefined });
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(200, { item: V.items[item.id] });
+  }
+  if (action === 'retirer') {
+    if (!presenceProche(item.x, item.y))
+      return erreur(403, 'approche-toi du bien public',
+        'E-BIENS-PROXIMITE');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      itemId: item.id });
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(200);
+  }
+  if (action === 'participer') {
+    const quoi = String(body.quoi || '');
+    if (!['buche','pluie','ordures','arroser','jeter'].includes(quoi))
+      return erreur(400, 'participation inconnue', 'E-BIENS-PARTICIPER');
+    if (!presenceProche(item.x, item.y, 4.5))
+      return erreur(403, 'approche-toi pour participer',
+        'E-BIENS-PROXIMITE');
+    if (quoi === 'buche') {
+      if ((compte.sac.buche || 0) < 1) {
+        const dernier = compte.recolteAt.buche || 0;
+        if (compte.outils.hache && t - dernier >= 7000)
+          record({ type: 'bien-public', player: pseudo,
+            action: 'recolter', ville, quoi: 'buche' });
+        else
+          return erreur(403, 'il faut une bûche · hache ou boutique',
+            'E-BIENS-BUCHE');
+      }
+    }
+    if (quoi === 'pluie') {
+      if (V.rainUntil > t)
+        return erreur(409, 'il pleut déjà', 'E-BIENS-PLUIE');
+      if (t - (V.rainDanceAt || 0) < 20 * 60000)
+        return erreur(429, 'le ciel se repose · danse plus tard',
+          'E-BIENS-PLUIE');
+    }
+    if (quoi === 'ordures' &&
+        t - (item.dernierBrulageAt || 0) < 30000)
+      return erreur(429, 'laisse le feu respirer', 'E-BIENS-ORDURES');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      itemId: item.id, quoi, n: 1 });
+    if (quoi === 'ordures') item.dernierBrulageAt = t;
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(200, { item: V.items[item.id],
+      pollution: pollutionPub(V, Date.now()),
+      rainUntil: V.rainUntil });
+  }
+  if (action === 'tapis') {
+    if (item.type !== 'tapis' || item.by !== pseudo)
+      return erreur(403, 'l’interrupteur est à ' +
+        (item.by || 'celui qui l’a posé'), 'E-BIENS-TAPIS');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      itemId: item.id,
+      sens: [-1,0,1].includes(body.sens) ? body.sens : 0 });
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(200, { item: V.items[item.id] });
+  }
+  if (action === 'tapis-objet') {
+    if (item.type !== 'tapis')
+      return erreur(400, 'pas un tapis', 'E-BIENS-TAPIS');
+    if (!presenceProche(item.x, item.y, 6) &&
+        !presenceProche(item.x2, item.y2, 6))
+      return erreur(403, 'approche-toi du tapis', 'E-BIENS-PROXIMITE');
+    const objet = body.objet == null ? null
+      : String(body.objet).slice(0, 30);
+    if (objet && !/^[a-z0-9-]{1,30}$/.test(objet))
+      return erreur(400, 'objet invalide', 'E-BIENS-OBJET');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      itemId: item.id, objet, objT: 0 });
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(200, { item: V.items[item.id] });
+  }
+  if (action === 'bras') {
+    if (item.type !== 'bras' || item.by !== pseudo)
+      return erreur(403, 'seul le poseur actionne son bras',
+        'E-BIENS-BRAS');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      itemId: item.id, on: !!body.on });
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(200, { item: V.items[item.id] });
+  }
+  if (action === 'bras-objet') {
+    if (item.type !== 'bras')
+      return erreur(400, 'pas un bras', 'E-BIENS-BRAS');
+    const objet = typeof body.objet === 'string'
+      ? body.objet.slice(0, 30) : null;
+    if (body.quoi === 'attrape' &&
+        (!objet || !/^[a-z0-9-]{1,30}$/.test(objet)))
+      return erreur(400, 'objets seulement, jamais un joueur',
+        'E-BIENS-BRAS');
+    record({ type: 'bien-public', player: pseudo, action, ville,
+      itemId: item.id, quoi: body.quoi, objet });
+    diffuser('biens-publics', { ville, itemId: item.id,
+      serveurMaintenant: t });
+    return repondre(200, { item: V.items[item.id] });
+  }
+  return erreur(400, 'action inconnue', 'E-BIENS');
+}
+
 
 function couleurPseudo(pseudo) {
   let h = 0; for (const ch of pseudo) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -8435,7 +9274,7 @@ const DEBITS = { // requêtes par minute et par pseudo, par famille (v27 : renfo
   visite: 30, creation: 8, apercu: 60, vote: 12, chat: 20, presence: 120,
   interaction: 240, justice: 8, recuperation: 12, transcription: 30, // v110 QCM: demarrage+reponse, bornes IP/echecs en plus economie: 30,
   participation: 12, defaut: 60, voix: 240, maitre: 4, escape: 180,
-  chasses: 60, attractions: 60,
+  chasses: 60, attractions: 60, biens: 120,
 };
 function familleDebit(chemin, body) {
   // v28 : demander, ajuster ou annuler un aperçu ne crée rien et ne
@@ -8465,6 +9304,7 @@ function familleDebit(chemin, body) {
   if (chemin === '/api/escape') return 'escape';
   if (chemin === '/api/chasses') return 'chasses';
   if (chemin === '/api/attractions') return 'attractions';
+  if (chemin === '/api/biens-publics' || chemin === '/api/boutique') return 'biens';
   if (chemin === '/api/iso/action' && body && body.action === 'maitre-du-jeu') return 'maitre';
   if (chemin === '/api/iso/meuble' || chemin === '/api/iso/apparence' || chemin === '/api/iso/action') return 'economie';
   if (['/api/interaction', '/api/ballon', '/api/vehicule', '/api/peche',
@@ -10633,6 +11473,14 @@ const server = http.createServer((req, res) => {
         apparence: (world.players.get(pseudo) || {}).apparence || null,
       };
       presence.set(pseudo, entree);
+      if (entree.ville && world.players.has(pseudo) &&
+          !world.biensPublics.origines[clePseudo(pseudo)])
+        record({ type: 'bien-public', player: pseudo,
+          action: 'origine',
+          ville: ['valfleur','riveclaire'].includes(body.villeOrigine)
+            ? body.villeOrigine
+            : ['valfleur','riveclaire'].includes(body.homeCityId)
+            ? body.homeCityId : entree.ville });
       // v19 : vêtement porté, validé serveur (objet existant avec une
       // fonctionnalité de protection, pris de près, gardé ensuite).
       {
@@ -12873,6 +13721,10 @@ const server = http.createServer((req, res) => {
     }
     if (url.pathname === '/api/attractions') {
       return traiterAttractions(res, pseudo, body);
+    }
+    if (url.pathname === '/api/biens-publics' ||
+        url.pathname === '/api/boutique') {
+      return traiterBiensPublics(res, pseudo, body);
     }
     if (url.pathname === '/api/chat') {
       const sanction = sanctionActive108(pseudo);
