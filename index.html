@@ -6299,11 +6299,12 @@ function pickTile(sx,sy){
    (étape 3) se posent sur le même plan. Vivre dedans se fait
    dans le même dessus, en jeu 2D, le cube marche dans les pièces. */
 /* Orientation du plan intérieur, verrouillée à l'entrée :
-   on rentre de gauche vers la droite, l'entrée reste à gauche ;
-   de droite vers la gauche, à droite ; du bas vers le haut, en
-   bas ; du haut vers le bas, en haut. Le sens de marche initial
-   se prolonge donc dans la maison, sans ressortir. Sans marche
-   d'entrée (chargement, Transformer), entrée en bas par défaut.
+   on rentre par le bas, côté gauche ou côté droit, l'entrée
+   du plan est en bas ; on rentre par le haut, elle est en
+   haut. Jamais sur le côté : le plan ne pivote que de 180°.
+   Le sens de marche initial se prolonge donc dans la maison,
+   sans ressortir. Sans marche d'entrée (chargement,
+   Transformer), entrée en bas par défaut.
    rot = quarts de tour horaires appliqués au monde pour l'écran. */
 let INTERIOR_ROT_LOCK=null; /* {rot,orient} posé en franchissant la porte */
 function interiorVec(x,y,rot){
@@ -6903,11 +6904,11 @@ function home2dLevel(){
   return fl===-1?S.basement:S.levels[fl];
 }
 function home2dEnter(){
-  /* Le plan s'oriente selon le sens de marche initial : l'entrée
-     reste du côté d'où l'on arrive, on avance dans la maison en
-     gardant le même geste, on ne ressort pas. Gauche vers droite :
-     entrée à gauche ; droite vers gauche : à droite ; bas vers
-     haut : en bas ; haut vers bas : en haut. */
+  /* Le plan s'oriente selon le côté d'où l'on arrive : entrée
+     par le bas, côté gauche ou côté droit, l'entrée du plan
+     est en bas ; entrée par le haut, elle est en haut. Jamais
+     sur le côté. On avance donc dans la maison en gardant le
+     même geste, on ne ressort pas. */
   let dir=null;
   if(typeof JOY!=="undefined"&&JOY.active&&(JOY.x||JOY.y))
     dir={x:JOY.x,y:JOY.y};
@@ -6923,8 +6924,11 @@ function home2dEnter(){
   }
   const r0=gladeRect();
   if(dir&&r0&&Math.hypot(dir.x,dir.y)>0.05){
-    const inward=Math.abs(dir.x)>Math.abs(dir.y)
-      ?[Math.sign(dir.x),0]:[0,Math.sign(dir.y)];
+    /* seule la verticale du geste compte : monter à l'écran,
+       c'est entrer par le bas (gauche ou droite), l'entrée du
+       plan reste en bas ; descendre, c'est entrer par le haut,
+       l'entrée passe en haut */
+    const inward=[0,dir.y>0?1:-1];
     const d0=doorInfo(r0);
     for(let rot=0;rot<4;rot++){
       const v=interiorVec(-d0.ox,-d0.oy,rot);
