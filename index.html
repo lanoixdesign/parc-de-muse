@@ -2702,6 +2702,65 @@
     .packs-tabs button{background:#2a1f4a;color:#c6bde4}
     .packs-tabs button.on{background:#4c1225;color:#fda4af;border-color:#e11d48}}
   @media (prefers-reduced-motion:reduce){.packs-tabs button:active{transform:none}}
+
+  /* ===== Encoche latérale façon Grok =====
+     Les boutons du côté (zoom, maison, rotation, transparence)
+     vivent dans une petite encoche sombre collée au bord de
+     l'écran, avec les courbes concaves en haut et en bas.
+     On la saisit par ses points (ou en glissant depuis un
+     bouton) pour la déplacer en hauteur et la coller à gauche
+     ou à droite ; elle reste où on l'a mise. Boutons de 40 px :
+     assez tactiles, sans prendre de place. */
+  #zoomctl{right:auto!important;left:calc(100% - 54px);top:50%;bottom:auto;
+    transform:none;width:54px;padding:2px 7px 8px;gap:2px;align-items:center;
+    background:#221547;border-radius:27px 0 0 27px;
+    box-shadow:-6px 10px 28px rgba(20,10,50,.35);
+    touch-action:none;transition:opacity .7s ease}
+  #zoomctl.side-left{border-radius:0 27px 27px 0;
+    box-shadow:6px 10px 28px rgba(20,10,50,.35)}
+  #zoomctl::before,#zoomctl::after{content:"";position:absolute;right:0;
+    width:54px;height:22px;pointer-events:none}
+  #zoomctl::before{top:-22px;
+    background:radial-gradient(54px 22px at 0 0,transparent 98.5%,#221547 100%)}
+  #zoomctl::after{bottom:-22px;
+    background:radial-gradient(54px 22px at 0 100%,transparent 98.5%,#221547 100%)}
+  #zoomctl.side-left::before,#zoomctl.side-left::after{right:auto;left:0}
+  #zoomctl.side-left::before{
+    background:radial-gradient(54px 22px at 100% 0,transparent 98.5%,#221547 100%)}
+  #zoomctl.side-left::after{
+    background:radial-gradient(54px 22px at 100% 100%,transparent 98.5%,#221547 100%)}
+  #zoomctl button{width:40px;height:40px;min-height:40px;font-size:21px;
+    background:transparent;color:#f3efff;border:0;box-shadow:none;
+    border-radius:50%;cursor:pointer}
+  #zoomctl button:active{background:rgba(139,111,216,.5);color:#fff}
+  #zoomctl button.on{background:linear-gradient(135deg,#7c3aed,#14b8a6);
+    color:#fff;border:0}
+  #zoomctl #btn-view-2d{font-size:13px;font-weight:900}
+  #zoomctl #notch-grip{display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3.5px;width:40px;height:26px;min-height:26px;
+    padding:0;background:transparent;cursor:grab;touch-action:none}
+  #zoomctl #notch-grip i{width:4.5px;height:4.5px;border-radius:50%;
+    background:rgba(255,255,255,.55);pointer-events:none}
+  #zoomctl #notch-grip:active{background:transparent;cursor:grabbing}
+  #zoomctl.dragging{transition:none;box-shadow:0 14px 34px rgba(20,10,50,.45)}
+  #zoomctl.snapping{transition:left .28s ease,top .28s ease,opacity .7s ease}
+  #app.hud-idle #zoomctl{opacity:.45}
+  #app.hud-idle #zoomctl button{opacity:1}
+  #app.hud-idle #zoomctl:hover,#app.hud-idle #zoomctl:focus-within{opacity:1}
+  @media (max-width:760px){
+    #zoomctl{width:52px;left:calc(100% - 52px)}
+    #zoomctl::before,#zoomctl::after{width:52px}
+    #zoomctl::before{
+      background:radial-gradient(52px 22px at 0 0,transparent 98.5%,#221547 100%)}
+    #zoomctl::after{
+      background:radial-gradient(52px 22px at 0 100%,transparent 98.5%,#221547 100%)}
+    #zoomctl.side-left::before{
+      background:radial-gradient(52px 22px at 100% 0,transparent 98.5%,#221547 100%)}
+    #zoomctl.side-left::after{
+      background:radial-gradient(52px 22px at 100% 100%,transparent 98.5%,#221547 100%)}
+    #zoomctl button{width:40px;height:40px;min-height:40px}}
+  @media (prefers-reduced-motion:reduce){
+    #zoomctl,#zoomctl.snapping{transition:none}}
 </style>
 </head>
 <body>
@@ -23129,6 +23188,111 @@ setInterval(tick,400);
     idleFor++;
     if(idleFor>=5)app.classList.add("hud-idle");
   },1000);
+})();
+</script>
+<script>
+/* Encoche latérale déplaçable : on la saisit par ses points (ou en
+   glissant depuis un bouton), on la monte, on la descend, on la
+   colle à gauche ou à droite. Elle reste où on l'a mise. */
+(function(){
+  var ctl=document.getElementById("zoomctl");
+  if(!ctl)return;
+  var grip=document.createElement("button");
+  grip.id="notch-grip";grip.type="button";
+  grip.setAttribute("aria-label","Déplacer l'encoche : glisser, ou flèches du clavier");
+  grip.title="Glisser pour déplacer l'encoche";
+  grip.innerHTML="<i></i><i></i><i></i>";
+  ctl.insertBefore(grip,ctl.firstChild);
+
+  var KEY="mimspark-encoche";
+  var state={side:"right",y:0.5};
+  try{
+    var saved=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(saved&&(saved.side==="left"||saved.side==="right")&&isFinite(saved.y)){
+      state.side=saved.side;state.y=Math.min(1,Math.max(0,saved.y));
+    }
+  }catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function parent(){return ctl.offsetParent||document.getElementById("stage");}
+  function clamp(v,lo,hi){return Math.min(hi,Math.max(lo,v));}
+  function apply(snap){
+    var p=parent();if(!p)return;
+    var pw=p.clientWidth,ph=p.clientHeight;
+    if(!pw||!ph)return;
+    var w=ctl.offsetWidth,h=ctl.offsetHeight;
+    ctl.classList.toggle("side-left",state.side==="left");
+    if(snap)ctl.classList.add("snapping");
+    ctl.style.left=(state.side==="left"?0:Math.max(0,pw-w))+"px";
+    ctl.style.top=clamp(Math.round(state.y*ph-h/2),6,Math.max(6,ph-h-6))+"px";
+    if(snap)setTimeout(function(){ctl.classList.remove("snapping");},320);
+  }
+  apply(false);
+  window.addEventListener("resize",function(){apply(false);});
+  window.addEventListener("orientationchange",function(){
+    setTimeout(function(){apply(false);},60);});
+  /* Le bouton 2D apparaît/disparaît : l'encoche change de hauteur,
+     on la recale pour qu'elle ne déborde jamais. */
+  var app=document.getElementById("app");
+  if(app&&window.MutationObserver){
+    new MutationObserver(function(){apply(false);})
+      .observe(app,{attributes:true,attributeFilter:["data-view3d"]});
+  }
+
+  var drag=null;
+  ctl.addEventListener("pointerdown",function(e){
+    if(drag)return;
+    var p=parent();if(!p)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,
+      left:ctl.offsetLeft,top:ctl.offsetTop,active:false,
+      fromButton:!!(e.target.closest&&e.target.closest("button"))&&e.target!==grip};
+    if(!drag.fromButton)begin(e);
+  });
+  function begin(e){
+    drag.active=true;
+    ctl.classList.add("dragging");
+    try{ctl.setPointerCapture(drag.id);}catch(err){}
+    if(e&&e.cancelable)e.preventDefault();
+  }
+  ctl.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.active){
+      if(Math.hypot(dx,dy)<9)return;
+      begin(e);
+    }
+    var p=parent();if(!p)return;
+    ctl.style.left=clamp(drag.left+dx,0,Math.max(0,p.clientWidth-ctl.offsetWidth))+"px";
+    ctl.style.top=clamp(drag.top+dy,4,Math.max(4,p.clientHeight-ctl.offsetHeight-4))+"px";
+    ctl.classList.toggle("side-left",
+      ctl.offsetLeft+ctl.offsetWidth/2<p.clientWidth/2);
+    if(e.cancelable)e.preventDefault();
+  });
+  function end(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var wasActive=drag.active;drag=null;
+    ctl.classList.remove("dragging");
+    if(!wasActive)return;
+    var p=parent();if(!p)return;
+    state.side=(ctl.offsetLeft+ctl.offsetWidth/2<p.clientWidth/2)?"left":"right";
+    state.y=(ctl.offsetTop+ctl.offsetHeight/2)/p.clientHeight;
+    save();apply(true);
+    /* Le glisser ne doit pas déclencher le bouton relâché. */
+    ctl.addEventListener("click",function swallow(ev){
+      ev.preventDefault();ev.stopPropagation();
+    },{capture:true,once:true});
+  }
+  ctl.addEventListener("pointerup",end);
+  ctl.addEventListener("pointercancel",end);
+
+  grip.addEventListener("keydown",function(e){
+    var used=true;
+    if(e.key==="ArrowLeft")state.side="left";
+    else if(e.key==="ArrowRight")state.side="right";
+    else if(e.key==="ArrowUp")state.y=clamp(state.y-0.06,0,1);
+    else if(e.key==="ArrowDown")state.y=clamp(state.y+0.06,0,1);
+    else used=false;
+    if(used){e.preventDefault();save();apply(true);}
+  });
 })();
 </script>
 </body>
