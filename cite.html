@@ -3221,6 +3221,159 @@
     .inst-pad{font-size:12.5px;min-height:min(104px,20dvh)}}
   @media (prefers-reduced-motion:reduce){.inst-pad:active{transform:none}}
 
+  /* ===== Action à la place d'Explorer, Profil en bas, Ville en haut =====
+     On est toujours en mode explorateur par défaut : le bouton
+     Explorer ne servait à rien. Le seul bouton Action du jeu vit
+     maintenant dans la barre du bas, à gauche, à sa place ; un
+     toucher déploie les actions du lieu juste au-dessus de lui
+     (cinq pictogrammes maximum, toggle, rien ne démarre tout
+     seul), un second les replie. L'ancien gros bouton flottant
+     a disparu, sans doublon. Profil descend dans la barre du bas
+     à la place de Ville, avec son alerte besoins en danger qui
+     clignote doucement ; Ville monte en haut, à la place de
+     Profil. Équilibre gauche / droite et encoche déplaçable
+     inchangés. */
+  #mode-nav #btn-actions{position:relative;left:auto;right:auto;bottom:auto;
+    z-index:auto;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:1px;margin:5px 4px;padding:5px 2px 4px;
+    justify-self:center;width:min(230px,calc(100% - 8px));
+    min-height:52px;max-width:none;border-radius:15px;
+    background:var(--violet-deep);color:#fff;
+    border:1px solid rgba(255,255,255,.35);
+    font-size:11.5px;font-weight:900;letter-spacing:.08em;
+    text-transform:uppercase;line-height:1.2;white-space:nowrap;
+    box-shadow:0 6px 16px rgba(76,29,149,.35);opacity:1!important}
+  #mode-nav #btn-actions svg{width:23px;height:23px;flex:none}
+  /* Action reste dans la barre du bas meme panneau ouvert :
+     un toucher ramene au parc et deploie les actions. */
+  #app.panel-open #mode-nav #btn-actions{display:flex!important}
+  #mode-nav #btn-actions.on{color:#fff}
+  #mode-nav #btn-actions.on::before{content:none}
+  #mode-nav #btn-actions.open{background:#0f766e}
+  #mode-nav #btn-actions:active{transform:scale(.97)}
+  @media (prefers-reduced-motion:reduce){
+    #mode-nav #btn-actions:active{transform:none}}
+  /* Les actions du lieu : juste au-dessus du bouton Action,
+     à gauche, la barre du bas étant sous la scène. */
+  #context-bar{left:10px;right:auto;z-index:47;align-items:stretch;
+    bottom:10px;max-width:min(86vw,320px)}
+  #context-bar button{min-height:50px;padding:12px 16px;font-size:14.5px}
+  #context-bar button svg{width:29px;height:29px}
+  /* Action en cours : sa barre juste au-dessus de la barre du bas,
+     et le menu des pictogrammes au-dessus d'elle, jamais dessus. */
+  #home-act{left:10px;transform:none;bottom:10px;
+    width:min(330px,calc(100vw - 20px))}
+  #stage:has(#home-act.show) #context-bar{bottom:74px}
+  /* Profil dans la barre du bas, comme les autres entrées,
+     danger besoins en badge clignotant doux, toujours cliquable. */
+  #mode-nav #hud-profile{position:relative;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;
+    gap:1px;background:transparent;border:0;border-radius:0;
+    color:var(--muted);padding:8px 2px 7px;min-height:52px;
+    font-size:11.5px;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;line-height:1.2;box-shadow:none}
+  #mode-nav #hud-profile svg{width:21px;height:21px}
+  #mode-nav #hud-profile.on{color:var(--violet-deep)}
+  #mode-nav #hud-profile.on::before{content:"";position:absolute;top:-1px;
+    left:22%;right:22%;height:3px;border-radius:99px;
+    background:var(--logo-grad)}
+  #mode-nav #hud-profile.alert{background:#fdeee6;color:#8a3b2a}
+  #mode-nav #hud-alert{position:absolute;top:1px;right:calc(50% - 27px);
+    width:20px;height:20px}
+  #mode-nav #hud-alert svg{width:20px;height:20px}
+  @media (prefers-color-scheme:dark){
+    #mode-nav #hud-profile.on{color:#e9e2ff}
+    #mode-nav #hud-profile.alert{background:#4a2418;color:#ffb59a}}
+  /* Ville en haut, à la place de Profil : même pastille. */
+  #hud-city-btn{display:inline-flex;align-items:center;gap:6px;flex:none;
+    background:#efe3c2;color:#6d5518;border:1px solid #c9a94e;
+    border-radius:999px;padding:5px 12px;min-height:34px;cursor:pointer;
+    font:800 12.5px 'Nunito',sans-serif;white-space:nowrap}
+  #hud-city-btn:active{transform:scale(.96)}
+  #hud-city-btn svg{width:16px;height:16px;flex:none}
+  #hud-city-btn.on{background:var(--violet-deep);color:#fff;
+    border-color:var(--violet-deep)}
+  @media (prefers-color-scheme:dark){
+    #hud-city-btn{background:#3d2f0e;color:#ffd97a}}
+  @media (prefers-reduced-motion:reduce){
+    #hud-city-btn:active{transform:none}}
+  @media (max-width:760px){
+    #mode-nav #btn-actions{min-height:50px;margin:4px 3px}
+    #context-bar{left:8px;bottom:8px}
+    #home-act{left:8px;bottom:8px;width:min(300px,calc(100vw - 16px))}
+    #stage:has(#home-act.show) #context-bar{bottom:72px}
+    #hud-city-btn{padding:4px 8px;min-height:32px;font-size:12px}
+    header{gap:4px;padding:0 6px}
+    header .coins{padding:3px 7px}}
+  /* Tablette : cibles plus grandes, toujours sans doublon */
+  @media (min-width:761px) and (max-width:1180px){
+    #mode-nav #btn-actions{min-height:58px;font-size:12.5px}
+    #mode-nav #btn-actions svg{width:26px;height:26px}
+    #mode-nav #hud-profile{min-height:58px;font-size:12.5px}
+    #mode-nav #hud-profile svg{width:24px;height:24px}
+    #context-bar{left:14px;bottom:12px}
+    #context-bar button{min-height:56px;padding:13px 18px;font-size:15.5px}
+    #context-bar button svg{width:32px;height:32px}
+    #home-act{left:14px;bottom:12px}
+    #stage:has(#home-act.show) #context-bar{bottom:78px}
+    #hud-city-btn{min-height:38px;padding:6px 14px;font-size:13.5px}}
+
+  /* Profil : l'essentiel en haut, le reste en accordéons fermés,
+     tableaux en pictogrammes et chiffres, presque aucun texte. */
+  /* Panneau ouvert : le T et le micro du monde ne flottent plus
+     par-dessus Profil ; Discuter a son bouton Parler dedans. */
+  #app.panel-open:not(.build-open) #world-tools{display:none!important}
+  .prof-essential{margin-bottom:10px}
+  .prof-alert{display:flex;align-items:center;gap:8px;background:#fdeee6;
+    border:1.5px solid #e08a7a;color:#8a3b2a;border-radius:14px;
+    padding:9px 12px;font-weight:900;font-size:13.5px;margin-bottom:8px}
+  .prof-alert svg{width:20px;height:20px;flex:none;color:#c0392b;
+    animation:hud-alert-soft 1.7s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){.prof-alert svg{animation:none}}
+  @media (prefers-color-scheme:dark){
+    .prof-alert{background:#4a2418;color:#ffb59a}}
+  .prof-table{width:100%;border-collapse:collapse;background:var(--panel2);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .prof-table td{padding:8px 10px;border-bottom:1px solid var(--line);
+    font-size:13px;font-weight:800;color:var(--muted);vertical-align:middle}
+  .prof-table tr:last-child td{border-bottom:0}
+  .prof-table td.num{text-align:right;font-size:15px;font-weight:900;
+    color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prof-table td.pic{width:34px;color:var(--violet-deep)}
+  .prof-table td.pic svg{width:20px;height:20px;display:block}
+  #tab-life #needs-card{margin-bottom:10px}
+  #tab-life #needs-card>p{display:none}
+  #tab-life .life-row{display:grid;grid-template-columns:118px 1fr 52px;
+    align-items:center;gap:8px;padding:5px 0;
+    border-bottom:1px solid var(--line)}
+  #tab-life .life-row:last-of-type{border-bottom:0}
+  #tab-life .life-row .lab{font-size:13px;font-weight:800;white-space:nowrap}
+  #tab-life .life-row .val{text-align:right;font-weight:900;
+    font-variant-numeric:tabular-nums}
+  #tab-life .life-row.need-alert{background:#fdeee6;border-radius:8px;
+    padding-left:6px;padding-right:6px}
+  @media (prefers-color-scheme:dark){
+    #tab-life .life-row.need-alert{background:#4a2418}}
+  .prof-acc{border:1px solid var(--line);border-radius:14px;
+    background:var(--panel2);margin-bottom:8px;overflow:hidden}
+  .prof-acc>summary{display:flex;align-items:center;gap:10px;
+    padding:12px 14px;min-height:50px;cursor:pointer;list-style:none;
+    font-weight:900;font-size:14.5px;color:var(--ink)}
+  .prof-acc>summary::-webkit-details-marker{display:none}
+  .prof-acc>summary svg{width:22px;height:22px;flex:none;
+    color:var(--violet-deep)}
+  .prof-acc>summary .prof-chev{margin-left:auto;font-size:18px;
+    color:var(--muted);transition:transform .18s ease}
+  .prof-acc[open]>summary .prof-chev{transform:rotate(90deg)}
+  @media (prefers-reduced-motion:reduce){
+    .prof-acc>summary .prof-chev{transition:none}}
+  .prof-acc>.card{border:0;border-radius:0;margin:0;background:transparent}
+  .prof-acc>.card>h3,.prof-acc>.card>.row>h3{display:none}
+  @media (max-width:760px){
+    #tab-life .life-row{grid-template-columns:104px 1fr 48px}}
+  @media (min-width:761px) and (max-width:1180px){
+    .prof-acc>summary{min-height:56px;font-size:15.5px;padding:14px 16px}
+    .prof-table td{padding:10px 12px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -3236,7 +3389,7 @@
       <span><span class="cname" id="hud-city">Valfleur</span><small id="hud-city-sub">Attractivité</small><small id="hud-calendar"></small></span>
     </div>
     <div class="coins" title="MC"><span id="hud-coins">3 000</span> <small>MC</small><span id="mc-float" role="status" aria-live="polite"></span></div>
-    <button type="button" id="hud-profile" title="Profil et besoins" aria-label="Profil et besoins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg>Profil<span id="hud-alert" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.6"/><circle cx="12" cy="17.4" r=".9" fill="currentColor"/></svg></span></button>
+    <button type="button" id="hud-city-btn" title="Ville" aria-label="Ville"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20v-8M10 20v-8M14 20v-8M18 20v-8"/><path d="m3 12 9-6 9 6z"/></svg>Ville</button>
     <div class="gauge" id="hud-weather" title="Météo" style="cursor:pointer"><span id="hud-weather-ic"></span><span id="hud-weather-txt">France · --:--</span></div>
     <div class="gauge" title="Prestige de la ville" style="display:none"><span></span><div class="bar"><div class="fill" id="hud-prestige-fill" style="width:20%"></div></div><span id="hud-prestige">Niv. 1</span></div>
     <div class="spacer"></div>
@@ -3245,7 +3398,7 @@
     <button id="btn-fullscreen" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
     <button id="btn-account" title="Compte">Compte</button>
     <button id="btn-help" title="Aide">Aide</button>
-    <button id="btn-more" aria-haspopup="true" aria-expanded="false" aria-label="Menu : parcelles, classements, ma vie, maître du jeu, compte, aide, charte" title="Menu">•••</button>
+    <button id="btn-more" aria-haspopup="true" aria-expanded="false" aria-label="Menu : parcelles, classements, maître du jeu, compte, aide, charte" title="Menu">•••</button>
   </header>
   <nav id="more-menu" aria-label="Menu du jeu"></nav>
 
@@ -3382,7 +3535,6 @@
         <div class="ha-row"><span class="ha-label" id="home-act-label"></span><span class="ha-sub" id="home-act-sub"></span><span class="ha-val" id="home-act-val"></span></div>
         <div class="ha-track"><div class="ha-fill" id="home-act-fill"></div></div>
       </div>
-      <button id="btn-actions" aria-haspopup="true" aria-expanded="false">Action</button>
       <div id="context-bar" aria-label="Actions selon le lieu"></div>
       <div id="hint">Explorer</div>
     </section>
@@ -3508,10 +3660,10 @@
     </aside>
   </div>
   <nav id="mode-nav" aria-label="Que veux-tu faire ?">
-    <button data-mode="explore" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>Explorer</button>
+    <button type="button" id="btn-actions" data-mode="action" class="on" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5L20 6l1 3.8L4.5 13.3z"/><path d="M4.5 13.3h16V20h-16z"/><path d="M8 8.6l1.8 3.4M12.5 7.7l1.8 3.4M17 6.8l1.8 3.4"/></svg><span class="ctx-label">Action</span></button>
     <button data-mode="discuss"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Discuter</button>
     <button data-mode="build"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20V9l6-4 6 4v11"/><path d="M10 20v-5h4v5"/></svg></span>Construire</button>
-    <button data-mode="city"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20v-8M10 20v-8M14 20v-8M18 20v-8"/><path d="m3 12 9-6 9 6z"/></svg></span>Ville</button>
+    <button type="button" id="hud-profile" data-mode="profile" title="Profil et besoins" aria-label="Profil et besoins"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></span>Profil<span id="hud-alert" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.6"/><circle cx="12" cy="17.4" r=".9" fill="currentColor"/></svg></span></button>
   </nav>
 </div>
 
@@ -14324,13 +14476,9 @@ function useItem(id){
 }
 
 
-/* ---------- Onglet Vie ---------- */
+/* ---------- Profil : tout Ma vie, un seul endroit ---------- */
 (function injectLifeTab(){
-  const nav=$("nav.tabs");nav.style.gridTemplateColumns="repeat(6,1fr)";
-  const btn=document.createElement("button");btn.dataset.tab="life";
-  btn.innerHTML='<span class="ic"></span>Vie';
-  nav.insertBefore(btn,nav.children[4]);
-  btn.onclick=()=>{setTab("life");renderLife();};
+  /* Aucun onglet Vie : tout Ma vie vit dans Profil, en bas. */
   const page=document.createElement("div");page.className="tabpage";page.id="tab-life";
   $("#tab-ranks").parentElement.insertBefore(page,$("#tab-ranks"));
   const hw=$("#hud-weather");if(hw)hw.onclick=()=>{setTab("life");renderLife();};
@@ -14351,6 +14499,99 @@ function starsHTML(level){
   return s+"</span>";
 }
 const FORM_IDS=["child-name","mail-special","book-title","book-genre","book-price","book-text","mail-to","mail-text","announce-text","pet-name","custom-name","custom-icon","custom-size","custom-desc"];
+/* Profil organise : besoins et alertes tout en haut, chiffres
+   essentiels en tableau, puis chaque rubrique de Ma vie en
+   accordeon ferme par defaut (on garde ouvert ce que le joueur
+   a ouvert). Presque aucun texte, pictogrammes et chiffres. */
+const PROFILE_OPEN=new Set();
+const PROFILE_ICONS=[
+  [/besoin/i,'<path d="M12 20s-7-4.5-9-9C1.5 7.5 4 4 7.5 4c2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21 11c-2 4.5-9 9-9 9z"/>'],
+  [/mimscoin|^mc$/i,'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5h3.6a1.8 1.8 0 0 1 0 3.6H9.8a1.8 1.8 0 0 0 0 3.6h3.7"/>'],
+  [/communication|annonce|courrier/i,'<path d="M4 5h16v11H9l-5 4z"/>'],
+  [/apparence/i,'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/>'],
+  [/santé/i,'<path d="M12 4v16M4 12h16"/>'],
+  [/famille|amour|amitié/i,'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M13 15.5c.8-.3 1.8-.5 3-.5 2.8 0 5 2 5 5"/>'],
+  [/compétence|école|carrière/i,'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'],
+  [/inventaire/i,'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
+  [/compagnon/i,'<circle cx="7" cy="8" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="8" r="2"/><path d="M12 11c3.5 0 6 2.6 6 5.5 0 2-1.6 3.5-3.5 3.5-1 0-1.6-.4-2.5-.4s-1.5.4-2.5.4C7.6 20 6 18.5 6 16.5 6 13.6 8.5 11 12 11z"/>'],
+  [/explorer|exploration/i,'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'],
+  [/sport/i,'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>'],
+  [/livre/i,'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/>'],
+  [/maison/i,'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>'],
+  [/coupe/i,'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v4M8 21h8M12 18v3"/>'],
+  [/créer/i,'<path d="M12 5v14M5 12h14"/>'],
+  [/fête|cérémonie/i,'<path d="M12 3l2.5 5.6L20.5 9.5l-4.4 4 1.2 6L12 16.4 6.7 19.5l1.2-6-4.4-4 6-.9z"/>'],
+  [/héritage/i,'<path d="M12 21V10M12 10C12 6 9 3 5 3c0 4 3 7 7 7zm0 0c0-4 3-7 7-7 0 4-3 7-7 7z"/>'],
+  [/météo/i,'<path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18z"/>'],
+  [/vie/i,'<path d="M12 21v-8"/><path d="M12 13a5 5 0 1 1 5-5M12 13a5 5 0 1 0-5-5"/>']];
+function profileIcon(title){
+  const hit=PROFILE_ICONS.find(([re])=>re.test(title||""));
+  const path=hit?hit[1]:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '+
+    'aria-hidden="true">'+path+'</svg>';
+}
+function organizeProfile(page,L,unread,sessionSec){
+  if(!page)return;
+  /* 1. L'essentiel tout en haut : alertes, chiffres, besoins. */
+  const alerts=typeof needsAlerts==="function"?needsAlerts():[];
+  const ess=document.createElement("div");
+  ess.className="prof-essential";
+  ess.innerHTML=
+    (alerts.length
+      ?'<div class="prof-alert" role="alert">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+        'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" '+
+        'aria-hidden="true"><path d="M12 4 2.8 20h18.4z"/>'+
+        '<path d="M12 10v4.6"/><circle cx="12" cy="17.4" r=".9" '+
+        'fill="currentColor"/></svg><span>'+
+        alerts.map(id=>NEED_LABELS[id]+" "+
+          Math.round(L.needs[id])+" %").join(" · ")+"</span></div>"
+      :"")+
+    '<table class="prof-table" aria-label="Essentiel"><tbody>'+
+    '<tr><td class="pic">'+profileIcon("MimsCoin")+'</td><td>MC</td>'+
+      '<td class="num">'+fmt(S.coins)+"</td></tr>"+
+    '<tr><td class="pic">'+profileIcon("Vie")+'</td><td>Présence</td>'+
+      '<td class="num">'+Math.floor(sessionSec/60)+":"+
+      String(sessionSec%60).padStart(2,"0")+" · +"+
+      fmt(L.presenceCoins)+" MC</td></tr>"+
+    '<tr><td class="pic">'+profileIcon("Inventaire")+'</td><td>Sac</td>'+
+      '<td class="num">'+invCount()+" / "+INV_MAX+"</td></tr>"+
+    (unread?'<tr><td class="pic">'+profileIcon("Courrier")+
+      '</td><td>Courrier</td><td class="num">'+unread+"</td></tr>":"")+
+    "</tbody></table>";
+  page.insertBefore(ess,page.firstChild);
+  const needs=page.querySelector("#needs-card");
+  if(needs){
+    /* besoins en alerte d'abord, visibles immediatement */
+    const rows=[...needs.querySelectorAll(".life-row")];
+    rows.sort((a,b)=>(b.classList.contains("need-alert")?1:0)-
+      (a.classList.contains("need-alert")?1:0));
+    const anchor=needs.querySelector(".row");
+    rows.forEach(r=>needs.insertBefore(r,anchor||null));
+    ess.after(needs);
+  }
+  /* 2. Le reste en accordeons fermes par defaut. */
+  [...page.children].forEach(card=>{
+    if(card===ess||card===needs||!card.classList.contains("card"))return;
+    const h=card.querySelector("h3");
+    const title=(h?h.textContent:"").trim()||"Profil";
+    const det=document.createElement("details");
+    det.className="prof-acc";
+    if(PROFILE_OPEN.has(title))det.open=true;
+    det.addEventListener("toggle",()=>{
+      if(det.open)PROFILE_OPEN.add(title);
+      else PROFILE_OPEN.delete(title);
+    });
+    const sum=document.createElement("summary");
+    sum.innerHTML=profileIcon(title)+"<span></span>"+
+      '<span class="prof-chev" aria-hidden="true">›</span>';
+    sum.querySelector("span").textContent=title;
+    page.insertBefore(det,card);
+    det.appendChild(sum);
+    det.appendChild(card);
+  });
+}
 function renderLife(){
   const page=$("#tab-life");if(!page)return;
   const L=life();
@@ -14555,6 +14796,7 @@ function renderLife(){
   "</div>";
 
   FORM_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&saved[id]!=null)el.value=saved[id];});
+  organizeProfile(page,L,unread,sessionSec);
   bindLifeHandlers();
   drawPreview();
   if(L.zone)drawZoneScene();
@@ -15613,7 +15855,7 @@ function bindRomanceHandlers(root){
   root.querySelectorAll("[data-rom-propose]").forEach(b=>b.onclick=()=>propose(b.dataset.romId,b.dataset.romPropose));
   root.querySelectorAll("[data-rom-home]").forEach(b=>b.onclick=()=>sharedHome(b.dataset.romHome));
   root.querySelectorAll("[data-rom-break]").forEach(b=>b.onclick=breakUp);
-  root.querySelectorAll("[data-rom-family]").forEach(b=>b.onclick=()=>{setTab("life");renderLife();toast("Ma vie → Famille");});
+  root.querySelectorAll("[data-rom-family]").forEach(b=>b.onclick=()=>{setTab("life");renderLife();toast("Profil → Famille");});
   root.querySelectorAll("[data-rom-spouse-chat]").forEach(b=>b.onclick=()=>{setTab("social");setChannel("epoux");$("#chatinput").focus();});
   root.querySelectorAll("[data-rom-spouse-mail]").forEach(b=>b.onclick=()=>{
     const n=partnerOf();if(!n)return;
@@ -15843,7 +16085,7 @@ function advanceSim(days){
     toast("Retraite · 60 MC");
   }
   if(s.age>=65&&!s.career.retired&&S.job){
-    toast("Tu entres dans la vieillesse : pense à la retraite douce, ton métier peut passer à la nouvelle génération (panneau Ma vie).");
+    toast("Tu entres dans la vieillesse : pense à la retraite douce, ton métier peut passer à la nouvelle génération (dans Profil).");
   }
   const afterStage=stageOfAge(s.age);
   if(afterStage.id!==beforeStage){
@@ -15875,7 +16117,7 @@ function advanceSim(days){
     }
   });
   if(fest&&fest.days<=10&&fest.days>=-3){
-    toast(fest.icon+" "+fest.name+" "+(fest.days===0?"c'est aujourd'hui":fest.days<0?"vient d'avoir lieu, la fête de saison continue":"approche, dans "+fest.days+" jour(s)")+" : prépare la fête dans le panneau Ma vie !");
+    toast(fest.icon+" "+fest.name+" "+(fest.days===0?"c'est aujourd'hui":fest.days<0?"vient d'avoir lieu, la fête de saison continue":"approche, dans "+fest.days+" jour(s)")+" : prépare la fête dans Profil !");
   }
   checkPregnancyBirth();
   renderLife();renderNeighbors();renderRomance();renderRanks();updateHUD();
@@ -18733,9 +18975,11 @@ let contextOpen=false;
 function updateContextBar(){
   const bar=$("#context-bar"),btn=$("#btn-actions");
   if(!bar||!btn)return;
-  /* Un seul bouton en bas a droite : Action. Il ne se transforme
-     jamais en torche ni en autre action : il ouvre le menu des
-     actions du lieu, cinq pictogrammes maximum, torche comprise. */
+  /* Un seul bouton Action dans tout le jeu, dans la barre du bas
+     a la place d'Explorer. Il ne se transforme jamais en torche
+     ni en autre action : il ouvre le menu des actions du lieu
+     juste au-dessus de lui, cinq pictogrammes maximum, torche
+     comprise, et rien ne demarre tout seul. */
   const inWorld=S.entered&&S.mode==="explore";
   let acts=inWorld?contextActions().filter(a=>a[0]!=="flashlight"):[];
   if(acts.length>3&&!acts.some(a=>a[0].indexOf("pub-feu")===0)){
@@ -18751,7 +18995,7 @@ function updateContextBar(){
   }
   if(inWorld){if(!acts.some(a=>a[0].indexOf("pub-feu")===0))acts.push(["powers","Pouvoirs"]);
     acts.push(["flashlight","Torche"]);}
-  btn.classList.toggle("show",acts.length>0);
+  btn.classList.add("show"); /* toujours dans la barre du bas */
   btn.classList.toggle("open",contextOpen&&acts.length>0);
   btn.setAttribute("aria-expanded",contextOpen&&acts.length>0?"true":"false");
   if(!acts.length)contextOpen=false;
@@ -19800,8 +20044,8 @@ function gmIdeaReply(clean,raw){
     case "sante":
       if(boostReady&&typeof applyBoost==="function")
         setTimeout(()=>applyBoost("sante"),350);
-      return {cat,relay:true,action:{id:"vie",label:"Ouvrir Ma vie →"},
-        text:"Je te suis : ton mim a besoin de soin. "+(boostReady?"Je te donne un coup de pouce santé tout de suite. ":"")+"Manger, boire, dormir, douche : tout se suit dans Ma vie, et l'Action près de la table, du lit ou de la baignoire fait le reste."};
+      return {cat,relay:true,action:{id:"vie",label:"Ouvrir Profil →"},
+        text:"Je te suis : ton mim a besoin de soin. "+(boostReady?"Je te donne un coup de pouce santé tout de suite. ":"")+"Manger, boire, dormir, douche : tout se suit dans Profil, et l'Action près de la table, du lit ou de la baignoire fait le reste."};
     case "social":
       return {cat,relay:true,action:{id:"discuter",label:"Ouvrir Discuter →"},
         text:"Je te suis : tu veux du monde. On se parle en proximité, en bulles au-dessus des cubes, et dans Discuter pour la ville, les amis et le groupe. Approche-toi d'un voisin et salue-le : l'amitié grandit à chaque moment partagé."};
@@ -19812,8 +20056,8 @@ function gmIdeaReply(clean,raw){
         text:"Je te suis : plus de nature. "+(boostReady?"Une fleur s'ouvre dans ton jardin. ":"")+"Arbres, fleurs, banc, piscine et fontaine sont dans Construire → Jardin, et si l'herbe est haute chez toi, Action → Tondre."};
     case "activite":
       questIfNone();
-      return {cat,relay:true,action:{id:"vie",label:"Ouvrir Ma vie →"},
-        text:"Je te suis : il te faut quelque chose à faire. Pêche, nage, danse, musique, sport, cuisine : les zones et activités vivent dans Ma vie → Explorer, et je te propose une épreuve douce pour te lancer."};
+      return {cat,relay:true,action:{id:"vie",label:"Ouvrir Profil →"},
+        text:"Je te suis : il te faut quelque chose à faire. Pêche, nage, danse, musique, sport, cuisine : les zones et activités vivent dans Profil → Explorer, et je te propose une épreuve douce pour te lancer."};
     case "maison": {
       const known=CATALOG.find(c=>gmNorm(clean).includes(gmNorm(c.name)));
       return {cat,relay:true,action:{id:known?"construire-meubles":"construire",label:"Ouvrir Construire →"},
@@ -20001,15 +20245,19 @@ function sendGmIdea(raw){
 })();
 
 /* ================= HUD clair : compte, 4 modes, joystick, tutoriel =================
-   Explorer / Discuter / Construire / Ville. Le gros bouton Construire ouvre
+   Action / Discuter / Construire / Profil en bas, Ville en haut.
+   On est toujours en mode explorateur par défaut, donc pas de
+   bouton Explorer : Action déploie les actions du lieu juste
+   au-dessus de lui. Profil regroupe tout Ma vie, besoins et
+   alertes compris, en un seul endroit. Le gros bouton Construire ouvre
    le moteur de construction en plein écran sur la parcelle. Une seule ville
    ouverte (Valfleur), les autres verrouillées, aucun voisin simulé. */
 const UI={mode:"explore",tab:null,preview:false,buildSeen:false};
 const PANEL_TITLES={build:"Construire",parcels:"Parcelles libres",
-  social:"Discuter",city:"Ville",life:"Ma vie de mim",
+  social:"Discuter",city:"Ville",life:"Profil",
   ranks:"Classements",master:"Maître du jeu"};
 const NAV_FOR_TAB={build:"build",social:"discuss",city:"city",parcels:"city",
-  ranks:"city",life:"city",master:"city"};
+  ranks:"city",life:"profile",master:"city"};
 function syncModeNav(){
   const app=$("#app");
   let mode="explore";
@@ -20017,10 +20265,18 @@ function syncModeNav(){
   else if(app.classList.contains("panel-open"))mode=NAV_FOR_TAB[UI.tab]||"city";
   UI.mode=mode;
   $$("#mode-nav button").forEach(b=>{
-    const on=b.dataset.mode===mode;
+    /* mode explorateur par défaut : c'est Action qui est allumé */
+    const on=b.dataset.mode===mode||
+      (mode==="explore"&&b.id==="btn-actions");
     b.classList.toggle("on",on);
     if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");
   });
+  const cityBtn=$("#hud-city-btn");
+  if(cityBtn){
+    cityBtn.classList.toggle("on",mode==="city");
+    if(mode==="city")cityBtn.setAttribute("aria-current","true");
+    else cityBtn.removeAttribute("aria-current");
+  }
 }
 function showTab(id){
   if(typeof hideInfo==="function")hideInfo();
@@ -20062,6 +20318,14 @@ function goMode(m){
   }else if(m==="city"){
     if($("#app").classList.contains("panel-open")&&UI.tab==="city"&&!$("#app").classList.contains("build-open")){goMode("explore");return;}
     setTab("city");renderCity();
+  }else if(m==="profile"){
+    /* Profil : tout Ma vie au même endroit, besoins et alertes
+       compris ; un second toucher referme et revient au parc. */
+    if($("#app").classList.contains("panel-open")&&UI.tab==="life"&&!$("#app").classList.contains("build-open")){goMode("explore");return;}
+    setTab("life");renderLife();
+    /* ouverture tout en haut : alertes, chiffres et besoins
+       visibles immediatement, sans defiler */
+    const page=$("#tab-life");if(page)page.scrollTop=0;
   }
 }
 function openBuild(){
@@ -21153,7 +21417,7 @@ const INFO_TEXT={
   contest:"Plus belle maison\nChaque semaine, inscris ta maison, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.\n\nExploration et distance\nBâtir loin de la fontaine se débloque en explorant : niveau 1, le cœur du parc ; puis les quartiers proches, les quartiers lointains, presque partout. Une parcelle verrouillée affiche le niveau requis sur la carte et sur place. Sur place, Action → Acquérir, prix validé avant tout débit.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
-  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche, baignoire, ou Se laver dans la rivière et au bord de la mer, habillé. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : c'est toi qui déclenches, en cliquant sur Action près de l'objet puis sur l'action voulue. Rien ne démarre en s'approchant, en touchant l'objet ou en se plaçant dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste. Toutes les actions restent possibles même à 100 % : énergie pleine, tu peux dormir ; déjà propre, tu peux prendre un bain, juste pour le plaisir de l'animation.\n\nCorpulence\nManger trop, au-delà de la faim, arrondit le cube : ventre et joues se voient, en douceur. C'est réversible : marcher, le vélo, le sport et le temps font fondre la corpulence jusqu'à retrouver ta silhouette. Rien de punitif.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nInventaire\nCinq éléments maximum par personnage, en cinq pictogrammes, dans Ma vie. Cueille et ramasse des choses trouvées : Action → Cueillir en forêt et dans la plaine, Pêcher à la rivière, Ramasser à la plage et en montagne, ou les zones d'Explorer. Revends chaque élément en MC, offre-le, ou jette-le pour libérer un emplacement. Une fleur ramassée peut s'offrir à une femme tout près, se revendre, ou se replanter dans ton jardin.\n\nTorche\nLa torche, dans Action ou dans l'inventaire, allume ou éteint la lampe.\n\nTemps du jeu\nCalendrier interne, affiché sous le nom de la ville : jour, mois, année et saison du jeu. 1 heure réelle = 1 jour, 24 heures = 1 mois, 1 jour réel = 1 mois, 12 jours réels = 1 an. Les âges, les saisons et les grossesses suivent cette échelle : une saison dure 3 jours réels, une grossesse 9 mois du jeu, soit 9 jours réels.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
+  life:"Profil\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche, baignoire, ou Se laver dans la rivière et au bord de la mer, habillé. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : c'est toi qui déclenches, en cliquant sur Action près de l'objet puis sur l'action voulue. Rien ne démarre en s'approchant, en touchant l'objet ou en se plaçant dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste. Toutes les actions restent possibles même à 100 % : énergie pleine, tu peux dormir ; déjà propre, tu peux prendre un bain, juste pour le plaisir de l'animation.\n\nCorpulence\nManger trop, au-delà de la faim, arrondit le cube : ventre et joues se voient, en douceur. C'est réversible : marcher, le vélo, le sport et le temps font fondre la corpulence jusqu'à retrouver ta silhouette. Rien de punitif.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nInventaire\nCinq éléments maximum par personnage, en cinq pictogrammes, dans Profil. Cueille et ramasse des choses trouvées : Action → Cueillir en forêt et dans la plaine, Pêcher à la rivière, Ramasser à la plage et en montagne, ou les zones d'Explorer. Revends chaque élément en MC, offre-le, ou jette-le pour libérer un emplacement. Une fleur ramassée peut s'offrir à une femme tout près, se revendre, ou se replanter dans ton jardin.\n\nTorche\nLa torche, dans Action ou dans l'inventaire, allume ou éteint la lampe.\n\nTemps du jeu\nCalendrier interne, affiché sous le nom de la ville : jour, mois, année et saison du jeu. 1 heure réelle = 1 jour, 24 heures = 1 mois, 1 jour réel = 1 mois, 12 jours réels = 1 an. Les âges, les saisons et les grossesses suivent cette échelle : une saison dure 3 jours réels, une grossesse 9 mois du jeu, soit 9 jours réels.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, en haut de la messagerie Discuter à côté des conversations, ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
   powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, ligne en haut à gauche avec le nom du pouvoir, le temps restant et, selon le pouvoir, la hauteur en mètres, la vitesse ou le multiplicateur de pièces. La petite icône pause sur cette ligne met l'effet en pause : le temps continue de courir, et ▶ le relance s'il en reste.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Sur la même ligne que le pouvoir et son compteur, les ronds + − 0 pendant le vol et la grimpée : + monte, − descend (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier), 0 te repose au sol ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, ×2 MC/min, toucher les gens pour augmenter la leur. Super rapide : vitesse ×2,3, porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
@@ -21319,8 +21583,9 @@ function founderBadge(){
   const snap=S.cityVault&&S.cityVault[home];
   return snap&&snap.creator?snap.creator.founder:null;
 }
-/* Profil, en haut : remplace « Fondateur n°1 » dans la barre.
-   Le rang de fondateur reste sur le cube et au livre de la cité.
+/* Profil, dans la barre du bas a la place de Ville (Ville est
+   montee en haut, a l'ancienne place de Profil). Profil regroupe
+   tout Ma vie, besoins et alertes compris, en un seul endroit.
    Quand un besoin passe en alerte, un petit danger clignote
    doucement sur Profil ; un toucher ouvre les besoins. */
 const NEED_ALERT={faim:25,soif:25,fatigue:25,froid:25,hygiene:25,
@@ -21342,13 +21607,7 @@ function syncProfileHUD(){
   el.title=label;el.setAttribute("aria-label",label);
   if(!el.dataset.wired){
     el.dataset.wired="1";
-    el.onclick=()=>{
-      setTab("life");renderLife();
-      setTimeout(()=>{
-        const card=$("#needs-card");
-        if(card)card.scrollIntoView({behavior:"smooth",
-          block:"start"});
-      },60);};}
+    el.onclick=()=>goMode("profile");}
 }
 function syncFounderHUD(){syncProfileHUD();}
 function claimFounder(name){
@@ -27228,7 +27487,7 @@ function renderPub(){
         '">'+price+" MC</button></div>";
     }).join("")+
     '<p class="sub" style="margin:8px 2px">Sac '+invCount()+" / "+INV_MAX+
-    " · mangé depuis Ma vie</p>";
+    " · mangé depuis Profil</p>";
     $$("[data-pub-food]").forEach(b=>b.onclick=()=>pubBuyFood(b.dataset.pubFood));
     return;
   }
@@ -31345,7 +31604,7 @@ bindCreatorUI();
   /* Navigation simple : les 4 modes en bas, et ce menu discret pour le
      reste. Aucune rangée de puces dans Discuter ni dans Ville. */
   const menuItems=[["parcels","Parcelles"],["ranks","Classements"],
-    ["life","Ma vie"],["master","Maître du jeu"],["account","Compte"],
+    ["master","Maître du jeu"],["account","Compte"],
     ["settings","Paramètres"],["help","Aide"],["charter","Charte"],
     ["profile-save","Sauver mon profil"],["profile-load","Reprendre un profil"]];
   const moreMenu=$("#more-menu"),moreBtn=$("#btn-more");
@@ -31378,16 +31637,29 @@ bindCreatorUI();
     setTab(id);
     if(id==="parcels")renderAuctions();
     if(id==="ranks")renderRanks();
-    if(id==="life")renderLife();
     if(id==="master")renderGameMaster();
   });
-  $$("#mode-nav button").forEach(b=>b.onclick=()=>goMode(b.dataset.mode));
+  $$("#mode-nav button[data-mode]").forEach(b=>{
+    if(b.id==="btn-actions"||b.id==="hud-profile")return;
+    b.onclick=()=>goMode(b.dataset.mode);
+  });
+  {const cb=$("#hud-city-btn");if(cb)cb.onclick=()=>goMode("city");}
+  {const pb=$("#hud-profile");if(pb)pb.onclick=()=>goMode("profile");}
   $("#btn-build-back").onclick=()=>{goMode("explore");fitWorld();};
   {const dp=$("#dock-parc");if(dp)dp.onclick=()=>{goMode("explore");fitWorld();};}
   {const pv=$("#drawer-preview");if(pv)pv.onclick=()=>$("#btn-build-preview").click();}
   {const sh=$("#drawer-share");if(sh)sh.onclick=()=>$("#btn-build-share").click();}
   const actBtn=$("#btn-actions");
   if(actBtn)actBtn.onclick=()=>{
+    /* Depuis un panneau (Discuter, Profil, Ville), Action ramene
+       au parc, en mode explorateur, et deploie les actions du
+       lieu juste au-dessus de lui. Dans le parc, toggle simple :
+       un toucher ouvre, un toucher referme, rien ne demarre. */
+    if($("#app").classList.contains("panel-open")||S.mode!=="explore"){
+      goMode("explore");
+      contextOpen=true;life().lastContext="";updateContextBar();
+      return;
+    }
     contextOpen=!contextOpen;life().lastContext="";updateContextBar();
   };
   /* dock Construire : annuler, refaire, étages, couleur, meubles */
