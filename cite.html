@@ -2467,6 +2467,50 @@
   @media (prefers-color-scheme:dark){
     #power-pill{background:rgba(32,23,56,.95);color:#e9e2ff}}
   @media (max-width:760px){#power-pill{left:8px;top:74px}}
+  /* Altitude : voler / grimper, monter et descendre en hauteur.
+     Visible seulement pendant ces pouvoirs, dehors. */
+  #alt-ctl{position:absolute;left:10px;top:126px;z-index:44;display:none;
+    flex-direction:column;align-items:stretch;gap:6px;width:118px}
+  #alt-ctl.show{display:flex}
+  #alt-ctl button{display:flex;align-items:center;gap:7px;min-height:46px;
+    border:1.5px solid var(--line);background:rgba(255,255,255,.95);
+    color:var(--violet-deep);border-radius:999px;padding:8px 13px;
+    font-size:13.5px;font-weight:900;box-shadow:0 8px 22px rgba(76,29,149,.20);
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #alt-ctl button svg{width:18px;height:18px;flex:none}
+  #alt-ctl button:active,#alt-ctl button.held{background:var(--violet);color:#fff}
+  #alt-read{align-self:flex-start;border:1.5px solid var(--line);
+    background:rgba(255,255,255,.92);color:var(--violet-deep);
+    border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;
+    box-shadow:0 6px 18px rgba(76,29,149,.16);white-space:nowrap}
+  @media (prefers-color-scheme:dark){
+    #alt-ctl button,#alt-read{background:rgba(32,23,56,.95);color:#e9e2ff}}
+  @media (max-width:760px){#alt-ctl{left:8px;top:120px;width:112px}}
+  /* Barre d'action maison : la stat qui monte, visible pendant
+     l'action même si les stats sont cachées ailleurs. */
+  #home-act{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:45;display:none;width:min(330px,calc(100vw - 150px));
+    border:1.5px solid var(--line);background:rgba(255,255,255,.96);
+    border-radius:18px;padding:9px 14px 11px;
+    box-shadow:0 10px 26px rgba(76,29,149,.22);pointer-events:none}
+  #home-act.show{display:block}
+  #home-act .ha-row{display:flex;align-items:baseline;gap:8px;
+    font-size:13px;font-weight:900;color:var(--violet-deep)}
+  #home-act .ha-label{flex:1;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  #home-act .ha-sub{font-size:11.5px;font-weight:800;color:var(--muted);
+    white-space:nowrap}
+  #home-act .ha-val{font-variant-numeric:tabular-nums;white-space:nowrap}
+  #home-act .ha-track{height:12px;border-radius:99px;margin-top:6px;
+    background:rgba(76,29,149,.14);overflow:hidden}
+  #home-act .ha-fill{height:100%;width:0;border-radius:99px;
+    background:#14b8a6;transition:width .18s linear}
+  @media (prefers-color-scheme:dark){
+    #home-act{background:rgba(32,23,56,.96)}
+    #home-act .ha-row{color:#e9e2ff}}
+  @media (max-width:760px){
+    #home-act{width:min(300px,calc(100vw - 132px));left:12px;transform:none}}
   /* Exploration par personne : % sous le nom de la ville, carte foncée
      là où ce n'est pas encore découvert, parcelles débloquées par niveau */
   .city-badge{cursor:pointer}
@@ -2501,14 +2545,14 @@
      Action ouvert, le bouton survolé ou au clavier. */
   #world-tools .wt-row{flex-direction:column;align-items:flex-end}
   #world-tools .wt-row button,#zoomctl button,#btn-actions,
-  #home2d-tools button,#build-top .bt-round,#build-floorbar{
+  #home2d-tools button,#build-top .bt-round,#build-floorbar,#alt-ctl{
     transition:opacity .7s ease}
   #app.hud-idle #world-tools .wt-row button,
   #app.hud-idle #zoomctl button,
   #app.hud-idle #btn-actions,
   #app.hud-idle #home2d-tools button,
   #app.hud-idle #build-top .bt-round,
-  #app.hud-idle #build-floorbar{opacity:.3}
+  #app.hud-idle #build-floorbar,#app.hud-idle #alt-ctl{opacity:.3}
   #app.hud-idle #btn-t-world.on,
   #app.hud-idle #zoomctl button.on,
   #app.hud-idle #btn-actions.open,
@@ -2518,6 +2562,7 @@
   #app.hud-idle #home2d-tools button:hover,
   #app.hud-idle #build-top .bt-round:hover,
   #app.hud-idle #build-floorbar:hover,
+  #app.hud-idle #alt-ctl:hover,#app.hud-idle #alt-ctl:focus-within,
   #app.hud-idle #world-tools .wt-row button:focus-visible,
   #app.hud-idle #zoomctl button:focus-visible,
   #app.hud-idle #btn-actions:focus-visible,
@@ -2526,7 +2571,7 @@
   #app.hud-idle #build-floorbar:focus-within{opacity:1}
   @media (prefers-reduced-motion:reduce){
     #world-tools .wt-row button,#zoomctl button,#btn-actions,
-    #home2d-tools button,#build-top .bt-round,#build-floorbar{
+    #home2d-tools button,#build-top .bt-round,#build-floorbar,#alt-ctl{
       transition:none}}
 </style>
 </head>
@@ -2586,6 +2631,13 @@
         <button id="btn-gm-ask-build" class="gm-ask-btn" aria-haspopup="dialog" aria-label="Une idée, un besoin : écrire au Maître du jeu" title="Maître du jeu : ton idée, ton besoin">?</button>
       </div>
       <button type="button" id="power-pill" aria-label="Pouvoir actif, toucher pour gérer"></button>
+      <div id="alt-ctl" aria-label="Hauteur : monter ou descendre">
+        <button type="button" id="alt-up" aria-label="Monter en hauteur, toucher pour un étage, maintenir pour monter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>Monter</button>
+        <span id="alt-read" role="status">Au sol</span>
+        <button type="button" id="alt-down" aria-label="Descendre, toucher pour un étage, maintenir pour descendre">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>Descendre</button>
+      </div>
       <div id="world-tools" aria-label="Maître du jeu et transcription">
         <div class="wt-row">
           <button id="btn-t-world" class="t-btn" aria-label="Transcription inactive, toucher pour activer" aria-pressed="false" title="Transcription : parle, ça s'écrit en bulle au-dessus de ton cube">T</button>
@@ -2656,6 +2708,10 @@
         <div class="tools" id="tools"></div>
       </div>
       <div id="joystick" aria-hidden="true"><div id="joy-knob"></div></div>
+      <div id="home-act" role="progressbar" aria-label="Action en cours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="ha-row"><span class="ha-label" id="home-act-label"></span><span class="ha-sub" id="home-act-sub"></span><span class="ha-val" id="home-act-val"></span></div>
+        <div class="ha-track"><div class="ha-fill" id="home-act-fill"></div></div>
+      </div>
       <button id="btn-actions" aria-haspopup="true" aria-expanded="false">Action</button>
       <div id="context-bar" aria-label="Actions selon le lieu"></div>
       <div id="hint">Explorer</div>
@@ -4841,12 +4897,16 @@ function tapLabelAt(sx,sy){
 function drawCubeMim(g,cx,baseY,u,person,opts){
   opts=opts||{};
   const look=opts.look||{};
-  const body=look.outfitColor||person.color||"#315c49";
   const skin=look.skin||person.skin||"#e8c39a";
   const hair=look.hair||person.hair||"#3a2a1a";
   const hairStyle=look.hairStyle||person.hairStyle||"court";
-  const outfit=look.outfit||person.outfit||"uni";
-  const accessory=look.accessory||person.accessory||"aucun";
+  /* en slip / en sous-vêtements, chez soi seulement : cube tout
+     peau, rigolo, rien de grossier, accessoires rangés */
+  const naked=!!opts.naked;
+  const femme=hairStyle==="long"||hairStyle==="chignon";
+  const body=naked?skin:(look.outfitColor||person.color||"#315c49");
+  const outfit=naked?"uni":(look.outfit||person.outfit||"uni");
+  const accessory=naked?"aucun":(look.accessory||person.accessory||"aucun");
   const expression=opts.expression||look.expression||person.expression||"sourire";
   const face=opts.face||{x:0.45,y:0.75};
   const back=!!opts.back;
@@ -4965,18 +5025,21 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
       }
     }
   }
-  if(back){
+  if(back&&!naked){
     /* dos sobre : panneau de tenue, aucun visage */
     poly2([fpb(-0.7,0.82),fpb(0,0.84),fpb(0.7,0.82),fpb(0.7,0.2),fpb(0,0.18),fpb(-0.7,0.2)],shade(body,0.88));
-  }else{
-    /* visage simple et élégant sur la face avant */
-    const vpts=[fpb(-0.88,0.94),fpb(0,0.96),fpb(0.88,0.94),fpb(0.88,0.34),fpb(0,0.32),fpb(-0.88,0.34)];
+  }else if(!back){
+    /* visage simple et élégant sur la face avant ; en slip /
+       sous-vêtements, le visage remonte et le torse se voit */
+    const faceBot=naked?0.48:0.34;
+    const vpts=[fpb(-0.88,0.94),fpb(0,0.96),fpb(0.88,0.94),
+      fpb(0.88,faceBot),fpb(0,faceBot-0.02),fpb(-0.88,faceBot)];
     roundedPath(vpts,3*u);g.fillStyle=skin;g.fill();
     g.strokeStyle="rgba(28,40,34,.14)";g.lineWidth=1.2*u;
     roundedPath(vpts,3*u);g.stroke();
     /* arête centrale du cube, par-dessus le visage */
     g.strokeStyle="rgba(28,40,34,.10)";
-    g.beginPath();const ca=fpb(0,0.96),cb=fpb(0,0.32);g.moveTo(ca[0],ca[1]);g.lineTo(cb[0],cb[1]);g.stroke();
+    g.beginPath();const ca=fpb(0,0.96),cb=fpb(0,faceBot-0.02);g.moveTo(ca[0],ca[1]);g.lineTo(cb[0],cb[1]);g.stroke();
     const expr=pose==="demande"?"demande":pose==="salut"?"saluer":expression==="joyeux"?"rire":expression;
     const brow=(a,dy,tilt)=>{
       const e=fpb(a,0.86+dy);
@@ -5042,9 +5105,40 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
       g.font="700 "+Math.max(7,6*u)+"px 'Nunito',sans-serif";
       g.fillText("z",W2+8*u,-H-2*D-9*u);
     }
-    /* joues à peine rosées */
-    g.fillStyle="rgba(201,122,95,.28)";
+    /* joues à peine rosées, un peu plus quand on est en slip */
+    g.fillStyle=naked?"rgba(201,122,95,.52)":"rgba(201,122,95,.28)";
     [-0.60,0.60].forEach(a=>{const c=fpb(a,0.57);g.beginPath();g.ellipse(c[0],c[1],3*u,1.9*u,0,0,7);g.fill();});
+  }
+  if(naked){
+    const undie=look.outfitColor||person.color||"#7c3aed";
+    const band=(b0,b1,fill)=>{
+      poly2([fpb(-0.97,b1),fpb(0,b1+0.02),fpb(0.97,b1),
+             fpb(0.97,b0),fpb(0,b0-0.015),fpb(-0.97,b0)],fill);};
+    if(femme){
+      /* sous-vêtements : haut et bas assortis, bordure claire */
+      band(0.335,0.455,undie);
+      band(0.435,0.455,"rgba(255,250,240,.9)");
+      band(0.02,0.165,undie);
+      band(0.145,0.165,"rgba(255,250,240,.9)");
+    }else{
+      /* slip aux couleurs du cube, ceinture claire */
+      band(0.02,0.175,undie);
+      band(0.15,0.175,"rgba(255,250,240,.92)");
+    }
+    if(!back){
+      /* nombril, et petits bras timides croisés devant */
+      const nav=fpb(0,femme?0.25:0.27);
+      g.fillStyle="rgba(122,74,58,.55)";
+      g.beginPath();g.ellipse(nav[0],nav[1],1.5*u,1.9*u,0,0,7);g.fill();
+      g.strokeStyle=shade(skin,0.92);g.lineWidth=4.6*u;g.lineCap="round";
+      const a1=fpb(-0.94,0.31),a2=fpb(-0.16,0.21);
+      const a3=fpb(0.94,0.31),a4=fpb(0.16,0.21);
+      g.beginPath();g.moveTo(a1[0],a1[1]);g.lineTo(a2[0],a2[1]);g.stroke();
+      g.beginPath();g.moveTo(a3[0],a3[1]);g.lineTo(a4[0],a4[1]);g.stroke();
+      g.fillStyle=skin;
+      g.beginPath();g.arc(a2[0],a2[1],3*u,0,7);g.fill();
+      g.beginPath();g.arc(a4[0],a4[1],3*u,0,7);g.fill();
+    }
   }
   g.restore(); /* fin du clip arrondi */
   g.strokeStyle="rgba(28,40,34,.20)";g.lineWidth=1.6*u;g.lineJoin="round";
@@ -5402,6 +5496,8 @@ function lifeExpression(pose){
    de proximite et dans les maisons est ephemere et purgee. */
 function personInHouse(person){
   if(!person)return false;
+  if(person===S.player&&typeof powerAlt==="function"&&powerAlt()>0.6)
+    return false; /* au-dessus du toit, pas dedans */
   if(person.inside)return true;
   const r=typeof gladeRect==="function"?gladeRect():null;
   return !!(r&&person.x>r.x&&person.x<r.x+r.w&&person.y>r.y&&person.y<r.y+r.h);
@@ -5493,11 +5589,19 @@ function drawAvatar(person,isPlayer){
     POWER.partner.person===person&&typeof powerActive==="function"
     ?powerActive():null;
   const effPw=pw||sharedPw;
-  const lift=effPw==="voler"?(46+Math.sin(now()/380)*5)*u:0;
-  if(pw==="voler"){
-    ctx.save();ctx.fillStyle="rgba(28,44,34,.22)";
-    ctx.beginPath();ctx.ellipse(p[0],p[1]+3*u,13*u,4.5*u,0,0,7);ctx.fill();
-    ctx.restore();
+  /* vraie hauteur en mètres : le cube passe au-dessus des toits,
+     l'ombre reste au sol et s'estompe quand ça monte */
+  const altM=(effPw==="voler"||effPw==="toiles"||
+    ((isPlayer||sharedPw)&&typeof POWER!=="undefined"&&POWER.landing))
+    ?powerAlt():0;
+  const lift=altM*M()+(effPw==="voler"?Math.sin(now()/380)*2.2*u:0);
+  if(altM>0.15){
+    const fade=1-Math.min(0.68,altM/42);
+    ctx.save();ctx.fillStyle="rgba(28,44,34,"+(0.24*fade).toFixed(3)+")";
+    ctx.beginPath();
+    ctx.ellipse(p[0]+altM*0.35*u,p[1]+3*u,
+      Math.max(5,13*fade+3)*u,Math.max(2,4.5*fade+1)*u,0,0,7);
+    ctx.fill();ctx.restore();
   }
   if(pw&&(pw==="rapide"||pw==="voler")&&typeof POWER!=="undefined"){
     ctx.save();
@@ -5520,14 +5624,16 @@ function drawAvatar(person,isPlayer){
       ctx.restore();
     });
   }
-  if(pw==="toiles"){
+  if(effPw==="toiles"){
+    /* toiles vers le haut et les côtés : on grimpe, on ne traverse pas */
     ctx.save();ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.3*u;
-    [[-26,-52],[26,-52],[-30,-18],[30,-18]].forEach(([ox,oy])=>{
-      ctx.beginPath();ctx.moveTo(p[0],p[1]-26*u);
-      ctx.lineTo(p[0]+ox*u,p[1]+oy*u);ctx.stroke();
+    const cy=p[1]-26*u-lift;
+    [[-26,-52],[26,-52],[-30,-18],[30,-18],[0,-64]].forEach(([ox,oy])=>{
+      ctx.beginPath();ctx.moveTo(p[0],cy);
+      ctx.lineTo(p[0]+ox*u,cy+(oy+26)*u);ctx.stroke();
     });
-    ctx.beginPath();ctx.arc(p[0],p[1]-26*u,17*u,0,7);ctx.stroke();
-    ctx.beginPath();ctx.arc(p[0],p[1]-26*u,10*u,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(p[0],cy,17*u,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(p[0],cy,10*u,0,7);ctx.stroke();
     ctx.restore();
   }
   if(effPw)drawPowerCostume(p[0],p[1]+2*u-lift,u,face.x);
@@ -5536,6 +5642,7 @@ function drawAvatar(person,isPlayer){
   else if(effPw==="traverser")ctx.globalAlpha=0.55;
   drawCubeMim(ctx,p[0],p[1]+2*u-lift,u,person,{
     look:look||undefined,face:face,back:face.y<-0.5&&!pose,pose:pose,
+    naked:isPlayer&&typeof isNaked==="function"&&isNaked(),
     expression:isPlayer?lifeExpression(pose):(person.expression||"sourire"),
     founder:isPlayer?!!(typeof founderBadge==="function"&&founderBadge()):!!person.founder,
     bounce:bounce,tilt:tilt,squash:squash});
@@ -5554,7 +5661,7 @@ function drawAvatar(person,isPlayer){
     if(line.trim())lines.push(line.trim());
     const bw=Math.min(Math.max(...lines.map(l=>ctx.measureText(l).width))+20,CW-12),bh=lines.length*17+13;
     const bx=clamp(p[0]-bw/2,6,Math.max(6,CW-bw-6));
-    const by=placeLabel(bx+bw/2,bw,bh,p[1]-Math.min(96,72*u)-bh);
+    const by=placeLabel(bx+bw/2,bw,bh,p[1]-lift-Math.min(96,72*u)-bh);
     ctx.fillStyle="rgba(250,248,241,.97)";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,11);ctx.fill();
     ctx.strokeStyle="rgba(34,49,41,.22)";ctx.lineWidth=1;ctx.stroke();
     ctx.beginPath();ctx.moveTo(p[0]-6,by+bh-1);ctx.lineTo(p[0]+6,by+bh-1);ctx.lineTo(p[0],by+bh+8);ctx.closePath();
@@ -5933,10 +6040,27 @@ function draw(){
   /* Le cube passe devant les meubles bas voisins : toujours
      visible, visage compris. Un meuble haut juste devant
      (bibliothèque, arbre) le cache encore, comme en vrai. */
-  S.neighbors.forEach(n=>draws.push({d:dep(n.x,n.y)+1.15,fn:()=>drawAvatar(n,false)}));
-  if(NET.online)NET.players.forEach(n=>draws.push({d:dep(n.x,n.y)+1.15,fn:()=>drawAvatar(n,false)}));
+  /* en hauteur au-dessus d'un toit ou d'un arbre : dessiné après,
+     sinon le bâtiment le recouvrirait comme s'il le traversait */
+  const airBonus=(x,y)=>{
+    const alt=powerAlt();
+    if(alt<0.4)return 0;
+    if(alt>=10)return 340;
+    const o=obstacleInfoAt(x,y,2.6);
+    return o.h&&alt>=o.h+0.2?340:0;
+  };
+  const partnerPerson=(typeof POWER!=="undefined"&&POWER.partner)
+    ?POWER.partner.person:null;
+  S.neighbors.forEach(n=>draws.push({
+    d:dep(n.x,n.y)+1.15+(n===partnerPerson?airBonus(n.x,n.y):0),
+    fn:()=>drawAvatar(n,false)}));
+  if(NET.online)NET.players.forEach(n=>draws.push({
+    d:dep(n.x,n.y)+1.15+(n===partnerPerson?airBonus(n.x,n.y):0),
+    fn:()=>drawAvatar(n,false)}));
   if(S.life&&S.life.sim&&S.life.sim.children)S.life.sim.children.forEach(c=>draws.push({d:c.x+c.y+1.15,fn:()=>drawAvatar(c,false)}));
-  draws.push({d:dep(S.player.x,S.player.y)+1.15,fn:()=>drawAvatar(S.player,true)});
+  draws.push({d:dep(S.player.x,S.player.y)+1.15+
+    airBonus(S.player.x,S.player.y),
+    fn:()=>drawAvatar(S.player,true)});
   draws.sort((a,b)=>a.d-b.d).forEach(d=>d.fn());
   if(typeof drawBuildSquares==="function")drawBuildSquares();
   /* pseudo des autres joueurs : en bulle seulement de près */
@@ -6559,6 +6683,7 @@ const HOME2D={inside:false,fade:0,stairDir:1,stairCooldown:0,manualUntil:0,manua
   badge:"",room:"",scale:56,ox:0,oy:0,zoom:1,panX:0,panY:0,
   dir:{x:0,y:1},walk:0,lx:null,ly:null,target:null,lastTap:0};
 function home2dActive(){
+  if(typeof powerAlt==="function"&&powerAlt()>0.6)return false;
   if(HOME2D.manual3d)return false; /* vue 3D demandée par le rond 3D */
   if(S.mode!=="explore"||!S.entered)return false;
   const r=gladeRect();if(!r)return false;
@@ -6714,6 +6839,16 @@ function handleHomeTap(sx,sy){
   const r=gladeRect();if(!r)return false;
   const w=home2dPick(sx,sy);
   HOME2D.manualUntil=t+4200;
+  if(typeof cancelHomeAction==="function")cancelHomeAction();
+  const tapObj=(typeof homeLevelObjects==="function"
+    ?homeLevelObjects():[]).find(o=>
+      typeof HOME_OBJ_ACTION!=="undefined"&&HOME_OBJ_ACTION[o.type]&&
+      Math.floor(w.x)===o.x&&Math.floor(w.y)===o.y);
+  if(tapObj&&Math.hypot(S.player.x-(tapObj.x+0.5),
+      S.player.y-(tapObj.y+0.5))<1.05){
+    startHomeAction(HOME_OBJ_ACTION[tapObj.type],tapObj);
+    return true;
+  }
   if(typeof phasing==="function"&&phasing()){
     /* en phase : droit au point touché, à travers cloisons,
        meubles et mur extérieur, dedans comme dehors */
@@ -6737,6 +6872,9 @@ function handleHomeTap(sx,sy){
       S.player.path=null;S.player.tx=tx;S.player.ty=ty;
       HOME2D.target={x:tx,y:ty};
     }
+    if(tapObj&&typeof HOME_ACT!=="undefined")
+      HOME_ACT.pending={id:HOME_OBJ_ACTION[tapObj.type],obj:tapObj,
+        until:now()+12000};
   }else{
     /* toucher dehors : sortir par la porte, retour au parc,
        en contournant les meubles jusqu'à l'entrée */
@@ -6802,6 +6940,7 @@ function home2dCube(person,isPlayer){
   if(pw2==="invisible")ctx.globalAlpha=0.16;
   else if(pw2==="traverser")ctx.globalAlpha=0.55;
   drawCubeMim(ctx,px,py+s*0.31,u,person,{
+    naked:isPlayer&&typeof isNaked==="function"&&isNaked(),
     look:isPlayer&&S.life?S.life.look:undefined,
     face:{x:clamp(dir.x,-1,1),y:dir.y},
     back:!pose&&dir.y<-0.4&&Math.abs(dir.y)>=Math.abs(dir.x),
@@ -11603,6 +11742,13 @@ window.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();buildRedo();return;}
   if(e.key==="+"||e.key==="="){zoomStep(1.18);return;}
   if(e.key==="-"){zoomStep(0.85);return;}
+  if(e.key==="PageUp"||e.key==="PageDown"){
+    if(typeof adjustCruise==="function"){
+      e.preventDefault();
+      adjustCruise(e.key==="PageUp"?1:-1,ALT_FLOOR_M);
+    }
+    return;
+  }
   if(typeof home2dActive==="function"&&home2dActive()){
     HOME2D.manualUntil=now()+900;HOME2D.target=null;
     const dir2={"ArrowUp":[0,-1],"z":[0,-1],"Z":[0,-1],
@@ -11611,6 +11757,7 @@ window.addEventListener("keydown",e=>{
       "ArrowRight":[1,0],"d":[1,0],"D":[1,0]}[e.key];
     if(dir2){
       e.preventDefault();
+      if(typeof cancelHomeAction==="function")cancelHomeAction();
       S.player.path=null;
       S.player.tx=S.player.x+dir2[0]*1.6;
       S.player.ty=S.player.y+dir2[1]*1.6;
@@ -11823,6 +11970,260 @@ function solidCircles(isPlayer){
 function phasing(){
   return typeof powerActive==="function"&&powerActive()==="traverser";
 }
+/* ===== Altitude : on ne traverse pas les maisons, on passe dessus =====
+   Voler et grimper (toiles) ont une vraie hauteur en mètres.
+   Confronté à une maison, on monte : automatiquement en approchant,
+   et à la main avec les boutons Monter / Descendre (un toucher =
+   un étage, maintenir = monter en continu). Une maison de dix
+   étages se survole au-dessus de son toit, jamais à travers ses
+   murs. Le grimpeur monte le long de la façade puis passe sur le
+   toit. La hauteur choisie (croisière) se garde ; la montée
+   automatique par-dessus un obstacle redescend après, en douceur.
+   Pouvoir terminé en l'air : on se pose en douceur, en glissant
+   hors du toit si on est au-dessus d'une maison. */
+const ALT_MAX=34,ALT_CLEAR=0.55,ALT_FLOOR_M=2.75;
+const powerAlt=()=>typeof POWER!=="undefined"?(POWER.alt||0):0;
+const altCap=id=>id==="toiles"?32:ALT_MAX;
+function altitudeObstacles(){
+  const list=[];
+  const r=gladeRect();
+  if(r){
+    const roof=isApartment()?0.5
+      :clamp(Math.min(r.w,r.h)*0.36,0.85,2.2);
+    list.push({kind:"maison",label:S.levels.length>3?"Immeuble":"Maison",
+      floors:S.levels.length,enterable:true,
+      rect:{x:r.x-0.46,y:r.y-0.46,w:r.w+0.92,h:r.h+0.92},
+      h:S.levels.length*floorHeightM()+roof});
+  }
+  S.lots.forEach(lot=>{
+    if(lot.status!=="built")return;
+    const q=lot.rect;
+    list.push({kind:"batiment",label:BUILDINGS[lot.type].name,floors:1,
+      rect:{x:q.x+0.7,y:q.y+0.7,w:q.w-1.4,h:q.h-1.4},
+      h:166/64+clamp(Math.min(q.w-2,q.h-2)*0.34,0.8,2.1)});
+  });
+  if(S.cabin)list.push({kind:"cabane",label:"Cabane",floors:1,enterable:true,
+    rect:{x:S.cabin.x-0.25,y:S.cabin.y-0.25,w:3.5,h:3.1},h:3.1});
+  const show=S.creator&&S.creator.contest&&S.creator.contest.showcase;
+  if(show&&now()<show.until)
+    list.push({kind:"vitrine",label:"Vitrine",floors:clamp(show.floors||1,1,3),
+      rect:{x:19.94,y:12.64,w:3.42,h:3.02},
+      h:clamp(show.floors||1,1,3)*2.75*0.92+0.85});
+  list.push({kind:"fontaine",label:"Fontaine",floors:1,
+    cx:17.5,cy:12.5,rad:1.7,h:2.3});
+  return list;
+}
+function treeHeightAt(x,y,margin){
+  let h=0;
+  const check=(cx,cy,rad,th)=>{
+    if(Math.hypot(x-cx,y-cy)<rad+margin)h=Math.max(h,th);};
+  PARK_TREES.forEach(([tx,ty])=>check(tx+0.5,ty+0.5,0.62,4.3));
+  [[-3,6],[38,4],[-4,20],[39,22],[6,-4],[29,-4],[15,30],[24,31]]
+    .forEach(([tx,ty])=>check(tx+0.5,ty+0.5,0.66,4.7));
+  const r=gladeRect();
+  if(r&&S.levels[0])S.levels[0].objects.forEach(o=>{
+    if(o.type==="arbre")check(o.x+0.5,o.y+0.5,0.6,4.0);});
+  if(typeof treeAtTile==="function"){
+    const tx=Math.floor(x),ty=Math.floor(y);
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+      const t=treeAtTile(tx+dx,ty+dy);
+      if(t)check(t.x,t.y,0.58,3.9*(t.scale||1));
+    }
+  }
+  return h;
+}
+/* Hauteur du plus haut obstacle à ce point, et lequel. */
+function obstacleInfoAt(x,y,margin){
+  margin=margin||0;
+  let best={h:0,label:"",floors:0,kind:""};
+  altitudeObstacles().forEach(o=>{
+    const inside=o.rect
+      ?(x>o.rect.x-margin&&x<o.rect.x+o.rect.w+margin&&
+        y>o.rect.y-margin&&y<o.rect.y+o.rect.h+margin)
+      :(Math.hypot(x-o.cx,y-o.cy)<o.rad+margin);
+    if(inside&&o.h>best.h)best={h:o.h,label:o.label,floors:o.floors,
+      kind:o.kind,enterable:!!o.enterable,rect:o.rect||null,
+      cx:o.cx,cy:o.cy,rad:o.rad};
+  });
+  const th=treeHeightAt(x,y,margin);
+  if(th>best.h)best={h:th,label:"Arbre",floors:1,kind:"arbre"};
+  /* bordure de parcelle : haie, clôture ou muret, environ 1,15 m */
+  const r=gladeRect();
+  if(r&&best.h<1.15){
+    const parcel=gladeParcel(r),inset=0.32;
+    const x0=parcel.x+inset,x1=parcel.x+parcel.w-inset;
+    const y0=parcel.y+inset,y1=parcel.y+parcel.h-inset;
+    const segs=[[[x0,y1],[x1,y1]],[[x1,y0],[x1,y1]],
+                [[x0,y0],[x1,y0]],[[x0,y0],[x0,y1]]];
+    if(segs.some(([a,b])=>segDist(x,y,a,b)<0.35+margin))
+      best={h:1.15,label:"Bordure",floors:0,kind:"bordure"};
+  }
+  if(typeof biomeAt==="function"){
+    const k=biomeAt(x,y);
+    const bh=k==="sea"?1.4:k==="snow"?9:k==="mountain"?7:k==="foothill"?3.5:0;
+    if(bh>best.h)best={h:bh,label:k==="sea"?"Mer":"Montagne",
+      floors:0,kind:k};
+  }
+  return best;
+}
+const obstacleHeightAt=(x,y,margin)=>obstacleInfoAt(x,y,margin).h;
+function requiredAltAt(x,y,margin){
+  const h=obstacleHeightAt(x,y,margin==null?0.32:margin);
+  return h?h+ALT_CLEAR:0;
+}
+/* Point de sortie le plus proche quand on se pose sur un toit. */
+function obstacleExitPoint(x,y){
+  const o=obstacleInfoAt(x,y,0.1);
+  if(!o.h)return null;
+  if(o.rect){
+    const q=o.rect;
+    const exits=[
+      {x:q.x-1.9,y:clamp(y,q.y,q.y+q.h),d:x-q.x},
+      {x:q.x+q.w+1.9,y:clamp(y,q.y,q.y+q.h),d:q.x+q.w-x},
+      {x:clamp(x,q.x,q.x+q.w),y:q.y-1.9,d:y-q.y},
+      {x:clamp(x,q.x,q.x+q.w),y:q.y+q.h+1.9,d:q.y+q.h-y}];
+    exits.sort((a,b)=>a.d-b.d);
+    return exits[0];
+  }
+  if(o.cx!=null){
+    const dx=x-o.cx,dy=y-o.cy,d=Math.hypot(dx,dy)||1;
+    return {x:o.cx+dx/d*(o.rad+1),y:o.cy+dy/d*(o.rad+1)};
+  }
+  return null;
+}
+function altitudeActive(){
+  if(typeof POWER==="undefined")return null;
+  const id=typeof powerActive==="function"?powerActive():null;
+  if(id==="voler"||id==="toiles")return id;
+  return POWER.landing?"landing":null;
+}
+function tickAltitude(dt){
+  const mode=altitudeActive();
+  if(!mode){syncAltCtl();return;}
+  const id=mode==="landing"?null:mode;
+  /* dedans ou en construction : pas d'altitude, on est au sol */
+  if(S.mode!=="explore"||
+     (typeof home2dActive==="function"&&home2dActive())||
+     (typeof planActive==="function"&&planActive())){
+    POWER.alt=0;POWER.cruise=0;POWER.landing=false;
+    syncAltCtl();return;
+  }
+  const px=S.player.x,py=S.player.y;
+  const dx=S.player.tx-px,dy=S.player.ty-py;
+  const dist=Math.hypot(dx,dy);
+  const intent=dist>0.08||(S.player.path&&S.player.path.length>0);
+  let required=requiredAltAt(px,py,0.2);
+  let reqInfo=obstacleInfoAt(px,py,0.2);
+  /* se poser sur un toit : glisser vers le bord, puis descendre */
+  if(mode==="landing"&&required>0.7&&!intent){
+    let exit=obstacleExitPoint(px,py);
+    if(!exit){
+      /* bordure ou arbre : s'écarter encore un peu, puis descendre */
+      const r=gladeRect();
+      let ux=0,uy=1;
+      if(r){const dx=px-(r.x+r.w/2),dy=py-(r.y+r.h/2);
+        const d=Math.hypot(dx,dy)||1;ux=dx/d;uy=dy/d;}
+      exit={x:px+ux*1.9,y:py+uy*1.9};
+    }
+    S.player.path=null;S.player.tx=exit.x;S.player.ty=exit.y;
+  }
+  if(intent&&dist>0.02){
+    const ux=dx/dist,uy=dy/dist;
+    /* voler anticipe de loin et monte avant la façade ;
+       grimper monte quand il est confronté au mur */
+    let look=id==="toiles"?1.7:8.5;
+    if(S.player.path&&S.player.path.length===1&&dist<look)
+      look=dist+0.45;
+    const margin=id==="toiles"?0.12:0.32;
+    for(let d=0.45;d<=look;d+=0.55){
+      const info=obstacleInfoAt(px+ux*d,py+uy*d,margin);
+      const req=info.h?info.h+ALT_CLEAR:0;
+      if(req>required){required=req;reqInfo=info;}
+    }
+  }
+  const cruise=mode==="landing"?0:clamp(POWER.cruise||0,0,altCap(id));
+  const target=Math.min(ALT_MAX,Math.max(cruise,required));
+  const alt=POWER.alt||0;
+  if(target>alt+0.02&&required>cruise+2.2&&reqInfo.floors>=2&&
+     now()-(POWER.altToastAt||0)>25000){
+    POWER.altToastAt=now();
+    showSysline(reqInfo.label+" · "+reqInfo.floors+" étages : "+
+      (id==="toiles"?"tu grimpes jusqu'au toit"
+                   :"tu montes au-dessus du toit"));
+  }
+  /* plus l'obstacle est haut, plus on monte franchement */
+  const upRate=id==="toiles"?2.4
+    :4.6+Math.min(4.2,Math.max(0,target-alt)*0.18);
+  const downRate=mode==="landing"?2.4:id==="toiles"?1.9:3.2;
+  POWER.alt=alt+clamp(target-alt,-downRate*dt,upRate*dt);
+  if(mode==="landing"&&POWER.alt<=0.02&&required<=0.7){
+    POWER.alt=0;POWER.cruise=0;POWER.landing=false;
+    if(POWER.partner){
+      const name=POWER.partner.person.name;
+      POWER.partner=null;
+      toast(name+" déposé·e en douceur · posé");
+    }else toast("Posé en douceur");
+    life().lastContext="";updateContextBar();
+  }
+  syncAltCtl();
+}
+let altCtlSig="";
+function syncAltCtl(){
+  const box=$("#alt-ctl");if(!box)return;
+  const mode=altitudeActive();
+  const show=!!mode&&S.mode==="explore"&&S.entered&&
+    !(typeof home2dActive==="function"&&home2dActive())&&
+    !(typeof planActive==="function"&&planActive());
+  const alt=powerAlt();
+  const read=!show?"":alt<0.15?"Au sol"
+    :Math.round(alt)+" m · ~"+Math.max(1,Math.round(alt/ALT_FLOOR_M))+
+      (alt/ALT_FLOOR_M>=1.6?" étages":" étage");
+  const sig=(show?"1":"0")+"|"+read+"|"+(mode||"");
+  if(sig===altCtlSig)return;
+  altCtlSig=sig;
+  box.classList.toggle("show",show);
+  const el=$("#alt-read");if(el)el.textContent=read||"Au sol";
+  const up=$("#alt-up"),down=$("#alt-down");
+  if(up)up.disabled=!show||mode==="landing";
+  if(down)down.disabled=!show||mode==="landing";
+}
+function adjustCruise(dir,amount){
+  const id=typeof powerActive==="function"?powerActive():null;
+  if(id!=="voler"&&id!=="toiles")return;
+  POWER.cruise=clamp((POWER.cruise||0)+dir*amount,0,altCap(id));
+  syncAltCtl();
+}
+{ /* toucher = un étage, maintenir = monter / descendre en continu */
+  const wire=(sel,dir)=>{
+    const b=$(sel);if(!b)return;
+    let hold=null,t0=0,held=false;
+    const stop=e=>{
+      if(hold){clearInterval(hold);hold=null;}
+      b.classList.remove("held");
+      if(e&&!held&&now()-t0<260)adjustCruise(dir,ALT_FLOOR_M);
+      held=false;
+    };
+    b.addEventListener("pointerdown",e=>{
+      e.preventDefault();e.stopPropagation();
+      t0=now();held=false;
+      try{b.setPointerCapture(e.pointerId);}catch(err){}
+      clearInterval(hold);
+      hold=setInterval(()=>{
+        if(now()-t0<200)return;
+        held=true;b.classList.add("held");
+        adjustCruise(dir,0.42);
+      },55);
+    });
+    ["pointerup","pointercancel"].forEach(ev=>
+      b.addEventListener(ev,e=>{e.preventDefault();stop(e);}));
+    b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});
+    b.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){
+        e.preventDefault();adjustCruise(dir,ALT_FLOOR_M);}
+    });
+  };
+  wire("#alt-up",1);wire("#alt-down",-1);
+}
 function standBlocked(x,y,isPlayer,pw){
   if(typeof worldBlocked==="function"&&worldBlocked(x,y))return true;
   const rad=0.27;
@@ -11838,12 +12239,45 @@ function standBlocked(x,y,isPlayer,pw){
 function canStand(x,y,isPlayer){
   if(x<WORLD.minX+0.35||y<WORLD.minY+0.35||x>WORLD.maxX-0.35||y>WORLD.maxY-0.35)return false;
   const pw=isPlayer&&typeof powerActive==="function"?powerActive():null;
-  /* voler survole tout ; traverser phase avec la matière et
-     passe à travers TOUS les éléments : murs, cloisons, bordure,
-     arbres du parc, de la forêt et du jardin, meubles, fontaine,
-     piscine, rochers, eau, montagne. Tout, sans exception.
-     L'invisible, lui, ne traverse rien : il écoute sans être vu. */
-  if(pw==="voler"||pw==="traverser")return true;
+  /* traverser phase avec la matière et passe à travers TOUS les
+     éléments : murs, cloisons, bordure, arbres, meubles, eau,
+     montagne. Tout, sans exception. L'invisible, lui, ne
+     traverse rien : il écoute sans être vu. Voler et grimper,
+     eux, ne traversent pas les maisons : ils passent au-dessus,
+     à condition d'être assez haut (voir Altitude). */
+  if(pw==="traverser")return true;
+  if(isPlayer&&(pw==="voler"||pw==="toiles"||
+     (typeof POWER!=="undefined"&&POWER.landing))){
+    const alt=powerAlt();
+    if(alt<=0.05&&!(typeof POWER!=="undefined"&&POWER.landing)){
+      /* au sol : porte et portail comme tout le monde, et on
+         n'entre pas dans un bâtiment par le mur. Le grimpeur
+         franchit la bordure et les cloisons basses, pas la
+         maison des autres. */
+      const info=obstacleInfoAt(x,y,0);
+      if(info.h>1.6&&!info.enterable)return false;
+      if(pw==="toiles")
+        return !(typeof worldBlocked==="function"&&worldBlocked(x,y))&&
+          !solidCircles(true).some(([cx,cy,cr])=>
+            Math.hypot(x-cx,y-cy)<cr+0.27*0.7);
+      return !standBlocked(x,y,true,pw)||
+        standBlocked(S.player.x,S.player.y,true,pw);
+    }
+    /* en l'air : assez haut pour l'obstacle, ou on attend devant
+       la façade pendant que ça monte. Jamais à travers. */
+    if(pw==="toiles"&&typeof biomeAt==="function"){
+      const k=biomeAt(x,y);
+      if(k==="sea"||k==="snow")return false;
+      if(k==="mountain"&&typeof mountainLine==="function"&&
+         y<mountainLine(x)-6)return false;
+    }
+    const req=requiredAltAt(x,y,0.18);
+    if(alt+0.02>=req)return true;
+    /* déjà dedans ou trop bas : on peut toujours ressortir
+       vers un endroit qui demande moins de hauteur */
+    const curReq=requiredAltAt(S.player.x,S.player.y,0.18);
+    return req<=curReq+0.01;
+  }
   if(pw==="rapide"&&typeof biomeAt==="function"&&
      (biomeAt(x,y)==="sea"||biomeAt(x,y)==="river"))return true;
   if(!standBlocked(x,y,isPlayer,pw))return true;
@@ -11857,6 +12291,37 @@ function routeTo(x,y){
   /* en phase : ligne droite à travers tout, sans portail ni porte */
   if(phasing()){
     S.player.path=[{x,y}];S.player.tx=x;S.player.ty=y;return;
+  }
+  if(typeof cancelHomeAction==="function")cancelHomeAction();
+  const altMode=typeof altitudeActive==="function"?altitudeActive():null;
+  if(altMode){
+    const r0=gladeRect();
+    const destHome=r0&&x>r0.x&&x<r0.x+r0.w&&y>r0.y&&y<r0.y+r0.h;
+    const destCabin=S.cabin&&x>S.cabin.x&&x<S.cabin.x+3&&
+      y>S.cabin.y&&y<S.cabin.y+2.6;
+    const inHome=r0&&S.player.x>r0.x&&S.player.x<r0.x+r0.w&&
+      S.player.y>r0.y&&S.player.y<r0.y+r0.h;
+    const inCabin=S.cabin&&S.player.x>S.cabin.x&&
+      S.player.x<S.cabin.x+3&&S.player.y>S.cabin.y&&
+      S.player.y<S.cabin.y+2.6;
+    if(destHome||destCabin){
+      if(powerAlt()>0.6){
+        /* on ne rentre pas par le toit : on descend devant la porte */
+        POWER.cruise=0;
+        const front=destHome
+          ?(()=>{const d=doorInfo(r0);
+              return {x:d.cx+d.ox*1.5,y:d.cy+d.oy*1.5};})()
+          :{x:S.cabin.x+1.5,y:S.cabin.y+3.6};
+        S.player.path=[front];S.player.tx=front.x;S.player.ty=front.y;
+        toast("Descends pour rentrer");
+        return;
+      }
+      POWER.cruise=0; /* au sol, par la porte, comme ci-dessous */
+    }else if(!inHome&&!inCabin){
+      /* en vol ou en grimpant : droit au point, par-dessus les
+         toits quand il le faut, sans détour portail ni porte */
+      S.player.path=[{x,y}];S.player.tx=x;S.player.ty=y;return;
+    }
   }
   const r=gladeRect(),pts=[];
   const px=S.player.x,py=S.player.y;
@@ -11962,6 +12427,8 @@ function frame(){
   const inRiver=typeof biomeAt==="function"&&biomeAt(S.player.x,S.player.y)==="river";
   const onBike=!!(S.life&&S.life.ridingBike)&&!atHome2d;
   const pwNow=typeof powerActive==="function"?powerActive():null;
+  if(typeof tickHomeAction==="function")tickHomeAction(dt);
+  if(typeof tickUndressGuard==="function")tickUndressGuard();
   movePerson(S.player,dt,(atHome2d?2.7:longTrip?6.4:4.3)
     *(S.life&&(S.life.needs.fatigue<18||S.life.needs.faim<12)?0.62:1)
     *(inRiver&&pwNow!=="voler"&&pwNow!=="rapide"?0.45:1)*(onBike?1.9:1)
@@ -11973,13 +12440,14 @@ function frame(){
     const hr2=gladeRect();
     const inH=hr2&&S.player.x>hr2.x&&S.player.x<hr2.x+hr2.w&&
       S.player.y>hr2.y&&S.player.y<hr2.y+hr2.h;
-    S.life.inside=inH?"maison":null;
+    S.life.inside=(inH&&powerAlt()<=0.6)?"maison":null;
     if(!inH)S.playerFloor=0;
   }
   if(typeof home2dFrame==="function")
     home2dFrame(dt,Math.hypot(S.player.x-pxBefore,S.player.y-pyBefore));
   if(CAM.follow&&S.mode==="explore"&&!atHome2d){
     const pp=iso(S.player.x,S.player.y,0);
+    pp[1]-=powerAlt()*M()*0.82; /* la caméra monte avec le cube */
     const k=Math.min(1,dt*4.5);
     cam.ox+=(CW/2-pp[0])*k;cam.oy+=(CH*0.54-pp[1])*k;
   }
@@ -14798,7 +15266,7 @@ const FOUNTAIN_CD=3600000; /* une pièce par heure */
 const POWER_WEIGHTS={voler:20,rapide:20,toiles:18,traverser:15,invisible:15,or:12};
 const POWER={id:null,until:0,fountainAt:0,lastId:null,goldLeft:0,goldAt:0,
   nuggets:[],trail:[],pillAt:0,partner:null,xpAt:0,listenAt:0,alertAt:0,
-  goldTouch:{}};
+  goldTouch:{},alt:0,cruise:0,landing:false,altToastAt:0};
 /* Chaque pouvoir fait avancer, et ils se partagent à deux :
    voler = exploration rapide + porter quelqu'un ;
    invisible = écouter sans être vu (petite alerte aux groupes),
@@ -14893,6 +15361,12 @@ function startPower(id){
   if(POWER.id)stopPower(false);
   POWER.id=id;POWER.lastId=id;POWER.until=now()+POWER_MS;
   POWER.nuggets=[];POWER.trail=[];POWER.partner=null;POWER.xpAt=0;
+  POWER.landing=false;
+  if(id==="voler"){POWER.cruise=Math.max(2.4,Math.min(POWER.alt||0,ALT_MAX));}
+  else if(id==="toiles"){POWER.cruise=0;}
+  else{POWER.cruise=0;
+    if((POWER.alt||0)>0.15)POWER.landing=true;else POWER.alt=0;}
+  if(typeof syncAltCtl==="function")syncAltCtl();
   if(id==="or"){POWER.goldLeft=90;POWER.goldAt=0;POWER.goldTouch={};}
   bubble(S.player,d.name+" !",3600);
   toast("La fontaine te donne : "+d.name+" · 30 minutes · exploration plus vite");
@@ -14930,7 +15404,11 @@ function stopPower(expired){
   if(!POWER.id)return;
   const d=powerDef(POWER.id);
   POWER.id=null;POWER.until=0;POWER.nuggets=[];POWER.trail=[];
-  POWER.partner=null;
+  /* en l'air à la fin du pouvoir : on se pose en douceur,
+     porté compris, jamais de chute à travers un toit */
+  if((POWER.alt||0)>0.15){POWER.landing=true;POWER.cruise=0;}
+  else{POWER.alt=0;POWER.cruise=0;POWER.partner=null;}
+  if(typeof syncAltCtl==="function")syncAltCtl();
   if(expired&&d)toast(d.name+" terminé · costume rangé");
   syncPowerPill(true);
   life().lastContext="";if(typeof updateContextBar==="function")updateContextBar();
@@ -14977,6 +15455,7 @@ function closePowers(){$("#power-overlay").classList.remove("open");}
 function tickPowers(dt){
   const id=powerActive();
   syncPowerPill(false);
+  if(typeof tickAltitude==="function")tickAltitude(dt);
   if(!id)return;
   const px=S.player.x,py=S.player.y,t=now();
   const moving=Math.hypot(S.player.tx-px,S.player.ty-py)>0.08;
@@ -15071,6 +15550,288 @@ function drawPowerEmblem(cx,baseY,u){
   ctx.beginPath();ctx.arc(cx,baseY-24*u,1.7*u,0,7);ctx.fill();
   ctx.restore();
 }
+/* ===== Animations maison : de vraies actions, en douceur =====
+   Dormir, bain, douche, cuisiner, manger, s'asseoir, film, radio,
+   piano, lire, se réchauffer : le personnage est replacé sur
+   l'objet (lit, baignoire, canapé) ou juste devant (cuisine,
+   table, piano), l'animation joue, et une barre visible montre
+   la stat qui monte — hygiène, faim, énergie, apprentissage de
+   la cuisine — même si les stats sont cachées ailleurs.
+   Déclenchée par Action, en touchant l'objet, ou en se plaçant
+   dessus. Dès que le joueur se déplace, tout s'arrête net et
+   le progrès déjà gagné reste gagné. */
+const HOME_ACT_DEFS={
+  sleep:{obj:"lit",pose:"dormir",label:"Énergie",need:"fatigue",rate:7,
+    color:"#9b7ede",on:true,sound:"sleep",done:"Dodo ✓",
+    secondary:[["froid",2,"+ Chaleur"]]},
+  bath:{obj:"baignoire",pose:"bain",label:"Hygiène",need:"hygiene",rate:9,
+    color:"#4aa8e0",on:true,sound:"bath",done:"Bain ✓",
+    secondary:[["froid",2.2,"+ Chaleur"]]},
+  shower:{obj:"baignoire",pose:"douche",label:"Hygiène",need:"hygiene",
+    rate:14,color:"#4aa8e0",on:true,sound:"shower",done:"Douche ✓"},
+  cook:{obj:"cuisine",pose:"cuisiner",label:"Cuisine",skill:"cuisine",
+    rate:1.7,gain:10,color:"#ee964b",sound:"cook",
+    done:"Cuisiné · à ranger",secondary:[["faim",5,"+ Faim"]]},
+  eat:{obj:"table",pose:"manger",label:"Faim",need:"faim",rate:8,
+    color:"#ee964b",sound:"eat",done:"Bon appétit"},
+  sit:{obj:"canape",altObj:["chaise"],pose:"assis",label:"Énergie",
+    need:"fatigue",rate:3.2,color:"#9b7ede",on:true,sound:"sit",
+    done:"Repos ✓",secondary:[["loisirs",2,"+ Loisirs"]]},
+  watch:{obj:"tv",pose:"film",label:"Loisirs",need:"loisirs",rate:4,
+    color:"#f4b942",sound:"film",done:"Film ✓"},
+  radio:{obj:"tv",pose:"radio",label:"Loisirs",need:"loisirs",rate:3.6,
+    color:"#f4b942",sound:"radio",done:"Radio ✓"},
+  sing:{obj:"piano",pose:"chanter",label:"Musique",skill:"musique",
+    rate:1.3,gain:8,color:"#7c3aed",sound:"sing",done:"Chant ✓"},
+  "play-piano":{obj:"piano",pose:"piano",label:"Musique",skill:"musique",
+    rate:1.5,gain:9,color:"#7c3aed",sound:"piano",done:"Piano ✓"},
+  "read-home":{obj:"biblio",altObj:["bureau"],pose:"lire",
+    label:"Écriture",skill:"ecriture",rate:1.5,gain:9,color:"#46617a",
+    sound:"read",done:"Lecture ✓"},
+  warm:{obj:"cheminee",pose:"assis",label:"Chaleur",need:"froid",rate:6,
+    color:"#d64550",sound:"leaves",done:"Au chaud ✓"},
+  "cabin-sleep":{obj:null,pose:"dormir",label:"Énergie",need:"fatigue",
+    rate:7,color:"#9b7ede",on:true,sound:"sleep",done:"Dodo ✓",
+    secondary:[["froid",2,"+ Chaleur"]]},
+  "cabin-fire":{obj:null,pose:"assis",label:"Chaleur",need:"froid",rate:8,
+    color:"#d64550",on:true,sound:"leaves",done:"Feu doux · au chaud",
+    secondary:[["loisirs",1.4,"+ Loisirs"]]}
+};
+const HOME_OBJ_ACTION={lit:"sleep",baignoire:"bath",cuisine:"cook",
+  table:"eat",canape:"sit",chaise:"sit",tv:"watch",piano:"play-piano",
+  biblio:"read-home",bureau:"read-home",cheminee:"warm"};
+const HOME_ACT={active:null,pending:null,idleFor:0,suppress:null,barAt:0};
+const homeObjKey=o=>o?(S.playerFloor||0)+":"+o.x+","+o.y+":"+o.type:"";
+function homeLevelObjects(){
+  const lv=(S.playerFloor||0)===-1?S.basement:S.levels[S.playerFloor||0];
+  return (lv&&lv.objects)||[];
+}
+function findHomeObject(def,given){
+  if(given)return given;
+  if(!def.obj)return null;
+  const types=[def.obj,...(def.altObj||[])];
+  return homeLevelObjects()
+    .filter(o=>types.includes(o.type))
+    .map(o=>({o,d:Math.hypot(S.player.x-(o.x+0.5),S.player.y-(o.y+0.5))}))
+    .filter(x=>x.d<3.4).sort((a,b)=>a.d-b.d)
+    .map(x=>x.o)[0]||null;
+}
+function homeActionAnchor(def,obj){
+  if(!obj)return {x:S.player.x,y:S.player.y,dir:{x:0,y:1}};
+  const cx=obj.x+0.5,cy=obj.y+0.5;
+  if(def.on)return {x:cx,y:cy,dir:{x:0,y:1}};
+  /* devant l'objet, du côté où se trouve le joueur */
+  const dx=S.player.x-cx,dy=S.player.y-cy;
+  const sides=[[0,1],[0,-1],[1,0],[-1,0]]
+    .sort((a,b)=>(b[0]*dx+b[1]*dy)-(a[0]*dx+a[1]*dy));
+  for(const [sx,sy] of sides){
+    const ax=cx+sx*0.8,ay=cy+sy*0.8;
+    if(typeof canStand!=="function"||canStand(ax,ay,true))
+      return {x:ax,y:ay,dir:{x:-sx,y:-sy}};
+  }
+  const [sx,sy]=sides[0];
+  return {x:cx+sx*0.8,y:cy+sy*0.8,dir:{x:-sx,y:-sy}};
+}
+function homeActBar(a){
+  const box=$("#home-act");if(!box)return;
+  if(!a){box.classList.remove("show");return;}
+  const L=life(),def=a.def;
+  let pct,val,label=def.label;
+  if(def.skill){
+    const xp=L.skills[def.skill]||0,lv=skillLevel(xp);
+    const lo=SKILL_XP[lv-1]||0,hi=SKILL_XP[lv];
+    pct=hi==null?100:clamp((xp-lo)/(hi-lo)*100,0,100);
+    val=hi==null?"niv. "+lv+" · max":"niv. "+lv;
+    label=def.label+" · apprentissage";
+  }else{
+    pct=clamp(L.needs[def.need]||0,0,100);
+    val=Math.round(pct)+" %";
+  }
+  box.classList.add("show");
+  box.setAttribute("aria-valuenow",String(Math.round(pct)));
+  box.setAttribute("aria-label",label+" "+val);
+  const lab=$("#home-act-label"),sub=$("#home-act-sub"),
+    v=$("#home-act-val"),fill=$("#home-act-fill");
+  if(lab)lab.textContent=label;
+  if(sub)sub.textContent=(def.secondary||[]).map(x=>x[2]).join(" ");
+  if(v)v.textContent=val;
+  if(fill){fill.style.width=pct.toFixed(1)+"%";
+    fill.style.background=def.color;}
+}
+function startHomeAction(id,obj){
+  const def=HOME_ACT_DEFS[id];if(!def)return false;
+  const L=life();
+  if(def.need&&(L.needs[def.need]||0)>=99.5){
+    toast(def.label+" déjà au top");return false;
+  }
+  const found=findHomeObject(def,obj);
+  if(def.obj&&!found)return false;
+  cancelHomeAction(true);
+  HOME_ACT.pending=null;HOME_ACT.idleFor=0;
+  const anchor=homeActionAnchor(def,found);
+  HOME_ACT.active={id,def,obj:found,anchor,
+    from:{x:S.player.x,y:S.player.y},glide:0,gained:0,
+    level:def.skill?skillLevel(L.skills[def.skill]||0):0};
+  S.player.path=null;
+  S.player.tx=anchor.x;S.player.ty=anchor.y;
+  if(typeof HOME2D!=="undefined"){HOME2D.target=null;
+    HOME2D.dir=anchor.dir;}
+  S.player.pose={kind:def.pose,until:now()+1600};
+  if(def.sound&&typeof asmrPlay==="function")asmrPlay(def.sound);
+  homeActBar(HOME_ACT.active);
+  L.lastContext="";updateContextBar();
+  return true;
+}
+function cancelHomeAction(silent){
+  const a=HOME_ACT.active;
+  HOME_ACT.pending=null;
+  if(!a){homeActBar(null);return;}
+  HOME_ACT.active=null;
+  if(a.obj)HOME_ACT.suppress=homeObjKey(a.obj);
+  if(S.player.pose&&S.player.pose.kind===a.def.pose)S.player.pose=null;
+  homeActBar(null);
+  if(!silent){life().lastContext="";updateContextBar();}
+}
+function completeHomeAction(a){
+  HOME_ACT.active=null;
+  if(a.obj)HOME_ACT.suppress=homeObjKey(a.obj);
+  if(S.player.pose&&S.player.pose.kind===a.def.pose)S.player.pose=null;
+  homeActBar(null);
+  if(a.id==="cook"){spawnHomeTrash(3);dirtyPlayer(4);}
+  if(a.id==="eat"){spawnHomeTrash(1);dirtyPlayer(2);}
+  if(a.id==="sleep")dirtyPlayer(2);
+  toast(a.def.done);
+  life().lastContext="";updateContextBar();renderLife();
+}
+function tickHomeAction(dt){
+  const L=life();
+  /* toucher un objet : on y va, puis l'action démarre toute seule */
+  if(HOME_ACT.pending&&!HOME_ACT.active){
+    const p=HOME_ACT.pending;
+    const d=Math.hypot(S.player.x-(p.obj.x+0.5),
+      S.player.y-(p.obj.y+0.5));
+    const idle=Math.hypot(S.player.tx-S.player.x,
+      S.player.ty-S.player.y)<0.1&&
+      !(S.player.path&&S.player.path.length);
+    if(now()>p.until)HOME_ACT.pending=null;
+    else if(d<1.45&&idle){
+      HOME_ACT.pending=null;
+      startHomeAction(p.id,p.obj);
+    }
+  }
+  const a=HOME_ACT.active;
+  if(a){
+    const joyMoving=typeof JOY!=="undefined"&&JOY.active&&
+      Math.hypot(JOY.x,JOY.y)>0.22;
+    const targetAway=Math.hypot(S.player.tx-a.anchor.x,
+      S.player.ty-a.anchor.y)>0.28;
+    const pathAway=!!(S.player.path&&S.player.path.length);
+    const posAway=a.glide>=1&&Math.hypot(S.player.x-a.anchor.x,
+      S.player.y-a.anchor.y)>0.34;
+    if(joyMoving||targetAway||pathAway||posAway||
+       S.mode!=="explore"){
+      cancelHomeAction(); /* dès qu'on se déplace, ça s'arrête */
+      return;
+    }
+    if(a.glide<1){
+      a.glide=Math.min(1,a.glide+dt/0.22);
+      const k=1-Math.pow(1-a.glide,2);
+      S.player.x=a.from.x+(a.anchor.x-a.from.x)*k;
+      S.player.y=a.from.y+(a.anchor.y-a.from.y)*k;
+    }else{
+      S.player.x=a.anchor.x;S.player.y=a.anchor.y;
+    }
+    S.player.tx=a.anchor.x;S.player.ty=a.anchor.y;
+    S.player.pose={kind:a.def.pose,until:now()+1600};
+    if(typeof HOME2D!=="undefined")HOME2D.dir=a.anchor.dir;
+    const def=a.def;
+    if(def.need)L.needs[def.need]=clamp(
+      (L.needs[def.need]||0)+def.rate*dt,0,100);
+    if(def.skill){
+      L.skills[def.skill]=(L.skills[def.skill]||0)+def.rate*dt;
+      a.gained+=def.rate*dt;
+      const lv=skillLevel(L.skills[def.skill]);
+      if(lv>a.level){
+        a.level=lv;
+        const sk=SKILLS.find(x=>x.id===def.skill);
+        toast("Compétence "+(sk?sk.name:def.label)+" : niveau "+lv+" / 5 !");
+        burst(S.player.x,S.player.y);
+      }
+    }
+    (def.secondary||[]).forEach(([key,rate])=>{
+      L.needs[key]=clamp((L.needs[key]||0)+rate*dt,0,100);});
+    if(now()-HOME_ACT.barAt>90){
+      HOME_ACT.barAt=now();homeActBar(a);}
+    const done=def.skill?a.gained>=(def.gain||9)
+      :(L.needs[def.need]||0)>=100;
+    if(done)completeHomeAction(a);
+    return;
+  }
+  /* se placer sur l'objet déclenche aussi l'action */
+  if(S.mode!=="explore"||
+     typeof home2dActive!=="function"||!home2dActive()){
+    HOME_ACT.idleFor=0;return;
+  }
+  const idle=Math.hypot(S.player.tx-S.player.x,
+    S.player.ty-S.player.y)<0.08&&
+    !(S.player.path&&S.player.path.length)&&
+    !(typeof JOY!=="undefined"&&JOY.active&&
+      Math.hypot(JOY.x,JOY.y)>0.22);
+  if(!idle){HOME_ACT.idleFor=0;return;}
+  HOME_ACT.idleFor+=dt;
+  if(HOME_ACT.idleFor<0.35)return;
+  const obj=homeLevelObjects().find(o=>HOME_OBJ_ACTION[o.type]&&
+    ((Math.floor(S.player.x)===o.x&&Math.floor(S.player.y)===o.y)||
+     Math.hypot(S.player.x-(o.x+0.5),S.player.y-(o.y+0.5))<0.48));
+  if(!obj){
+    if(HOME_ACT.suppress){
+      const [fl,xy]=HOME_ACT.suppress.split(":");
+      const [ox,oy]=(xy||"").split(",").map(Number);
+      if(Number(fl)!==(S.playerFloor||0)||
+         Math.floor(S.player.x)!==ox||Math.floor(S.player.y)!==oy)
+        HOME_ACT.suppress=null;
+    }
+    return;
+  }
+  if(HOME_ACT.suppress===homeObjKey(obj))return;
+  const id=HOME_OBJ_ACTION[obj.type];
+  const def=HOME_ACT_DEFS[id];
+  if(def.need&&(L.needs[def.need]||0)>=99.5)return;
+  HOME_ACT.idleFor=0;
+  startHomeAction(id,obj);
+}
+/* ===== Se déshabiller : chez soi seulement =====
+   En slip pour un homme, en sous-vêtements pour une femme
+   (cheveux longs ou chignon), cube rigolo, rien de grossier.
+   Jamais dehors : dès qu'on franchit la porte, on est rhabillé.
+   Se rhabiller quand on veut, par Action. */
+function inOwnHouseNow(){
+  const r=gladeRect();
+  return !!(r&&S.mode==="explore"&&powerAlt()<=0.6&&
+    S.player.x>r.x&&S.player.x<r.x+r.w&&
+    S.player.y>r.y&&S.player.y<r.y+r.h);
+}
+const isNaked=()=>!!(S.life&&S.life.naked&&inOwnHouseNow());
+function tickUndressGuard(){
+  if(S.life&&S.life.naked&&!inOwnHouseNow()){
+    S.life.naked=false;
+    toast("Rhabillé·e");
+    life().lastContext="";updateContextBar();
+  }
+}
+function setNaked(on){
+  const L=life();
+  if(on&&!inOwnHouseNow()){toast("Chez toi seulement");return;}
+  L.naked=!!on;
+  if(on){
+    const look=L.look||{};
+    const femme=look.hairStyle==="long"||look.hairStyle==="chignon";
+    toast(femme?"En sous-vêtements · chez toi seulement"
+               :"En slip · chez toi seulement");
+    bubble(S.player,"!",2600);
+  }else toast("Rhabillé·e");
+  L.lastContext="";updateContextBar();
+}
 const CTX_ICON_PATHS={
   "enter-home":'<path d="M8 21V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16"/><path d="M4 21h16"/><circle cx="13.5" cy="12" r="1" fill="currentColor"/>',
   "exit-inside":'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M4 12h11M11 7l5 5-5 5"/>',
@@ -15134,6 +15895,9 @@ const CTX_ICON_PATHS={
   "power-carry":'<circle cx="9" cy="5" r="2.6"/><path d="M9 8v6M5 11l4-2 4 2M6 21l3-7 3 7"/><circle cx="17" cy="9" r="2.2"/><path d="M17 11.5V16M14.5 21l2.5-5 2.5 5"/>',
   "gold-touch":'<circle cx="9" cy="15" r="5"/><path d="M9 12.5v5M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8-1.8-.7 1.8-.7zM19 11l.5 1.3 1.3.5-1.3.5L19 14.6l-.5-1.3-1.3-.5 1.3-.5z"/>',
   "change-look":'<path d="M5 4h14l-1.5 7h-11z"/><path d="M7 11l-2 9M17 11l2 9M7 15h10"/>',
+  undress:'<path d="M8 4 4 8l3 2v10h10V10l3-2-4-4a4 4 0 0 1-8 0z"/><path d="M7 15h10"/>',
+  dress:'<path d="M8 4 4 8l3 2v10h10V10l3-2-4-4a4 4 0 0 1-8 0z"/><path d="m9.5 14 2 2 3.5-4"/>',
+  warm:'<path d="M12 3c1 4-3 5.5-3 9a3.5 3.5 0 0 0 7 0c0-2-1.5-3-2-5 2.5 1.5 4 4 4 6.5A6 6 0 0 1 6 13.5C6 8 10.5 6.5 12 3z"/>',
   "far-parcel":'<path d="M4 20V9l8-5 8 5v11"/><path d="M2 20h20M9 20v-6h6v6"/>',
   "far-parcel-locked":'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/>',
   "build-cabin":'<path d="M3 20l4-9 5 5 5-9 4 13z"/><path d="M9 20v-5h5v5M12 6V3"/>',
@@ -15191,7 +15955,14 @@ function contextActions(){
     if(nearObj.includes("tv")){acts.push(["watch","Film"]);acts.push(["radio","Radio"]);}
     if(nearObj.includes("piano")){acts.push(["play-piano","Piano"]);acts.push(["sing","Chanter"]);}
     if(nearObj.includes("biblio"))acts.push(["read-home","Lire"]);
-    if(nearObj.includes("canape"))acts.push(["sit","S'asseoir"]);
+    else if(nearObj.includes("bureau"))acts.push(["read-home","Écrire"]);
+    if(nearObj.includes("canape")||nearObj.includes("chaise"))
+      acts.push(["sit","S'asseoir"]);
+    if(nearObj.includes("cheminee"))acts.push(["warm","Se réchauffer"]);
+    /* chez soi seulement : en slip / en sous-vêtements, jamais dehors */
+    if(L.naked)acts.unshift(["dress","Se rhabiller"]);
+    else acts.splice(Math.min(1,acts.length),0,
+      ["undress","Se déshabiller"]);
     /* Redessiner l'intérieur se fait en plan 2D, vu du dessus */
     acts.push(["plan-2d","Plan 2D"]);
     if(!dirtyHere)acts.push(["computer","Annonces"]);
@@ -15306,6 +16077,9 @@ function contextActions(){
 function runContextAction(id){
   const L=life();
   const [kind,arg]=id.split(":");
+  if(typeof HOME_ACT_DEFS!=="undefined"&&!HOME_ACT_DEFS[kind]&&
+     kind!=="undress"&&kind!=="dress"&&
+     typeof cancelHomeAction==="function")cancelHomeAction();
   switch(kind){
     case "zone-action":{const b=$("#btn-zone-action");if(b)b.click();else setTab("life");break;}
     case "zone-treasure":{const b=$("#btn-zone-treasure");if(b)b.click();else setTab("life");break;}
@@ -15322,6 +16096,13 @@ function runContextAction(id){
       break;}
     case "enter-home":{
       const r=gladeRect();if(!r)break;
+      if(powerAlt()>0.6){
+        POWER.cruise=0;
+        const dd=doorInfo(r);
+        S.player.path=[{x:dd.cx+dd.ox*1.5,y:dd.cy+dd.oy*1.5}];
+        S.player.tx=dd.cx+dd.ox*1.5;S.player.ty=dd.cy+dd.oy*1.5;
+        toast("Descends pour rentrer");break;
+      }
       /* zéro frein : en rentrant, tout est déjà installé */
       if(typeof ensureDefaultPacksAll==="function")ensureDefaultPacksAll();
       const d=doorInfo(r);
@@ -15334,28 +16115,14 @@ function runContextAction(id){
       break;}
     case "plan-2d":openPlan2D();break;
     case "computer":openMimsNet();break;
-    case "bath":L.needs.froid=clamp(L.needs.froid+18,0,100);
-      L.needs.hygiene=100;S.player.pose={kind:"bain",until:now()+8000};
-      if(typeof asmrPlay==="function")asmrPlay("bath");
-      bubble(S.player,"",3500);toast("Bain ✓");break;
-    case "shower":L.needs.hygiene=100;
-      S.player.pose={kind:"douche",until:now()+8000};
-      if(typeof asmrPlay==="function")asmrPlay("shower");
-      bubble(S.player,"",3500);toast("Douche ✓");break;
-    case "eat":L.needs.faim=clamp(L.needs.faim+30,0,100);
-      S.player.pose={kind:"manger",until:now()+7000};
-      if(typeof asmrPlay==="function")asmrPlay("eat");
-      spawnHomeTrash(1);dirtyPlayer(2);
-      bubble(S.player,"",3500);toast("Bon appétit");break;
-    case "radio":L.needs.loisirs=clamp(L.needs.loisirs+14,0,100);
-      S.player.pose={kind:"radio",until:now()+9000};
-      if(typeof asmrPlay==="function")asmrPlay("radio");
-      bubble(S.player,"♪",3500);toast("Radio");break;
-    case "sing":L.needs.loisirs=clamp(L.needs.loisirs+16,0,100);
-      gainSkill("musique",5);
-      S.player.pose={kind:"chanter",until:now()+8000};
-      if(typeof asmrPlay==="function")asmrPlay("sing");
-      bubble(S.player,"♪ ♫",3500);toast("Tu chantes");break;
+    case "bath":startHomeAction("bath");break;
+    case "shower":startHomeAction("shower");break;
+    case "eat":startHomeAction("eat");break;
+    case "radio":startHomeAction("radio");break;
+    case "sing":startHomeAction("sing");break;
+    case "warm":startHomeAction("warm");break;
+    case "undress":setNaked(true);break;
+    case "dress":setNaked(false);break;
     case "bike-on":L.ridingBike=true;L.bikeWith=true;S.player.pose=null;
       if(typeof asmrPlay==="function")asmrPlay("bikeBell");
       toast("En selle · plus vite en ville");break;
@@ -15375,19 +16142,9 @@ function runContextAction(id){
       if(n)addRep(1);
       bubble(S.player,"",3000);
       toast(n?"Ramassé ✓":"Propre ✓");break;}
-    case "watch":L.needs.loisirs=clamp(L.needs.loisirs+16,0,100);
-      S.player.pose={kind:"film",until:now()+9000};
-      if(typeof asmrPlay==="function")asmrPlay("film");
-      bubble(S.player,"",3500);toast("Film");break;
-    case "play-piano":L.needs.loisirs=clamp(L.needs.loisirs+14,0,100);
-      gainSkill("musique",6);bubble(S.player,"♪ ♫",3500);
-      S.player.pose={kind:"piano",until:now()+8000};
-      if(typeof asmrPlay==="function")asmrPlay("piano");
-      toast("Piano");break;
-    case "read-home":gainSkill("ecriture",6);
-      S.player.pose={kind:"lire",until:now()+9000};
-      if(typeof asmrPlay==="function")asmrPlay("read");
-      bubble(S.player,"",3500);toast("Lecture");break;
+    case "watch":startHomeAction("watch");break;
+    case "play-piano":startHomeAction("play-piano");break;
+    case "read-home":startHomeAction("read-home");break;
     case "floor-up":{
       const next=accessibleFloors().find(i=>i>(S.playerFloor||0));
       if(next!==undefined){S.playerFloor=next;toast(floorLabel(next));}
@@ -15402,17 +16159,8 @@ function runContextAction(id){
       if(S.basement){S.playerFloor=-1;toast("Sous-sol");}
       break;
     case "enter-building":L.inside="batiment";toast(BUILDINGS[arg].icon+" Tu entres dans "+BUILDINGS[arg].name+" : les inconnus ne voient que le bâtiment, sans identité.");break;
-    case "sleep":L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+20,0,100);dirtyPlayer(2);
-      S.player.pose={kind:"dormir",until:now()+10000};
-      if(typeof asmrPlay==="function")asmrPlay("sleep");
-      bubble(S.player,"",4000);toast("Dodo");break;
-    case "cook":{
-      L.needs.faim=clamp(L.needs.faim+42,0,100);gainSkill("cuisine",10);
-      spawnHomeTrash(3);dirtyPlayer(4); /* vaisselle, épluchures… */
-      S.player.pose={kind:"cuisiner",until:now()+8000};
-      if(typeof asmrPlay==="function")asmrPlay("cook");
-      bubble(S.player,"",4000);
-      toast("Cuisiné · à ranger");break;}
+    case "sleep":startHomeAction("sleep");break;
+    case "cook":startHomeAction("cook");break;
     case "see-interior":{
       const r=gladeRect();if(!r)break;
       CAM.follow=false;
@@ -15424,9 +16172,15 @@ function runContextAction(id){
     case "showcase":{setTab("city");renderCity();break;}
     case "biome":if(typeof runBiomeAction==="function")runBiomeAction(arg);break;
     case "drink-fountain":L.needs.soif=100;L.needs.hygiene=clamp(L.needs.hygiene+3,0,100);bubble(S.player,"",3500);if(typeof asmrPlay==="function")asmrPlay("water");toast("Eau fraîche ✓");break;
-    case "sit":L.needs.fatigue=clamp(L.needs.fatigue+16,0,100);S.player.pose={kind:"assis",until:now()+8000};
+    case "sit":{
+      const hr2=gladeRect();
+      const atHome=hr2&&S.player.x>hr2.x&&S.player.x<hr2.x+hr2.w&&
+        S.player.y>hr2.y&&S.player.y<hr2.y+hr2.h;
+      if(atHome&&startHomeAction("sit"))break;
+      L.needs.fatigue=clamp(L.needs.fatigue+16,0,100);
+      S.player.pose={kind:"assis",until:now()+8000};
       if(typeof asmrPlay==="function")asmrPlay("sit");
-      bubble(S.player,"",3500);toast("Assis");break;
+      toast("Assis");break;}
     case "circle":S.player.tx=17.5;S.player.ty=14.2;focusOn(17.5,12.5,0.62);toast("Cercle de conversation : les voisins proches t'entendent.");break;
     case "play-pet":if(L.pet){L.pet.happy=clamp(L.pet.happy+14,0,100);bubble(S.player,""+PET_TYPES[L.pet.type].icon,3500);}break;
     case "mailbox":openMailbox("player");break;
@@ -15470,12 +16224,8 @@ function runContextAction(id){
     case "build-cabin":if(typeof buildCabin==="function")buildCabin();break;
     case "enter-cabin":if(typeof enterCabin==="function")enterCabin();break;
     case "exit-cabin":if(typeof exitCabin==="function")exitCabin();break;
-    case "cabin-sleep":L.needs.fatigue=100;L.needs.froid=clamp(L.needs.froid+20,0,100);
-      S.player.pose={kind:"dormir",until:now()+10000};
-      bubble(S.player,"",4000);toast("Dodo dans la cabane");break;
-    case "cabin-fire":L.needs.froid=100;L.needs.loisirs=clamp(L.needs.loisirs+10,0,100);
-      bubble(S.player,"",3200);toast("Feu doux · au chaud");
-      if(typeof asmrPlay==="function")asmrPlay("leaves");break;
+    case "cabin-sleep":startHomeAction("cabin-sleep");break;
+    case "cabin-fire":startHomeAction("cabin-fire");break;
     case "report":reportPlayer(arg,"comportement");break;
     case "block":blockPlayer(arg);break;
     case "flashlight":useItem("lampe");break;
@@ -17281,6 +18031,8 @@ document.addEventListener("fullscreenchange",()=>{
 /* ---------- Joystick virtuel : déplacer son mim, caméra qui suit ---------- */
 const JOY={active:false,x:0,y:0,id:null};
 function joyLoop(){
+  if(JOY.active&&(JOY.x||JOY.y)&&
+     typeof cancelHomeAction==="function")cancelHomeAction();
   if(JOY.active&&(JOY.x||JOY.y)&&S.mode==="explore"&&
      typeof home2dActive==="function"&&home2dActive()){
     /* intérieur 2D : le pouce pousse le cube dans les axes de l'écran */
@@ -17610,11 +18362,11 @@ const INFO_TEXT={
   contest:"Plus belle maison\nChaque semaine, inscris ta maison, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.\n\nExploration et distance\nBâtir loin de la fontaine se débloque en explorant : niveau 1, le cœur du parc ; puis les quartiers proches, les quartiers lointains, presque partout. Une parcelle verrouillée affiche le niveau requis sur la carte et sur place. Sur place, Action → Acquérir, prix validé avant tout débit.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
-  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
+  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : Action près de l'objet, toucher l'objet, ou se placer dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, discret sous le T (et dans la colonne de droite en construction), ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
-  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
-  change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.",
+  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Boutons Monter / Descendre à gauche pendant le vol et la grimpée (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier) ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
+  change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nChez toi seulement, Action → Se déshabiller : en slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais dehors : dès que tu franchis la porte, tu es rhabillé. Se rhabiller quand tu veux, par Action.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
   map:"Carte\nParc central et quartiers, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance.\n\nExploration\nChaque personne a son pourcentage d'exploration, sous le nom de la ville et sur la carte : en clair les zones que tu as découvertes en marchant, en foncé celles qui restent à découvrir, sur le terrain comme sur la carte. Plus ton niveau d'exploration monte, plus tu peux bâtir loin de la fontaine : le cercle violet de la carte montre ton rayon, les parcelles des quartiers se débloquent niveau par niveau. Au niveau 5, tu peux construire une cabane dans la forêt, hors parcelle et hors ville. Pendant un super-pouvoir, la zone découverte s'élargit : l'exploration compte plus vite."
@@ -18658,6 +19410,7 @@ function buyFarParcel(arg){
 /* Cabane de forêt, niveau élevé, hors parcelle, hors ville */
 function cabinInside(){
   const c=S.cabin;
+  if(typeof powerAlt==="function"&&powerAlt()>0.6)return false;
   return !!(c&&S.player.x>c.x&&S.player.x<c.x+3&&
             S.player.y>c.y&&S.player.y<c.y+2.6);
 }
@@ -20580,7 +21333,7 @@ setInterval(tick,400);
   var app=document.getElementById("app");
   if(!app)return;
   var TARGETS="#world-tools .wt-row,#zoomctl,#btn-actions,"+
-    "#home2d-tools,#build-top,#build-floorbar";
+    "#home2d-tools,#build-top,#build-floorbar,#alt-ctl";
   var idleFor=0;
   function inTargets(el){
     return !!(el&&el.closest&&el.closest(TARGETS));
