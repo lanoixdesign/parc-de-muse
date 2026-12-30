@@ -6663,6 +6663,15 @@ function handleHomeTap(sx,sy){
   const r=gladeRect();if(!r)return false;
   const w=home2dPick(sx,sy);
   HOME2D.manualUntil=t+4200;
+  if(typeof phasing==="function"&&phasing()){
+    /* en phase : droit au point touché, à travers cloisons,
+       meubles et mur extérieur, dedans comme dehors */
+    const tx=clamp(w.x,WORLD.minX+0.4,WORLD.maxX-0.4);
+    const ty=clamp(w.y,WORLD.minY+0.4,WORLD.maxY-0.4);
+    S.player.path=null;S.player.tx=tx;S.player.ty=ty;
+    HOME2D.target={x:tx,y:ty};
+    return true;
+  }
   if(w.x>r.x-0.25&&w.x<r.x+r.w+0.25&&w.y>r.y-0.25&&w.y<r.y+r.h+0.25){
     const tx=clamp(w.x,r.x+0.45,r.x+r.w-0.45);
     const ty=clamp(w.y,r.y+0.45,r.y+r.h-0.45);
@@ -10325,6 +10334,8 @@ function clearCirculation(lv,idx){
    les portes. Toucher une case meublée vise la case libre la
    plus proche, le cube s'arrête à côté du meuble. */
 function homePathTo(tx,ty,lv,idx,from){
+  /* en phase : droit à travers cloisons et meubles */
+  if(phasing())return [{x:tx,y:ty}];
   const r=gladeRect();if(!r)return null;
   lv=lv||home2dLevel();
   idx=idx==null?levelIndexOf(lv):idx;
@@ -11728,24 +11739,45 @@ function solidCircles(isPlayer){
   }
   return circles;
 }
+/* Le pouvoir traverser : phaser avec la matière. */
+function phasing(){
+  return typeof powerActive==="function"&&powerActive()==="traverser";
+}
+function standBlocked(x,y,isPlayer,pw){
+  if(typeof worldBlocked==="function"&&worldBlocked(x,y))return true;
+  const rad=0.27;
+  /* toiles : on grimpe par-dessus murs, cloisons et bordure,
+     mais les arbres et les meubles restent solides */
+  if(pw!=="toiles")
+    for(const [a,b] of solidSegments(isPlayer))
+      if(segDist(x,y,a,b)<rad)return true;
+  for(const [cx,cy,cr] of solidCircles(isPlayer))
+    if(Math.hypot(x-cx,y-cy)<cr+rad*0.7)return true;
+  return false;
+}
 function canStand(x,y,isPlayer){
   if(x<WORLD.minX+0.35||y<WORLD.minY+0.35||x>WORLD.maxX-0.35||y>WORLD.maxY-0.35)return false;
-  /* pouvoirs : voler survole tout, toiles et traverser passent les murs */
   const pw=isPlayer&&typeof powerActive==="function"?powerActive():null;
-  if(pw==="voler")return true;
+  /* voler survole tout ; traverser phase avec la matière et
+     passe à travers TOUS les éléments : murs, cloisons, bordure,
+     arbres du parc, de la forêt et du jardin, meubles, fontaine,
+     piscine, rochers, eau, montagne. Tout, sans exception.
+     L'invisible, lui, ne traverse rien : il écoute sans être vu. */
+  if(pw==="voler"||pw==="traverser")return true;
   if(pw==="rapide"&&typeof biomeAt==="function"&&
      (biomeAt(x,y)==="sea"||biomeAt(x,y)==="river"))return true;
-  if(typeof worldBlocked==="function"&&worldBlocked(x,y))return false;
-  const rad=0.27;
-  if(pw!=="traverser"&&pw!=="toiles"&&pw!=="invisible")
-    for(const [a,b] of solidSegments(isPlayer))
-      if(segDist(x,y,a,b)<rad)return false;
-  for(const [cx,cy,cr] of solidCircles(isPlayer))
-    if(Math.hypot(x-cx,y-cy)<cr+rad*0.7)return false;
-  return true;
+  if(!standBlocked(x,y,isPlayer,pw))return true;
+  /* pouvoir terminé au milieu d'un arbre, d'un meuble ou d'un
+     mur : on peut toujours en ressortir, jamais coincé dedans */
+  if(isPlayer&&standBlocked(S.player.x,S.player.y,true,pw))return true;
+  return false;
 }
 /* Itinéraire simple : portail puis porte, jamais à travers un mur */
 function routeTo(x,y){
+  /* en phase : ligne droite à travers tout, sans portail ni porte */
+  if(phasing()){
+    S.player.path=[{x,y}];S.player.tx=x;S.player.ty=y;return;
+  }
   const r=gladeRect(),pts=[];
   const px=S.player.x,py=S.player.y;
   const zone=(X,Y)=>{
@@ -14688,11 +14720,14 @@ const POWER={id:null,until:0,fountainAt:0,lastId:null,goldLeft:0,goldAt:0,
   goldTouch:{}};
 /* Chaque pouvoir fait avancer, et ils se partagent à deux :
    voler = exploration rapide + porter quelqu'un ;
-   invisible = traverser + écouter (petite alerte aux groupes) ;
+   invisible = écouter sans être vu (petite alerte aux groupes),
+   il ne traverse rien ;
    toiles = expérience escalade et sport ;
    or = génération accélérée + toucher les gens pour augmenter
    la leur ; super rapide = porter quelqu'un + marcher sur l'eau ;
-   traverser = rentrer dans les maisons + emmener quelqu'un. */
+   traverser = phaser avec la matière, tout traverser (murs,
+   arbres, meubles, tout), rentrer dans les maisons,
+   emmener quelqu'un. */
 function nearestPerson(maxDist){
   const px=S.player.x,py=S.player.y;
   const pool=[...(S.neighbors||[])];
@@ -14870,6 +14905,10 @@ function tickPowers(dt){
     const off=typeof unrotXY==="function"?unrotXY(0.62,0.18):[0.62,0.18];
     if(POWER.partner.kind==="porte"){
       person.x=px+off[0];person.y=py+off[1];
+      person.tx=person.x;person.ty=person.y;
+    }else if(id==="traverser"){
+      /* partagé : il phase avec toi, à travers tout aussi */
+      person.x=px+off[0]*1.8;person.y=py+off[1]*1.8;
       person.tx=person.x;person.ty=person.y;
     }else{
       person.tx=px+off[0]*1.8;person.ty=py+off[1]*1.8;
@@ -17451,7 +17490,7 @@ const INFO_TEXT={
   life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, discret sous le T (et dans la colonne de droite en construction), ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
-  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. Invisible : traverser et écouter les conversations toutes proches, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.",
+  powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, pastille en haut à gauche avec le temps restant.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, toucher les gens pour augmenter la leur. Super rapide : porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.",
   change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
