@@ -6848,15 +6848,9 @@ function handleHomeTap(sx,sy){
   const w=home2dPick(sx,sy);
   HOME2D.manualUntil=t+4200;
   if(typeof cancelHomeAction==="function")cancelHomeAction();
-  const tapObj=(typeof homeLevelObjects==="function"
-    ?homeLevelObjects():[]).find(o=>
-      typeof HOME_OBJ_ACTION!=="undefined"&&HOME_OBJ_ACTION[o.type]&&
-      Math.floor(w.x)===o.x&&Math.floor(w.y)===o.y);
-  if(tapObj&&Math.hypot(S.player.x-(tapObj.x+0.5),
-      S.player.y-(tapObj.y+0.5))<1.05){
-    startHomeAction(HOME_OBJ_ACTION[tapObj.type],tapObj);
-    return true;
-  }
+  /* Toucher un objet fait seulement marcher jusqu'à lui :
+     aucune animation ne démarre toute seule. C'est le joueur
+     qui déclenche l'action, en cliquant sur Action. */
   if(typeof phasing==="function"&&phasing()){
     /* en phase : droit au point touché, à travers cloisons,
        meubles et mur extérieur, dedans comme dehors */
@@ -6880,9 +6874,6 @@ function handleHomeTap(sx,sy){
       S.player.path=null;S.player.tx=tx;S.player.ty=ty;
       HOME2D.target={x:tx,y:ty};
     }
-    if(tapObj&&typeof HOME_ACT!=="undefined")
-      HOME_ACT.pending={id:HOME_OBJ_ACTION[tapObj.type],obj:tapObj,
-        until:now()+12000};
   }else{
     /* toucher dehors : sortir par la porte, retour au parc,
        en contournant les meubles jusqu'à l'entrée */
@@ -15592,9 +15583,10 @@ function drawPowerEmblem(cx,baseY,u){
    table, piano), l'animation joue, et une barre visible montre
    la stat qui monte — hygiène, faim, énergie, apprentissage de
    la cuisine — même si les stats sont cachées ailleurs.
-   Déclenchée par Action, en touchant l'objet, ou en se plaçant
-   dessus. Dès que le joueur se déplace, tout s'arrête net et
-   le progrès déjà gagné reste gagné. */
+   Déclenchée uniquement par le joueur, en cliquant sur Action :
+   jamais en s'approchant de l'objet, en le touchant ou en se
+   plaçant dessus. Dès que le joueur se déplace, tout s'arrête
+   net et le progrès déjà gagné reste gagné. */
 const HOME_ACT_DEFS={
   sleep:{obj:"lit",pose:"dormir",label:"Énergie",need:"fatigue",rate:7,
     color:"#9b7ede",on:true,sound:"sleep",done:"Dodo ✓",
@@ -15740,20 +15732,10 @@ function completeHomeAction(a){
 }
 function tickHomeAction(dt){
   const L=life();
-  /* toucher un objet : on y va, puis l'action démarre toute seule */
-  if(HOME_ACT.pending&&!HOME_ACT.active){
-    const p=HOME_ACT.pending;
-    const d=Math.hypot(S.player.x-(p.obj.x+0.5),
-      S.player.y-(p.obj.y+0.5));
-    const idle=Math.hypot(S.player.tx-S.player.x,
-      S.player.ty-S.player.y)<0.1&&
-      !(S.player.path&&S.player.path.length);
-    if(now()>p.until)HOME_ACT.pending=null;
-    else if(d<1.45&&idle){
-      HOME_ACT.pending=null;
-      startHomeAction(p.id,p.obj);
-    }
-  }
+  /* Rien ne démarre tout seul : ni en s'approchant d'un objet,
+     ni en le touchant, ni en se plaçant dessus. Une animation
+     ne commence que lorsque le joueur clique sur Action et
+     choisit lui-même l'action (bain, lire, dormir…). */
   const a=HOME_ACT.active;
   if(a){
     const joyMoving=typeof JOY!=="undefined"&&JOY.active&&
@@ -15800,55 +15782,38 @@ function tickHomeAction(dt){
     const done=def.skill?a.gained>=(def.gain||9)
       :(L.needs[def.need]||0)>=100;
     if(done)completeHomeAction(a);
-    return;
   }
-  /* se placer sur l'objet déclenche aussi l'action */
-  if(S.mode!=="explore"||
-     typeof home2dActive!=="function"||!home2dActive()){
-    HOME_ACT.idleFor=0;return;
-  }
-  const idle=Math.hypot(S.player.tx-S.player.x,
-    S.player.ty-S.player.y)<0.08&&
-    !(S.player.path&&S.player.path.length)&&
-    !(typeof JOY!=="undefined"&&JOY.active&&
-      Math.hypot(JOY.x,JOY.y)>0.22);
-  if(!idle){HOME_ACT.idleFor=0;return;}
-  HOME_ACT.idleFor+=dt;
-  if(HOME_ACT.idleFor<0.35)return;
-  const obj=homeLevelObjects().find(o=>HOME_OBJ_ACTION[o.type]&&
-    ((Math.floor(S.player.x)===o.x&&Math.floor(S.player.y)===o.y)||
-     Math.hypot(S.player.x-(o.x+0.5),S.player.y-(o.y+0.5))<0.48));
-  if(!obj){
-    if(HOME_ACT.suppress){
-      const [fl,xy]=HOME_ACT.suppress.split(":");
-      const [ox,oy]=(xy||"").split(",").map(Number);
-      if(Number(fl)!==(S.playerFloor||0)||
-         Math.floor(S.player.x)!==ox||Math.floor(S.player.y)!==oy)
-        HOME_ACT.suppress=null;
-    }
-    return;
-  }
-  if(HOME_ACT.suppress===homeObjKey(obj))return;
-  const id=HOME_OBJ_ACTION[obj.type];
-  const def=HOME_ACT_DEFS[id];
-  if(def.need&&(L.needs[def.need]||0)>=99.5)return;
-  HOME_ACT.idleFor=0;
-  startHomeAction(id,obj);
 }
-/* ===== Se déshabiller : chez soi seulement =====
-   En slip pour un homme, en sous-vêtements pour une femme
-   (cheveux longs ou chignon), cube rigolo, rien de grossier.
-   Jamais dehors : dès qu'on franchit la porte, on est rhabillé.
-   Se rhabiller quand on veut, par Action. */
+/* ===== Se déshabiller : pièces intimes seulement =====
+   Chambre, bureau ou salle de bain, chez soi — jamais partout,
+   jamais dans le salon, la cuisine ou dehors. En slip pour un
+   homme, en sous-vêtements pour une femme (cheveux longs ou
+   chignon), cube rigolo, rien de grossier. Dès qu'on quitte la
+   pièce intime, on est rhabillé. Se rhabiller quand on veut,
+   par Action. */
 function inOwnHouseNow(){
   const r=gladeRect();
   return !!(r&&S.mode==="explore"&&powerAlt()<=0.6&&
     S.player.x>r.x&&S.player.x<r.x+r.w&&
     S.player.y>r.y&&S.player.y<r.y+r.h);
 }
-const isNaked=()=>!!(S.life&&S.life.naked&&inOwnHouseNow());
+function intimateRoomNow(){
+  if(!inOwnHouseNow())return false;
+  const lv=(S.playerFloor||0)===-1?S.basement
+    :S.levels[S.playerFloor||0];
+  const room=lv&&typeof roomAt==="function"
+    ?roomAt(lv,Math.floor(S.player.x),Math.floor(S.player.y)):null;
+  const kind=room&&typeof packKindForRoom==="function"
+    ?packKindForRoom(room.name):null;
+  return kind==="chambre"||kind==="bureau"||kind==="bain";
+}
+const isNaked=()=>!!(S.life&&S.life.naked&&intimateRoomNow());
 function tickUndressGuard(){
-  if(S.life&&S.life.naked&&!inOwnHouseNow()){
+  /* une animation maison en cours (bain…) ne rhabille pas en
+     plein glissement vers l'objet ; sinon, quitter la pièce
+     intime rhabille tout de suite */
+  if(S.life&&S.life.naked&&!intimateRoomNow()&&
+     !(typeof HOME_ACT!=="undefined"&&HOME_ACT.active)){
     S.life.naked=false;
     toast("Rhabillé·e");
     life().lastContext="";updateContextBar();
@@ -15856,13 +15821,15 @@ function tickUndressGuard(){
 }
 function setNaked(on){
   const L=life();
-  if(on&&!inOwnHouseNow()){toast("Chez toi seulement");return;}
+  if(on&&!intimateRoomNow()){
+    toast("Chambre, bureau ou salle de bain seulement");return;
+  }
   L.naked=!!on;
   if(on){
     const look=L.look||{};
     const femme=look.hairStyle==="long"||look.hairStyle==="chignon";
-    toast(femme?"En sous-vêtements · chez toi seulement"
-               :"En slip · chez toi seulement");
+    toast(femme?"En sous-vêtements · pièce intime seulement"
+               :"En slip · pièce intime seulement");
     bubble(S.player,"!",2600);
   }else toast("Rhabillé·e");
   L.lastContext="";updateContextBar();
@@ -15965,39 +15932,56 @@ function contextActions(){
   const inHouse=hr&&px>hr.x&&px<hr.x+hr.w&&py>hr.y&&py<hr.y+hr.h;
   if(inHouse){
     const floors=accessibleFloors(),cur=S.playerFloor||0;
-    /* détritus à cet étage : Ranger d'abord, un seul mot */
     const dirtyHere=dirtHomeCount(cur)>0;
-    if(dirtyHere)acts.push(["clean-home","Ranger"]);
-    /* En avancant vers un objet, ses actions apparaissent */
     const lv=(S.playerFloor||0)===-1?S.basement:S.levels[S.playerFloor||0];
     const nearObj=(lv&&lv.objects||[])
       .map(o=>({o,d:Math.hypot(px-(o.x+.5),py-(o.y+.5))}))
       .filter(x=>x.d<2.1).sort((a,b)=>a.d-b.d).map(x=>x.o.type);
-    if(L.ridingBike)acts.push(["bike-off","Descendre"]);
-    else if(nearObj.includes("velo"))acts.push(["bike-on","Monter à vélo"]);
-    if(nearObj.includes("cuisine"))acts.push(["cook","Cuisiner"]);
-    if(nearObj.includes("table"))acts.push(["eat","Manger"]);
-    if(nearObj.includes("baignoire")){acts.push(["shower","Douche"]);acts.push(["bath","Bain"]);}
-    if(nearObj.includes("lit"))acts.push(["sleep","Dormir"]);
-    /* Se changer : salle de bain ou chambre (pièce, ou baignoire/lit tout près) */
     const roomHere=typeof roomAt==="function"
       ?roomAt(lv,Math.floor(px),Math.floor(py)):null;
     const roomKind=roomHere&&typeof packKindForRoom==="function"
       ?packKindForRoom(roomHere.name):null;
+    /* Se déshabiller : pièces intimes seulement — chambre,
+       bureau, salle de bain. Jamais partout. */
+    const intimate=roomKind==="chambre"||roomKind==="bureau"||
+      roomKind==="bain";
+    /* Les actions de l'objet le plus proche d'abord : c'est le
+       joueur qui les déclenche en cliquant sur Action — Bain
+       près de la baignoire, Lire près des livres — rien ne
+       démarre en s'approchant. */
+    const OBJ_ACTS={
+      velo:[["bike-on","Monter à vélo"]],
+      cuisine:[["cook","Cuisiner"]],
+      table:[["eat","Manger"]],
+      baignoire:[["shower","Douche"],["bath","Bain"]],
+      lit:[["sleep","Dormir"]],
+      tv:[["watch","Film"],["radio","Radio"]],
+      piano:[["play-piano","Piano"],["sing","Chanter"]],
+      biblio:[["read-home","Lire"]],
+      bureau:[["read-home","Écrire"]],
+      canape:[["sit","S'asseoir"]],
+      chaise:[["sit","S'asseoir"]],
+      cheminee:[["warm","Se réchauffer"]]};
+    const seenType=new Set(),seenAct=new Set(
+      acts.map(a=>a[0]));
+    if(L.ridingBike)seenAct.add("bike-on");
+    nearObj.forEach(type=>{
+      if(seenType.has(type))return;
+      seenType.add(type);
+      (OBJ_ACTS[type]||[]).forEach(([id,label])=>{
+        if(seenAct.has(id))return;
+        seenAct.add(id);acts.push([id,label]);
+      });
+    });
+    if(L.naked)acts.push(["dress","Se rhabiller"]);
+    else if(intimate)acts.push(["undress","Se déshabiller"]);
+    if(L.ridingBike)acts.push(["bike-off","Descendre"]);
+    /* Se changer : salle de bain ou chambre (pièce, ou baignoire/lit tout près) */
     if(roomKind==="bain"||roomKind==="chambre"||
        nearObj.includes("baignoire")||nearObj.includes("lit"))
-      acts.unshift(["change-look","Se changer"]);
-    if(nearObj.includes("tv")){acts.push(["watch","Film"]);acts.push(["radio","Radio"]);}
-    if(nearObj.includes("piano")){acts.push(["play-piano","Piano"]);acts.push(["sing","Chanter"]);}
-    if(nearObj.includes("biblio"))acts.push(["read-home","Lire"]);
-    else if(nearObj.includes("bureau"))acts.push(["read-home","Écrire"]);
-    if(nearObj.includes("canape")||nearObj.includes("chaise"))
-      acts.push(["sit","S'asseoir"]);
-    if(nearObj.includes("cheminee"))acts.push(["warm","Se réchauffer"]);
-    /* chez soi seulement : en slip / en sous-vêtements, jamais dehors */
-    if(L.naked)acts.unshift(["dress","Se rhabiller"]);
-    else acts.splice(Math.min(1,acts.length),0,
-      ["undress","Se déshabiller"]);
+      acts.push(["change-look","Se changer"]);
+    /* détritus à cet étage : Ranger, un seul mot */
+    if(dirtyHere)acts.push(["clean-home","Ranger"]);
     /* Redessiner l'intérieur se fait en plan 2D, vu du dessus */
     acts.push(["plan-2d","Plan 2D"]);
     if(!dirtyHere)acts.push(["computer","Annonces"]);
@@ -18399,11 +18383,11 @@ const INFO_TEXT={
   contest:"Plus belle maison\nChaque semaine, inscris ta maison, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.\n\nExploration et distance\nBâtir loin de la fontaine se débloque en explorant : niveau 1, le cœur du parc ; puis les quartiers proches, les quartiers lointains, presque partout. Une parcelle verrouillée affiche le niveau requis sur la carte et sur place. Sur place, Action → Acquérir, prix validé avant tout débit.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
-  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : Action près de l'objet, toucher l'objet, ou se placer dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
+  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : c'est toi qui déclenches, en cliquant sur Action près de l'objet puis sur l'action voulue. Rien ne démarre en s'approchant, en touchant l'objet ou en se plaçant dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nSac et torche\nLa torche, dans Action ou dans le sac, allume ou éteint la lampe. Offrir un objet fait grandir l'amitié.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, en haut de la messagerie Discuter à côté des conversations, ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
   powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, ligne en haut à gauche avec le nom du pouvoir, le temps restant et, selon le pouvoir, la hauteur en mètres, la vitesse ou le multiplicateur de pièces.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Sur la même ligne que le pouvoir et son compteur, les ronds + − 0 pendant le vol et la grimpée : + monte, − descend (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier), 0 te repose au sol ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, ×2 MC/min, toucher les gens pour augmenter la leur. Super rapide : vitesse ×2,3, porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
-  change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nChez toi seulement, Action → Se déshabiller : en slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais dehors : dès que tu franchis la porte, tu es rhabillé. Se rhabiller quand tu veux, par Action.",
+  change:"Se changer\nChez toi, dans la salle de bain ou la chambre : Action → Se changer. Couleur du cube — trois ronds, plus le rond + qui ouvre la palette libre — et accessoires, appliqués tout de suite. À l'entrée du jeu, le même rond + ouvre la même palette.\n\nSe déshabiller\nDans les pièces intimes seulement — chambre, bureau ou salle de bain, chez toi : Action → Se déshabiller. En slip pour un homme, en sous-vêtements pour une femme, cube rigolo et rien de grossier. Jamais partout : dès que tu quittes la pièce intime, tu es rhabillé. Se rhabiller quand tu veux, par Action.",
   mimsnet:"Annonces\nLe réseau du jeu relie toutes les villes : une annonce postée sur ton ordinateur se lit sur l'ordinateur de chaque maison, partout. Vente, recherche ou événement, prix en MC si vente. Annonces publiques et simples, aucun historique de discussion privée.",
   sound:"Sons doux\nPierres feutrées, bois, tuiles, porte, fontaine, pas sur l'herbe, oiseaux et vent : générés dans le navigateur. Coupés par défaut, volume réglable.\n\nApplication\nVersion affichée ici, bouton Installer quand le navigateur le propose, avis de nouvelle version avec Mettre à jour. APK et iPhone : plus tard, quand ce sera stable.",
   map:"Carte\nParc central et quartiers, forêt à l'ouest, montagne au nord, rivière et plage à l'est, plaine au sud. Touche un lieu pour t'y rendre, ⌂ pour rentrer chez toi. Seul ce qui est visible à l'écran est chargé, avec une marge d'avance.\n\nExploration\nChaque personne a son pourcentage d'exploration, sous le nom de la ville et sur la carte : en clair les zones que tu as découvertes en marchant, en foncé celles qui restent à découvrir, sur le terrain comme sur la carte. Plus ton niveau d'exploration monte, plus tu peux bâtir loin de la fontaine : le cercle violet de la carte montre ton rayon, les parcelles des quartiers se débloquent niveau par niveau. Au niveau 5, tu peux construire une cabane dans la forêt, hors parcelle et hors ville. Pendant un super-pouvoir, la zone découverte s'élargit : l'exploration compte plus vite."
