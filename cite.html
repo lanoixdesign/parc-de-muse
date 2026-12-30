@@ -2591,6 +2591,56 @@
   .city-badge small{line-height:1.15}
   #hud-calendar{color:var(--violet-deep);font-weight:900}
   @media (prefers-color-scheme:dark){#hud-calendar{color:#c6bde4}}
+
+  /* ===== Options de l'extérieur en accordéon =====
+     Cinq lignes fermées (Entrée, Hauteur, Toit, Murs, Bordure),
+     une seule s'ouvre à la fois et son contenu tient sur une
+     seule ligne : la maison reste visible derrière. */
+  #strip-glade{padding:0}
+  .glade-acc{border-bottom:1px solid rgba(226,220,242,.85)}
+  .glade-acc:last-child{border-bottom:0}
+  .glade-acc-head{width:100%;display:flex;align-items:center;gap:8px;
+    background:transparent;border:0;padding:10px 2px;min-height:44px;
+    font:inherit;font-size:13.5px;font-weight:900;color:#261c40;
+    text-align:left;white-space:nowrap;cursor:pointer}
+  .glade-acc-head:active{opacity:.65}
+  .glade-acc-name{flex:none}
+  .glade-acc-val{flex:1;min-width:0;display:flex;align-items:center;
+    justify-content:flex-end;gap:6px;font-size:12.5px;font-weight:700;
+    color:#6f6788;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .glade-acc-dot{width:18px;height:18px;border-radius:50%;flex:none;
+    border:2px solid rgba(34,49,41,.22)}
+  .glade-acc-chev{flex:none;color:#7c3aed;font-size:17px;line-height:1;
+    transition:transform .18s ease}
+  .glade-acc.open .glade-acc-chev{transform:rotate(90deg)}
+  .glade-acc-body{display:none;padding:0 2px 12px}
+  .glade-acc.open .glade-acc-body{display:block}
+  #strip-glade .glade-row,#strip-glade .glade-orient{
+    flex-wrap:nowrap;margin:0;gap:7px}
+  #strip-glade .glade-swatches{flex:1;flex-wrap:nowrap;gap:5px}
+  #strip-glade .glade-swatches button{flex:1 1 0;width:auto;max-width:32px;
+    height:32px;min-height:32px}
+  #strip-glade .glade-orient button{flex:1;min-width:0;padding:9px 4px;
+    white-space:nowrap}
+  #strip-glade #glade-clear{margin-left:0}
+  /* Options ouvert : la pastille d'aide répète le titre, on l'efface */
+  #app.glade-strip-open #build-bar{display:none!important}
+  /* Étages de l'extérieur : tout sur une seule ligne, jamais deux */
+  #app[data-build-step="1"] #build-floorbar{flex-wrap:nowrap}
+  @media (max-width:760px){
+    #app[data-build-step="1"] #build-floorbar{left:8px;right:8px;max-width:none}
+    #app[data-build-step="1"] #build-floorbar button{
+      font-size:min(12.5px,3.4vw);white-space:nowrap}
+    #app[data-build-step="1"] #dock-floor{flex:none;padding:10px min(9px,2vw)}
+    #build-floorbar #dock-up.add-floor-main{flex:1;min-width:0;
+      padding:10px min(9px,2vw);overflow:hidden;text-overflow:ellipsis}
+    #build-floorbar #dock-remove-floor{flex:none;padding:10px min(9px,2vw)}}
+  @media (prefers-color-scheme:dark){
+    .glade-acc{border-bottom-color:rgba(62,47,107,.9)}
+    .glade-acc-head{color:#f6f3ff}
+    .glade-acc-val{color:#c6bde4}
+    .glade-acc-chev{color:#c4b5fd}}
+  @media (prefers-reduced-motion:reduce){.glade-acc-chev{transition:none}}
 </style>
 </head>
 <body>
@@ -2698,11 +2748,26 @@
         <div id="build-strip">
           <div id="strip-head"><button type="button" id="strip-back" aria-label="Retour" title="Retour" hidden>←</button><span id="strip-title">Sous-menu</span><button type="button" id="strip-color-dot" aria-label="Couleur" title="Couleur" hidden></button><button type="button" id="strip-close" aria-label="Fermer le sous-menu" title="Fermer">✕</button></div>
           <div id="strip-glade">
-            <div class="glade-orient"><span class="glade-lab">Entrée</span><button id="glade-rotate" aria-label="Pivoter la maison et déplacer l'entrée">⟳ Pivoter</button><span id="glade-orient-label" style="font-size:12px;color:var(--muted);font-weight:700"></span></div>
-            <div class="glade-row"><span class="glade-lab">Hauteur</span><input type="range" id="glade-height" min="90" max="115" step="1" value="100" aria-label="Hauteur des étages"><button id="glade-clear" aria-label="Effacer la maison et recommencer">Effacer</button></div>
-            <div class="glade-row"><span class="glade-lab">Toit</span><div class="glade-swatches" id="glade-roof-colors"></div></div>
-            <div class="glade-row"><span class="glade-lab">Murs</span><div class="glade-swatches" id="glade-wall-colors"></div></div>
-            <div class="glade-orient"><span class="glade-lab">Bordure</span><button data-boundary="haie">Haie</button><button data-boundary="cloture">Clôture</button><button data-boundary="muret">Muret</button></div>
+            <div class="glade-acc">
+              <button type="button" class="glade-acc-head" aria-expanded="false"><span class="glade-acc-name">Entrée</span><span class="glade-acc-val" id="glade-orient-label"></span><span class="glade-acc-chev" aria-hidden="true">›</span></button>
+              <div class="glade-acc-body"><div class="glade-orient"><button id="glade-rotate" aria-label="Pivoter la maison et déplacer l'entrée">⟳ Pivoter</button></div></div>
+            </div>
+            <div class="glade-acc">
+              <button type="button" class="glade-acc-head" aria-expanded="false"><span class="glade-acc-name">Hauteur</span><span class="glade-acc-val" id="glade-height-label"></span><span class="glade-acc-chev" aria-hidden="true">›</span></button>
+              <div class="glade-acc-body"><div class="glade-row"><input type="range" id="glade-height" min="90" max="115" step="1" value="100" aria-label="Hauteur des étages"><button id="glade-clear" aria-label="Effacer la maison et recommencer">Effacer</button></div></div>
+            </div>
+            <div class="glade-acc">
+              <button type="button" class="glade-acc-head" aria-expanded="false"><span class="glade-acc-name">Toit</span><span class="glade-acc-val"><span class="glade-acc-dot" id="glade-roof-dot" aria-hidden="true"></span></span><span class="glade-acc-chev" aria-hidden="true">›</span></button>
+              <div class="glade-acc-body"><div class="glade-row"><div class="glade-swatches" id="glade-roof-colors"></div></div></div>
+            </div>
+            <div class="glade-acc">
+              <button type="button" class="glade-acc-head" aria-expanded="false"><span class="glade-acc-name">Murs</span><span class="glade-acc-val"><span class="glade-acc-dot" id="glade-wall-dot" aria-hidden="true"></span></span><span class="glade-acc-chev" aria-hidden="true">›</span></button>
+              <div class="glade-acc-body"><div class="glade-row"><div class="glade-swatches" id="glade-wall-colors"></div></div></div>
+            </div>
+            <div class="glade-acc">
+              <button type="button" class="glade-acc-head" aria-expanded="false"><span class="glade-acc-name">Bordure</span><span class="glade-acc-val" id="glade-boundary-label"></span><span class="glade-acc-chev" aria-hidden="true">›</span></button>
+              <div class="glade-acc-body"><div class="glade-orient"><button data-boundary="haie">Haie</button><button data-boundary="cloture">Clôture</button><button data-boundary="muret">Muret</button></div></div>
+            </div>
           </div>
           <div id="strip-inside"><div class="strip-palette-slot"></div>
             <div class="inside-row" id="inside-tools" style="grid-template-columns:repeat(5,1fr)">
@@ -8050,7 +8115,7 @@ function earn(amount,why,opts){
 const BUILD={ghost:null,undo:[],redo:[],strip:null,moving:null,mode:"glade",gladeGhost:null,ghostRot:0,step:1,packRoomIdx:null,catSel:"sejour",catView:"items"};
 const BUILD_GUIDE={
   glade:["Maison","Glisse"],
-  couleurs:["Couleurs","Choisis"],
+  couleurs:["Options","Choisis"],
   wall:["Cloison","Glisse"],
   door:["Porte","Touche"],
   floor:["Sol","Peins"],
@@ -8096,13 +8161,21 @@ function buildRedo(){
   BUILD.undo.push(buildSnapshot());
   buildRestore(BUILD.redo.pop());markSaved();
 }
-const STRIP_TITLES={glade:"Extérieur",inside:"Plan 2D",
+const STRIP_TITLES={glade:"Options",inside:"Plan 2D",
   packs:"Packs",catalog:"Meubles",color:"Couleurs",models:"Modèles"};
+let prevStrip=null;
 function syncBuildStrip(){
   const strip=$("#build-strip");
   /* Meubles ouvert : tout le reste de l'interface s'efface */
   const app=$("#app");
-  if(app)app.classList.toggle("catalog-open",BUILD.strip==="catalog");
+  if(app){app.classList.toggle("catalog-open",BUILD.strip==="catalog");
+    app.classList.toggle("glade-strip-open",BUILD.strip==="glade");}
+  /* Options vient de s'ouvrir : accordéon refermé, cinq lignes */
+  if(BUILD.strip==="glade"&&prevStrip!=="glade")
+    $$("#strip-glade .glade-acc").forEach(a=>{a.classList.remove("open");
+      const h=a.querySelector(".glade-acc-head");
+      if(h)h.setAttribute("aria-expanded","false");});
+  prevStrip=BUILD.strip;
   if(strip){strip.classList.toggle("open",!!BUILD.strip);strip.dataset.strip=BUILD.strip||"";
     const st=$("#strip-title");
     if(st)st.textContent=STRIP_TITLES[BUILD.strip]||"Sous-menu";
@@ -8296,6 +8369,7 @@ function renderBuildPanel(){
     b.onclick=fn;tb.appendChild(b);return b;
   };
   const paletteIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
+  const optionsIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>';
   const checkIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
   const roomsIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 13h9V4M13 13v7"/></svg>';
   const pivotIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>';
@@ -8306,11 +8380,11 @@ function renderBuildPanel(){
       S.tool="glade";BUILD.moving=null;BUILD.strip=null;
       syncBuildStrip();renderBuildPanel();
     },"Maison : glisse sur les carrés, relâche, elle pousse","tool-maison");
-    toolBtn("Couleurs",paletteIc,BUILD.strip==="glade",()=>{
+    toolBtn("Options",optionsIc,BUILD.strip==="glade",()=>{
       S.tool="glade";BUILD.moving=null;
       BUILD.strip=BUILD.strip==="glade"?null:"glade";
       syncBuildStrip();renderBuildPanel();
-    },"Couleurs du toit, des murs et de la bordure","tool-couleurs");
+    },"Options : entrée, hauteur, toit, murs et bordure","tool-couleurs");
     toolBtn("Valider",checkIc,false,validateBuildStep,
       "Valider l'extérieur et revenir au parc","tool-valider");
   }else if(BUILD.step===2){
@@ -8610,7 +8684,13 @@ function syncGladeControls(){
   $$("[data-boundary]").forEach(b=>
     b.style.outline=boundaryKind()===b.dataset.boundary?"2px solid var(--green)":"");
   const ol=$("#glade-orient-label");
-  if(ol)ol.textContent=gladeRect()?"entrée côté "+ORIENT_NAMES[houseOrient()]:"";
+  if(ol)ol.textContent=gladeRect()?ORIENT_NAMES[houseOrient()]:"";
+  const hl=$("#glade-height-label");
+  if(hl)hl.textContent=Math.round(clamp(S.glade.height||1,0.9,1.15)*100)+" %";
+  const rd=$("#glade-roof-dot");if(rd)rd.style.background=S.glade.roof;
+  const wd=$("#glade-wall-dot");if(wd)wd.style.background=S.glade.wall;
+  const bl=$("#glade-boundary-label");
+  if(bl)bl.textContent={haie:"Haie",cloture:"Clôture",muret:"Muret"}[boundaryKind()]||"";
   $$("#glade-roof-colors button").forEach(b=>
     b.classList.toggle("on",b.dataset.color===S.glade.roof));
   $$("#glade-wall-colors button").forEach(b=>
@@ -8655,7 +8735,7 @@ function applyGladeColor(kind,color){
     const capture=()=>{before=buildSnapshot();};
     h.addEventListener("pointerdown",capture);
     h.addEventListener("focus",capture);
-    h.addEventListener("input",()=>{ensureGlade();S.glade.height=h.value/100;});
+    h.addEventListener("input",()=>{ensureGlade();S.glade.height=h.value/100;syncGladeControls();});
     h.addEventListener("change",()=>{
       if(before&&before!==buildSnapshot()){
         BUILD.undo.push(before);if(BUILD.undo.length>60)BUILD.undo.shift();
@@ -8686,6 +8766,16 @@ function applyGladeColor(kind,color){
       muret:"Muret de pierre"}[b.dataset.boundary]);
     syncGladeControls();
   }
+  $$("#strip-glade .glade-acc-head").forEach(head=>{
+    head.onclick=()=>{
+      const acc=head.parentElement,was=acc.classList.contains("open");
+      $$("#strip-glade .glade-acc").forEach(a=>{a.classList.remove("open");
+        const h=a.querySelector(".glade-acc-head");
+        if(h)h.setAttribute("aria-expanded","false");});
+      if(!was){acc.classList.add("open");
+        head.setAttribute("aria-expanded","true");}
+    };
+  });
   const clear=$("#glade-clear");
   if(clear)clear.onclick=()=>{
     if(!gladeRect())return;
