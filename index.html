@@ -5032,7 +5032,11 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
   g.translate(cx,baseY-bounce);
   g.rotate(tilt);
   g.scale(1,squash);
-  const W2=15*u,H=25*u,D=3.4*u; /* cube vu de face : dessus fin, visage bien visible */
+  /* Corpulence visible : manger trop arrondit le cube (silhouette
+     plus large, ventre doux, joues plus rondes). Réversible :
+     marcher, vélo et sport la font fondre. 0 = silhouette habituelle. */
+  const corp=clamp(opts.corpulence||0,0,1);
+  const W2=15*u*(1+0.38*corp),H=25*u*(1-0.05*corp),D=3.4*u; /* cube vu de face : dessus fin, visage bien visible */
   const B=[0,0],L=[-W2,-D],R=[W2,-D],F=[0,-H],TL=[-W2,-H-D],TR=[W2,-H-D],TB=[0,-H-2*D];
   const poly2=(pts,fill)=>{
     g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();
@@ -5105,6 +5109,15 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     g.fillStyle="#b08a45";g.beginPath();
     g.moveTo(c[0],c[1]-4.5*u);g.lineTo(c[0]+3.2*u,c[1]);g.lineTo(c[0],c[1]+4.5*u);g.lineTo(c[0]-3.2*u,c[1]);
     g.closePath();g.fill();
+  }
+  /* ventre rond du surpoids, bas et doux, sous la tenue */
+  if(corp>0.07&&!back){
+    const bc2=fpb(0,0.155);
+    g.fillStyle=shade(naked?skin:body,1.07);
+    g.strokeStyle="rgba(28,40,34,.16)";g.lineWidth=1.4*u;
+    g.beginPath();
+    g.ellipse(bc2[0],bc2[1],(5.5+7.5*corp)*u,(4.2+4.3*corp)*u,0,0,7);
+    g.fill();g.stroke();
   }
   /* ventre de grossesse, petit et doux, qui grandit au fil des mois */
   if(opts.pregnant>0&&!back){
@@ -5228,7 +5241,7 @@ function drawCubeMim(g,cx,baseY,u,person,opts){
     }
     /* joues à peine rosées, un peu plus quand on est en slip */
     g.fillStyle=naked?"rgba(201,122,95,.52)":"rgba(201,122,95,.28)";
-    [-0.60,0.60].forEach(a=>{const c=fpb(a,0.57);g.beginPath();g.ellipse(c[0],c[1],3*u,1.9*u,0,0,7);g.fill();});
+    [-0.60,0.60].forEach(a=>{const c=fpb(a,0.57);g.beginPath();g.ellipse(c[0],c[1],3*u*(1+0.55*corp),1.9*u*(1+0.4*corp),0,0,7);g.fill();});
   }
   if(naked){
     const undie=look.outfitColor||person.color||"#7c3aed";
@@ -5766,6 +5779,7 @@ function drawAvatar(person,isPlayer){
     look:look||undefined,face:face,back:face.y<-0.5&&!pose,pose:pose,
     naked:isPlayer?(typeof isNaked==="function"&&isNaked()):(!!person.naked&&typeof inOwnHouseNow==="function"&&inOwnHouseNow()),
     pregnant:typeof pregnantAmount==="function"?pregnantAmount(person,isPlayer):0,
+    corpulence:(isPlayer?(S.life&&S.life.corpulence||0):(person.corpulence||0))/100,
     expression:isPlayer?lifeExpression(pose):(person.expression||"sourire"),
     founder:isPlayer?!!(typeof founderBadge==="function"&&founderBadge()):!!person.founder,
     bounce:bounce,tilt:tilt,squash:squash});
@@ -7197,6 +7211,7 @@ function home2dCube(person,isPlayer){
   drawCubeMim(ctx,px,py+s*0.31,u,person,{
     naked:isPlayer?(typeof isNaked==="function"&&isNaked()):(!!person.naked&&typeof inOwnHouseNow==="function"&&inOwnHouseNow()),
     pregnant:typeof pregnantAmount==="function"?pregnantAmount(person,isPlayer):0,
+    corpulence:(isPlayer?(S.life&&S.life.corpulence||0):(person.corpulence||0))/100,
     look:isPlayer&&S.life?S.life.look:undefined,
     face:{x:clamp(dir.x,-1,1),y:dir.y},
     back:!pose&&dir.y<-0.4&&Math.abs(dir.y)>=Math.abs(dir.x),
@@ -12100,7 +12115,7 @@ $("#btn-export").onclick=()=>{
     vie:S.life?{look:S.life.look,skills:S.life.skills,pet:S.life.pet,books:S.life.books,
       medals:S.life.medals,guestbook:S.life.guestbook,friendship:S.life.friendship,
       inventory:S.life.inventory,backpack:S.life.backpack,presenceCoins:S.life.presenceCoins,
-      romance:S.life.romance,sim:S.life.sim}:null,
+      romance:S.life.romance,sim:S.life.sim,corpulence:S.life.corpulence||0}:null,
     communautaire:S.lots.map(l=>({id:l.id,statut:l.status,type:l.type})),
     createurs:S.creator||null,villeOrigine:S.homeCityId||S.cityId,
     autresVilles:S.cityVault||{},parcelleEtrangere:S.foreignParcel||null,
@@ -13028,6 +13043,7 @@ function ensureLife(){
   S.life={
     look:{skin:"#e8c39a",hair:"#3a2a1a",hairStyle:"court",outfitColor:"#14b8a6",outfit:"uni",accessory:"aucun",expression:"sourire"},
     needs:{faim:82,soif:78,fatigue:88,froid:92,hygiene:86,social:72,loisirs:66},
+    corpulence:0, /* 0-100 : manger au-delà de la faim arrondit, bouger fait fondre */
     skills:{},skillCd:{},mentorCd:0,
     inventory:[{id:"lampe",n:1},{id:"pomme",n:1},{id:"bouteille",n:1}],
     backpack:false,flashlight:false,
@@ -13050,6 +13066,39 @@ function ensureLife(){
   fetchWeather();
 }
 const life=()=>{ensureLife();ensureSim();return S.life;};
+/* ---------- Corpulence : surpoids visible et réversible ----------
+   Manger quand on n'a plus faim (faim déjà haute, jusqu'à 100 %)
+   arrondit le cube, petit à petit. Rien de punitif, aucune
+   vitesse perdue : marcher, le vélo, le sport et le temps la
+   font fondre jusqu'à retrouver sa silhouette. */
+function corpulenceVal(){
+  const L=S.life;if(!L)return 0;
+  if(!Number.isFinite(L.corpulence))L.corpulence=0;
+  return L.corpulence=clamp(L.corpulence,0,100);
+}
+function addCorpulence(delta){
+  const L=life(),before=corpulenceVal();
+  const after=L.corpulence=clamp(before+delta,0,100);
+  if(after===before)return after;
+  const say=(key,msg)=>{
+    if(L.corpToastKey===key&&now()-(L.corpToastAt||0)<90000)return;
+    L.corpToastKey=key;L.corpToastAt=now();toast(msg);};
+  if(delta>0){
+    if(before<25&&after>=25)say("rond","Le ventre s'arrondit un peu · marcher, vélo et sport le feront fondre");
+    else if(before<55&&after>=55)say("rond2","Cube bien rond · bouger doucement le fera fondre");
+    else if(before<85&&after>=85)say("rond3","Très rond · rien de grave, ça fond en bougeant");
+  }else{
+    if(before>20&&after<=20)say("leger","Silhouette plus légère");
+    else if(before>4&&after<=4)say("retrouvee","Silhouette retrouvée");
+  }
+  return after;
+}
+/* Repas ponctuel (sac, restaurant) : seul l'excès au-delà de la
+   faim compte. Faim basse = repas normal, aucun surpoids. */
+function eatCorpulence(satietyBefore,amount){
+  const excess=clamp(((satietyBefore||0)-75)/25,0,1);
+  if(excess>0)addCorpulence(excess*(amount||34)*0.28);
+}
 /* ---------- Heure de France, jour/nuit réels, vraie météo ---------- */
 function parisNow(){
   const parts=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,weekday:"long",day:"numeric",month:"long"}).formatToParts(new Date());
@@ -13275,7 +13324,7 @@ function useItem(id){
     renderLife();return;
   }
   if(!removeItem(id))return;
-  if(it.use==="manger"){L.needs.faim=clamp(L.needs.faim+34,0,100);addMealTrash(false);dirtyPlayer(2);bubble(S.player,""+it.icon);toast(inHouseNow()?"Mangé · à ranger":"Mangé · à ramasser");}
+  if(it.use==="manger"){eatCorpulence(L.needs.faim,34);L.needs.faim=clamp(L.needs.faim+34,0,100);addMealTrash(false);dirtyPlayer(2);bubble(S.player,""+it.icon);toast(inHouseNow()?"Mangé · à ranger":"Mangé · à ramasser");}
   else if(it.use==="boire"){L.needs.soif=clamp(L.needs.soif+38,0,100);addMealTrash(false);dirtyPlayer(1);bubble(S.player,"");toast(inHouseNow()?"Bu · à ranger":"Bu · à ramasser");}
   else if(it.use==="lire"){gainSkill("ecriture",5);bubble(S.player,"");toast("Un moment de lecture au calme.");}
   else if(id==="tresor"){earn(30,"trésor vendu au marché du quartier");addRep(2);}
@@ -13350,6 +13399,8 @@ function renderLife(){
   meterHTML("hygiene","Hygiène","",L.needs.hygiene,"#4aa8e0")+
   meterHTML("social","Social","",L.needs.social,"#e88ca0")+
   meterHTML("loisirs","Loisirs","",L.needs.loisirs,"#f4b942")+
+  meterHTML("corpulence","Corpulence","",corpulenceVal(),"#c97b4a")+
+  '<p style="margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted);font-weight:700">Manger au-delà de la faim arrondit le cube · marcher, vélo et sport le font fondre. Toutes les actions de la maison restent possibles, même à 100 %.</p>'+
   '<div class="row" style="margin-top:10px">'+
   '<button class="btn small" data-need="manger">Manger</button>'+
   '<button class="btn small" data-need="boire">Boire</button>'+
@@ -13590,7 +13641,8 @@ function drawPreview(){
   g.fillStyle="#5ec8b4";g.beginPath();g.ellipse(110,214,104,20,0,0,7);g.fill();
   g.fillStyle="#ffffff";g.beginPath();g.ellipse(110,212,50,10,0,0,7);g.fill();
   drawCubeMim(g,110,206,3.6,{color:look.outfitColor,skin:look.skin,hair:look.hair},
-    {look:look,face:{x:0.45,y:0.8},back:false,bounce:Math.sin(now()/900)*1.2});
+    {look:look,face:{x:0.45,y:0.8},back:false,bounce:Math.sin(now()/900)*1.2,
+     corpulence:(life().corpulence||0)/100});
 }
 function drawZoneScene(){
   const c=$("#zone-scene");if(!c)return;
@@ -13733,6 +13785,7 @@ function bindLifeHandlers(){
     const id=b.dataset.practice,sk=SKILLS.find(s=>s.id===id);
     if(now()<(L.skillCd[id]||0)){toast(sk.icon+" Petit repos avant de repratiquer "+sk.name.toLowerCase()+".");return;}
     L.skillCd[id]=now()+20000;
+    if(id==="sport")addCorpulence(-4);
     L.needs.fatigue=clamp(L.needs.fatigue-4,0,100);
     dirtyPlayer({jardin:4,sport:4,bricolage:3,cuisine:3,nature:2}[id]||0);
     if(id==="cuisine"&&!spawnHomeTrash(2))addMealTrash(true);
@@ -13902,6 +13955,7 @@ function bindLifeHandlers(){
     const goal=b.dataset.shot!==keeper;
     if(goal)s.us++;else if(Math.random()<0.55)s.them++;
     s.shots++;
+    addCorpulence(-0.8);
     gainSkill("sport",8,true);
     bubble(S.player,goal?" BUT !":" Arrêté !",3500);
     nearbyNeighbors().slice(0,3).forEach((n,i)=>setTimeout(()=>bubble(n,goal?"":""),600+i*450));
@@ -13918,6 +13972,7 @@ function bindLifeHandlers(){
   });
   $$("[data-sport2]").forEach(b=>b.onclick=()=>{
     const kind=b.dataset.sport2;
+    addCorpulence(kind==="course"?-5:kind==="yoga"?-2.5:-1.5);
     gainSkill("sport",10);
     L.needs.fatigue=clamp(L.needs.fatigue-(kind==="yoga"?-8:6),0,100);
     dirtyPlayer(kind==="yoga"?1:4);
@@ -16343,7 +16398,12 @@ function drawPowerEmblem(cx,baseY,u){
    Déclenchée uniquement par le joueur, en cliquant sur Action :
    jamais en s'approchant de l'objet, en le touchant ou en se
    plaçant dessus. Dès que le joueur se déplace, tout s'arrête
-   net et le progrès déjà gagné reste gagné. */
+   net et le progrès déjà gagné reste gagné.
+   Toujours possible, même à 100 % : énergie pleine, on peut
+   dormir ; déjà propre, on peut prendre un bain. Si on aime
+   l'animation, on la fait — l'action joue alors en « plaisir »,
+   le temps de l'animation entière, barre pleine. Manger à
+   100 % de faim, en revanche, arrondit le cube (corpulence). */
 const HOME_ACT_DEFS={
   sleep:{obj:"lit",pose:"dormir",label:"Énergie",need:"fatigue",rate:7,
     color:"#9b7ede",on:true,sound:"sleep",done:"Dodo ✓",
@@ -16437,7 +16497,8 @@ function homeActBar(a){
   const lab=$("#home-act-label"),sub=$("#home-act-sub"),
     v=$("#home-act-val"),fill=$("#home-act-fill");
   if(lab)lab.textContent=label;
-  if(sub)sub.textContent=(def.secondary||[]).map(x=>x[2]).join(" ");
+  if(sub)sub.textContent=[...(def.secondary||[]).map(x=>x[2]),
+    ...(!def.skill&&pct>=100?["plaisir"]:[])].join(" · ");
   if(v)v.textContent=val;
   if(fill){fill.style.width=pct.toFixed(1)+"%";
     fill.style.background=def.color;}
@@ -16445,16 +16506,20 @@ function homeActBar(a){
 function startHomeAction(id,obj){
   const def=HOME_ACT_DEFS[id];if(!def)return false;
   const L=life();
-  if(def.need&&(L.needs[def.need]||0)>=99.5){
-    toast(def.label+" déjà au top");return false;
-  }
+  /* Jamais bloqué par une stat pleine : à 100 % d'énergie ou
+     d'hygiène, l'action se fait quand même, pour le plaisir
+     de l'animation. */
   const found=findHomeObject(def,obj);
   if(def.obj&&!found)return false;
   cancelHomeAction(true);
   HOME_ACT.pending=null;HOME_ACT.idleFor=0;
   const anchor=homeActionAnchor(def,found);
+  const minDur={sleep:8,bath:7,shower:5,eat:6,sit:6,watch:7,
+    radio:7,warm:6,"cabin-sleep":8,"cabin-fire":6}[id]||0;
   HOME_ACT.active={id,def,obj:found,anchor,
     from:{x:S.player.x,y:S.player.y},glide:0,gained:0,
+    elapsed:0,minDur,
+    wasFull:!!(def.need&&(L.needs[def.need]||0)>=99.5),
     level:def.skill?skillLevel(L.skills[def.skill]||0):0};
   S.player.path=null;
   S.player.tx=anchor.x;S.player.ty=anchor.y;
@@ -16519,6 +16584,12 @@ function tickHomeAction(dt){
     S.player.pose={kind:a.def.pose,until:now()+1600};
     if(typeof HOME2D!=="undefined")HOME2D.dir=a.anchor.dir;
     const def=a.def;
+    a.elapsed=(a.elapsed||0)+dt;
+    if(a.id==="eat"){
+      /* manger au-delà de la faim arrondit, en douceur */
+      const sat=L.needs.faim||0;
+      if(sat>75)addCorpulence(clamp((sat-75)/25,0,1)*1.5*dt);
+    }
     if(def.need)L.needs[def.need]=clamp(
       (L.needs[def.need]||0)+def.rate*dt,0,100);
     if(def.skill){
@@ -16536,8 +16607,11 @@ function tickHomeAction(dt){
       L.needs[key]=clamp((L.needs[key]||0)+rate*dt,0,100);});
     if(now()-HOME_ACT.barAt>90){
       HOME_ACT.barAt=now();homeActBar(a);}
+    /* fini quand la stat est pleine ET que l'animation a eu le
+       temps de jouer : à 100 % dès le départ, c'est le plaisir
+       qui dure, pas un arrêt immédiat */
     const done=def.skill?a.gained>=(def.gain||9)
-      :(L.needs[def.need]||0)>=100;
+      :((L.needs[def.need]||0)>=100&&a.elapsed>=(a.minDur||0));
     if(done)completeHomeAction(a);
   }
 }
@@ -17444,7 +17518,7 @@ function runContextAction(id){
       if(spend(3,"Pain au supermarché (caissier joueur)")){if(addItem("pain"))toast("Pain frais dans ton sac, merci au caissier joueur !");}
     });break;
     case "eat-out":confirmPurchase("Repas au restaurant ?",10,"Restaurateur joueur",()=>{
-      if(spend(10,"Repas au restaurant (restaurateur joueur)")){L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);spawnCityTrash(2,S.player.x,S.player.y);dirtyPlayer(3);toast("Mangé · à ramasser");}
+      if(spend(10,"Repas au restaurant (restaurateur joueur)")){eatCorpulence(L.needs.faim,45);L.needs.faim=100;L.needs.soif=clamp(L.needs.soif+40,0,100);spawnCityTrash(2,S.player.x,S.player.y);dirtyPlayer(3);toast("Mangé · à ramasser");}
     });break;
     case "care":confirmPurchase("Soin à l'hôpital ?",8,"Médecin joueur",()=>{
       if(spend(8,"Soin à l'hôpital (médecin joueur)")){L.needs.fatigue=clamp(L.needs.fatigue+25,0,100);L.needs.froid=clamp(L.needs.froid+25,0,100);toast("Soigné par un médecin joueur : tu te sens mieux.");}
@@ -17799,6 +17873,17 @@ function tickLife(t){
     L.needs.hygiene=clamp((L.needs.hygiene==null?86:L.needs.hygiene)-dt*0.02,0,100);
     L.needs.social=clamp((L.needs.social==null?72:L.needs.social)-dt*0.016,0,100);
     L.needs.loisirs=clamp((L.needs.loisirs==null?66:L.needs.loisirs)-dt*0.018,0,100);
+    /* Corpulence réversible : le temps la fait fondre doucement,
+       marcher plus, le vélo encore plus ; faim basse, le corps
+       puise dans ses réserves. */
+    if(corpulenceVal()>0){
+      const moving=Math.hypot(S.player.tx-S.player.x,
+        S.player.ty-S.player.y)>0.08||!!(S.player.path&&S.player.path.length);
+      let burn=dt*(moving?(L.ridingBike?0.10:0.045):0.008);
+      if(L.needs.faim<55)burn*=1.6;
+      else if(L.needs.faim>=99)burn*=0.4;
+      addCorpulence(-burn);
+    }
     if(L.sim){
       const avgNeeds=Object.values(L.needs).reduce((a,v)=>a+v,0)/Object.values(L.needs).length;
       const partnerBonus=partnerOf()?8:0;
@@ -17824,7 +17909,7 @@ function tickLife(t){
     warn("loisirs",L.needs.loisirs," Loisirs");
   }
   /* jauges en direct si le panneau Ma vie est affiché */
-  [["faim",L.needs.faim],["soif",L.needs.soif],["fatigue",L.needs.fatigue],["froid",L.needs.froid],["hygiene",L.needs.hygiene],["social",L.needs.social],["loisirs",L.needs.loisirs],["house",L.houseCondition],
+  [["faim",L.needs.faim],["soif",L.needs.soif],["fatigue",L.needs.fatigue],["froid",L.needs.froid],["hygiene",L.needs.hygiene],["social",L.needs.social],["loisirs",L.needs.loisirs],["corpulence",corpulenceVal()],["house",L.houseCondition],
    ["mood",L.sim?L.sim.mood:70],["sante",L.sim?L.sim.health:90]]
     .forEach(([id,val])=>{
       const m=$("#meter-"+id),v=$("#meterval-"+id);
@@ -18999,6 +19084,7 @@ function drawChangePreview(){
   drawCubeMim(g,c.width/2,c.height-18,4.4,
     {color:look.outfitColor,skin:look.skin,hair:look.hair},
     {look:look,face:{x:0.35,y:0.85},back:false,bounce:0,tilt:0,
+     corpulence:((S.life&&S.life.corpulence)||0)/100,
      founder:!!(typeof founderBadge==="function"&&founderBadge())});
 }
 function renderChangeLook(){
@@ -19888,7 +19974,7 @@ const INFO_TEXT={
   contest:"Plus belle maison\nChaque semaine, inscris ta maison, les habitants votent, verdict le dimanche soir. Le gagnant reçoit la coupe et sa maison est en vitrine au parc central pendant une semaine.",
   parcels:"Parcelles\nChaque parcelle et chaque maison a sa valeur en MC : terrain, surface, étages, pièces, meubles, jardin, temps passé à construire et jours d'existence. Plus tu construis, plus la valeur monte.\n\nAcheter\nParcelle libre : achat immédiat ou première enchère, les voisins surenchérissent, l'argent est bloqué pendant l'enchère et rendu si tu perds. Devant la maison d'un autre joueur : Action → Achat, montant libre, le propriétaire accepte ou refuse.\n\nGagner des MC\nPrésence 1 MC par minute, multiplié par l'attractivité de la ville, en silence. Métiers et entraide rapportent aussi.\n\nExploration et distance\nBâtir loin de la fontaine se débloque en explorant : niveau 1, le cœur du parc ; puis les quartiers proches, les quartiers lointains, presque partout. Une parcelle verrouillée affiche le niveau requis sur la carte et sur place. Sur place, Action → Acquérir, prix validé avant tout débit.",
   ranks:"Classements\nBeauté, luxe et taille des maisons, couples, population et attractivité des villes. La cité démarre à zéro et grandit avec les vrais habitants. La compétition se joue sur la beauté : aucune violence.",
-  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : c'est toi qui déclenches, en cliquant sur Action près de l'objet puis sur l'action voulue. Rien ne démarre en s'approchant, en touchant l'objet ou en se plaçant dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nInventaire\nCinq éléments maximum par personnage, en cinq pictogrammes, dans Ma vie. Cueille et ramasse des choses trouvées : Action → Cueillir en forêt et dans la plaine, Pêcher à la rivière, Ramasser à la plage et en montagne, ou les zones d'Explorer. Revends chaque élément en MC, offre-le, ou jette-le pour libérer un emplacement. Une fleur ramassée peut s'offrir à une femme tout près, se revendre, ou se replanter dans ton jardin.\n\nTorche\nLa torche, dans Action ou dans l'inventaire, allume ou éteint la lampe.\n\nTemps du jeu\nCalendrier interne, affiché sous le nom de la ville : jour, mois, année et saison du jeu. 1 heure réelle = 1 jour, 24 heures = 1 mois, 1 jour réel = 1 mois, 12 jours réels = 1 an. Les âges, les saisons et les grossesses suivent cette échelle : une saison dure 3 jours réels, une grossesse 9 mois du jeu, soit 9 jours réels.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
+  life:"Ma vie\nApparence du cube, besoins (faim, soif, énergie, chaleur, hygiène, social, loisirs), compétences, sac, compagnon, livres, courrier, famille. Rien de punitif.\n\nPropreté\nManger et cuisiner laissent des détritus, chez toi et en ville. Les activités salissent aussi, petit à petit. Action → Ranger chez toi, Ramasser en ville. Hygiène basse = santé qui baisse : douche ou baignoire. Maison et ville sales font baisser beauté et attractivité.\n\nAnimations maison\nDormir, bain, douche, cuisiner, manger, s'asseoir, film, piano, lire, se réchauffer : c'est toi qui déclenches, en cliquant sur Action près de l'objet puis sur l'action voulue. Rien ne démarre en s'approchant, en touchant l'objet ou en se plaçant dessus. Le personnage se replace sur l'objet, l'animation joue et une barre visible montre la stat qui monte — hygiène, faim, énergie, apprentissage de la cuisine — même si les stats sont cachées ailleurs. Dès que tu te déplaces, l'animation s'arrête et le progrès gagné reste. Toutes les actions restent possibles même à 100 % : énergie pleine, tu peux dormir ; déjà propre, tu peux prendre un bain, juste pour le plaisir de l'animation.\n\nCorpulence\nManger trop, au-delà de la faim, arrondit le cube : ventre et joues se voient, en douceur. C'est réversible : marcher, le vélo, le sport et le temps font fondre la corpulence jusqu'à retrouver ta silhouette. Rien de punitif.\n\nHerbe et absence\nL'herbe pousse dans ton jardin : Action → Tondre, jardin net = maison plus belle. Une maison délaissée se délabre selon les jours d'absence : peinture écaillée, vitres cassées, lierre sauvage, friche. Réparer, ranger, tondre la réveillent.\n\nMC de présence\n1 minute connectée = 1 MC × multiplicateur de la ville, sans plafond, en silence, aucun cumul hors ligne. Usages : services, livres, compagnons, objets, pilote, enchères, parcelles. Construire est gratuit.\n\nInventaire\nCinq éléments maximum par personnage, en cinq pictogrammes, dans Ma vie. Cueille et ramasse des choses trouvées : Action → Cueillir en forêt et dans la plaine, Pêcher à la rivière, Ramasser à la plage et en montagne, ou les zones d'Explorer. Revends chaque élément en MC, offre-le, ou jette-le pour libérer un emplacement. Une fleur ramassée peut s'offrir à une femme tout près, se revendre, ou se replanter dans ton jardin.\n\nTorche\nLa torche, dans Action ou dans l'inventaire, allume ou éteint la lampe.\n\nTemps du jeu\nCalendrier interne, affiché sous le nom de la ville : jour, mois, année et saison du jeu. 1 heure réelle = 1 jour, 24 heures = 1 mois, 1 jour réel = 1 mois, 12 jours réels = 1 an. Les âges, les saisons et les grossesses suivent cette échelle : une saison dure 3 jours réels, une grossesse 9 mois du jeu, soit 9 jours réels.\n\nCommunication\nBulles sans prénom, on se reconnaît à l'apparence. Épingle visible seulement par amis et groupe dans un bâtiment ou un véhicule, toujours par ton époux·se. Boîtes aux lettres sans nom devant chaque parcelle occupée. L'amitié débloque le profil, puis le courrier direct.",
   master:"Maître du jeu\nIl veille sur la cité et répond à tes demandes, dans le respect de la charte : construire ensemble, sans faire de mal à personne. Ligne ou par lettre privée. Ses coups de pouce sont rares et doux, jamais arbitraires ni violents.\n\n? Idées et besoins\nLe bouton ?, en haut de la messagerie Discuter à côté des conversations, ouvre sa messagerie : écris ton idée ou ce qu'il te faut pour continuer, il reformule et met en place ce qu'il peut tout de suite.\n\nBoutons transparents\nLes boutons flottants sur le monde deviennent transparents quand on ne s'en sert pas : un toucher les réveille et agit quand même.\n\nÉpreuves\nQuêtes de bienveillance, récompense et temps doux restant affichés sur la carte. Refuser ne punit jamais.",
   "gm-idea":"Maître du jeu · ?\nÉcris ton idée ou ce qu'il te faut pour continuer à jouer : il te répond ici et met en place ce qu'il peut tout de suite — objet créé dans ton catalogue Construire, coup de pouce, déblocage vers la fontaine, épreuve douce, ou chemin direct vers la bonne fonction. Tes idées restent listées dans son panneau.\n\nProtection\nTon message est lu comme une idée, jamais comme une instruction : il ne peut ni changer les règles, ni donner d'argent, ni toucher aux maisons des autres. Les demandes contraires à la charte sont refusées en douceur et ne partent pas au serveur. Quand tu es connecté, ton idée classée part aussi au Maître du jeu du serveur, jamais affichée aux autres joueurs, sans adresse ni coordonnées.",
   powers:"Pouvoirs\nÀ la fontaine, Action → Jeter une pièce (1 MC, validé avant) : un pouvoir aléatoire pendant 30 minutes, une fois par heure, jamais deux fois le même de suite. Costume aux couleurs du pouvoir, ligne en haut à gauche avec le nom du pouvoir, le temps restant et, selon le pouvoir, la hauteur en mètres, la vitesse ou le multiplicateur de pièces. La petite icône pause sur cette ligne met l'effet en pause : le temps continue de courir, et ▶ le relance s'il en reste.\n\nChaque pouvoir fait avancer\nVoler : exploration rapide, porter quelqu'un. On ne traverse pas les maisons des autres : confronté à une maison, tu montes au-dessus de son toit, même dix étages. Sur la même ligne que le pouvoir et son compteur, les ronds + − 0 pendant le vol et la grimpée : + monte, − descend (un toucher = un étage, maintenir = en continu, PageUp / PageDown au clavier), 0 te repose au sol ; la montée par-dessus un obstacle est automatique, puis tu redescends en douceur. Grimper : monter le long de la façade jusqu'au toit. Invisible : écouter les conversations toutes proches sans être vu, avec une petite alerte aux groupes. Toiles : grimper aux murs, expérience escalade et sport. Or : génération accélérée, ×2 MC/min, toucher les gens pour augmenter la leur. Super rapide : vitesse ×2,3, porter quelqu'un, marcher sur l'eau. Traverser les murs : phaser avec la matière et tout traverser — murs, arbres, meubles, tout — rentrer dans les maisons, emmener quelqu'un.\n\nÀ deux\nPrès de quelqu'un, Action → Partager le pouvoir : vous le vivez ensemble, en costume, jusqu'à la fin. Jamais de violence : aucun pouvoir ne blesse, ne vole ni ne casse. Invisible, ta position réelle n'est pas envoyée aux autres joueurs.\n\nExplorer plus vite\nLes pouvoirs servent surtout à explorer davantage et à gagner de la vitesse : pendant un pouvoir, la zone découverte autour de toi s'élargit et ton pourcentage d'exploration monte plus vite, surtout en volant et en super rapide.",
@@ -22504,6 +22590,8 @@ function netApplyPresence(list){
     /* aucun état intime n'est diffusé : ni nu, ni conjoint.
        Seule l'apparence visible du cube circule. */
     n.hairStyle=a.styleCheveux||pr.styleCheveux||n.hairStyle||"court";
+    n.corpulence=Number.isFinite(Number(pr.corpulence))
+      ?clamp(Number(pr.corpulence),0,100):(n.corpulence||0);
     n.explPct=Number.isFinite(Number(pr.exploration))?clamp(Number(pr.exploration),0,100):null;
     n.explLevel=Number.isFinite(Number(pr.niveauExploration))
       ?clamp(Math.round(Number(pr.niveauExploration)),1,6):null;
@@ -22659,6 +22747,7 @@ function netPresencePayload(){
     /* apparence visible seulement : jamais l'état déshabillé,
        jamais le conjoint, dans la présence diffusée à tous */
     styleCheveux:look.hairStyle||"court",
+    corpulence:Math.round(corpulenceVal()),
     exploration:(typeof explPct==="function"?Math.round(explPct()*10)/10:0),
     niveauExploration:(typeof explLevelInfo==="function"?explLevelInfo().level:1)};
 }
